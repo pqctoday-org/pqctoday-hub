@@ -13,7 +13,7 @@ import { Landmark, ExternalLink, CalendarClock } from 'lucide-react'
 import { Link } from 'react-router'
 import { FEDERAL_MANDATES } from '../data/mandateData'
 import { CNSA_MILESTONES } from '../data/cnsaData'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 type SystemKind = 'nss' | 'civilian' | 'contractor'
 
@@ -54,7 +54,7 @@ export const MandateExplorer = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Landmark size={20} className="text-primary" />
@@ -71,16 +71,16 @@ export const MandateExplorer = () => {
           <legend className="type-eyebrow text-muted-foreground mb-1.5">System type</legend>
           <div className="flex flex-wrap gap-1.5">
             {KINDS.map((k) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={k.id}
                 type="button"
-                variant={kind === k.id ? 'gradient' : 'outline'}
                 onClick={() => setKind(k.id)}
                 className="px-3 py-1 text-xs"
                 aria-pressed={kind === k.id}
               >
                 {k.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </fieldset>
@@ -90,7 +90,7 @@ export const MandateExplorer = () => {
 
       <section className="space-y-3">
         {mandates.map((m) => (
-          <div key={m.id} className="glass-panel p-5">
+          <div key={m.id} className="rounded-2xl border border-border bg-card p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h4 className="type-block-title">{m.label}</h4>
               <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
@@ -110,7 +110,7 @@ export const MandateExplorer = () => {
       </section>
 
       {kind === 'nss' ? (
-        <section className="glass-panel p-6">
+        <section className="rounded-2xl border border-border bg-card p-6">
           <h4 className="type-block-title inline-flex items-center gap-2">
             <CalendarClock size={16} className="text-primary" /> Your dated milestones
           </h4>
@@ -124,7 +124,7 @@ export const MandateExplorer = () => {
           </ol>
         </section>
       ) : kind === 'civilian' ? (
-        <section className="glass-panel p-6 space-y-3">
+        <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
           <h4 className="type-block-title inline-flex items-center gap-2">
             <CalendarClock size={16} className="text-primary" /> Your dated milestones (EO 14412
             &amp; OMB M-26-15)
@@ -160,7 +160,7 @@ export const MandateExplorer = () => {
           </p>
         </section>
       ) : (
-        <section className="glass-panel p-6">
+        <section className="rounded-2xl border border-border bg-card p-6">
           <p className="text-sm text-muted-foreground">
             <strong className="text-foreground">The CNSA 2.0 dates do not apply here.</strong> The
             obligations are the instruments listed above: for nonfederal systems handling CUI, NIST

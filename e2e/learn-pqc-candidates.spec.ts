@@ -42,6 +42,7 @@ test.describe('PQC Candidates & Standardisation Lifecycle module', () => {
   })
 
   test('renders the four Learn-tab sections', async ({ page }) => {
+    await page.getByRole('tab', { name: 'Learn', exact: true }).first().click()
     await expect(
       page.getByRole('heading', { name: /Standardisation is a rolling process/i })
     ).toBeVisible()

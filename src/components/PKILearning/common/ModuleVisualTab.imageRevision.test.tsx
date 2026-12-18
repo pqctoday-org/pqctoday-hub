@@ -31,6 +31,7 @@ describe('corrected AI infographic cache identity', () => {
     const rev = sha16('public/images/infographics/pqcstd_ai-security-pqc.png')
     const corrected = `/images/infographics/pqcstd_ai-security-pqc.png?v=${rev}`
     render(view('ai-security-pqc'))
+    fireEvent.click(screen.getByRole('radio', { name: 'Technical' }))
     expect(imageSources()).toEqual([corrected])
     expect(corrected).not.toBe('/images/infographics/pqcstd_ai-security-pqc.png?v=pqcstd_v4')
     fireEvent.click(screen.getByRole('button', { name: 'Open infographic full size' }))
@@ -40,8 +41,8 @@ describe('corrected AI infographic cache identity', () => {
   })
 
   it('preserves other modules and resets the URL when the module changes', () => {
-    const agilityUrl = `/images/infographics/pqcstd_crypto-agility.png?v=${sha16('public/images/infographics/pqcstd_crypto-agility.png')}`
-    const aiUrl = `/images/infographics/pqcstd_ai-security-pqc.png?v=${sha16('public/images/infographics/pqcstd_ai-security-pqc.png')}`
+    const agilityUrl = `/images/infographics/pqcnontech_crypto-agility.png?v=${sha16('public/images/infographics/pqcnontech_crypto-agility.png')}`
+    const aiUrl = `/images/infographics/pqcnontech_ai-security-pqc.png?v=${sha16('public/images/infographics/pqcnontech_ai-security-pqc.png')}`
     const { rerender } = render(view('crypto-agility'))
     expect(imageSources()).toEqual([agilityUrl])
     rerender(view('ai-security-pqc'))
@@ -56,6 +57,7 @@ describe('corrected MTC authentication-component infographic cache identity', ()
     const revision = sha16('public/images/infographics/pqcstd_merkle-tree-certs.png')
     const corrected = `/images/infographics/pqcstd_merkle-tree-certs.png?v=${revision}`
     render(view('merkle-tree-certs'))
+    fireEvent.click(screen.getByRole('radio', { name: 'Technical' }))
     expect(imageSources()).toEqual([corrected])
     expect(imageSources()).not.toContain(
       '/images/infographics/pqcstd_merkle-tree-certs.png?v=pqcstd_v4'
@@ -68,7 +70,7 @@ describe('corrected MTC authentication-component infographic cache identity', ()
 })
 
 describe('dual Technical / Plain-Language poster switcher', () => {
-  it('defaults to Plain-Language for executive, grc, and curious personas and lets any user switch', () => {
+  it('defaults to Plain-Language for every role and lets any user switch to Technical', () => {
     const techUrl = `/images/infographics/pqcstd_pqc-101.png?v=${sha16('public/images/infographics/pqcstd_pqc-101.png')}`
     const plainUrl = `/images/infographics/pqcnontech_pqc-101.png?v=${sha16('public/images/infographics/pqcnontech_pqc-101.png')}`
 
@@ -86,6 +88,8 @@ describe('dual Technical / Plain-Language poster switcher', () => {
 
     usePersonaStore.setState({ selectedPersona: 'developer', experienceLevel: 'expert' })
     render(view('pqc-101'))
+    expect(imageSources()).toEqual([plainUrl])
+    fireEvent.click(screen.getByRole('radio', { name: 'Technical' }))
     expect(imageSources()).toEqual([techUrl])
     fireEvent.click(screen.getByRole('radio', { name: 'Plain-Language' }))
     expect(imageSources()).toEqual([plainUrl])

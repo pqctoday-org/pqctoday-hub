@@ -7,20 +7,21 @@ import { FileSelectionModal } from './components/FileSelectionModal'
 import { CertificateInspector } from './components/CertificateInspector'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Input } from '@/components/ui/input'
-import { Expander, SwitchField } from '@/components/grammar'
-import {
-  DEFAULT_SERVER_CERT,
-  DEFAULT_SERVER_KEY,
-  DEFAULT_MLDSA_SERVER_CERT,
-  DEFAULT_MLDSA_SERVER_KEY,
-  DEFAULT_MLDSA87_SERVER_CERT,
-  DEFAULT_MLDSA87_SERVER_KEY,
-} from './utils/defaultCertificates'
+import { Expander, SwitchField, TagChip } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
-import { initialSampleCertificateSelection } from './utils/sampleTrust'
+import {
+  SAMPLE_IDENTITIES,
+  type SampleChainDepth,
+  initialSampleCertificateSelection,
+  sampleCertMaterial,
+  sampleChainDepthForCertificate,
+  sampleIdentityPresetById,
+  shouldFollowSampleDefaultCa,
+} from './utils/sampleTrust'
 import { SampleTrustControls } from './components/SampleTrustControls'
 import { SignatureSizeReference } from './components/SignatureSizeReference'
 import {
+  ChainDepthChoice,
   CipherChoices,
   GroupChoices,
   MessageView,
@@ -36,14 +37,14 @@ import {
 } from './utils/tlsChoices'
 
 const CERTS = [
-  { id: 'default', label: 'Default (RSA 2048)' },
-  { id: 'mldsa44', label: 'Default (ML-DSA-44)' },
-  { id: 'mldsa87', label: 'Default (ML-DSA-87)' },
+  ...SAMPLE_IDENTITIES.map((preset) => ({ id: preset.id, label: preset.dropdownLabel })),
   { id: 'custom', label: 'Custom from OpenSSL Studio' },
 ]
 
 export const TLSServerPanel: React.FC = () => {
   const {
+    clientConfig,
+    setClientConfig,
     serverConfig,
     setServerConfig,
     setMode,
@@ -53,9 +54,12 @@ export const TLSServerPanel: React.FC = () => {
     setServerMessage,
   } = useTLSStore()
   const [activeTab, setActiveTab] = useState<'ui' | 'raw'>('ui')
-  const [certSelection, setCertSelection] = useState<string>(() =>
-    initialSampleCertificateSelection(serverConfig, 'server')
+  const [customMode, setCustomMode] = useState<boolean>(
+    () => initialSampleCertificateSelection(serverConfig, 'server') === 'custom'
   )
+  const certSelection = customMode
+    ? 'custom'
+    : initialSampleCertificateSelection(serverConfig, 'server')
   const [showImport, setShowImport] = useState<{ isOpen: boolean; type: 'cert' | 'key' | 'ca' }>({
     isOpen: false,
     type: 'cert',
@@ -64,36 +68,57 @@ export const TLSServerPanel: React.FC = () => {
   const [inspectCert, setInspectCert] = useState<{ pem: string; title: string } | null>(null)
 
   const isConnected = sessionStatus === 'connected'
+  const chainDepth = sampleChainDepthForCertificate(serverConfig.certificates.certPem)
 
   // Handle Cert Selection
-  const handleCertSelection = (certSelection: string) => {
-    setCertSelection(certSelection)
-    if (certSelection === 'default') {
+  const handleCertSelection = (nextSelection: string) => {
+    if (nextSelection === 'custom') {
+      setCustomMode(true)
+      return
+    }
+    setCustomMode(false)
+    const preset = sampleIdentityPresetById(nextSelection)
+    if (preset) {
+      const material = sampleCertMaterial(preset, 'server', chainDepth)
       setServerConfig({
         certificates: {
           ...serverConfig.certificates,
-          certPem: DEFAULT_SERVER_CERT,
-          keyPem: DEFAULT_SERVER_KEY,
+          certPem: material.certPem,
+          keyPem: material.keyPem,
         },
       })
-    } else if (certSelection === 'mldsa44') {
-      setServerConfig({
+      if (shouldFollowSampleDefaultCa(clientConfig)) {
+        setClientConfig({
+          trustSelection: 'sample-default',
+          certificates: {
+            ...clientConfig.certificates,
+            caPem: material.caPem,
+          },
+        })
+      }
+    }
+  }
+
+  const handleChainDepthChange = (nextDepth: SampleChainDepth) => {
+    const preset = sampleIdentityPresetById(certSelection)
+    if (!preset) return
+    const material = sampleCertMaterial(preset, 'server', nextDepth)
+    setServerConfig({
+      certificates: {
+        ...serverConfig.certificates,
+        certPem: material.certPem,
+        keyPem: material.keyPem,
+      },
+    })
+    if (shouldFollowSampleDefaultCa(clientConfig)) {
+      setClientConfig({
+        trustSelection: 'sample-default',
         certificates: {
-          ...serverConfig.certificates,
-          certPem: DEFAULT_MLDSA_SERVER_CERT,
-          keyPem: DEFAULT_MLDSA_SERVER_KEY,
-        },
-      })
-    } else if (certSelection === 'mldsa87') {
-      setServerConfig({
-        certificates: {
-          ...serverConfig.certificates,
-          certPem: DEFAULT_MLDSA87_SERVER_CERT,
-          keyPem: DEFAULT_MLDSA87_SERVER_KEY,
+          ...clientConfig.certificates,
+          caPem: material.caPem,
         },
       })
     }
-    // 'custom' - user will paste/import their own
   }
 
   return (
@@ -108,12 +133,7 @@ export const TLSServerPanel: React.FC = () => {
           <span
             className={clsx('w-3 h-3 rounded-full', isConnected ? 'bg-success' : 'bg-tertiary')}
           />
-          TLS Server{' '}
-          {isConnected && (
-            <span className="type-chip text-success bg-success/10 px-2 py-0.5 rounded ml-2">
-              Active
-            </span>
-          )}
+          TLS Server {isConnected && <TagChip>Active</TagChip>}
         </h2>
         <PartyLens
           side="server"
@@ -229,6 +249,17 @@ export const TLSServerPanel: React.FC = () => {
                   </Button>
                 )}
               </div>
+
+              {certSelection !== 'custom' && (
+                <div className="mt-3">
+                  <ChainDepthChoice
+                    side="server"
+                    value={chainDepth}
+                    disabled={isConnected}
+                    onChange={handleChainDepthChange}
+                  />
+                </div>
+              )}
 
               {certSelection === 'custom' && (
                 <div className="space-y-3 mt-3">

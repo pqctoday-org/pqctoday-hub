@@ -18,14 +18,15 @@ import {
   SSH_KEX_SIZES,
   type SSHKexAlgorithm,
 } from '@/components/PKILearning/modules/VPNSSHModule/data/sshConstants'
+import { RoleButton } from '@/components/grammar'
 
 interface Props {
   algorithm: SSHKexAlgorithm
 }
 
-/** Map the data-layer algorithm id to the engine mode. The engine currently
- *  runs two real modes; sntrup761 falls back to spec-only because the KEM
- *  isn't bundled in this build. */
+/** Map the data-layer algorithm id to the engine mode. This step's engine runs
+ *  two modes on the token; it has no sntrup761, so that method shows its
+ *  specification sizes here and runs in the Playground's real OpenSSH program. */
 function algoToMode(algo: SSHKexAlgorithm): 'classical' | 'pqc' | 'spec-only' {
   if (algo === 'curve25519-sha256') return 'classical'
   if (algo === 'mlkem768x25519-sha256') return 'pqc'
@@ -149,9 +150,9 @@ function RunnerInner({ algorithm }: Props) {
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
           The byte sizes shown above come from{' '}
-          <span className="font-mono text-foreground">{sizes.id}</span>&apos;s spec (RFC 9941). The
-          sntrup761 KEM isn&apos;t bundled in this build (it would require an additional crypto
-          library outside our dependency set), so the shared SSH engine can&apos;t execute it. Pick{' '}
+          <span className="font-mono text-foreground">{sizes.id}</span>&apos;s spec (RFC 9941). This
+          step&apos;s token sample has no sntrup761 KEM, so it cannot run the method here. The PQC
+          SSH Simulator in the Playground runs it in the real OpenSSH 10.6p2 program. Pick{' '}
           <span className="font-mono text-foreground">curve25519-sha256</span> or{' '}
           <span className="font-mono text-foreground">mlkem768x25519-sha256</span> above to run a
           token-operation sample.
@@ -198,15 +199,15 @@ function RunnerInner({ algorithm }: Props) {
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Button
-            size="sm"
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
+            dense
             onClick={run}
             disabled={isRunning}
             aria-label="Run SSH token-operation sample"
           >
             <Play className="w-3 h-3 mr-1" /> {runLabel}
-          </Button>
+          </RoleButton>
           <Button
             className="max-md:min-w-touch"
             size="sm"

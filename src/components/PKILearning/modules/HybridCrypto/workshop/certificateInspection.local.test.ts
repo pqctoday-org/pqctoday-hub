@@ -126,6 +126,8 @@ describe('Actual certificate structural fields and byte boundaries', () => {
       file('hybrid-related-certs-cert-b.pem', 'cert'),
       file('hybrid-composite.pem', 'key'),
       file('hybrid-composite-ca.pem', 'cert'),
+      file('hybrid-alt-sig-ca.pem', 'cert'),
+      file('hybrid-chameleon-ca.pem', 'cert'),
       file('hybrid-unsigned-kem-ca.pem', 'cert'),
       file('hybrid-unknown.pem', 'cert'),
       file('hybrid-parallel.pem', 'cert'),
@@ -138,6 +140,8 @@ describe('Actual certificate structural fields and byte boundaries', () => {
     expect(groups.flatMap((group) => group.certs).map((entry) => entry.label)).toEqual([
       'hybrid-pure-pqc-ca.pem',
       'hybrid-pure-pqc.pem',
+      'hybrid-composite-ca.pem',
+      'hybrid-alt-sig-ca.pem',
       'hybrid-alt-sig.pem',
       'hybrid-related-certs-cert-a.pem',
       'hybrid-related-certs-cert-b.pem',

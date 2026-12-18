@@ -82,7 +82,7 @@ export function KeyCorrelator() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-1">Collapse findings into logical keys</h3>
         <p className="text-sm text-muted-foreground">
           {findings.length} raw findings across your tools — each labels the key differently. The
@@ -101,7 +101,10 @@ export function KeyCorrelator() {
       {!correlated ? (
         <div className="space-y-1.5">
           {findings.map((f, i) => (
-            <div key={i} className="glass-panel flex items-center justify-between gap-3 p-3">
+            <div
+              key={i}
+              className="rounded-2xl border border-border bg-card flex items-center justify-between gap-3 p-3"
+            >
               <div className="min-w-0">
                 <span className="text-sm text-foreground">{f.system}</span>
                 <span className="ml-2 font-mono text-xs text-muted-foreground">{f.id}</span>
@@ -116,13 +119,13 @@ export function KeyCorrelator() {
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="glass-panel border border-primary/30 p-3 text-sm text-foreground">
+          <div className="rounded-2xl border border-border bg-card border border-primary/30 p-3 text-sm text-foreground">
             <Fingerprint size={15} className="mr-1 inline text-primary" />
             {findings.length} findings → <strong>{keys.length} logical keys</strong> (deduped by
             fingerprint).
           </div>
           {keys.map(([fp, group]) => (
-            <div key={fp} className="glass-panel p-3">
+            <div key={fp} className="rounded-2xl border border-border bg-card p-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs text-primary">{fp}</span>
                 <span className="text-xs text-muted-foreground">

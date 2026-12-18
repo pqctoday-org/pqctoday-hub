@@ -8,7 +8,7 @@
  * paraphrase.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -43,6 +43,7 @@ const FACTS = [
 
 describe('StatefulSignatures: what the lab tests', () => {
   it('prints the panel on the Learn tab, with each quoted source line', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter>
@@ -50,6 +51,7 @@ describe('StatefulSignatures: what the lab tests', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Open all' }))
     expect(screen.getByRole('heading', { name: 'What the lab tests' })).toBeInTheDocument()
     const page = flat(document.body.textContent ?? '')
     const rag = flat(ragSummary)

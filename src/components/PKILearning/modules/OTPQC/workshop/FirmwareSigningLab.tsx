@@ -74,7 +74,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
         managing its state means in an OT setting.
       </p>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-4">
           <FileSignature size={16} className="text-primary" />
           <h3 className="type-block-title">Signing plan</h3>
@@ -144,7 +144,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
         </div>
       </div>
 
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2 flex-wrap">
           <h3 className="type-block-title">{result.scheme.label}</h3>
           <span className="type-small rounded px-1.5 py-0.5 border bg-muted text-muted-foreground border-border">
@@ -211,7 +211,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
         )}
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-2">All schemes at a glance</h3>
         <div
           className="overflow-x-auto"
@@ -251,7 +251,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
         </p>
       </div>
 
-      <div className="glass-panel p-4 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <div className="flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
           <h3 className="type-block-title">What runs, and what is only modelled</h3>

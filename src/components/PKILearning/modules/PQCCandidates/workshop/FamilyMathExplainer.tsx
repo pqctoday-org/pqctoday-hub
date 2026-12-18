@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FAMILY_LIST, type FamilyId, type MathFamily } from '../data/families'
+import { RoleButton } from '@/components/grammar'
 
 interface FamilyMathExplainerProps {
   initialFamilyId?: FamilyId
@@ -20,7 +21,7 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
   return (
     <div className="space-y-6">
       {/* Family selector */}
-      <div className="glass-panel p-3">
+      <div className="rounded-2xl border border-border bg-card p-3">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {FAMILY_LIST.map((f, i) => (
             <Button
@@ -47,7 +48,9 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
       </div>
 
       {/* Animated visual + explanation */}
-      <div className={`glass-panel p-5 space-y-4 border ${family.borderClass}`}>
+      <div
+        className={`rounded-2xl border border-border bg-card p-5 space-y-4 border ${family.borderClass}`}
+      >
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <h3 className={`type-block-title ${family.colorClass}`}>{family.label}</h3>
           <span className="text-xs text-muted-foreground italic">{family.tagline}</span>
@@ -87,14 +90,14 @@ export const FamilyMathExplainer: React.FC<FamilyMathExplainerProps> = ({ initia
         >
           <ChevronLeft size={14} /> Previous family
         </Button>
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={() => setIdx(Math.min(FAMILY_LIST.length - 1, idx + 1))}
           disabled={idx === FAMILY_LIST.length - 1}
           className="gap-2"
         >
           Next family <ChevronRight size={14} />
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

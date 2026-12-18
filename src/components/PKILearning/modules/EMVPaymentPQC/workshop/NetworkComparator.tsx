@@ -11,7 +11,7 @@ import {
   BarChart3,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip, RoleButton } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { PAYMENT_NETWORKS } from '../data/paymentNetworkData'
 import {
@@ -284,9 +284,9 @@ export const NetworkComparator: React.FC = () => {
           noContainer
         />
         <div className="ml-auto">
-          <Button
-            variant={compareMode ? 'gradient' : 'outline'}
-            size="sm"
+          <RoleButton
+            emphasis="primary"
+            dense
             onClick={() => {
               setCompareMode((p) => !p)
               if (compareMode) setSelected(new Set())
@@ -294,13 +294,13 @@ export const NetworkComparator: React.FC = () => {
           >
             <BarChart3 size={16} className="mr-1" />
             {compareMode ? 'Exit Compare' : 'Compare'}
-          </Button>
+          </RoleButton>
         </div>
       </div>
 
       {/* Summary stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <CreditCard size={20} className="mx-auto text-primary mb-1" />
           <div className="type-stat">
             {cardComparison.total === null
@@ -326,12 +326,12 @@ export const NetworkComparator: React.FC = () => {
             </ul>
           )}
         </div>
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <ShieldCheck size={20} className="mx-auto text-status-success mb-1" />
           <div className="type-stat">{reviewedProfileCount}</div>
           <div className="text-xs text-muted-foreground">Evidence-Reviewed Profiles</div>
         </div>
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <TrendingUp size={20} className="mx-auto text-primary mb-1" />
           <div className="type-stat">
             {volumeComparison.totalUsdBn === null
@@ -372,7 +372,7 @@ export const NetworkComparator: React.FC = () => {
           return (
             <div
               key={net.id}
-              className={`glass-panel p-4 space-y-3 transition-all ${
+              className={`rounded-2xl border border-border bg-card p-4 space-y-3 transition-all ${
                 compareMode && isChecked ? 'ring-2 ring-primary' : ''
               }`}
             >
@@ -400,11 +400,11 @@ export const NetworkComparator: React.FC = () => {
                     </span>
                   </div>
                 </div>
-                <span
-                  className={`type-chip px-2 py-0.5 rounded-full border whitespace-nowrap ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
+                <TagChip
+                  className={`px-2 py-0.5 border whitespace-nowrap ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
                 >
                   {PQC_POSTURE_LABELS[net.pqcPosture]}
-                </span>
+                </TagChip>
               </div>
 
               {/* Stats row */}
@@ -513,7 +513,7 @@ export const NetworkComparator: React.FC = () => {
       </div>
 
       {/* Radar score rubric */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <Expander
           title="How the six radar scores are assigned (authored rubric)"
           className="border-b-0"
@@ -573,7 +573,7 @@ export const NetworkComparator: React.FC = () => {
           </div>
 
           {/* Comparison table */}
-          <div className="glass-panel overflow-x-auto">
+          <div className="rounded-2xl border border-border bg-card overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border">
@@ -592,11 +592,11 @@ export const NetworkComparator: React.FC = () => {
                     {comparedNetworks.map((net) => (
                       <td key={net.id} className="p-3 text-foreground">
                         {row === 'PQC Posture' ? (
-                          <span
-                            className={`type-chip px-2 py-0.5 rounded-full border ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
+                          <TagChip
+                            className={`px-2 py-0.5 border ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
                           >
                             {compareValue(net, row)}
-                          </span>
+                          </TagChip>
                         ) : (
                           compareValue(net, row)
                         )}
@@ -641,7 +641,7 @@ export const NetworkComparator: React.FC = () => {
           </div>
 
           {/* Radar chart overlay */}
-          <div className="glass-panel p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <h3 className="type-block-title mb-3 text-center">Illustrative Score Overlay</h3>
             <p className="text-xs text-muted-foreground mb-3 text-center">{RADAR_SCORES_NOTICE}</p>
             <p className="text-xs text-muted-foreground mb-3 text-center">

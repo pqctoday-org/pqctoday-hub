@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The Visual tab (UX grammar v2.1, section 6.2): block 6, one figure per idea. The figure carries
- * the same explainer parts in the same order: In simple terms, What this is about, Why it matters,
- * The key takeaway, What's happening. A part the lesson's summary does not have is left out, never
- * shown empty. Clicking the figure opens the picture dialog: focus stays inside it, Escape closes
- * it, the picture has its alt text, and focus returns to the control that opened it.
+ * The Visual tab: one figure per idea. The figure carries the same explainer parts in the same
+ * order: In simple terms, What this is about, Why it matters, The key takeaway, What's happening.
+ * A part the lesson's summary does not have is left out, never shown empty. Clicking the figure
+ * opens the picture dialog: focus stays inside it, Escape closes it, the picture has its alt text,
+ * and focus returns to the control that opened it.
  */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import {
@@ -19,7 +19,6 @@ import {
 } from '@/components/grammar'
 import { applyGlossaryToChildren } from '@/utils/parseGlossary'
 import { usePersonaStore } from '../../../store/usePersonaStore'
-import { MODULE_CATALOG } from '../moduleData'
 import {
   INFOGRAPHIC_SAMPLE_ASSUMPTIONS,
   type PosterVariant,
@@ -54,20 +53,20 @@ function Markdown({ children }: { children: string }) {
 
 interface ModuleVisualTabProps {
   moduleId: string
+  /** Optional interactive diagram rendered below the poster and simple-terms explainer. */
+  diagram?: ReactNode
 }
 
 const POSTER_VARIANT_OPTIONS = [
-  { value: 'technical', label: 'Technical' },
   { value: 'plain-language', label: 'Plain-Language' },
+  { value: 'technical', label: 'Technical' },
 ]
 
-export const ModuleVisualTab = ({ moduleId }: ModuleVisualTabProps) => {
+export const ModuleVisualTab = ({ moduleId, diagram }: ModuleVisualTabProps) => {
   const experienceLevel = usePersonaStore((s) => s.experienceLevel)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const curious = experienceLevel === 'curious' || selectedPersona === 'curious'
-  const defaultPlainLanguage =
-    curious || selectedPersona === 'executive' || selectedPersona === 'grc'
-  const defaultVariant: PosterVariant = defaultPlainLanguage ? 'plain-language' : 'technical'
+  const defaultVariant: PosterVariant = 'plain-language'
   const [override, setOverride] = useState<{ moduleId: string; variant: PosterVariant } | null>(
     null
   )
@@ -90,7 +89,6 @@ export const ModuleVisualTab = ({ moduleId }: ModuleVisualTabProps) => {
   const alt = infographicAltText(moduleId)
   const sampleNote = INFOGRAPHIC_SAMPLE_ASSUMPTIONS[moduleId] // eslint-disable-line security/detect-object-injection
   const figureShown = failedSrc !== src
-  const title = MODULE_CATALOG[moduleId]?.title ?? moduleId // eslint-disable-line security/detect-object-injection
 
   const body = (
     <div
@@ -98,6 +96,7 @@ export const ModuleVisualTab = ({ moduleId }: ModuleVisualTabProps) => {
         figureShown ? 'grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]' : ''
       }
     >
+      {diagram && <div className="mt-6">{diagram}</div>}
       {figureShown && (
         <figure className="m-0 self-start rounded-lg border border-border bg-muted/30 p-2 sm:p-3">
           {hasDualPoster && (
@@ -167,7 +166,7 @@ export const ModuleVisualTab = ({ moduleId }: ModuleVisualTabProps) => {
         cards={[
           {
             id: moduleId,
-            title,
+            title: 'Visual overview',
             body,
             action: {
               label: verbLabel('open'),
@@ -177,6 +176,7 @@ export const ModuleVisualTab = ({ moduleId }: ModuleVisualTabProps) => {
           },
         ]}
       />
+      {diagram && <div className="mt-6">{diagram}</div>}
       {figureShown && (
         <ImageLightbox
           open={open}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { GroupChoices, MessageView, PartyLens } from './PartyChoices'
+import { ChainDepthChoice, GroupChoices, MessageView, PartyLens } from './PartyChoices'
 
 describe('PartyChoices', () => {
   it('draws key exchange groups as check chips and puts a newly chosen group last in the party list', () => {
@@ -33,5 +33,13 @@ describe('PartyChoices', () => {
     render(<MessageView side="server" value="text" onChange={onChange} />)
     fireEvent.click(screen.getByRole('radio', { name: 'Hex' }))
     expect(onChange).toHaveBeenCalledWith('hex')
+  })
+
+  it('switches sample chain depth between 3-tier and 2-tier', () => {
+    const onChange = vi.fn()
+    render(<ChainDepthChoice side="server" value="3-tier" onChange={onChange} />)
+    expect(screen.getByRole('radio', { name: /3-tier/i })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(screen.getByRole('radio', { name: /2-tier/i }))
+    expect(onChange).toHaveBeenCalledWith('2-tier')
   })
 })

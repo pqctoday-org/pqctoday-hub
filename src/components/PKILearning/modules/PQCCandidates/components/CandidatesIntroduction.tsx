@@ -13,13 +13,13 @@ import {
   CircleDashed,
   Wrench,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { FAMILY_LIST } from '../data/families'
 import { LIFECYCLE_EVENTS } from '../data/rounds'
 import { LifecycleOutcomeExamples } from './LifecycleOutcomeExamples'
 import { WORLDWIDE_BODIES } from '../data/worldwideBodies'
 import { KPQC_CANDIDATES, CACR_CANDIDATES } from '../data/nationalCandidates'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface CandidatesIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -82,9 +82,9 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className={`type-chip px-2 py-0.5 rounded border ${badge.tone}`}>
+                    <TagChip className={`px-2 py-0.5 rounded border ${badge.tone}`}>
                       {badge.label}
-                    </span>
+                    </TagChip>
                     <span className="text-sm font-semibold text-foreground">{evt.title}</span>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">{evt.detail}</p>
@@ -336,9 +336,9 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
           </div>
         </div>
         <div className="mt-6 flex justify-end">
-          <Button variant="gradient" onClick={onNavigateToWorkshop} className="gap-2">
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-2">
             Explore the workshop <ArrowRight size={16} />
-          </Button>
+          </RoleButton>
         </div>
       </section>
 

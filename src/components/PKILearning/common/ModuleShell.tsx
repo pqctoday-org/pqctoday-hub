@@ -536,8 +536,13 @@ export const ModuleShell = ({
     embedded,
   ])
   // An address that names a tab this module does not show (an old link, or a tab that is empty)
-  // lands on Learn.
-  const shownTab = shownTabValues.includes(activeTab) ? activeTab : 'learn'
+  // lands on the opening tab (Visual on standalone, Learn when embedded).
+  const fallbackTab = embedded
+    ? shownTabValues.includes('learn')
+      ? 'learn'
+      : (shownTabValues[0] ?? 'learn')
+    : (shownTabValues[0] ?? 'learn')
+  const shownTab = shownTabValues.includes(activeTab) ? activeTab : fallbackTab
   useEffect(() => {
     if (shownTab !== activeTab) setActiveTab(shownTab)
   }, [shownTab, activeTab, setActiveTab])

@@ -8,7 +8,7 @@ import {
   type SourcingStrategy,
 } from '../data/buildBuyData'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   assessBuildBuy,
@@ -83,7 +83,10 @@ export const BuildBuyAnalyzer: React.FC = () => {
             const colors = STRATEGY_COLORS[s.id]
             const isExpanded = expandedStrategies.has(s.id)
             return (
-              <div key={s.id} className={`glass-panel overflow-hidden border ${colors.border}`}>
+              <div
+                key={s.id}
+                className={`rounded-2xl border border-border bg-card overflow-hidden border ${colors.border}`}
+              >
                 <Expander
                   title={
                     <span className="block">
@@ -165,7 +168,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
         </div>
       </div>
 
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Fictional candidate assumptions and worked costs</h3>
         <p className="text-sm text-muted-foreground">
           These editable facts describe fictional candidates, not properties inferred from a
@@ -278,7 +281,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
       </div>
 
       {/* Scoring Wizard */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-4">Decision Wizard</h3>
         <div className="space-y-4">
           {WIZARD_QUESTIONS.map((q) => (
@@ -432,17 +435,20 @@ export const BuildBuyAnalyzer: React.FC = () => {
             const colors = STRATEGY_COLORS[cs.strategy]
             const isExpanded = expandedCases.has(cs.id)
             return (
-              <div key={cs.id} className={`glass-panel overflow-hidden border ${colors.border}`}>
+              <div
+                key={cs.id}
+                className={`rounded-2xl border border-border bg-card overflow-hidden border ${colors.border}`}
+              >
                 <Expander
                   title={
                     <span className="block">
                       <span className="flex items-center gap-2">
                         <span className="font-bold text-foreground">{cs.company}</span>
-                        <span
-                          className={`type-chip font-normal px-2 py-0.5 rounded border ${colors.border} ${colors.text}`}
+                        <TagChip
+                          className={`font-normal px-2 py-0.5 rounded border ${colors.border} ${colors.text}`}
                         >
                           {cs.strategy}
-                        </span>
+                        </TagChip>
                         <span className="text-xs font-normal text-muted-foreground">
                           {cs.industry}
                         </span>

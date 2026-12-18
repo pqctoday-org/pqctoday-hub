@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { StatTiles } from '@/components/grammar'
+import { StatTiles, TagChip, RoleButton } from '@/components/grammar'
 import { Radio, ShieldAlert, CheckCircle2, AlertTriangle, Layers } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { GRID_ARCHITECTURE_ZONES, type GridDomainId } from '../data/energyGridData'
@@ -81,15 +81,15 @@ export const GridProtocolMapper: React.FC = () => {
               { id: 'medium', label: 'Medium HNDL Risk' },
             ] as const
           ).map((opt) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={opt.id}
-              variant={hndlFilter === opt.id ? 'gradient' : 'outline'}
-              size="sm"
+              dense
               aria-pressed={hndlFilter === opt.id}
               onClick={() => setHndlFilter(opt.id)}
             >
               {opt.label}
-            </Button>
+            </RoleButton>
           ))}
         </div>
         <span className="text-xs text-muted-foreground">
@@ -125,21 +125,21 @@ export const GridProtocolMapper: React.FC = () => {
                       {zone.latencyBudget}
                     </span>
                   </Button>
-                  <span
-                    className={`type-chip px-2 py-0.5 rounded border shrink-0 ${HNDL_BADGE_CLASSES[zone.hndlRisk]}`}
+                  <TagChip
+                    className={`px-2 py-0.5 rounded border shrink-0 ${HNDL_BADGE_CLASSES[zone.hndlRisk]}`}
                   >
                     HNDL: {zone.hndlRisk}
-                  </span>
+                  </TagChip>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
                   {zone.protocols.slice(0, 3).map((proto) => (
-                    <span
+                    <TagChip
                       key={proto}
-                      className="type-chip px-2 py-0.5 rounded bg-muted text-muted-foreground"
+                      className="px-2 py-0.5 rounded bg-muted text-muted-foreground"
                     >
                       {proto}
-                    </span>
+                    </TagChip>
                   ))}
                 </div>
 
@@ -169,7 +169,7 @@ export const GridProtocolMapper: React.FC = () => {
         </div>
 
         {/* Active Zone Inspector */}
-        <article className="lg:col-span-7 glass-panel p-5 space-y-4">
+        <article className="lg:col-span-7 rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-lg bg-primary/10 shrink-0">

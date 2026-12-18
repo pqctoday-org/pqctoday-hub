@@ -113,7 +113,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
         the full rotation time or actual bottleneck.
       </p>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-4">
           <Gauge size={16} className="text-primary" />
           <h3 className="type-block-title">Fleet</h3>
@@ -234,7 +234,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
         </div>
       )}
 
-      <div className="glass-panel p-4" data-testid="rotation-results">
+      <div className="rounded-2xl border border-border bg-card p-4" data-testid="rotation-results">
         <div className="flex items-center gap-2 mb-3">
           <Clock size={16} className="text-primary" />
           <h3 className="type-block-title">Partial key-update model</h3>
@@ -301,7 +301,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
         )}
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-2">
           <Info size={16} className="text-primary" />
           <h3 className="type-block-title">Harvest now, decrypt later</h3>
@@ -310,7 +310,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
       </div>
 
       {config.profile === 'smart-meter' && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 mb-3">
             <Key size={16} className="text-primary" />
             <h3 className="type-block-title">DLMS/COSEM keys in a meter</h3>

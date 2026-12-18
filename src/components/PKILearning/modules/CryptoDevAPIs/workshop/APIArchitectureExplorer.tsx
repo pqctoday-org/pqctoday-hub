@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
 import { CheckSquare, Square } from 'lucide-react'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   CRYPTO_APIS,
@@ -62,21 +62,19 @@ const APICard: React.FC<APICardProps> = ({
   }
   return (
     <div
-      className={`glass-panel overflow-hidden transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
+      className={`rounded-2xl border border-border bg-card overflow-hidden transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
     >
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="type-block-title">{api.name}</h3>
-              <span
-                className={`type-chip px-2 py-0.5 rounded-full border ${levelColors[api.abstractionLevel]}`}
-              >
+              <TagChip className={`px-2 py-0.5 border ${levelColors[api.abstractionLevel]}`}>
                 {api.abstractionLevel}-level
-              </span>
-              <span className="type-chip px-2 py-0.5 rounded-full border border-border text-muted-foreground">
+              </TagChip>
+              <TagChip className="px-2 py-0.5 border border-border text-muted-foreground">
                 {api.platform}
-              </span>
+              </TagChip>
             </div>
             <p className="text-sm text-muted-foreground mt-1">{api.description.slice(0, 100)}…</p>
           </div>
@@ -297,13 +295,13 @@ export const APIArchitectureExplorer: React.FC = () => {
 
       {/* Compare table */}
       {compareMode && compareApis.length >= 2 && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <h3 className="type-block-title mb-4">Side-by-Side Comparison</h3>
           <CompareView apis={compareApis} />
         </div>
       )}
       {compareMode && compareApis.length < 2 && (
-        <div className="glass-panel p-4 text-center text-muted-foreground text-sm">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center text-muted-foreground text-sm">
           Select 2–3 APIs using the checkboxes on their cards to compare them side-by-side.
         </div>
       )}
@@ -324,7 +322,7 @@ export const APIArchitectureExplorer: React.FC = () => {
       </div>
 
       {filtered.length === 0 && (
-        <div className="glass-panel p-8 text-center text-muted-foreground">
+        <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
           No APIs match the current filters.
         </div>
       )}

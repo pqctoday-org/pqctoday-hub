@@ -11,8 +11,7 @@ import {
   getVendorPqcStatus,
   type PQCStatusKey,
 } from '../data/networkProviderData'
-import { Button } from '@/components/ui/button'
-import { ClosedSection } from '@/components/grammar'
+import { RoleButton } from '@/components/grammar'
 import {
   MEASURED_HANDSHAKE_FACTS,
   formatBytes,
@@ -29,21 +28,11 @@ interface CollapsibleSectionProps {
   children: React.ReactNode
 }
 
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  title,
-  defaultOpen = false,
-  children,
-}) => (
-  <ClosedSection
-    id={`netsec-${title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')}`}
-    title={title}
-    defaultOpen={defaultOpen}
-  >
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children }) => (
+  <div className="border-b border-border pb-6">
+    <h2 className="type-section-title mb-3 text-heading">{title}</h2>
     <div className="space-y-4 text-sm text-foreground/80">{children}</div>
-  </ClosedSection>
+  </div>
 )
 
 interface NetworkSecurityIntroductionProps {
@@ -483,13 +472,13 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Analyze NGFW cipher policies, simulate TLS inspection, and design a PQC-ready zero trust
           architecture.

@@ -14,10 +14,10 @@ import {
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { describeIndustryBreachBaseline } from '@/data/roiBaselines'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { THREAT_ENVIRONMENT_SECTION } from '../data/threatEnvironmentSection'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -393,13 +393,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Model CRQC scenarios, build a risk register, and visualize your exposure on a heatmap.
         </p>

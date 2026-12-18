@@ -9,6 +9,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { SimPhoneTransport } from './SimPhoneTransport'
 import type { SimAutoRunPlayer } from './useSimAutoRunPlayer'
 
 const btn =
@@ -21,6 +22,7 @@ export function SimAutoRunOverlay({
   defaultCollapsed = false,
   publishHeightVar = false,
   heightVarName = '--sim-transport-h',
+  phone = false,
 }: {
   player: SimAutoRunPlayer
   /** mobile-ux-layer (WS-B3): the mobile call site passes true so the caption
@@ -48,6 +50,9 @@ export function SimAutoRunOverlay({
    *  the desktop tip card + document card use it to sit above the bar instead
    *  of underneath it. Defaults to the mobile var. */
   heightVarName?: string
+  /** The phone screens: one row of icon buttons and a progress line. The chapter's name, text
+   *  and caption are on the page itself (SimPhoneChapter), so the bar does not repeat them. */
+  phone?: boolean
 }) {
   const focus = player.phaseFocus
   const [expanded, setExpanded] = useState(!defaultCollapsed)
@@ -148,6 +153,20 @@ export function SimAutoRunOverlay({
   if (!player.running && !player.done) return null
   const pct = player.total ? Math.round((player.index / player.total) * 100) : 0
 
+  if (phone)
+    return (
+      <div
+        ref={rootRef}
+        data-testid="sim-phone-transport"
+        className="fixed inset-x-0 bottom-0 z-[60] bg-foreground px-2 pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] text-background shadow-2xl"
+      >
+        <div className="-mx-2 mb-1 h-1 bg-background/20">
+          <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+        </div>
+        <SimPhoneTransport player={player} />
+      </div>
+    )
+
   return (
     <div
       ref={rootRef}
@@ -161,7 +180,7 @@ export function SimAutoRunOverlay({
               variant="ghost"
               onClick={toggle}
               aria-expanded={expanded}
-              className="type-eyebrow flex h-auto w-full items-center justify-start gap-2 p-0 text-left font-mono font-bold text-primary hover:bg-transparent hover:text-primary/80"
+              className="type-eyebrow flex h-auto w-full items-center justify-start gap-2 p-0 text-left font-mono font-bold text-background hover:bg-transparent hover:text-background/80"
             >
               <span className="shrink-0 type-small text-background/50">{expanded ? '▾' : '▸'}</span>
               <span className="truncate">{focus.name}</span>

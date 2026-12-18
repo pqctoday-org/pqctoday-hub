@@ -17,7 +17,7 @@ import {
   Share2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, RoleButton } from '@/components/grammar'
 import { GateReason } from '@/components/shared/GateReason'
 import {
   DATA_STATE_LABELS,
@@ -121,7 +121,7 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Scenario selector */}
-      <div className="glass-panel p-3 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-3 space-y-3">
         <div>
           <p className="text-sm font-semibold text-foreground">Start with a custody pattern</p>
           <p className="text-xs text-muted-foreground">
@@ -188,7 +188,9 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
         </Expander>
       </div>
 
-      <div className={`glass-panel p-3 sm:p-5 space-y-4 border ${flow.borderClass}`}>
+      <div
+        className={`rounded-2xl border border-border bg-card p-3 sm:p-5 space-y-4 border ${flow.borderClass}`}
+      >
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <h3 className={`type-section-title ${flow.colorClass}`}>{flow.label}</h3>
           <span className="text-xs text-muted-foreground italic">{flow.tagline}</span>
@@ -502,14 +504,14 @@ export const FheHsmFlows: React.FC<FheHsmFlowsProps> = ({ initialFlowId }) => {
         >
           <ChevronLeft size={14} /> Previous scenario
         </Button>
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={() => selectFlow(Math.min(FHE_HSM_FLOWS.length - 1, idx + 1))}
           disabled={idx === FHE_HSM_FLOWS.length - 1}
           className="gap-2"
         >
           Next scenario <ChevronRight size={14} />
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

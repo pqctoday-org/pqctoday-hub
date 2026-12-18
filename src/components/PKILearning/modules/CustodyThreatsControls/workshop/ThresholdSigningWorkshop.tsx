@@ -137,7 +137,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
       />
 
       {/* §5b Toggle */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="type-block-title flex items-center gap-2">
             <Cpu size={16} className="text-primary" aria-hidden="true" />
@@ -279,7 +279,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
       </div>
 
       {/* DKG + Per-Party Policy Controls */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="type-block-title flex items-center gap-2">
             <KeyRound size={16} className="text-primary" aria-hidden="true" />

@@ -5,6 +5,7 @@ import { Shield, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DEFENCE_OPTIONS, SYSTEM_PROFILES } from '../data/defencePlannerData'
 import { ClaimLine } from '../components/ClaimLine'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 export const DefencePlanner: React.FC = () => {
   const [profileId, setProfileId] = useState<string>(SYSTEM_PROFILES[0].id)
@@ -30,7 +31,7 @@ export const DefencePlanner: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={20} className="text-primary" />
@@ -46,16 +47,16 @@ export const DefencePlanner: React.FC = () => {
 
         <div className="flex flex-wrap gap-2" role="group" aria-label="Sample system profiles">
           {SYSTEM_PROFILES.map((p) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={p.id}
               type="button"
-              variant={p.id === profile.id ? 'gradient' : 'outline'}
               onClick={() => setProfileId(p.id)}
               className="text-xs"
               aria-pressed={p.id === profile.id}
             >
               {p.name}
-            </Button>
+            </RoleButton>
           ))}
         </div>
 
@@ -88,9 +89,9 @@ export const DefencePlanner: React.FC = () => {
                   <span className="type-eyebrow text-primary">{opt.layer}</span>
                   <div className="flex items-center gap-1.5">
                     {recommended ? (
-                      <span className="type-chip px-1.5 py-0.5 rounded bg-status-info/15 text-status-info border border-status-info/30">
+                      <TagChip className="px-1.5 py-0.5 rounded bg-status-info/15 text-status-info border border-status-info/30">
                         Priority for system
-                      </span>
+                      </TagChip>
                     ) : null}
                     {active ? <CheckCircle2 size={14} className="text-status-success" /> : null}
                   </div>

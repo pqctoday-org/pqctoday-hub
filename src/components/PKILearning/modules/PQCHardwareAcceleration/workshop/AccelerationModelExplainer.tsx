@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { MODELS, type AccelModel, type Fit, type ModelId } from '../data/models'
 import { ModelVisual } from './ModelVisuals'
 import { GpuFitExample, KernelFitExamples } from './ModelFitExamples'
+import { RoleButton } from '@/components/grammar'
 
 const FIT_STYLE: Record<Fit, { label: string; cls: string }> = {
   strong: { label: 'Strong', cls: 'bg-success/15 text-status-success border-success/40' },
@@ -44,7 +45,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-3">
+      <div className="rounded-2xl border border-border bg-card p-3">
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
           {MODELS.map((m, i) => (
             <Button
@@ -66,7 +67,9 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
         </div>
       </div>
 
-      <div className={`glass-panel p-5 space-y-4 border ${model.borderClass}`}>
+      <div
+        className={`rounded-2xl border border-border bg-card p-5 space-y-4 border ${model.borderClass}`}
+      >
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <h3 className={`type-block-title ${model.colorClass}`}>{model.label}</h3>
           <span className="text-xs text-muted-foreground italic">{model.tagline}</span>
@@ -155,14 +158,14 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
         >
           <ChevronLeft size={14} /> Previous model
         </Button>
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={() => setIdx(Math.min(MODELS.length - 1, idx + 1))}
           disabled={idx === MODELS.length - 1}
           className="gap-2"
         >
           Next model <ChevronRight size={14} />
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

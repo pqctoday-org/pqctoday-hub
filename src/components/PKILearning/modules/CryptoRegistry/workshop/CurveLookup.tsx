@@ -26,7 +26,7 @@ export function CurveLookup() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <Waypoints size={18} className="text-primary" />
           <h3 className="type-block-title">Resolve a curve name or OID</h3>
@@ -60,7 +60,7 @@ export function CurveLookup() {
       </div>
 
       {searched && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           {match ? (
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-status-success">

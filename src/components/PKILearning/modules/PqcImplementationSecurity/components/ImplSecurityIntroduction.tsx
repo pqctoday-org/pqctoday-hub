@@ -13,7 +13,7 @@ import {
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface ImplSecurityIntroductionProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -296,10 +296,10 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               Ready to inspect timing leaks, audit FO implicit rejection, and budget masking costs?
             </span>
           </div>
-          <Button variant="gradient" size="sm" onClick={() => onNavigateToWorkshop(0)}>
+          <RoleButton emphasis="primary" dense onClick={() => onNavigateToWorkshop(0)}>
             Launch Workshop
             <ArrowRight size={14} className="ml-1.5" />
-          </Button>
+          </RoleButton>
         </div>
       </section>
 

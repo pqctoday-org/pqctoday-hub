@@ -15,6 +15,7 @@ import {
 } from '../data/pqcSupportData'
 import { CRYPTO_APIS } from '../data/apiData'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 type FamilyFilter = 'All' | 'KEM' | 'Signature' | 'Hash-based Sig'
 type StatusFilter = 'All' | MatrixStatus
@@ -163,7 +164,7 @@ export const PQCSupportMatrix: React.FC = () => {
 
           {/* Cell detail panel */}
           {selectedDetail && selectedCell && (
-            <div className="glass-panel p-4 border-l-4 border-primary">
+            <div className="rounded-2xl border border-border bg-card p-4 border-l-4 border-primary">
               <div className="flex items-start justify-between">
                 <div>
                   <h4 className="type-block-title">
@@ -305,11 +306,11 @@ export const PQCSupportMatrix: React.FC = () => {
                     </td>
                     <td className="p-2 whitespace-nowrap text-foreground">{row.algorithm}</td>
                     <td className="p-2">
-                      <span
-                        className={`type-chip px-2 py-0.5 rounded border whitespace-nowrap ${SUPPORT_STATUS_COLORS[row.status]}`}
+                      <TagChip
+                        className={`px-2 py-0.5 rounded border whitespace-nowrap ${SUPPORT_STATUS_COLORS[row.status]}`}
                       >
                         {SUPPORT_STATUS_LABELS[row.status]}
-                      </span>
+                      </TagChip>
                     </td>
                     <td className="p-2 text-muted-foreground">{row.minVersion}</td>
                     <td className="p-2 text-xs text-muted-foreground space-y-1">
@@ -377,7 +378,7 @@ export const PQCSupportMatrix: React.FC = () => {
                 return (
                   <div key={i} className="relative mb-4">
                     <div className="absolute left-[-29px] w-3 h-3 rounded-full bg-primary border-2 border-background top-1.5" />
-                    <div className="glass-panel p-3">
+                    <div className="rounded-2xl border border-border bg-card p-3">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-mono text-xs text-muted-foreground">
                           {event.date}
@@ -389,12 +390,12 @@ export const PQCSupportMatrix: React.FC = () => {
                       <p className="text-sm text-muted-foreground mt-1">{event.event}</p>
                       <div className="flex flex-wrap gap-1 mt-2">
                         {event.algorithms.map((a) => (
-                          <span
+                          <TagChip
                             key={a}
-                            className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
+                            className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
                           >
                             {a}
-                          </span>
+                          </TagChip>
                         ))}
                       </div>
                     </div>

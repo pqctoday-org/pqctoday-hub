@@ -43,12 +43,14 @@ beforeEach(() => {
 })
 
 describe('ModuleShell', () => {
-  it('renders the header, the Learn slot, and standard tabs', () => {
+  it('renders the header, opens on Visual first, and switches to the Learn slot', () => {
     renderShell(<ModuleShell manifest={base} learn={<div>LEARN BODY</div>} />)
     expect(screen.getByRole('heading', { name: 'Test Module' })).toBeInTheDocument()
     expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
-    expect(screen.getByText('LEARN BODY')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Visual' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Learn' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
+    expect(screen.getByText('LEARN BODY')).toBeInTheDocument()
   })
 
   // Moved here from PKILearningView's utility row (2026-08-02), which was
@@ -231,6 +233,7 @@ describe('ModuleShell', () => {
   })
 
   it('passes a nav api to function slots (goToWorkshop switches tab)', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     const parts = [{ id: 's1', title: 'Step 1: One', description: 'd', icon: FlaskConical }]
     renderShell(
       <ModuleShell
@@ -245,6 +248,7 @@ describe('ModuleShell', () => {
   })
 
   it('goToWorkshop(step) jumps to a specific workshop step', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     const parts = [
       { id: 's1', title: 'Step 1: One', description: 'd', icon: FlaskConical },
       { id: 's2', title: 'Step 2: Two', description: 'd', icon: FlaskConical },
@@ -262,6 +266,7 @@ describe('ModuleShell', () => {
   })
 
   it('Reset clears the exercise prefill (config), matching the originals', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
     const parts = [{ id: 's1', title: 'Step 1: One', description: 'd', icon: FlaskConical }]
     renderShell(
@@ -304,6 +309,7 @@ describe('ModuleShell', () => {
   }
 
   it('fires onReset (to clear FC-held cross-tab state) once on a CONFIRMED reset', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     const ok = vi.spyOn(window, 'confirm').mockReturnValue(true)
     const onReset = vi.fn()
     renderShell(onResetTree(onReset))
@@ -314,6 +320,7 @@ describe('ModuleShell', () => {
   })
 
   it('does NOT fire onReset when the reset confirm is cancelled', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     const cancel = vi.spyOn(window, 'confirm').mockReturnValue(false)
     const onReset = vi.fn()
     renderShell(onResetTree(onReset))
@@ -341,6 +348,7 @@ describe('ModuleShell', () => {
   })
 
   it('does NOT clear the exercise prefill when the reset confirm is cancelled', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     const cancel = vi.spyOn(window, 'confirm').mockReturnValue(false)
     const parts = [{ id: 's1', title: 'Step 1: One', description: 'd', icon: FlaskConical }]
     renderShell(
@@ -411,12 +419,12 @@ describe('useModuleProgress', () => {
     <MemoryRouter>{children}</MemoryRouter>
   )
 
-  it('starts on learn / step 0 and advances workshop steps and tabs', () => {
+  it('starts on visual / step 0 and advances workshop steps and tabs', () => {
     const { result } = renderHook(
       () => useModuleProgress('test-mod', { steps: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] }),
       { wrapper }
     )
-    expect(result.current.activeTab).toBe('learn')
+    expect(result.current.activeTab).toBe('visual')
     expect(result.current.currentPart).toBe(0)
     expect(result.current.workshopDot).toBe(false)
 
@@ -425,5 +433,18 @@ describe('useModuleProgress', () => {
 
     act(() => result.current.handleTabChange('workshop'))
     expect(result.current.activeTab).toBe('workshop')
+  })
+
+  it('defaults to learn when embedded in the simulation without an explicit tab', () => {
+    const embedWrapper = ({ children }: { children: React.ReactNode }) => (
+      <MemoryRouter>
+        <EmbeddedLearnProvider>{children}</EmbeddedLearnProvider>
+      </MemoryRouter>
+    )
+    const { result } = renderHook(
+      () => useModuleProgress('test-mod', { steps: [{ id: 'a' }, { id: 'b' }] }),
+      { wrapper: embedWrapper }
+    )
+    expect(result.current.activeTab).toBe('learn')
   })
 })

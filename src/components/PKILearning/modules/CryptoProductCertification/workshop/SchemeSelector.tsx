@@ -11,7 +11,6 @@
  */
 import { useMemo, useState, type FC } from 'react'
 import { CheckCircle2, CircleHelp, MinusCircle, XCircle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import type { CertWorkshopStepProps } from '../data/types'
 import {
@@ -29,6 +28,7 @@ import {
   type SelectorAnswerId,
 } from '../data/coreData'
 import { Callout, FictionalBadge } from '../components/sections/CoreSections'
+import { RoleButton } from '@/components/grammar'
 
 const CUSTOMER_IDS = ANCHOR_SCENARIO.customers.map((c) => c.id)
 
@@ -82,7 +82,7 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel space-y-2 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-2 p-5">
         <h3 className="type-section-title">Which scheme answers the question?</h3>
         <p className="text-sm text-muted-foreground">
           The {ANCHOR_SCENARIO.name} <FictionalBadge /> is sold to four customers. Each one asks a
@@ -92,7 +92,10 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
       </div>
 
       {/* Part A */}
-      <section className="glass-panel space-y-4 p-5" aria-labelledby="selector-part-a">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-4 p-5"
+        aria-labelledby="selector-part-a"
+      >
         <h4 id="selector-part-a" className="type-block-title">
           Part A — Customer applicability
         </h4>
@@ -107,15 +110,15 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
           />
           <div className="flex gap-2" role="group" aria-label="Delivery model">
             {(['appliance', 'cloud'] as const).map((d) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={d}
-                size="sm"
-                variant={deployment === d ? 'gradient' : 'outline'}
+                dense
                 aria-pressed={deployment === d}
                 onClick={() => setDeployment(d)}
               >
                 {d === 'appliance' ? 'Appliance' : 'Multi-tenant cloud'}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -161,28 +164,31 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
       </section>
 
       {/* Part B */}
-      <section className="glass-panel space-y-4 p-5" aria-labelledby="selector-part-b">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-4 p-5"
+        aria-labelledby="selector-part-b"
+      >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h4 id="selector-part-b" className="type-block-title">
             Part B — Match each claim to the record that can answer it
           </h4>
           <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant={filter === 'timed' ? 'gradient' : 'outline'}
+            <RoleButton
+              emphasis="primary"
+              dense
               aria-pressed={filter === 'timed'}
               onClick={() => setFilter('timed')}
             >
               4 core claims
-            </Button>
-            <Button
-              size="sm"
-              variant={filter === 'all' ? 'gradient' : 'outline'}
+            </RoleButton>
+            <RoleButton
+              emphasis="primary"
+              dense
               aria-pressed={filter === 'all'}
               onClick={() => setFilter('all')}
             >
               All {SELECTOR_CLAIMS.length} claims
-            </Button>
+            </RoleButton>
           </div>
         </div>
         {isCustomer(filter) ? (
@@ -208,15 +214,15 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
                   aria-label={`Answer for claim ${i + 1}`}
                 >
                   {SELECTOR_ANSWERS.map((a) => (
-                    <Button
+                    <RoleButton
+                      emphasis="primary"
                       key={a.id}
-                      size="sm"
-                      variant={chosen === a.id ? 'gradient' : 'outline'}
+                      dense
                       aria-pressed={chosen === a.id}
                       onClick={() => setAnswers((prev) => ({ ...prev, [c.id]: a.id }))}
                     >
                       {a.label}
-                    </Button>
+                    </RoleButton>
                   ))}
                 </div>
                 {done ? (

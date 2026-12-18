@@ -39,7 +39,10 @@ export function CertManagerSampleLab() {
     'sample-review.json': policyInput,
   }
   return (
-    <section aria-label="Pinned cert-manager ML-DSA sample" className="glass-panel p-4 space-y-4">
+    <section
+      aria-label="Pinned cert-manager ML-DSA sample"
+      className="rounded-2xl border border-border bg-card p-4 space-y-4"
+    >
       <h3 className="type-block-title">Issue and renew an ML-DSA certificate</h3>
       <p className="text-sm font-semibold">{CERT_MANAGER_SAMPLE.stage}</p>
       <p className="text-sm text-muted-foreground">

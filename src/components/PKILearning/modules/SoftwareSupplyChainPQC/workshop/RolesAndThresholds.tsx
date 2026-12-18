@@ -8,7 +8,6 @@
  */
 import { useState } from 'react'
 import { Users, ShieldAlert, ShieldCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { ClaimLine } from '../components/ClaimLine'
 import {
   MAX_KEYS,
@@ -18,6 +17,7 @@ import {
   uptaneOutcome,
   type UptaneAttackerControl,
 } from '../data/updateFrameworkData'
+import { RoleButton } from '@/components/grammar'
 
 type Mode = 'tuf' | 'uptane'
 
@@ -45,16 +45,16 @@ const NumberChoice = ({
     <p className="text-xs text-muted-foreground">{label}</p>
     <div className="flex gap-1" role="group" aria-label={label}>
       {options.map((n) => (
-        <Button
+        <RoleButton
+          emphasis="primary"
           key={n}
           type="button"
-          variant={value === n ? 'gradient' : 'outline'}
           onClick={() => onChange(n)}
           className="px-2.5 py-1 text-xs"
           aria-pressed={value === n}
         >
           {n}
-        </Button>
+        </RoleButton>
       ))}
     </div>
   </div>
@@ -91,7 +91,7 @@ export const RolesAndThresholds = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Users size={20} className="text-primary" />
@@ -104,24 +104,24 @@ export const RolesAndThresholds = () => {
           </div>
         </div>
         <div className="flex gap-1.5" role="group" aria-label="Framework">
-          <Button
+          <RoleButton
+            emphasis="primary"
             type="button"
-            variant={mode === 'tuf' ? 'gradient' : 'outline'}
             onClick={() => setMode('tuf')}
             className="px-3 py-1 text-xs"
             aria-pressed={mode === 'tuf'}
           >
             TUF roles
-          </Button>
-          <Button
+          </RoleButton>
+          <RoleButton
+            emphasis="primary"
             type="button"
-            variant={mode === 'uptane' ? 'gradient' : 'outline'}
             onClick={() => setMode('uptane')}
             className="px-3 py-1 text-xs"
             aria-pressed={mode === 'uptane'}
           >
             Uptane repositories
-          </Button>
+          </RoleButton>
         </div>
       </section>
 
@@ -131,7 +131,11 @@ export const RolesAndThresholds = () => {
             const s = roles[r.id]
             const can = attackerCanSign(s.held, s.threshold)
             return (
-              <section key={r.id} className="glass-panel p-6 space-y-3" aria-live="polite">
+              <section
+                key={r.id}
+                className="rounded-2xl border border-border bg-card p-6 space-y-3"
+                aria-live="polite"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="type-block-title">{r.name} role</h4>
                   <span
@@ -182,57 +186,60 @@ export const RolesAndThresholds = () => {
             )
           })}
           {!anyCanSign ? (
-            <section className="glass-panel p-6 space-y-3">
+            <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
               <ClaimLine id="SC-3.8" />
             </section>
           ) : null}
         </>
       ) : (
         <>
-          <section className="glass-panel p-6 space-y-4">
+          <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground">The attacker controls</p>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Attacker control">
                 {CONTROL_OPTIONS.map((o) => (
-                  <Button
+                  <RoleButton
+                    emphasis="primary"
                     key={o.id}
                     type="button"
-                    variant={control === o.id ? 'gradient' : 'outline'}
                     onClick={() => setControl(o.id)}
                     className="px-3 py-1 text-xs"
                     aria-pressed={control === o.id}
                   >
                     {o.label}
-                  </Button>
+                  </RoleButton>
                 ))}
               </div>
             </div>
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground">The ECU</p>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="ECU verification">
-                <Button
+                <RoleButton
+                  emphasis="primary"
                   type="button"
-                  variant={fullVerification ? 'gradient' : 'outline'}
                   onClick={() => setFullVerification(true)}
                   className="px-3 py-1 text-xs"
                   aria-pressed={fullVerification}
                 >
                   Performs full verification
-                </Button>
-                <Button
+                </RoleButton>
+                <RoleButton
+                  emphasis="primary"
                   type="button"
-                  variant={!fullVerification ? 'gradient' : 'outline'}
                   onClick={() => setFullVerification(false)}
                   className="px-3 py-1 text-xs"
                   aria-pressed={!fullVerification}
                 >
                   Does not
-                </Button>
+                </RoleButton>
               </div>
             </div>
           </section>
 
-          <section className="glass-panel p-6 space-y-3" aria-live="polite">
+          <section
+            className="rounded-2xl border border-border bg-card p-6 space-y-3"
+            aria-live="polite"
+          >
             <p className="font-semibold text-foreground">
               {outcome.insideAssumption
                 ? 'This is inside the attacker the standard assumes.'

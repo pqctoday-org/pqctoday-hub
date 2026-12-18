@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface MigrationProgramExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -80,14 +80,10 @@ export const MigrationProgramExercises: React.FC<MigrationProgramExercisesProps>
                   <span className="text-primary mr-2">{idx + 1}.</span>
                   {exercise.title}
                 </h3>
-                <Button
-                  variant="outline"
-                  size="sm"
+                <ExerciseStepButton
+                  stepIndex={exercise.primaryStep}
                   onClick={() => onNavigateToWorkshop(exercise.primaryStep)}
-                  className="shrink-0"
-                >
-                  {exercise.primaryStepLabel} &rarr;
-                </Button>
+                />
               </div>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div>
@@ -101,9 +97,7 @@ export const MigrationProgramExercises: React.FC<MigrationProgramExercisesProps>
         </div>
 
         <div className="mt-6 flex justify-end">
-          <Button variant="gradient" onClick={() => onNavigateToWorkshop()} className="px-6 py-2">
-            Open Workshop &rarr;
-          </Button>
+          <ExerciseStepButton stepIndex={0} onClick={() => onNavigateToWorkshop()} />
         </div>
       </div>
     </div>

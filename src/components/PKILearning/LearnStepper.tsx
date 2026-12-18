@@ -66,7 +66,11 @@ export const LearnStepper = ({ steps }: LearnStepperProps) => {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+          if (
+            entry.isIntersecting &&
+            entry.intersectionRatio >= 0.5 &&
+            (entry.target as HTMLElement).getAttribute('data-section-open') !== 'false'
+          ) {
             const id = (entry.target as HTMLElement).dataset.sectionId
             if (id) markLearnSectionRead(moduleId, id)
           }

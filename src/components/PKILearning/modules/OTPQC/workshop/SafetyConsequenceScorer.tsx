@@ -18,6 +18,7 @@ import {
   type RiskLevel,
 } from '../data/consequenceData'
 import { SECTOR_LABEL } from '../data/roadmapData'
+import { TagChip } from '@/components/grammar'
 
 interface SafetyConsequenceScorerProps {
   results: ConsequenceResult[]
@@ -150,11 +151,9 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
               <span className="text-sm font-bold text-foreground leading-tight">{s.name}</span>
               <span className="flex items-center gap-2 mt-1">
                 <span className="type-stat">{r.compound}</span>
-                <span
-                  className={`type-chip px-1.5 py-0.5 rounded border ${levelColor(r.riskLevel)}`}
-                >
+                <TagChip className={`px-1.5 py-0.5 rounded border ${levelColor(r.riskLevel)}`}>
                   {r.riskLevel}
-                </span>
+                </TagChip>
               </span>
               <span className="type-small text-muted-foreground">default inputs</span>
             </Button>
@@ -162,7 +161,7 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
         })}
       </div>
 
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title flex items-center gap-2">
           <Zap size={16} className="text-status-warning" /> {scenario.name} — attack paths
         </h3>
@@ -194,7 +193,7 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
         </div>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Shield size={16} className="text-primary" /> Inputs
         </h3>
@@ -247,7 +246,7 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
         </div>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3">Illustrative safety scenario score</h3>
         <p className="text-xs text-muted-foreground mb-3">
           These authored factors combine selected cryptographic weaknesses with existing
@@ -333,7 +332,7 @@ export const SafetyConsequenceScorer: React.FC<SafetyConsequenceScorerProps> = (
         )}
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <CheckCircle2 size={16} className="text-status-success" /> Recommended actions
         </h3>

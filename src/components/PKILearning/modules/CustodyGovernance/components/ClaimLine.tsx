@@ -9,6 +9,7 @@ import {
   type AnalysisClaimId,
   type SourceClaimId,
 } from '../data/sourceClaims'
+import { TagChip } from '@/components/grammar'
 
 const FORCE_LABELS: Record<(typeof SOURCE_CLAIMS)[SourceClaimId]['force'], string> = {
   'binding-statute': 'Binding Statute / Rule',
@@ -37,13 +38,13 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boo
     <div className={ruled ? 'border-t border-border pt-3' : undefined} data-claim={id}>
       <div className="flex flex-wrap items-center gap-1.5 mb-1">
         {chip ? (
-          <span className="inline-block type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
+          <TagChip className="inline-block px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
             {chip}
-          </span>
+          </TagChip>
         ) : null}
-        <span className="inline-block type-chip px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border">
+        <TagChip className="inline-block px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border">
           {forceLabel}
-        </span>
+        </TagChip>
       </div>
       <p className="text-sm text-foreground">{claim.text}</p>
       <p className="text-xs text-muted-foreground mt-1">
@@ -67,9 +68,9 @@ export const AnalysisLine: React.FC<{ id: AnalysisClaimId; title?: string }> = (
       data-analysis-claim={id}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded border bg-chip-info-bg text-chip-info-fg border-chip-info-border">
+        <TagChip className="inline-flex items-center gap-1 px-2 py-0.5 rounded border bg-chip-info-bg text-chip-info-fg border-chip-info-border">
           <ShieldAlert size={11} aria-hidden="true" /> {entry.kind} · as of {entry.asOfDate}
-        </span>
+        </TagChip>
         {title ? <span className="text-xs font-semibold text-foreground">{title}</span> : null}
       </div>
       <p className="text-sm text-foreground">{entry.text}</p>

@@ -152,7 +152,7 @@ for (const theme of ['light', 'dark'] as const) {
     test('A Library record opened from a Learn lesson is the same bottom sheet', async ({
       page,
     }) => {
-      await page.goto('/learn/stateful-signatures')
+      await page.goto('/learn/stateful-signatures?tab=learn')
       const box = page.getByRole('region', { name: 'Related resources' })
       await box.scrollIntoViewIfNeeded({ timeout: 30_000 })
       await box.getByRole('button', { name: /^Elsewhere on the Hub/ }).click()

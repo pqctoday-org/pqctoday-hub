@@ -16,6 +16,13 @@ interface HybridCASetupProps {
   onCAGenerated?: (cas: { classical: CAResult | null; pqc: CAResult | null }) => void
 }
 
+const pemToDerSize = (pem: string): number => {
+  const b64 = pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')
+  if (!b64) return 0
+  const padding = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0
+  return Math.floor((b64.length * 3) / 4) - padding
+}
+
 export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) => {
   const [classicalCA, setClassicalCA] = useState<CAResult | null>(null)
   const [pqcCA, setPqcCA] = useState<CAResult | null>(null)
@@ -134,8 +141,10 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="text-center bg-muted/50 rounded-lg p-3">
-                    <div className="type-stat">{ca.pem.length}</div>
-                    <div className="type-small text-muted-foreground">Cert PEM chars</div>
+                    <div className="type-stat">{pemToDerSize(ca.pem).toLocaleString()}</div>
+                    <div className="type-small text-muted-foreground">
+                      Cert DER bytes ({ca.pem.length.toLocaleString()} PEM chars)
+                    </div>
                   </div>
                   <div className="text-center bg-muted/50 rounded-lg p-3">
                     <div className="type-stat">{ca.timingMs.toFixed(0)}</div>

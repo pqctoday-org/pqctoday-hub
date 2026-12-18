@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The City's 3D colours, in one place. three.js materials, lights and fog take a colour value,
-// not a CSS class, and cannot read the theme tokens, so these stay literal here; this is the one
-// World file the colour ratchet allows (grammarGuards.baseline.json). Anything drawn in the page
-// itself (panels, legend, labels) uses theme tokens instead.
+// not a CSS class, and cannot read the theme tokens, so these stay literal here. Anything drawn
+// in the page itself (panels, legend, labels) uses theme tokens instead.
 
 /** The scene: ground, roads, water, rail, and the Protected / Quantum tints. */
 export const PALETTE = {

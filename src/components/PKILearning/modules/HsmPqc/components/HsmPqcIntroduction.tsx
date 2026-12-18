@@ -28,12 +28,12 @@ import {
   KEY_SIZE_COMPARISONS,
 } from '../data/hsmConstants'
 import { HSM_VENDORS, STATUS_LABELS, getVendorPqcSupportStatus } from '../data/hsmVendorData'
-import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { HARDWARE_MAINTENANCE_SECTION } from '../data/hardwareMaintenanceSection'
+import { RoleButton } from '@/components/grammar'
 
 interface HsmPqcIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -1605,9 +1605,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               the interactive workshop.
             </p>
           </div>
-          <Button variant="gradient" onClick={onNavigateToWorkshop} className="shrink-0">
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="shrink-0">
             Open Workshop <ArrowRight size={14} className="ml-1" />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 

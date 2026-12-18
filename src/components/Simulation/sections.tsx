@@ -5,7 +5,7 @@
  * columns, the "next move" decision card, and the End-Quarter report modal.
  * No store access — everything arrives via props.
  */
-import { Fragment, useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Workbench, Expander } from '@/components/grammar'
@@ -198,6 +198,33 @@ interface DecisionCard {
   kind?: StepKind
 }
 
+/**
+ * What to do after a right call. The phone shows the control below this line and finishes most
+ * steps in place, so it names the action; the board shows it above and opens the resource.
+ */
+export function nextStepText(kind: StepKind, onPhone: boolean): string {
+  if (kind === 'measure')
+    return `Next: meet the target shown ${onPhone ? 'below' : 'above'}. The step completes when the run reaches it.`
+  if (!onPhone)
+    return 'Next: open the unlocked resource above to complete this step and earn credit before ending the quarter.'
+  switch (kind) {
+    case 'learn':
+      return 'Next: open the lesson below, then mark it complete.'
+    case 'activity':
+      return 'Next: read the brief below and file it.'
+    case 'workshop':
+      return 'Next: see the result below and log it.'
+    case 'architecture':
+      return 'Next: choose a pattern for the connections below.'
+    case 'catalog':
+      return 'Next: open the list below, then mark it complete.'
+    case 'recurrence':
+      return 'Next: repeat this check in another quarter, as shown below.'
+    default:
+      return 'Next: open the resource below. Opening it completes the step.'
+  }
+}
+
 export function DecisionSection({
   phaseId,
   ctx,
@@ -224,6 +251,7 @@ export function DecisionSection({
   onShowProgress,
   note,
   activityAlreadyDecided,
+  revealOutcome = false,
 }: {
   phaseId: PhaseId
   ctx: MoveCtx
@@ -286,6 +314,10 @@ export function DecisionSection({
   /** 09-28 (content plan P5): a context note for the next move (e.g. the
    *  architecture step needs more decisions than are unlocked yet). */
   note?: ReactNode
+  /** Phone only: after a pick, bring the result onto the screen and move focus to it, and put
+   *  the step's control under it. The options fill a phone, so the result landed below the
+   *  fold. An answer restored from a saved run does not scroll. */
+  revealOutcome?: boolean
 }) {
   // W3: the persisted attempt is the source of truth, but the component also
   // holds its own submitted-pick so single-attempt semantics survive even
@@ -302,6 +334,25 @@ export function DecisionSection({
     setPrevAttempt(attempt)
     if (prevAttempt && !attempt) setLocalPick(null)
   }
+
+  const sectionRef = useRef<HTMLDivElement>(null)
+  const outcomeRef = useRef<HTMLDivElement>(null)
+  const [pickCount, setPickCount] = useState(0)
+  useEffect(() => {
+    const el = outcomeRef.current
+    if (!revealOutcome || pickCount === 0 || !el) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+    el.focus({ preventScroll: true })
+  }, [pickCount, revealOutcome])
+  // The next question replaces the one just finished: show it from its top.
+  const moveKey = nextMove ? `${phaseId}:${nextMove.act.id}:${nextMove.step.to}` : phaseId
+  const shownMoveRef = useRef(moveKey)
+  useEffect(() => {
+    if (shownMoveRef.current === moveKey) return
+    shownMoveRef.current = moveKey
+    if (revealOutcome) sectionRef.current?.scrollIntoView?.({ block: 'start' })
+  }, [moveKey, revealOutcome])
 
   // wrong-move pool: context-aware traps (SIM_MOVES) + framework Common Failures.
   const ctxTraps = (SIM_MOVES[phaseId] ?? [])
@@ -399,6 +450,7 @@ export function DecisionSection({
             markSimResume()
             if (s.kind === 'reference' && s.refId) onVisitRef(s.refId)
           }}
+          data-step-link
           className="flex items-center gap-2.5 rounded-md border border-success/40 bg-card px-3 py-2 hover:bg-muted/60"
         >
           <span
@@ -454,6 +506,7 @@ export function DecisionSection({
               // and the guard here stops the consequence callbacks re-firing.
               if (chosen != null) return
               setLocalPick({ key: attemptKey, index: i })
+              setPickCount((n) => n + 1)
               onDecide?.(attemptKey, i, c.correct)
               if (!c.correct) {
                 // WS-16 / PR-5: record which Common Failure the player fell for —
@@ -498,9 +551,9 @@ export function DecisionSection({
           ✓ Right call — {chosenCard.detail}
         </div>
         <div className="mt-1 type-small leading-snug text-foreground">
-          Next: open {stepsToRun.length > 1 ? 'each unlocked resource' : 'the unlocked resource'}{' '}
-          above to complete this step and earn credit before ending the quarter.
+          {nextStepText(step.kind, revealOutcome)}
         </div>
+        {revealOutcome && <div className="mt-2 flex flex-col gap-2">{stepAction}</div>}
       </div>
     ) : chosenCard ? (
       <div className="rounded-lg border border-destructive bg-destructive/5 p-3">
@@ -576,7 +629,7 @@ export function DecisionSection({
     ) : null
 
   return (
-    <div className="mb-4">
+    <div ref={sectionRef} className="mb-4 scroll-mt-20">
       {/* Block 10, the workbench: the options are the controls, the step the pick opens is the run
           bar, and what the pick means is the instrument. */}
       <Workbench
@@ -619,8 +672,25 @@ export function DecisionSection({
             {options}
           </>
         }
-        run={showStepAction ? <div className="flex flex-col gap-2">{stepAction}</div> : null}
-        instrument={outcome}
+        run={
+          showStepAction && !revealOutcome ? (
+            <div className="flex flex-col gap-2">{stepAction}</div>
+          ) : null
+        }
+        instrument={
+          outcome && revealOutcome ? (
+            <div
+              ref={outcomeRef}
+              tabIndex={-1}
+              data-testid="decision-outcome"
+              className="scroll-mt-20 outline-none"
+            >
+              {outcome}
+            </div>
+          ) : (
+            outcome
+          )
+        }
       />
     </div>
   )
@@ -685,7 +755,7 @@ export function QuarterReport({
           <div className="type-eyebrow font-mono text-sim-micro font-bold text-background">
             Quarter Report
           </div>
-          <div className="mt-0.5 type-stat font-extrabold">
+          <div className="mt-0.5 type-stat font-extrabold text-background">
             {report.from} → {report.to}
           </div>
         </div>

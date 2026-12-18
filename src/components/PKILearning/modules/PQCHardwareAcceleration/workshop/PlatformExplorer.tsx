@@ -77,7 +77,7 @@ export const PlatformExplorer: React.FC = () => {
         {PLATFORM_ORDER.map((p) => {
           const pl = PLATFORMS[p] // eslint-disable-line security/detect-object-injection
           return (
-            <div key={p} className="glass-panel p-3 space-y-1.5">
+            <div key={p} className="rounded-2xl border border-border bg-card p-3 space-y-1.5">
               <div className="flex items-center gap-2">
                 <span className={`w-3 h-3 rounded-sm ${BAR_CLASS[p]}`} aria-hidden />
                 <span className="text-sm font-bold text-foreground">{pl.label}</span>
@@ -110,7 +110,7 @@ export const PlatformExplorer: React.FC = () => {
       </div>
 
       {/* Algorithm picker */}
-      <div className="glass-panel p-3 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-3 space-y-2">
         <div className="text-xs font-bold text-muted-foreground">Pick an algorithm</div>
         <div className="flex flex-wrap gap-2">
           {SIGN_BENCH_0927.map((r) => (
@@ -132,7 +132,7 @@ export const PlatformExplorer: React.FC = () => {
       </div>
 
       {/* Chart / table */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h4 className="type-block-title">{algo} — signatures per second</h4>
           <div className="flex gap-1">
@@ -243,7 +243,7 @@ export const PlatformExplorer: React.FC = () => {
       </div>
 
       {/* Engine update: 09-24 -> 09-26 */}
-      <div className="glass-panel p-5 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
         <h4 className="type-block-title flex items-center gap-2">
           <RefreshCw size={16} className="text-primary" /> Same boards, two days later: the software
           update
@@ -326,7 +326,7 @@ export const PlatformExplorer: React.FC = () => {
       </div>
 
       {/* One feature on/off, M4 Pro */}
-      <div className="glass-panel p-5 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
         <h4 className="type-block-title flex items-center gap-2">
           <ToggleRight size={16} className="text-primary" /> Switch one thing on, measure again (M4
           Pro)
@@ -403,7 +403,7 @@ export const PlatformExplorer: React.FC = () => {
 
       {/* Three lessons from the numbers */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div className="glass-panel p-4 space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
           <h4 className="type-block-title">1 · Same scheme, opposite winner</h4>
           <table className="w-full text-xs">
             <thead>
@@ -445,7 +445,7 @@ export const PlatformExplorer: React.FC = () => {
           </p>
         </div>
 
-        <div className="glass-panel p-4 space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
           <h4 className="type-block-title">2 · Lattice vs hash: a 5,000× gap</h4>
           <p className="text-xs text-muted-foreground leading-relaxed">
             On the CPUs, ML-DSA-65 signs <strong>more than 5,000× faster</strong> than
@@ -456,7 +456,7 @@ export const PlatformExplorer: React.FC = () => {
           </p>
         </div>
 
-        <div className="glass-panel p-4 space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
           <h4 className="type-block-title flex items-center gap-1.5">
             <Cpu size={14} /> 3 · Core generation, same instructions
           </h4>

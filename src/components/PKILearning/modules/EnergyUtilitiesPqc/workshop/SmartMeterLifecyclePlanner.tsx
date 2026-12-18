@@ -41,7 +41,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Asset Selector */}
-      <div className="glass-panel p-5 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
         <h3 className="type-block-title">1. Choose Field Asset Class</h3>
         <div
           role="group"
@@ -73,7 +73,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
       </div>
 
       {/* Sliders */}
-      <div className="glass-panel p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="rounded-2xl border border-border bg-card p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="space-y-2">
           <label
             htmlFor="deploy-year-input"
@@ -206,7 +206,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
 
       {/* Two-Track Strategy Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-        <div className="glass-panel p-4 space-y-1.5">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-1.5">
           <div className="flex items-center gap-1.5 font-semibold text-foreground">
             <Clock size={14} className="text-primary shrink-0" />
             <span>Hardware Constraint</span>
@@ -216,7 +216,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
           </p>
         </div>
 
-        <div className="glass-panel p-4 space-y-1.5 border-primary/30">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-1.5 border-primary/30">
           <div className="flex items-center gap-1.5 font-semibold text-foreground">
             <Shield size={14} className="text-primary shrink-0" />
             <span>Track 1: Interim Compensating Control</span>
@@ -224,7 +224,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
           <p className="text-foreground/90 leading-relaxed">{selectedAsset.interimMitigation}</p>
         </div>
 
-        <div className="glass-panel p-4 space-y-1.5">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-1.5">
           <div className="flex items-center gap-1.5 font-semibold text-foreground">
             <CheckCircle2 size={14} className="text-status-success shrink-0" />
             <span>Track 2: Hardware Replacement &amp; RFP</span>

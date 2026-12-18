@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { AGILITY_PATTERNS } from '../data/agilityPatternsData'
 
@@ -54,7 +54,10 @@ export const CryptoAgilityPatterns: React.FC = () => {
           if (!hasExamples) return null
 
           return (
-            <div key={pattern.id} className="glass-panel overflow-hidden">
+            <div
+              key={pattern.id}
+              className="rounded-2xl border border-border bg-card overflow-hidden"
+            >
               <Expander
                 title={
                   <span className="flex items-center gap-3">
@@ -112,9 +115,9 @@ export const CryptoAgilityPatterns: React.FC = () => {
                         (ex, i) => (
                           <div key={i} className="mb-3">
                             <div className="flex items-center gap-2 mb-1">
-                              <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
+                              <TagChip className="px-2 py-0.5 rounded border border-border text-muted-foreground">
                                 {ex.language}
-                              </span>
+                              </TagChip>
                             </div>
                             <pre className="glass-panel-row p-3 overflow-x-auto text-sm font-mono text-foreground leading-relaxed">
                               <code>{ex.code}</code>
@@ -137,7 +140,7 @@ export const CryptoAgilityPatterns: React.FC = () => {
       </div>
 
       {/* Summary table */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3">Pattern Selection Guide</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
@@ -156,17 +159,11 @@ export const CryptoAgilityPatterns: React.FC = () => {
                   </td>
                   <td className="p-2 text-muted-foreground">{p.whenToUse[0]}</td>
                   <td className="p-2">
-                    <span
-                      className={`type-chip px-2 py-0.5 rounded border ${
-                        idx < 2
-                          ? 'bg-status-success/10 text-status-success border-status-success/40'
-                          : idx < 4
-                            ? 'bg-status-warning/10 text-status-warning border-status-warning/40'
-                            : 'bg-status-error/10 text-status-error border-status-error/40'
-                      }`}
+                    <TagChip
+                      className={`px-2 py-0.5 rounded border ${idx < 2 ? 'bg-status-success/10 text-status-success border-status-success/40' : idx < 4 ? 'bg-status-warning/10 text-status-warning border-status-warning/40' : 'bg-status-error/10 text-status-error border-status-error/40'}`}
                     >
                       {idx < 2 ? 'Low' : idx < 4 ? 'Medium' : 'High'}
-                    </span>
+                    </TagChip>
                   </td>
                 </tr>
               ))}

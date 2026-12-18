@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -100,9 +100,9 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
           <div key={scenario.id} className="glass-panel p-5 space-y-3">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <h3 className="type-block-title">{scenario.title}</h3>
-              <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
+              <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                 {scenario.badge}
-              </span>
+              </TagChip>
             </div>
 
             <p className="text-sm text-muted-foreground">{scenario.description}</p>
@@ -111,18 +111,14 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
               <strong className="text-foreground">What to observe:</strong> {scenario.observe}
             </div>
 
-            <Button
-              variant="ghost"
+            <ExerciseStepButton
+              stepIndex={scenario.config.step}
+              prefills={Object.keys(scenario.config).some((k) => k !== 'step')}
               onClick={() => {
                 onSetWorkshopConfig?.(scenario.config)
                 onNavigateToWorkshop()
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors text-sm font-medium max-md:min-h-touch"
-            >
-              <Play size={13} />
-              Go to Workshop Step {scenario.config.step + 1}
-              <ArrowRight size={13} />
-            </Button>
+            />
           </div>
         ))}
       </div>

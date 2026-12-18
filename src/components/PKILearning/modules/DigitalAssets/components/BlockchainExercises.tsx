@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface BlockchainExercisesProps {
   onNavigateToWorkshop: (chain?: string) => void
@@ -110,22 +111,19 @@ export const BlockchainExercises: React.FC<BlockchainExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepId={scenario.chain}
                 onClick={() => onNavigateToWorkshop(scenario.chain)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
-              >
-                <Play size={14} fill="currentColor" /> Load & Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -143,13 +141,13 @@ export const BlockchainExercises: React.FC<BlockchainExercisesProps> = ({
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="secondary"
             onClick={() => navigate('/learn/quiz?category=digital-assets')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

@@ -16,6 +16,7 @@ import { PQCLiveComparisonFlow } from './PQCLiveComparisonFlow'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 const DIGITAL_ASSETS_KAT_SPECS: KatTestSpec[] = [
   {
@@ -1039,22 +1040,22 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
             Previous
           </Button>
           {currentPart < PARTS.length - 1 ? (
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={() => setCurrentPart((p) => Math.min(PARTS.length - 1, p + 1))}
               className="flex items-center gap-2 px-4 py-2 rounded-lg transition-colors text-sm font-medium"
             >
               Next
               <ChevronRight size={16} />
-            </Button>
+            </RoleButton>
           ) : (
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={onBack}
               className="flex items-center gap-2 px-4 py-2 rounded-lg transition-colors text-sm font-medium"
             >
               Complete ✓
-            </Button>
+            </RoleButton>
           )}
         </div>
       )}

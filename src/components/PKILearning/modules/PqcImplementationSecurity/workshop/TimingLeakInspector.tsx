@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { AlertTriangle, CheckCircle2, Code2, ShieldAlert, Wrench } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { TIMING_LEAK_PATTERNS } from '../data/implSecurityData'
+import { RoleButton } from '@/components/grammar'
 
 type ViewMode = 'compare' | 'vulnerable' | 'fixed'
 
@@ -39,16 +39,16 @@ export const TimingLeakInspector: React.FC = () => {
                 { id: 'fixed', label: 'Constant-Time Fix' },
               ] as const
             ).map((mode) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={mode.id}
-                variant={viewMode === mode.id ? 'gradient' : 'outline'}
-                size="sm"
+                dense
                 aria-pressed={viewMode === mode.id}
                 onClick={() => setViewMode(mode.id)}
                 className="h-7 px-2.5 text-xs max-md:min-h-touch"
               >
                 {mode.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -62,9 +62,9 @@ export const TimingLeakInspector: React.FC = () => {
             const isSelected = pattern.id === active.id
             const isReviewed = reviewedIds.includes(pattern.id)
             return (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={pattern.id}
-                variant={isSelected ? 'gradient' : 'outline'}
                 aria-pressed={isSelected}
                 onClick={() => setSelectedId(pattern.id)}
                 className="h-auto py-3 px-3.5 text-left justify-start items-start flex-col gap-1 whitespace-normal"
@@ -78,14 +78,14 @@ export const TimingLeakInspector: React.FC = () => {
                 <span className="type-small opacity-85">
                   {pattern.algorithm} · {pattern.leakClass} · {pattern.severity}
                 </span>
-              </Button>
+              </RoleButton>
             )
           })}
         </div>
       </div>
 
       {/* Active Pattern Detail */}
-      <div className="glass-panel p-5 space-y-5">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -99,15 +99,15 @@ export const TimingLeakInspector: React.FC = () => {
             <h3 className="type-block-title">{active.title}</h3>
           </div>
 
-          <Button
-            variant={isActiveReviewed ? 'outline' : 'gradient'}
-            size="sm"
+          <RoleButton
+            emphasis="primary"
+            dense
             aria-pressed={isActiveReviewed}
             onClick={() => toggleReviewed(active.id)}
           >
             <CheckCircle2 size={14} className="mr-1.5" />
             {isActiveReviewed ? 'Reviewed' : 'Mark Reviewed'}
-          </Button>
+          </RoleButton>
         </div>
 
         {/* Code Comparison Panels */}

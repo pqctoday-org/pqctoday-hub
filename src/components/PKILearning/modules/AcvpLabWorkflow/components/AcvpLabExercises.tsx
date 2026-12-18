@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { CheckCircle2, Play, XCircle } from 'lucide-react'
+import { CheckCircle2, XCircle } from 'lucide-react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
 import { CONCEPT_CHECKS } from '../data/conceptChecks'
 import { Cite } from './Cite'
 import { ReviewStatusNotice } from './ReviewStatusNotice'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface AcvpLabExercisesProps {
   onOpenWorkshopStep: (step: number) => void
@@ -50,14 +51,7 @@ export const AcvpLabExercises: React.FC<AcvpLabExercisesProps> = ({ onOpenWorksh
                 <h3 className="type-block-title">{g.title}</h3>
                 <p className="text-sm text-muted-foreground">{g.task}</p>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="shrink-0"
-                onClick={() => onOpenWorkshopStep(g.step)}
-              >
-                <Play className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Open step
-              </Button>
+              <ExerciseStepButton stepIndex={g.step} onClick={() => onOpenWorkshopStep(g.step)} />
             </div>
           ))}
         </div>

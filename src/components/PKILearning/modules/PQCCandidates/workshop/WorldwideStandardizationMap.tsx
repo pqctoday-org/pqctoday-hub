@@ -4,6 +4,7 @@ import { Globe, ExternalLink, GitMerge, Link2, Layers } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { WORLDWIDE_BODIES, type StandardsBody } from '../data/worldwideBodies'
 import { NATIONAL_CANDIDATES } from '../data/nationalCandidates'
+import { TagChip } from '@/components/grammar'
 
 const RELATION_LABEL: Record<string, { label: string; tone: string; icon: React.ReactNode }> = {
   parallel: {
@@ -38,7 +39,7 @@ export const WorldwideStandardizationMap: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title flex items-center gap-2 mb-2">
           <Globe size={16} className="text-primary" /> Where the worldwide tracks intersect
         </h3>
@@ -53,7 +54,7 @@ export const WorldwideStandardizationMap: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Bodies grid */}
-        <div className="glass-panel p-4 space-y-2 max-h-[500px] overflow-y-auto">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2 max-h-[500px] overflow-y-auto">
           {/* NIST anchor */}
           <div className="w-full text-left rounded-md border border-primary/40 bg-primary/10 p-3">
             <div className="flex items-center justify-between gap-2 mb-1">
@@ -82,11 +83,11 @@ export const WorldwideStandardizationMap: React.FC = () => {
               >
                 <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
                   <span className="text-sm font-bold text-foreground">{body.name}</span>
-                  <span
-                    className={`type-chip inline-flex items-center gap-1 px-2 py-0.5 rounded border ${relation.tone}`}
+                  <TagChip
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border ${relation.tone}`}
                   >
                     {relation.icon} {relation.label}
-                  </span>
+                  </TagChip>
                 </div>
                 <div className="type-eyebrow font-mono text-muted-foreground mb-1">
                   {body.region} · {STAGE_LABEL[body.stage]}
@@ -98,7 +99,7 @@ export const WorldwideStandardizationMap: React.FC = () => {
         </div>
 
         {/* Selected body detail */}
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           {selected ? (
             <>
               <div className="flex items-baseline justify-between gap-2 flex-wrap">
@@ -108,15 +109,15 @@ export const WorldwideStandardizationMap: React.FC = () => {
                 </span>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span
-                  className={`type-chip inline-flex items-center gap-1 px-2 py-0.5 rounded border ${RELATION_LABEL[selected.nistRelation].tone}`}
+                <TagChip
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border ${RELATION_LABEL[selected.nistRelation].tone}`}
                 >
                   {RELATION_LABEL[selected.nistRelation].icon}{' '}
                   {RELATION_LABEL[selected.nistRelation].label} to NIST
-                </span>
-                <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
+                </TagChip>
+                <TagChip className="px-2 py-0.5 rounded border border-border text-muted-foreground">
                   {STAGE_LABEL[selected.stage]}
-                </span>
+                </TagChip>
               </div>
               <p className="text-sm text-foreground/85 italic leading-relaxed">{selected.role}</p>
               <p className="text-sm text-foreground/80 leading-relaxed">{selected.detail}</p>

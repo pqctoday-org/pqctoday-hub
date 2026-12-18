@@ -21,9 +21,9 @@ import {
   Package,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { SYSTEMS_ENGINEERING_PRACTICE_SECTION } from '../data/systemsEngineeringPracticeSection'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -820,13 +820,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={onNavigateToWorkshop}
               className="px-6 py-3 min-h-touch font-bold rounded-lg transition-colors"
             >
               Start the Workshop <ArrowRight size={16} className="inline ml-1" />
-            </Button>
+            </RoleButton>
             <Link
               to="/learn/pqc-business-case"
               className="px-6 py-3 min-h-touch font-bold rounded-lg border border-border hover:bg-muted transition-colors inline-flex items-center gap-2 text-foreground"

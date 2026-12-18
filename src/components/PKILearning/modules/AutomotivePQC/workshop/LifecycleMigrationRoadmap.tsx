@@ -30,7 +30,7 @@ import type {
   AutomotiveComplianceMilestone,
 } from '../data/lifecycleComplianceData'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -86,7 +86,7 @@ const ConfigPanel: React.FC<{
   crqcArrivalYear,
   setCrqcArrivalYear,
 }) => (
-  <div className="glass-panel p-4 space-y-5">
+  <div className="rounded-2xl border border-border bg-card p-4 space-y-5">
     <h4 className="type-block-title flex items-center gap-2">
       <Target size={16} className="text-primary" />
       Scenario Configuration
@@ -210,7 +210,7 @@ const TimelineVisualization: React.FC<{
   const otaYears = result.otaUpgradeYears
 
   return (
-    <div className="glass-panel p-4 space-y-4">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
       <h4 className="type-block-title flex items-center gap-2">
         <Calendar size={16} className="text-primary" />
         Vehicle Lifecycle Timeline
@@ -320,13 +320,13 @@ const VulnerabilitySummary: React.FC<{
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div className="glass-panel p-3 text-center">
+      <div className="rounded-2xl border border-border bg-card p-3 text-center">
         <Clock size={18} className="mx-auto text-primary mb-1" />
         <div className="type-stat">{result.vehicleEndYear}</div>
         <div className="text-xs text-muted-foreground">Vehicle End Year</div>
       </div>
 
-      <div className="glass-panel p-3 text-center">
+      <div className="rounded-2xl border border-border bg-card p-3 text-center">
         {result.isVulnerable ? (
           <ShieldAlert size={18} className="mx-auto text-status-error mb-1" />
         ) : (
@@ -340,13 +340,13 @@ const VulnerabilitySummary: React.FC<{
         <div className="text-xs text-muted-foreground">Vulnerable Years</div>
       </div>
 
-      <div className="glass-panel p-3 text-center">
+      <div className="rounded-2xl border border-border bg-card p-3 text-center">
         <Radio size={18} className="mx-auto text-primary mb-1" />
         <div className="type-stat">{result.otaUpgradeWindows}</div>
         <div className="text-xs text-muted-foreground">Pre-CRQC OTA Opportunities</div>
       </div>
 
-      <div className="glass-panel p-3 text-center">
+      <div className="rounded-2xl border border-border bg-card p-3 text-center">
         {needsPqcFromFactory ? (
           <AlertTriangle size={18} className="mx-auto text-status-warning mb-1" />
         ) : (
@@ -369,7 +369,7 @@ const RegulatoryTimeline: React.FC<{
 }> = ({ milestones }) => {
   if (milestones.length === 0) {
     return (
-      <div className="glass-panel p-6 text-center">
+      <div className="rounded-2xl border border-border bg-card p-6 text-center">
         <Info size={24} className="mx-auto text-muted-foreground mb-2" />
         <p className="text-sm text-muted-foreground">
           No regulatory milestones found for this region.
@@ -379,7 +379,7 @@ const RegulatoryTimeline: React.FC<{
   }
 
   return (
-    <div className="glass-panel p-4 space-y-4">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
       <h4 className="type-block-title flex items-center gap-2">
         <Award size={16} className="text-primary" />
         Regulatory Milestones
@@ -409,31 +409,31 @@ const RegulatoryTimeline: React.FC<{
                   <span className="text-xs font-mono font-bold text-primary">
                     {m.year} {m.quarter}
                   </span>
-                  <span className={`type-chip px-1.5 py-0.5 rounded ${style.classes}`}>
+                  <TagChip className={`px-1.5 py-0.5 rounded ${style.classes}`}>
                     {style.label}
-                  </span>
+                  </TagChip>
                   <span className="type-small text-muted-foreground">{m.authority}</span>
                   {m.confidence === 'projected' && (
-                    <span className="type-chip px-1.5 py-0.5 rounded bg-status-warning/20 text-status-warning">
+                    <TagChip className="px-1.5 py-0.5 rounded bg-status-warning/20 text-status-warning">
                       Projected
-                    </span>
+                    </TagChip>
                   )}
                   {m.confidence === 'in-development' && (
-                    <span className="type-chip px-1.5 py-0.5 rounded bg-status-info/20 text-status-info">
+                    <TagChip className="px-1.5 py-0.5 rounded bg-status-info/20 text-status-info">
                       In Development
-                    </span>
+                    </TagChip>
                   )}
                 </div>
                 <h5 className="type-block-title">{m.name}</h5>
                 <p className="text-xs text-muted-foreground mt-1">{m.description}</p>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {m.affectedSystems.map((sys, i) => (
-                    <span
+                    <TagChip
                       key={i}
-                      className="type-chip px-1.5 py-0.5 bg-muted rounded text-muted-foreground"
+                      className="px-1.5 py-0.5 bg-muted rounded text-muted-foreground"
                     >
                       {sys}
-                    </span>
+                    </TagChip>
                   ))}
                 </div>
               </div>
@@ -447,7 +447,7 @@ const RegulatoryTimeline: React.FC<{
 
 /** Single HSM tier card */
 const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
-  <div className="glass-panel p-4 space-y-3">
+  <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
     <div className="flex items-start gap-2">
       <Server size={16} className="text-primary shrink-0 mt-0.5" />
       <div>
@@ -479,12 +479,12 @@ const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
       <span className="text-xs text-muted-foreground">Typical Vendors</span>
       <div className="flex flex-wrap gap-1 mt-1">
         {tier.typicalVendors.map((v, i) => (
-          <span
+          <TagChip
             key={i}
-            className="type-chip px-1.5 py-0.5 bg-primary/10 text-primary rounded border border-primary/20"
+            className="px-1.5 py-0.5 bg-primary/10 text-primary rounded border border-primary/20"
           >
             {v}
-          </span>
+          </TagChip>
         ))}
       </div>
     </div>
@@ -493,9 +493,9 @@ const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
       <span className="text-xs text-muted-foreground">Key Types</span>
       <div className="flex flex-wrap gap-1 mt-1">
         {tier.keyTypes.map((k, i) => (
-          <span key={i} className="type-chip px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
+          <TagChip key={i} className="px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
             {k}
-          </span>
+          </TagChip>
         ))}
       </div>
     </div>
@@ -513,7 +513,7 @@ const LifecyclePhaseDetail: React.FC<{
   isExpanded: boolean
   onToggle: () => void
 }> = ({ phase, isExpanded, onToggle }) => (
-  <div className="glass-panel overflow-hidden">
+  <div className="rounded-2xl border border-border bg-card overflow-hidden">
     <Expander
       title={
         <span className="flex items-center gap-3">

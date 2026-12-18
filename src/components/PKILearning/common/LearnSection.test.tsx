@@ -40,9 +40,9 @@ describe('LearnSection deep linking', () => {
     expect(screen.getByText('settlement body copy')).toBeInTheDocument()
   })
 
-  it('stays collapsed when the URL does not name it and the panel starts closed', () => {
+  it('keeps body in DOM so LearnReader owns folding and Find in page reaches it', () => {
     renderAt('/learn/emv-payment-pqc', false)
-    expect(screen.queryByText('settlement body copy')).not.toBeInTheDocument()
+    expect(screen.getByText('settlement body copy')).toBeInTheDocument()
   })
 
   it('opens when named via ?section=', () => {
@@ -55,9 +55,9 @@ describe('LearnSection deep linking', () => {
     expect(screen.getByText('settlement body copy')).toBeInTheDocument()
   })
 
-  it('does not open for a different section id when it starts closed', () => {
+  it('keeps body mounted for a different section id (folding is owned by LearnReader)', () => {
     renderAt('/learn/emv-payment-pqc?section=card-auth', false)
-    expect(screen.queryByText('settlement body copy')).not.toBeInTheDocument()
+    expect(screen.getByText('settlement body copy')).toBeInTheDocument()
   })
 
   it('renders the anchor the workshop scroll-to cues rely on', () => {

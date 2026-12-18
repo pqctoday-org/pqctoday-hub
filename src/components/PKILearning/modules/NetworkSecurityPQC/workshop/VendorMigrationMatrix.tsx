@@ -82,15 +82,15 @@ export const VendorMigrationMatrix: React.FC = () => {
 
       {/* Readiness Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <div className="type-stat text-status-success">{readinessBreakdown.ga}</div>
           <div className="type-small text-muted-foreground">GA Support</div>
         </div>
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <div className="type-stat text-primary">{readinessBreakdown.beta}</div>
           <div className="type-small text-muted-foreground">Beta / Preview</div>
         </div>
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <div className="type-stat text-status-warning">{readinessBreakdown.roadmap}</div>
           <div className="type-small text-muted-foreground">On Roadmap</div>
         </div>
@@ -116,7 +116,7 @@ export const VendorMigrationMatrix: React.FC = () => {
       </div>
 
       {/* Desktop Table */}
-      <div className="glass-panel overflow-hidden hidden md:block">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead className="bg-muted/50">
@@ -280,7 +280,7 @@ export const VendorMigrationMatrix: React.FC = () => {
           const pqcLabel = PQC_STATUS_LABELS[getVendorPqcStatus(vendor)]
           const isExpanded = expandedId === vendor.id
           return (
-            <div key={vendor.id} className="glass-panel p-4">
+            <div key={vendor.id} className="rounded-2xl border border-border bg-card p-4">
               <div className="flex items-start justify-between gap-2 mb-3">
                 <div>
                   <div className="text-sm font-bold text-foreground">{vendor.vendor}</div>
@@ -335,7 +335,7 @@ export const VendorMigrationMatrix: React.FC = () => {
       </div>
 
       {filteredVendors.length === 0 && (
-        <div className="glass-panel p-8 text-center">
+        <div className="rounded-2xl border border-border bg-card p-8 text-center">
           <p className="text-muted-foreground text-sm">
             No vendors match the selected filter. Try a different filter criterion.
           </p>

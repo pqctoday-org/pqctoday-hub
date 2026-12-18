@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Info } from 'lucide-react'
 import { getStandard } from '@/data/standardsRegistry'
 import { SOURCE_CLAIMS, type SourceClaimId } from '../data/sourceClaims'
+import { TagChip } from '@/components/grammar'
 
 /** A sentence the lesson makes about a named document, with the document edition and place it rests on. */
 export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boolean }> = ({
@@ -17,9 +18,9 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boo
   return (
     <div className={ruled ? 'border-t border-border pt-3' : undefined} data-claim={id}>
       {chip ? (
-        <span className="inline-block type-chip px-2 py-0.5 rounded border mb-1 bg-primary/10 text-primary border-primary/30">
+        <TagChip className="inline-block px-2 py-0.5 rounded border mb-1 bg-primary/10 text-primary border-primary/30">
           {chip}
-        </span>
+        </TagChip>
       ) : null}
       <p className="text-sm text-foreground">{claim.text}</p>
       <p className="text-xs text-muted-foreground mt-1">

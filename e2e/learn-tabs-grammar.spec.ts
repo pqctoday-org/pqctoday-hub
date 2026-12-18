@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-const ORDER = ['Learn', 'Visual', 'Workshop', 'Exercises', 'References', 'Tools & Products']
+const ORDER = ['Visual', 'Learn', 'Workshop', 'Exercises', 'References', 'Tools & Products']
 
 async function noSeriousViolations(page: Page) {
   await injectAxe(page)
@@ -97,7 +97,7 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByRole('tab', { name: 'Workshop' }).click()
       await expect(page).toHaveURL(/tab=workshop/)
       await page.goBack()
-      await expect(page.getByRole('tab', { name: 'Learn' })).toHaveAttribute(
+      await expect(page.getByRole('tab', { name: 'Visual' })).toHaveAttribute(
         'aria-selected',
         'true'
       )

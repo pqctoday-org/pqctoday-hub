@@ -17,6 +17,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { TOKENIZATION_FLOWS, MOBILE_WALLETS } from '../data/tokenizationData'
 import { assessTokenizationProtection } from '../data/tokenizationAssessment'
 import type { TokenizationStep, MobileWalletId } from '../data/emvConstants'
+import { TagChip } from '@/components/grammar'
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -133,7 +134,7 @@ export const TokenizationExplorer: React.FC = () => {
       </div>
 
       {/* ── TSP Flow Description ───────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-1">{selectedFlow.name}</div>
         <p className="text-xs text-muted-foreground">{selectedFlow.description}</p>
         <p className="text-xs text-muted-foreground mt-3">
@@ -147,7 +148,7 @@ export const TokenizationExplorer: React.FC = () => {
       </div>
 
       {/* ── Animated Provisioning Sequence ─────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="text-sm font-bold text-foreground">Provisioning Flow</div>
           <div className="flex items-center gap-2">
@@ -197,7 +198,7 @@ export const TokenizationExplorer: React.FC = () => {
       </div>
 
       {/* ── Mobile Wallet Detail Card ──────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Smartphone size={16} className="text-primary" />
           <div className="text-sm font-bold text-foreground">{selectedWallet.name}</div>
@@ -221,12 +222,12 @@ export const TokenizationExplorer: React.FC = () => {
             </div>
             <div className="flex flex-wrap gap-1">
               {selectedWallet.biometricAuth.map((method) => (
-                <span
+                <TagChip
                   key={method}
-                  className="type-chip bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
+                  className="bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
                 >
                   {method}
-                </span>
+                </TagChip>
               ))}
             </div>
           </div>
@@ -254,7 +255,7 @@ export const TokenizationExplorer: React.FC = () => {
       </div>
 
       {/* ── Summary Panel ──────────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">Vulnerability Summary</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="text-center p-3">
@@ -337,15 +338,15 @@ function ProvisioningStepCard({
           <span className="text-sm font-bold text-foreground">{step.label}</span>
         </div>
         {step.quantumVulnerable ? (
-          <span className="inline-flex items-center gap-1 type-chip rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
+          <TagChip className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
             <ShieldAlert size={10} />
             Classical public-key exposure
-          </span>
+          </TagChip>
         ) : (
-          <span className="inline-flex items-center gap-1 type-chip rounded px-1.5 py-0.5 bg-muted text-muted-foreground border border-border">
+          <TagChip className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 bg-muted text-muted-foreground border border-border">
             {assessment === 'not-assessed' ? <CircleHelp size={10} /> : <ShieldCheck size={10} />}
             {assessment === 'not-assessed' ? 'Not assessed' : 'Symmetric-only in this sample'}
-          </span>
+          </TagChip>
         )}
       </div>
 

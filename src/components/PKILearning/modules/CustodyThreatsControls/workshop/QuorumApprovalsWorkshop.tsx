@@ -199,7 +199,7 @@ export const QuorumApprovalsWorkshop: React.FC = () => {
         ]}
       />
 
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="type-block-title flex items-center gap-2">
             <Users size={16} className="text-primary" aria-hidden="true" />

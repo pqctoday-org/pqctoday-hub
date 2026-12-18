@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { AlertTriangle, CheckCircle2, ClipboardCheck, ShieldAlert } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useModuleStore } from '@/store/useModuleStore'
 import { TVLA_EVIDENCE_ITEMS } from '../data/implSecurityData'
+import { RoleButton } from '@/components/grammar'
 
 export type EvidenceAnswer = 'yes' | 'no' | 'unknown'
 
@@ -79,7 +79,10 @@ export const TvlaEvidenceScope: React.FC = () => {
         {TVLA_EVIDENCE_ITEMS.map((item) => {
           const current = answers[item.id] ?? 'unknown'
           return (
-            <article key={item.id} className="glass-panel p-5 space-y-3">
+            <article
+              key={item.id}
+              className="rounded-2xl border border-border bg-card p-5 space-y-3"
+            >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1 flex-1 min-w-[220px]">
                   <span className="type-eyebrow text-primary">{item.domainLabel}</span>
@@ -98,16 +101,16 @@ export const TvlaEvidenceScope: React.FC = () => {
                       { value: 'unknown', label: 'Unknown' },
                     ] as const
                   ).map((opt) => (
-                    <Button
+                    <RoleButton
+                      emphasis="primary"
                       key={opt.value}
-                      variant={current === opt.value ? 'gradient' : 'outline'}
-                      size="sm"
+                      dense
                       aria-pressed={current === opt.value}
                       onClick={() => setAnswer(item.id, opt.value)}
                       className="h-8 px-3 text-xs max-md:min-h-touch"
                     >
                       {opt.label}
-                    </Button>
+                    </RoleButton>
                   ))}
                 </div>
               </div>
@@ -138,7 +141,7 @@ export const TvlaEvidenceScope: React.FC = () => {
       </div>
 
       {/* Record Workshop Step Completion */}
-      <div className="glass-panel p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border border-border bg-card p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-muted-foreground">
           {savedNotice ? (
             <span className="text-status-success font-semibold">
@@ -151,10 +154,10 @@ export const TvlaEvidenceScope: React.FC = () => {
             </span>
           )}
         </div>
-        <Button variant="gradient" size="sm" onClick={handleRecordCompletion}>
+        <RoleButton emphasis="primary" dense onClick={handleRecordCompletion}>
           <ClipboardCheck size={14} className="mr-1.5" />
           Complete TVLA Evidence Review
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

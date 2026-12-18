@@ -182,4 +182,65 @@ describe('openssh-real mapping', () => {
     // and isn't a member of SshHostKeyAlg at all, so there's nothing to assert here —
     // TypeScript itself refuses a call with an invalid id.
   })
+
+  // OpenSSH 10.6p2 build: the second real hybrid KEX and the hybrid host key.
+  it('treats sntrup761x25519-sha512 and ssh-mldsa44-ed25519 as real choices', () => {
+    expect(isRealCombo('sntrup761x25519-sha512', 'ssh-mldsa-65')).toBe(true)
+    expect(isRealCombo('sntrup761x25519-sha512', 'ssh-mldsa44-ed25519')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-mldsa44-ed25519')).toBe(true)
+    expect(isRealCombo('sntrup761x25519-sha512', 'ecdsa-sha2-nistp256')).toBe(true)
+    // The model has no sntrup761 and the binary has no modeled-only names.
+    expect(isRealCombo('sntrup761x25519-sha512', 'ssh-ed25519')).toBe(false)
+    expect(isRealCombo('mlkem1024-sha384', 'ssh-mldsa44-ed25519')).toBe(false)
+  })
+
+  it('maps a real sntrup761 run with the hybrid host key from the negotiated names', () => {
+    const r = mapRealEventsToResult(
+      [
+        { evType: 'host_key_sign', payload: '{"sig_len":2484}' },
+        // The requested names differ on purpose: the negotiated ones must win.
+        { evType: 'kex_start', payload: '{"kex":"requested-kex","hostkey":"requested-key"}' },
+        {
+          evType: 'newkeys',
+          payload:
+            '{"hostsign":"C_Sign","kex_negotiated":"sntrup761x25519-sha512","hostkey_negotiated":"ssh-mldsa44-ed25519"}',
+        },
+        { evType: 'user_key_sign', payload: '{"user_sig_len":2511}' },
+        { evType: 'userauth_success', payload: '{"user":"pqcuser","usersign":"C_Sign"}' },
+      ],
+      0,
+      300
+    )
+    expect(r.connection_ok).toBe(true)
+    expect(r.kex_algorithm).toBe('sntrup761x25519-sha512')
+    expect(r.host_key_algorithm).toBe('ssh-mldsa44-ed25519')
+    expect(r.quantum_safe).toBe(true)
+    expect(r.kex_share_bytes).toBe(1190) // RFC 9941: 1158-byte public key + 32
+    expect(r.kex_reply_share_bytes).toBe(1071) // RFC 9941: 1039-byte ciphertext + 32
+    expect(r.host_pubkey_bytes).toBe(1344)
+    expect(r.host_sig_bytes).toBe(2484)
+    // RFC 9941 keeps the ECDH message names.
+    expect(r.wire_packets.map((p) => p.msgType)).toContain('SSH_MSG_KEX_ECDH_INIT')
+    expect(canBuildNativeSshRecipe(r)).toBe(false)
+  })
+
+  it('marks a post-quantum key exchange with a classical host key as not quantum-safe', () => {
+    const r = mapRealEventsToResult(
+      [
+        { evType: 'host_key_sign', payload: '{"sig_len":64}' },
+        {
+          evType: 'kex_start',
+          payload: '{"kex":"mlkem768x25519-sha256","hostkey":"ecdsa-sha2-nistp256"}',
+        },
+        { evType: 'newkeys', payload: '{"hostsign":"C_Sign"}' },
+        { evType: 'user_key_sign', payload: '{"user_sig_len":100}' },
+        { evType: 'userauth_success', payload: '{"user":"pqcuser","usersign":"C_Sign"}' },
+      ],
+      0,
+      100
+    )
+    expect(r.connection_ok).toBe(true)
+    expect(r.quantum_safe).toBe(false)
+    expect(canBuildNativeSshRecipe(r)).toBe(false)
+  })
 })

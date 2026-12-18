@@ -18,7 +18,7 @@ const COLUMNS = [
 
 export const FpkiProfilePair = () => (
   <div className="space-y-6">
-    <section className="glass-panel p-6">
+    <section className="rounded-2xl border border-border bg-card p-6">
       <div className="flex items-center gap-3">
         <div className="p-2 rounded-lg bg-primary/10">
           <FileBadge size={20} className="text-primary" />
@@ -37,7 +37,10 @@ export const FpkiProfilePair = () => (
       {COLUMNS.map(({ key, tone }) => {
         const p = FPKI_PROFILE_PAIR[key]
         return (
-          <section key={key} className={`glass-panel p-5 border ${tone}`}>
+          <section
+            key={key}
+            className={`rounded-2xl border border-border bg-card p-5 border ${tone}`}
+          >
             <h4 className="type-block-title">{p.label}</h4>
             <p className="mt-1 text-xs text-muted-foreground">{p.status}</p>
             <dl className="mt-3 space-y-2 text-sm">
@@ -61,7 +64,7 @@ export const FpkiProfilePair = () => (
       })}
     </div>
 
-    <section className="glass-panel p-6 border-l-4 border-l-status-warning">
+    <section className="rounded-2xl border border-border bg-card p-6 border-l-4 border-l-status-warning">
       <p className="text-sm">
         <AlertTriangle size={14} className="inline mr-1.5 -mt-0.5 text-status-warning" />
         <strong className="text-foreground">Published is not the same as bindable.</strong> The PQC

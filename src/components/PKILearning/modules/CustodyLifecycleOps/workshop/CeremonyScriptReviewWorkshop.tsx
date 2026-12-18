@@ -18,7 +18,7 @@ export const CeremonyScriptReviewWorkshop: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-5 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h3 className="type-block-title flex items-center gap-2">
             <ScrollText size={16} className="text-primary" aria-hidden="true" />
@@ -43,7 +43,7 @@ export const CeremonyScriptReviewWorkshop: React.FC = () => {
           const isRight = isMarked === step.isDefect
           const inputId = `w12-${step.id}`
           return (
-            <div key={step.id} className="glass-panel p-4 space-y-2.5">
+            <div key={step.id} className="rounded-2xl border border-border bg-card p-4 space-y-2.5">
               <div className="flex items-start gap-3">
                 <input
                   id={inputId}

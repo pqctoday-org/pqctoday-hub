@@ -27,6 +27,7 @@ import {
   type FindingSeverity,
 } from '../data/coreData'
 import { Callout, FictionalBadge } from '../components/sections/CoreSections'
+import { RoleButton } from '@/components/grammar'
 
 const COMPONENT_IDS = ANCHOR_SCENARIO.components.map((c) => c.id)
 const isComponent = (v: unknown): v is AnchorComponentId =>
@@ -76,7 +77,7 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel space-y-2 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-2 p-5">
         <h3 className="type-section-title">Draw the certification boundary</h3>
         <p className="text-sm text-muted-foreground">
           Choose a scheme and a delivery model, then place each {ANCHOR_SCENARIO.name}{' '}
@@ -85,31 +86,34 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
         </p>
       </div>
 
-      <section className="glass-panel space-y-4 p-5" aria-label="Boundary settings">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-4 p-5"
+        aria-label="Boundary settings"
+      >
         <div className="flex flex-wrap gap-2" role="group" aria-label="Scheme lens">
           {BOUNDARY_LENSES.map((l) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={l.id}
-              size="sm"
-              variant={lens === l.id ? 'gradient' : 'outline'}
+              dense
               aria-pressed={lens === l.id}
               onClick={() => setLens(l.id)}
             >
               {l.label}
-            </Button>
+            </RoleButton>
           ))}
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Delivery model">
           {(['appliance', 'cloud'] as const).map((d) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={d}
-              size="sm"
-              variant={deployment === d ? 'gradient' : 'outline'}
+              dense
               aria-pressed={deployment === d}
               onClick={() => setDeployment(d)}
             >
               {d === 'appliance' ? 'Appliance' : 'Multi-tenant cloud'}
-            </Button>
+            </RoleButton>
           ))}
         </div>
 
@@ -129,15 +133,15 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
                       Runs on: {deployment === 'cloud' ? d.cloud : d.appliance}
                     </p>
                   </div>
-                  <Button
-                    size="sm"
-                    variant={on ? 'gradient' : 'outline'}
+                  <RoleButton
+                    emphasis="primary"
+                    dense
                     aria-pressed={on}
                     aria-label={`${c.label}: ${on ? 'inside' : 'outside'} the boundary`}
                     onClick={() => toggle(c.id)}
                   >
                     {on ? 'Inside' : 'Outside'}
-                  </Button>
+                  </RoleButton>
                 </div>
               </li>
             )
@@ -164,7 +168,7 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
       </section>
 
       <section
-        className="glass-panel space-y-3 p-5"
+        className="rounded-2xl border border-border bg-card space-y-3 p-5"
         aria-labelledby="boundary-findings"
         aria-live="polite"
       >
@@ -196,7 +200,10 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
         )}
       </section>
 
-      <section className="glass-panel space-y-3 p-5" aria-labelledby="boundary-preview">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-3 p-5"
+        aria-labelledby="boundary-preview"
+      >
         <h4 id="boundary-preview" className="type-block-title">
           What the record would say
         </h4>

@@ -591,6 +591,69 @@ export function isEllipticalFollowUp(question: string): boolean {
   return true
 }
 
+const COMPARE_PAIR_RX =
+  /^compare\s+(?:them|those\s+two|these\s+two|the\s+two|both(?:\s+of\s+them)?)$/i
+const WHICH_PAIR_RX =
+  /^which(?:\s+one)?\s+(is|are|has|have|offers?|uses?|supports?|gives?)\s+(.+)$/i
+const AMBIGUOUS_PAIR_ITS_RX =
+  /^(?:(?:and\s+)?(?:what|how)\s+about|what(?:'s|\s+is|\s+are))\s+its\s+(.+)$/i
+
+/**
+ * Resolves follow-ups against a two-record (or multi-record) prior turn (`prior.entityList`):
+ * - "Compare them" / "Compare those two" -> "Compare A and B"
+ * - "Which one is faster?" / "Which is bigger?" -> "Which is faster, A or B?"
+ * - "What about its key size?" (ambiguous singular pronoun after a pair) -> "What is the key size of A and B?"
+ */
+function resolvePairFollowUp(question: string, prior: PriorTurnContext): FollowUpResolution | null {
+  const cleaned = cleanTrail(question)
+  if (!cleaned || hasDummyIt(cleaned)) return null
+
+  const items: string[] = []
+  for (const raw of prior.entityList ?? []) {
+    const c = cleanTrail(raw)
+    if (c && !items.includes(c)) items.push(c)
+  }
+  if (items.length < 2) return null
+
+  const pair = items.slice(0, 2)
+  const joined = `${pair[0]} and ${pair[1]}`
+
+  if (COMPARE_PAIR_RX.test(cleaned)) {
+    return {
+      effectiveQuestion: `Compare ${joined}`,
+      carriedSubject: joined,
+      rootSubject: joined,
+    }
+  }
+
+  const whichMatch = WHICH_PAIR_RX.exec(cleaned)
+  if (whichMatch && whichMatch[1] && whichMatch[2]) {
+    const verb = whichMatch[1].toLowerCase()
+    const rest = cleanTrail(whichMatch[2])
+    if (rest && !hasNewNamedEntity(rest)) {
+      return {
+        effectiveQuestion: `Which ${verb} ${rest}, ${pair[0]} or ${pair[1]}?`,
+        carriedSubject: joined,
+        rootSubject: joined,
+      }
+    }
+  }
+
+  const itsMatch = AMBIGUOUS_PAIR_ITS_RX.exec(cleaned)
+  if (itsMatch && itsMatch[1]) {
+    const attr = cleanTrail(itsMatch[1])
+    if (attr) {
+      return {
+        effectiveQuestion: `What is the ${attr} of ${joined}?`,
+        carriedSubject: joined,
+        rootSubject: joined,
+      }
+    }
+  }
+
+  return null
+}
+
 export function resolveFollowUp(
   rawQuestion: string,
   prior: PriorTurnContext | null
@@ -608,6 +671,9 @@ export function resolveFollowUp(
 
   const comparison = resolveComparisonFollowUp(question, prior)
   if (comparison) return comparison
+
+  const pairFollowUp = resolvePairFollowUp(question, prior)
+  if (pairFollowUp) return pairFollowUp
 
   if (!isEllipticalFollowUp(question)) {
     const pronoun = resolvePronounFollowUp(question, prior)

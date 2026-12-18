@@ -4,7 +4,7 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Shield, Radio, Key, Lock, Server, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface FiveGIntroductionProps {
   onNavigateToSimulate: () => void
@@ -428,13 +428,13 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             directly (no combination needed).
           </p>
         </div>
-        <Button
-          variant="ghost"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToSimulate}
-          className="btn btn-primary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
+          className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
         >
           Try It in the Simulator <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </section>
 
       <ReadingCompleteButton />

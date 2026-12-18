@@ -25,10 +25,10 @@ import {
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { BENCH_SOURCES, DEVICE_CLASSES, IOT_PROTOCOLS, algorithmById } from '../constants'
 import { LEARN_FACTS as F } from '../learnFacts'
 import { CNSA_2_0_BY_CLASS } from '@/data/regulatoryTimelines'
+import { RoleButton } from '@/components/grammar'
 
 interface IoTPQCIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -695,13 +695,13 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
       </Section>
 
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg"
         >
           Try it in the Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Check algorithm fit, sign a manifest for real, compare DTLS and EDHOC, size a chain, plan
           a fleet rotation and model LPWAN airtime.

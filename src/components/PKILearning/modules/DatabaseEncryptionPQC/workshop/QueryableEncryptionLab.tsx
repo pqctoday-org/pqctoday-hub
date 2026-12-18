@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { Search, CheckCircle, XCircle, Clock } from 'lucide-react'
 import { QUERYABLE_ENCRYPTION_SCHEMES } from '../data/databaseConstants'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 type QueryType = 'equality' | 'range' | 'prefix' | 'substring' | 'regex' | 'aggregate' | 'groupby'
 
@@ -172,22 +173,18 @@ export const QueryableEncryptionLab: React.FC = () => {
           {/* Left: Details */}
           <div className="space-y-4">
             {/* Header */}
-            <div className="glass-panel p-5">
+            <div className="rounded-2xl border border-border bg-card p-5">
               <div className="flex items-center gap-2 mb-2">
                 <Search size={18} className="text-primary" />
                 <h3 className="type-block-title">{scheme.name}</h3>
-                <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {scheme.vendor}
-                </span>
-                <span
-                  className={`type-chip px-1.5 py-0.5 rounded border ${
-                    scheme.pqcCompatible
-                      ? 'bg-status-success/10 text-status-success border-status-success/30'
-                      : 'bg-status-error/10 text-status-error border-status-error/30'
-                  }`}
+                </TagChip>
+                <TagChip
+                  className={`px-1.5 py-0.5 rounded border ${scheme.pqcCompatible ? 'bg-status-success/10 text-status-success border-status-success/30' : 'bg-status-error/10 text-status-error border-status-error/30'}`}
                 >
                   {scheme.pqcCompatible ? 'PQC Compatible' : 'Not PQC'}
-                </span>
+                </TagChip>
               </div>
 
               {/* Query type badges */}
@@ -196,16 +193,12 @@ export const QueryableEncryptionLab: React.FC = () => {
                   const entry = MATRIX[scheme.id]?.[qt.id]
                   const supported = !!entry && SUPPORTED_STATES.includes(entry.state)
                   return (
-                    <span
+                    <TagChip
                       key={qt.id}
-                      className={`type-chip px-2 py-0.5 rounded border ${
-                        supported
-                          ? 'bg-primary/10 text-primary border-primary/30'
-                          : 'bg-muted text-muted-foreground border-border'
-                      }`}
+                      className={`px-2 py-0.5 rounded border ${supported ? 'bg-primary/10 text-primary border-primary/30' : 'bg-muted text-muted-foreground border-border'}`}
                     >
                       {qt.label}
-                    </span>
+                    </TagChip>
                   )
                 })}
               </div>
@@ -214,7 +207,7 @@ export const QueryableEncryptionLab: React.FC = () => {
             </div>
 
             {/* Limitations */}
-            <div className="glass-panel p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="text-xs font-bold text-status-warning mb-2 flex items-center gap-1">
                 <Clock size={12} />
                 Limitations
@@ -223,7 +216,7 @@ export const QueryableEncryptionLab: React.FC = () => {
             </div>
 
             {/* PQC Roadmap */}
-            <div className="glass-panel p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="text-xs font-bold text-primary mb-2 flex items-center gap-1">
                 <CheckCircle size={12} />
                 PQC Roadmap
@@ -234,7 +227,7 @@ export const QueryableEncryptionLab: React.FC = () => {
 
           {/* Right: Deep dive */}
           <div className="space-y-4">
-            <div className="glass-panel p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="text-xs font-bold text-foreground mb-3">
                 How It Works — Key Lifecycle
               </div>
@@ -326,7 +319,7 @@ export const QueryableEncryptionLab: React.FC = () => {
       )}
 
       {/* Compatibility Matrix */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">Query Compatibility Matrix</div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">

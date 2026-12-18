@@ -141,19 +141,19 @@ export const FipsValidationTracker: React.FC = () => {
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <div className="type-stat text-success">{stats.active}</div>
           <div className="text-xs text-muted-foreground">Active Certs</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <div className="type-stat text-warning">{stats.pending}</div>
           <div className="text-xs text-muted-foreground">Pending</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <div className="type-stat text-muted-foreground">{stats.planned}</div>
           <div className="text-xs text-muted-foreground">Planned</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <div className="type-block-title text-primary">
             {stats.topAlgorithm ? stats.topAlgorithm[0] : 'N/A'}
           </div>
@@ -165,7 +165,7 @@ export const FipsValidationTracker: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
             <Filter size={14} className="text-muted-foreground" />
@@ -370,7 +370,7 @@ export const FipsValidationTracker: React.FC = () => {
         })}
 
         {Object.keys(groupedByVendor).length === 0 && (
-          <div className="glass-panel p-8 text-center">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
             <p className="text-sm text-muted-foreground">
               No validations match the current filters. Try adjusting your filter criteria.
             </p>
@@ -379,7 +379,7 @@ export const FipsValidationTracker: React.FC = () => {
       </div>
 
       {/* Timeline Visualization */}
-      <div className="glass-panel p-6">
+      <div className="rounded-2xl border border-border bg-card p-6">
         <h4 className="type-block-title mb-4">
           <Calendar size={16} className="inline mr-2" />
           Validation Timeline

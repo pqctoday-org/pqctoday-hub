@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { FC } from 'react'
-import { Play } from 'lucide-react'
-import { Expander, RoleButton } from '@/components/grammar'
+import { Expander } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface PQCAlgorithmsExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -70,13 +70,10 @@ export const PQCAlgorithmsExercises: FC<PQCAlgorithmsExercisesProps> = ({
               <h3 className="type-block-title">{scenario.title}</h3>
               <p className="text-sm text-foreground/80">{scenario.prompt}</p>
             </div>
-            <RoleButton
-              emphasis="primary"
+            <ExerciseStepButton
+              stepIndex={scenario.step}
               onClick={() => onNavigateToWorkshop(scenario.step)}
-              className="flex items-center gap-2 shrink-0 max-md:min-h-touch"
-            >
-              <Play size={14} fill="currentColor" aria-hidden="true" /> {scenario.stepLabel}
-            </RoleButton>
+            />
           </div>
           <Expander compact title="What to observe & self-check">
             <p className="text-sm text-muted-foreground leading-relaxed">{scenario.selfCheck}</p>

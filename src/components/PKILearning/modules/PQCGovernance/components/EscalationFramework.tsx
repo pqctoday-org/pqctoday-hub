@@ -2,7 +2,7 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState } from 'react'
 import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react'
-import { AccordionGroup } from '@/components/grammar'
+import { AccordionGroup, TagChip, RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import {
   ESCALATION_TIERS,
@@ -107,20 +107,20 @@ export const EscalationFramework: React.FC = () => {
     <div className="space-y-6">
       {/* View toggle */}
       <div className="flex flex-wrap gap-2">
-        <Button
-          variant={activeView === 'tiers' ? 'gradient' : 'ghost'}
+        <RoleButton
+          emphasis="primary"
           onClick={() => setActiveView('tiers')}
           className="px-4 py-2 text-sm font-medium rounded-lg max-md:min-h-touch"
         >
           Escalation Tiers
-        </Button>
-        <Button
-          variant={activeView === 'exception' ? 'gradient' : 'ghost'}
+        </RoleButton>
+        <RoleButton
+          emphasis="primary"
           onClick={() => setActiveView('exception')}
           className="px-4 py-2 text-sm font-medium rounded-lg max-md:min-h-touch"
         >
           Exception Request Builder
-        </Button>
+        </RoleButton>
       </div>
 
       {/* ─── ESCALATION TIERS ─── */}
@@ -272,17 +272,11 @@ export const EscalationFramework: React.FC = () => {
                         <span className="text-sm font-medium text-foreground">
                           {criterion.label}
                         </span>
-                        <span
-                          className={`type-chip px-1.5 py-0.5 rounded border ${
-                            criterion.weight === 'high'
-                              ? 'bg-status-error/10 text-status-error border-status-error/30'
-                              : criterion.weight === 'medium'
-                                ? 'bg-status-warning/10 text-status-warning border-status-warning/30'
-                                : 'bg-muted text-muted-foreground border-border'
-                          }`}
+                        <TagChip
+                          className={`px-1.5 py-0.5 rounded border ${criterion.weight === 'high' ? 'bg-status-error/10 text-status-error border-status-error/30' : criterion.weight === 'medium' ? 'bg-status-warning/10 text-status-warning border-status-warning/30' : 'bg-muted text-muted-foreground border-border'}`}
                         >
                           {criterion.weight}
-                        </span>
+                        </TagChip>
                       </div>
                       <p className="text-xs text-muted-foreground">{criterion.description}</p>
                     </div>

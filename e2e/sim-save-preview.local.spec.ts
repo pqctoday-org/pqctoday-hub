@@ -26,7 +26,7 @@ for (const width of [1280, 390]) {
     const fileInput = page.locator('input[aria-label="Saved simulation file"]')
     const importDialog = page.getByRole('alertdialog', { name: 'Restore this simulation run?' })
     const openActions = page.getByRole('button', { name: 'More run actions' })
-    await page.getByRole('button', { name: 'Explore with a sample organization' }).click()
+    await page.getByRole('button', { name: /Play with a sample company/ }).click()
     const runMenu = page.getByRole('menu', { name: 'More run actions' })
     const getSave = async () => {
       await openActions.click()

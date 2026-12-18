@@ -74,6 +74,63 @@ interface AssistantSessionState {
   reset: () => void
 }
 
+const PAIR_QUESTION_PATTERNS: readonly RegExp[] = [
+  /^\s*compare\s+(.+?)\s+(?:and|with|to|against|vs\.?|versus)\s+(.+?)[?!.]*\s*$/i,
+  /^\s*what(?:'s|\s+is)\s+the\s+difference\s+between\s+(.+?)\s+and\s+(.+?)[?!.]*\s*$/i,
+  /^\s*(.+?)\s+(?:vs\.?|versus)\s+(.+?)[?!.]*\s*$/i,
+]
+
+function extractEntityListFromTurn(
+  turn: Extract<AssistantTurn, { status: 'done' }>
+): string[] | undefined {
+  const ans = turn.answer
+  if (
+    ans.state === 'direct' &&
+    ans.direct.comparison &&
+    ans.direct.comparison.columns.length >= 2
+  ) {
+    return ans.direct.comparison.columns.map((c) => c.trim()).filter(Boolean)
+  }
+  for (const rx of PAIR_QUESTION_PATTERNS) {
+    const m = rx.exec(turn.question)
+    if (m && m[1] && m[2]) {
+      const a = m[1].trim()
+      const b = m[2].trim()
+      if (
+        a &&
+        b &&
+        a.toLowerCase() !== b.toLowerCase() &&
+        a.split(/\s+/).length <= 5 &&
+        b.split(/\s+/).length <= 5
+      ) {
+        return [a, b]
+      }
+    }
+  }
+  const named = (ans.namedTags ?? []).filter(
+    (tag) => !tag.startsWith('PAGE:') && !tag.startsWith('CHG:')
+  )
+  if (named.length >= 2) {
+    const titleByTag = new Map<string, string>()
+    if (ans.state === 'name' && ans.nameCard) titleByTag.set(ans.nameCard.tag, ans.nameCard.title)
+    if (ans.state === 'direct') titleByTag.set(ans.direct.tag, ans.direct.evidence.title)
+    if ('source' in ans && ans.source) titleByTag.set(ans.source.tag, ans.source.title)
+    for (const g of ans.groups) {
+      for (const r of [...g.rows, ...g.more]) {
+        if (!titleByTag.has(r.tag)) titleByTag.set(r.tag, r.title)
+      }
+    }
+    const titles: string[] = []
+    for (const tag of named) {
+      const title = titleByTag.get(tag)?.trim()
+      if (title && !titles.includes(title)) titles.push(title)
+      if (titles.length >= 3) break
+    }
+    if (titles.length >= 2) return titles
+  }
+  return undefined
+}
+
 let counter = 0
 let latestRequest = 0
 
@@ -118,10 +175,12 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
                     !t.answer.source.tag.startsWith('PAGE:')
                   ? t.answer.source.title
                   : undefined
+          const entityList = extractEntityListFromTurn(t)
           prior = {
             question: t.question,
             rootSubject: t.rootSubject,
             entity,
+            ...(entityList ? { entityList } : {}),
             intent: t.answer.intent,
             state: t.answer.state,
           }

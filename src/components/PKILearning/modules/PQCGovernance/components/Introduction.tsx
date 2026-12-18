@@ -18,9 +18,9 @@ import {
   ScrollText,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -643,9 +643,9 @@ const Step3ResourcesAndCta: React.FC<{ onNavigateToWorkshop: () => void }> = ({
   <div className="space-y-8 w-full">
     {/* CTA */}
     <div className="text-center">
-      <Button variant="gradient" onClick={onNavigateToWorkshop} className="gap-2">
+      <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-2">
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Build a RACI matrix, generate PQC policies, design a governance KPI dashboard, and configure
         an escalation framework.

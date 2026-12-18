@@ -4,6 +4,7 @@ import { Search, ShieldCheck, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SAMPLE_REPO_FILES } from '../data/secretHuntData'
 import { ClaimLine } from '../components/ClaimLine'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 export const SecretHunt: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string>(SAMPLE_REPO_FILES[0].id)
@@ -24,7 +25,7 @@ export const SecretHunt: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
@@ -41,14 +42,14 @@ export const SecretHunt: React.FC = () => {
               </p>
             </div>
           </div>
-          <Button
+          <RoleButton
+            emphasis="primary"
             type="button"
-            variant={scanExecuted ? 'secondary' : 'gradient'}
             onClick={() => setScanExecuted(true)}
             className="shrink-0"
           >
             {scanExecuted ? 'Pattern Scan Executed' : 'Run Sample Pattern Rules'}
-          </Button>
+          </RoleButton>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -80,15 +81,11 @@ export const SecretHunt: React.FC = () => {
                     {fixed ? (
                       <ShieldCheck size={14} className="text-status-success shrink-0" />
                     ) : scanExecuted ? (
-                      <span
-                        className={`type-chip px-1.5 py-0.5 rounded border shrink-0 ${
-                          file.regexDetectable
-                            ? 'bg-status-success/15 text-status-success border-status-success/40'
-                            : 'bg-status-warning/15 text-status-warning border-status-warning/40'
-                        }`}
+                      <TagChip
+                        className={`px-1.5 py-0.5 rounded border shrink-0 ${file.regexDetectable ? 'bg-status-success/15 text-status-success border-status-success/40' : 'bg-status-warning/15 text-status-warning border-status-warning/40'}`}
                       >
                         {file.regexDetectable ? 'Regex hit' : 'Missed'}
-                      </span>
+                      </TagChip>
                     ) : null}
                   </div>
                   <p className="type-small text-muted-foreground mt-1">{file.label}</p>

@@ -48,6 +48,9 @@ export const content: ModuleContent = {
     getStandard('draft-ietf-ipsecme-ikev2-downgrade-prevention'),
     getStandard('RFC-7427'),
     getStandard('draft-ietf-ipsecme-pq-hybrid-auth'),
+    // Cited by the Rosenpass section (Classic McEliece under review)
+    getStandard('BSI-Hinweise-zu-aktuellen-Entwicklungen-um-Classic-McEliece'),
+    getStandard('liboqs-0-17-0-Release'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('RFC 10042'), // SSH mlkem768x25519-sha256 (sshConstants.ts)
     getStandard('OpenSSH-9-9'), // Historical source for ML-KEM key exchange introduction
@@ -57,8 +60,8 @@ export const content: ModuleContent = {
     getStandard('RFC 9941'), // sntrup761x25519-sha512
     getStandard('RFC 4252'), // SSH user authentication (publickey method)
     getStandard('draft-harrison-sshm-mlkem'), // ML-KEM alone
-    getStandard('draft-sfluhrer-ssh-mldsa'), // ssh-mldsa-44/65/87
-    getStandard('draft-becker-cnsa2-ssh-profile'), // CNSA 2.0 profile for SSH
+    getStandard('draft-sfluhrer-ssh-mldsa-08'), // ssh-mldsa-44/65/87
+    getStandard('draft-becker-cnsa2-ssh-profile-08'), // CNSA 2.0 profile for SSH
   ],
 
   algorithms: [

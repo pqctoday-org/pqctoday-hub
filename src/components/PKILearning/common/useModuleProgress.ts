@@ -50,17 +50,20 @@ export function useModuleProgress(moduleId: string, opts: UseModuleProgressOptio
 
   const deepLink = getModuleDeepLink({ maxStep: Math.max(0, steps.length - 1) })
   const embedInit = useEmbedInit()
+  const embeddedInSimulation = useEmbeddedLearn()
   // In embed mode the sim provides the target tab/step via context (the tree
   // step's `to` URL: ?tab=workshop&step=N). Use those over the window.location
   // params, which belong to the simulation page, not the embedded module.
-  const [activeTab, setActiveTab] = useState(embedInit.initialTab ?? deepLink.initialTab)
+  // Simulation learning steps omit initialTab and expect Learn content.
+  const [activeTab, setActiveTab] = useState(
+    embeddedInSimulation ? (embedInit.initialTab ?? 'learn') : deepLink.initialTab
+  )
   const [currentPart, setCurrentPart] = useState(
     () => embedInit.initialStep ?? initialWorkshopStep(deepLink, stepIds, opts.flowOpensStep)
   )
   useSyncDeepLink(activeTab, currentPart)
   // Back and Forward return to the tab (and step) the address names; opening a tab adds an entry
   // (useSyncDeepLink), so the address is the truth. Not in the simulation, which owns its address.
-  const embeddedInSimulation = useEmbeddedLearn()
   const maxStep = Math.max(0, steps.length - 1)
   useEffect(() => {
     if (embeddedInSimulation) return

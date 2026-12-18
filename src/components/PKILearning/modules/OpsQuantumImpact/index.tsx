@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import { useState, type FC } from 'react'
-import { AlertTriangle, BookOpen, Rocket, ClipboardCheck, ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { AlertTriangle, BookOpen, Rocket, ClipboardCheck } from 'lucide-react'
 import { Introduction } from './components/Introduction'
 import { OPS_GUIDE_DATA } from './data'
 import { OPS_QUANTUM_EXERCISES } from './exercises'
 import { RoleWhyItMatters, RoleWhatToLearn, RoleHowToAct } from '../../common/roleGuide'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import manifest from './manifest'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 const PARTS: WorkshopPart[] = [
   {
@@ -176,15 +176,10 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
             <div key={idx} className="space-y-3 py-5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <h3 className="type-block-title">{exercise.title}</h3>
-                <Button
-                  variant="outline"
-                  size="sm"
+                <ExerciseStepButton
+                  stepIndex={exercise.recommendedStep}
                   onClick={() => onOpenWorkshopStep(exercise.recommendedStep)}
-                  className="shrink-0"
-                >
-                  {exercise.recommendedStepLabel}
-                  <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-                </Button>
+                />
               </div>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div className="space-y-1.5">

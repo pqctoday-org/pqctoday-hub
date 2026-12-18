@@ -20,6 +20,7 @@ import {
 } from '../data/posCryptoData'
 import { PQC_ALGORITHM_SIZES } from '../data/cardCryptoData'
 import { TERMINAL_TYPE_LABELS, KEY_SCHEME_LABELS, type TerminalType } from '../data/emvConstants'
+import { TagChip } from '@/components/grammar'
 
 // ── Constants ────────────────────────────────────────────────────────────
 
@@ -76,7 +77,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
       </p>
 
       {/* ── Terminal Type Selector ──────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">Select Terminal Type</div>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {TERMINAL_TYPE_ORDER.map((type) => (
@@ -95,7 +96,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
       </div>
 
       {/* ── Terminal Spec Card ──────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">{selectedProfile.name}</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           <div>
@@ -154,12 +155,12 @@ export const POSCryptoAnalyzer: React.FC = () => {
           <div className="type-eyebrow text-muted-foreground mb-1">Crypto Chips</div>
           <div className="flex flex-wrap gap-1">
             {selectedProfile.cryptoChips.map((chip) => (
-              <span
+              <TagChip
                 key={chip}
-                className="type-chip bg-primary/10 text-primary rounded px-1.5 py-0.5 border border-primary/30"
+                className="bg-primary/10 text-primary rounded px-1.5 py-0.5 border border-primary/30"
               >
                 {chip}
-              </span>
+              </TagChip>
             ))}
           </div>
         </div>
@@ -167,7 +168,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
 
       {/* ── Quantum Vulnerabilities & PQC Constraints ──────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 mb-2">
             <ShieldAlert size={14} className="text-status-error" />
             <div className="text-sm font-bold text-foreground">Quantum Vulnerabilities</div>
@@ -182,7 +183,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
           </ul>
         </div>
 
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 mb-2">
             <ShieldCheck size={14} className="text-status-info" />
             <div className="text-sm font-bold text-foreground">PQC Constraints</div>
@@ -199,7 +200,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
       </div>
 
       {/* ── DUKPT Key Derivation Tree ──────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-1">
           <KeyRound size={16} className="text-primary" />
           <div className="text-sm font-bold text-foreground">DUKPT Key Derivation Tree</div>
@@ -220,15 +221,15 @@ export const POSCryptoAnalyzer: React.FC = () => {
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-xs font-bold text-foreground">{level.label}</div>
                   {level.quantumSafe ? (
-                    <span className="inline-flex items-center gap-0.5 type-chip rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
+                    <TagChip className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
                       <ShieldCheck size={10} />
                       Quantum-Safe
-                    </span>
+                    </TagChip>
                   ) : (
-                    <span className="inline-flex items-center gap-0.5 type-chip rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
+                    <TagChip className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
                       <ShieldAlert size={10} />
                       Vulnerable
-                    </span>
+                    </TagChip>
                   )}
                 </div>
                 <p className="type-small text-muted-foreground mb-1">{level.description}</p>
@@ -258,7 +259,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
       </div>
 
       {/* ── Key Injection Ceremony ─────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-1">
           <div className="text-sm font-bold text-foreground">{KEY_INJECTION_CEREMONY.name}</div>
           <div className="flex items-center gap-1">
@@ -305,21 +306,21 @@ export const POSCryptoAnalyzer: React.FC = () => {
                   </div>
                   {step.quantumVulnerable ? (
                     ceremonyMode === 'pqc' ? (
-                      <span className="inline-flex items-center gap-0.5 type-chip rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
+                      <TagChip className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
                         <ShieldCheck size={10} />
                         PQC Protected
-                      </span>
+                      </TagChip>
                     ) : (
-                      <span className="inline-flex items-center gap-0.5 type-chip rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
+                      <TagChip className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 bg-status-error/20 text-status-error border border-status-error/50">
                         <ShieldAlert size={10} />
                         Vulnerable
-                      </span>
+                      </TagChip>
                     )
                   ) : (
-                    <span className="inline-flex items-center gap-0.5 type-chip rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
+                    <TagChip className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 bg-status-success/20 text-status-success border border-status-success/50">
                       <ShieldCheck size={10} />
                       Quantum-Safe
-                    </span>
+                    </TagChip>
                   )}
                 </div>
                 <p className="type-small text-muted-foreground mb-1.5">{step.description}</p>
@@ -336,7 +337,7 @@ export const POSCryptoAnalyzer: React.FC = () => {
       </div>
 
       {/* ── Resource Constraint Matrix ─────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">
           PQC Algorithm Resource Constraints
         </div>

@@ -62,7 +62,7 @@ export const VectorSetAnatomy: React.FC = () => {
 
   return (
     <div className="min-w-0 max-w-full space-y-4 overflow-x-hidden">
-      <div className="glass-panel space-y-3 p-4 text-sm">
+      <div className="rounded-2xl border border-border bg-card space-y-3 p-4 text-sm">
         <p className="text-foreground/80">
           Load one of the two public NIST ACVP-Server sample vector sets the Hub pins. It is parsed
           by the same code the Hub’s ACVP-format prototype uses, into the prompt’s own structure:
@@ -103,7 +103,10 @@ export const VectorSetAnatomy: React.FC = () => {
 
       {ok && outcomes ? (
         <>
-          <div className="glass-panel space-y-1 p-4 text-xs" data-testid="vector-set-header">
+          <div
+            className="rounded-2xl border border-border bg-card space-y-1 p-4 text-xs"
+            data-testid="vector-set-header"
+          >
             <p className="text-sm font-semibold text-foreground">
               {ok.schema.algorithm} / {ok.schema.mode} / {ok.schema.revision} · vsId {ok.ir.vsId}
             </p>
@@ -132,7 +135,7 @@ export const VectorSetAnatomy: React.FC = () => {
           </p>
 
           <div
-            className="glass-panel space-y-1 p-4 text-xs text-foreground/80"
+            className="rounded-2xl border border-border bg-card space-y-1 p-4 text-xs text-foreground/80"
             data-testid="how-to-choose"
           >
             <p>
@@ -154,7 +157,7 @@ export const VectorSetAnatomy: React.FC = () => {
             return (
               <article
                 key={g.tgId}
-                className="glass-panel space-y-2 p-4"
+                className="rounded-2xl border border-border bg-card space-y-2 p-4"
                 aria-labelledby={`tg-${g.tgId}`}
                 data-testid={`tg-${g.tgId}`}
               >

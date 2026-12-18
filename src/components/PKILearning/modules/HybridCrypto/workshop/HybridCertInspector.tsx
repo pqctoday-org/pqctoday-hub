@@ -164,16 +164,30 @@ export const HybridCertInspector: React.FC = () => {
   const [ietfLoading, setIETFLoading] = useState<string | null>(null)
   const [ietfErrors, setIETFErrors] = useState<Record<string, string>>({})
   const [ietfViewMode, setIETFViewMode] = useState<'tree' | 'raw' | 'size'>('tree')
+  const [ietfCompositeVerify, setIETFCompositeVerify] = useState<
+    Record<string, CompositeVerifyResult | null>
+  >({})
 
   // Verification is bound to the exact selected saved file and source, not its filename.
-  const owner = useMemo(() => ({ snapshot: selected, source }), [selected, source])
+  const selectedIssuerCa = useMemo(() => {
+    if (!selected || !selectedFormat || selected.inspection?.selfIssued) return undefined
+    return selectedFormat.certs.find(
+      (c) => c.label.endsWith('-ca.pem') && c.label !== selected.label && c.inspection
+    )
+  }, [selected, selectedFormat])
+  const owner = useMemo(
+    () => ({ snapshot: selected, issuerSnapshot: selectedIssuerCa, source }),
+    [selected, selectedIssuerCa, source]
+  )
   const currentOwner = useRef<typeof owner | null>(null)
   const [verification, setVerification] = useState<{
     owner: typeof owner
     result: CompositeVerifyResult | null
+    mode: 'self' | 'issuer'
     error?: string
   } | null>(null)
   const compositeVerify = verification?.owner === owner ? verification.result : null
+  const compositeVerifyMode = verification?.owner === owner ? verification.mode : 'self'
   const verificationError = verification?.owner === owner ? verification.error : null
   useLayoutEffect(() => {
     currentOwner.current = owner
@@ -186,24 +200,30 @@ export const HybridCertInspector: React.FC = () => {
     if (
       source !== 'generated' ||
       !inspection ||
-      !inspection.selfIssued ||
       !findCompositeProfile(inspection.info.algorithmOID)
     )
       return
-    void verifyCompositeCert(inspection.der)
+    const issuerDer = inspection.selfIssued ? undefined : selectedIssuerCa?.inspection?.der
+    if (!inspection.selfIssued && !issuerDer) return
+    const checkPromise = issuerDer
+      ? verifyCompositeCert(inspection.der, issuerDer)
+      : verifyCompositeCert(inspection.der)
+    const mode: 'self' | 'issuer' = issuerDer ? 'issuer' : 'self'
+    void checkPromise
       .then((result) => {
         if (currentOwner.current === owner)
-          setVerification({ owner, result: result.recognized ? result : null })
+          setVerification({ owner, result: result.recognized ? result : null, mode })
       })
       .catch((e: unknown) => {
         if (currentOwner.current === owner)
           setVerification({
             owner,
             result: null,
+            mode,
             error: e instanceof Error ? e.message : 'Verification did not complete',
           })
       })
-  }, [owner, selected?.inspection, source])
+  }, [owner, selected?.inspection, selectedIssuerCa?.inspection?.der, source])
 
   const parsedTree = selected ? parseCertText(selected.parsed) : []
 
@@ -236,6 +256,18 @@ export const HybridCertInspector: React.FC = () => {
           [vector.id]: { openSSLText: inspection.text, certInfo: inspection.info, inspection },
         }))
         setIETFErrors((prev) => ({ ...prev, [vector.id]: '' }))
+        if (findCompositeProfile(inspection.info.algorithmOID)) {
+          void verifyCompositeCert(der)
+            .then((res) => {
+              setIETFCompositeVerify((prev) => ({
+                ...prev,
+                [vector.id]: res.recognized ? res : null,
+              }))
+            })
+            .catch(() => {
+              setIETFCompositeVerify((prev) => ({ ...prev, [vector.id]: null }))
+            })
+        }
       } catch (e) {
         setIETFErrors((prev) => ({
           ...prev,
@@ -507,8 +539,12 @@ export const HybridCertInspector: React.FC = () => {
                             }`}
                           >
                             {compositeVerify.valid
-                              ? 'Selected composite self-signature checks passed'
-                              : 'Selected composite self-signature check failed'}
+                              ? compositeVerifyMode === 'issuer'
+                                ? 'Selected composite issuer-signature checks passed'
+                                : 'Selected composite self-signature checks passed'
+                              : compositeVerifyMode === 'issuer'
+                                ? 'Selected composite issuer-signature check failed'
+                                : 'Selected composite self-signature check failed'}
                           </span>
                           <span className="type-code text-muted-foreground font-mono ml-auto truncate">
                             {compositeVerify.profileLabel}
@@ -842,26 +878,97 @@ export const HybridCertInspector: React.FC = () => {
                 </Button>
               </div>
 
-              {/* Provider attribution banner */}
-              <div className="bg-muted/30 rounded-lg p-3 border border-border flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-bold text-foreground">
-                    {selectedIETFVector.provider}
-                  </span>
-                  <span className="type-small text-muted-foreground ml-2">
-                    {selectedIETFVector.hackathonRef}
-                  </span>
+              {/* Provider attribution + pinned interop validity banner */}
+              <div className="bg-muted/30 rounded-lg p-3 border border-border space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-bold text-foreground">
+                      {selectedIETFVector.provider}
+                    </span>
+                    <span className="type-small text-muted-foreground ml-2">
+                      {selectedIETFVector.hackathonRef}
+                    </span>
+                  </div>
+                  <a
+                    href={selectedIETFVector.providerUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary type-small flex items-center gap-0.5 hover:underline shrink-0"
+                  >
+                    View source
+                    <ExternalLink size={10} />
+                  </a>
                 </div>
-                <a
-                  href={selectedIETFVector.providerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary type-small flex items-center gap-0.5 hover:underline"
-                >
-                  View source
-                  <ExternalLink size={10} />
-                </a>
+                {(() => {
+                  const lines = selectedIETFResult?.openSSLText.split('\n') ?? []
+                  const nbIso = lines
+                    .find((l) => l.trim().startsWith('Not Before:'))
+                    ?.replace(/^\s*Not Before:\s*/, '')
+                    .trim()
+                  const naIso = lines
+                    .find((l) => l.trim().startsWith('Not After:'))
+                    ?.replace(/^\s*Not After:\s*/, '')
+                    .trim()
+                  if (!nbIso || !naIso) return null
+                  const naMs = Date.parse(naIso)
+                  const nbMs = Date.parse(nbIso)
+                  const remDays = (naMs - Date.now()) / (24 * 60 * 60 * 1000)
+                  const attimeEpoch = Math.floor(nbMs / 1000) + 86400
+                  return (
+                    <div className="flex flex-col gap-1 pt-1 border-t border-border/60 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="type-small px-1.5 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
+                          Pinned IETF Interop Vector
+                        </span>
+                        <span className="font-mono text-muted-foreground">
+                          Valid: {nbIso.slice(0, 10)} → {naIso.slice(0, 10)}
+                        </span>
+                      </div>
+                      {remDays < 365 && (
+                        <p className="type-small text-muted-foreground">
+                          Authentic third-party hackathon artifact (never re-signed locally so
+                          external interoperability checks remain genuine). When validating exported
+                          PEM bytes after {naIso.slice(0, 10)}, pass{' '}
+                          <code className="font-mono">-attime {attimeEpoch}</code> to{' '}
+                          <code className="font-mono">openssl verify</code>.
+                        </p>
+                      )}
+                    </div>
+                  )
+                })()}
               </div>
+
+              {ietfCompositeVerify[selectedIETFVector.id] && (
+                <div
+                  className={`rounded-lg p-3 border ${
+                    ietfCompositeVerify[selectedIETFVector.id]!.valid
+                      ? 'bg-success/5 border-success/30'
+                      : 'bg-destructive/5 border-destructive/30'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    {ietfCompositeVerify[selectedIETFVector.id]!.valid ? (
+                      <ShieldCheck size={14} className="text-success shrink-0" />
+                    ) : (
+                      <ShieldAlert size={14} className="text-destructive shrink-0" />
+                    )}
+                    <span
+                      className={`text-xs font-bold ${
+                        ietfCompositeVerify[selectedIETFVector.id]!.valid
+                          ? 'text-success'
+                          : 'text-destructive'
+                      }`}
+                    >
+                      {ietfCompositeVerify[selectedIETFVector.id]!.valid
+                        ? 'Reference composite trust-anchor signature checks passed'
+                        : 'Reference composite trust-anchor signature check failed'}
+                    </span>
+                    <span className="type-code text-muted-foreground font-mono ml-auto truncate">
+                      {ietfCompositeVerify[selectedIETFVector.id]!.profileLabel}
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {selectedIETFError && (
                 <div role="alert">Incomplete inspection: {selectedIETFError}</div>

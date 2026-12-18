@@ -20,6 +20,7 @@ import React, { useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 type BlockId = 'montgomery' | 'ntt' | 'keccak' | 'sha3' | 'shake'
 
@@ -484,7 +485,7 @@ export const BuildingBlocksExplainer: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <div className="space-y-6">
-        <div className="glass-panel p-3">
+        <div className="rounded-2xl border border-border bg-card p-3">
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
             {BLOCKS.map((b, i) => (
               <Button
@@ -508,7 +509,7 @@ export const BuildingBlocksExplainer: React.FC = () => {
           </div>
         </div>
 
-        <div className="glass-panel p-5 space-y-4 border border-primary/30">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-4 border border-primary/30">
           <div className="flex items-baseline justify-between gap-3 flex-wrap">
             <h3 className="type-block-title">{block.label}</h3>
             <span className="text-xs text-muted-foreground italic">{block.tagline}</span>
@@ -558,14 +559,14 @@ export const BuildingBlocksExplainer: React.FC = () => {
           >
             <ChevronLeft size={14} /> Previous
           </Button>
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             onClick={() => setIdx(Math.min(BLOCKS.length - 1, idx + 1))}
             disabled={idx === BLOCKS.length - 1}
             className="gap-2"
           >
             Next <ChevronRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </MotionConfig>

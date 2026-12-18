@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { Play, ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 export interface WorkshopConfig {
   step: number
@@ -101,9 +101,7 @@ export const CandidatesExercises: React.FC<CandidatesExercisesProps> = ({
         <div key={s.id} className="glass-panel p-5 space-y-3">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <h3 className="type-block-title">{s.title}</h3>
-            <span className={`type-chip px-2 py-0.5 rounded border ${s.badgeColor}`}>
-              {s.badge}
-            </span>
+            <TagChip className={`px-2 py-0.5 rounded border ${s.badgeColor}`}>{s.badge}</TagChip>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">{s.description}</p>
           <div className="rounded-md border border-border bg-card/50 p-3">
@@ -111,9 +109,9 @@ export const CandidatesExercises: React.FC<CandidatesExercisesProps> = ({
             <p className="text-xs text-foreground/80 leading-relaxed">{s.observe}</p>
           </div>
           <div className="flex justify-end">
-            <Button variant="gradient" onClick={() => handleLaunch(s)} className="gap-2">
+            <RoleButton emphasis="primary" onClick={() => handleLaunch(s)} className="gap-2">
               <Play size={14} /> Open in workshop <ArrowRight size={14} />
-            </Button>
+            </RoleButton>
           </div>
         </div>
       ))}

@@ -581,19 +581,23 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
 
       if (format === 'DER') {
         // Preserve base name if possible
-        const baseName = inputName.replace(/\.(pem|crt|csr|key)$/, '')
+        const baseName = inputName.replace(/\.(pem|crt|csr|crl|key)$/, '')
         outputName = `${baseName}.der`
 
         command = isCsr
           ? `openssl req -in "${inputName}" -outform DER -out "${outputName}"`
-          : `openssl x509 -in "${inputName}" -outform DER -out "${outputName}"`
+          : isCrl
+            ? `openssl crl -in "${inputName}" -outform DER -out "${outputName}"`
+            : `openssl x509 -in "${inputName}" -outform DER -out "${outputName}"`
       } else if (format === 'P7B') {
         if (isCsr) throw new Error('CSRs cannot be converted to P7B.')
-        const baseName = inputName.replace(/\.(pem|crt|csr|key)$/, '')
+        const baseName = inputName.replace(/\.(pem|crt|csr|crl|key)$/, '')
         outputName = `${baseName}.p7b`
 
-        // P7B (PKCS#7) usually requires crl2pkcs7 in OpenSSL CLI for simple conversion
-        command = `openssl crl2pkcs7 -nocrl -certfile "${inputName}" -out "${outputName}"`
+        // P7B (PKCS#7) uses crl2pkcs7 in OpenSSL CLI (-in for CRL, -nocrl -certfile for cert)
+        command = isCrl
+          ? `openssl crl2pkcs7 -in "${inputName}" -out "${outputName}"`
+          : `openssl crl2pkcs7 -nocrl -certfile "${inputName}" -out "${outputName}"`
       }
 
       const result = await openSSLService.execute(command, [inputFile])
@@ -634,23 +638,26 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
   }
 
   const loadExampleCert = () => {
-    // Real self-signed certificate (RSA-2048, SHA-256, CN=exampleCA, valid 2023-01-01 to 2024-01-01) — parses successfully with openssl x509
+    // Self-signed X.509 v3 sample CA certificate (RSA-2048, SHA-256, C=US, O=PQC Demo, CN=exampleCA, valid 2026-12-17 to 2036-12-14)
     const example = `-----BEGIN CERTIFICATE-----
-MIICpDCCAYwCCQDU+pQ4pHgSpDANBgkqhkiG9w0BAQsFADAUMRIwEAYDVQQDDAle
-eGFtcGxlQ0EwHhcNMjMwMTAxMDAwMDAwWhcNMjQwMTAxMDAwMDAwWjAUMRIwEAYD
-VQQDDAlleGFtcGxlQ0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC7
-o4qne60TB3wolVMDnnq3D6B3tWLvWdqKuOEckWF6VjVbWRidPM7EJcvxLmf/TBZV
-IH4xDsGS3BalU/yj5MCsqkfEjWEFl5uSNE3wSAT1JTiCFBs3g7JGaT/OcfnFkSDy
-wPHQdPvfbKQXH7BQJX3iVX1oQCRJBPhqt8nKlY7XjQKCTEcBQlKaKN0GPlhY3oa2
-xSSb7mCKhVBs6VJTiHSSaqmkrz0YVRG0LsNDrBoQLt8GhGvM8sqhq0dkKV2XTUNR
-8c5fACBX4L/uyarphLHfMWU1sUaxv/WkVsMsujqfbq/djSX9Kx6kpNvvLUDHKrJk
-VZi0yUxPBMSSyS8vAgMBAAEwDQYJKoZIhvcNAQELBQADggEBAAt0Qdp1g7TS3hTU
-v2mSdUMb3dYlnW5YPXKX4jRn5OJh2OkQ1Gj4ZUsevfwmJB4LOqGeMkjf7RNIDW3
-WQWB5LFfMAlBGSGQMNK0SV7K5l1pHagXBkJpbqUiYJCJT4ByMJq8aCCSwYi1VwRd
-MtVq3i6UFKxK3I36AVFD1LmB6SXy0mPHt3GQXJ0ZEBRlHxjN0AXZvANHaFD+4t3M
-rJFaZ0HBgajCN5cLxnj5oJzgEfIW6kJV2mCsYmHVLaEyGQTYH5LkQh1pAHEbMZ5x
-8CjRRMsDkzLT2z6C4cMWlF8hbAaD0N5P2JkdmZuKxLsJVNLv7dTn7JT7jy7aFlvM
-S8Y=
+MIIDXDCCAkSgAwIBAgIUGa0/UlDx7lCXffuuUCo1bBSAGjwwDQYJKoZIhvcNAQEL
+BQAwNDELMAkGA1UEBhMCVVMxETAPBgNVBAoMCFBRQyBEZW1vMRIwEAYDVQQDDAll
+eGFtcGxlQ0EwHhcNMjYxMjE3MDAwNzE4WhcNMzYxMjE0MDAwNzE4WjA0MQswCQYD
+VQQGEwJVUzERMA8GA1UECgwIUFFDIERlbW8xEjAQBgNVBAMMCWV4YW1wbGVDQTCC
+ASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALT3kbCChrzup/kAT0rNrRGk
+aiTIaxWNXv9EKje8xhNH77B1NQkMftt9Y03oyBiHyinbaimD9jnWD0qQ3oR0Vwu1
+KmYc4UvAqr5+BEDhOjrzncqVSrFk3/foOgj9dRY5PPJ4rifkZxPbYT61YW9K9iwt
+D4zWK2bSCL9bP/MJB0iHcEaQaEyJM3yMDtrADAa1fbBSfWQo90m7rX1bigi2hY/D
+92H5gK717XTivYN05H5nl1Gxxx5VslJgLPUzzmr9gGZZk8maxk1qJKovG+XvKJ+p
+snE4fUOZAmRTsRQSFbm6i+XruGwu5J7/9tfecY1f9pKjvw+Pbh2NO4gVAC3dV8EC
+AwEAAaNmMGQwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAQYwHQYD
+VR0OBBYEFHCYKkcN7CtydCKVr6B1pPcq5YjLMB8GA1UdIwQYMBaAFHCYKkcN7Cty
+dCKVr6B1pPcq5YjLMA0GCSqGSIb3DQEBCwUAA4IBAQAkS2vs0O/qH4AJSZv/vB3V
+9B/3svZXpJ0PxjB5SF+YzALU+yFK+D0kzlfWKPW2mJhX5VM5c8Y5LZSDZxpqjGl3
+FyyCbJO8KmPgv7EtMthm8zBziqqgghH2Yjv1IYgODvZQ2e+rDI8+cN9nnfKtc919
+xLrnfUyKCulA35OcPL9wWjDxzrNjVLjM65JVI1dn7B9GL0kLmbvqfwjoAjYprQVA
+lgcGtRz2pv3EgpJPrdqwB+fMaQLnw6FUhedgCgaLkEW6y3ts+aNSa949gnl7zTUc
+d7GcfwCsBbg9jA4hv3kzM6NO9As3wqXyPKjWLBV7cGUO+vvAqg2aqHax4ZY9q2W1
 -----END CERTIFICATE-----`
     setCertInput(example)
     setSelectedArtifactId('')
@@ -796,7 +803,7 @@ S8Y=
                 <Button
                   variant="ghost"
                   onClick={() => handleConvert('DER')}
-                  disabled={isMeasuringChain || isConverting || !certInput || isCrlInput}
+                  disabled={isMeasuringChain || isConverting || !certInput}
                   className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-xs max-md:min-h-touch"
                 >
                   {isConverting ? (

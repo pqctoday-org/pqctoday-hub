@@ -8,11 +8,11 @@
  */
 import { useState, type FC } from 'react'
 import { CheckCircle2, HelpCircle, XCircle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import type { CertWorkshopStepProps } from '../data/types'
 import { ANCHOR_SCENARIO } from '../data/anchorScenario'
 import { CHANGE_CASES, CHANGE_KINDS, type ChangeKind } from '../data/sharedData'
 import { Callout, FictionalBadge } from '../components/sections/CoreSections'
+import { RoleButton } from '@/components/grammar'
 
 export const ChangeAnalyzer: FC<CertWorkshopStepProps> = ({ config }) => {
   const cfgChange = config?.change
@@ -26,7 +26,7 @@ export const ChangeAnalyzer: FC<CertWorkshopStepProps> = ({ config }) => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel space-y-2 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-2 p-5">
         <h3 className="type-section-title">PQC change analyzer</h3>
         <p className="text-sm text-muted-foreground">
           Eleven changes to the {ANCHOR_SCENARIO.name} <FictionalBadge />. For each, predict what
@@ -34,23 +34,29 @@ export const ChangeAnalyzer: FC<CertWorkshopStepProps> = ({ config }) => {
         </p>
       </div>
 
-      <section className="glass-panel space-y-3 p-5" aria-label="Changes">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-3 p-5"
+        aria-label="Changes"
+      >
         <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a change">
           {CHANGE_CASES.map((c) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={c.id}
-              size="sm"
-              variant={c.id === changeId ? 'gradient' : 'outline'}
+              dense
               aria-pressed={c.id === changeId}
               onClick={() => setChangeId(c.id)}
             >
               {c.label}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </section>
 
-      <section className="glass-panel space-y-4 p-5" aria-labelledby="change-title">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-4 p-5"
+        aria-labelledby="change-title"
+      >
         <h4 id="change-title" className="type-block-title">
           {change.label}
         </h4>
@@ -59,15 +65,15 @@ export const ChangeAnalyzer: FC<CertWorkshopStepProps> = ({ config }) => {
           <p className="text-xs font-semibold text-foreground">Your prediction</p>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Your prediction">
             {CHANGE_KINDS.map((k) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={k.id}
-                size="sm"
-                variant={guess === k.id ? 'gradient' : 'outline'}
+                dense
                 aria-pressed={guess === k.id}
                 onClick={() => setGuesses((prev) => ({ ...prev, [change.id]: k.id }))}
               >
                 {k.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>

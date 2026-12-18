@@ -11,6 +11,7 @@ import {
 } from '../data/sshConstants'
 import { Button } from '@/components/ui/button'
 import { LiveSshHandshakeRunner } from './LiveSshHandshakeRunner'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface SSHKeyExchangeSimulatorProps {
   initialKex?: SSHKexAlgorithm
@@ -163,15 +164,11 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
                       <ArrowLeft size={12} className="text-secondary" />
                     )}
                     <span className="text-xs font-bold text-foreground">{step.label}</span>
-                    <span
-                      className={`type-chip px-1.5 py-0.5 rounded border font-medium ${
-                        step.direction === 'client'
-                          ? 'bg-primary/10 text-primary border-primary/30'
-                          : 'bg-secondary/10 text-secondary border-secondary/30'
-                      }`}
+                    <TagChip
+                      className={`px-1.5 py-0.5 rounded border font-medium ${step.direction === 'client' ? 'bg-primary/10 text-primary border-primary/30' : 'bg-secondary/10 text-secondary border-secondary/30'}`}
                     >
                       {step.direction === 'client' ? 'Client' : 'Server'}
-                    </span>
+                    </TagChip>
                   </div>
                   {isCurrent && (
                     <p className="type-small text-muted-foreground mt-1">{step.description}</p>
@@ -205,14 +202,14 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
             <RotateCcw size={14} />
             Reset
           </Button>
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             onClick={() => setCurrentStep((s) => Math.min(steps.length - 1, s + 1))}
             disabled={currentStep === steps.length - 1}
             className="px-4 py-2 rounded-lg font-bold disabled:opacity-50 transition-colors text-sm"
           >
             Next &rarr;
-          </Button>
+          </RoleButton>
         </div>
       </div>
 

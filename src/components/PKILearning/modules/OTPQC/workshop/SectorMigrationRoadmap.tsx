@@ -86,7 +86,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
         sourced.
       </p>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Building2 size={16} className="text-primary" /> Organisation
         </h3>
@@ -170,7 +170,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
         </div>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Map size={16} className="text-primary" /> Roadmap ({ROADMAP_START_YEAR} start)
         </h3>
@@ -228,7 +228,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
         </p>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Calendar size={16} className="text-primary" /> Summary
         </h3>
@@ -254,7 +254,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
         </div>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Scale size={16} className="text-primary" /> Regulatory milestones for this sector and
           jurisdiction
@@ -278,7 +278,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
       </div>
 
       {(topZone || worst) && (
-        <div className="glass-panel p-4 text-sm space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-4 text-sm space-y-2">
           <h3 className="type-block-title">From earlier steps</h3>
           {topZone && (
             <p className="flex items-start gap-2 text-foreground/80">

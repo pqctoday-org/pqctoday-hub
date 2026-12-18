@@ -6,7 +6,7 @@ import { Link } from 'react-router'
 import { ArrowRight, Brain } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
-import { ClosedSection } from '@/components/grammar'
+import { RoleButton } from '@/components/grammar'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { SECURE_DELIVERY_SECTION } from '../data/secureDeliverySection'
@@ -21,15 +21,11 @@ interface CollapsibleSectionProps {
   children: React.ReactNode
 }
 
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  id,
-  title,
-  defaultOpen = false,
-  children,
-}) => (
-  <ClosedSection id={id} title={title} defaultOpen={defaultOpen}>
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children }) => (
+  <div className="border-b border-border pb-6">
+    <h2 className="type-section-title mb-3 text-heading">{title}</h2>
     <div className="space-y-4">{children}</div>
-  </ClosedSection>
+  </div>
 )
 
 // ── Introduction Component ────────────────────────────────────────────────────
@@ -583,9 +579,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               enforce PQC policy across your Kubernetes cluster in the interactive workshop.
             </p>
           </div>
-          <Button variant="gradient" onClick={onNavigateToWorkshop} className="shrink-0">
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="shrink-0">
             Open Workshop <ArrowRight size={14} className="ml-1" />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 

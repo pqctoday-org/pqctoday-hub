@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface MTCExercisesProps {
   onNavigateToWorkshop: () => void
@@ -114,13 +113,10 @@ export const MTCExercises: React.FC<MTCExercisesProps> = ({
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.workshopStep}
                 onClick={() => handleStartExercise(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
-              >
-                <Play size={14} fill="currentColor" /> Start Exercise
-              </Button>
+              />
             </div>
           </div>
         ))}

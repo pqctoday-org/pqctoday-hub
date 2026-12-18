@@ -24,6 +24,7 @@ import { STATIC_CODE_ANALYSIS_SECTION } from '../data/staticCodeAnalysisSection'
 import { DYNAMIC_ANALYSIS_SECTION } from '../data/dynamicAnalysisSection'
 import { OPEN_SOURCE_SECURITY_SECTION } from '../data/openSourceSecuritySection'
 import { MIDDLEWARE_PROVIDERS_SECTION } from '../data/middlewareProvidersSection'
+import { TagChip } from '@/components/grammar'
 
 // Local CollapsibleSection replaced by the shared anchored LearnSection
 // (2026-07-30).
@@ -310,9 +311,9 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               <div key={strategy.title} className="border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="font-bold text-foreground">{strategy.title}</span>
-                  <span className={`type-chip px-2 py-0.5 rounded border ${strategy.badgeColor}`}>
+                  <TagChip className={`px-2 py-0.5 rounded border ${strategy.badgeColor}`}>
                     {strategy.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <ul className="space-y-1">
                   {strategy.items.map((item, i) => (
@@ -566,9 +567,9 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                   key={item.api}
                   className="flex items-start gap-3 p-3 border border-border rounded-lg"
                 >
-                  <span className={`type-chip px-2 py-0.5 rounded border shrink-0 ${colors}`}>
+                  <TagChip className={`px-2 py-0.5 rounded border shrink-0 ${colors}`}>
                     {item.status}
-                  </span>
+                  </TagChip>
                   <div>
                     <div className="font-semibold text-sm text-foreground">{item.api}</div>
                     <div className="text-sm text-muted-foreground">{item.note}</div>
