@@ -669,7 +669,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
       'OMB M-26-15',
       'NIST SP 800-90B',
     ],
-    contentVersion: 5,
+    contentVersion: 6,
     seoTitle: 'Certification Engineer Quantum Impact — FIPS 140-3, ACVP, ESV & EUCC | PQC Today',
     niceStatementsTaught: ['K0653', 'K0676', 'K1341', 'K1364', 'K1378', 'K1380'],
     niceStatementsPractised: ['S0384', 'S0480', 'S0970'],
@@ -1391,7 +1391,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ECDSA', 'ML-DSA', 'ML-KEM'],
     taxonomyStandards: ['FIPS 140-3', 'PKCS#11', 'KMIP', 'NIST SP 800-57', 'SP 800-88'],
-    contentVersion: 2,
+    contentVersion: 3,
     seoTitle: 'Custody Key Lifecycle Operations — Rotation, Ceremonies, DR & Disposal | PQC Today',
     seoDescription:
       'How digital-asset custody keys are created, refreshed, watched, recovered, and retired safely: DKG, sweeps vs revocations, ceremonies, monitoring, access control, DR drills, and decommissioning.',
@@ -1504,7 +1504,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ECDSA', 'ML-DSA', 'Falcon'],
     taxonomyStandards: ['FIPS 140-3', 'PKCS#11'],
-    contentVersion: 2,
+    contentVersion: 3,
     seoTitle: 'Custody Key Threats & Controls — Signing Authority, MPC & HSMs | PQC Today',
     seoDescription:
       'Who can make a custody system sign and which control combinations stop unauthorized transfers: blind vs clear signing, Bybit/Drift/Binance case studies, HSM/MPC/TEE limits, and hybrid MPC+HSM variants.',
@@ -1838,7 +1838,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-DSA', 'ECDSA'],
     taxonomyStandards: ['RFC 4034', 'RFC 9364', 'draft-westerbaan-dnssec-mldsa'],
-    contentVersion: 9,
+    contentVersion: 10,
     seoTitle: 'DNSSEC & Post-Quantum Signatures — ML-DSA-44, Algorithm 18 | PQC Today',
     seoDescription:
       "DNSSEC's move to post-quantum signatures: ML-DSA-44 (IANA DNSSEC algorithm 18), Cloudflare's 1.1.1.1 pilot against dnstest.dev, and what's still missing before production zones can be signed.",
@@ -1998,7 +1998,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
       'OMB M-26-15',
       'FIPS 140-3',
     ],
-    contentVersion: 2,
+    contentVersion: 3,
     seoTitle: 'Energy, Utilities & Grid PQC — Substation, SCADA & AMI Migration | PQC Today',
     niceStatementsTaught: [
       'K0653',
@@ -3671,7 +3671,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
       'NIST IR 8547',
       'NIST SP 800-227',
     ],
-    contentVersion: 1,
+    contentVersion: 2,
     seoTitle: 'PQC Implementation Security & Side-Channel Resistance — TVLA & FO | PQC Today',
     niceStatementsTaught: ['K0814', 'K0942', 'K1341', 'K1359', 'K1362', 'K1364'],
     niceStatementsPractised: ['S0480', 'S0504', 'S0578', 'S0667', 'S0969'],
@@ -4412,7 +4412,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-DSA', 'SLH-DSA', 'LMS/XMSS', 'ECDSA'],
     taxonomyStandards: ['FIPS 204', 'FIPS 205', 'NIST SP 800-208', 'NSA CNSA 2.0', 'RFC 9580'],
-    contentVersion: 3,
+    contentVersion: 4,
     seoTitle: 'Software Supply Chain PQC — Signatures, TUF, Uptane & SLSA | PQC Today',
     seoDescription:
       'The signature links of a software supply chain read from their documents: a status map across Sigstore, code signing requirements, UEFI, COSE, CMS, X.509 and OpenPGP, TUF and Uptane roles and thresholds, SLSA and in-toto provenance, and changing an algorithm after a verifier has shipped.',
