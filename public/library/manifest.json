@@ -31778,6 +31778,51 @@
       "unified": "converted",
       "admittedAt": "2026-12-18T01:25:49.028924+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "OMB-M-26-05",
+      "title": "OMB M-26-05: Adopting a Risk-based Approach to Software and Hardware Security",
+      "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/M-26-05-Adopting-a-Risk-based-Approach-to-Software-and-Hardware-Security.pdf",
+      "status": "downloaded",
+      "filename": "OMB-M-26-05.pdf",
+      "sizeBytes": 250392,
+      "contentType": "application/pdf",
+      "sha256": "54d5132e19ab394b20fad0fbec57a945320a7cda1918f499fb594ad9af2167ab",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-18T18:41:33.348823+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "KpqC-April-2026-Notice",
+      "title": "KpqC notice on algorithm standardization (April 2026)",
+      "url": "https://www.kpqc.or.kr/contents/03_exhibit/board.html?board_id=board_competition&mode=view&no=12&cate=",
+      "status": "downloaded",
+      "filename": "KpqC-April-2026-Notice.html",
+      "sizeBytes": 11658,
+      "contentType": "text/html",
+      "sha256": "9270634dd16a658209c465182729875eb968b9b4b22b7969ec41382602c9749d",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-18T18:42:03.527611+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "Caliptra-RTL-v2.2.0",
+      "title": "Caliptra RTL v2.2.0 Release",
+      "url": "https://github.com/chipsalliance/caliptra-rtl/releases/tag/v2.2.0",
+      "status": "downloaded",
+      "filename": "Caliptra-RTL-v2.2.0.html",
+      "sizeBytes": 306771,
+      "contentType": "text/html",
+      "sha256": "5c6ae819423948f8e4d0fb8513bc3e4643e377b799070fc8b7b9c28423ab83b1",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-18T18:42:27.849705+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
