@@ -129,7 +129,7 @@ export const SecureBootPQCModule: FC = () => (
               <div className="mb-4 p-4 rounded-lg border border-primary/30 bg-primary/5 flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex-1">
                   <div className="text-sm font-bold text-foreground mb-1">
-                    Try it live — real TPM 2.0 V1.85 keygen in the sandbox
+                    Try it live — real TPM 2.0 v185 keygen in the sandbox
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Run the <strong>pqctoday-tpm</strong> fork (Stefan Berger's libtpms + swtpm)

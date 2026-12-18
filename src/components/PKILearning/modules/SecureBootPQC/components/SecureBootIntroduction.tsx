@@ -1017,7 +1017,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               title: 'Supply Chain Verification',
               icon: Shield,
               description:
-                'NIST SP 800-161r1 says the enterprise should ensure that code authentication mechanisms, such as digital signatures, are implemented to ensure the integrity of software, firmware, and information. Signing firmware manifests (SWID tags, SBOM attestations) with ML-DSA is one way to carry this out.',
+                'NIST SP 800-161r1-upd1 says the enterprise should ensure that code authentication mechanisms, such as digital signatures, are implemented to ensure the integrity of software, firmware, and information. Signing firmware manifests (SWID tags, SBOM attestations) with ML-DSA is one way to carry this out.',
             },
             {
               title: 'Firmware Update Pipeline',

@@ -70,7 +70,7 @@ const TPM_KEYS: TPMKey[] = [
       'EK certificate for remote attestation',
       'Privacy CA interactions',
     ],
-    standardsRef: 'TCG TPM Library Part 1, Section 7 (Key Hierarchy)',
+    standardsRef: 'TCG TPM Library Part 1, Section 11 (Primary Seeds) and Section 20 (Protected Storage Hierarchy)',
   },
   {
     id: 'srk',
@@ -89,7 +89,7 @@ const TPM_KEYS: TPMKey[] = [
       'Protecting ML-DSA software signing keys (hybrid)',
       'BitLocker key sealing',
     ],
-    standardsRef: 'TCG TPM Library Part 2, Section 20 (Primary Key Creation)',
+    standardsRef: 'TCG TPM Library Part 1, Section 24 (Object Creation)',
   },
   {
     id: 'aik',
@@ -108,7 +108,7 @@ const TPM_KEYS: TPMKey[] = [
       'Remote attestation',
       'Confidential computing attestation',
     ],
-    standardsRef: 'TCG TPM Library Part 2, Section 23 (Key Attestation)',
+    standardsRef: 'TCG TPM Library Part 1, Section 28 (Attestation)',
   },
   {
     id: 'devid',
@@ -142,7 +142,7 @@ const TPM_KEYS: TPMKey[] = [
     pqcNote:
       'This authorization path uses a symmetric key or authorization value. Evaluate its entropy, protection and authorization policy separately from the 256-bit hash output and from attestation signatures.',
     usedFor: ['TPM initialization', 'Hierarchy control', 'OEM platform management'],
-    standardsRef: 'TCG TPM Library Part 1, Section 9 (Platform Authorization)',
+    standardsRef: 'TCG TPM Library Part 1, Section 10.3 (Platform Controls)',
   },
 ]
 
