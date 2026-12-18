@@ -655,7 +655,8 @@ distinguished_name = dn
               const algoLower = existingKey.algorithm.toLowerCase()
               if (!algoLower.includes('ml-dsa') && !algoLower.includes('slh-dsa')) return null
               // Derive level from algorithm name
-              if (algoLower.includes('-44')) label = 'NIST Level 2 (~SHA-256 collision search, Category 2)'
+              if (algoLower.includes('-44'))
+                label = 'NIST Level 2 (~SHA-256 collision search, Category 2)'
               else if (algoLower.includes('-65')) label = 'NIST Level 3 (~AES-192 security)'
               else if (algoLower.includes('-87')) label = 'NIST Level 5 (~AES-256 security)'
               else if (algoLower.includes('128')) label = 'NIST Level 1 (~AES-128 security)'

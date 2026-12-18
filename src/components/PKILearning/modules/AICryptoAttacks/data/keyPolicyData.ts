@@ -138,7 +138,8 @@ export const POLICY_SETTING_META: readonly PolicySettingMeta[] = [
     key: 'ckaWrapTemplateRestricted',
     label: 'Strict CKA_WRAP_TEMPLATE / CKA_UNWRAP_TEMPLATE',
     expectedSafeValue: true,
-    meaning: 'Locks required attributes of keys to be wrapped and the attributes applied to unwrapped keys.',
+    meaning:
+      'Locks required attributes of keys to be wrapped and the attributes applied to unwrapped keys.',
   },
   {
     key: 'dualControlRequired',

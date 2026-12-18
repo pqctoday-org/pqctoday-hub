@@ -1168,7 +1168,8 @@ export function StatefulSignaturesDemo() {
                       </li>
                       <li>
                         <strong>Hashing Design:</strong> Domain-separated Merkle tree
-                        concatenations: <code>H(I || u32str(r) || u16str(D_INTR) || Left || Right)</code>.
+                        concatenations:{' '}
+                        <code>H(I || u32str(r) || u16str(D_INTR) || Left || Right)</code>.
                       </li>
                       <li>
                         <strong>Multi-Tree:</strong> Called <strong>HSS</strong> (Hierarchical

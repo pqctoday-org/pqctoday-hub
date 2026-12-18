@@ -70,7 +70,8 @@ const TPM_KEYS: TPMKey[] = [
       'EK certificate for remote attestation',
       'Privacy CA interactions',
     ],
-    standardsRef: 'TCG TPM Library Part 1, Section 11 (Primary Seeds) and Section 20 (Protected Storage Hierarchy)',
+    standardsRef:
+      'TCG TPM Library Part 1, Section 11 (Primary Seeds) and Section 20 (Protected Storage Hierarchy)',
   },
   {
     id: 'srk',
