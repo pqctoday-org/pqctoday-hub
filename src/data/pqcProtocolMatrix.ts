@@ -1253,7 +1253,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         toolName: 'Hybrid Certificate Workshop',
         // Restored to 'full' 2026-09-30 after the refresh: every format is built
         // to its standard and checked by hybridCertConformance.test.ts (@noble +
-        // OpenSSL 3.6.3), and the browser smoke (e2e/hybrid-cert-formats.local
+        // OpenSSL 4.1.1), and the browser smoke (e2e/hybrid-cert-formats.local
         // .spec.ts) confirms Generate All, cancel and key cleanup in the page.
         testability: {
           pureKem: 'full',
@@ -1264,7 +1264,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         pureKemNote:
           'Issues an ML-KEM-768 end-entity certificate from an ML-DSA-65 workshop CA, with keyUsage keyEncipherment; the chain is verified independently.',
         hybridKemNote:
-          'Encodes a composite ML-KEM public key in a CA-issued certificate and verifies the chain. The card does not run encapsulation or decapsulation, and OpenSSL 3.6.3 cannot parse the composite key.',
+          'Encodes a composite ML-KEM public key in a CA-issued certificate and verifies the chain. The card does not run encapsulation or decapsulation, and OpenSSL 4.1.1 cannot parse the composite key.',
         pureSigNote:
           'Issues ML-DSA-65 and SLH-DSA end-entity certificates from workshop CAs; signatures and chains are verified independently.',
         hybridSigNote:
@@ -1278,8 +1278,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           'The certificate command only self-signs (req -x509), and an ML-KEM key cannot sign, so no ML-KEM certificate can be issued here.',
         pureSigNote:
           'Generates an ML-DSA or SLH-DSA key and self-signs a certificate from it (req -x509); no CA chain is built.',
-        hybridKemNote: 'Stock OpenSSL 3.6.3 registers no composite algorithms.',
-        hybridSigNote: 'Stock OpenSSL 3.6.3 registers no composite algorithms.',
+        hybridKemNote: 'Stock OpenSSL 4.1.1 registers no composite algorithms.',
+        hybridSigNote: 'Stock OpenSSL 4.1.1 registers no composite algorithms.',
       },
       {
         toolId: 'cert-capacity',
@@ -1489,7 +1489,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         toolName: 'S/MIME & CMS Workshop (Email Signing)',
         testability: { pureKem: 'full', hybridKem: 'none', pureSig: 'full', hybridSig: 'partial' },
         pureSigNote:
-          'ML-DSA-44/65/87 and SLH-DSA-SHA2-128s sign+verify via real OpenSSL 3.6 WASM CMS SignedData; toggle routes signing key through softhsmv3 PKCS#11 HSM — private key never enters the openssl process address space.',
+          'ML-DSA-44/65/87 and SLH-DSA-SHA2-128s sign+verify via real OpenSSL 4.1 WASM CMS SignedData; toggle routes signing key through softhsmv3 PKCS#11 HSM — private key never enters the openssl process address space.',
         pureKemNote:
           'ML-KEM-512/768/1024 encrypt+decrypt via CMS AuthEnvelopedData with KEMRecipientInfo; CA-issued cert flow for KEM-only keys. X25519 also exercised.',
         hybridSigNote:
@@ -2101,9 +2101,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         pureKemNote:
           'ML-KEM-768 key generation + encapsulation/decapsulation drives the RFC 9810 encrCert POP round-trip; full CMP KUR PKIMessage wrap is illustrative.',
         hybridKemNote:
-          'Composite KEM (draft-ietf-lamps-pq-composite-kem) deferred — awaiting composite provider support; stock OpenSSL 3.6.3 registers no composite algorithms (verified 2026-08-17).',
+          'Composite KEM (draft-ietf-lamps-pq-composite-kem) deferred — awaiting composite provider support; stock OpenSSL 4.1.1 registers no composite algorithms (verified 2026-12-18).',
         hybridSigNote:
-          'Composite sigs (RFC 10073) deferred — awaiting composite provider support; stock OpenSSL 3.6.3 registers no composite algorithms (verified 2026-08-17).',
+          'Composite sigs (RFC 10073) deferred — awaiting composite provider support; stock OpenSSL 4.1.1 registers no composite algorithms (verified 2026-12-18).',
       },
     ],
     liveDeployments: [

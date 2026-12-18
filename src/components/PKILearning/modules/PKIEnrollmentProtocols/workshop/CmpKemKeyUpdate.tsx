@@ -222,7 +222,7 @@ export const CmpKemKeyUpdate: React.FC = () => {
           <p className="mt-2 text-muted-foreground">
             The starting enrollment is pre-authorized for this fictional identity. Its issuer and
             serial are checked separately from the new-key proof. This uses an opt-in modification
-            of the bundled OpenSSL CMP server, rather than support in unmodified OpenSSL 3.6.3.
+            of the bundled OpenSSL CMP server, rather than support in unmodified OpenSSL.
           </p>
         </div>
       </div>
