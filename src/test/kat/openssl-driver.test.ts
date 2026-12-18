@@ -6,7 +6,7 @@
  * fails too — keeping it as a separate file with a focused assertion.
  */
 import { describe, expect, it } from 'vitest'
-import { newModule, runOpenssl, readWasmBytes } from './openssl-driver'
+import { newModule, runOpenssl, readWasmBytes, BUNDLED_OPENSSL_VERSION } from './openssl-driver'
 
 describe('openssl-driver — Node-mode WASM loading', () => {
   it('public/wasm/openssl.wasm is a real WASM binary (not a placeholder)', () => {
@@ -23,7 +23,7 @@ describe('openssl-driver — Node-mode WASM loading', () => {
     const M = await newModule({ quiet: true })
     const { rc, stdout } = runOpenssl(M, ['version'])
     expect(rc).toBe(0)
-    expect(stdout).toMatch(/OpenSSL\s+3\./)
+    expect(stdout).toContain(`OpenSSL ${BUNDLED_OPENSSL_VERSION}`)
   }, 60_000) // generous timeout — first WASM load on a cold cache is slow
 
   it('runs `openssl list -providers` and reports the default provider', async () => {

@@ -15,6 +15,7 @@ import {
   ShieldAlert,
 } from 'lucide-react'
 import { RoleButton } from '@/components/grammar'
+import { formatBytes } from '@/lib/format'
 
 interface VPNSSHIntroductionProps {
   onNavigateToSimulate: () => void
@@ -783,11 +784,12 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 </InlineTooltip>{' '}
                 (<InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>) and SLH-DSA in IKE_AUTH.
                 It reuses the Digital Signature method of RFC 7427 and asks IANA for nothing new.
-                Size is the cost: the draft gives 1,312 bytes for an ML-DSA-44 public key and 2,420
-                for its signature, and about 7,856 bytes for the smallest SLH-DSA signature.
-                Composite signatures, which pair ML-DSA with a traditional algorithm, are a separate
-                working group draft (draft-ietf-ipsecme-pq-hybrid-auth-01). strongSwan 6.2.0
-                implements both ML-DSA and composite signatures.
+                Size is the cost: the draft gives {formatBytes(1312)} for an ML-DSA-44 public key
+                and {formatBytes(2420)} for its signature, and about {formatBytes(7856)} for the
+                smallest SLH-DSA signature. Composite signatures, which pair ML-DSA with a
+                traditional algorithm, are a separate working group draft
+                (draft-ietf-ipsecme-pq-hybrid-auth-01). strongSwan 6.2.0 implements both ML-DSA and
+                composite signatures.
               </p>
             </div>
             <div className="p-3">

@@ -869,7 +869,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'What is OpenSSL WASM Studio?',
         answer:
-          'OpenSSL WASM Studio lets you run OpenSSL 3.6 commands directly in your browser via WebAssembly, enabling you to generate PQC key pairs, create X.509 certificates, perform hybrid encryption, and test algorithm performance without installing anything locally. All operations happen client-side — no keys or data leave your browser. The Studio includes pre-built command templates for common PQC workflows.',
+          'OpenSSL WASM Studio lets you run OpenSSL 4.1 commands directly in your browser via WebAssembly, enabling you to generate PQC key pairs, create X.509 certificates, perform hybrid encryption, and test algorithm performance without installing anything locally. All operations happen client-side — no keys or data leave your browser. The Studio includes pre-built command templates for common PQC workflows.',
         deepLink: '/openssl',
       },
       {

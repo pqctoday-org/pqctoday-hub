@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { formatBytes } from '@/lib/format'
 export type SSHKexAlgorithm =
   'curve25519-sha256' | 'sntrup761x25519-sha512' | 'mlkem768x25519-sha256'
 
@@ -199,7 +200,7 @@ export function sshHandshakeSteps(kex: SSHKexAlgorithm): SSHHandshakeStep[] {
       direction: 'client',
       description: hybridNames
         ? 'The client sends C_INIT, concatenating its ephemeral ML-KEM public key (C_PK2) followed by its ephemeral classical ECDH public key (C_PK1).'
-        : 'The client sends its ephemeral public value Q_C, which is 32 bytes for X25519 alone or 1158 bytes of sntrup761 public key concatenated with 32 bytes of X25519.',
+        : `The client sends its ephemeral public value Q_C, which is ${formatBytes(32)} for X25519 alone or ${formatBytes(1158)} of sntrup761 public key concatenated with ${formatBytes(32)} of X25519.`,
     },
     {
       id: 'kex-dh-reply',

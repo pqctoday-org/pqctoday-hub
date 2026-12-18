@@ -48,7 +48,7 @@ export const content: ModuleContent = {
     getStandard('draft-ietf-ipsecme-ikev2-downgrade-prevention'),
     getStandard('RFC-7427'),
     getStandard('draft-ietf-ipsecme-pq-hybrid-auth'),
-    // Cited by the Rosenpass section (Classic McEliece under review)
+    // Cited by the Rosenpass section (Classic McEliece under review).
     getStandard('BSI-Hinweise-zu-aktuellen-Entwicklungen-um-Classic-McEliece'),
     getStandard('liboqs-0-17-0-Release'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
@@ -68,8 +68,8 @@ export const content: ModuleContent = {
     getStandard('OpenSSH-10.6-Release-Notes'), // ssh-mldsa44-ed25519 enabled
     getStandard('OpenSSH-10.6p2-Release-Notes'), // allowed as CA signature algorithm
     getStandard('strongSwan-6-2-0-Release'), // ML-DSA and composite signatures in IKEv2
-    getStandard('Libreswan-5-4-Release'), // ML-KEM-768 additional key exchange
-    getStandard('Rosenpass-0-2-3-Release'), // Rosenpass message sizes and primitives
+    getStandard('Libreswan-5-4-Release'), // ML-KEM-768 additional key exchange.
+    getStandard('Rosenpass-0-2-3-Release'), // Rosenpass message sizes and primitives.
   ],
 
   algorithms: [
