@@ -68,7 +68,7 @@ export const content: ModuleContent = {
 
   narratives: {
     overview:
-      'Intermediate module on the signature links of a software supply chain. It reads the documents that govern them: the Sigstore algorithm registry, the CA/Browser Forum code signing requirements v3.11, the UEFI Specification Release 2.11, the SUIT manifest draft, the RFCs that carry ML-DSA, SLH-DSA and HSS/LMS in COSE, CMS and X.509, RFC 9980 for OpenPGP, ETSI TS 119 312, the TUF and Uptane update frameworks, the SLSA v1.2 Build pages and the in-toto Statement, and RFC 9019 for bootloaders that cannot change.',
+      'Intermediate module on the signature links of a software supply chain. It reads the documents that govern them: the Sigstore algorithm registry, the CA/Browser Forum code signing requirements v3.11, the UEFI Specification Release 2.11, the SUIT manifest draft, the RFCs and the Internet-Draft that carry ML-DSA, SLH-DSA and HSS/LMS in COSE, CMS and X.509, RFC 9980 for OpenPGP, ETSI TS 119 312, the TUF and Uptane update frameworks, the SLSA v1.2 Build pages and the in-toto Statement, and RFC 9019 for bootloaders that cannot change.',
     keyConcepts:
       'Each link is read from its own document and labelled by what that document says: specified in an RFC, a draft, experimental, a requirement, recommended, or silent. In the held editions the Sigstore algorithm registry marks ML-DSA as experimental, and the CA/Browser Forum code signing requirements v3.11 and the UEFI Specification Release 2.11 contain no post-quantum term. TUF and Uptane spread trust across roles that need a threshold of signatures. SLSA v1.2 and the in-toto Statement describe provenance and attestations but name no signature algorithm.',
     workshopSummary:
