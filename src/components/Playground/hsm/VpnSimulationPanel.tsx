@@ -242,17 +242,13 @@ function buildKemSecretKeyTmpl(M: SoftHSMWasmModule): {
 // @peculiar/asn1-x509 handles TBSCertificate DER encoding.
 // softhsmv3 C_Sign (CKM_SHA256_RSA_PKCS) produces the signature.
 // Certificate DER is assembled manually to avoid re-serialisation divergence.
-function buildHsmSelfSignedCert(
-  M: SoftHSMWasmModule,
-  hSession: number,
-  hPubKey: number,
-  hPrivKey: number,
+function buildRsaTbsCertificate(
+  n: Uint8Array,
+  e: Uint8Array,
   cn: string,
   org: string,
   keyId?: Uint8Array
-): string {
-  // 1. Extract RSA public key (n, e) from softhsmv3
-  const { n, e } = hsmExtractRsaPublicKey(M, hSession, hPubKey)
+): Uint8Array {
   const rsaPubKeyDer = encodeRsaPublicKeyDER(n, e) // RSAPublicKey DER
 
   // 2. Build SubjectPublicKeyInfo via @peculiar/asn1-x509
@@ -314,18 +310,31 @@ function buildHsmSelfSignedCert(
     extensions,
   })
   const tbsDer = new Uint8Array(AsnSerializer.serialize(tbs))
+  return tbsDer
+}
 
-  // 6. Sign TBSCertificate with the softhsmv3 private key (never exported)
-  const signature = hsmSign(M, hSession, hPrivKey, tbsDer)
-
-  // 7. Assemble Certificate DER manually (avoids re-serialisation of TBS)
-  //    Certificate ::= SEQUENCE { tbsCertificate, signatureAlgorithm, signatureValue }
+// Certificate ::= SEQUENCE { tbsCertificate, signatureAlgorithm, signatureValue }
+// Assembled by hand so the signed TBS bytes are not re-serialised.
+function assembleRsaCertificatePem(tbsDer: Uint8Array, signature: Uint8Array): string {
   const certDer = derTLV(0x30, derCat(tbsDer, SHA256_RSA_ALG_DER, derBitString(signature)))
-
-  // 8. PEM encode
   const b64 = btoa(String.fromCharCode(...certDer))
   const lines = b64.match(/.{1,64}/g) ?? []
   return `-----BEGIN CERTIFICATE-----\n${lines.join('\n')}\n-----END CERTIFICATE-----\n`
+}
+
+function buildHsmSelfSignedCert(
+  M: SoftHSMWasmModule,
+  hSession: number,
+  hPubKey: number,
+  hPrivKey: number,
+  cn: string,
+  org: string,
+  keyId?: Uint8Array
+): string {
+  const { n, e } = hsmExtractRsaPublicKey(M, hSession, hPubKey)
+  const tbsDer = buildRsaTbsCertificate(n, e, cn, org, keyId)
+  // Signed by the softhsmv3 private key, which is never exported
+  return assembleRsaCertificatePem(tbsDer, hsmSign(M, hSession, hPrivKey, tbsDer))
 }
 
 // ── Build a self-signed X.509 certificate with ML-DSA signature ───────────────
@@ -2900,6 +2909,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       // silently take the initiator's).
       const clientVariant = (parseInt(clientSize, 10) as 44 | 65 | 87) || 65
       const serverVariant = (parseInt(serverSize, 10) as 44 | 65 | 87) || 65
+      // RSA sizes come from the RSA choice ("RSA-3072"), kept per peer.
+      const clientLabel =
+        clientAlg === 'RSA' ? `RSA-${rsaBitsFromChoice(clientClassAlg)}` : `ML-DSA-${clientVariant}`
+      const serverLabel =
+        serverAlg === 'RSA' ? `RSA-${rsaBitsFromChoice(serverClassAlg)}` : `ML-DSA-${serverVariant}`
 
       // Pre-generate CKA_IDs BEFORE engine.init. Emscripten's getenv() reads
       // from a snapshot taken during preRun (Module instantiation, triggered
@@ -2943,7 +2957,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       strongSwanEngine.dispatchLog({
         level: 'info',
-        text: `[CERT-WORKER] Spawning workers (spawn-only) for in-worker ML-DSA provisioning... (ipsec.conf=${initIpsec.length} chars dual-mode)`,
+        text: `[CERT-WORKER] Spawning workers (spawn-only) for in-worker key provisioning... (ipsec.conf=${initIpsec.length} chars dual-mode)`,
       })
       strongSwanEngine.setKeySpec(2, 0, 0) // alg_type=2 → token init only
       const ready = strongSwanEngine.init(
@@ -2975,7 +2989,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       await ready
       strongSwanEngine.dispatchLog({
         level: 'info',
-        text: '[CERT-WORKER] Workers ready. Provisioning ML-DSA keys + certs via PKCS#11 RPC...',
+        text: `[CERT-WORKER] Workers ready. Provisioning ${clientLabel} and ${serverLabel} keys + certs in each worker's token...`,
       })
 
       // Step 2: For each role, open a session, login, generate ML-DSA keypair,
@@ -2986,7 +3000,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         role: 'initiator' | 'responder',
         cn: string,
         ckaId: Uint8Array,
-        variant: 44 | 65 | 87
+        variant: 44 | 65 | 87,
+        rsaBits: 2048 | 3072 | 4096 | null
       ): Promise<{ certPem: string; ckaId: Uint8Array }> => {
         // softhsmv3's slot IDs are NOT 0/1 — wasm_hsm_init discovers
         // empty slots via C_GetSlotList. Ask the worker for the actual IDs
@@ -3015,6 +3030,63 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         // in by wasm_hsm_init's setup path.
         if (login.rv !== 0 && login.rv !== 0x100)
           throw new Error(`${role} C_Login rv=0x${login.rv.toString(16)}`)
+
+        if (rsaBits !== null) {
+          // RSA: generated and used inside this worker's token, like ML-DSA, so
+          // charon can find the private key at IKE_AUTH. Key generation at 4096
+          // bits can take a while in WASM, hence the longer wait.
+          const genRsa = await strongSwanEngine.pkcs11(
+            role,
+            'C_GenerateKeyPair_RSA',
+            { hSess, bits: rsaBits, ckaId: Array.from(ckaId) },
+            300_000
+          )
+          if (genRsa.rv !== 0)
+            throw new Error(`${role} C_GenerateKeyPair (RSA) rv=0x${genRsa.rv.toString(16)}`)
+          const hPubRsa = genRsa.data.hPub as number
+          const hPriRsa = genRsa.data.hPri as number
+          const readAttr = async (attrType: number) => {
+            const r = await strongSwanEngine.pkcs11(role, 'C_GetAttributeValue', {
+              hSess,
+              hObj: hPubRsa,
+              attrType,
+            })
+            if (r.rv !== 0) throw new Error(`${role} C_GetAttributeValue rv=0x${r.rv.toString(16)}`)
+            return new Uint8Array(r.data.value as number[])
+          }
+          const modulus = await readAttr(0x00000120) // CKA_MODULUS
+          const exponent = await readAttr(0x00000122) // CKA_PUBLIC_EXPONENT
+          const tbsDer = buildRsaTbsCertificate(modulus, exponent, cn, 'PQC-Simulation', ckaId)
+          const signed = await strongSwanEngine.pkcs11(role, 'C_Sign_RSA', {
+            hSess,
+            hPri: hPriRsa,
+            data: Array.from(tbsDer),
+          })
+          if (signed.rv !== 0) throw new Error(`${role} C_Sign rv=0x${signed.rv.toString(16)}`)
+          const rsaCertPem = assembleRsaCertificatePem(
+            tbsDer,
+            new Uint8Array(signed.data.sig as number[])
+          )
+          const rsaTs = new Date().toISOString()
+          const rsaSlotId = role === 'initiator' ? 0 : 1
+          for (const [handle, keyRole] of [
+            [hPubRsa, 'public'],
+            [hPriRsa, 'private'],
+          ] as const) {
+            addHsmKey({
+              handle,
+              family: 'rsa',
+              role: keyRole,
+              label: `RSA-${rsaBits} ${keyRole === 'public' ? 'Public' : 'Private'} Key (worker)`,
+              engine: 'rust',
+              generatedAt: rsaTs,
+              slotId: rsaSlotId,
+              sessionHandle: hSess,
+              uniqueId: `worker:${role}:${hSess}:${handle}`,
+            })
+          }
+          return { certPem: rsaCertPem, ckaId }
+        }
 
         const gen = await strongSwanEngine.pkcs11(role, 'C_GenerateKeyPair_MLDSA', {
           hSess,
@@ -3089,8 +3161,20 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         return { certPem, ckaId }
       }
 
-      const initResult = await provisionRole('initiator', 'vpn-initiator', initCkaId, clientVariant)
-      const respResult = await provisionRole('responder', 'vpn-responder', respCkaId, serverVariant)
+      const initResult = await provisionRole(
+        'initiator',
+        'vpn-initiator',
+        initCkaId,
+        clientVariant,
+        clientAlg === 'RSA' ? rsaBitsFromChoice(clientClassAlg) : null
+      )
+      const respResult = await provisionRole(
+        'responder',
+        'vpn-responder',
+        respCkaId,
+        serverVariant,
+        serverAlg === 'RSA' ? rsaBitsFromChoice(serverClassAlg) : null
+      )
 
       // Step 3: Land cert PEMs in BOTH workers (each peer needs its own cert
       // and the other peer's cert for trust).
@@ -3113,7 +3197,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       dualWorkerReadyRef.current = true
       strongSwanEngine.dispatchLog({
         level: 'info',
-        text: `[CERT-WORKER] ML-DSA-${clientVariant} (initiator) and ML-DSA-${serverVariant} (responder) certs provisioned in worker softhsm. Click Run IKEv2 exchange.`,
+        text: `[CERT-WORKER] ${clientLabel} (initiator) and ${serverLabel} (responder) certs provisioned in worker softhsm. Click Run IKEv2 exchange.`,
       })
     } catch (err: unknown) {
       const msg = translateCryptoError(err instanceof Error ? err.message : String(err))
@@ -3125,6 +3209,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       setCertGenLoading(false)
     }
   }, [
+    clientAlg,
+    serverAlg,
+    clientClassAlg,
+    serverClassAlg,
     activeInitConfig,
     activeRespConfig,
     addHsmKey,
@@ -3141,20 +3229,19 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
   // Retry after the engine reports ERROR: full reset (terminates the workers,
   // closes this panel's sessions), then re-run the step that loads strongSwan.
-  // Dual ML-DSA loads it in Generate Certs; PSK mode loads it in Start Daemon,
-  // which is clicked once the reset has re-rendered the idle controls. Dual
-  // RSA needs fresh certificates first, so it stops at the idle state.
+  // Certificate mode loads it in Generate Certs; PSK mode loads it in Start
+  // Daemon, which is clicked once the reset has re-rendered the idle controls.
   const startDaemonBtnRef = useRef<HTMLButtonElement>(null)
   const [retryStartPending, setRetryStartPending] = useState(false)
   const handleRetry = useCallback(() => {
     setSabError(null)
     handleReset()
     if (authMode === 'dual') {
-      if (clientAlg === 'ML-DSA' && serverAlg === 'ML-DSA') void generateCertsViaWorker()
+      void generateCertsViaWorker()
     } else {
       setRetryStartPending(true)
     }
-  }, [handleReset, authMode, clientAlg, serverAlg, generateCertsViaWorker])
+  }, [handleReset, authMode, generateCertsViaWorker])
   useEffect(() => {
     if (!retryStartPending || ssState !== 'UNINITIALIZED' || currentStep !== 0) return
     setRetryStartPending(false)
@@ -4245,15 +4332,15 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   onChange={(e) => setRpcMode(e.target.checked)}
                   className="accent-primary"
                 />
-                Route crypto through main-thread HSM
+                Prepare main-thread HSM (experimental)
               </label>
               <Expander compact title="What this means">
-                HSM RPC: bridges the charon WASM daemon to the softhsmv3 WASM module running on the
-                main thread via SharedArrayBuffer. When enabled, all PKCS#11 calls (key generation,
-                KEM encap/decap, signing) are dispatched from the daemon worker to the main-thread
-                HSM and logged in the Diagnostic Boundary below. Requires SharedArrayBuffer
-                (Cross-Origin Isolation). Disable to run charon with its built-in software crypto
-                instead.
+                Each charon daemon runs in its own worker with its own in-process softhsmv3 token.
+                Key generation, KEM encapsulation and decapsulation, and signing all happen there,
+                and those calls are what the Diagnostic Boundary below logs. Forwarding the calls to
+                a single token on the main thread is designed but not yet wired in the engine, so
+                this switch only prepares the page-side token; it does not change where the
+                handshake&apos;s cryptography runs.
               </Expander>
             </div>
           )}
@@ -4264,11 +4351,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   <Button
                     data-testid="vpn-gen-certs"
                     variant="ghost"
-                    onClick={
-                      authMode === 'dual' && clientAlg === 'ML-DSA' && serverAlg === 'ML-DSA'
-                        ? generateCertsViaWorker
-                        : generateCerts
-                    }
+                    onClick={generateCertsViaWorker}
                     disabled={certGenLoading}
                     className="max-md:min-h-touch px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-bold rounded shadow-sm hover:bg-secondary/90 text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
@@ -4440,7 +4523,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                           : undefined
                       strongSwanEngine.dispatchLog({
                         level: 'info',
-                        text: `[CERT] Workers already provisioned for ML-DSA dual auth. keyIds=${keyIds ? `init=${keyIds.initKeyId.slice(0, 12)}…/resp=${keyIds.respKeyId.slice(0, 12)}…` : 'UNDEFINED — falling back to PSK!'}`,
+                        text: `[CERT] Workers already provisioned for certificate auth. keyIds=${keyIds ? `init=${keyIds.initKeyId.slice(0, 12)}…/resp=${keyIds.respKeyId.slice(0, 12)}…` : 'UNDEFINED — falling back to PSK!'}`,
                       })
                       strongSwanEngine.start(keyIds)
                     } else if (authMode === 'dual' && certData) {
@@ -4891,7 +4974,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               {rpcMode && ssState !== 'UNINITIALIZED' ? (
                 <>
                   <span className="w-2 h-2 rounded-full bg-status-success"></span>
-                  Full WASM Proxy Active
+                  In-worker softhsmv3 tokens active
                 </>
               ) : (
                 <>
@@ -4946,9 +5029,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                             <span className="font-semibold text-status-warning">
                               Mixed RSA and ML-DSA: auth is NOT fully quantum-safe.
                             </span>{' '}
-                            One peer still proves its identity with RSA, a classical algorithm. The
-                            end-to-end ML-DSA handshake in this workshop runs only when both peers
-                            use ML-DSA. Select ML-DSA for both below.
+                            The handshake runs, but one peer still proves its identity with RSA, a
+                            classical algorithm. Select ML-DSA for both peers below to make
+                            authentication quantum-safe.
                           </>
                         ) : (
                           <>

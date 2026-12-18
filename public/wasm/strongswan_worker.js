@@ -289,6 +289,65 @@ self.onmessage = (e) => {
           reply(rv, {})
           break
         }
+        case 'C_GenerateKeyPair_RSA': {
+          // RSA key pair in this worker's own token, so charon can sign with it.
+          const hSess = args.hSess >>> 0
+          const bits = args.bits === 2048 ? 2048 : args.bits === 4096 ? 4096 : 3072
+          const ckaId = args.ckaId
+            ? args.ckaId instanceof Uint8Array
+              ? args.ckaId
+              : new Uint8Array(args.ckaId)
+            : crypto.getRandomValues(new Uint8Array(20))
+          const mechPtr = M._malloc(12)
+          const dv = new DataView(M.HEAPU8.buffer)
+          dv.setUint32(mechPtr + 0, 0x00000000, true) // CKM_RSA_PKCS_KEY_PAIR_GEN
+          dv.setUint32(mechPtr + 4, 0, true)
+          dv.setUint32(mechPtr + 8, 0, true)
+          const pubAttrs = [
+            { type: CKA_CLASS, kind: 'ulong', value: CKO_PUBLIC_KEY },
+            { type: CKA_KEY_TYPE, kind: 'ulong', value: 0x00000000 }, // CKK_RSA
+            { type: CKA_TOKEN, kind: 'bool', value: true },
+            { type: CKA_VERIFY, kind: 'bool', value: true },
+            { type: 0x00000121, kind: 'ulong', value: bits }, // CKA_MODULUS_BITS
+            { type: 0x00000122, kind: 'bytes', value: new Uint8Array([0x01, 0x00, 0x01]) }, // CKA_PUBLIC_EXPONENT
+            { type: CKA_ID, kind: 'bytes', value: ckaId },
+          ]
+          const priAttrs = [
+            { type: CKA_CLASS, kind: 'ulong', value: CKO_PRIVATE_KEY },
+            { type: CKA_KEY_TYPE, kind: 'ulong', value: 0x00000000 }, // CKK_RSA
+            { type: CKA_TOKEN, kind: 'bool', value: true },
+            { type: CKA_PRIVATE, kind: 'bool', value: true },
+            { type: CKA_SENSITIVE, kind: 'bool', value: true },
+            { type: CKA_EXTRACTABLE, kind: 'bool', value: false },
+            { type: CKA_SIGN, kind: 'bool', value: true },
+            { type: CKA_ID, kind: 'bytes', value: ckaId },
+          ]
+          const pubT = writeAttrTemplate(pubAttrs)
+          const priT = writeAttrTemplate(priAttrs)
+          const hPubPtr = M._malloc(4)
+          const hPriPtr = M._malloc(4)
+          const rv =
+            M._C_GenerateKeyPair(
+              hSess,
+              mechPtr,
+              pubT.tmplPtr,
+              pubT.count,
+              priT.tmplPtr,
+              priT.count,
+              hPubPtr,
+              hPriPtr
+            ) >>> 0
+          const dv2 = new DataView(M.HEAPU8.buffer)
+          const hPub = rv === 0 ? dv2.getUint32(hPubPtr, true) : 0
+          const hPri = rv === 0 ? dv2.getUint32(hPriPtr, true) : 0
+          M._free(hPubPtr)
+          M._free(hPriPtr)
+          M._free(mechPtr)
+          freeAttrTemplate(pubT)
+          freeAttrTemplate(priT)
+          reply(rv, { hPub, hPri, ckaId: Array.from(ckaId) })
+          break
+        }
         case 'C_GenerateKeyPair_MLDSA': {
           const hSess = args.hSess >>> 0
           const variant = args.variant === 44 ? 44 : args.variant === 87 ? 87 : 65
@@ -492,6 +551,7 @@ self.onmessage = (e) => {
           reply(0, attrs)
           break
         }
+        case 'C_Sign_RSA':
         case 'C_Sign_MLDSA': {
           const hSess = args.hSess >>> 0
           const hPri = args.hPri >>> 0
@@ -501,7 +561,7 @@ self.onmessage = (e) => {
           // C_SignInit
           const mechPtr = M._malloc(12)
           const dv = new DataView(M.HEAPU8.buffer)
-          dv.setUint32(mechPtr + 0, CKM_ML_DSA, true)
+          dv.setUint32(mechPtr + 0, op === 'C_Sign_RSA' ? 0x00000040 : CKM_ML_DSA, true) // 0x40 = CKM_SHA256_RSA_PKCS
           dv.setUint32(mechPtr + 4, 0, true)
           dv.setUint32(mechPtr + 8, 0, true)
           let rv = M._C_SignInit(hSess, mechPtr, hPri) >>> 0

@@ -3,7 +3,17 @@ import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Shield, ArrowRight, Network, Terminal, Lock, Ruler, AlertTriangle } from 'lucide-react'
+import {
+  Shield,
+  ArrowRight,
+  Network,
+  Terminal,
+  Lock,
+  Ruler,
+  AlertTriangle,
+  KeyRound,
+  ShieldAlert,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 interface VPNSSHIntroductionProps {
@@ -222,6 +232,189 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             and several firewall vendors already ship hybrid ML-KEM IKEv2. Only pure-PQC IKEv2 at
             the higher security levels over plain UDP remains an open engineering problem.
           </p>
+        </div>
+      </section>
+
+      {/* Section 2c: Post-quantum pre-shared keys (RFC 8784, RFC 9867) */}
+      <section data-section-id="ikev2-ppk" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <KeyRound size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Post-Quantum Pre-Shared Keys (PPK)</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            IKEv2 has a second route to quantum resistance that needs no new public-key algorithm.{' '}
+            <strong>RFC 8784</strong> adds a post-quantum pre-shared key (PPK): a secret both peers
+            already hold, mixed into the keys SK_d, SK_pi and SK_pr. This is not the ordinary IKEv2
+            pre-shared key. The ordinary one only authenticates the peers and is not used in key
+            derivation, so it does nothing against an attacker who records traffic today and
+            decrypts it later.
+          </p>
+          <p>
+            Because the IPsec (Child SA) keys and the keys of a rekeyed IKE SA are derived from
+            SK_d, they stay safe as long as the PPK has enough entropy. RFC 8784 calls at least 256
+            bits the strongest practice. It does not protect the first IKE SA: an attacker with a
+            quantum computer who breaks the classical exchange can still read the peer identities,
+            configuration parameters and traffic selectors, though not the IPsec session keys.
+          </p>
+          <p>
+            <strong>RFC 9867</strong> (November 2025) closes that gap. It mixes the PPK during
+            IKE_INTERMEDIATE, so the first IKE SA is protected before IKE_AUTH begins, and it lets
+            peers mix a fresh PPK in CREATE_CHILD_SA without building a new IKE SA from scratch.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-2 font-bold text-foreground">Method</th>
+                  <th className="p-2 font-bold text-foreground">What it protects</th>
+                  <th className="p-2 font-bold text-foreground">What it needs</th>
+                  <th className="p-2 font-bold text-foreground">Status</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Ordinary pre-shared key</td>
+                  <td className="p-2">Peer authentication only</td>
+                  <td className="p-2">A shared authentication key</td>
+                  <td className="p-2">RFC 7296</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">PPK in IKE_AUTH</td>
+                  <td className="p-2">IPsec keys and rekeyed IKE SAs, not the first IKE SA</td>
+                  <td className="p-2">A high-entropy PPK and its identifier on both peers</td>
+                  <td className="p-2">RFC 8784</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">PPK in IKE_INTERMEDIATE</td>
+                  <td className="p-2">The first IKE SA as well, plus fresh PPKs on rekey</td>
+                  <td className="p-2">The same, plus IKE_INTERMEDIATE support (RFC 9242)</td>
+                  <td className="p-2">RFC 9867</td>
+                </tr>
+                <tr>
+                  <td className="p-2">Hybrid ML-KEM</td>
+                  <td className="p-2">IKE and IPsec keys, with no secret shared in advance</td>
+                  <td className="p-2">RFC 9370 and ML-KEM on both peers</td>
+                  <td className="p-2">RFC 9370 published; ML-KEM draft in the RFC Editor queue</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            The cost is operational. A fixed PPK and its identifier (sent in the PPK_IDENTITY
+            notification) must be placed on each peer out of band, and RFC 8784 leaves that
+            distribution outside IKEv2. PPKs suit sites that already manage symmetric keys between a
+            small number of gateways; hybrid ML-KEM removes the key distribution problem.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 2d: Downgrade prevention (draft-ietf-ipsecme-ikev2-downgrade-prevention-08) */}
+      <section
+        data-section-id="ikev2-downgrade-prevention"
+        className="glass-panel p-6 scroll-mt-20"
+      >
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-warning/10">
+            <ShieldAlert size={24} className="text-warning" />
+          </div>
+          <h2 className="type-section-title">Downgrade Prevention</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            Offering ML-KEM is not enough if an attacker can talk both peers out of using it. The
+            ML-KEM draft says so directly: when both peers also accept a classical-only sequence of
+            key exchanges, an active on-path attacker with a quantum computer may be able to
+            convince them to use it. The draft&apos;s short-term advice is local policy: an
+            initiator that knows its peer supports ML-KEM should only send proposals that include
+            ML-KEM, or abort if the responder picks one without it.
+          </p>
+          <p>
+            The long-term fix is{' '}
+            <code className="text-xs bg-muted px-1 rounded">
+              draft-ietf-ipsecme-ikev2-downgrade-prevention-08
+            </code>
+            , which updates RFC 7296. It describes two downgrade attacks on standard IKEv2
+            authentication, a key-compromise impersonation attack and an identity misbinding attack,
+            and removes both by making each peer authenticate the full IKE_SA_INIT transcript. Peers
+            signal support with the IKE_SA_INIT_FULL_TRANSCRIPT_AUTH notification and then sign both
+            real IKE_SA_INIT messages, not only their own.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            With the extension on both sides and at least one uncompromised authentication key, an
+            attacker cannot alter the IKE_SA_INIT messages, or pretend the peer lacks the extension,
+            without being detected. The draft is in the RFC Editor queue and is not yet a published
+            RFC.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 2e: Who ships hybrid IKEv2 */}
+      <section data-section-id="ikev2-who-ships" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Network size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Who Ships Hybrid IKEv2 Today</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            Open-source stacks, a cloud service and firewall vendors already ship hybrid IKEv2 with
+            RFC 9370 multiple key exchanges while the ML-KEM draft waits in the RFC Editor queue.
+            Not every product uses ML-KEM yet, so check the exact algorithm before assuming two
+            products will interoperate.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-2 font-bold text-foreground">Implementation</th>
+                  <th className="p-2 font-bold text-foreground">What it ships</th>
+                  <th className="p-2 font-bold text-foreground">Since</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr className="border-b border-border/50">
+                  <td className="p-2">strongSwan</td>
+                  <td className="p-2">
+                    ML-KEM with RFC 9370; ML-DSA certificates and IKEv2 authentication, and
+                    composite signatures
+                  </td>
+                  <td className="p-2">6.0.0 (ML-KEM); 6.2.0, December 2026 (ML-DSA, composite)</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Libreswan</td>
+                  <td className="p-2">ML-KEM-768 as an RFC 9370 additional key exchange</td>
+                  <td className="p-2">5.4</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Cloudflare IPsec</td>
+                  <td className="p-2">
+                    Hybrid ML-KEM IKEv2, with interoperability confirmed against Cisco 8000 Series
+                    branch connectors (after 26.1.1) and Fortinet FortiOS (7.6.6 and later)
+                  </td>
+                  <td className="p-2">April 2026</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Palo Alto Networks PAN-OS</td>
+                  <td className="p-2">
+                    Hybrid IKEv2 with pre-standard KEMs in 11.2; ML-KEM itself from 12.1
+                  </td>
+                  <td className="p-2">11.2; 12.1 for ML-KEM</td>
+                </tr>
+                <tr>
+                  <td className="p-2">Cisco Secure Firewall</td>
+                  <td className="p-2">
+                    Hybrid IKEv2 multiple key exchanges on ASA; ML-KEM is on the roadmap, not yet
+                    shipped
+                  </td>
+                  <td className="p-2">ASA 9.19</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -573,13 +766,20 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">IKEv2 (IKE_AUTH)</div>
               <p className="text-xs text-muted-foreground">
-                In addition to the additional key exchanges, draft-ietf-ipsecme-ikev2-pqc-auth
-                updates the IKE_AUTH phase to support{' '}
+                <code className="text-xs bg-muted px-1 rounded">
+                  draft-ietf-ipsecme-ikev2-pqc-auth-12
+                </code>{' '}
+                (RFC Editor queue) covers{' '}
                 <InlineTooltip term="ML-DSA">
                   <strong>ML-DSA</strong>
                 </InlineTooltip>{' '}
-                (<InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>). The Auth payload verifies
-                identities using post-quantum certificates.
+                (<InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>) and SLH-DSA in IKE_AUTH.
+                It reuses the Digital Signature method of RFC 7427 and asks IANA for nothing new.
+                Size is the cost: the draft gives 1,312 bytes for an ML-DSA-44 public key and 2,420
+                for its signature, and about 7,856 bytes for the smallest SLH-DSA signature.
+                Composite signatures, which pair ML-DSA with a traditional algorithm, are a separate
+                working group draft (draft-ietf-ipsecme-pq-hybrid-auth-01). strongSwan 6.2.0
+                implements both ML-DSA and composite signatures.
               </p>
             </div>
             <div className="p-3">

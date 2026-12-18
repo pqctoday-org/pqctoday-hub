@@ -145,7 +145,8 @@ export class StrongSwanEngine {
   public pkcs11(
     role: 'initiator' | 'responder',
     op: string,
-    args: Record<string, unknown> = {}
+    args: Record<string, unknown> = {},
+    timeoutMs = 30_000
   ): Promise<{ rv: number; data: Record<string, unknown> }> {
     const worker = role === 'initiator' ? this.initWorker : this.respWorker
     if (!worker) {
@@ -156,13 +157,14 @@ export class StrongSwanEngine {
       this.panelPkcs11Pending.set(reqId, { resolve, reject })
       worker.postMessage({ type: 'PANEL_PKCS11', payload: { reqId, op, args } })
       // Safety timeout — softhsm ops in WASM should complete in < 1s; ML-DSA
-      // keygen may take a few seconds. Fail loudly if no reply in 30s.
+      // keygen may take a few seconds and RSA keygen longer. Fail loudly if no
+      // reply within the allowed time (30 s unless the caller asks for more).
       setTimeout(() => {
         if (this.panelPkcs11Pending.has(reqId)) {
           this.panelPkcs11Pending.delete(reqId)
-          reject(new Error(`pkcs11(${op}) timeout after 30s`))
+          reject(new Error(`pkcs11(${op}) timeout after ${Math.round(timeoutMs / 1000)}s`))
         }
-      }, 30000)
+      }, timeoutMs)
     })
   }
 

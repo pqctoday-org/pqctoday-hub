@@ -42,6 +42,12 @@ export const content: ModuleContent = {
     getStandard('draft-ietf-ipsecme-ikev2-mlkem-09'),
     // RFC 9329 (obsoletes RFC 8229): the reliable-transport route the limits section names
     getStandard('RFC-9329'),
+    // Cited by the PPK, downgrade prevention and authentication sections
+    getStandard('RFC 8784'),
+    getStandard('RFC 9867'),
+    getStandard('draft-ietf-ipsecme-ikev2-downgrade-prevention'),
+    getStandard('RFC-7427'),
+    getStandard('draft-ietf-ipsecme-pq-hybrid-auth'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('RFC 10042'), // SSH mlkem768x25519-sha256 (sshConstants.ts)
     getStandard('OpenSSH-9-9'), // Historical source for ML-KEM key exchange introduction
