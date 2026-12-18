@@ -553,7 +553,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: [],
     taxonomyStandards: ['CycloneDX / ECMA-424', 'SPDX / ISO 5962', 'NIST SP 1800-38'],
-    contentVersion: 11,
+    contentVersion: 12,
     seoTitle: 'Cryptography Bill of Materials (CBOM) | PQC Today',
     quizLabel: 'Cryptography Bill of Materials',
     niceStatementsTaught: ['K1364', 'K1367', 'K1377'],

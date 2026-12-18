@@ -240,6 +240,13 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           Algorithm + Key Size + Owner + Control Posture. Those four fields alone let you produce a
           prioritized remediation queue and unblock Phase 3 scoring for your highest-risk systems.
         </p>
+        <p className="text-xs text-muted-foreground">
+          To record these fields for your own systems, use the{' '}
+          <Link to="/business/tools/crypto-cbom-builder" className="text-primary hover:underline">
+            Crypto BOM (CBOM) Builder
+          </Link>{' '}
+          tool in the Business Center.
+        </p>
       </Section>
 
       <Section
