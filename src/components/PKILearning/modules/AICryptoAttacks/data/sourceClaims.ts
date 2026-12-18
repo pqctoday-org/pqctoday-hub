@@ -228,7 +228,7 @@ export const SOURCE_CLAIMS = {
   'AI-2.2b': {
     id: 'AI-2.2b',
     recordType: 'PRIMARY',
-    text: 'Google GTIG (16 Nov 2026) reports threat actors adopting multi-agent offensive frameworks (ARTEX, CAIRN, CyberStrikeAI, PentAGI), the Jieyou PhaaS platform using LLMs to dynamically customise lures, DPRK MIDNIGHT NEPTUNE combining LLM social engineering with abuse of organisations’ AI tools, and an exposed staging server running an automated n-day exploit framework (exploit_agent).',
+    text: 'Google GTIG (16 Nov 2026) reports threat actors adopting multi-agent offensive frameworks (ARTEX, CAIRN, CyberStrikeAI, PentAGI), the Jieyou PhaaS platform using LLMs to dynamically customise lures, a suspected MIDNIGHT NEPTUNE (DPRK) cluster combining LLM social engineering with abuse of organisations’ AI tools, and an exposed staging server running an automated n-day exploit framework (exploit_agent).',
     sourceId: 'GTIG-AI-Threat-Tracker-Agentic-Threat-Activity-Crosses-a-Sig',
     edition: 'Google Cloud Threat Intelligence Blog, 16 November 2026',
     locator: 'Executive Summary; Use of Agents in Vulnerability Research and Development',
@@ -625,7 +625,8 @@ export const SOURCE_CLAIMS = {
     reproduction: 'demonstrated via maintainer validation and DARPA test harness',
     patch:
       'demonstrated (SQLite same day; 43 synthetic + 11 real AIxCC; OpenSSL CVE-2024-9143 Oct 2024)',
-    successfulExploitation: 'none reported in the wild (all disclosed pre-release or patched)',
+    successfulExploitation:
+      'not stated; 18 real vulnerabilities are being responsibly disclosed to maintainers (DARPA)',
     independentlyReproduced: 'yes for DARPA AIxCC scoring & OSS-Fuzz maintainer triage',
     modelAndTools:
       'Big Sleep (Gemini 1.5 Pro); AIxCC Cyber Reasoning Systems; OSS-Fuzz LLM harness generator',
@@ -816,7 +817,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'NIST-FIPS140-3-IG-PQC',
     extraSourceIds: ['NIST-SP-800-140F', 'ISO-IEC-19790-2025'],
     edition:
-      'FIPS 140-3 IG (rev. 19 Aug 2026); SP 800-140F (Mar 2020); ISO/IEC 19790:2025 catalogue',
+      'FIPS 140-3 IG (rev. 3 Dec 2026); SP 800-140F (Mar 2020); ISO/IEC 19790:2025 catalogue',
     locator: 'FIPS 140-3 IG p.132 §12.A; SP 800-140F §2 p.6; ISO catalogue metadata',
     claimStatus: 'demonstrated',
     causalRole: 'not applicable',
@@ -1374,7 +1375,7 @@ export const SOURCE_CLAIMS = {
     discovery: 'reported by the two companies; details withheld',
     reproduction: 'not possible (methods not published)',
     patch: 'not stated; both companies bring their own PQC migration forward to H1 2027',
-    successfulExploitation: 'not stated; "not an immediate threat to the public"',
+    successfulExploitation: 'not stated; "aren\'t an immediate threat to the public"',
     independentlyReproduced: 'no',
     modelAndTools: 'unreleased models (not named)',
     humanEffort: 'not stated',

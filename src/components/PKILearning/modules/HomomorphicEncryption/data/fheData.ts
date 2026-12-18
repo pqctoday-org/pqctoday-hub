@@ -207,9 +207,9 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
     schemes: 'BFV, BGV, CKKS (no bootstrapping)',
     wasm: 'node-seal (community Emscripten build)',
     caveat: 'node-seal tracks SEAL 4.1.2, behind upstream',
-    currentVersion: '4.7.0',
+    currentVersion: '4.7.3',
     testedVersion: '4.1.2',
-    checkedOn: '2026-10-17',
+    checkedOn: '2026-12-18',
     url: 'https://github.com/microsoft/SEAL',
   },
   {
@@ -220,9 +220,9 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
     schemes: 'TFHE / CGGI (integers, booleans)',
     wasm: 'Official npm package “tfhe” — client-side keygen, encrypt, decrypt',
     caveat: 'Zama states commercial use requires a separate patent licence',
-    currentVersion: '1.8.1',
+    currentVersion: '1.8.2',
     testedVersion: '1.8.1',
-    checkedOn: '2026-10-17',
+    checkedOn: '2026-12-18',
     url: 'https://github.com/zama-ai/tfhe-rs',
   },
   {
