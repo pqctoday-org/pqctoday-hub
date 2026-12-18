@@ -222,7 +222,7 @@ async function phoneTabRow(page: Page, desktopTabs: string[]) {
   await expect(strip).toHaveCount(1)
   await expect(strip).toBeVisible()
   await expect(strip.getByRole('tab')).toHaveText(desktopTabs)
-  await expect(strip.getByRole('tab', { name: 'Learn', exact: true })).toHaveAttribute(
+  await expect(strip.getByRole('tab', { name: desktopTabs[0], exact: true })).toHaveAttribute(
     'aria-selected',
     'true'
   )
