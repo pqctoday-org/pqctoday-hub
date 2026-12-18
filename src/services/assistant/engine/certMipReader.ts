@@ -51,6 +51,30 @@ export interface CertMipHit {
 const CERT_OR_MIP_CUE_RE =
   /\b(?:CERT:[A-Za-z0-9._-]+|esv|eucc|cspn|cmvp|modules?\s+in\s+process|\bmip\s+(?:list|queue|status|modules?)\b|implementation\s+under\s+test|\biut\s+(?:list|queue|status|modules?)\b|in[- ]process\s+fips|anssi[- ](?:cspn|cc)[-A-Za-z0-9/._]+|bsi[- ]dsz[-A-Za-z0-9/._]+|eucc[-A-Za-z0-9/._]+|(?:acvp|esv|fips\s*140(?:-3)?|common\s+criteria|cspn|eucc)\s*#?[A-Za-z0-9-]{2,}|\b[AE]\d{4,5}\b|\bcertificate\s+#?[A-Za-z0-9/-]{3,})\b/i
 
+/** "What is FIPS 140-3?", "Explain the CMVP", "define EUCC": the scheme itself, not its register. */
+const DEFINITION_RE =
+  /^\s*(?:what\s+(?:is|are|does)\b|what's\b|define\b|explain\b|describe\b|meaning\s+of\b|tell\s+me\s+about\b)/i
+/** Cues that still ask about the register: a count, a list, a named queue or a certificate number. */
+const REGISTER_CUE_RE =
+  /\b(?:how\s+many|count|number\s+of|list|which|show|CERT:|modules?\s+in\s+process|implementation\s+under\s+test|status)\b|#|\d{3,}/i
+
+/** Certified Products record-type tab (`?rtab=`) for each scheme name in compliance-data.json. */
+const SCHEME_RTAB: Record<string, string> = {
+  EUCC: 'eucc',
+  ESV: 'esv',
+  CSPN: 'cspn',
+  ACVP: 'acvp',
+  'Common Criteria': 'cc',
+  'FIPS 140-3': 'fips',
+}
+
+export function isDefinitionQuestion(question: string): boolean {
+  if (!DEFINITION_RE.test(question)) return false
+  // A scheme's own number ("FIPS 140-3", "ISO/IEC 19790") is not a certificate number.
+  const withoutSchemeNumbers = question.replace(/\b(?:fips\s*140(?:-\d)?|iso(?:\/iec)?\s*\d+(?::\d{4})?)/gi, ' ')
+  return !REGISTER_CUE_RE.test(withoutSchemeNumbers)
+}
+
 const MIP_CUE_RE =
   /\b(?:modules?\s+in\s+process|\bmip\b|implementation\s+under\s+test|\biut\b|in[- ]process\s+fips|cmvp\s+queue|awaiting\s+fips)\b/i
 
@@ -155,7 +179,7 @@ function formatMipHit(
     id: backingId,
     field: queue === 'mip' ? 'cmvp_mip' : 'cmvp_iut',
     value,
-    deepLink: `/compliance?tab=certified-products&rtab=${queue}&q=${encodeURIComponent(entry.module)}`,
+    deepLink: '/compliance?tab=certified-products&rtab=fips',
     rowTitle: `${queue.toUpperCase()} — ${entry.module} (${entry.vendor})`,
     rowExtract: value,
   }
@@ -179,6 +203,7 @@ export async function queryCertsAndMip(
   coreIds: ReadonlySet<string>
 ): Promise<CertMipHit | null> {
   if (!hasCertOrMipCue(question)) return null
+  if (isDefinitionQuestion(question)) return null
   const q = question.trim()
   const qLow = q.toLowerCase()
 
@@ -199,7 +224,7 @@ export async function queryCertsAndMip(
           id: backingId,
           field: 'cmvp_mip_summary',
           value,
-          deepLink: '/compliance?tab=certified-products&rtab=mip',
+          deepLink: '/compliance?tab=certified-products&rtab=fips',
           rowTitle: 'Compliance — NIST CMVP Modules in Process (MIP & IUT)',
           rowExtract: value,
         }
@@ -290,7 +315,7 @@ export async function queryCertsAndMip(
       id: backingId,
       field: 'compliance_scheme_summary',
       value,
-      deepLink: `/compliance?tab=certified-products&src=${encodeURIComponent(schemeFilter)}`,
+      deepLink: `/compliance?tab=certified-products&rtab=${SCHEME_RTAB[schemeFilter]}`,
       rowTitle: `Compliance — ${schemeFilter} Certificates (${pool.length})`,
       rowExtract: value,
     }

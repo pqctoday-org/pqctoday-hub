@@ -8,7 +8,7 @@ import { CITY_STORIES } from '@/components/World/cityStories'
 import { worldLayers, worldRoutes, worldSites } from '@/data/worldSourcesData'
 import type { KnowledgeCore } from '@/services/knowledge/knowledgeTypes'
 import { validateDeepLink } from '@/services/search/deepLinkGrammar'
-import { queryCertsAndMip, resetCertMipCache } from './engine/certMipReader'
+import { isDefinitionQuestion, queryCertsAndMip, resetCertMipCache } from './engine/certMipReader'
 import { queryCves, resetCveCache } from './engine/cveReader'
 import { queryWorldAndCity } from './engine/worldCityReader'
 import { answerOnThisThread, forgetThisThread } from './engineHost'
@@ -124,6 +124,34 @@ describe('Lazy Compliance Certificates & CMVP MIP/IUT reader (certMipReader)', (
     expect(vendorMip).not.toBeNull()
     expect(vendorMip!.value).toMatch(/AMD|Granite Ridge/i)
     expect(validateDeepLink(vendorMip!.deepLink)).toBeNull()
+    expect(vendorMip!.deepLink).toBe('/compliance?tab=certified-products&rtab=fips')
+  })
+
+  it('leaves definition questions about a scheme to the regular answer', async () => {
+    stubExtendedDataFetch()
+    for (const q of [
+      'What is FIPS 140-3?',
+      'What is ESV?',
+      'What is EUCC?',
+      'What is FIPS 140-2?',
+      'Explain the CMVP',
+      'Define CSPN',
+    ]) {
+      expect(isDefinitionQuestion(q), q).toBe(true)
+      expect(await queryCertsAndMip(q, coreIds), q).toBeNull()
+    }
+    expect(isDefinitionQuestion('What is on the NIST CMVP MIP list?')).toBe(false)
+    expect(isDefinitionQuestion('What is FIPS 140-3 certificate #4985?')).toBe(false)
+    expect(isDefinitionQuestion('How many ESV certificates are tracked?')).toBe(false)
+  })
+
+  it('links each scheme summary to its record-type tab', async () => {
+    stubExtendedDataFetch()
+    const want: Record<string, string> = { ESV: 'esv', EUCC: 'eucc', CSPN: 'cspn' }
+    for (const [scheme, rtab] of Object.entries(want)) {
+      const hit = await queryCertsAndMip(`How many ${scheme} certificates are tracked?`, coreIds)
+      expect(hit!.deepLink, scheme).toBe(`/compliance?tab=certified-products&rtab=${rtab}`)
+    }
   })
 })
 
