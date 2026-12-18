@@ -33,6 +33,7 @@ export const content: ModuleContent = {
     getStandard('EO-14028'),
     getStandard('EO-2026-06-22-Securing-the-Nation'),
     getStandard('EU-CRA-REG-2024-2847'),
+    getStandard('OMB-M-26-05'),
   ],
 
   algorithms: [],

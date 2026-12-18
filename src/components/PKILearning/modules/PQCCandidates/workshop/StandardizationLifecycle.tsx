@@ -19,8 +19,8 @@ const ROUNDS = [
     stageBadge: 'Round 1',
     label: 'Round 1 — Initial submission',
     description:
-      '40 schemes submitted. Public cryptanalysis period opens. NIST checks each submission against the evaluation criteria and runs preliminary benchmarks.',
-    rangeStart: '2023-09-01',
+      '50 schemes submitted, 40 accepted as first-round candidates. Public cryptanalysis period opens. NIST checks each submission against the evaluation criteria and runs preliminary benchmarks.',
+    rangeStart: '2023-07-01',
     rangeEnd: '2024-10-23',
   },
   {

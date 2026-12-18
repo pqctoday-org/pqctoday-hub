@@ -105,8 +105,8 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
           <ShieldCheck size={20} /> How candidates are validated
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
-          NIST evaluates submissions on four axes — security, performance, implementation
-          characteristics, and intellectual property — then opens each round to public
+          NIST evaluates submissions on three broad criteria — security, cost and performance, and
+          algorithm and implementation characteristics — then opens each round to public
           cryptanalysis. Attacks are not a failure of the process; they are the point. The 2022 SIKE
           break, the 2022 Rainbow break, the 2025 Ran wedge attack on UOV-family schemes — each
           event reshaped the field, eliminated some candidates, and forced others to reparameterise.
@@ -152,10 +152,11 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 When the Ran wedge attack revealed an exterior-product weakness in characteristic-2
-                UOV parameter sets, three of UOV's four parameter sets fell below their security
-                target, MAYO-2 lost ~30 bits, and most SNOVA parameter sets broke. The process
-                worked: NIST surfaced the attack, teams proposed odd-characteristic
-                reparameterisations, the surviving constructions are now better-understood.
+                UOV parameter sets, three of UOV's four parameter sets lost security margin (a later
+                small-field attack pushed them below target), MAYO-2 lost ~30 bits, and a
+                wedge-attack variant broke most SNOVA parameter sets. The process worked: NIST
+                surfaced the attack, teams proposed odd-characteristic reparameterisations, the
+                surviving constructions are now better-understood.
               </p>
             </div>
           </div>

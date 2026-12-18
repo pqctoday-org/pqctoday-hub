@@ -1128,7 +1128,7 @@ export const SOURCE_CLAIMS = {
       'demonstrated on 9-round and 11-round Speck32/64 in low-data chosen-plaintext setting',
     independentlyReproduced: 'not stated in cached abstract',
     modelAndTools: 'deep residual neural networks + Bayesian optimization key search',
-    humanEffort: 'not stated in cached abstract ("input-difference search within minutes")',
+    humanEffort: 'not stated in the cited source',
     costAndAttempts: 'low-data chosen plaintext (exact counts omitted in abstract)',
     successRate:
       '~5× lower mean key rank on 9-round Speck; ~38 bits remaining security on 11-round Speck32/64',
@@ -1512,7 +1512,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'NIST IR 8547',
     extraSourceIds: ['NSA CNSA 2.0', 'NSA CNSA 2.0 FAQ'],
     edition: 'NIST IR 8547 (Oct 2026); NSA CNSA 2.0 Ver. 1.0 (Sep 2022) & FAQ Ver. 2.2 (Oct 2026)',
-    locator: 'NIST IR 8547 §4 p.20 & Tables 2, 4 pp.22–24; CNSA 2.0 pp.4, 6; FAQ pp.18–19',
+    locator: 'NIST IR 8547 §4 p.20 & Tables 2, 4 pp.22–24; CNSA 2.0 pp.4, 6; CNSA 2.0 FAQ',
     claimStatus: 'demonstrated',
     causalRole: 'not applicable',
     asOfDate: '2026-12-05',
