@@ -108,6 +108,15 @@ export function targetForLearnModule(
   if (moduleId === 'quantum-threats') {
     return { buildingId: 'office-tower-every-organisation', mode: 'quantum' }
   }
+  if (moduleId === 'energy-utilities-pqc') {
+    return { buildingId: 'power-plant-substation' }
+  }
+  if (moduleId === 'network-security-pqc') {
+    return { buildingId: 'office-tower-every-organisation', useCaseId: 'cross-vpn' }
+  }
+  if (moduleId === 'pci-certification') {
+    return { buildingId: 'shop-till-card', useCaseId: 'pci-emv' }
+  }
   return undefined
 }
 
@@ -116,7 +125,63 @@ export function targetForTool(
   useCases: IndustryUseCase[],
   buildings: CityBuilding[] = CITY_BUILDINGS
 ): WorldTarget | undefined {
-  return bestBuildingForPredicate(useCases, (u) => u.playgroundTools.includes(toolId), buildings)
+  const direct = bestBuildingForPredicate(
+    useCases,
+    (u) => u.playgroundTools.includes(toolId),
+    buildings
+  )
+  if (direct) return direct
+  if (toolId === 'openssl-studio') {
+    return { buildingId: 'software-company', useCaseId: 'it-webpki' }
+  }
+  return undefined
+}
+
+export function targetForIndustry(
+  industry: string,
+  useCases: IndustryUseCase[],
+  buildings: CityBuilding[] = CITY_BUILDINGS
+): WorldTarget | undefined {
+  const trimmed = industry.trim()
+  if (!trimmed) return undefined
+  const canonical = canonicalThreatIndustry(trimmed).toLowerCase()
+  const direct = bestBuildingForPredicate(
+    useCases,
+    (u) =>
+      canonicalThreatIndustry(u.industry).toLowerCase() === canonical ||
+      u.industry.toLowerCase() === trimmed.toLowerCase(),
+    buildings
+  )
+  if (direct) return direct
+  const lower = trimmed.toLowerCase()
+  if (lower.includes('tech') || lower.includes('software') || lower === 'it') {
+    return { buildingId: 'software-company' }
+  }
+  if (lower.includes('retail') || lower.includes('payment')) {
+    return { buildingId: 'shop-till-card' }
+  }
+  if (lower.includes('finance') || lower.includes('bank')) {
+    return { buildingId: 'bank' }
+  }
+  if (lower.includes('health') || lower.includes('pharma')) {
+    return { buildingId: 'hospital-pharmacy' }
+  }
+  if (lower.includes('gov') || lower.includes('defense') || lower.includes('defence')) {
+    return { buildingId: 'government-defence-building' }
+  }
+  if (lower.includes('telecom')) {
+    return { buildingId: 'telecom-mast-exchange' }
+  }
+  if (lower.includes('energy') || lower.includes('utilit')) {
+    return { buildingId: 'power-plant-substation' }
+  }
+  if (lower.includes('auto')) {
+    return { buildingId: 'street-car' }
+  }
+  if (lower.includes('aero') || lower.includes('aviation')) {
+    return { buildingId: 'airport' }
+  }
+  return { buildingId: 'office-tower-every-organisation' }
 }
 
 export function targetForProduct(

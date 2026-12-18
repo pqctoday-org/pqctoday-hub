@@ -92,7 +92,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: "Quantum-resistant signatures are added alongside the existing ones, starting with NIST's approved algorithms, and new systems are built so the algorithm can be changed.",
+        text: 'Proposals add quantum-resistant signatures alongside existing wallet schemes and avoid address-reuse key exposure while consensus migration is planned.',
         role: 'architect',
         lesson: 'digital-assets',
         image: 'bitcoin-fix.webp',
@@ -458,7 +458,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Binding signatures move to ML-DSA, SLH-DSA or hash-based signatures.',
+        text: 'Binding signatures move to ML-DSA or stateless hash-based SLH-DSA (while stateful LMS/XMSS remains confined to hardware-tracked module signing).',
         role: 'grc',
         lesson: 'trust-services-pqc',
         image: 'qualified_signature-fix.webp',
@@ -552,7 +552,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Backup keys are re-wrapped with ML-KEM-derived keys, with AES-256 for the data.',
+        text: 'Backup transfers upgrade to hybrid post-quantum TLS in transit and ML-KEM key encapsulation for archive keys at rest, with AES-256 for the payload.',
         role: 'ops',
         lesson: 'kms-pqc',
         image: 'cloud_backup-fix.webp',
@@ -1215,7 +1215,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The network conceals subscriber identities with ML-KEM.',
+        text: 'Proposed 3GPP post-quantum SUCI profiles encapsulate subscriber identities with ML-KEM before radio transmission.',
         role: 'architect',
         lesson: '5g-security',
         image: 'suci_privacy-fix.webp',
@@ -1499,7 +1499,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'Traffic reaches the attacker',
-        text: 'Traffic meant for the service reaches the attacker, who can intercept it, read it or change it.',
+        text: 'Traffic meant for the service is diverted to the attacker for interception, disruption, or active man-in-the-middle attempts against unmigrated transport sessions.',
         image: 'routing_origin-impact.webp',
       },
       {
@@ -1598,7 +1598,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'People limit how much of their voice and image is online.',
+        text: 'Banks replace voice-only verification with phishing-resistant passkeys and signed out-of-band app approvals, while customers limit public voice samples.',
         role: 'curious',
         lesson: 'ai-crypto-attacks',
         image: 'bank-ai-fix.webp',

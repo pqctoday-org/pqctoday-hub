@@ -19,6 +19,8 @@ interface MobileWorldTourProps {
   buildings: CityBuilding[]
   nameOf: (id: string) => string
   leftOut: number
+  index?: number
+  onChangeIndex?: (next: number) => void
   onInspectBuilding: (id: string) => void
   onOpenStory: (story: CityStory) => void
   onGoToMap: () => void
@@ -32,11 +34,20 @@ export function MobileWorldTour({
   buildings,
   nameOf,
   leftOut,
+  index: controlledIndex,
+  onChangeIndex,
   onInspectBuilding,
   onOpenStory,
   onGoToMap,
 }: MobileWorldTourProps) {
-  const [index, setIndex] = useState(0)
+  const [localIndex, setLocalIndex] = useState(0)
+  const index = controlledIndex ?? localIndex
+  const setIndex = (next: number | ((prev: number) => number)) => {
+    const resolved = typeof next === 'function' ? next(index) : next
+    if (onChangeIndex) onChangeIndex(resolved)
+    else setLocalIndex(resolved)
+  }
+
   const byId = useMemo(() => new Map(buildings.map((b) => [b.id, b])), [buildings])
   const done = index >= stops.length
   const stop = done ? undefined : stops[index]
@@ -69,7 +80,7 @@ export function MobileWorldTour({
 
   return (
     <div className="space-y-3 p-3 pb-24" data-mobile-world-tour>
-      {/* Compact 2D route mini-map strip */}
+      {/* Compact 2D route mini-map strip with interactive stop dots */}
       <section className="rounded-2xl border border-border bg-card p-3">
         <div className="mb-1.5 flex items-center justify-between text-xs">
           <span className="font-bold text-foreground">Critical Threats Tour</span>
@@ -94,21 +105,37 @@ export function MobileWorldTour({
           {routePoints.map(([cx, cy], i) => {
             const isCurrent = !done && i === index
             const isVisited = done || i < index
+            const label = nameOf(stops[i].buildingId)
             return (
-              <circle
+              <g
                 key={stops[i].buildingId}
-                cx={cx}
-                cy={cy}
-                r={isCurrent ? 6.5 : 4}
-                className={
-                  isCurrent
-                    ? 'fill-primary stroke-foreground'
-                    : isVisited
-                      ? 'fill-status-success stroke-primary'
-                      : 'fill-card stroke-primary'
-                }
-                strokeWidth={2}
-              />
+                role="button"
+                tabIndex={0}
+                aria-label={`Jump to stop ${i + 1}: ${label}`}
+                className="cursor-pointer"
+                onClick={() => setIndex(i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setIndex(i)
+                  }
+                }}
+              >
+                <circle cx={cx} cy={cy} r={14} fill="transparent" />
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={isCurrent ? 6.5 : 4}
+                  className={
+                    isCurrent
+                      ? 'fill-primary stroke-foreground'
+                      : isVisited
+                        ? 'fill-status-success stroke-primary'
+                        : 'fill-card stroke-primary'
+                  }
+                  strokeWidth={2}
+                />
+              </g>
             )
           })}
         </svg>
@@ -122,8 +149,22 @@ export function MobileWorldTour({
             {totalAttacks === 1 ? '' : 's'}
             {totalUnderway > 0 ? ` and ${totalUnderway} underway migration milestones` : ''}.
             {leftOut > 0
-              ? ` ${leftOut} other Critical non-attack record${leftOut === 1 ? '' : 's'} are listed on the Threats page.`
-              : ''}
+              ? ` ${leftOut} other Critical non-attack record${leftOut === 1 ? '' : 's'} sit on the `
+              : ' Every record is listed on the '}
+            <Link to="/threats" className="font-semibold text-primary hover:underline">
+              Threats page
+            </Link>
+            .
+          </p>
+          <p className="text-xs text-fg2">
+            Next steps:{' '}
+            <Link to="/assess" className="font-semibold text-primary hover:underline">
+              Assess your readiness
+            </Link>{' '}
+            ·{' '}
+            <Link to="/learn" className="font-semibold text-primary hover:underline">
+              Continue in Learn
+            </Link>
           </p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="default" className="flex-1" onClick={onGoToMap}>
@@ -144,7 +185,7 @@ export function MobileWorldTour({
                   alt={pic.alt}
                   width={96}
                   height={64}
-                  className="h-16 w-24 shrink-0 rounded-xl border border-border bg-muted object-cover"
+                  className="h-16 w-24 shrink-0 rounded-xl border border-border bg-muted/40 object-contain"
                 />
               )}
               <div className="min-w-0 flex-1">
@@ -198,7 +239,17 @@ export function MobileWorldTour({
             {stop.underway.length > 0 && (
               <div className="rounded-xl border border-border bg-background p-2.5 text-xs text-fg2">
                 <span className="font-semibold text-foreground">Also on record here: </span>
-                {stop.underway.map((u) => threatHeadline(u)).join(' · ')}
+                {stop.underway.map((u, idx) => (
+                  <span key={u.threatId}>
+                    {idx > 0 && ' · '}
+                    <Link
+                      to={threatsUrl(canonicalThreatIndustry(u.industry), u.threatId)}
+                      className="text-primary hover:underline"
+                    >
+                      {threatHeadline(u)}
+                    </Link>
+                  </span>
+                ))}
               </div>
             )}
 

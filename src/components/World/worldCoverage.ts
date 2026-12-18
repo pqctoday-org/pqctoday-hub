@@ -5,7 +5,17 @@
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 
 /** Learn modules linked from World explainers/stories even when not a primary IndustryUseCase learnModuleId. */
-const EXTRA_WORLD_MODULES = new Set(['ai-crypto-attacks', 'ai-security-pqc', 'quantum-threats'])
+const EXTRA_WORLD_MODULES = new Set([
+  'ai-crypto-attacks',
+  'ai-security-pqc',
+  'quantum-threats',
+  'energy-utilities-pqc',
+  'network-security-pqc',
+  'pci-certification',
+])
+
+/** Standalone Hub tools with direct City landings even when not listed verbatim in playgroundTools. */
+const EXTRA_WORLD_TOOLS = new Set(['openssl-studio'])
 
 /** Migrate vendor IDs with headquarters/infrastructure sites mapped on the Globe. */
 export const GLOBE_VENDOR_IDS: ReadonlySet<string> = new Set([
@@ -142,17 +152,31 @@ export function globeCountryName(raw: string | null | undefined): string | undef
   if (!raw) return undefined
   const trimmed = raw.trim()
   if (!trimmed) return undefined
-  const lower = trimmed.toLowerCase()
-  const aliased = COUNTRY_ALIASES.get(lower)
-  if (aliased) return aliased
-  const direct = GLOBE_COUNTRY_LOWER.get(lower)
-  if (direct) return direct
-  // Handle labels like "United States (NIST)" → "United States"
-  const stripped = trimmed
-    .replace(/\s*\([^)]*\)\s*$/, '')
-    .trim()
-    .toLowerCase()
-  return COUNTRY_ALIASES.get(stripped) ?? GLOBE_COUNTRY_LOWER.get(stripped)
+  const resolveSingle = (part: string): string | undefined => {
+    const clean = part.trim()
+    if (!clean) return undefined
+    const lower = clean.toLowerCase()
+    const aliased = COUNTRY_ALIASES.get(lower)
+    if (aliased) return aliased
+    const direct = GLOBE_COUNTRY_LOWER.get(lower)
+    if (direct) return direct
+    // Handle labels like "United States (NIST)" → "United States"
+    const stripped = clean
+      .replace(/\s*\([^)]*\)\s*$/, '')
+      .trim()
+      .toLowerCase()
+    return COUNTRY_ALIASES.get(stripped) ?? GLOBE_COUNTRY_LOWER.get(stripped)
+  }
+  const single = resolveSingle(trimmed)
+  if (single) return single
+  // Handle dual-jurisdiction strings like "United States / Canada" or "France; Germany"
+  if (/[;/]/.test(trimmed)) {
+    for (const part of trimmed.split(/[;/]/)) {
+      const hit = resolveSingle(part)
+      if (hit) return hit
+    }
+  }
+  return undefined
 }
 
 interface CityResourceIndex {
@@ -169,7 +193,7 @@ let cachedIndex: CityResourceIndex | null = null
 function index(): CityResourceIndex {
   if (cachedIndex) return cachedIndex
   const modules = new Set<string>(EXTRA_WORLD_MODULES)
-  const tools = new Set<string>()
+  const tools = new Set<string>(EXTRA_WORLD_TOOLS)
   const products = new Set<string>()
   const libraryRefs = new Set<string>()
   const protocols = new Set<string>()
@@ -203,7 +227,17 @@ export function worldMechanismForAlgorithm(name: string, family?: string): strin
   if (mechs.has(name)) return name
   if (family && mechs.has(family)) return family
   const upper = name.toUpperCase()
+  if (upper.startsWith('RSAES') || upper.startsWith('RSA-OAEP') || upper.startsWith('RSA-KEM')) {
+    return mechs.has('RSA-kex') ? 'RSA-kex' : mechs.has('RSA-sig') ? 'RSA-sig' : undefined
+  }
   if (upper.startsWith('RSA')) return mechs.has('RSA-sig') ? 'RSA-sig' : undefined
+  if (upper === 'ED25519' || upper === 'ED448' || upper === 'SR25519') {
+    if (mechs.has('EdDSA')) return 'EdDSA'
+  }
+  if (upper.startsWith('SNTRUP')) {
+    const hybrid = [...mechs].find((m) => m.toUpperCase().includes('SNTRUP'))
+    if (hybrid) return hybrid
+  }
   // Match longest mechanism family prefix (e.g. "ML-KEM-768" -> "ML-KEM", "SLH-DSA-SHA2-128s" -> "SLH-DSA")
   let best: string | undefined
   for (const m of mechs) {

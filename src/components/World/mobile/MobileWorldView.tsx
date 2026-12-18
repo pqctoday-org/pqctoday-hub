@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Phone World UX: hybrid illustrated Atlas default (Places) + opt-in 2D schematic city map (Map)
-// + step-by-step Critical Threats Tour (Tour) + filterable Globe Sites directory (Sites).
+// + step-by-step Critical Threats Tour (Tour) + filterable Globe Sites & Routes directory (Sites).
 // Lazily loaded by WorldView on phones (< 600px shorter side) so phones never download Three.js
 // or the 4.2 MB globe.html iframe while keeping full URL deep-link parity with desktop.
 import { useEffect, useMemo, useState } from 'react'
@@ -53,6 +53,7 @@ export function MobileWorldView() {
     setQuantumFocus,
     activeBuildingId,
     activeUseCaseId,
+    activeRoomId,
     highlightThreatId,
     rawRoom,
     sitesOf,
@@ -62,6 +63,7 @@ export function MobileWorldView() {
     rawLayer,
     go,
     selectBuilding,
+    selectUseCase,
   } = useWorldParams()
 
   const { useCases, casesOf, facts, nameOf } = useCityFacts()
@@ -73,6 +75,7 @@ export function MobileWorldView() {
   const [story, setStory] = useState<CityStory | null>(null)
   const [explainerOpen, setExplainerOpen] = useState(false)
   const [roleFilter, setRoleFilter] = useState(false)
+  const [tourIndex, setTourIndex] = useState(0)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const roleLabel = selectedPersona ? PERSONAS[selectedPersona].label : null
   const roleBuildingSet = useMemo(
@@ -128,6 +131,11 @@ export function MobileWorldView() {
     selectBuilding(id)
   }
 
+  const handleOpenUseCase = (id: string | null) => {
+    setUseCaseId(id)
+    selectUseCase(id)
+  }
+
   const handleCloseSheet = () => {
     setUseCaseId(null)
     selectBuilding(null)
@@ -149,15 +157,15 @@ export function MobileWorldView() {
   }
 
   const shareUrl = selected
-    ? `/world?level=city&building=${selected.id}${mode !== 'normal' ? `&mode=${mode}` : ''}`
+    ? `/world?level=city&building=${selected.id}${useCaseId ? `&usecase=${encodeURIComponent(useCaseId)}` : ''}${mode !== 'normal' ? `&mode=${mode}` : ''}${mode === 'quantum' && quantumFocus !== 'all' ? `&focus=${quantumFocus}` : ''}`
     : undefined
 
   return (
     <div className="flex min-h-full flex-col bg-background" data-mobile-world>
       <h1 className="sr-only">World: the City and Real-World Sites</h1>
 
-      {/* Sticky 2-row mobile controls: Row 1 = Mode switcher, Row 2 = 4 View tabs */}
-      <div className="sticky top-0 z-20 space-y-2 border-b border-border bg-card px-3 py-2">
+      {/* Compact sticky mobile controls */}
+      <div className="sticky top-0 z-20 space-y-1.5 border-b border-border bg-card px-3 py-2">
         <ChoiceChips
           label="What if the cryptography breaks?"
           options={WORLD_BREAK_MODES.map((m) => ({ value: m.id, label: m.shortLabel }))}
@@ -166,7 +174,7 @@ export function MobileWorldView() {
           className="justify-between"
         />
 
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-fg2">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1 text-xs text-fg2">
           {mode === 'normal' ? (
             <>
               <span>
@@ -217,11 +225,13 @@ export function MobileWorldView() {
           {TABS.map((t) => (
             <RoleButton
               key={t.id}
+              id={`mobile-world-tab-${t.id}`}
               type="button"
               role="tab"
               dense
               emphasis={tab === t.id ? 'primary' : 'quiet'}
               aria-selected={tab === t.id}
+              aria-controls={`mobile-world-panel-${t.id}`}
               className="justify-center"
               onClick={() => handleSelectTab(t.id)}
             >
@@ -231,8 +241,13 @@ export function MobileWorldView() {
         </div>
       </div>
 
-      {/* Active view */}
-      <div className="flex-1">
+      {/* Active tab panel */}
+      <div
+        id={`mobile-world-panel-${tab}`}
+        role="tabpanel"
+        aria-labelledby={`mobile-world-tab-${tab}`}
+        className="flex-1"
+      >
         {tab === 'places' && (
           <MobileWorldPlaces
             buildings={ALL_BUILDINGS}
@@ -265,6 +280,8 @@ export function MobileWorldView() {
             buildings={ALL_BUILDINGS}
             nameOf={nameOf}
             leftOut={facts.tourLeftOut}
+            index={tourIndex}
+            onChangeIndex={setTourIndex}
             onInspectBuilding={handleOpenBuilding}
             onOpenStory={setStory}
             onGoToMap={() => handleSelectTab('map')}
@@ -279,6 +296,9 @@ export function MobileWorldView() {
             vendor={rawVendor}
             site={rawSite}
             layer={rawLayer}
+            onSelectCountry={(nextCountry) =>
+              nextCountry ? go({ level: 'globe', country: nextCountry }) : go({ level: 'globe' })
+            }
             onClearSitesFilter={() => go({ level: 'globe' })}
             onOpenBuilding={(id) => {
               setTab('places')
@@ -294,7 +314,7 @@ export function MobileWorldView() {
         onClose={handleCloseSheet}
         title={selected?.name}
         large
-        maxHeightClassName="max-h-[78dvh]"
+        maxHeightClassName="max-h-[80dvh]"
         shareUrl={shareUrl}
         shareTitle={selected ? `World: ${selected.name}` : undefined}
         testId="mobile-world-building-sheet"
@@ -307,6 +327,7 @@ export function MobileWorldView() {
             broken={isQuantumExposed}
             threats={facts.threats.get(selected.id)!}
             highlightThreatId={highlightThreatId}
+            initialRoomId={activeRoomId}
             links={facts.links}
             nameOf={nameOf}
             rolePrompt={roleDecisionForBuilding(
@@ -315,7 +336,8 @@ export function MobileWorldView() {
               casesOf(selected),
               facts.threats.get(selected.id),
               facts.links.filter((l) => l.to === selected.id).length,
-              casesOf(selected).filter(isQuantumExposed).length
+              casesOf(selected).filter(isQuantumExposed).length,
+              selected.id
             )}
             onSelectBuilding={handleOpenBuilding}
             certificateCount={facts.certificates}
@@ -326,7 +348,7 @@ export function MobileWorldView() {
             onClearQuantumFocus={() => setQuantumFocus('all')}
             storyFor={storyForUseCase}
             buildingStories={storiesForBuilding(selected.id)}
-            openUseCase={setUseCaseId}
+            openUseCase={handleOpenUseCase}
             openStory={setStory}
             onOpenGlobe={
               globeLayersOf(selected.id).length
@@ -342,7 +364,7 @@ export function MobileWorldView() {
                 mode={mode}
                 story={storyForUseCase(openCase.useCaseId)}
                 threats={facts.threats.get(selected.id)!}
-                onBack={() => setUseCaseId(null)}
+                onBack={() => handleOpenUseCase(null)}
                 openStory={setStory}
               />
             ) : undefined}
@@ -355,7 +377,7 @@ export function MobileWorldView() {
         open={explainerOpen && !selected && !story && mode !== 'normal'}
         onClose={() => setExplainerOpen(false)}
         title={mode === 'ai' ? 'AI-assisted attacks' : 'Quantum attacks'}
-        maxHeightClassName="max-h-[72dvh]"
+        maxHeightClassName="max-h-[74dvh]"
         testId="mobile-world-explainer-sheet"
       >
         {mode === 'quantum' && (

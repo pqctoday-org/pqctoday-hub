@@ -4,6 +4,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { ALL_BUILDINGS } from '../cityBuildings'
 import { WorldView } from '../WorldView'
+import { matchesCountry } from './MobileWorldSites'
+import { shownWorldSites } from '@/data/worldSourcesData'
 
 vi.mock('../worldScreen', () => ({
   WORLD_MIN_SCREEN_SIDE: 600,
@@ -144,5 +146,33 @@ describe('MobileWorldView (phone World UX)', () => {
     await screen.findByRole('tablist', { name: 'World views' })
     expect(screen.getByTestId('mobile-world-sites-filter-banner')).toBeInTheDocument()
     expect(screen.queryByText('Migrate Hq')).not.toBeInTheDocument()
+  })
+
+  it('matches physical site country rather than vendor HQ or partial substring', () => {
+    const usSite = shownWorldSites.find(
+      (s) => s.layer !== 'migrate-hq' && /\bUSA\b|United States/i.test(s.place)
+    )
+    if (usSite) {
+      expect(matchesCountry(usSite, 'United States')).toBe(true)
+      expect(matchesCountry(usSite, 'France')).toBe(false)
+    }
+    const nigeriaSite = shownWorldSites.find((s) => /Nigeria/i.test(s.place) || s.country === 'NGA')
+    if (nigeriaSite) {
+      expect(matchesCountry(nigeriaSite, 'Nigeria')).toBe(true)
+      expect(matchesCountry(nigeriaSite, 'Niger')).toBe(false)
+    }
+  })
+
+  it('preserves Critical Threats Tour progress when switching tabs', async () => {
+    renderMobileWorld('/world')
+    await screen.findByRole('tablist', { name: 'World views' })
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Tour' }))
+    fireEvent.click(screen.getByRole('button', { name: /Next stop/i }))
+    expect(screen.getAllByText(/Stop 2 of/i).length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Map' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Tour' }))
+    expect(screen.getAllByText(/Stop 2 of/i).length).toBeGreaterThan(0)
   })
 })

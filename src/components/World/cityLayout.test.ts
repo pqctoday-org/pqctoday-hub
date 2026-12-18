@@ -1,14 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { ALL_BUILDINGS } from './cityBuildings'
-import { AIRPORT_ROAD_X, LAND, RAIL_Z, cityLots, cityPieces, cityStreets } from './cityLayout'
+import {
+  AIRPORT_ROAD_X,
+  BRIDGE_XS,
+  GULF_MAX_X,
+  LAND,
+  RAIL_Z,
+  RIVER_MAX_Z,
+  RIVER_MIN_Z,
+  SHORE_X,
+  cityLots,
+  cityPieces,
+  cityStreets,
+} from './cityLayout'
 
 const overlap = (
   a: { x: number; z: number; w: number; d: number },
   b: { x: number; z: number; w: number; d: number }
 ) => Math.abs(a.x - b.x) * 2 < a.w + b.w && Math.abs(a.z - b.z) * 2 < a.d + b.d
 
-describe('city layout', () => {
+describe('city layout (Austin-to-Texas-Coast miniature)', () => {
   const lots = cityLots()
 
   it('gives every building you can open exactly one lot', () => {
@@ -25,8 +37,9 @@ describe('city layout', () => {
         ).toBe(false)
   })
 
-  it('keeps streets off the building lots', () => {
+  it('keeps streets off the building lots and out of Lady Bird Lake except on the 3 bridges', () => {
     const half = 3
+    const bridgeSet = new Set<number>(BRIDGE_XS)
     for (const st of cityStreets()) {
       const road = {
         x: (st.x1 + st.x2) / 2,
@@ -38,20 +51,36 @@ describe('city layout', () => {
         const inner = { ...lot, w: lot.w - 0.5, d: lot.d - 0.5 }
         expect(overlap(road, inner), `${lot.buildingId} crosses a street`).toBe(false)
       }
+      const crossesRiver =
+        Math.min(st.z1, st.z2) < RIVER_MAX_Z && Math.max(st.z1, st.z2) > RIVER_MIN_Z
+      if (crossesRiver) {
+        expect(st.x1).toBe(st.x2)
+        expect(bridgeSet.has(st.x1), `non-bridge street ${st.x1} crosses Lady Bird Lake`).toBe(true)
+      }
     }
   })
 
-  it('places the town on land, the launch site on its island and the boats on the river', () => {
-    for (const b of ALL_BUILDINGS.filter((x) => x.id !== 'launch-site')) {
-      expect(b.x, b.id).toBeGreaterThan(LAND.minX)
-      expect(b.x, b.id).toBeLessThan(LAND.maxX)
+  it('keeps every land lot clear of Lady Bird Lake and places Starbase & cargo boats in the Gulf Bay', () => {
+    for (const lot of lots.filter((l) => l.buildingId !== 'launch-site')) {
+      expect(lot.x - lot.w / 2, lot.buildingId ?? lot.fill).toBeGreaterThanOrEqual(LAND.minX)
+      expect(lot.x + lot.w / 2, lot.buildingId ?? lot.fill).toBeLessThanOrEqual(LAND.maxX)
+      const inRiverBand = lot.z + lot.d / 2 > RIVER_MIN_Z && lot.z - lot.d / 2 < RIVER_MAX_Z
+      expect(inRiverBand, `${lot.buildingId ?? lot.fill} overlaps Lady Bird Lake`).toBe(false)
     }
-    expect(ALL_BUILDINGS.find((b) => b.id === 'launch-site')!.x).toBeGreaterThan(LAND.maxX)
-    for (const p of cityPieces().filter((x) => x.model === 'boat'))
-      expect(p.x).toBeGreaterThan(LAND.maxX)
+    const launch = ALL_BUILDINGS.find((b) => b.id === 'launch-site')!
+    expect(launch.x).toBeGreaterThan(SHORE_X + 16)
+    expect(launch.x).toBeLessThan(GULF_MAX_X - 16)
+    expect(launch.z).toBeGreaterThan(RIVER_MIN_Z + 16)
+    expect(launch.z).toBeLessThan(LAND.maxZ - 16)
+    for (const p of cityPieces().filter((x) => x.model === 'boat')) {
+      expect(p.x).toBeGreaterThan(SHORE_X)
+      expect(p.x).toBeLessThan(GULF_MAX_X)
+      expect(p.z).toBeGreaterThan(RIVER_MIN_Z)
+      expect(p.z).toBeLessThan(launch.z - 20)
+    }
   })
 
-  it('centres the airport on the road that leads to it and keeps its runway on land south of the rail', () => {
+  it('centres Austin-Bergstrom Airport on its road and keeps its runway on SE land south of the rail', () => {
     const airportLot = lots.find((l) => l.buildingId === 'airport')!
     expect(airportLot.x).toBe(AIRPORT_ROAD_X)
     expect(airportLot.w).toBeGreaterThanOrEqual(100)
