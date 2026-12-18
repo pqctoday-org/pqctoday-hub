@@ -18,7 +18,7 @@
       "key_bits": 128,
       "security_level": 128,
       "quantum_safe": false,
-      "notes": "Widely deployed. Grover's algorithm reduces effective security to 64-bit — below NIST's post-quantum minimum. Avoid for data with long confidentiality requirements."
+      "notes": "Widely deployed. AES-128 meets NIST post-quantum security Category 1. Prefer AES-256 for data with long confidentiality requirements."
     },
     {
       "id": "TLS_CHACHA20_POLY1305_SHA256",
@@ -40,7 +40,7 @@
       "ct_bytes": 32,
       "ss_bytes": 32,
       "quantum_safe": false,
-      "rfc": "RFC 8422",
+      "rfc": "RFC 7748, RFC 9846",
       "notes": "Dominant in TLS 1.3. Vulnerable to Shor's algorithm on a cryptographically relevant quantum computer."
     },
     {
@@ -51,7 +51,7 @@
       "ct_bytes": 65,
       "ss_bytes": 32,
       "quantum_safe": false,
-      "rfc": "RFC 8422",
+      "rfc": "RFC 9846",
       "notes": "NIST P-256 ECDH. Widely deployed in enterprise TLS. Vulnerable to quantum attack."
     },
     {
@@ -120,7 +120,7 @@
       "sig_bytes": 256,
       "quantum_safe": false,
       "security_level": 112,
-      "notes": "Legacy RSA. Quantum-vulnerable and below NIST 128-bit minimum even classically. Only use where legacy compatibility is required."
+      "notes": "Legacy RSA. Quantum-vulnerable; about 112-bit classical strength, which NIST IR 8547 deprecates after 2030 and disallows after 2035. Only use where legacy compatibility is required."
     },
     {
       "id": "mldsa44",

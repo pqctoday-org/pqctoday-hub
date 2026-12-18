@@ -424,7 +424,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
                     {[
                       {
                         alg: 'ML-DSA-44',
-                        level: 'L2 (~AES-128)',
+                        level: 'L2 (~SHA-256 collision search)',
                         sig: '2,420 B',
                         pub: '1,312 B',
                         speed: 'Fast',
