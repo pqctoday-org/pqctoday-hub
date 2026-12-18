@@ -219,6 +219,17 @@ describe('the move changed nothing a page shows', () => {
   // row), one recorded update each.
   const REVISED_IN_4250 = ['hybrid-crypto', 'vpn-ssh-pqc']
 
+  // Lessons whose source citations and wording were corrected against their sources in 4.250.0.
+  const CORRECTED_IN_4250 = [
+    'cert-quantum-impact',
+    'custody-lifecycle-ops',
+    'custody-threats-controls',
+    'dnssec-pqc',
+    'energy-utilities-pqc',
+    'pqc-implementation-security',
+    'software-supply-chain-pqc',
+  ]
+
   // Lessons whose content changed again in 4.250.0 (one recorded update each): the lesson-wide
   // change records for 24 lessons edited in this release.
   const RECORDED_IN_4250 = [
@@ -385,6 +396,7 @@ describe('the move changed nothing a page shows', () => {
       for (const id of REVISED_IN_4236) expected[id] += 1
       for (const id of REVISED_IN_4239) expected[id] += 1
       for (const id of REVISED_IN_4250) expected[id] += 1
+      for (const id of CORRECTED_IN_4250) expected[id] += 1
       for (const id of RECORDED_IN_4250) expected[id] += 1
       for (const id of TOOL_LINKED_IN_4250) expected[id] += 1
     }
