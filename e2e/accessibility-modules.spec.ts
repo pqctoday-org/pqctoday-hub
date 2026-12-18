@@ -175,7 +175,7 @@ const PHONE_WORKSHOP_MODULES = ['pqc-101', 'qkd', 'secrets-management-pqc']
 // Additional phone workshops enabled in v4.212.
 const ADDED_PHONE_WORKSHOP_MODULES = ['tls-basics', 'talking-about-pqc']
 // The lesson tabs in their fixed order (handoff 6.2), the same on a phone (decision 87).
-const TAB_ORDER = ['Learn', 'Visual', 'Workshop', 'Exercises', 'References', 'Tools & Products']
+const TAB_ORDER = ['Visual', 'Learn', 'Workshop', 'Exercises', 'References', 'Tools & Products']
 
 /** The phone lesson has rendered: its heading and its Learn content are on screen, and there is no
  *  progress box. A count-of-zero assertion made before this passes on a page with no lesson in it. */
