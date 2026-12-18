@@ -6,8 +6,8 @@
  * (`src/components/World/*`) and the World Globe's 61 infrastructure layers, 72 routes,
  * and 652 sites (`src/data/worldSourcesData.ts`), returning grounded summaries and
  * deep-links (`/world?level=city&...`, `/world?level=globe&...`) without materializing
- * World places as site-wide `knowledge-core.json` records (respecting owner decision
- * of 10 Dec 2026, Q1 "Page only").
+ * World places as site-wide `knowledge-core.json` records (World places stay on their
+ * page only).
  */
 import { CITY_BUILDINGS, type CityBuilding } from '@/components/World/cityBuildings'
 import { CITY_ROOMS, type CityRoom } from '@/components/World/cityRooms'
