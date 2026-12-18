@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/build-kmip-wasm.sh (corpus staging step)",
-  "hsmCommit": "48967aeeb31aadf487238c4102894a779377ba20",
-  "builtAt": "2026-10-22",
+  "hsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
+  "builtAt": "2026-12-18",
   "specBaseline": "KMIP 3.0 CSD02 (2026-05-07); Profiles 3.0 CSD02 (2026-05-21)",
   "corpusSource": {
     "oasis": "kmip-profiles-v3.0-csd02.zip test-cases/kmip-v3.0/{mandatory,optional}",

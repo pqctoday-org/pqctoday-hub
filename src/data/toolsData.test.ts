@@ -354,6 +354,9 @@ const PATCHED_4229 = [
   'pqc-ssh-sim',
   'api-security-jwt',
 ]
+// 18 Dec 2026 (release 4.250.0): five Playground tools changed with the new engines and the
+// VPN and SSH workshops; each took a patch revision, recorded in the revision log.
+const PATCHED_4250 = ['vpn-sim', 'pqc-ssh-sim', 'openssl-studio', 'pki-enrollment', 'email-signing']
 
 // Sandbox scenarios whose text was reworded on purpose in release 4.229.0 (owner-approved): the JWT
 // scenario states its sizes in KiB and says it compares the token size against the header limits.
@@ -426,6 +429,10 @@ describe('the move changed nothing a page shows', () => {
         // 28 Nov 2026 (release 4.229.0): eight Playground tools changed and each took a patch
         // revision, recorded in the revision log.
         if (PATCHED_4229.includes(tool.id)) {
+          const [major, minor, patch] = tool.version.split('.').map(Number)
+          tool.version = `${major}.${minor}.${patch + 1}`
+        }
+        if (PATCHED_4250.includes(tool.id)) {
           const [major, minor, patch] = tool.version.split('.').map(Number)
           tool.version = `${major}.${minor}.${patch + 1}`
         }
