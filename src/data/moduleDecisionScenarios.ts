@@ -36,7 +36,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
       prompt:
         'What changes if the product is procured for an EU regulated operator requiring EUCC high-assurance evaluation instead of a U.S. federal FIPS 140-3 procurement?',
       changedAssumptionOutcome:
-        'A U.S. CMVP FIPS 140-3 certificate alone does not satisfy EUCC; the certification engineer must verify EUCC v2.0 ACM / Protection Profile applicability and national scheme acceptance criteria.',
+        'A U.S. CMVP FIPS 140-3 certificate alone does not satisfy EUCC; the certification engineer must verify ECCG ACM v3 / Protection Profile applicability and national scheme acceptance criteria.',
     },
     productionToolCheck:
       'Look up the vendor certificate numbers directly on NIST CMVP/CAVP/ESV portals and verify that the exact deployed firmware version, approved mode, and PQC algorithm OIDs appear in the Security Policy.',

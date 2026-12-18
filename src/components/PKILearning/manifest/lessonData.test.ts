@@ -217,7 +217,7 @@ describe('the move changed nothing a page shows', () => {
 
   // Lessons whose content changed in 4.250.0 (VPN and SSH source corrections, hybrid crypto library
   // row), one recorded update each.
-  const REVISED_IN_4250 = ['hybrid-crypto', 'vpn-ssh-pqc']
+  const REVISED_IN_4250 = ['hybrid-crypto', 'standards-bodies', 'vpn-ssh-pqc']
 
   // Lessons whose source citations and wording were corrected against their sources in 4.250.0.
   const CORRECTED_IN_4250 = [

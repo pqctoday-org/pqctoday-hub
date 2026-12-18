@@ -18,7 +18,7 @@ const EXERCISES = [
     hint: 'Use the Organization Explorer (Step 2) to research each body, and the Coverage Grid (Step 4) to map which certification bodies operate in each region.',
     checklist: [
       'US: FIPS 140-3 module validation administered by CMVP (joint NIST/CSE) with CAVP algorithm validation (via ACVP) for NIST-authored FIPS 203/204/205.',
-      'EU: EUCC (Regulation (EU) 2024/482) — accredited certification bodies issue certificates (national authorities supervise, ENISA publishes); the ECCG Sub-group on Cryptography maintains the ACM v2 guideline.',
+      'EU: EUCC (Regulation (EU) 2024/482) — accredited certification bodies issue certificates (national authorities supervise, ENISA publishes); the ECCG Sub-group on Cryptography maintains the ACM v3 guideline.',
       'Korea: KpqC competition run by the KpqC research group (set up by NSR and NIS; KISA on advisory committees), selecting HAETAE & AIMer (signatures) and SMAUG-T & NTRU+ (KEMs).',
     ],
     step: 1,

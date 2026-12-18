@@ -46,7 +46,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'eucc-niap-policy-33',
       title: 'EUCC (CIR (EU) 2024/482) & NIAP Policy #33 CNSA 2.0 Cut-Offs',
       description:
-        'Common Criteria evaluations now split across regional schemes with distinct PQC rules: the EUCC scheme under CIR (EU) 2024/482 references the EUCC Agreed Cryptographic Mechanisms (ACM v2) for PQC parameter guidance, while US NIAP CCEVS Policy Letter #33 enforces CNSA 2.0 algorithm cut-offs for products evaluated for National Security Systems (evaluation acceptance from 1 January 2028, PCL posting from 1 January 2029).',
+        'Common Criteria evaluations now split across regional schemes with distinct PQC rules: the EUCC scheme under CIR (EU) 2024/482 references the EUCC Agreed Cryptographic Mechanisms (ACM v3, published December 2026) for PQC parameter guidance, while US NIAP CCEVS Policy Letter #33 enforces CNSA 2.0 algorithm cut-offs for products evaluated for National Security Systems (evaluation acceptance from 1 January 2028, PCL posting from 1 January 2029).',
       severity: 'high',
       timeframe: '2026–2031 scheme milestones',
       exampleScenario:
@@ -178,9 +178,9 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
     {
       id: 'cc-eucc-niap',
       category: 'Common Criteria & EUCC',
-      skill: 'EUCC (CIR (EU) 2024/482), ACM v2 & NIAP Policy #33',
+      skill: 'EUCC (CIR (EU) 2024/482), ACM v3 & NIAP Policy #33',
       description:
-        'Navigating Protection Profiles, Assurance Continuity, EUCC ACM v2 PQC recommendations, and NIAP CNSA 2.0 cut-offs.',
+        'Navigating Protection Profiles, Assurance Continuity, EUCC ACM v3 PQC recommendations, and NIAP CNSA 2.0 cut-offs.',
       targetLevel: 'intermediate',
       linkedModules: [{ id: 'cc-eucc-certification', label: 'Common Criteria & EUCC' }],
     },
@@ -228,7 +228,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
     {
       name: 'Common Criteria, EUCC & NIAP',
       description:
-        'Navigate Protection Profiles, EUCC ACM v2 PQC guidance, eIDAS QSCD chains, and NIAP Policy #33.',
+        'Navigate Protection Profiles, EUCC ACM v3 PQC guidance, eIDAS QSCD chains, and NIAP Policy #33.',
       modules: [{ id: 'cc-eucc-certification', label: 'Common Criteria & EUCC' }],
     },
     {

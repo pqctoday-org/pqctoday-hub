@@ -4454,7 +4454,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: true,
     taxonomyAlgorithms: ['ML-DSA', 'ML-KEM'],
     taxonomyStandards: ['ETSI TS 103 744', 'NIST SP 800-227', 'NSA CNSA 2.0', 'NIST IR 8547'],
-    contentVersion: 27,
+    contentVersion: 28,
     seoTitle: 'Standards, Certification & Compliance Bodies — NIST, ISO, ETSI, CCRA | PQC Today',
     seoDescription:
       'Understand who creates PQC standards, who certifies products, and who mandates compliance. Explore 12 organizations across standards development, certification, and regulatory enforcement.',

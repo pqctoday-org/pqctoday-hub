@@ -253,12 +253,12 @@ export const ORGANIZATIONS: OrgEntry[] = [
     decisionMaking:
       'EU Agency under the Cybersecurity Act (2019). EUCC is set out in Commission Implementing Regulation (EU) 2024/482: certification bodies issue the certificates, national cybersecurity certification authorities supervise, and the European Cybersecurity Certification Group (ECCG) endorses state-of-the-art documents, which ENISA publishes. Issues technical reports and threat landscapes. Works with MSs (Member States) national cybersecurity authorities.',
     keyPqcOutputs: [
-      'ECCG Agreed Cryptographic Mechanisms (ACM) v2.0 – cryptography guideline for EUCC developers and evaluators; lists ML-KEM, ML-DSA, SLH-DSA, LMS, XMSS and FrodoKEM and says lattice-based schemes should be combined with a classical mechanism',
+      'ECCG Agreed Cryptographic Mechanisms (ACM) v3.0 (December 2026) – cryptography guideline for EUCC developers and evaluators; lists ML-KEM, ML-DSA, SLH-DSA, LMS, XMSS and FrodoKEM as recommended, says lattice-based KEMs shall be combined with a classical mechanism, and lets hash-based signatures stand alone',
       'ENISA PQC Guidelines (2021)',
       'ENISA Post-Quantum Cryptography: Integration study (October 2022)',
       'EUCC (European Common Criteria-based cybersecurity certification scheme; Regulation (EU) 2024/482)',
     ],
-    libraryRefs: ['EUCC v2.0 ACM', 'CIR-EU-2024-482-EUCC-Cybersecurity-Certification-Scheme'],
+    libraryRefs: ['ECCG-Agreed-Cryptographic-Mechanisms-version-3', 'CIR-EU-2024-482-EUCC-Cybersecurity-Certification-Scheme'],
     websiteUrl: 'https://www.enisa.europa.eu/topics/cryptography/post-quantum-cryptography',
     glossaryTerm: 'ENISA',
   },
@@ -574,7 +574,7 @@ export const CHAIN_SCENARIOS: ChainScenario[] = [
         label: 'eIDAS 2.0 Mandate',
         body: 'EU Regulation (Parliament and Council); Member State supervisory bodies',
         description:
-          "eIDAS 2.0 is Regulation (EU) 910/2014 as amended by Regulation (EU) 2024/1183. It requires each Member State to provide at least one EUDI (European Digital Identity) Wallet (Art. 5a). It also requires qualified electronic signature creation devices to be certified by bodies the Member States designate (Art. 30), on the basis of a security evaluation against a standard in a Commission list or another process of comparable security level that is notified to the Commission; EUCC is one possible route, not a requirement for every case. Qualified trust service providers are audited separately (Art. 20). The ECCG's Agreed Cryptographic Mechanisms (ACM v2) are guidance for developers and evaluators, not a list of algorithms that eIDAS mandates.",
+          "eIDAS 2.0 is Regulation (EU) 910/2014 as amended by Regulation (EU) 2024/1183. It requires each Member State to provide at least one EUDI (European Digital Identity) Wallet (Art. 5a). It also requires qualified electronic signature creation devices to be certified by bodies the Member States designate (Art. 30), on the basis of a security evaluation against a standard in a Commission list or another process of comparable security level that is notified to the Commission; EUCC is one possible route, not a requirement for every case. Qualified trust service providers are audited separately (Art. 20). The ECCG's Agreed Cryptographic Mechanisms (ACM v3, December 2026) are guidance for developers and evaluators, not a list of algorithms that eIDAS mandates.",
       },
     ],
   },
