@@ -246,9 +246,9 @@ export function SshLearnSection() {
             ))}
           </div>
           <p className="type-small text-muted-foreground mt-3 italic">
-            RFC 4253 message numbers shown in monospace. Messages 30 and 31 carry the hybrid
-            ML-KEM-768 + X25519 shares in PQC mode; RFC 10042 names them KEX_HYBRID_INIT and
-            KEX_HYBRID_REPLY for the ML-KEM hybrids.
+            RFC 4253 message numbers shown in monospace (50 and 52 are RFC 4252 numbers). Messages
+            30 and 31 carry the hybrid ML-KEM-768 + X25519 shares in PQC mode; RFC 10042 names them
+            KEX_HYBRID_INIT and KEX_HYBRID_REPLY for the ML-KEM hybrids.
           </p>
         </div>
       </LearnPanel>

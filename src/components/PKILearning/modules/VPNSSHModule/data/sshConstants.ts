@@ -31,7 +31,7 @@ export const SSH_KEX_ALGORITHMS: SSHKexConfig[] = [
     id: 'curve25519-sha256',
     label: 'curve25519-sha256',
     description:
-      'Classical Curve25519 ECDH key exchange (RFC 8731). The default in OpenSSH since 6.5. Fast and widely deployed, but vulnerable to quantum computers.',
+      'Classical Curve25519 ECDH key exchange (RFC 8731). The default in OpenSSH since 6.5, first under the name curve25519-sha256@libssh.org and under this name since 7.4. Fast and widely deployed, but vulnerable to quantum computers.',
     classicalComponent: 'X25519 (Curve25519 ECDH)',
     pqcComponent: null,
     hashFunction: 'SHA-256',
