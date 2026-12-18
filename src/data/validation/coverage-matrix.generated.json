@@ -6,7 +6,7 @@
     "src/data/validation/mechanism-inventory.generated.json": "1c17011217a7fe7b296c57f8d08a631118b75b1799ef7c50d38ad65135ec7e6b",
     "src/data/validation/capability-map.json": "fd009f6e5f5b3631815f61582ea945e237956e8e9bf9cead03e88d63250dcee5",
     "src/data/validation/vector-manifest.json": "94330d3dad350f5f9dd35115d12cfd8a7e090d5fd790cdf82880e7f29af080f4",
-    "src/data/validation/coverage-waivers.json": "fe317efdb0c74eb7c3a21b14578fcb76a525d515a1983ba497fda083f840451d",
+    "src/data/validation/coverage-waivers.json": "098414065584b51aec015ef08948710393b6dba338f9b186e7bc6604d15ba462",
     "src/data/validation/open-gaps.json": "15474c6ebb6674302c3ca0ad1dc9d67d8c58992ef3e80f822ea06885cb8c48df",
     "src/data/validation/testRegistry.ts": "cd841a45738efb3073cf5ea21efb511c4217159a217e118d796686f0e2c6597c"
   },
