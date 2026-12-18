@@ -236,7 +236,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'AES-256',
     ],
     icon: Gauge,
-    moduleLink: '/learn/pki-workshop',
+    moduleLink: '/learn/hsm-pqc',
     keywords: [
       'hsm',
       'capacity',
