@@ -6,12 +6,24 @@ import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
 import axe from 'axe-core'
 import { CommandPalette } from './CommandPalette'
-const mocks = vi.hoisted(() => ({ searchWithHidden: vi.fn(), getSearchIndex: vi.fn() }))
-vi.mock('@/services/search/SearchIndex', () => mocks)
+const mocks = vi.hoisted(() => ({
+  searchWithHidden: vi.fn(),
+  getSearchIndex: vi.fn(),
+  searchInstant: vi.fn(),
+}))
+vi.mock('@/services/search/SearchIndex', () => ({
+  searchWithHidden: mocks.searchWithHidden,
+  getSearchIndex: mocks.getSearchIndex,
+}))
+// The palette shows fast instant results while the full index loads; stub them so each
+// test controls whether any option is on screen (default: none).
+vi.mock('@/services/search/instantSearch', () => ({ searchInstant: mocks.searchInstant }))
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
 beforeEach(() => {
   mocks.searchWithHidden.mockReset()
   mocks.getSearchIndex.mockResolvedValue({})
+  mocks.searchInstant.mockReset()
+  mocks.searchInstant.mockResolvedValue([])
 })
 const renderPalette = () =>
   render(
@@ -64,8 +76,12 @@ describe('Search suggestions and results semantics', () => {
     renderPalette()
     const input = screen.getByRole('combobox', { name: 'Search' })
     fireEvent.change(input, { target: { value: 'sample' } })
-    expect(await screen.findByRole('option')).toBeInTheDocument()
-    expect(screen.getByRole('listbox', { name: 'Search results' })).toBeInTheDocument()
+    const option = await screen.findByRole('option', { name: /Sample result/ })
+    const listbox = screen.getByRole('listbox', { name: 'Search results' })
+    expect(listbox).toContainElement(option)
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    expect(option).toHaveAttribute('aria-selected', 'true')
+    expect(input).toHaveAttribute('aria-activedescendant', option.id)
     expect(input).toHaveAttribute('aria-expanded', 'true')
     expect(input).toHaveAttribute('aria-controls', 'command-palette-listbox')
     mocks.searchWithHidden.mockRejectedValueOnce(new Error('Sample index failure'))
@@ -83,5 +99,31 @@ describe('Search suggestions and results semantics', () => {
     await waitFor(() => expect(mocks.searchWithHidden).toHaveBeenCalled())
     expect(screen.getByRole('group', { name: 'Search status' })).toBeInTheDocument()
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+  })
+  it('shows instant results as options in a listbox while the full search is still pending', async () => {
+    const instant = (id: string, title: string) => ({
+      id,
+      source: 'library',
+      title,
+      content: `${title} content`,
+      score: 1,
+      match: {},
+    })
+    mocks.searchInstant.mockResolvedValue([
+      instant('i-1', 'Instant one'),
+      instant('i-2', 'Instant two'),
+    ])
+    mocks.searchWithHidden.mockReturnValue(new Promise(() => {}))
+    renderPalette()
+    const input = screen.getByRole('combobox', { name: 'Search' })
+    fireEvent.change(input, { target: { value: 'instant' } })
+    const first = await screen.findByRole('option', { name: /Instant one/ })
+    const listbox = screen.getByRole('listbox', { name: 'Search results' })
+    expect(screen.getAllByRole('option')).toHaveLength(2)
+    expect(listbox).toContainElement(first)
+    expect(listbox).toContainElement(screen.getByRole('option', { name: /Instant two/ }))
+    expect(screen.queryByRole('group', { name: 'Search status' })).not.toBeInTheDocument()
+    expect(input).toHaveAttribute('aria-expanded', 'true')
+    expect(input).toHaveAttribute('aria-activedescendant', first.id)
   })
 })
