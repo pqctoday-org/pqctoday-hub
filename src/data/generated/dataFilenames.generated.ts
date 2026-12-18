@@ -26,7 +26,7 @@ export interface GeneratedDataFilenames {
 }
 
 export const DATA_FILENAMES: GeneratedDataFilenames = {
-  library: 'library_12182026.csv',
+  library: 'library_12182026_r1.csv',
   timeline: 'timeline_12132026_r3.csv',
   migrate: 'pqc_product_catalog_12182026.csv',
   threats: 'quantum_threats_hsm_industries_12132026_r5.csv',
@@ -36,5 +36,5 @@ export const DATA_FILENAMES: GeneratedDataFilenames = {
   authoritativeSources: 'pqc_authoritative_sources_reference_12132026.csv',
   certificationXref: 'migrate_certification_xref_12132026.csv',
   hsmCapabilityXref: 'migrate_hsm_capability_xref_10312026_r1.csv',
-  quiz: 'pqcquiz_12182026.csv',
+  quiz: 'pqcquiz_12182026_r1.csv',
 }
