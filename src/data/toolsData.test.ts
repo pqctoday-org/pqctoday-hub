@@ -409,6 +409,7 @@ describe('the move changed nothing a page shows', () => {
         id: string
         description: string
         sandbox?: boolean
+        category: string
         moduleLink: string
         version: string
       }[]) {
