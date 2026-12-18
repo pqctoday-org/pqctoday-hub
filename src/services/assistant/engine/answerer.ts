@@ -5,6 +5,7 @@
  * both are what the Hub's knowledge-file reader supplies. Rules, orders, notes and weights come from `data.generated.json`.
  */
 import { answerFromAiFindings, buildAiFindingsResult, isAiFindingsQuestion } from './aiFindingsReader'
+import { buildQuantumFindingsResult, isQuantumFindingsQuestion } from './quantumFindingsReader'
 import { buildVocab, Engine, fixTypo, normName, type Data, type Reading } from './engine'
 import { parseQuestion } from './parseQuestion'
 import { Strict, type Model, type Rec, type Result } from './strict'
@@ -762,6 +763,20 @@ export class Answerer {
         (ev) => this.fmt(this.data.notes.evidence, ev)
       )
       if (aiRes !== null) return aiRes
+    }
+    if (
+      !linked &&
+      !['learning', 'name', 'site', 'people', 'planning', 'business_tool'].includes(intent) &&
+      isQuantumFindingsQuestion(question)
+    ) {
+      const qtRes = buildQuantumFindingsResult(
+        question,
+        this.cat,
+        this.strict.records,
+        this.paid,
+        (ev) => this.fmt(this.data.notes.evidence, ev)
+      )
+      if (qtRes !== null) return qtRes
     }
     if ((intent === 'concept' || intent === 'risk') && !linked) {
       const g = this.glossaryAnswer(reading)
@@ -1639,6 +1654,7 @@ export class Answerer {
     if (reading.filters.industries.length) return false
     if (reading.names.some((n) => !this.weakNames.has(n.text) && n.ids.some((i) => this.rec(i).type !== 'country'))) return false
     if (isAiFindingsQuestion(reading.clean) && answerFromAiFindings(reading.clean, this.cat, this.strict.records, this.paid) !== null) return false
+    if (isQuantumFindingsQuestion(reading.clean) && buildQuantumFindingsResult(reading.clean, this.cat, this.strict.records, this.paid, () => '') !== null) return false
     return true
   }
   orderByObjective(group: string, reading: Reading & { question: string }, shown: Item[], more: Item[], objective: string): [Item[], Item[]] {
@@ -1710,7 +1726,9 @@ export class Answerer {
     // the group this kind of question ranks first.
     const words = findReading.clean === reading.clean ? this.contentWords(findReading) : [] // the introduction is shown in its own words
     const d =
-      (intent !== 'broad' && intent !== 'not_fact') || isAiFindingsQuestion(question)
+      (intent !== 'broad' && intent !== 'not_fact') ||
+      isAiFindingsQuestion(question) ||
+      isQuantumFindingsQuestion(question)
         ? this.direct(question, reading, groups)
         : null
     model.direct = d ? { value: d.value, evidence_line: d.evidence_line, tag: d.tag, field: d.field, evidence: d.evidence } : null

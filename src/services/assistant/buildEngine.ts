@@ -332,6 +332,15 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
     const list = (aliases[key] ??= [])
     if (!list.some((e) => e.id === r.id)) list.push({ id: r.id, kind: 'label' })
   }
+  // Forward-compatibility bridge for Greek/Cyrillic/CJK record labels when running against an older
+  // ASCII-folded `knowledge-core.json` snapshot prior to a knowledge-map refresh.
+  for (const r of keptRecords) {
+    if (!ACTIVE(r)) continue
+    const key = normName(decodeCodes(r.label))
+    if (!key || !/[\u0370-\u052f\u4e00-\u9fff]/.test(key)) continue
+    const list = (aliases[key] ??= [])
+    if (!list.some((e) => e.id === r.id)) list.push({ id: r.id, kind: 'label' })
+  }
   // Products whose labels carry a platform/qualifier suffix ("BitLocker (Windows)", "FileVault (macOS)",
   // "Linux LUKS / dm-crypt") should also resolve by their distinctive base name or uppercase acronym
   // when unclaimed and non-generic.
@@ -488,9 +497,11 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
       }
   }
 
-  // a workshop step the Hub holds no words on (its text was only its place in the lesson) is not offered: its lesson is
-  for (const [id, r] of resources) {
-    if (r.type === 'step' && !r.extract) resources.delete(id)
+  // A workshop step with no body lines of its own keeps its Hub title as its extract so it remains directly discoverable.
+  for (const [, r] of resources) {
+    if (r.type === 'step' && !r.extract) {
+      r.extract = r.title
+    }
   }
 
   const catalogue: Catalogue = {

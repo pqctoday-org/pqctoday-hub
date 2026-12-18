@@ -360,7 +360,9 @@ export const ModuleTable = ({
                         )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <AskAssistantButton question={moduleQuestion(module.title)} />
+                        {module.id !== 'quiz' && (
+                          <AskAssistantButton question={moduleQuestion(module.title)} />
+                        )}
                         <Button variant="gradient" size="sm" onClick={() => navigate(module.id)}>
                           {status === 'in-progress' && progressPct > 0
                             ? 'Resume'

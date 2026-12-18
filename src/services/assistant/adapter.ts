@@ -94,6 +94,9 @@ export async function answer(
         question,
         persona: ctx.persona ?? null,
         page: ctx.page ?? null,
+        objective: ctx.objective ?? null,
+        industry: ctx.industry ?? null,
+        region: ctx.region ?? null,
       })
       return reply.ok && reply.answer ? reply.answer : notLoaded(question)
     } catch (e) {
