@@ -86,7 +86,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
       whatsDifferent:
         'This family produces the smallest signatures of any candidate in the contest — about the size of a short tweet, sometimes just 96 B. That would be transformative for tiny embedded devices where every byte costs power. The trade-off lives in the other direction: the public key itself can be hundreds of kilobytes, like sending a phone book to verify a postage stamp.',
       catch:
-        'In 2025 a clever mathematical trick (the "wedge attack") found a way to spot where the secret shortcut hides for several variants — security dropped below target overnight, and teams are now reparameterising. One variant called QR-UOV was unscathed thanks to an unusual design choice; expect that to become the template going forward.',
+        'In 2025 a clever mathematical trick (the "wedge attack") shaved security margins off several variants, and in 2026 further attacks pushed some of them below their targets — teams are now reparameterising. One variant called QR-UOV was unscathed thanks to an unusual design choice; expect that to become the template going forward.',
     },
   },
   isogeny: {
