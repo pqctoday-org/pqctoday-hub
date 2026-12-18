@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'quantum-threats',
   version: '1.0.6',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-08',
+  lastEdited: '2026-12-18',
 
   standards: [
     // Resource-estimate papers first — every qubit figure in this module comes

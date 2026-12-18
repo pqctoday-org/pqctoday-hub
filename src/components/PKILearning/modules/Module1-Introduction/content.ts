@@ -23,7 +23,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-101',
   version: '2.0.0',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-05',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('FIPS 203'),

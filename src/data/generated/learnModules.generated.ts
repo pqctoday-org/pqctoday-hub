@@ -229,7 +229,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
       'NSA CNSA 2.0',
       'PKCS#11',
     ],
-    contentVersion: 5,
+    contentVersion: 6,
     seoTitle: 'AI as an Attacker of Cryptography — Evidence & Capability Rubric | PQC Today',
     seoDescription:
       'Evidence-bounded assessment of AI threats across software secret leakage, crypto-library bugs, side-channel trace learning, KMS/HSM policies, and mathematical cryptanalysis.',
@@ -346,7 +346,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     playgroundTool: 'api-security-jwt',
     taxonomyAlgorithms: ['ML-DSA', 'SLH-DSA'],
     taxonomyStandards: ['JOSE', 'RFC 9421'],
-    contentVersion: 25,
+    contentVersion: 26,
     seoTitle:
       'API Security & PQC JWT — ML-DSA Signing, ML-KEM JWE & OAuth 2.0 Migration | PQC Today',
     seoDescription:
@@ -416,7 +416,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['Falcon', 'ML-DSA', 'ML-KEM', 'SLH-DSA'],
     taxonomyStandards: ['NIST SP 800-208', 'NIST SP 800-227', 'NSA CNSA 2.0', 'NIST IR 8547'],
-    contentVersion: 22,
+    contentVersion: 23,
     seoTitle: 'Architect Quantum Impact Guide — PQC System Design Decisions | PQC Today',
     seoDescription:
       'A 30-minute architect guide to post-quantum system design. Crypto agility patterns, hybrid deployment strategies, and infrastructure migration sequencing.',
@@ -614,7 +614,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA'],
     taxonomyStandards: [],
-    contentVersion: 26,
+    contentVersion: 27,
     seoTitle: 'Common Criteria, EUCC & eIDAS Certification — EALs, PPs & PQC | PQC Today',
     seoDescription:
       'Common Criteria and CC:2022, EUCC as the EU scheme, eIDAS qualified devices and their Protection Profiles: what each claim proves and what adding PQC means for a certified product.',
@@ -1006,7 +1006,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-DSA', 'ML-KEM'],
     taxonomyStandards: ['RFC 9370', 'FIPS 186-5', 'RFC 9846', 'NIST SP 800-208', 'NIST SP 800-227'],
-    contentVersion: 19,
+    contentVersion: 20,
     seoTitle: 'Crypto Agility — 7-Phase PQC Migration Framework & CBOM | PQC Today',
     seoDescription:
       'Design crypto-agile architectures for PQC transition. Abstraction layers, CBOM scanning, and the 7-phase migration framework from assessment to optimization.',
@@ -1243,7 +1243,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA'],
     taxonomyStandards: ['FIPS 140-3', 'NIST IR 8547'],
-    contentVersion: 36,
+    contentVersion: 37,
     seoTitle:
       'Cryptographic Product Certification: Fundamentals — FIPS 140-3, CC, EUCC & PCI | PQC Today',
     seoDescription:
@@ -2093,7 +2093,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: true,
     taxonomyAlgorithms: [],
     taxonomyStandards: ['EO 14306', 'NSM-10', 'NSA CNSA 2.0', 'NIST IR 8547'],
-    contentVersion: 19,
+    contentVersion: 20,
     seoTitle: 'Executive Quantum Impact Guide — PQC Strategy for Business Leaders | PQC Today',
     seoDescription:
       'A 30-minute executive briefing on quantum computing threats to your business. Understand HNDL risks, regulatory deadlines, budget implications, and board-level action items.',
@@ -2142,7 +2142,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA'],
     taxonomyStandards: ['FIPS 140-3'],
-    contentVersion: 34,
+    contentVersion: 35,
     seoTitle: 'FIPS 140-3 Certification — CMVP, Security Levels & PQC | PQC Today',
     seoDescription:
       'FIPS 140-3 and the CMVP in depth: what a certificate proves, security levels, the validation queue, and what adding post-quantum cryptography means for a validated module.',
@@ -2287,7 +2287,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-DSA', 'ML-KEM'],
     taxonomyStandards: ['FIPS 203', 'FIPS 204'],
-    contentVersion: 16,
+    contentVersion: 17,
     seoTitle: 'Homomorphic Encryption (FHE) — Schemes, Limits & HSM Custody | PQC Today',
     seoDescription:
       'Learn what FHE can and cannot protect, compare BFV, BGV, CKKS and TFHE, reason about noise and precision, and optionally follow the advanced HSM custody path.',
@@ -2348,7 +2348,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA'],
     taxonomyStandards: ['PKCS#11'],
-    contentVersion: 32,
+    contentVersion: 33,
     seoTitle: 'HSM & PQC Operations — PKCS#11 v3.2, Firmware Migration & FIPS 140-3 | PQC Today',
     seoDescription:
       'Deep dive into Hardware Security Modules for PQC: PKCS#11 v3.2 mechanisms, vendor comparison, firmware migration planning, and FIPS 140-3 validation tracking.',
@@ -2577,7 +2577,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     playgroundTool: 'envelope-encrypt',
     taxonomyAlgorithms: ['ML-KEM'],
     taxonomyStandards: ['FIPS 203'],
-    contentVersion: 26,
+    contentVersion: 27,
     seoTitle:
       'KMS & PQC Key Management — Envelope Encryption, Hybrid Wrapping & Rotation | PQC Today',
     seoDescription:
@@ -2701,7 +2701,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     playgroundTool: 'merkle-proof',
     taxonomyAlgorithms: ['LMS/XMSS'],
     taxonomyStandards: ['NIST SP 800-208'],
-    contentVersion: 17,
+    contentVersion: 18,
     seoTitle: 'Merkle Tree Certificates — Interactive MTC Proofs for PQC TLS | PQC Today',
     seoDescription:
       'Build Merkle trees interactively, generate and verify inclusion proofs, and compare MTC efficiency versus traditional PKI for post-quantum TLS.',
@@ -3081,7 +3081,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA'],
     taxonomyStandards: [],
-    contentVersion: 14,
+    contentVersion: 15,
     seoTitle: 'PCI Certification — PTS HSM, PIN, P2PE & KMO | PQC Today',
     seoDescription:
       'PCI PTS HSM with the payment operating stack: what a device approval proves, how to read a PTS listing, and what PCI does and does not require for PQC.',
@@ -3160,7 +3160,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     playgroundTool: 'pki-workshop',
     taxonomyAlgorithms: ['ML-DSA', 'ECDSA', 'RSA'],
     taxonomyStandards: ['X.509', 'FIPS 204'],
-    contentVersion: 26,
+    contentVersion: 27,
     seoTitle: 'PKI Workshop — Certificate Chains, X.509 & PQC Migration | PQC Today',
     seoDescription:
       'Hands-on PKI fundamentals: build certificate chains, explore X.509 extensions, and plan post-quantum PKI infrastructure migration.',
@@ -3293,7 +3293,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: true,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
     taxonomyStandards: [],
-    contentVersion: 22,
+    contentVersion: 23,
     seoTitle: 'PQC 101 — Introduction to Post-Quantum Cryptography | PQC Today',
     seoDescription:
       'Start your PQC journey. Learn why quantum computers threaten current encryption, what lattice-based cryptography is, and how NIST standards protect us.',
@@ -3366,7 +3366,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
       'NSA CNSA 2.0',
       'RFC 10024',
     ],
-    contentVersion: 3,
+    contentVersion: 4,
     seoTitle: 'The PQC Algorithms: How They Work and How to Choose | PQC Today',
     seoDescription:
       'How the standardised post-quantum algorithms work, read from the standards and guidance documents one sentence at a time: ML-KEM and ML-DSA in full, hash-based signatures in brief, and what named standards bodies say about choosing between them.',
@@ -3466,7 +3466,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'Falcon', 'HQC'],
     taxonomyStandards: [],
-    contentVersion: 20,
+    contentVersion: 21,
     seoTitle: 'PQC Candidates & Lifecycle | PQC Today',
     seoDescription:
       'How NIST evaluates new post-quantum mechanisms, the nine third-round signature on-ramp candidates (NIST IR 8610, May 2026) across four math families, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC).',
@@ -3603,7 +3603,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-DSA', 'SLH-DSA', 'ML-KEM', 'RSA', 'ECDSA', 'X25519'],
     taxonomyStandards: ['FIPS 202', 'FIPS 203', 'FIPS 204', 'FIPS 205'],
-    contentVersion: 11,
+    contentVersion: 12,
     seoTitle: 'PQC Hardware Acceleration — SIMD, FPGA, GPU, ASIC for ML-DSA & SLH-DSA | PQC Today',
     seoDescription:
       'How ML-DSA and SLH-DSA are accelerated with SIMD, crypto instructions, GPUs, FPGAs, ASICs and NPUs — explained in plain English and backed by measurements on Apple M4 Pro, Cortex-A55 and Cortex-A53 + FPGA.',
@@ -3902,7 +3902,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: true,
     taxonomyAlgorithms: ['Falcon', 'HQC', 'ML-DSA', 'ML-KEM'],
     taxonomyStandards: ['NSM-10', 'FIPS 186-5', 'NSA CNSA 2.0', 'NIST IR 8547'],
-    contentVersion: 32,
+    contentVersion: 33,
     seoTitle: "Quantum Threats — Shor's Algorithm, CRQC & HNDL Attacks | PQC Today",
     seoDescription:
       "Understand how Shor's and Grover's algorithms break RSA and AES. CRQC timeline estimates, harvest-now-decrypt-later mechanics, and security level degradation.",
@@ -4067,7 +4067,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
       'CISA 2026 Minimum Elements v2.1',
       'OASIS CSAF 2.0 (VEX)',
     ],
-    contentVersion: 17,
+    contentVersion: 18,
     seoTitle: 'Software Bill of Materials (SBOM) | PQC Today',
     seoDescription:
       'Inventory every software component a product depends on — supplier, version, dependency graph — the discovery input that feeds a CBOM and closes the vulnerability-triage loop with VEX.',
@@ -4191,7 +4191,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
       'NSA CNSA 2.0',
       'FIPS 140-3',
     ],
-    contentVersion: 29,
+    contentVersion: 30,
     seoTitle: 'Secure Boot & Firmware PQC — UEFI, TPM 2.0, DICE & ML-DSA Signing | PQC Today',
     seoDescription:
       'Post-quantum secure boot: UEFI PK/KEK/db key migration to ML-DSA, TPM 2.0 key hierarchy, DICE attestation, firmware vendor readiness, and boot chain integrity verification.',
@@ -4473,7 +4473,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     playgroundTool: 'lms-hss',
     taxonomyAlgorithms: ['LMS/XMSS'],
     taxonomyStandards: ['NIST SP 800-208'],
-    contentVersion: 29,
+    contentVersion: 30,
     seoTitle: 'Stateful Hash Signatures — LMS/HSS & XMSS Deep Dive | PQC Today',
     seoDescription:
       'Master LMS/HSS and XMSS/XMSS^MT: Merkle tree signatures, parameter selection, state management, and when to choose stateful over stateless schemes.',
@@ -4516,7 +4516,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: true,
     taxonomyAlgorithms: [],
     taxonomyStandards: ['FIPS 203', 'NIST IR 8547', 'NSA CNSA 2.0'],
-    contentVersion: 11,
+    contentVersion: 12,
     seoTitle: 'Talking About PQC Accurately — A Guide for Non-Technical Roles | PQC Today',
     seoDescription:
       'For sales, marketing, communications, procurement and press: what is true about post-quantum cryptography today, which deadlines are real, what a FIPS certificate proves, and which claims to avoid.',
@@ -4559,7 +4559,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     playgroundTool: 'tls-simulator',
     taxonomyAlgorithms: ['ML-KEM', 'X25519', 'ECDSA', 'ML-DSA'],
     taxonomyStandards: ['RFC 9846', 'X.509'],
-    contentVersion: 19,
+    contentVersion: 20,
     seoTitle: 'TLS 1.3 Basics — Post-Quantum Handshakes & Cipher Suites | PQC Today',
     seoDescription:
       'Deep dive into TLS 1.3 handshake protocol, cipher suite negotiation, and how ML-KEM integrates into post-quantum TLS connections.',
