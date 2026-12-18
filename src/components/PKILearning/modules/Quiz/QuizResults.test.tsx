@@ -59,7 +59,7 @@ describe('ScoreBreakdown lesson remediation links & quizDataLoader categories', 
   it('normalizes ai-crypto-attacks onto canonical ai-crypto-threats without registering empty duplicate categories', () => {
     expect(QUIZ_CATEGORIES).toContain('ai-crypto-threats')
     expect(QUIZ_CATEGORIES).not.toContain('ai-crypto-attacks')
-    expect(QUIZ_CATEGORIES).not.toContain('trust-services-pqc')
+    expect(QUIZ_CATEGORIES).toContain('trust-services-pqc')
     expect(resolveQuizCategoryLearnPath('trust-services-pqc')).toBe('/learn/trust-services-pqc')
     expect(resolveQuizCategoryLearnPath('ai-crypto-threats')).toBe('/learn/ai-crypto-attacks')
     expect(resolveQuizCategoryLearnPath('ai-crypto-attacks')).toBe('/learn/ai-crypto-attacks')
