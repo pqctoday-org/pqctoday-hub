@@ -2387,11 +2387,13 @@ export const EuccPqcToday = () => (
       Security Target.
     </P>
 
-    <Callout tone="current" title="Applicable cryptographic guidance checked 18 November 2026">
+    <Callout tone="current" title="Applicable cryptographic guidance checked 18 December 2026">
       <p>
-        <SourceCite id="EUCC v2.0 ACM" label="ECCG Agreed Cryptographic Mechanisms v2" /> (the
-        document is dated April 2025) and the EUCC Guidelines on Cryptography v2; ENISA’s page lists
-        both with the date 6 May 2025:
+        ENISA lists ECCG Agreed Cryptographic Mechanisms v3 (published 3 December 2026) as the
+        applicable version; v2 (the document is dated April 2025, listed by ENISA on 6 May 2025) is
+        archived. The points below come from{' '}
+        <SourceCite id="EUCC v2.0 ACM" label="ECCG Agreed Cryptographic Mechanisms v2" /> and the
+        EUCC Guidelines on Cryptography v2 and have not been rechecked against v3:
       </p>
       <ul className="list-disc space-y-1 pl-5">
         <li>
@@ -2491,12 +2493,11 @@ export const EuccPqcToday = () => (
     <ExampleLessonPointer />
     <ExampleLimitsNote />
 
-    <Callout tone="planning" title="Planning implication — not yet applicable">
+    <Callout tone="planning" title="Planning implication — ACM v3 now applies">
       <ul className="list-disc space-y-1 pl-5">
         <li>
-          <strong>ACM v3</strong> is a draft. ENISA posted the “draft for public review” on 2 June
-          2026 (a working draft dated April 2026) with review until the end of July 2026. v2 remains
-          the applicable version <AsOf />.
+          <strong>ACM v3</strong> was published on 3 December 2026 after public review (2 June to
+          the end of July 2026) and is the applicable version; v2 is archived.
         </li>
         <li>
           <strong>ENISA hybridisation report</strong> (
@@ -2515,8 +2516,8 @@ export const EuccPqcToday = () => (
     <Callout tone="warn" title="Two shortcuts to avoid">
       <p>
         “NIST approved it, so EUCC accepts it as-is” — no: ACM is the EU’s own list and prefers
-        larger parameters and hybrids. “ACM v3 is out, so follow it” — no: it is a draft until ENISA
-        publishes it as applicable.
+        larger parameters and hybrids. “ACM v3 is out, so follow it” — yes since 3 December 2026;
+        always check ENISA’s page for the applicable version.
       </p>
     </Callout>
 

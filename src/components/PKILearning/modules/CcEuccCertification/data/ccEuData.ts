@@ -678,7 +678,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
         id: 'algorithms',
         title: 'Algorithms',
         question:
-          'The vendor adds ML-DSA for qualified signatures. What does the applicable EUCC cryptography guidance (ACM v2) say?',
+          'The vendor adds ML-DSA for qualified signatures. What does the EUCC cryptography guidance (ACM v2, the version dated April 2025) say?',
         options: [
           {
             id: 'hybrid',
@@ -690,10 +690,10 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
           },
           {
             id: 'v3',
-            label: 'ACM v3 applies, so follow its PQC list',
+            label: 'ACM v2 is still the applicable version, so ignore v3',
             correct: false,
             feedback:
-              'ACM v3 is a draft (public review until end of July 2026). As of 24 September 2026 the applicable version is ACM v2 (document dated April 2025; ENISA lists it on 6 May 2025).',
+              'ACM v3 was in public review until end of July 2026 and was published on 3 December 2026 as the applicable version (v2: document dated April 2025, ENISA listed it on 6 May 2025). Check the current ENISA page before relying on either list.',
           },
           {
             id: 'fips-enough',
@@ -1092,7 +1092,7 @@ export const exercises: ExerciseItem[] = [
     description:
       'Jump to the algorithms layer of the remote-signing trace and pick what the applicable EUCC cryptography guidance says.',
     observe:
-      'Current vs draft: ACM v2 (document dated April 2025) already lists ML-KEM, ML-DSA, SLH-DSA, LMS, XMSS and FrodoKEM, and expects lattice schemes hybridised; ACM v3 is still a draft.',
+      'v2 vs v3: ACM v2 (document dated April 2025) already lists ML-KEM, ML-DSA, SLH-DSA, LMS, XMSS and FrodoKEM, and expects lattice schemes hybridised; ACM v3 was published on 3 December 2026.',
     stepId: 'eidas-trace',
     config: { scenario: 'remote-signing', layer: 'algorithms' },
   },
