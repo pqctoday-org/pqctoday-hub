@@ -35495,6 +35495,51 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "Lattigo",
+      "refId": "Lattigo",
+      "file": "Lattigo-bd11f0a3.html",
+      "sizeBytes": 9300,
+      "content_type": "text/html",
+      "url": "https://raw.githubusercontent.com/tuneinsight/lattigo/v6.3.0/README.md",
+      "sha256": "d096d7840efecb0f0fa613a918d5ffe2061bf161d2bb514974da0489fa7a6723",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-18T19:38:37.391861+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "OpenFHE",
+      "refId": "OpenFHE",
+      "file": "OpenFHE-6c4b5419.html",
+      "sizeBytes": 11561,
+      "content_type": "text/html",
+      "url": "https://raw.githubusercontent.com/openfheorg/openfhe-development/v1.6.1/README.md",
+      "sha256": "fc74e3d6e3aadc8b4b6f6b7591ddd64b93bea0ef22cf196386a43cfe97493f9b",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-18T19:38:38.197216+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "TFHE-rs",
+      "refId": "TFHE-rs",
+      "file": "TFHE-rs-56805cb2.html",
+      "sizeBytes": 11645,
+      "content_type": "text/html",
+      "url": "https://raw.githubusercontent.com/zama-ai/tfhe-rs/tfhe-rs-1.8.2/README.md",
+      "sha256": "fe8069d53171b992b1683145fe623e492d33ebe891366b05297b7d78ed56c31c",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-18T19:38:38.994068+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
