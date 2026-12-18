@@ -87,7 +87,7 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       <Section id="sbom-formats" icon={FileJson} title="SPDX vs CycloneDX — general BOM formats">
         <p>
           <Badge kind="std" />
-          <strong>SPDX</strong> is an international open standard (ISO/IEC 5962:2021 for v2.x;
+          <strong>SPDX</strong> is an international open standard (ISO/IEC 5962:2021 for v2.2.1;
           released v3.0.1). <strong>CycloneDX</strong> is an OWASP community specification;
           CycloneDX 1.6 was published as ECMA-424 and v1.7 is the 2nd edition. Both formats
           represent software components and relationships, but use different schemas and field

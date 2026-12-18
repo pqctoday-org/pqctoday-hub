@@ -36,7 +36,7 @@ const EXERCISES: SbomExercise[] = [
     id: 'cdx-spdx-crypto-metadata',
     title: '2. Compare CycloneDX vs SPDX Component & Cryptography Metadata',
     prompt:
-      'Inspect the same sample package in both CycloneDX and SPDX in Step 1 (SBOM Format Explorer). Map the seven 2021 NTIA baseline elements plus two per-component 2026 CISA additions (hash and license) onto each format’s fields, then check whether either base SBOM entry captures cryptographic algorithm or key-length metadata.',
+      'Inspect the same sample package in both CycloneDX and SPDX in Step 1 (SBOM Format Explorer). Map the seven 2021 NTIA baseline elements plus three per-component 2026 CISA additions (hash algorithm, hash value and license) onto each format’s fields, then check whether either base SBOM entry captures cryptographic algorithm or key-length metadata.',
     observe:
       'CycloneDX uses component.supplier.name, component.purl, component.hashes[], and component.licenses[], while SPDX uses supplier, externalRefs[] (purl), checksums[], and licenseDeclared. Dependency graphs live at the document level, and neither base component entry describes cryptographic algorithms or key lengths.',
     selfCheck:
