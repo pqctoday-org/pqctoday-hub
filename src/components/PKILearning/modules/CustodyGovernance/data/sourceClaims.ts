@@ -143,7 +143,8 @@ export const SOURCE_CLAIMS = {
     id: 'DA-18.8a',
     text: 'Commission Delegated Regulation (EU) 2025/305 specifies the ICT security, custody policy, private-key management, and operational-resilience disclosures that CASP applicants must submit for MiCA authorisation.',
     sourceId: 'EU-MiCA-RTS-2025-305',
-    edition: 'Commission Delegated Regulation (EU) 2025/305 (OJ 31 March 2025; in force 20 April 2025)',
+    edition:
+      'Commission Delegated Regulation (EU) 2025/305 (OJ 31 March 2025; in force 20 April 2025)',
     locator: 'CASP authorisation ICT & custody policy requirements',
     force: 'binding-rts',
   },
@@ -241,7 +242,8 @@ export const SOURCE_CLAIMS = {
     text: 'IOSCO Final Report FR11/2023 issues 18 policy recommendations for crypto and digital asset markets, including custody recommendations covering legal and operational segregation of client assets, safeguarding of private keys, reconciliation, and disclosure of custody and sub-custody arrangements.',
     sourceId: 'IOSCO-FR11-2023-Crypto-Digital-Asset-Markets',
     edition: 'IOSCO Final Report FR11/2023 (November 2023)',
-    locator: 'Chapter 7 — Recommendations on Custody of Client Monies and Assets (Recommendations 12–16)',
+    locator:
+      'Chapter 7 — Recommendations on Custody of Client Monies and Assets (Recommendations 12–16)',
     force: 'international-policy',
   },
   'DA-18.13': {
@@ -352,7 +354,8 @@ export const SOURCE_CLAIMS = {
     id: 'DA-19.8',
     text: 'Commission Delegated Regulation (EU) 2025/1190 (DORA TLPT RTS) sets the criteria under Article 2 for competent authorities to identify which financial entities must perform Threat-Led Penetration Testing (TLPT) based on impact, systemic character, and ICT-risk assessment, distinguishing CASPs from entity classes presumptively required to run TLPT under paragraph 2 (see also Recital 3).',
     sourceId: 'EU-DORA-TLPT-RTS-2025-1190',
-    edition: 'Commission Delegated Regulation (EU) 2025/1190 (OJ 18 June 2025; in force 8 July 2025)',
+    edition:
+      'Commission Delegated Regulation (EU) 2025/1190 (OJ 18 June 2025; in force 8 July 2025)',
     locator: 'Art. 2 (Identification criteria) & Recital 3',
     force: 'binding-rts',
   },
