@@ -44,6 +44,8 @@ import { useToolSession, useSyncToolOperations } from '../Playground/toolFrame/t
 import { useOpenSSL } from './hooks/useOpenSSL'
 import { OPENSSL_READY_LOG } from './readyLog'
 import { OPENSSL_CATEGORIES, type OpenSSLCategory } from './categories'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { worldToolHref } from '@/components/World/worldHref'
 
 type QuickCmd = { label: string; cmd: OpenSSLCategory; hint: string }
 const DEV_CHEATSHEET: QuickCmd[] = [
@@ -279,6 +281,14 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
             count={{ value: GLOSSARY_ENTRY_COUNT, unit: 'glossary entries' }}
             forYou={forYou}
             titleClassName="page-title"
+            actions={
+              <WorldLinkPill
+                to={worldToolHref('openssl-studio')}
+                label="See it in the World"
+                title="Open the World City at Software company & WebPKI"
+                testId="openssl-world-link"
+              />
+            }
           />
         )}
 

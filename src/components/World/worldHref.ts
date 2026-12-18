@@ -68,3 +68,8 @@ export function worldGlobeSiteHref(siteId: string): string {
 export function worldGlobeLayerHref(layerId: string): string {
   return `/world?level=globe&layer=${encodeURIComponent(layerId)}`
 }
+
+/** Open the City at the building representing an assessment or profile industry sector. */
+export function worldIndustryHref(industry: string): string {
+  return `/world?level=city&industry=${encodeURIComponent(industry)}`
+}

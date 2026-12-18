@@ -3,7 +3,7 @@
 // and reacting live to the Protected / Quantum / AI mode switch.
 import { useMemo, useState } from 'react'
 import { ChevronRight, Eye, PenLine, Search, ShieldCheck, X } from 'lucide-react'
-import { FacetPill } from '@/components/grammar'
+import { Chip, ChoiceChips, EmptyState, FacetPill, TagChip } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from '../cityBuildings'
@@ -54,7 +54,8 @@ export function MobileWorldPlaces({
 
   const filtered = useMemo(() => {
     return buildings.filter((b) => {
-      if (group !== 'all' && b.group !== group) return false
+      if (group !== 'all' && b.group !== group && (group === 'shared' || b.group !== 'shared'))
+        return false
       if (highlightIds && !highlightIds.has(b.id)) return false
       if (searchBuildingIds && !searchBuildingIds.has(b.id)) return false
       return true
@@ -74,7 +75,7 @@ export function MobileWorldPlaces({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search places, services, TLS, RSA, ML-KEM…"
           aria-label="Search places, services, protocols, or algorithms"
-          className="min-h-touch w-full rounded-xl border border-border bg-card pl-9 pr-9 text-sm text-foreground placeholder:text-fg2 focus-visible:outline-2 focus-visible:outline-primary"
+          className="type-field min-h-touch w-full rounded-xl border border-border bg-card pl-9 pr-11 text-foreground placeholder:text-fg2 focus-visible:outline-2 focus-visible:outline-primary"
         />
         {query && (
           <Button
@@ -82,7 +83,7 @@ export function MobileWorldPlaces({
             variant="ghost"
             size="icon"
             aria-label="Clear search"
-            className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
+            className="absolute right-0.5 top-1/2 min-h-touch min-w-touch -translate-y-1/2"
             onClick={() => setQuery('')}
           >
             <X className="h-4 w-4" aria-hidden />
@@ -90,153 +91,141 @@ export function MobileWorldPlaces({
         )}
       </div>
 
-      <div
-        role="group"
-        aria-label="Filter places by group"
-        className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
-      >
-        <Button
-          type="button"
-          size="sm"
-          variant={group === 'all' ? 'default' : 'outline'}
-          className="shrink-0 rounded-full"
-          aria-pressed={group === 'all'}
-          onClick={() => setGroup('all')}
-        >
-          All ({filtered.length})
-        </Button>
+      <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
+        <ChoiceChips
+          label="Filter places by group"
+          options={[
+            { value: 'all', label: `All (${buildings.length})` },
+            ...CITY_GROUPS.map((g) => ({ value: g.id, label: g.label })),
+          ]}
+          value={group}
+          onChange={(v) => setGroup(v as PlaceFilter)}
+        />
         {roleLabel && onToggleRoleFilter && (
-          <div className="shrink-0">
-            <FacetPill
-              label={`For ${roleLabel}`}
-              pressed={!!roleFilter}
-              onToggle={onToggleRoleFilter}
-            />
-          </div>
+          <FacetPill
+            label={`For ${roleLabel}`}
+            pressed={!!roleFilter}
+            onToggle={onToggleRoleFilter}
+          />
         )}
-        {CITY_GROUPS.map((g) => (
-          <Button
-            key={g.id}
-            type="button"
-            size="sm"
-            variant={group === g.id ? 'default' : 'outline'}
-            className="shrink-0 gap-1.5 rounded-full"
-            aria-pressed={group === g.id}
-            onClick={() => setGroup(g.id)}
-          >
-            <span
-              className={`inline-block h-2.5 w-2.5 rounded-full border border-ink ${GROUP_SWATCH[g.id]}`}
-              aria-hidden
-            />
-            {g.label}
-          </Button>
-        ))}
       </div>
 
-      <ul className="grid gap-2.5">
-        {filtered.map((b) => {
-          const cases = casesOf(b)
-          const protectedCount = cases.filter((u) => u.migrationStatus === 'production').length
-          const exposedCount = cases.filter(isQuantumExposed).length
-          const bt = threats.get(b.id)
-          const pic = placePicture(b.id)
-          const outcome = firstRoomOutcome(b, mode)
-          const groupMeta = CITY_GROUPS.find((g) => g.id === b.group)
+      {filtered.length === 0 ? (
+        <EmptyState
+          reason="filtered"
+          title="No places match your active filters"
+          note="Clear the search query or switch back to All places."
+          action={{
+            label: 'Reset filters',
+            onClick: () => {
+              setQuery('')
+              setGroup('all')
+            },
+          }}
+        />
+      ) : (
+        <ul className="grid gap-2.5">
+          {filtered.map((b) => {
+            const cases = casesOf(b)
+            const protectedCount = cases.filter((u) => u.migrationStatus === 'production').length
+            const exposedCount = cases.filter(isQuantumExposed).length
+            const bt = threats.get(b.id)
+            const pic = placePicture(b.id)
+            const outcome = firstRoomOutcome(b, mode)
+            const groupMeta = CITY_GROUPS.find((g) => g.id === b.group)
+            const isTower = b.id === 'pqc-today'
 
-          return (
-            <li key={b.id}>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => onSelectBuilding(b.id)}
-                className="flex h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-2xl border border-border bg-card p-3 text-left font-normal transition-colors hover:border-primary hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                {pic ? (
-                  <img
-                    src={pic.src}
-                    alt=""
-                    width={84}
-                    height={64}
-                    loading="lazy"
-                    className="h-16 w-20 shrink-0 rounded-xl border border-border bg-muted object-cover"
-                  />
-                ) : (
-                  <div
-                    className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl border border-border bg-muted"
-                    aria-hidden
-                  >
-                    <span
-                      className={`h-3.5 w-3.5 rounded-full border border-ink ${GROUP_SWATCH[b.group]}`}
+            return (
+              <li key={b.id}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => onSelectBuilding(b.id)}
+                  className="flex h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-2xl border border-border bg-card p-3 text-left font-normal transition-colors hover:border-primary hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {pic ? (
+                    <img
+                      src={pic.src}
+                      alt=""
+                      width={96}
+                      height={64}
+                      loading="lazy"
+                      className="h-16 w-24 shrink-0 rounded-xl border border-border bg-muted/40 object-contain"
                     />
-                  </div>
-                )}
-
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="type-block-title leading-snug text-foreground">{b.name}</span>
-                    <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-fg2" aria-hidden />
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                    {groupMeta && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 font-semibold text-foreground">
-                        <span
-                          className={`inline-block h-2 w-2 rounded-full ${GROUP_SWATCH[b.group]}`}
-                          aria-hidden
-                        />
-                        {groupMeta.label}
-                      </span>
-                    )}
-
-                    {mode === 'normal' && cases.length > 0 && (
-                      <span className="inline-flex items-center gap-1 font-semibold text-status-success">
-                        <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                        {protectedCount}/{cases.length} post-quantum
-                      </span>
-                    )}
-
-                    {mode === 'quantum' && cases.length > 0 && (
-                      <span className="font-semibold text-status-error">
-                        {exposedCount}/{cases.length} exposed
-                      </span>
-                    )}
-
-                    {mode === 'quantum' && bt && bt.status === 'attacks' && (
-                      <>
-                        {bt.decryptLater && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 font-semibold text-foreground">
-                            <Eye className="h-3 w-3" aria-hidden />
-                            {ATTACK_KIND_TEXT.decryptLater.label}
-                          </span>
-                        )}
-                        {bt.forgeLater && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 font-semibold text-foreground">
-                            <PenLine className="h-3 w-3" aria-hidden />
-                            {ATTACK_KIND_TEXT.forgeLater.label}
-                          </span>
-                        )}
-                      </>
-                    )}
-
-                    {mode === 'ai' && (
-                      <span className="rounded-full border border-border bg-caution px-2 py-0.5 font-semibold text-caution-foreground">
-                        Illustrative AI story
-                      </span>
-                    )}
-                  </div>
-
-                  {outcome && (
-                    <p className="line-clamp-2 text-xs text-fg2">
-                      <span className="font-semibold text-foreground">{outcome.indicator}.</span>{' '}
-                      {outcome.impact}
-                    </p>
+                  ) : (
+                    <div
+                      className="flex h-16 w-24 shrink-0 items-center justify-center rounded-xl border border-border bg-muted"
+                      aria-hidden
+                    >
+                      <span
+                        className={`h-3.5 w-3.5 rounded-full border border-ink ${GROUP_SWATCH[b.group]}`}
+                      />
+                    </div>
                   )}
-                </div>
-              </Button>
-            </li>
-          )
-        })}
-      </ul>
+
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="type-block-title leading-snug text-foreground">{b.name}</h2>
+                      <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-fg2" aria-hidden />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      {groupMeta && (
+                        <TagChip>
+                          <span
+                            className={`mr-1 inline-block h-2 w-2 rounded-full ${GROUP_SWATCH[b.group]}`}
+                            aria-hidden
+                          />
+                          {groupMeta.label}
+                        </TagChip>
+                      )}
+
+                      {mode === 'normal' && cases.length > 0 && (
+                        <span className="inline-flex items-center gap-1 font-semibold text-status-success">
+                          <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
+                          {protectedCount}/{cases.length} post-quantum
+                        </span>
+                      )}
+
+                      {mode === 'quantum' && cases.length > 0 && (
+                        <span className="font-semibold text-status-error">
+                          {exposedCount}/{cases.length} exposed
+                        </span>
+                      )}
+
+                      {mode === 'quantum' && bt && bt.status === 'attacks' && (
+                        <>
+                          {bt.decryptLater && (
+                            <TagChip>
+                              <Eye className="mr-1 inline h-3 w-3" aria-hidden />
+                              {ATTACK_KIND_TEXT.decryptLater.label}
+                            </TagChip>
+                          )}
+                          {bt.forgeLater && (
+                            <TagChip>
+                              <PenLine className="mr-1 inline h-3 w-3" aria-hidden />
+                              {ATTACK_KIND_TEXT.forgeLater.label}
+                            </TagChip>
+                          )}
+                        </>
+                      )}
+
+                      {mode === 'ai' && !isTower && <Chip family="origin" word="Sample" />}
+                    </div>
+
+                    {outcome && (
+                      <p className="line-clamp-2 text-xs text-fg2">
+                        <span className="font-semibold text-foreground">{outcome.indicator}.</span>{' '}
+                        {outcome.impact}
+                      </p>
+                    )}
+                  </div>
+                </Button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </div>
   )
 }

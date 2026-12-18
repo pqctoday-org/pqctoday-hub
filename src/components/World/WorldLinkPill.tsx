@@ -22,7 +22,7 @@ export function WorldLinkPill({
       to={to}
       title={title}
       data-testid={testId}
-      className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary max-md:min-h-touch max-md:px-3 ${className}`}
     >
       <Earth className="h-3.5 w-3.5 shrink-0" aria-hidden />
       {label}

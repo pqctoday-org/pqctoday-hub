@@ -26,6 +26,9 @@ export const ROUTE_VIEW_TYPE: Partial<Record<string, ViewType>> = {
   // (it reuses the Library authoritative-sources list — there is no distinct
   // "OpenSSL" ViewType) — preserved here so /openssl keeps its Sources button.
   '/openssl': 'Library',
+  // World synthesizes Industry Landscape, Library, Threats, Timeline, Compliance, Leaders, and Migrate
+  // records; reuse the Library authoritative-sources registry view so /world has a top-bar Sources drawer.
+  '/world': 'Library',
 }
 
 export const ROUTE_PAGE_ID: Partial<Record<string, PageId>> = {
@@ -151,5 +154,9 @@ export const ROUTE_SHARE: Partial<Record<string, { title: string; text?: string 
   '/timeline': {
     title: 'PQC Migration Timeline — Global Post-Quantum Cryptography Roadmap',
     text: 'Compare PQC migration timelines across nations — track phases from discovery to full migration.',
+  },
+  '/world': {
+    title: 'PQC World — Interactive City & Global Infrastructure Map',
+    text: 'See what cryptography protects daily life across 24 sectors in an interactive miniature city, test quantum and AI-assisted break scenarios, and inspect verified infrastructure sites and national PQC presence on the Globe.',
   },
 }

@@ -45,16 +45,23 @@ const MobileCityMap = lazy(() =>
 )
 import {
   AIRPORT_ROAD_X,
+  BRIDGE_XS,
   GRID_X,
-  GRID_Z,
+  GULF_MAX_X,
   KERB,
+  NORTH_GRID_Z,
   PITCH,
   KIT_SCALE,
   LAND,
   LOT,
   RAIL_Z,
+  RIVER_MAX_Z,
+  RIVER_MIN_Z,
+  RIVER_W,
+  RIVER_Z,
   ROAD,
   SHORE_X,
+  SOUTH_GRID_Z,
   cityLots,
   cityPieces,
   cityStreets,
@@ -90,10 +97,14 @@ interface Props {
   initialBuildingId?: string | null
   /** A use case to open inside that building on arrival (e.g. from Industry Landscape). */
   initialUseCaseId?: string | null
+  /** A room scene to auto-expand inside that building on arrival (e.g. from legacy ?room=). */
+  initialRoomId?: string | null
   /** A threat record to highlight inside that building on arrival (e.g. from Threats). */
   highlightThreatId?: string | null
   /** Told when the open building changes, so the address can name it. */
   onSelectBuilding?: (id: string | null) => void
+  /** Told when the open service card changes, so the address can name ?usecase=. */
+  onSelectUseCase?: (id: string | null) => void
   /** Opens the Globe on the real-world sites of a building. */
   onOpenGlobe?: (buildingId: string) => void
 }
@@ -105,8 +116,10 @@ export function CityView({
   onChangeQuantumFocus,
   initialBuildingId = null,
   initialUseCaseId = null,
+  initialRoomId = null,
   highlightThreatId = null,
   onSelectBuilding,
+  onSelectUseCase,
   onOpenGlobe,
 }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
@@ -149,6 +162,7 @@ export function CityView({
   const [named, setNamed] = useState(initialBuildingId)
   const [namedUseCase, setNamedUseCase] = useState(initialUseCaseId)
   const reportedRef = useRef(initialBuildingId)
+  const reportedUseCaseRef = useRef(initialUseCaseId)
   if (named !== initialBuildingId || namedUseCase !== initialUseCaseId) {
     setNamed(initialBuildingId)
     setNamedUseCase(initialUseCaseId)
@@ -166,6 +180,11 @@ export function CityView({
     reportedRef.current = selectedId
     onSelectBuilding?.(selectedId)
   }, [selectedId, onSelectBuilding])
+  useEffect(() => {
+    if (useCaseId === reportedUseCaseRef.current) return
+    reportedUseCaseRef.current = useCaseId
+    onSelectUseCase?.(useCaseId)
+  }, [useCaseId, onSelectUseCase])
 
   // Measurement: each building and story the visitor opens, however they got to it.
   useEffect(() => {
@@ -264,19 +283,19 @@ export function CityView({
     scene.background = new THREE.Color(PALETTE.sky)
     scene.fog = new THREE.Fog(PALETTE.sky, 260, 520)
 
-    const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 900)
-    camera.position.set(-10, 135, 150)
+    const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 950)
+    camera.position.set(4, 142, 162)
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(-10, 0, -4)
+    controls.target.set(4, 0, 4)
     controls.enableDamping = true
     controls.maxPolarAngle = Math.PI * 0.45
     controls.minDistance = 25
-    controls.maxDistance = 300
+    controls.maxDistance = 320
     controls.update()
     cameraActionRef.current = {
       reset: () => {
-        controls.target.set(-10, 0, -4)
-        camera.position.set(-10, 135, 150)
+        controls.target.set(4, 0, 4)
+        camera.position.set(4, 142, 162)
         controls.update()
       },
       zoom: (factor: number) => {
@@ -293,12 +312,12 @@ export function CityView({
 
     scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.6))
     const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 1.6)
-    sun.position.set(40, 80, 30)
+    sun.position.set(40, 85, 30)
     sun.castShadow = true
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.06
     sun.shadow.mapSize.set(4096, 4096)
-    Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 130, bottom: -130, far: 400 })
+    Object.assign(sun.shadow.camera, { left: -165, right: 165, top: 145, bottom: -145, far: 430 })
     scene.add(sun)
 
     // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
@@ -326,29 +345,57 @@ export function CityView({
       scene.add(m)
       return m
     }
-    const landW = LAND.maxX - LAND.minX
-    const landD = LAND.maxZ - LAND.minZ
+    // North Austin + NE Texas headland (north of Lady Bird Lake / Gulf Bay) and South Austin (south of Lady Bird Lake).
+    const northLandW = GULF_MAX_X - LAND.minX
+    const northLandD = RIVER_MIN_Z - LAND.minZ
     flat(
-      landW,
-      landD,
+      northLandW,
+      northLandD,
+      (LAND.minX + GULF_MAX_X) / 2,
+      (LAND.minZ + RIVER_MIN_Z) / 2,
+      -0.2,
+      PALETTE.ground,
+      0.2
+    )
+    const southLandW = LAND.maxX - LAND.minX
+    const southLandD = LAND.maxZ - RIVER_MAX_Z
+    flat(
+      southLandW,
+      southLandD,
       (LAND.minX + LAND.maxX) / 2,
-      (LAND.minZ + LAND.maxZ) / 2,
+      (RIVER_MAX_Z + LAND.maxZ) / 2,
       -0.2,
       PALETTE.ground,
       0.2
     )
     const WATER_Y = -0.2
-    const waterW = 56
+    // Lady Bird Lake / Colorado River channel cutting east–west across Austin.
     flat(
-      waterW,
-      landD,
-      SHORE_X + waterW / 2,
-      (LAND.minZ + LAND.maxZ) / 2,
+      southLandW,
+      RIVER_W,
+      (LAND.minX + LAND.maxX) / 2,
+      RIVER_Z,
       WATER_Y - 0.4,
       PALETTE.water,
       0.4
     )
-    flat(1.2, landD, SHORE_X, (LAND.minZ + LAND.maxZ) / 2, -0.2, PALETTE.kerb, 0.35) // quay wall
+    // Southeast Texas Gulf / Boca Chica Bay where the river mouth opens to the coast.
+    const gulfW = GULF_MAX_X - SHORE_X
+    const gulfD = LAND.maxZ - RIVER_MIN_Z
+    flat(
+      gulfW,
+      gulfD,
+      SHORE_X + gulfW / 2,
+      (RIVER_MIN_Z + LAND.maxZ) / 2,
+      WATER_Y - 0.4,
+      PALETTE.water,
+      0.4
+    )
+    // Riverbank & bay quay walls, plus Tom Miller Dam weir on the west headwaters.
+    flat(northLandW, 1.1, (LAND.minX + GULF_MAX_X) / 2, RIVER_MIN_Z, -0.2, PALETTE.kerb, 0.35)
+    flat(southLandW, 1.1, (LAND.minX + LAND.maxX) / 2, RIVER_MAX_Z, -0.2, PALETTE.kerb, 0.35)
+    flat(1.2, southLandD, SHORE_X, (RIVER_MAX_Z + LAND.maxZ) / 2, -0.2, PALETTE.kerb, 0.35)
+    flat(1.6, RIVER_W, -78, RIVER_Z, -0.25, PALETTE.kerb, 0.48) // Tom Miller Dam weir
     const launch = ALL_BUILDINGS.find((b) => b.id === 'launch-site')
     if (launch) {
       const island = new THREE.Mesh(
@@ -362,31 +409,44 @@ export function CityView({
     const dashGeo = new THREE.BoxGeometry(1.6, 0.02, 0.22)
     const dashMat = new THREE.MeshStandardMaterial({ color: PALETTE.dash })
     const dashes: THREE.Matrix4[] = []
-    // One asphalt sheet under the whole street grid: the kerbed lots stand on it, so the streets are
-    // what lies between them, with no overlapping road pieces at the crossings.
+    // Asphalt sheets on each bank of Lady Bird Lake, joined by the 3 Austin bridges (MoPac, Congress Ave, I-35).
     const half = PITCH / 2 + ROAD / 2
     const gx0 = GRID_X[0] - half
     const gx1 = GRID_X[GRID_X.length - 1] + half
-    const gz0 = GRID_Z[0] - half
-    const gz1 = GRID_Z[GRID_Z.length - 1] + half
-    flat(gx1 - gx0, gz1 - gz0, (gx0 + gx1) / 2, (gz0 + gz1) / 2, 0, PALETTE.road, 0.04)
+    const ngz0 = NORTH_GRID_Z[0] - half
+    const ngz1 = NORTH_GRID_Z[NORTH_GRID_Z.length - 1] + half
+    const sgz0 = SOUTH_GRID_Z[0] - half
+    const sgz1 = SOUTH_GRID_Z[SOUTH_GRID_Z.length - 1] + half
+    flat(gx1 - gx0, ngz1 - ngz0, (gx0 + gx1) / 2, (ngz0 + ngz1) / 2, 0, PALETTE.road, 0.04)
+    flat(gx1 - gx0, sgz1 - sgz0, (gx0 + gx1) / 2, (sgz0 + sgz1) / 2, 0, PALETTE.road, 0.04)
+    const bridgeSpan = sgz0 - ngz1
+    for (const bx of BRIDGE_XS) {
+      flat(ROAD + 1.2, bridgeSpan + 0.6, bx, RIVER_Z, -0.08, PALETTE.road, 0.14)
+      flat(0.5, bridgeSpan + 0.6, bx - ROAD / 2 - 0.35, RIVER_Z, -0.08, PALETTE.kerb, 0.34)
+      flat(0.5, bridgeSpan + 0.6, bx + ROAD / 2 + 0.35, RIVER_Z, -0.08, PALETTE.kerb, 0.34)
+      for (const pz of [RIVER_MIN_Z + 5, RIVER_MAX_Z - 5]) {
+        flat(ROAD + 0.8, 1.1, bx, pz, -0.55, PALETTE.kerb, 0.5)
+      }
+    }
+    const gz1 = sgz1
     const streets = cityStreets()
     for (const st of streets) {
       const alongX = st.z1 === st.z2
       const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1)
+      const dashY = !alongX && st.z1 < RIVER_MIN_Z && st.z2 > RIVER_MAX_Z ? 0.08 : 0.06
       for (let s = ROAD; s < len - ROAD / 2; s += 3.4) {
         const m = new THREE.Matrix4().makeTranslation(
           alongX ? st.x1 + s : st.x1,
-          0.06,
+          dashY,
           alongX ? st.z1 : st.z1 + s
         )
         if (!alongX) m.multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2))
         dashes.push(m)
       }
     }
-    // Zebra crossings where the downtown streets meet.
-    for (const x of [-30, -10, 10, 30])
-      for (const z of [-40, -20, 0])
+    // Zebra crossings along Congress Avenue and Downtown / SoCo intersections.
+    for (const x of [-20, 0, 20])
+      for (const z of [-44, -24, -4, 22])
         for (const [dx, dz, turn] of [
           [0, ROAD / 2 + 1.4, 0],
           [ROAD / 2 + 1.4, 0, Math.PI / 2],
@@ -881,10 +941,10 @@ export function CityView({
     const movingVehicles: MovingInstanced[] = []
     const roadMinX = GRID_X[0] - PITCH / 2 + 2
     const roadMaxX = GRID_X[GRID_X.length - 1] + PITCH / 2 - 2
-    const roadMinZ = GRID_Z[0] - PITCH / 2 + 2
-    const roadMaxZ = GRID_Z[GRID_Z.length - 1] + PITCH / 2 - 2
-    const riverMinZ = -42
-    const riverMaxZ = LAND.maxZ - 14
+    const roadMinZ = NORTH_GRID_Z[0] - PITCH / 2 + 2
+    const roadMaxZ = SOUTH_GRID_Z[SOUTH_GRID_Z.length - 1] + PITCH / 2 - 2
+    const riverMinZ = RIVER_MIN_Z + 10
+    const riverMaxZ = 56
 
     // The ordinary city: each kind of piece is one instanced draw, however many stand in the town.
     const byModel = new Map<string, ReturnType<typeof cityPieces>>()
@@ -1227,7 +1287,7 @@ export function CityView({
     const stop = tourStops[i]
     if (!stop) {
       setSelectedId(null)
-      flyToRef.current?.(-10, -4)
+      flyToRef.current?.(4, 4)
       return
     }
     const b = ALL_BUILDINGS.find((x) => x.id === stop.buildingId)
@@ -1286,7 +1346,8 @@ export function CityView({
         casesOf(selected),
         facts.threats.get(selected.id),
         facts.links.filter((l) => l.to === selected.id).length,
-        casesOf(selected).filter(isQuantumExposed).length
+        casesOf(selected).filter(isQuantumExposed).length,
+        selected.id
       )
     : null
 
@@ -1310,6 +1371,7 @@ export function CityView({
               exposure={facts.exposure}
               mode={mode}
               selectedId={selectedId}
+              highlightIds={highlightIds}
               onSelectBuilding={(id) => {
                 setSelectedId(id)
                 setUseCaseId(null)
@@ -1370,7 +1432,7 @@ export function CityView({
                     {facts.summary.exposedServices} of {facts.summary.totalServices} services
                     exposed
                   </span>{' '}
-                  · {facts.summary.hndlBuildings} sectors face Decrypt Later ·{' '}
+                  · {facts.summary.hndlBuildings} places face Decrypt Later ·{' '}
                   {facts.summary.hnflBuildings} face Forge Later.
                 </span>
                 <Button
@@ -1455,7 +1517,7 @@ export function CityView({
             variant="ghost"
             size="icon"
             type="button"
-            className="h-8 w-8"
+            className="min-h-touch min-w-touch"
             aria-label="Zoom in"
             title="Zoom in"
             onClick={() => cameraActionRef.current?.zoom(0.8)}
@@ -1466,7 +1528,7 @@ export function CityView({
             variant="ghost"
             size="icon"
             type="button"
-            className="h-8 w-8"
+            className="min-h-touch min-w-touch"
             aria-label="Zoom out"
             title="Zoom out"
             onClick={() => cameraActionRef.current?.zoom(1.25)}
@@ -1477,7 +1539,7 @@ export function CityView({
             variant="ghost"
             size="icon"
             type="button"
-            className="h-8 w-8"
+            className="min-h-touch min-w-touch"
             aria-label="Reset camera view"
             title="Reset view"
             onClick={() => cameraActionRef.current?.reset()}
@@ -1521,6 +1583,7 @@ export function CityView({
           broken={isQuantumExposed}
           threats={facts.threats.get(selected.id)!}
           highlightThreatId={highlightThreatId}
+          initialRoomId={initialRoomId}
           links={facts.links}
           nameOf={nameOf}
           rolePrompt={selectedRolePrompt}

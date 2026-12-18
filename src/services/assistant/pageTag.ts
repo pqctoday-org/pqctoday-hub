@@ -59,6 +59,34 @@ export function pageTagFor(page: string | null | undefined, reader: PageLookup):
       reader.recordAt(`${path}?product=${product}`)
     if (byProduct) return byProduct.id
   }
+  if (path === '/world') {
+    const threat = params.get('threat')?.trim()
+    if (threat) {
+      const byThreat =
+        reader.get(threat) ??
+        reader.get(`THR:${threat}`) ??
+        reader.recordAt(`/threats?open=${threat}`)
+      if (byThreat) return byThreat.id
+    }
+    const mod = params.get('module')?.trim()
+    if (mod) {
+      const byMod = reader.get(mod) ?? reader.recordAt(`/learn/${mod}`)
+      if (byMod) return byMod.id
+    }
+    const tool = params.get('tool')?.trim()
+    if (tool) {
+      const byTool = reader.get(tool) ?? reader.recordAt(`/playground/${tool}`)
+      if (byTool) return byTool.id
+    }
+    const vendor = params.get('vendor')?.trim()
+    if (vendor) {
+      const byVendor =
+        reader.get(vendor) ??
+        reader.get(`VND:${vendor}`) ??
+        reader.recordAt(`/migrate?vendor=${vendor}`)
+      if (byVendor) return byVendor.id
+    }
+  }
   const section = params.get('section')
   const tries = [
     query ? `${path}?${query}` : path,
