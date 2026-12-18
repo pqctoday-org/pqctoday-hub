@@ -73,10 +73,10 @@ export const PKIExercises: React.FC<PKIExercisesProps> = ({
       id: 'profiles',
       title: '5. Industry Profile Comparison',
       description:
-        'Generate CSRs using different industry certificate profiles — Financial (ETSI EN 319 412-2), General IT (CA/Browser Forum TLS BR), and Telecom (3GPP TS 33.310) — and compare the required X.509 attributes and extensions.',
+        'Generate CSRs using different industry certificate profiles — Financial (ETSI EN 319 412 family), General IT (CA/Browser Forum TLS BR), and Telecom (3GPP TS 33.310) — and compare the required X.509 attributes and extensions.',
       badge: 'Compliance',
       observe:
-        'Each profile requires different mandatory Subject DN fields and certificate extensions. Financial profiles require organizationIdentifier; Telecom profiles add NF Type extensions. Click the "Info" button next to each profile to read the full standard documentation.',
+        'Each profile requires different mandatory Subject DN fields and certificate extensions. Financial profiles use organizationIdentifier (mandatory for legal-person certificates in ETSI EN 319 412-3 and carrying the PSD2 authorization number under ETSI TS 119 495; optional in EN 319 412-2); Telecom profiles add NF Type extensions. Click the "Info" button next to each profile to read the full standard documentation.',
       workshopStep: 0,
     },
     {
