@@ -39,6 +39,7 @@ import {
 // in the Crypto Lab Workbench redesign; each scenario is re-homed to its domain.
 export const CATEGORIES = [
   'OpenSSL Studio',
+  'Tokens & APIs',
   'HSM / PKCS#11',
   'Entropy & Random',
   'Certificates & Proofs',

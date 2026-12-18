@@ -363,6 +363,7 @@ const PATCHED_4250 = [
   'pki-enrollment',
   'email-signing',
   'hsm-capacity',
+  'api-security-jwt',
 ]
 
 // Sandbox scenarios whose text was reworded on purpose in release 4.229.0 (owner-approved): the JWT
@@ -439,6 +440,9 @@ describe('the move changed nothing a page shows', () => {
           const [major, minor, patch] = tool.version.split('.').map(Number)
           tool.version = `${major}.${minor}.${patch + 1}`
         }
+        // 18 Dec 2026: the JWT tool and its sandbox twin move to the Tokens & APIs group.
+        if (tool.id === 'api-security-jwt' || tool.id === 'sbx-api-security-jwt')
+          tool.category = 'Tokens & APIs'
         // 18 Dec 2026: the HSM capacity tool's home lesson is the HSM lesson.
         if (tool.id === 'hsm-capacity') tool.moduleLink = '/learn/hsm-pqc'
         if (PATCHED_4250.includes(tool.id)) {
@@ -566,6 +570,10 @@ describe('the move changed nothing a page shows', () => {
           route.description = seoDescription(full)
         }
       }
+    }
+    if (key === 'categories') {
+      const list = snapshot as string[]
+      list.splice(list.indexOf('OpenSSL Studio') + 1, 0, 'Tokens & APIs')
     }
     if (key === 'toolsByModuleId')
       for (const entry of snapshot as [string, string[]][])
