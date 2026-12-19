@@ -14,6 +14,7 @@ import { queryWorldAndCity } from './engine/worldCityReader'
 import { answerOnThisThread, forgetThisThread } from './engineHost'
 import { resolveFollowUp } from './followUp'
 import { stubKnowledgeFetch } from './testSupport'
+import { buildWorldCityData } from './worldCityData'
 
 const ROOT = process.cwd()
 const core = JSON.parse(
@@ -45,23 +46,24 @@ afterEach(() => {
 })
 
 describe('PQC City & World Globe reader (worldCityReader)', () => {
+  const worldData = buildWorldCityData()
   it('reaches every PQC City story, building, and room with valid /world deep-links', () => {
     expect(CITY_STORIES.length).toBeGreaterThanOrEqual(43)
     for (const story of CITY_STORIES) {
-      const hit = queryWorldAndCity(`Show the PQC City story "${story.title}"`, coreIds)
+      const hit = queryWorldAndCity(`Show the PQC City story "${story.title}"`, coreIds, worldData)
       expect(hit, story.id).not.toBeNull()
       expect(validateDeepLink(hit!.deepLink), hit!.deepLink).toBeNull()
       expect(hit!.value.toLowerCase()).toContain('illustrative')
     }
 
     for (const b of CITY_BUILDINGS) {
-      const hit = queryWorldAndCity(`Open the ${b.name} building in PQC City`, coreIds)
+      const hit = queryWorldAndCity(`Open the ${b.name} building in PQC City`, coreIds, worldData)
       expect(hit, b.id).not.toBeNull()
       expect(validateDeepLink(hit!.deepLink), hit!.deepLink).toBeNull()
     }
 
     for (const [roomId, room] of Object.entries(CITY_ROOMS)) {
-      const hit = queryWorldAndCity(`PQC City control room ${room.title}`, coreIds)
+      const hit = queryWorldAndCity(`PQC City control room ${room.title}`, coreIds, worldData)
       expect(hit, roomId).not.toBeNull()
       expect(validateDeepLink(hit!.deepLink), hit!.deepLink).toBeNull()
     }
@@ -72,12 +74,20 @@ describe('PQC City & World Globe reader (worldCityReader)', () => {
     expect(worldSites.length).toBeGreaterThanOrEqual(650)
     expect(worldRoutes.length).toBeGreaterThanOrEqual(70)
 
-    const layerHit = queryWorldAndCity(`Show "${worldLayers[0].label}" on the World Globe`, coreIds)
+    const layerHit = queryWorldAndCity(
+      `Show "${worldLayers[0].label}" on the World Globe`,
+      coreIds,
+      worldData
+    )
     expect(layerHit).not.toBeNull()
     expect(validateDeepLink(layerHit!.deepLink)).toBeNull()
     expect(layerHit!.deepLink).toContain('level=globe')
 
-    const siteHit = queryWorldAndCity(`What is World Globe site ${worldSites[0].siteId}?`, coreIds)
+    const siteHit = queryWorldAndCity(
+      `What is World Globe site ${worldSites[0].siteId}?`,
+      coreIds,
+      worldData
+    )
     expect(siteHit).not.toBeNull()
     expect(validateDeepLink(siteHit!.deepLink)).toBeNull()
     expect(siteHit!.deepLink).toBe(
@@ -86,7 +96,8 @@ describe('PQC City & World Globe reader (worldCityReader)', () => {
 
     const routeHit = queryWorldAndCity(
       `Tell me about World route ${worldRoutes[0].routeId}`,
-      coreIds
+      coreIds,
+      worldData
     )
     expect(routeHit).not.toBeNull()
     expect(validateDeepLink(routeHit!.deepLink)).toBeNull()

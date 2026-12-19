@@ -36,7 +36,8 @@ import { homeLessonOf, recordLinkOf } from './recordLinks'
 import type { Reading } from './engine/engine'
 import { hasCertOrMipCue, queryCertsAndMip } from './engine/certMipReader'
 import { hasCveCue, queryCves } from './engine/cveReader'
-import { queryWorldAndCity } from './engine/worldCityReader'
+import { queryProductList } from './engine/productListReader'
+import { queryWorldAndCity, type WorldCityData } from './engine/worldCityReader'
 
 /**
  * Loads the knowledge files and the engine and answers on the thread it runs on: the page's own thread where Web Workers
@@ -75,6 +76,12 @@ interface Loaded {
 }
 
 let loading: Promise<Loaded> | null = null
+
+/** The PQC City and World Globe records: given by the page when a question can need them, never loaded here. */
+let worldCityData: WorldCityData | null = null
+export function setWorldCityData(data: WorldCityData | null): void {
+  worldCityData = data
+}
 
 const YES_NO_VALUE = /^(?:yes|no|true|false)$/i
 const YES_NO_QUESTION =
@@ -343,6 +350,34 @@ function withSources(
     allowKats
   )
 }
+/**
+ * Puts a list's products first in their group: the link to the whole filtered list, then the products, the first few as rows
+ * and the rest behind "more", ahead of the rows the group already had.
+ */
+function withListedProducts(
+  groups: AssistantGroup[],
+  listed: AssistantRow[],
+  allLink: string
+): AssistantGroup[] {
+  if (!listed.length) return groups
+  const name = listed[0].group
+  const have = groups.find((g) => g.name === name)
+  const existing = have ? [...have.rows, ...have.more] : []
+  const all = existing.find((r) => r.link === allLink)
+  const listedLinks = new Set(listed.map((r) => r.link))
+  const rest = existing.filter((r) => r !== all && !listedLinks.has(r.link))
+  const ordered = [...(all ? [all] : []), ...listed, ...rest]
+  const merged: AssistantGroup = {
+    ...(have ?? { name, rows: [], more: [] }),
+    name,
+    rows: ordered.slice(0, SHOWN),
+    more: ordered.slice(SHOWN),
+  }
+  const order = ASSISTANT_GROUPS as readonly string[]
+  return [...groups.filter((g) => g !== have), merged].sort(
+    (x, y) => order.indexOf(x.name) - order.indexOf(y.name)
+  )
+}
 /** Asks for lessons, people, news or the site itself are answered by the rows; only a known way of asking adds an answer. */
 const ROWS_ANSWER = new Set<string>(['site', 'learning', 'people', 'name'])
 const clip = (t: string, max = 240) =>
@@ -430,7 +465,10 @@ export async function answerOnThisThread(
   const keepDirectNameCard = Boolean(intent === 'name' && raw.nameCard && !suppressNameCard)
 
   // Specialised Hub dataset readers (PQC City / World Globe, lazy certification and MIP/IUT register, lazy CVE snapshot)
-  const worldHit = !keepDirectNameCard ? queryWorldAndCity(question, loaded.coreIdSet) : null
+  const worldHit =
+    !keepDirectNameCard && worldCityData
+      ? queryWorldAndCity(question, loaded.coreIdSet, worldCityData)
+      : null
   const cveHit =
     !keepDirectNameCard && !worldHit && hasCveCue(question)
       ? await queryCves(question, loaded.coreIdSet, namedTags)
@@ -444,7 +482,12 @@ export async function answerOnThisThread(
     !keepDirectNameCard && !worldHit && !cveHit && !certRelation && hasCertOrMipCue(question)
       ? await queryCertsAndMip(question, loaded.coreIdSet)
       : null
-  const specialHit = worldHit ?? cveHit ?? certMipHit
+  // "Which cryptographic libraries support PQC?": a list read from the Migrate catalogue's own records
+  const productListHit =
+    !keepDirectNameCard && !worldHit && !cveHit && !certMipHit
+      ? queryProductList(question, loaded.core, loaded.coreIdSet)
+      : null
+  const specialHit = worldHit ?? cveHit ?? certMipHit ?? productListHit
 
   const REVISION_QUERY_RE =
     /\b(?:what\s+changed\s+in|changelog|release\s+notes?|version\s+4\.\d+|v?4\.\d{3})\b/i
@@ -508,6 +551,9 @@ export async function answerOnThisThread(
         id: specialHit.id,
         field: specialHit.field,
         value: specialHit.value,
+        ...(productListHit && specialHit === productListHit
+          ? { comparison: productListHit.comparison }
+          : {}),
       }
     : suppressDirect
       ? null
@@ -641,6 +687,13 @@ export async function answerOnThisThread(
       if (rawW) checkRows.unshift(toRow(rawW, loaded))
     }
   }
+  // a list's products: each linked to its own place on the Migrate page, the first few shown and the rest behind "more"
+  const listedRows: AssistantRow[] = productListHit
+    ? productListHit.moreRows.flatMap((m) => {
+        const rawRow = loaded.rowOf(m.id, clip(m.extract))
+        return rawRow ? [toRow(rawRow, loaded)] : []
+      })
+    : []
   const base = {
     question,
     intent,
@@ -648,7 +701,11 @@ export async function answerOnThisThread(
     persona,
     answerText: String(raw.answerText),
     note: String(raw.note),
-    groups: withSources(had, checkRows, new Set(namedTags), allowKats),
+    groups: withListedProducts(
+      withSources(had, checkRows, new Set(namedTags), allowKats),
+      listedRows,
+      productListHit?.deepLink ?? ''
+    ),
     ...(namedTags.length ? { namedTags } : {}),
   }
 

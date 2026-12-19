@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { PersonaId } from '@/data/personaIds'
 import type { AssistantAnswer } from './contract'
-import { answerOnThisThread, warmThisThread } from './engineHost'
+import { answerOnThisThread, setWorldCityData, warmThisThread } from './engineHost'
+import type { WorldCityData } from './engine/worldCityReader'
 
 /** What the page sends the worker. */
 export type WorkerBody =
@@ -15,6 +16,8 @@ export type WorkerBody =
       region?: string | null
     }
   | { kind: 'warm' }
+  /** The PQC City and World Globe records, sent once and only when a question can need them. */
+  | { kind: 'world-data'; data: WorldCityData }
 export type WorkerRequest = WorkerBody & { id: number }
 
 /** What the worker sends back: the answer, or that the knowledge files did not load. */
@@ -26,6 +29,10 @@ export async function handleWorkerRequest(msg: WorkerRequest): Promise<WorkerRep
   try {
     if (msg.kind === 'warm') {
       await warmThisThread()
+      return { id: msg.id, ok: true }
+    }
+    if (msg.kind === 'world-data') {
+      setWorldCityData(msg.data)
       return { id: msg.id, ok: true }
     }
     return {
