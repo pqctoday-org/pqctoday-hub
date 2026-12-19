@@ -31,6 +31,8 @@ export interface ProductDocument {
   date: string
   /** What the page is, in words. */
   kind: string
+  /** The document type on record, such as "Industry Report"; empty when none was given. */
+  documentType: string
   productId: string
   vendorId: string
   summary: string
@@ -76,6 +78,7 @@ export function toProductDocument(r: RawProductDocument): ProductDocument | null
     date: r.initial_publication_date?.trim() ?? '',
     // eslint-disable-next-line security/detect-object-injection -- isKind checked the key
     kind: PRODUCT_DOCUMENT_KINDS[kind],
+    documentType: r.document_type?.trim() ?? '',
     productId,
     vendorId,
     summary: r.short_description?.trim() ?? '',

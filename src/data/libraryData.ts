@@ -900,7 +900,7 @@ function movedItemsById(): Map<string, LibraryItem> {
       last_update_date: doc.date,
       document_status: '',
       short_description: doc.summary,
-      document_type: doc.kind,
+      document_type: ('documentType' in doc && doc.documentType) || doc.kind,
       applicable_industries: '',
       authors_or_organization: doc.publisher,
       local_file: doc.localFile,

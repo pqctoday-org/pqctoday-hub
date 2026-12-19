@@ -6,7 +6,7 @@
  * old wording back fails here.
  */
 import { describe, it, expect } from 'vitest'
-import { libraryData, type LibraryItem } from './libraryData'
+import { libraryData, resolveCitedLibraryItem, type LibraryItem } from './libraryData'
 import { conceptByCanonicalId, conceptIdByStoreKey } from './conceptRegistry'
 import { trustedSourceXrefs } from './trustedSourceXrefData'
 import { quizQuestions } from './quizDataLoader'
@@ -51,12 +51,13 @@ describe('reviewed Library entries: dates and titles', () => {
   })
 
   it('Microsoft Quantum Safe Program: links the August 2025 article, not the blog index', () => {
-    const item = byId('Microsoft-QSP-Roadmap-2025')
-    expect(item.downloadUrl).toBe(
+    // A vendor's own plan is listed under Migrate, so it is read from there.
+    const item = resolveCitedLibraryItem('Microsoft-QSP-Roadmap-2025')
+    expect(item?.downloadUrl).toBe(
       'https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/'
     )
-    expect(item.initialPublicationDate).toBe('2025-08-20')
-    expect(item.lastUpdateDate).toBe('2025-08-20')
+    expect(item?.initialPublicationDate).toBe('2025-08-20')
+    expect(item?.lastUpdateDate).toBe('2025-08-20')
   })
 
   it('Spherity paper: cites the paper page and its own dates, not the LinkedIn post', () => {

@@ -58,6 +58,7 @@ describe('instantSearch — cold-start lightweight entity/route/glossary/tool/al
       'library',
       'ai-references',
       'quantum-references',
+      'migrate-documents',
       ...PALETTE_ENSURE_SOURCES,
     ])
     const sampleQueries = ['ML-KEM', 'OpenSSL', 'Compliance', 'KAT', 'DORA', 'Tencent', 'QT-0001']
