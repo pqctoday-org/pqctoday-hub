@@ -64,6 +64,18 @@ async function goInApp(page: Page, url: string) {
 
 const isolated = (page: Page) => page.evaluate(() => window.crossOriginIsolated).catch(() => null) // mid-navigation
 
+/** The app has started on this isolated page: it clears its reload mark once it
+ *  runs. Before that nothing listens for an in-app navigation, and a reader has
+ *  no in-app link to click either. */
+async function appStarted(page: Page) {
+  await expect
+    .poll(
+      () => page.evaluate(() => window.sessionStorage.getItem('coi-reload')).catch(() => 'loading'),
+      { message: 'app started', timeout: 20_000 }
+    )
+    .toBeNull()
+}
+
 test('a tool page is isolated again after a lesson video, every time', async ({ page }) => {
   test.setTimeout(120_000)
   await page.route('**://www.youtube-nocookie.com/**', (route) => route.abort())
@@ -71,6 +83,7 @@ test('a tool page is isolated again after a lesson video, every time', async ({ 
   await expect.poll(() => isolated(page), { timeout: 45_000 }).toBe(true)
 
   for (const round of [1, 2]) {
+    await appStarted(page)
     await goInApp(page, '/learn/cbom?tab=visual&view=video')
     await expect
       .poll(() => isolated(page), { message: `round ${round}: video lesson`, timeout: 20_000 })

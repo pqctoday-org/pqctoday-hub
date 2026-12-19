@@ -224,6 +224,24 @@ test.describe('PQC SSH Simulator', () => {
       await expect(page.getByText(/4,627 B/i).first()).toBeVisible()
     })
 
+    // The signature OpenSSH 10.6 enabled: ML-DSA-44 (2,420 B) and Ed25519 (64 B) together, with
+    // each post-quantum key exchange that 10.6p2 implements.
+    for (const kex of [
+      'mlkem768x25519-sha256',
+      'mlkem768nistp256-sha256',
+      'sntrup761x25519-sha512',
+    ]) {
+      test(`ssh-mldsa44-ed25519 host key drives a real handshake with ${kex}`, async ({ page }) => {
+        await page.getByRole('button', { name: /PQC KEX algorithm/ }).click()
+        await page.getByRole('option', { name: new RegExp(`^${kex}`) }).click()
+        await page.getByRole('button', { name: /PQC host-key algorithm/ }).click()
+        await page.getByRole('option', { name: /^ssh-mldsa44-ed25519/ }).click()
+        await runComparison(page)
+        await expect(page.getByText('Runs the bundled, modified OpenSSH binary.')).toBeVisible()
+        await expect(page.getByText(/2,484 B/).first()).toBeVisible()
+      })
+    }
+
     // 2026-08-31: SLH-DSA UI wiring. openssh-pkcs11's ssh-slhdsa.c implements
     // 8 of the connector's 12 FIPS 205 parameter sets (patches/ssh-slhdsa.c),
     // selected through the same HOSTKEY_VARIANTS[] table as ML-DSA — these
