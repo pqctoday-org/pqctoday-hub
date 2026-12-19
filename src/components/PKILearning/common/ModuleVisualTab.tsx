@@ -31,6 +31,7 @@ import {
 import { cn } from '@/lib/utils'
 import { applyGlossaryToChildren } from '@/utils/parseGlossary'
 import { usePersonaStore } from '../../../store/usePersonaStore'
+import { useLearnDepthStore } from '../../../store/useLearnDepthStore'
 import {
   INFOGRAPHIC_SAMPLE_ASSUMPTIONS,
   type PosterVariant,
@@ -117,6 +118,9 @@ function ModuleVisualTabBody({
 }: InternalVisualTabProps) {
   const experienceLevel = usePersonaStore((s) => s.experienceLevel)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  const persistedDepth = useLearnDepthStore((s) => s.override)
+  const setPersistedDepth = useLearnDepthStore((s) => s.setOverride)
+  const resetPersistedDepth = useLearnDepthStore((s) => s.resetOverride)
   const curious = experienceLevel === 'curious' || selectedPersona === 'curious'
   const defaultVariant: PosterVariant = 'plain-language'
   const hasDualPoster = hasNonTechInfographic(moduleId)
@@ -140,6 +144,9 @@ function ModuleVisualTabBody({
       return override.view
     }
     if (urlRequestsVideo && video) return 'video'
+    if (persistedDepth) {
+      return persistedDepth === 'plain-language' && !hasDualPoster ? 'technical' : persistedDepth
+    }
     return defaultPosterVariant
   })()
 
@@ -194,6 +201,7 @@ function ModuleVisualTabBody({
     const view = next as VisualViewMode
     setOverride({ moduleId, view })
     if (view !== 'video') {
+      setPersistedDepth(view)
       setVideoPlayback(null)
       if (urlRequestsVideo) onClearVideoUrlParam?.()
     }
@@ -236,6 +244,18 @@ function ModuleVisualTabBody({
         value={activeView}
         onChange={handleViewChange}
       />
+      {persistedDepth !== null && !showingVideo && (
+        <RoleButton
+          emphasis="quiet"
+          dense
+          onClick={() => {
+            resetPersistedDepth()
+            setOverride(null)
+          }}
+        >
+          Reset to default
+        </RoleButton>
+      )}
       {!showingVideo && figureShown && (
         <div className="flex items-center gap-2">
           <RoleButton
@@ -257,13 +277,13 @@ function ModuleVisualTabBody({
   ) : null
 
   const posterBody = (
-    <div className="flex flex-col gap-5">
+    <div className="@container flex flex-col gap-5">
       {switcher}
 
       <div
         className={
           figureShown
-            ? 'grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,4fr)] lg:items-start'
+            ? 'grid grid-cols-1 gap-8 @[820px]:grid-cols-[minmax(0,6fr)_minmax(0,4fr)] @[820px]:items-start'
             : ''
         }
       >
@@ -322,16 +342,16 @@ function ModuleVisualTabBody({
   )
 
   const videoBody = video ? (
-    <div className="flex flex-col gap-5" data-testid="module-video-view">
+    <div className="@container flex flex-col gap-5" data-testid="module-video-view">
       {switcher}
 
       <div
         className={cn(
           'grid grid-cols-1 gap-6',
-          chapters.length > 0 && 'lg:grid-cols-12 lg:items-start'
+          chapters.length > 0 && '@[820px]:grid-cols-12 @[820px]:items-start'
         )}
       >
-        <div className={cn('min-w-0', chapters.length > 0 && 'lg:col-span-7')}>
+        <div className={cn('min-w-0', chapters.length > 0 && '@[820px]:col-span-7')}>
           <div className="overflow-hidden rounded-[6px] border border-border bg-card">
             {currentVideoState.playing ? (
               <div className="relative aspect-video w-full bg-background">
@@ -389,7 +409,12 @@ function ModuleVisualTabBody({
           </div>
         </div>
 
-        <div className={cn('flex min-w-0 flex-col gap-3', chapters.length > 0 && 'lg:col-span-5')}>
+        <div
+          className={cn(
+            'flex min-w-0 flex-col gap-3',
+            chapters.length > 0 && '@[820px]:col-span-5'
+          )}
+        >
           {chapters.length > 0 && (
             <section aria-labelledby={`${moduleId}-video-chapters`} className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">

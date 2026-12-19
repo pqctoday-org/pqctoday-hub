@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { usePersonaStore } from '../../../store/usePersonaStore'
+import { useLearnDepthStore } from '../../../store/useLearnDepthStore'
 import { ModuleVisualTab } from './ModuleVisualTab'
 
 const sha16 = (path: string) =>
@@ -24,6 +25,7 @@ const view = (moduleId: string) => (
 
 beforeEach(() => {
   usePersonaStore.setState({ selectedPersona: null, experienceLevel: null })
+  useLearnDepthStore.getState().resetOverride()
 })
 
 describe('corrected AI infographic cache identity', () => {
@@ -79,6 +81,8 @@ describe('dual Technical / Plain-Language poster switcher', () => {
     expect(imageSources()).toEqual([plainUrl])
     fireEvent.click(screen.getByRole('radio', { name: 'Technical' }))
     expect(imageSources()).toEqual([techUrl])
+    fireEvent.click(screen.getByRole('button', { name: 'Reset to default' }))
+    expect(imageSources()).toEqual([plainUrl])
     unmount()
 
     usePersonaStore.setState({ selectedPersona: 'grc', experienceLevel: null })

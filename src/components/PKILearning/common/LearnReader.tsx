@@ -18,6 +18,7 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 import { useModuleStore } from '@/store/useModuleStore'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   CheckYourself,
   ContentsRail,
@@ -93,8 +94,22 @@ export function LearnReader({
   const initializedForModuleRef = React.useRef<string>('')
   const [foldHosts, setFoldHosts] = React.useState<{ id: string; host: HTMLElement }[]>([])
   const [hosts, setHosts] = React.useState<{ id: string; host: HTMLElement }[]>([])
+  const [containerWidth, setContainerWidth] = React.useState(0)
   const checks = useModuleStore((s) => s.modules[moduleId]?.learnSectionChecks) // eslint-disable-line security/detect-object-injection
   const target = useDeepLinkTarget()
+
+  // Measure available content width after docking (not a page-wide breakpoint) so
+  // the 260 px contents column yields to a compact section selector before article
+  // text cramps when Assistant is open.
+  React.useEffect(() => {
+    const root = rootRef.current
+    if (!root || typeof ResizeObserver === 'undefined') return
+    const update = () => setContainerWidth(Math.round(root.getBoundingClientRect().width))
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(root)
+    return () => ro.disconnect()
+  }, [])
 
   // Find the sections, and find them again when the lesson changes what it shows.
   React.useEffect(() => {
@@ -377,20 +392,45 @@ export function LearnReader({
     }
   }
 
+  const compactNav = rail && containerWidth > 0 && containerWidth < 860
+
   return (
     <div
       ref={rootRef}
       {...{ [READER_ATTR]: '' }}
       data-module-id={moduleId}
       data-fold={foldingActive ? 'on' : undefined}
+      data-nav-mode={compactNav ? 'compact' : rail ? 'rail' : 'none'}
       className={cn(
         'w-full',
         // every tracked section lands below the top of the page, whatever margin the lesson gave it
         '[&_[data-section-id]]:scroll-mt-24 [&_section[id]]:scroll-mt-24',
-        rail && 'grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]'
+        rail && !compactNav && 'grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]',
+        compactNav && 'flex flex-col gap-3'
       )}
     >
-      {rail ? (
+      {rail && compactNav ? (
+        <aside
+          data-testid="module-map"
+          aria-label="Current section"
+          className="flex flex-wrap items-center gap-2 border-b border-border pb-2"
+        >
+          <FilterDropdown
+            label="Section"
+            selectedId={current.id}
+            items={sections.map((s, idx) => ({
+              id: s.id,
+              label: `${String(idx + 1).padStart(2, '0')} · ${s.title}`,
+            }))}
+            onSelect={(id) => {
+              const i = sections.findIndex((s) => s.id === id)
+              if (i >= 0) goTo(i)
+            }}
+            size="sm"
+            noContainer
+          />
+        </aside>
+      ) : rail ? (
         <aside
           data-testid="module-map"
           className={cn('flex flex-col gap-2 lg:sticky', READER_MAP_TOP_CLASS)}
