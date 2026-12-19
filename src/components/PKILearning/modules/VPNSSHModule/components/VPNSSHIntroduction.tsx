@@ -757,6 +757,19 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               default, to log such connections on the server.
             </p>
           </div>
+          <div>
+            <h3 className="type-block-title mb-1">Choose 10.6p2, not 10.6p1</h3>
+            <p className="text-xs text-muted-foreground">
+              OpenSSH 10.6p2 (2026-11-05) works around a critical flaw: on some Linux systems that
+              use the musl C library, as Alpine does, an{' '}
+              <code className="text-xs bg-muted px-1 rounded">sshd</code> built and run without PAM
+              support can let an attacker bypass password authentication. The OpenSSH team places
+              the root cause outside <code className="text-xs bg-muted px-1 rounded">sshd</code>.
+              The flaw is in password sign-in, not in the post-quantum algorithms. If you run{' '}
+              <code className="text-xs bg-muted px-1 rounded">sshd</code> in Alpine containers,
+              check the version and how it was built.
+            </p>
+          </div>
         </div>
       </section>
 

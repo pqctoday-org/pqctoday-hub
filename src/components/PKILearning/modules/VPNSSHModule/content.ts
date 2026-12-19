@@ -68,7 +68,7 @@ export const content: ModuleContent = {
     getStandard('OpenSSH-10.1-Release-Notes'), // client warnings for non-PQ key exchange
     getStandard('OpenSSH-10.4-Release-Notes'), // experimental ML-DSA44+Ed25519, off by default
     getStandard('OpenSSH-10.6-Release-Notes'), // ssh-mldsa44-ed25519 enabled
-    getStandard('OpenSSH-10.6p2-Release-Notes'), // allowed as CA signature algorithm
+    getStandard('OpenSSH-10.6p2-Release-Notes'), // allowed as CA signature algorithm; musl without PAM security fix
     // Cited by "Who Ships Post-Quantum SSH Today"
     getStandard('MD-0001'), // PuTTY change log
     getStandard('MD-0002'), // WinSCP key exchange methods

@@ -361,7 +361,16 @@ export function SshLearnSection() {
             post-quantum host or user signatures shown here. For signatures, stock OpenSSH 10.6 has
             one post-quantum key type, the hybrid{' '}
             <span className="font-mono">ssh-mldsa44-ed25519</span>; create one with{' '}
-            <span className="font-mono">ssh-keygen -t mldsa44-ed25519</span>.
+            <span className="font-mono">ssh-keygen -t mldsa44-ed25519</span> (
+            <a
+              href="https://www.openssh.org/txt/release-10.6"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              OpenSSH 10.6 release notes
+            </a>
+            ). For key exchange, see
             <a
               href="https://www.openssh.org/pq.html"
               target="_blank"
