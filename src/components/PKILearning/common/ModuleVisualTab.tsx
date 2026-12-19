@@ -96,7 +96,6 @@ export const ModuleVisualTab = ({ moduleId, diagram }: ModuleVisualTabProps) => 
         figureShown ? 'grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]' : ''
       }
     >
-      {diagram && <div className="mt-6">{diagram}</div>}
       {figureShown && (
         <figure className="m-0 self-start rounded-lg border border-border bg-muted/30 p-2 sm:p-3">
           {hasDualPoster && (

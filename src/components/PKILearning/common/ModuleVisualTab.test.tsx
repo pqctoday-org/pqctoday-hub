@@ -126,6 +126,17 @@ describe('Visual tab', () => {
     expect(screen.getByRole('dialog', { name: 'Infographic full view' })).toBeInTheDocument()
   })
 
+  it('draws the extra diagram once, below the poster and the explainer', () => {
+    render(
+      <MemoryRouter>
+        <ModuleVisualTab moduleId="crypto-agility" diagram={<p>Extra diagram</p>} />
+      </MemoryRouter>
+    )
+    const diagram = screen.getByText('Extra diagram')
+    const explainer = screen.getByTestId('visual-explainer')
+    expect(explainer.compareDocumentPosition(diagram)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
   it('says there is no visual summary for a lesson without one', () => {
     view('no-such-lesson-for-visual')
     expect(screen.getByText('No visual summary yet.')).toBeInTheDocument()
