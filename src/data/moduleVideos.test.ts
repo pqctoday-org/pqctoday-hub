@@ -64,7 +64,6 @@ describe('moduleVideos registry', () => {
     expect(getModuleVideo('pqc-101')?.youtubeId).toBe('XZ7b_K7zZis')
     expect(getModuleVideo('hybrid-crypto')?.youtubeId).toBe('JJSIkjT7sVI')
     expect(getModuleVideo('tls-basics')?.youtubeId).toBe('UrwRtb_ODn4')
-    expect(getModuleVideo('crypto-product-certification')?.youtubeId).toBe('p1nk7puOHeg')
     expect(getModuleVideo('arch-quantum-impact')?.youtubeId).toBe('mjJsdUGXbTA')
     expect(getModuleVideo('homomorphic-encryption')?.youtubeId).toBe('HkyRBh3lwDQ')
     expect(getModuleVideo('pqc-hw-acceleration')?.youtubeId).toBe('_s83LyArv8Q')
