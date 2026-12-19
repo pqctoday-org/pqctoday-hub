@@ -2,9 +2,9 @@
 /**
  * Data-driven PQC City & World Infrastructure Globe reader.
  *
- * Answers questions about PQC City's 44 stories, 24 buildings, and 36 control rooms
- * (`src/components/World/*`) and the World Globe's 61 infrastructure layers, 72 routes,
- * and 652 sites (`src/data/worldSourcesData.ts`), returning grounded summaries and
+ * Answers questions about PQC City's stories, buildings and control rooms
+ * (`src/components/World/*`) and the World Globe's infrastructure layers, routes
+ * and sites (`src/data/worldSourcesData.ts`), returning grounded summaries and
  * deep-links (`/world?level=city&...`, `/world?level=globe&...`) without materializing
  * World places as site-wide `knowledge-core.json` records (World places stay on their
  * page only).

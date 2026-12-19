@@ -295,6 +295,26 @@ const IT_SUBJECT_LEAD =
 const INTENT_PIVOT_CUE_RX =
   /\b(?:workshop|workshops|hands-on|handson|lab|labs|practice|try|demo|demos|playground|quiz|quizzes|test\s+my\s+knowledge|deadlines?|timelines?|when|vendors?|products?|hsm|hsms|support|learn|lessons?|modules?|reading|read|go\s+deeper|mandatory|requirements?|enforces?|enforcement|compliance|compare|alternatives?)\b/i
 const ALLOWED_PIVOT_ACRONYMS = new Set(['HSM', 'HSMS'])
+/**
+ * Words that may sit beside the cue word of an intent pivot without adding a topic of their own ("a quiz", "more
+ * lessons", "run a lab"). Any other word is a new topic ("learn about lattices"), so the question stands alone.
+ */
+const PIVOT_FILLER = new Set([
+  'a',
+  'an',
+  'the',
+  'any',
+  'some',
+  'my',
+  'more',
+  'please',
+  'me',
+  'it',
+  'run',
+  'options',
+  'on',
+  'of',
+])
 
 const COMPARE_REF = '(?:it|this(?:\\s+one)?|that(?:\\s+one)?)'
 const COMPARISON_FOLLOWUP_PATTERNS: readonly RegExp[] = [
@@ -585,6 +605,13 @@ function resolveIntentPivotFollowUp(
   if (STANDALONE_LEAD.test(cleaned) && !isAllowedLead) return null
   if (!INTENT_PIVOT_CUE_RX.test(cleaned)) return null
   if (hasNewNamedEntity(cleaned)) return null
+  const leftover = cleaned
+    .toLowerCase()
+    .replace(EXISTENTIAL_PIVOT_LEAD, ' ')
+    .replace(new RegExp(INTENT_PIVOT_CUE_RX.source, 'gi'), ' ')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w && !PIVOT_FILLER.has(w))
+  if (leftover.length) return null
 
   const stripped = cleanTrail(cleaned.replace(STRIP_PIVOT_FILLER, ''))
   if (!stripped) return null

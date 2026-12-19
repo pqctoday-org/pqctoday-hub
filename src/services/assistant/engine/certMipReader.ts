@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * On-demand reader for the full 2,820-record `/data/compliance-data.json` register
- * (`Common Criteria`, `FIPS 140-3`, `ESV`, `ACVP`, `EUCC`, `CSPN`) and the 498-record
- * `/data/fips-in-process.json` NIST CMVP queue (`238` MIP + `260` IUT).
+ * On-demand reader for the full `/data/compliance-data.json` register
+ * (`Common Criteria`, `FIPS 140-3`, `ESV`, `ACVP`, `EUCC`, `CSPN`) and the
+ * `/data/fips-in-process.json` NIST CMVP queue (MIP and IUT entries).
  *
  * Loaded lazily ONLY when a question carries an explicit certification/validation/MIP/IUT
  * cue so cold Assistant startup and base `knowledge-core.json` stay small and fast.
@@ -255,7 +255,7 @@ export async function queryCertsAndMip(
     }
   }
 
-  // 2. Check full 2,820-record compliance-data.json register
+  // 2. Check the full compliance-data.json register
   const certs = await loadComplianceCerts()
   if (!certs?.length) return null
 

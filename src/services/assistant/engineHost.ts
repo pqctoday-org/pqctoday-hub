@@ -372,6 +372,9 @@ function related(list: Raw[] | undefined) {
   }))
 }
 
+/** A US patent number ("US10019235", "US 10,019,235"): answered from the patent record, or said to be not held. */
+const PATENT_NUMBER_RE = /\bUS\s*(?:\d{1,3}(?:,\d{3}){2}|\d{7,11})\b/i
+
 const REVISION_TAG_RE = /^(?:PAGE:revisions$|PAGE:changelog$|CHG:)/
 
 function namedTagRank(tag: string): number {
@@ -426,7 +429,7 @@ export async function answerOnThisThread(
     (isQuestionPhrase || ['section', 'step', 'exercise'].includes(nameCardType ?? ''))
   const keepDirectNameCard = Boolean(intent === 'name' && raw.nameCard && !suppressNameCard)
 
-  // Specialised Hub dataset readers (PQC City / World Globe, lazy 2,820-cert + 498-MIP/IUT register, lazy 1,371-CVE snapshot)
+  // Specialised Hub dataset readers (PQC City / World Globe, lazy certification and MIP/IUT register, lazy CVE snapshot)
   const worldHit = !keepDirectNameCard ? queryWorldAndCity(question, loaded.coreIdSet) : null
   const cveHit =
     !keepDirectNameCard && !worldHit && hasCveCue(question)
@@ -452,7 +455,11 @@ export async function answerOnThisThread(
     !had.length &&
     !specialHit &&
     (REVISION_QUERY_RE.test(question) ||
-      !(CRYPTO_QUERY_RE.test(question) || loaded.hub.known(question)))
+      !(
+        CRYPTO_QUERY_RE.test(question) ||
+        PATENT_NUMBER_RE.test(question) ||
+        loaded.hub.known(question)
+      ))
   ) {
     return {
       state: 'not-held',
