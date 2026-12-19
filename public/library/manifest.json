@@ -19928,7 +19928,7 @@
       "contentType": "application/pdf",
       "sha256": "bc411cbc92e27ed9957c83c5fc72e7c62866679abe7ed6d564074903fcc6768b",
       "artefact": "SOURCE",
-      "unified": "current",
+      "unified": "converted",
       "stampedAt": "2026-09-20T04:32:02.484057+00:00",
       "admittedBy": "admit.py --stamp-existing",
       "identity": "MATCH",
