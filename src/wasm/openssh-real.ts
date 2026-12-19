@@ -516,32 +516,25 @@ export function buildStockSshConfig(
 }
 
 /** The Sandbox build the native recipe is pinned to. The published network image has one build per
- * architecture, and their files differ, so each has its own SHA-256 list (read from the two halves
- * of the published image, 2026-12-19). Moving the recipe to a new image changes only these values. */
+ * architecture, and their files differ, so each has its own SHA-256 list, read from the two halves
+ * of the published image. Moving the recipe to a new image changes only these values.
+ * DO NOT RELEASE with PLACEHOLDER values: the unit test fails until all ten are real hashes. */
 export const PINNED_SANDBOX_SSH = {
-  version: '10.5p1',
+  version: '10.6p2',
   sha256: {
     arm64: {
-      '/usr/local/ssh/bin/ssh': 'ab0160d0475f89846c0c047a90813c6416b91c2ad3e5de2609e5e936849f9bf1',
-      '/usr/local/ssh/sbin/sshd':
-        'f46cdf1c3b93bc999cfe77327c944772e503f9f2ef84aa0eddeeb266df91a207',
-      '/usr/local/ssh/bin/ssh-agent':
-        'a0ae2698ead23a705275d5010dec75aab7281afd2aed6fe09269e1c4cfa0aeeb',
-      '/usr/local/ssh/bin/ssh-add':
-        '41b0ba1f9696e4ca3f842e28701de06747614945689760d3112acba93ad0570d',
-      '/usr/local/lib/softhsm/libsofthsmv3.so':
-        '858d398f8d159487b1acc403ead8e395246b48139ba1e3ec1bbcf1b453e9a284',
+      '/usr/local/ssh/bin/ssh': 'PLACEHOLDER-arm64-ssh',
+      '/usr/local/ssh/sbin/sshd': 'PLACEHOLDER-arm64-sshd',
+      '/usr/local/ssh/bin/ssh-agent': 'PLACEHOLDER-arm64-ssh-agent',
+      '/usr/local/ssh/bin/ssh-add': 'PLACEHOLDER-arm64-ssh-add',
+      '/usr/local/lib/softhsm/libsofthsmv3.so': 'PLACEHOLDER-arm64-libsofthsmv3.so',
     },
     amd64: {
-      '/usr/local/ssh/bin/ssh': 'edb2d7e1d2b9a4ed7f497f77b2e9e2efb68429ac60d1874d9babbef72a0ab767',
-      '/usr/local/ssh/sbin/sshd':
-        'dde59b70de0dc761ecf2c203b8b52fb5f821a535874fc0c434b0fc0fa5789499',
-      '/usr/local/ssh/bin/ssh-agent':
-        '5872394aaf6f0ffc6a9655c41c82fab025bbb9c02a91846fe3e4b5a5e6b94e14',
-      '/usr/local/ssh/bin/ssh-add':
-        'b6539c9d87bd6baede884f09df300764f632716375e26ce96a3c4ffdc14e1c61',
-      '/usr/local/lib/softhsm/libsofthsmv3.so':
-        '56686d9dc08850815f7f466a02afbb4732652d32557efd08cf19380454cebe24',
+      '/usr/local/ssh/bin/ssh': 'PLACEHOLDER-amd64-ssh',
+      '/usr/local/ssh/sbin/sshd': 'PLACEHOLDER-amd64-sshd',
+      '/usr/local/ssh/bin/ssh-agent': 'PLACEHOLDER-amd64-ssh-agent',
+      '/usr/local/ssh/bin/ssh-add': 'PLACEHOLDER-amd64-ssh-add',
+      '/usr/local/lib/softhsm/libsofthsmv3.so': 'PLACEHOLDER-amd64-libsofthsmv3.so',
     },
   },
 } as const
@@ -555,7 +548,7 @@ const sha256Lines = (files: Readonly<Record<string, string>>): string =>
 /** Pinned Linux Sandbox OpenSSH (PINNED_SANDBOX_SSH) + existing softhsmv3 PKCS#11 agent example.
  * The WASM driver does not parse these files; this native recipe is checked
  * separately. It uses fresh sample token identities, never the WASM private keys.
- * HostKeyAgent/public-sidecar contract: upstream V_10_5_P1 sshd_config.5. */
+ * HostKeyAgent/public-sidecar contract: upstream V_10_6_P2 sshd_config.5. */
 export function buildSshConfigArtifacts(
   r: import('./openssh').SshHandshakeResult
 ): SshConfigArtifacts {
