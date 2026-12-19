@@ -36,7 +36,7 @@ import { homeLessonOf, recordLinkOf } from './recordLinks'
 import type { Reading } from './engine/engine'
 import { hasCertOrMipCue, queryCertsAndMip } from './engine/certMipReader'
 import { hasCveCue, queryCves } from './engine/cveReader'
-import { queryWorldAndCity } from './engine/worldCityReader'
+import { queryWorldAndCity, type WorldCityData } from './engine/worldCityReader'
 
 /**
  * Loads the knowledge files and the engine and answers on the thread it runs on: the page's own thread where Web Workers
@@ -75,6 +75,12 @@ interface Loaded {
 }
 
 let loading: Promise<Loaded> | null = null
+
+/** The PQC City and World Globe records: given by the page when a question can need them, never loaded here. */
+let worldCityData: WorldCityData | null = null
+export function setWorldCityData(data: WorldCityData | null): void {
+  worldCityData = data
+}
 
 const YES_NO_VALUE = /^(?:yes|no|true|false)$/i
 const YES_NO_QUESTION =
@@ -430,7 +436,10 @@ export async function answerOnThisThread(
   const keepDirectNameCard = Boolean(intent === 'name' && raw.nameCard && !suppressNameCard)
 
   // Specialised Hub dataset readers (PQC City / World Globe, lazy certification and MIP/IUT register, lazy CVE snapshot)
-  const worldHit = !keepDirectNameCard ? queryWorldAndCity(question, loaded.coreIdSet) : null
+  const worldHit =
+    !keepDirectNameCard && worldCityData
+      ? queryWorldAndCity(question, loaded.coreIdSet, worldCityData)
+      : null
   const cveHit =
     !keepDirectNameCard && !worldHit && hasCveCue(question)
       ? await queryCves(question, loaded.coreIdSet, namedTags)
