@@ -13,10 +13,10 @@ import { citedStandards } from '../trustHardwareCitations'
 
 export const content: ModuleContent = {
   moduleId: 'pqc-hw-acceleration',
-  version: '1.1.1',
+  version: '1.1.2',
   // No lastReviewed yet — this new module's claims have not been independently
   // reviewed via record_module_review.py (moduleReviewHonesty.test.ts).
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-19',
 
   standards: [
     getStandard('FIPS 202'),
@@ -24,7 +24,7 @@ export const content: ModuleContent = {
     getStandard('FIPS 204'),
     getStandard('FIPS 205'),
     getStandard('PKCS11-V32-OS-OASIS'),
-    // CRYSTALS-Dilithium, TCHES 2018 — the reference-vs-AVX2 cycle counts cited in Learn.
+    // CRYSTALS-Dilithium, ePrint version — the reference-vs-AVX2 cycle counts cited in Learn.
     getStandard('IACR-2018-952'),
     // SPHINCS+ (CCS 2019) — parallel-hash (AVX2) implementation strategy.
     getStandard('IACR-2019-1086'),

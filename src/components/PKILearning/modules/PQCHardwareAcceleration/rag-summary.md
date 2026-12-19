@@ -44,5 +44,5 @@ The workshop has 5 steps:
 - FIPS 203 (ML-KEM)
 - FIPS 204 (ML-DSA)
 - FIPS 205 (SLH-DSA)
-- CRYSTALS-Dilithium (TCHES 2018) — AVX2 implementation results
+- CRYSTALS-Dilithium (ePrint version) — AVX2 implementation results
 - SPHINCS+ (CCS 2019)

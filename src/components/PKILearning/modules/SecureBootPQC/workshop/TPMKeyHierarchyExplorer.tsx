@@ -122,7 +122,7 @@ const TPM_KEYS: TPMKey[] = [
     keySize: 'RSA: 256 B pub / P-256: 65 B pub',
     pqcStatus: 'roadmap',
     pqcNote:
-      'IEEE 802.1AR PQC amendment (in progress) adds ML-DSA as a supported DevID algorithm. New device provisioning pipelines can issue ML-DSA-65 IDevID certs. Existing devices cannot migrate DevID (it is factory-provisioned in hardware) — requires hardware refresh.',
+      'The IEEE 802.1AR amendment P802.1AReg adds ML-DSA for DevIDs; draft 2.1 (3 June 2026) is approved and in pre-publication editing. Once it is published, new device provisioning pipelines can issue ML-DSA IDevID certificates to it. Existing devices cannot migrate DevID (it is factory-provisioned in hardware) — requires hardware refresh.',
     usedFor: [
       'Network access control (802.1X)',
       'Device onboarding (FDO)',

@@ -360,7 +360,7 @@ export const ATTESTATION_TYPES: AttestationTypeInfo[] = [
     currentCrypto: 'ECDSA P-256 or Ed25519 (layer-derived keys)',
     forgeryUrgency: 'high',
     pqcMigrationPath:
-      'TCG DICE Hardware Requirements define layered device identity rooted in unique per-asset cryptographic entropy without mandating one signature algorithm across all DICE implementations. As one open-silicon DICE example in the Hub Library, the CHIPS Alliance Caliptra 2.1 specification implements TCG DICE attestation: its hardware specification describes PCR signing as following the ECC sign flow, while its Adams Bridge ML-DSA documentation lists a separate hardware control for ML-DSA-87 key generation and PCR signing (Caliptra 2.2, released 15 December 2026, is the version the Tessera Chip Requirements call for). Migration feasibility on any specific DICE device depends on whether its immutable boot layer and attestation keys are fixed in silicon or updatable under the vendor’s hardware specification.',
+      'TCG DICE Hardware Requirements describe deriving an identity value from a Unique Device Secret and the identity of the first mutable code, and name no signature algorithm. As one open-silicon DICE example in the Hub Library, the CHIPS Alliance Caliptra 2.1 specification implements TCG DICE attestation: its hardware specification describes PCR signing as following the ECC sign flow, while its Adams Bridge ML-DSA documentation lists a separate hardware control for ML-DSA-87 key generation and PCR signing (Caliptra 2.2, released 15 December 2026, is the version the Tessera Chip Requirements call for). Migration feasibility on any specific DICE device depends on whether its immutable boot layer and attestation keys are fixed in silicon or updatable under the vendor’s hardware specification.',
     tpmNative: false,
     standardsBody: 'TCG DICE Working Group / IETF RATS',
   },
@@ -372,7 +372,7 @@ export const ATTESTATION_TYPES: AttestationTypeInfo[] = [
     currentCrypto: 'RSA-2048 or ECDSA P-384 (device attestation cert)',
     forgeryUrgency: 'high',
     pqcMigrationPath:
-      'FIDO Alliance FDO specification (planned PQC update) adds ML-DSA support for device attestation certificates. OEM supply chain must issue PQC device attestation certs at manufacture time.',
+      'No post-quantum path is specified yet. FDO 2.0 (Proposed Standard, 2 April 2026) says post-quantum support is “highly recommended, but not mandated” and is not present in that version; the FIDO Alliance anticipates adding it later. Device attestation certificates are issued at manufacture, so plan for the OEM supply chain to change first.',
     tpmNative: false,
     standardsBody: 'FIDO Alliance',
   },
