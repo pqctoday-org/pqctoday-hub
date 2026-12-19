@@ -290,7 +290,7 @@ export const RoleHomeView = ({ onSelectPersona, onSkip, onExploreWorld }: RoleHo
                 personaId={previewId}
                 className="mb-5 rounded-[4px] bg-card px-4 py-3"
               />
-              <h2 className="page-title text-foreground">{activePersona.label}</h2>
+              <h2 className="type-section-title text-foreground">{activePersona.label}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{activePersona.subtitle}</p>
               <p className="mt-4 type-body leading-relaxed text-foreground">{activeCopy.urgency}</p>
               <div className="my-5 border-t border-border" />

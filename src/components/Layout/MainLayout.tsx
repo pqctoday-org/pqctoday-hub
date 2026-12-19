@@ -397,7 +397,7 @@ const LibraryRailRow: React.FC<{
           'flex items-center min-h-[34px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
           compact
             ? 'mx-auto h-10 w-10 justify-center rounded-[6px] border-l-0'
-            : 'w-full justify-between px-3 py-1.5 rounded-none text-[13.5px]',
+            : 'w-full justify-between px-3 py-1.5 rounded-none text-sm',
           recommended && !active ? 'font-bold text-foreground' : 'font-normal',
           treatmentClass,
           active && (compact ? 'bg-muted text-foreground' : 'bg-muted font-bold text-foreground')

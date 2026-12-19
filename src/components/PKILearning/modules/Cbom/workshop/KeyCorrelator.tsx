@@ -125,7 +125,7 @@ export function KeyCorrelator() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-[6px] border border-border bg-card p-4">
         <h3 className="type-block-title mb-1">
           Collapse public-key observations into logical keys
         </h3>
@@ -148,7 +148,10 @@ export function KeyCorrelator() {
       {!correlated ? (
         <div className="space-y-1.5">
           {findings.map((f, i) => (
-            <div key={i} className="glass-panel flex items-center justify-between gap-3 p-3">
+            <div
+              key={i}
+              className="flex items-center justify-between gap-3 border-b border-border py-2.5"
+            >
               <div className="min-w-0">
                 <span className="text-sm text-foreground">{f.system}</span>
                 <span className="ml-2 font-mono text-xs text-muted-foreground">{f.id}</span>
@@ -165,13 +168,13 @@ export function KeyCorrelator() {
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="glass-panel border border-primary/30 p-3 text-sm text-foreground">
+          <div className="rounded-[6px] border border-primary/30 bg-card p-3 text-sm text-foreground">
             <Fingerprint size={15} className="mr-1 inline text-primary" />
             {findings.length} observations → <strong>{keys.length} logical public keys</strong>{' '}
             (grouped by canonical SPKI SHA-256).
           </div>
           {keys.map(([fp, group]) => (
-            <div key={fp} className="glass-panel p-3">
+            <div key={fp} className="rounded-[6px] border border-border bg-card p-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs text-primary">{fp}</span>
                 <span className="text-xs text-muted-foreground">
