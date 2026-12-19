@@ -167,7 +167,7 @@ describe('VpnSimulationPanel', () => {
     ['composite', 'Composite ML-DSA-65 + ECDSA P-256'],
   ] as const)('a saved %s session loads with the same keys and options', async (preset, label) => {
     sessions.length = 0
-    const first = render(
+    const view = render(
       <MemoryRouter>
         <VpnSimulationPanel initialMode="hybrid" initialPreset={preset} />
       </MemoryRouter>
@@ -179,7 +179,7 @@ describe('VpnSimulationPanel', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Save session' }))
     await waitFor(() => expect(sessions).toHaveLength(1))
     expect(sessions[0]).toMatchObject({ clientVariant: label, rekeySecs: 5 })
-    first.unmount()
+    view.unmount()
 
     render(
       <MemoryRouter>

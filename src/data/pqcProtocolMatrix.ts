@@ -2602,6 +2602,20 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         date: '2026-08-11',
       },
       {
+        id: 'draft-ietf-ipsecme-ikev2-reliable-transport-09',
+        title:
+          'draft-ietf-ipsecme-ikev2-reliable-transport-09 — Separate Transports for IKE and ESP (IPSECME WG document)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-reliable-transport/',
+        date: '2026-12-01',
+      },
+      {
+        id: 'draft-ietf-ipsecme-big-payload-00',
+        title:
+          'draft-ietf-ipsecme-big-payload-00 — IKEv2 payloads larger than 64 KB (IPSECME WG document)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-big-payload/',
+        date: '2026-10-18',
+      },
+      {
         id: 'draft-guthrie-cnsa2-ipsec-profile-06',
         title:
           'draft-guthrie-cnsa2-ipsec-profile-06 — CNSA 2.0 Profile for IPsec (Independent Submission, with the RFC Editor)',
@@ -2648,7 +2662,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         note: 'Same draft as Pure KEM. No standalone RFC for hybrid KEM in IKEv2 (corrects an earlier mis-encoding to "rfc"). RFC 9370 multi-KE framework + draft-ietf-ipsecme-ikev2-mlkem together define the hybrid binding; the binding draft itself is still in the RFC Editor queue, matching Pure KEM. An IPSECME working-group draft defines FrodoKEM key exchange for IKEv2, and FrodoKEM is not a NIST-standardized algorithm.',
         deploymentPosture: 'production',
         deploymentNote:
-          'Cloudflare IPsec, Fortinet FortiOS 7.6.6 and later, Cisco 8000 Series branch connectors after version 26.1.1 and Palo Alto PAN-OS 12.1 and later ship hybrid IKEv2 with multi-KE + ML-KEM while the binding draft is in the RFC Editor queue. ML-KEM on Cisco Secure Firewall is still on the roadmap (see the deployments below).',
+          'Cloudflare IPsec, Fortinet FortiOS 7.6.1 and later, Cisco 8000 Series branch connectors after version 26.1.1 and Check Point R82 (Jumbo Hotfix Take 41 and later) ship hybrid IKEv2 with multi-KE + ML-KEM while the binding draft is in the RFC Editor queue. Palo Alto PAN-OS 11.2 and later ships hybrid site-to-site IKEv2, but its documentation does not name the KEM for each release. ML-KEM on Cisco Secure Firewall is still on the roadmap (see the deployments below).',
         refs: [
           {
             kind: 'draft',
@@ -2724,21 +2738,37 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         productId: 'libreswan',
         name: 'Libreswan',
-        versionNote: '5.4+ (ML-KEM-768 with RFC 9370 additional key exchanges)',
+        versionNote:
+          '5.4.2+ (ML-KEM-768 with RFC 9370 additional key exchanges; 5.4 and 5.4.1 could skip the ML-KEM round, CVE-2026-115846)',
       },
     ],
     commercialLibraries: [
       { productId: 'cisco-ios-xe-pqc', name: 'Cisco IOS XE PQC' },
-      { productId: 'juniper-junos-os', name: 'Juniper Junos OS' },
+      {
+        productId: 'juniper-junos-os',
+        name: 'Juniper Junos OS',
+        versionNote: 'RFC 8784 post-quantum pre-shared key, not ML-KEM',
+      },
       { productId: 'palo-alto-pan-os', name: 'Palo Alto PAN-OS' },
       { productId: 'fortinet-fortios', name: 'Fortinet FortiOS' },
-      { productId: 'check-point-quantum', name: 'Check Point Quantum' },
+      {
+        productId: 'check-point-quantum',
+        name: 'Check Point Quantum',
+        versionNote: 'R82; ML-KEM from Jumbo Hotfix Take 41, Kyber before',
+      },
     ],
     playgrounds: [
       {
         toolId: 'vpn-sim',
         toolName: 'PQC IKEv2/IPsec Workshop',
-        testability: { pureKem: 'full', hybridKem: 'full', pureSig: 'full', hybridSig: 'none' },
+        testability: {
+          pureKem: 'full',
+          hybridKem: 'full',
+          pureSig: 'full',
+          hybridSig: 'partial',
+          hybridSigNote:
+            'Composite ML-DSA certificates (RFC 10073) authenticate real IKEv2 exchanges here. How IKEv2 uses them is still a working-group draft, and this workshop does not claim to follow that draft in full.',
+        },
       },
     ],
     liveDeployments: [
@@ -2757,7 +2787,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       {
         provider: 'Palo Alto Networks PAN-OS',
-        what: 'PQC Site-to-Site VPN with hybrid IKEv2; PAN-OS 11.2 uses pre-standard KEMs (Kyber/BIKE/FrodoKEM/HQC) — ML-KEM itself arrived only in PAN-OS 12.1+',
+        what: 'Site-to-site VPN with hybrid IKEv2 (RFC 9370) from PAN-OS 11.2; the documentation does not name the KEM for each release. ML-KEM for GlobalProtect IKEv2 tunnels needs 12.1.8 or later',
         since: '2025',
         referenceUrl:
           'https://docs.paloaltonetworks.com/network-security/quantum-security/administration/quantum-security-concepts/support-for-quantum-features',
@@ -2795,7 +2825,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stage: 'experimental',
         stageNote:
           'Vendor/community technique (Rosenpass whitepaper, formally verified with ProVerif) — not an IETF or WireGuard-project standard',
-        note: "Rosenpass runs a separate handshake using Classic McEliece-460896 (static keys) and round-3 Kyber-512 (ephemeral keys), not FIPS 203 ML-KEM, and injects the combined shared secret into WireGuard's existing pre-shared-key (PSK) slot — an out-of-band combiner, not a change to the WireGuard wire protocol. Several VPN vendors ship equivalent WireGuard + ML-KEM hybrid combiners. Classic McEliece is under review: on 1 Oct 2026 the BSI advised against it in new developments while reporting no practical attack, and liboqs 0.17.0 (2026-12-09), the library Rosenpass takes it from, turns it off by default ahead of removing it in 0.18.0.",
+        note: "Rosenpass runs a separate handshake using Classic McEliece-460896 (static keys) and round-3 Kyber-512 (ephemeral keys), not FIPS 203 ML-KEM, and injects the combined shared secret into WireGuard's existing pre-shared-key (PSK) slot — an out-of-band combiner, not a change to the WireGuard wire protocol. Several VPN vendors ship equivalent WireGuard + ML-KEM hybrid combiners. Classic McEliece is under review: in a notice dated 29 Sep 2026 the BSI advised against it in new developments while reporting no practical attack, and liboqs 0.17.0 (2026-12-09), the library Rosenpass takes it from, turns it off by default ahead of removing it in 0.18.0.",
         deploymentPosture: 'production',
         deploymentNote:
           'Mullvad ships this by default on all desktop platforms since Jan 2025; NordVPN, Surfshark, Windscribe, and IVPN ship comparable WireGuard + ML-KEM hybrid combiners.',
@@ -2813,7 +2843,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'BSI Classic McEliece note',
             title: 'BSI: Notes on recent developments concerning Classic McEliece',
             url: 'https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Notes_Classic_McEliece.pdf?__blob=publicationFile&v=2',
-            publishedOn: '2026-10',
+            publishedOn: '2026-09',
           },
           {
             kind: 'spec',

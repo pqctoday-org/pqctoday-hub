@@ -13,6 +13,8 @@ import {
   AlertTriangle,
   KeyRound,
   ShieldAlert,
+  RefreshCw,
+  ListChecks,
 } from 'lucide-react'
 import { RoleButton } from '@/components/grammar'
 import { formatBytes } from '@/lib/format'
@@ -231,8 +233,19 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             resource-exhaustion attacks. The draft further warns that an on-path attacker with a
             quantum computer could steer peers onto a classical-only group unless local policy
             forbids one. None of this makes the draft a dead end. It sits in the RFC Editor queue,
-            and several firewall vendors already ship hybrid ML-KEM IKEv2. Only pure-PQC IKEv2 at
-            the higher security levels over plain UDP remains an open engineering problem.
+            and several firewall vendors already ship hybrid ML-KEM IKEv2.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Pure ML-KEM at the higher sizes over plain UDP is still not settled, and two working
+            group drafts work on it.{' '}
+            <code className="text-xs bg-muted px-1 rounded">
+              draft-ietf-ipsecme-ikev2-reliable-transport-09
+            </code>{' '}
+            (1 December 2026, would update RFC 9329) runs IKE over TCP while ESP stays on UDP or IP,
+            so a large ML-KEM key can go in IKE_SA_INIT without UDP fragmentation.{' '}
+            <code className="text-xs bg-muted px-1 rounded">draft-ietf-ipsecme-big-payload-00</code>{' '}
+            (18 October 2026) lifts the 64 KB limit on one IKEv2 payload. That matters for Classic
+            McEliece public keys, which exceed 100 KB; ML-KEM does not need it.
           </p>
         </div>
       </section>
@@ -313,7 +326,36 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
         </div>
       </section>
 
-      {/* Section 2d: Downgrade prevention (draft-ietf-ipsecme-ikev2-downgrade-prevention-08) */}
+      {/* Section 2d: Rekeying (RFC 7296 §1.3, RFC 9370 §2.2.4, draft-ietf-ipsecme-ikev2-mlkem-09) */}
+      <section data-section-id="ikev2-rekey" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <RefreshCw size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Rekeying: The Exchange After the Handshake</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            The <strong>CREATE_CHILD_SA</strong> exchange creates new Child SAs, rekeys existing
+            Child SAs and rekeys the IKE SA. Rekeying means creating a new SA and deleting the old
+            one. A Child SA rekey may leave out the KE payload. Its new keys then come from the
+            existing SK_d and fresh nonces, so no fresh key exchange is added.
+          </p>
+          <p>
+            When additional key exchanges are negotiated (RFC 9370), they run in{' '}
+            <strong>IKE_FOLLOWUP_KE</strong> exchanges that follow CREATE_CHILD_SA. This is where a
+            hybrid rekey carries ML-KEM. The new SA exists only after those exchanges finish, and
+            its keys mix in the additional shared secrets.
+          </p>
+          <p>
+            Peers can also start with a classical IKE SA and then rekey it with ML-KEM. The ML-KEM
+            draft notes that this protects what is encrypted after the rekey. It does not protect
+            what was already sent on the first SA, including peer identities and traffic selectors.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 2e: Downgrade prevention (draft-ietf-ipsecme-ikev2-downgrade-prevention-08) */}
       <section
         data-section-id="ikev2-downgrade-prevention"
         className="glass-panel p-6 scroll-mt-20"
@@ -353,7 +395,63 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
         </div>
       </section>
 
-      {/* Section 2e: Who ships hybrid IKEv2 */}
+      {/* Section 2f: CNSA 2.0 profile (draft-guthrie-cnsa2-ipsec-profile-06) */}
+      <section data-section-id="ikev2-cnsa2" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-secondary/10">
+            <ListChecks size={24} className="text-secondary" />
+          </div>
+          <h2 className="type-section-title">The CNSA 2.0 Profile for IPsec</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            <code className="text-xs bg-muted px-1 rounded">
+              draft-guthrie-cnsa2-ipsec-profile-06
+            </code>{' '}
+            (8 December 2026) describes how US National Security Systems should use IPsec with CNSA
+            2.0 algorithms. It is an Independent Submission, not an IETF standard, and would
+            obsolete RFC 9206 if approved. It keeps a classical exchange in IKE_SA_INIT because
+            ML-KEM-1024 there would exceed the typical path MTU, and because that stays compatible
+            with CNSA 1.0 equipment. ML-KEM-1024 then runs in IKE_INTERMEDIATE, where IKEv2
+            fragmentation works.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-2 font-bold text-foreground">Part of the exchange</th>
+                  <th className="p-2 font-bold text-foreground">What the draft requires</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                {[
+                  ['IKE encryption', 'AES-256-GCM, with no separate integrity algorithm'],
+                  ['IKE PRF', 'HMAC-SHA2-384 or HMAC-SHA2-512'],
+                  ['IKE_SA_INIT key exchange', 'ECP-384, MODP-3072 or MODP-4096'],
+                  ['IKE_INTERMEDIATE key exchange', 'ML-KEM-1024'],
+                  ['Authentication', 'ML-DSA-87 signatures with X.509 certificates'],
+                  ['ESP encryption', 'AES-256-GCM, with no separate integrity algorithm'],
+                ].map(([part, rule]) => (
+                  <tr key={part} className="border-b border-border/50 last:border-b-0">
+                    <td className="p-2">{part}</td>
+                    <td className="p-2">{rule}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            A pre-shared key is optional; where a PPK is used, the draft prefers RFC 9867 over RFC
+            8784 because it enters the key schedule earlier. An IKE SA rekey must include a KE
+            payload, and that payload uses ML-KEM-1024 itself. The draft says the suite does not fit
+            every use case, so other data owners should make their own risk assessment. Step 1 can
+            run these algorithms; its rekey still uses a classical exchange followed by ML-KEM, so
+            it does not follow the draft&apos;s rekey rule.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 2g: Who ships hybrid IKEv2 */}
       <section data-section-id="ikev2-who-ships" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
@@ -388,8 +486,12 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="p-2">Libreswan</td>
-                  <td className="p-2">ML-KEM-768 as an RFC 9370 additional key exchange</td>
-                  <td className="p-2">5.4</td>
+                  <td className="p-2">
+                    ML-KEM-768 as an RFC 9370 additional key exchange. Use 5.4.2 or later: in 5.4
+                    and 5.4.1 a connection could skip the ML-KEM round and fall back to a classical
+                    exchange (CVE-2026-115846)
+                  </td>
+                  <td className="p-2">5.4; fixed in 5.4.2, November 2026</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="p-2">Cloudflare IPsec</td>
@@ -398,6 +500,30 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                     Secure Routers (after version 26.1.1) and Fortinet FortiOS (7.6.6 and later)
                   </td>
                   <td className="p-2">April 2026</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Cisco IOS XE (8000 Series Secure Routers)</td>
+                  <td className="p-2">
+                    Hybrid ML-KEM IKEv2, confirmed by Cloudflare in interoperability tests
+                  </td>
+                  <td className="p-2">After version 26.1.1</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Fortinet FortiOS</td>
+                  <td className="p-2">
+                    RFC 9370 additional key exchanges with ML-KEM-512, 768 or 1024. It also offers
+                    BIKE, HQC and FrodoKEM, which its documentation does not list as FIPS 203
+                    compliant
+                  </td>
+                  <td className="p-2">7.6.1</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Check Point Quantum</td>
+                  <td className="p-2">
+                    Quantum Safe Key Exchange for IKEv2. Earlier R82 builds use Kyber; ML-KEM came
+                    with Jumbo Hotfix Take 41
+                  </td>
+                  <td className="p-2">R82; Take 41 for ML-KEM</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="p-2">Palo Alto Networks PAN-OS</td>
@@ -418,6 +544,10 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               </tbody>
             </table>
           </div>
+          <p className="text-xs text-muted-foreground">
+            Juniper Junos OS takes the other route: its quantum-safe IPsec mixes a post-quantum
+            pre-shared key (RFC 8784) into IKEv2 and does not use ML-KEM.
+          </p>
         </div>
       </section>
 
@@ -681,11 +811,39 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             resistance. The PSK is rotated periodically. WireGuard&apos;s classical security holds
             even if Rosenpass is compromised; the post-quantum protection does not.
           </p>
+          <p className="text-xs text-muted-foreground">
+            VPN providers use the same slot without Rosenpass. Mullvad&apos;s app runs its own
+            exchange inside the tunnel and has used it by default on all desktop platforms since
+            version 2025.2 (January 2025). It moved from Kyber to ML-KEM in 2024.9 and from Classic
+            McEliece to HQC in 2025.7 (June 2025).
+          </p>
           <p className="text-xs text-muted-foreground mt-2">
             Classic McEliece is under review. In a notice dated 29 September 2026 the German BSI
             advised against it in new developments while reporting no practical attack, and liboqs
             0.17.0 (9 December 2026) turns it off by default ahead of removing it in 0.18.0. A
             deployment that relies on Rosenpass should follow how the project responds.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 4b: OpenVPN */}
+      <section data-section-id="openvpn" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Lock size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">OpenVPN &amp; PQC</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            OpenVPN sets up its keys with TLS, so it gains post-quantum key exchange from its TLS
+            library and needs no change to its own protocol. The OpenVPN 2.7 manual names{' '}
+            <code className="text-xs bg-muted px-1 rounded">X25519MLKEM768</code> as one of the
+            newer hybrid key agreements it can use.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Which groups are available depends on the TLS library on both ends, so check the library
+            version as well as the OpenVPN version.
           </p>
         </div>
       </section>
