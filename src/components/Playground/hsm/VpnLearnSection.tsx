@@ -368,10 +368,24 @@ export function VpnLearnSection() {
                 on softhsmv3 WASM.
               </li>
               <li>
-                RSA-3072 and ML-DSA-44/65/87 key generation plus self-signed X.509 certificates
-                built and signed on the HSM (ML-DSA OIDs per RFC 9881);{' '}
-                <span className="font-mono text-foreground">C_Sign</span> for IKE_AUTH in
-                certificate mode.
+                RSA (2048, 3072, 4096), ML-DSA-44/65/87 and SLH-DSA-SHA2-128s/192s/256s key
+                generation plus self-signed X.509 certificates built and signed on the HSM (ML-DSA
+                OIDs per RFC 9881); <span className="font-mono text-foreground">C_Sign</span> signs
+                IKE_AUTH in certificate mode. strongSwan 6.2.0 does not list SLH-DSA in its release
+                notes; this build adds it.
+              </li>
+              <li>
+                Composite ML-DSA certificates (RFC 10073) and signatures, made and held inside the
+                VPN daemon rather than in the PKCS#11 token.
+              </li>
+              <li>
+                The optional post-quantum pre-shared key (RFC 8784) and the optional rekey:
+                CREATE_CHILD_SA, followed by IKE_FOLLOWUP_KE when the IKE SA is rekeyed in hybrid
+                mode.
+              </li>
+              <li>
+                The CNSA 2.0 algorithm set (P-384 with ML-KEM-1024, AES-256-GCM, SHA-384, ML-DSA-87)
+                negotiated by the same daemons.
               </li>
               <li>
                 Charon library code: proposal parser (ML-KEM transforms — IANA KE Methods 35/36/37)

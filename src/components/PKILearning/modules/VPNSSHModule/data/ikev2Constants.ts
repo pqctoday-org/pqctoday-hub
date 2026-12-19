@@ -120,8 +120,11 @@ export const KEM_PUBKEY_BYTES: Record<KemSize, number> = { 512: 800, 768: 1184, 
 /** FIPS 203 ciphertext bytes per parameter set. */
 export const KEM_CIPHERTEXT_BYTES: Record<KemSize, number> = { 512: 768, 768: 1088, 1024: 1568 }
 
-/** ECP-256 (DH Group 19) public value: x || y, 32 + 32 bytes (RFC 5903). */
-const ECP256_PUBLIC_BYTES = 64
+/** ECP public value: x || y (RFC 5903) — 64 B for ECP-256 (Group 19), 96 B for ECP-384 (Group 20). */
+const ECP_GROUPS = {
+  256: { label: 'ECP-256', group: 19, publicBytes: 64 },
+  384: { label: 'ECP-384', group: 20, publicBytes: 96 },
+} as const
 /** KE payload = 8-byte header (generic header + method number + reserved) + key data. */
 const KE_HEADER_BYTES = 8
 /** Simplified SK wrapper overhead used throughout this teaching model. */
@@ -150,10 +153,6 @@ const ke = (description: string, dataBytes: number): IKEv2Payload => ({
   description,
   sizeBytes: dataBytes + KE_HEADER_BYTES,
 })
-const ecpKe = ke(
-  `ECP-256 public value (DH Group 19, ${ECP256_PUBLIC_BYTES} B)`,
-  ECP256_PUBLIC_BYTES
-)
 const ikeAuth = (): IKEv2ExchangeData['ikeAuth'] => ({
   initiator: {
     name: 'IKE_AUTH Request',
@@ -199,8 +198,14 @@ const msgBytes = (m: IKEv2Message) => m.payloads.reduce((a, p) => a + p.sizeByte
  */
 export function buildIkeV2Exchange(
   mode: IKEv2Mode,
-  kemSize: KemSize = DEFAULT_KEM_SIZE
+  kemSize: KemSize = DEFAULT_KEM_SIZE,
+  ecpBits: keyof typeof ECP_GROUPS = 256
 ): IKEv2ExchangeData {
+  const ecp = ECP_GROUPS[ecpBits]
+  const ecpKe = ke(
+    `${ecp.label} public value (DH Group ${ecp.group}, ${ecp.publicBytes} B)`,
+    ecp.publicBytes
+  )
   const ek = KEM_PUBKEY_BYTES[kemSize]
   const ct = KEM_CIPHERTEXT_BYTES[kemSize]
   let ikeSaInit: IKEv2ExchangeData['ikeSaInit']
@@ -211,7 +216,7 @@ export function buildIkeV2Exchange(
       initiator: {
         name: 'IKE_SA_INIT Request',
         direction: 'initiator',
-        description: 'Initiator proposes SA parameters and sends its ECP-256 public value.',
+        description: `Initiator proposes SA parameters and sends its ${ecp.label} public value.`,
         payloads: [
           IKE_HEADER,
           sa('Proposed transforms (encryption, integrity, DH group, PRF)', 64),
@@ -222,7 +227,7 @@ export function buildIkeV2Exchange(
       responder: {
         name: 'IKE_SA_INIT Response',
         direction: 'responder',
-        description: 'Responder selects SA and sends its ECP-256 public value.',
+        description: `Responder selects SA and sends its ${ecp.label} public value.`,
         payloads: [IKE_HEADER, sa('Selected transforms', 48), ecpKe, nonce('Nr')],
       },
     }
@@ -231,7 +236,7 @@ export function buildIkeV2Exchange(
       initiator: {
         name: 'IKE_SA_INIT Request',
         direction: 'initiator',
-        description: `Initiator proposes SA with ECP-256 as the primary KE plus an Additional Key Exchange (ke1) transform for ML-KEM-${kemSize}, and sends its ECP-256 public value.`,
+        description: `Initiator proposes SA with ${ecp.label} as the primary KE plus an Additional Key Exchange (ke1) transform for ML-KEM-${kemSize}, and sends its ${ecp.label} public value.`,
         payloads: [
           IKE_HEADER,
           sa(`Proposed transforms including Additional KE 1 (ML-KEM-${kemSize})`, 80),
@@ -242,7 +247,7 @@ export function buildIkeV2Exchange(
       responder: {
         name: 'IKE_SA_INIT Response',
         direction: 'responder',
-        description: 'Responder selects SA and returns its ECP-256 public value.',
+        description: `Responder selects SA and returns its ${ecp.label} public value.`,
         payloads: [
           IKE_HEADER,
           sa('Selected transforms with Additional KE 1', 56),
@@ -255,7 +260,7 @@ export function buildIkeV2Exchange(
       initiator: {
         name: 'IKE_INTERMEDIATE Request',
         direction: 'initiator',
-        description: `Additional Key Exchange 1 (RFC 9370): initiator sends its ML-KEM-${kemSize} encapsulation key, encrypted under the ECP-256 keys — so RFC 7383 fragmentation can split it if it exceeds the MTU.`,
+        description: `Additional Key Exchange 1 (RFC 9370): initiator sends its ML-KEM-${kemSize} encapsulation key, encrypted under the ${ecp.label} keys — so RFC 7383 fragmentation can split it if it exceeds the MTU.`,
         payloads: [
           { ...IKE_HEADER, description: 'Intermediate exchange header' },
           {

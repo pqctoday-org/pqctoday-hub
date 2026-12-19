@@ -8,6 +8,7 @@ import { IKEv2HandshakeSimulator } from './simulate/IKEv2HandshakeSimulator'
 import { SSHKeyExchangeSimulator } from './simulate/SSHKeyExchangeSimulator'
 import { ProtocolComparisonTable } from './simulate/ProtocolComparisonTable'
 import type { IKEv2Mode } from './data/ikev2Constants'
+import type { VpnPreset } from '@/components/Playground/hsm/vpn/presets'
 import type { SSHKexAlgorithm } from './data/sshConstants'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import manifest from './manifest'
@@ -20,9 +21,9 @@ const PARTS: WorkshopPart[] = [
     icon: Shield,
     frame: {
       shows:
-        'An IKEv2 exchange between two strongSwan peers running as WebAssembly in the browser, in the classical, hybrid or pure ML-KEM mode you select, with each message available to inspect as the peers exchanged it.',
+        'An IKEv2 exchange between two strongSwan peers running as WebAssembly in the browser, in the classical, hybrid or pure ML-KEM mode you select, with each message available to inspect as the peers exchanged it. Optional runs add ML-DSA, SLH-DSA or composite certificates, a post-quantum pre-shared key, a rekey and the CNSA 2.0 algorithms.',
       limits:
-        'No ESP traffic crosses the tunnel. The payload sizes in the step diagram come from a teaching model, and only certificate authentication signs with ML-DSA; the pre-shared key mode authenticates with the shared key and makes no signature.',
+        'No ESP traffic crosses the tunnel. The payload sizes in the step diagram come from a teaching model, and only certificate authentication makes a signature. Composite keys are held in the VPN daemon, not the soft token. Certificates are self-signed, so no certificate chain is checked.',
       withYourTools:
         'On a strongSwan gateway you run, list the negotiated IKE proposal with swanctl --list-sas and compare its key exchange with the mode you chose here.',
     },
@@ -70,6 +71,7 @@ export const VPNSSHModule: FC = () => (
           onSetSimulationConfig={(config: SimulationConfig) =>
             api.openWorkshopStep(config.step, {
               ikev2Mode: config.ikev2Mode,
+              vpnPreset: config.vpnPreset,
               sshKex: config.sshKex,
             })
           }
@@ -87,6 +89,7 @@ export const VPNSSHModule: FC = () => (
             <IKEv2HandshakeSimulator
               key={`ikev2-${configKey}`}
               initialMode={config?.ikev2Mode as IKEv2Mode | undefined}
+              initialPreset={config?.vpnPreset as VpnPreset | undefined}
             />
           )
         case 1:
