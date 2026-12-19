@@ -516,32 +516,32 @@ export function buildStockSshConfig(
 }
 
 /** The Sandbox build the native recipe is pinned to. The published network image has one build per
- * architecture, and their files differ, so each has its own SHA-256 list (read from the two halves
- * of the published image, 2026-12-19). Moving the recipe to a new image changes only these values. */
+ * architecture, and their files differ, so each has its own SHA-256 list, read from the two halves
+ * of the published image. Moving the recipe to a new image changes only these values. */
 export const PINNED_SANDBOX_SSH = {
-  version: '10.5p1',
+  version: '10.6p2',
   sha256: {
     arm64: {
-      '/usr/local/ssh/bin/ssh': 'ab0160d0475f89846c0c047a90813c6416b91c2ad3e5de2609e5e936849f9bf1',
+      '/usr/local/ssh/bin/ssh': '095065fdc0fb0712dc6d9bf3cb0206fa103093f0e878cc352ddbdc2d314387cd',
       '/usr/local/ssh/sbin/sshd':
-        'f46cdf1c3b93bc999cfe77327c944772e503f9f2ef84aa0eddeeb266df91a207',
+        '3dba380cf24ed0c41ac361d0804795c4cd8f19818e06b08f3208abc941b6217a',
       '/usr/local/ssh/bin/ssh-agent':
-        'a0ae2698ead23a705275d5010dec75aab7281afd2aed6fe09269e1c4cfa0aeeb',
+        'a1f84ead549c616a8e385eda93e2b693fd101248fdc9a8095f964a0103fc7220',
       '/usr/local/ssh/bin/ssh-add':
-        '41b0ba1f9696e4ca3f842e28701de06747614945689760d3112acba93ad0570d',
+        'd49e344b00788732c790d2d3019f3fd0581f16a93bf9100171f6eb919e7c6204',
       '/usr/local/lib/softhsm/libsofthsmv3.so':
-        '858d398f8d159487b1acc403ead8e395246b48139ba1e3ec1bbcf1b453e9a284',
+        'b03e9648f7789716ba9f73dd15e3aad5e9d5f2dbf4661b83629681800edc8540',
     },
     amd64: {
-      '/usr/local/ssh/bin/ssh': 'edb2d7e1d2b9a4ed7f497f77b2e9e2efb68429ac60d1874d9babbef72a0ab767',
+      '/usr/local/ssh/bin/ssh': 'd73dd2cb5eeb59ad4416ef2a7866942aac68fb46236e8a62844cd2493f2f95c0',
       '/usr/local/ssh/sbin/sshd':
-        'dde59b70de0dc761ecf2c203b8b52fb5f821a535874fc0c434b0fc0fa5789499',
+        'a1886155d9fc9f64df9a3e57ca67fcad05dbe195a16c2353e4d6deb5f0935f40',
       '/usr/local/ssh/bin/ssh-agent':
-        '5872394aaf6f0ffc6a9655c41c82fab025bbb9c02a91846fe3e4b5a5e6b94e14',
+        '68f3ec7a3b1d07efea8c30f5ed1fd9165b2aca23a7176282ab1834151d30470d',
       '/usr/local/ssh/bin/ssh-add':
-        'b6539c9d87bd6baede884f09df300764f632716375e26ce96a3c4ffdc14e1c61',
+        '99d7403765212657bfc093bbf558c9e5bfb484d0ce5cd7b9e1cf580ee9c897ea',
       '/usr/local/lib/softhsm/libsofthsmv3.so':
-        '56686d9dc08850815f7f466a02afbb4732652d32557efd08cf19380454cebe24',
+        'a5ed481ca7d7090093c6d8561fe53eaab07953b10b891ba0457eb1401bcc5247',
     },
   },
 } as const
@@ -555,7 +555,7 @@ const sha256Lines = (files: Readonly<Record<string, string>>): string =>
 /** Pinned Linux Sandbox OpenSSH (PINNED_SANDBOX_SSH) + existing softhsmv3 PKCS#11 agent example.
  * The WASM driver does not parse these files; this native recipe is checked
  * separately. It uses fresh sample token identities, never the WASM private keys.
- * HostKeyAgent/public-sidecar contract: upstream V_10_5_P1 sshd_config.5. */
+ * HostKeyAgent/public-sidecar contract: upstream V_10_6_P2 sshd_config.5. */
 export function buildSshConfigArtifacts(
   r: import('./openssh').SshHandshakeResult
 ): SshConfigArtifacts {
