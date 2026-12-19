@@ -1147,7 +1147,7 @@ export const ThreatsDashboard: React.FC<{
     },
   })
   const glanceTiles: StatTile[] = [
-    severityTile('all', 'All', 'threats'),
+    severityTile('all', 'All', 'catalogue records'),
     ...(['Critical', 'High'] as const)
       .filter((w) => CRITICALITY_LEVELS.includes(w))
       .map((w) => severityTile(severitySlug(w), w, w)),
@@ -1948,7 +1948,7 @@ export const ThreatsDashboard: React.FC<{
       decision={PILOT_THREATS.decision}
       takeaway={PILOT_THREATS.takeaway}
       titleClassName="page-title"
-      count={{ value: threatsData.length, unit: 'records' }}
+      count={{ value: threatsData.length, unit: 'catalogue records' }}
       forYou={forYou}
     />
   )
