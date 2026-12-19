@@ -349,14 +349,21 @@ describe('deep-link grammar per-route key sets', () => {
       '/navigate?node=std-fips-203',
       '/navigate?type=standard&sub=FIPS',
       '/learn/tls-basics?tab=exercises&exercise=hybrid-handshake',
+      '/learn/pki-workshop?tab=visual&view=video',
     ]
     for (const url of ok) expect(validateDeepLink(url), url).toBeNull()
   })
 
-  it('allows per-scenario exercise deep-linking on /learn/<slug>', () => {
-    const url = '/learn/tls-basics?tab=exercises&exercise=hybrid-handshake'
-    expect(validateDeepLink(url)).toBeNull()
-    expect(sanitizeDeepLink(url)).toEqual({ url, strippedKeys: [] })
+  it('allows per-scenario exercise and companion video deep-linking on /learn/<slug>', () => {
+    for (const url of [
+      '/learn/tls-basics?tab=exercises&exercise=hybrid-handshake',
+      '/learn/pki-workshop?tab=visual&view=video',
+      '/learn/merkle-tree-certs?tab=visual&view=video',
+      '/learn/cbom?tab=visual&view=video',
+    ]) {
+      expect(validateDeepLink(url)).toBeNull()
+      expect(sanitizeDeepLink(url)).toEqual({ url, strippedKeys: [] })
+    }
   })
 })
 

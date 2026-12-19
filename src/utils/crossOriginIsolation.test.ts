@@ -9,9 +9,35 @@ import {
   coiInlineGuardScript,
   injectCoiGuard,
   isolationNavigationAction,
+  routeEmbedsCrossOriginVideo,
   routeNeedsCrossOriginIsolation,
   type IsolationEnv,
 } from './crossOriginIsolation'
+
+describe('routeEmbedsCrossOriginVideo', () => {
+  it('is true only for Learn module routes registered in MODULE_VIDEOS', () => {
+    for (const p of [
+      '/learn/pki-workshop',
+      '/learn/pki-workshop/',
+      '/learn/merkle-tree-certs',
+      '/learn/cbom',
+    ]) {
+      expect({ p, embeds: routeEmbedsCrossOriginVideo(p) }).toEqual({ p, embeds: true })
+    }
+    for (const p of [
+      '/',
+      '/learn',
+      '/learn/pqc-101',
+      '/learn/entropy-randomness',
+      '/learn/5g-security',
+      '/learn/vpn-ssh-pqc',
+      '/playground',
+      '/embed/learn/pki-workshop',
+    ]) {
+      expect({ p, embeds: routeEmbedsCrossOriginVideo(p) }).toEqual({ p, embeds: false })
+    }
+  })
+})
 
 describe('routeNeedsCrossOriginIsolation', () => {
   it('is true only for the SharedArrayBuffer routes', () => {

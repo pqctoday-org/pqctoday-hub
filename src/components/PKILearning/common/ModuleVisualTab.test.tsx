@@ -209,4 +209,34 @@ describe('Visual tab', () => {
     render(<ModuleVisualTab moduleId="merkle-tree-certs" />)
     expect(screen.getByRole('radio', { name: /Video \(14:30\)/ })).toBeInTheDocument()
   })
+
+  it('drops cross-origin isolation once via full navigation when selecting Video inside an isolated document', async () => {
+    sessionStorage.clear()
+    Object.defineProperty(window, 'crossOriginIsolated', { value: true, configurable: true })
+    const navigateTo = vi.fn()
+    try {
+      const user = userEvent.setup()
+      render(
+        <MemoryRouter initialEntries={['/learn/pki-workshop?tab=visual']}>
+          <ModuleVisualTab moduleId="pki-workshop" navigateTo={navigateTo} />
+        </MemoryRouter>
+      )
+      expect(navigateTo).not.toHaveBeenCalled()
+
+      await user.click(screen.getByRole('radio', { name: /Video \(16:50\)/ }))
+      expect(navigateTo).toHaveBeenCalledTimes(1)
+      expect(navigateTo).toHaveBeenCalledWith('/learn/pki-workshop?tab=visual&view=video')
+
+      // Loop guard: if a host still serves COEP after reload, do not reload a second time
+      render(
+        <MemoryRouter initialEntries={['/learn/pki-workshop?tab=visual&view=video']}>
+          <ModuleVisualTab moduleId="pki-workshop" navigateTo={navigateTo} />
+        </MemoryRouter>
+      )
+      expect(navigateTo).toHaveBeenCalledTimes(1)
+    } finally {
+      delete (window as { crossOriginIsolated?: boolean }).crossOriginIsolated
+      sessionStorage.clear()
+    }
+  })
 })

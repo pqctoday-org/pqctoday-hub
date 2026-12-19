@@ -12,7 +12,7 @@ import topLevelAwait from 'vite-plugin-top-level-await'
 import { VitePWA } from 'vite-plugin-pwa'
 
 import tailwindcss from '@tailwindcss/vite'
-import { injectCoiGuard, routeNeedsCrossOriginIsolation } from './src/utils/crossOriginIsolation'
+import { injectCoiGuard, routeEmbedsCrossOriginVideo } from './src/utils/crossOriginIsolation'
 import { injectBootRecovery } from './src/utils/bootRecovery'
 
 /** Full git commit of the checkout being built, else GITHUB_SHA, else '' (unknown). */
@@ -253,11 +253,11 @@ function coiGuardHtml(): Plugin {
 }
 
 /**
- * Serves Cross-Origin-Embedder-Policy: require-corp on subresources and on
- * document navigations for routes that use SharedArrayBuffer
- * (COI_ROUTE_PREFIXES), leaving non-SAB HTML routes (such as Learn modules with
- * youtube-nocookie.com video embeds) free to mount cross-origin iframes in
- * Safari, Firefox, and Chrome during dev and preview.
+ * Serves Cross-Origin-Embedder-Policy: require-corp on every response EXCEPT
+ * document navigations to Learn lessons that embed a youtube-nocookie.com video
+ * (`routeEmbedsCrossOriginVideo`), keeping `/playground`, `/learn/entropy-randomness`,
+ * and all other routes cross-origin isolated (including WebKit/Safari) while
+ * allowing video lessons to mount cross-origin YouTube iframes in dev and preview.
  */
 function coiRouteHeaders(): Plugin {
   const applyCoep = (
@@ -270,7 +270,7 @@ function coiRouteHeaders(): Plugin {
     const isDocumentNavigation =
       dest === 'document' ||
       (!dest && accept.includes('text/html') && !/\.[a-z0-9]+$/i.test(pathname))
-    if (!isDocumentNavigation || routeNeedsCrossOriginIsolation(pathname)) {
+    if (!(isDocumentNavigation && routeEmbedsCrossOriginVideo(pathname))) {
       res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp')
     }
   }

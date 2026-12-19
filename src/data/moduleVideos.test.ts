@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
+import { routeNeedsCrossOriginIsolation } from '@/utils/crossOriginIsolation'
 import {
   MODULE_VIDEOS,
   PQCTODAY_YOUTUBE_CHANNEL_URL,
@@ -25,6 +26,10 @@ describe('moduleVideos registry', () => {
         `Unknown moduleId "${moduleId}" in MODULE_VIDEOS`
       ).toBe(true)
       expect(moduleId).not.toBe('quiz')
+      expect(
+        routeNeedsCrossOriginIsolation(`/learn/${moduleId}`),
+        `${moduleId} cannot both require SharedArrayBuffer COI and omit COEP for YouTube`
+      ).toBe(false)
       expect(entry.youtubeId, `${moduleId} youtubeId`).toMatch(YOUTUBE_ID_RE)
       expect(seenVideoIds.has(entry.youtubeId), `Duplicate youtubeId "${entry.youtubeId}"`).toBe(
         false

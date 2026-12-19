@@ -65,10 +65,12 @@ describe('CrossOriginIsolationGuard (in-app navigation into an isolation route)'
     expect(navigateTo).toHaveBeenCalledTimes(1)
   })
 
-  it('does nothing when the page is already isolated', () => {
+  it('does nothing when the page is already isolated and resets COI_RELOAD_KEY for future hops', () => {
+    sessionStorage.setItem(COI_RELOAD_KEY, '1')
     stubBrowser({ isolated: true, controller: true })
     const navigateTo = vi.fn()
     renderAt('/playground', navigateTo)
     expect(navigateTo).not.toHaveBeenCalled()
+    expect(sessionStorage.getItem(COI_RELOAD_KEY)).toBeNull()
   })
 })

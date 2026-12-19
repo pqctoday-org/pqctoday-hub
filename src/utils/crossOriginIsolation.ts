@@ -35,6 +35,8 @@
  * Learn module starts importing one of these without being listed here.
  */
 
+import { hasModuleVideo } from '../data/moduleVideos'
+
 /** Route prefixes (exact path, or path + "/…") that need cross-origin isolation. */
 export const COI_ROUTE_PREFIXES: readonly string[] = [
   '/playground',
@@ -52,10 +54,26 @@ export const COI_EXEMPT_ROUTES: readonly string[] = ['/playground/pqc-ssh-sim']
  *  prerender script also sets it to keep captures reload-free. */
 export const COI_RELOAD_KEY = 'coi-reload'
 
+/** sessionStorage key prefix: prevents reload loops if a host forces COEP even
+ *  on Learn video routes when dropping isolation for a YouTube embed. */
+export const COI_VIDEO_DROP_KEY = 'coi-video-drop'
+
 export function routeNeedsCrossOriginIsolation(pathname: string): boolean {
   const p = pathname.replace(/\/+$/, '') || '/'
   if (COI_EXEMPT_ROUTES.includes(p)) return false
   return COI_ROUTE_PREFIXES.some((x) => p === x || p.startsWith(`${x}/`))
+}
+
+/**
+ * Whether a route hosts a cross-origin `youtube-nocookie.com` video player on
+ * its Visual tab (`MODULE_VIDEOS`). Document navigations to these Learn lessons
+ * omit `Cross-Origin-Embedder-Policy` so the YouTube iframe loads in Safari,
+ * Firefox, and Chrome without COEP blocking, while every other route (including
+ * `/learn/entropy-randomness` and `/playground`) keeps COEP enabled.
+ */
+export function routeEmbedsCrossOriginVideo(pathname: string): boolean {
+  const m = /^\/learn\/([^/]+)\/?$/.exec(pathname)
+  return !!m && hasModuleVideo(m[1])
 }
 
 export interface IsolationEnv {

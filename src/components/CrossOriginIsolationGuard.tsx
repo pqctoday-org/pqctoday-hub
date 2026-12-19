@@ -33,6 +33,17 @@ export function CrossOriginIsolationGuard({
   useEffect(() => {
     // The native (Capacitor) shell registers no service worker to isolate it.
     if (isNativeApp()) return
+    // Once a document successfully reaches cross-origin isolation, reset the
+    // loop-guard flag so a later visit to an unisolated Learn video route can
+    // still re-isolate when navigating back into /playground or /simulation.
+    if (window.crossOriginIsolated === true) {
+      try {
+        sessionStorage.removeItem(COI_RELOAD_KEY)
+      } catch {
+        // storage blocked: ignore
+      }
+      return
+    }
     const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined
     const action = isolationNavigationAction({
       pathname: location.pathname,
