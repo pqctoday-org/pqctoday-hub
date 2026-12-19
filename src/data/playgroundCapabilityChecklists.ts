@@ -479,7 +479,7 @@ const SANDBOX_SCENARIO_CHECKLISTS: Record<string, PlaygroundCapabilitySpec> = {
   'sbx-ssh': {
     toolId: 'sbx-ssh',
     whatCheckEstablishes:
-      'Executes a containerized OpenSSH 10.5 session combining RFC 10042 `mlkem768x25519-sha256` KEX with HSM-backed `ML-DSA-65` and software composite `ML-DSA-44+Ed25519` authentication.',
+      'Executes a containerized OpenSSH 10.6p2 session combining RFC 10042 `mlkem768x25519-sha256` KEX with HSM-backed `ML-DSA-65` and software composite `ML-DSA-44+Ed25519` authentication.',
     sandboxLimitation:
       'Runs against a local container OpenSSH daemon without enterprise bastion jump-hosts, PAM, or hardware FIDO2/PIV tokens.',
     productionToolRequirements: [

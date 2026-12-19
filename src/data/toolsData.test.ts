@@ -474,6 +474,12 @@ describe('the move changed nothing a page shows', () => {
           if (rec?.module) tool.moduleLink = `/learn/${rec.module}`
         }
         if (tool.id === 'sbx-hsm-perf-bench') tool.category = 'HSM / PKCS#11'
+        // 4.251.0: the Sandbox runs OpenSSH 10.6p2, so its SSH scenario names 10.6 instead of 10.5.
+        if (tool.id === 'sbx-ssh') {
+          const lists = tool as unknown as { algorithms: string[]; keywords: string[] }
+          lists.algorithms = lists.algorithms.map((a) => a.replace('OpenSSH 10.5', 'OpenSSH 10.6'))
+          lists.keywords = lists.keywords.map((k) => k.replace('openssh 10.5', 'openssh 10.6'))
+        }
       }
     }
     if (key === 'businessTools') {
