@@ -122,6 +122,8 @@ describe('resolveLibraryRef — draft revisions', () => {
     ['draft-ietf-tls-mldsa-03', 'draft-ietf-tls-mldsa-06'],
     ['draft-ietf-tls-mldsa-04', 'draft-ietf-tls-mldsa-06'],
     ['draft-ietf-ipsecme-ikev2-mlkem-05', 'draft-ietf-ipsecme-ikev2-mlkem-09'],
+    // an adopted draft opens under its working-group name
+    ['draft-ietf-sidrops-pqc-rpki', 'draft-ietf-sidrops-pqc-rpki-00'],
     // newest revision the Library has when it lacks the cited one, or none is cited
     ['draft-ietf-tls-mldsa', 'draft-ietf-tls-mldsa-06'],
     ['draft-ietf-ipsecme-ikev2-mlkem-12', 'draft-ietf-ipsecme-ikev2-mlkem-09'],
@@ -170,11 +172,6 @@ describe('resolveLibraryRef — address-only matches', () => {
       'draft-westerbaan-dnssec-mldsa-04',
       'https://datatracker.ietf.org/doc/draft-westerbaan-dnssec-mldsa/',
       'Module-Lattice-Digital-Signature-Algorithm-for-DNSSEC',
-    ],
-    [
-      'draft-yoshikawa-sidrops-pqc-rpki-02',
-      'https://datatracker.ietf.org/doc/draft-yoshikawa-sidrops-pqc-rpki/',
-      'Post-Quantum-Signature-Algorithm-Profile-and-Migration-Consi',
     ],
   ])('%s opens %s by its address', (id, url, target) => {
     expect(resolveLibraryRef(id, url)).toBe(target)

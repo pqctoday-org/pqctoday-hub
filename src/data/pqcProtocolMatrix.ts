@@ -3313,7 +3313,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     id: 'rpki-bgpsec',
     name: 'RPKI / BGPsec',
     description:
-      'Resource Public Key Infrastructure (RPKI certs + ROAs) and BGPsec (per-AS-hop path signatures) — signature-only PKI mechanisms for routing security. RPKI has one very early individual (non-WG) PQC draft; BGPsec has none at all, and itself remains almost entirely undeployed.',
+      'Resource Public Key Infrastructure (RPKI certs + ROAs) and BGPsec (per-AS-hop path signatures) — signature-only PKI mechanisms for routing security. RPKI has one working-group draft, which reports post-quantum experiments and selects no algorithm; it leaves the BGPsec path signature out of scope. BGPsec itself remains almost entirely undeployed.',
     latestRelease: [
       {
         id: 'RFC-6480',
@@ -3336,11 +3336,11 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-yoshikawa-sidrops-pqc-rpki-02',
+        id: 'draft-ietf-sidrops-pqc-rpki-00',
         title:
-          'draft-yoshikawa-sidrops-pqc-rpki-02 — Post-Quantum Signature Profile for RPKI (individual, not WG-adopted)',
-        url: 'https://datatracker.ietf.org/doc/draft-yoshikawa-sidrops-pqc-rpki/',
-        date: '2026-08',
+          'draft-ietf-sidrops-pqc-rpki-00 — Post-Quantum Signature Experiments and Migration Considerations for RPKI (working-group draft, informational)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-sidrops-pqc-rpki/',
+        date: '2026-12-16',
       },
     ],
     dimensions: {
@@ -3355,7 +3355,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       pureSig: {
         value: 'experimental',
         stage: 'identified',
-        note: 'RPKI certs/ROAs are ordinary X.509 (RFC 5280) + CMS (RFC 6488) objects, so they could technically reuse the generic ML-DSA/SLH-DSA X.509 OIDs (RFC 9881/9909) — but no RPKI-specific draft proposes a pure-PQ profile; the one real draft targets composite only (see Hybrid). The real blocker is repository-scale bulk validation, not the certificate format: every relying party fetches and re-validates the ENTIRE global repository, and a SIDN Labs thesis measured this growing from ~838 MB (RSA-2048) to 3+ GB at ML-DSA-44 and 6.7–14 GB (judged impractical) at SLH-DSA.',
+        note: 'RPKI certs/ROAs are ordinary X.509 (RFC 5280) + CMS (RFC 6488) objects, so they could technically reuse the generic ML-DSA/SLH-DSA X.509 OIDs (RFC 9881/9909) — but no RPKI-specific profile exists. The working-group draft (see Hybrid) tested repositories signed with pure ML-DSA-65 and does not propose them for production. The real blocker is repository-scale bulk validation, not the certificate format: every relying party fetches and re-validates the ENTIRE global repository, and a SIDN Labs thesis estimated this growing from ~838 MB (RSA-2048) to 3+ GB at ML-DSA-44 and 6.7–14 GB (judged impractical) at SLH-DSA.',
         refs: [
           {
             kind: 'rfc',
@@ -3393,17 +3393,18 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridSig: {
         value: 'draft',
-        stage: 'individual-draft',
+        stage: 'wg-document',
         stageNote:
-          'Individual submission (draft-yoshikawa-sidrops-pqc-rpki-02, posted 2026-08) — not adopted by the SIDROPS working group, no IESG standing',
-        note: 'Proposes Composite ML-DSA-65 + ECDSA-P256 for RPKI certificates. Explicitly flags open questions: HSM readiness, untested RRDP snapshot/delta size impact, no Krill/relying-party integration yet. BGPsec path signatures have NO PQC work of any kind, chartered or individual — and BGPsec itself remains almost entirely undeployed in production networks (unlike RPKI ROA validation, which covers ~50%+ of routes), which independent sources cite as the reason nobody is prioritizing BGPsec-specific PQC engineering.',
+          'Adopted by the SIDROPS working group on 2026-12-14 and republished as draft-ietf-sidrops-pqc-rpki-00 (2026-12-16). Intended status is Informational: it reports experiments and defines no algorithm profile',
+        note: 'Tests Composite ML-DSA-65 + ECDSA-P256 in RPKI certificates, CRLs, manifests and ROAs, and says this choice is not a recommendation for production. Experimental extensions to rpki-client and Routinator validated the test repositories, but both use the same OpenSSL and composite provider, so this is not independent interoperability evidence. An experimental Krill extension issued a composite child CA below an RSA parent. The draft projects one observed repository growing from 1.017 GiB (RSA-2048) to 4.825 GiB with the composite suite. HSM support is listed as not yet implemented or incomplete. The BGPsec UPDATE signature is out of scope; BGPsec itself remains almost entirely undeployed in production networks (unlike RPKI ROA validation, which covers ~50%+ of routes).',
         refs: [
           {
             kind: 'draft',
-            id: 'draft-yoshikawa-sidrops-pqc-rpki',
-            title: 'Post-Quantum Signature Profile for RPKI (individual)',
-            url: 'https://datatracker.ietf.org/doc/draft-yoshikawa-sidrops-pqc-rpki/',
-            publishedOn: '2026-08',
+            id: 'draft-ietf-sidrops-pqc-rpki',
+            title:
+              'Post-Quantum Signature Experiments and Migration Considerations for RPKI (working-group draft)',
+            url: 'https://datatracker.ietf.org/doc/draft-ietf-sidrops-pqc-rpki/',
+            publishedOn: '2026-12-16',
           },
           {
             kind: 'rfc',
@@ -3421,7 +3422,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     playgrounds: [],
     liveDeployments: [],
     noDeploymentReason:
-      "No RIR (RIPE NCC, ARIN, APNIC) or router vendor (Cisco, Juniper) has announced a PQC-RPKI or PQC-BGPsec pilot. The only PQC-RPKI work anywhere is a single researcher's (SIDN Labs) proof-of-concept patch to Routinator + Krill, published as an MSc thesis — not a production or RIR-run pilot — plus the one five-day-old individual IETF draft above. BGPsec-specific PQC work does not exist at all, consistent with BGPsec's own near-zero real-world deployment despite being standardized since 2017.",
+      'We have found no PQC-RPKI or PQC-BGPsec pilot announced by an RIR (RIPE NCC, ARIN, APNIC) or router vendor (Cisco, Juniper). The public work we have found is research: a SIDN Labs MSc thesis with a proof-of-concept patch to Routinator and Krill, and the test repositories in the working-group draft above, which used experimental extensions to rpki-client, Routinator and Krill. BGPsec has near-zero real-world deployment despite being standardized since 2017.',
     sources: [
       {
         label: 'SIDN Labs — Post-Quantum Cryptography for the RPKI',
