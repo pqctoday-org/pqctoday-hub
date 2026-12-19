@@ -41,7 +41,7 @@ const LEVELS: { id: WorldLevel; label: string; hint: string }[] = [
 // The globe runs in its own frame, so its Layers, Map records, Country detail, and Site detail
 // drawers cannot stack cleanly alongside the floating level switcher: hide the switcher while open.
 const OPEN_PANEL_SELECTOR =
-  '#toggle-layers[aria-expanded="true"], #toggle-records[aria-expanded="true"], #country-detail[data-open], #country-record-detail[data-open], #record-detail[data-open], #country-detail:not([hidden]).open, #country-record-detail:not([hidden]).open, #record-detail:not([hidden]).open'
+  '#toggle-layers[aria-expanded="true"], #toggle-records[aria-expanded="true"], #country-record-detail[data-open], #record-detail[data-open], #country-record-detail:not([hidden]).open, #record-detail:not([hidden]).open'
 
 /** The Globe's ids are short slugs or WS-xxxx site IDs; anything else in a message is not counted. */
 const isId = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]{1,200}$/.test(v)
@@ -316,19 +316,6 @@ function WorldScene() {
             { replace: true }
           )
         }
-        return
-      }
-      if (data?.type === 'pqc-world-country-opened' && typeof data.country === 'string') {
-        setParams(
-          (prev) => {
-            const p = new URLSearchParams(prev)
-            if (data.country) p.set('country', data.country)
-            else p.delete('country')
-            p.delete('site')
-            return p
-          },
-          { replace: true }
-        )
         return
       }
       if (data?.type === 'pqc-world-site-opened') {
