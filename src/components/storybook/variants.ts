@@ -66,7 +66,7 @@ export const storyButtonVariants = cva(
 export const chipVariants = cva('inline-flex items-center gap-1 font-medium text-xs leading-none', {
   variants: {
     interactive: {
-      true: `min-h-[30px] px-3 py-1 rounded-full type-small border border-transparent bg-muted text-foreground cursor-pointer transition-colors duration-120 hover:bg-muted-strong ${focusRing} aria-pressed:bg-highlight aria-pressed:text-foreground aria-pressed:border-highlight-border`,
+      true: `min-h-[30px] px-3 py-1 rounded-[4px] type-small border border-transparent bg-muted text-foreground cursor-pointer transition-colors duration-120 hover:bg-muted-strong ${focusRing} aria-pressed:bg-highlight aria-pressed:text-foreground aria-pressed:border-highlight-border`,
       false: 'px-2 py-0.5 rounded-[4px] bg-chip text-chip-foreground',
     },
   },

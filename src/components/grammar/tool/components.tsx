@@ -82,7 +82,7 @@ export function ToolBriefCard({
       aria-label="What you will do"
       data-tool-brief
       className={cn(
-        'flex flex-col gap-1.5 rounded-2xl border border-border bg-card px-3.5 py-2',
+        'flex flex-col gap-1.5 border-y border-border bg-transparent py-2.5',
         className
       )}
     >

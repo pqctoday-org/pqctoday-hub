@@ -175,7 +175,7 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
               text={pageActions?.shareText ?? shareForRoute?.text}
               url={pageActions?.url}
               variant="icon"
-              buttonClassName={mobileIconButton}
+              buttonClassName={cn(mobileIconButton, 'max-[429px]:hidden')}
             />
 
             {pageIdForRoute && (

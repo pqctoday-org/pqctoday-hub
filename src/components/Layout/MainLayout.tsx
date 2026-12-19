@@ -878,7 +878,30 @@ export const MainLayout = () => {
   const isMoreActive = mobileSheetAllPaths.some((p) => isPathActive(p))
 
   // ── Top bar data ───────────────────────────────────────────────────────────
-  const currentLabel = NAV_PATH_LABELS[location.pathname] ?? 'PQC Today'
+  const formatSubPath = (slug: string) =>
+    slug
+      .split('-')
+      .filter(Boolean)
+      .map((w) =>
+        /^(pqc|tls|ssh|kms|hsm|pki|jwt|api|oid|cbom|kmip|tpm|5g|iot)$/i.test(w)
+          ? w.toUpperCase()
+          : w.charAt(0).toUpperCase() + w.slice(1)
+      )
+      .join(' ')
+  const currentLabel = (() => {
+    const direct = NAV_PATH_LABELS[location.pathname]
+    if (direct) return direct
+    if (location.pathname.startsWith('/learn/')) {
+      return `Learn / ${formatSubPath(location.pathname.slice('/learn/'.length).split('/')[0] ?? '')}`
+    }
+    if (location.pathname.startsWith('/playground/')) {
+      return `Playground / ${formatSubPath(location.pathname.slice('/playground/'.length).split('/')[0] ?? '')}`
+    }
+    if (location.pathname.startsWith('/business/tools/')) {
+      return `Business Tools / ${formatSubPath(location.pathname.slice('/business/tools/'.length).split('/')[0] ?? '')}`
+    }
+    return 'PQC Today'
+  })()
   const pageActions = usePageActionsStore((s) => s.current)
   // Merged persona + region/industry summary (2026-08-01 follow-up: "merge
   // the persona filtering in one drop down" / "become a persona dropdown") —

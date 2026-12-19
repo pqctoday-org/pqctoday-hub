@@ -139,7 +139,7 @@ function NativeLessonSchematic({
         <svg
           role="img"
           aria-label={alt}
-          viewBox="0 0 420 210"
+          viewBox="0 0 472 210"
           className="h-auto w-full"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"

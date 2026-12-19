@@ -147,6 +147,7 @@ export function useLessonHeader({
               emphasis="quiet"
               dense
               onClick={() => useShellChromeStore.getState().toggleFocusMode()}
+              className="hidden lg:inline-flex"
             >
               Focus
             </RoleButton>
