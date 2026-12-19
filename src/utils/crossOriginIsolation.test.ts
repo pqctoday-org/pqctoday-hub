@@ -25,7 +25,6 @@ describe('routeEmbedsCrossOriginVideo', () => {
       '/learn/quantum-threats',
       '/learn/hybrid-crypto',
       '/learn/tls-basics',
-      '/learn/crypto-product-certification',
       '/learn/arch-quantum-impact',
       '/learn/homomorphic-encryption',
       '/learn/pqc-hw-acceleration',
