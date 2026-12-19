@@ -49,15 +49,16 @@ test.describe('VPN workshop option sets, sessions and download', () => {
     test.setTimeout(480_000)
     await open(page, '/playground/vpn-sim?vpnPreset=cnsa2')
     const checks = page.locator('[data-testid="vpn-cnsa-checks"]')
-    await expect(checks.locator('[data-state="match"]')).toHaveCount(5)
+    await expect(checks.locator('[data-state="match"]')).toHaveCount(6)
     await certRun(page)
     for (const role of ['initiator', 'responder'] as Role[]) {
       const log = await peerLog(page, role)
       expect(log).toContain(
         'selected proposal: IKE:AES_GCM_16_256/PRF_HMAC_SHA2_384/ECP_384/KE1_ML_KEM_1024'
       )
-      // Fixed in the engine, and the page says so (ESP_PROPOSAL in vpn/ikeSuite.ts).
-      expect(log).toMatch(/selected proposal: ESP:AES_CBC_256\/HMAC_SHA2_256_128/)
+      // The engine's default, and the page says so (ESP_PROPOSAL in vpn/ikeSuite.ts).
+      expect(log).toContain('selected proposal: ESP:AES_GCM_16_256/NO_EXT_SEQ')
+      expect(log).not.toContain('selected proposal: ESP:AES_CBC')
       expect(log).toMatch(/authentication of '[^']+' with ML_DSA_87 successful/)
     }
   })

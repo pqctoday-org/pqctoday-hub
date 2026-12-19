@@ -452,9 +452,9 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             8784 because it enters the key schedule earlier. An IKE SA rekey must include a KE
             payload, and that payload uses ML-KEM-1024 itself. The draft says the suite does not fit
             every use case, so other data owners should make their own risk assessment. Step 1 can
-            run the IKE algorithms and ML-DSA-87 certificates. Two parts differ from the draft
-            there: ESP is fixed to AES-256-CBC with HMAC-SHA-256, and a rekey uses a classical
-            exchange followed by ML-KEM.
+            run the IKE algorithms and ML-DSA-87 certificates. ESP uses AES-256-GCM there in every
+            run. One part differs from the draft: a rekey uses a classical exchange followed by
+            ML-KEM.
           </p>
         </div>
       </section>

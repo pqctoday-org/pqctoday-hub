@@ -26,10 +26,10 @@ export function classicalGroupLabel(suite: IkeSuite = 'default'): string {
 }
 
 /**
- * The IPsec (ESP) algorithms every run negotiates. The engine sets them itself, so no choice on the
- * page changes them: AES-256-CBC with HMAC-SHA-256.
+ * The IPsec (ESP) algorithm every run negotiates: AES-256-GCM with a 16 B tag. It is the engine's
+ * default, so no choice on the page changes it.
  */
-export const ESP_PROPOSAL = 'aes256-sha256'
+export const ESP_PROPOSAL = 'aes256gcm16'
 
 export interface CnsaCheck {
   label: string
@@ -66,8 +66,8 @@ export function cnsaChecks(choices: {
     },
     {
       label: 'IPsec (ESP) encryption',
-      requirement: 'AES-256-GCM; this build always uses AES-256-CBC with HMAC-SHA-256',
-      ok: false,
+      requirement: 'AES-256-GCM, which every run here uses',
+      ok: true,
     },
   ]
 }
