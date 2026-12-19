@@ -74,16 +74,31 @@ const PQC_TERM_RE =
 const NOT_A_LIST_RE =
   /\b(?:should|choose|choosing|pick|picking|select|selecting|recommend\w*|best|better|compare|comparison|versus|vs\.?|differences?|how\s+(?:do|does|can|could|to|should|would)|fips[- ]?140\w*|validated|validation|certif\w+|cmvp|acvp|cves?|vulnerab\w+|what\s+is|what's|what\s+are\s+the\s+(?:risks?|benefits?|advantages?)|who\s+(?:makes|maintains|wrote)|why|license[ds]?|licen[cs]es?|open[- ]source|commercial|free)\b/i
 
-/** The algorithm a question names, with the words a catalogue entry may use for it. */
-const ALGORITHMS: ReadonlyArray<{ name: string; ask: RegExp; recorded: RegExp }> = [
-  { name: 'ML-KEM', ask: /ml-?kem|kyber|fips\s*203/i, recorded: /ml-?kem|kyber|fips\s*203/i },
-  { name: 'ML-DSA', ask: /ml-?dsa|dilithium|fips\s*204/i, recorded: /ml-?dsa|dilithium|fips\s*204/i },
-  { name: 'SLH-DSA', ask: /slh-?dsa|sphincs|fips\s*205/i, recorded: /slh-?dsa|sphincs|fips\s*205/i },
-  { name: 'FN-DSA', ask: /fn-?dsa|falcon|fips\s*206/i, recorded: /fn-?dsa|falcon|fips\s*206/i },
-  { name: 'HQC', ask: /\bhqc\b/i, recorded: /\bhqc\b/i },
-  { name: 'XMSS', ask: /\bxmss\b/i, recorded: /\bxmss\b/i },
-  { name: 'LMS', ask: /\blms\b/i, recorded: /\blms\b/i },
+/**
+ * The algorithm a question names, with the words a catalogue entry may use for it. The pre-standard name is kept apart:
+ * an entry that records only Kyber is not a record of ML-KEM, so it is listed only when the question says Kyber.
+ */
+const ALGORITHMS: ReadonlyArray<{ name: string; standard: RegExp; older?: RegExp; olderName?: string }> = [
+  { name: 'ML-KEM', standard: /ml-?kem|fips\s*203/i, older: /kyber/i, olderName: 'Kyber' },
+  { name: 'ML-DSA', standard: /ml-?dsa|fips\s*204/i, older: /dilithium/i, olderName: 'Dilithium' },
+  { name: 'SLH-DSA', standard: /slh-?dsa|fips\s*205/i, older: /sphincs/i, olderName: 'SPHINCS+' },
+  // FIPS 206 is still a draft, so entries use both names for the one algorithm.
+  { name: 'FN-DSA', standard: /fn-?dsa|falcon|fips\s*206/i },
+  { name: 'HQC', standard: /\bhqc\b/i },
+  { name: 'XMSS', standard: /\bxmss\b/i },
+  { name: 'LMS', standard: /\blms\b/i },
 ]
+
+/** A part of an entry that says an algorithm is absent or still to come ("SLH-DSA is NOT supported", "not ML-DSA"). */
+const ABSENT_RE =
+  /\b(?:not|no|without|lacks?|excludes?|excluding|excluded|except|planned|roadmap|future|upcoming|pending|removed)\b/i
+
+/** Whether the entry records the algorithm as present: named in a part that does not say it is absent or planned. */
+function recordsAlgorithm(p: { support: string; algorithms: string[] }, wanted: RegExp): boolean {
+  const parts = p.support.split(/[;()]|\.\s|\s—\s/).filter((part) => wanted.test(part))
+  if (parts.length) return parts.some((part) => !ABSENT_RE.test(part))
+  return p.algorithms.some((a) => wanted.test(a))
+}
 
 /** How many products the answer lists, and how many characters of a recorded entry it quotes. */
 export const LIST_CAP = 10
@@ -159,15 +174,18 @@ export function queryProductList(
   const inKind = productsOf(core).filter((p) => subject.categories.includes(p.category))
   if (!inKind.length) return null
 
-  const algo = ALGORITHMS.filter((a) => a.ask.test(question))
+  const algo = ALGORITHMS.filter((a) => a.standard.test(question) || a.older?.test(question))
   if (algo.length > 1) return null
-  const wanted = algo[0]
+  const asked = algo[0]
+  // A question that says Kyber, not ML-KEM, is answered with the entries that record Kyber.
+  const byOlderName = Boolean(asked?.older && !asked.standard.test(question))
+  const wanted = asked && {
+    name: byOlderName ? (asked.olderName ?? asked.name) : asked.name,
+    recorded: byOlderName ? (asked.older as RegExp) : asked.standard,
+  }
   const supporting = inKind.filter((p) => isYes(p.support))
   const matching = wanted
-    ? supporting.filter(
-        (p) =>
-          wanted.recorded.test(p.support) || p.algorithms.some((a) => wanted.recorded.test(a))
-      )
+    ? supporting.filter((p) => recordsAlgorithm(p, wanted.recorded))
     : supporting
   const sortKey = (p: Product) => p.name.replace(/^[^A-Za-z0-9]+/, '').toLowerCase()
   const sorted = [...matching].sort((a, b) => sortKey(a).localeCompare(sortKey(b)))

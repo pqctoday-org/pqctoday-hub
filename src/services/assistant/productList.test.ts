@@ -71,6 +71,43 @@ describe('product list reader', () => {
     }
   })
 
+  it('lists a product for an algorithm only when its entry records that algorithm as present', () => {
+    const entry = (id: string, support: string, algorithms: string[] = []) => ({
+      id: `PRD:${id}`,
+      type: 'product',
+      label: id,
+      link: `/migrate?product=${id}`,
+      fields: {
+        category_name: 'Cryptographic Libraries',
+        pqc_support: support,
+        algorithms_available: algorithms,
+      },
+    })
+    const small = {
+      ...core,
+      records: [
+        entry('has', 'Yes (ML-KEM, SLH-DSA)'),
+        entry('denied', 'Yes (ML-KEM/FIPS 203). SLH-DSA/FIPS 205 is NOT supported', ['SLH-DSA']),
+        entry('planned', 'Yes (ML-KEM; SLH-DSA planned)'),
+        entry('kyber', 'Yes (Kyber-512, Round 3; not FIPS 203 ML-KEM)'),
+        entry('falcon', 'Yes (Falcon-512)'),
+      ],
+    } as unknown as KnowledgeCore
+    const names = (q: string) =>
+      queryProductList(q, small, coreIds)!.comparison.rows.map((r) => r.label)
+    expect(names('Which libraries support SLH-DSA?')).toEqual(['has'])
+    expect(names('Which libraries support ML-KEM?')).toEqual(['denied', 'has', 'planned'])
+    expect(names('Which libraries support Kyber?')).toEqual(['kyber'])
+    expect(names('Which libraries support FN-DSA?')).toEqual(['falcon'])
+  })
+
+  it('leaves real products that say "not supported" out of the list', () => {
+    const { value } = queryProductList('Which libraries support SLH-DSA?', core, coreIds)!
+    expect(value).not.toContain('X-CUBE-PQC')
+    const all = queryProductList('Which VPN products support ML-KEM?', core, coreIds)!
+    expect(all.comparison.rows.map((r) => r.label).join()).not.toMatch(/Rosenpass|IVPN/)
+  })
+
   it('states the true total and caps the list', () => {
     const hit = queryProductList('Which cryptographic libraries support PQC?', core, coreIds)!
     const yes = core.records.filter(
