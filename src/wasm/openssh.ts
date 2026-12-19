@@ -2,7 +2,7 @@
 //
 // openssh.ts — softhsmv3-driven SSH handshake engine.
 //
-// Replaces the old Web Worker / SharedArrayBuffer approach with direct calls
+// Replaces the old Web Worker / shared-memory approach with direct calls
 // to softhsmv3 PKCS#11 helpers.  All key material is generated inside the
 // token; private key bytes never leave the HSM boundary.
 
@@ -271,7 +271,7 @@ export const SSH_KEX_OPTIONS: ReadonlyArray<{
  */
 export function mlkemClientShareProblem(share: Uint8Array, expectedBytes: number): string | null {
   if (share.length !== expectedBytes) {
-    return `C_INIT is ${share.length} bytes, expected ${expectedBytes}`
+    return `C_INIT is ${share.length} B, expected ${expectedBytes} B`
   }
   for (let i = 0; i + 2 < share.length - 32; i += 3) {
     const first = share[i] | ((share[i + 1] & 0x0f) << 8)

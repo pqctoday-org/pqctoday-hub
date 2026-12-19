@@ -599,7 +599,16 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     id: 'pqc-ssh-sim',
     description:
       'Compare byte sizes and timings from bundled modified OpenSSH handshake samples and modeled token-operation traces. Experimental PQC authentication requires matching peer and build support.',
-    algorithms: ['ML-KEM-768', 'X25519', 'ML-DSA-65', 'ssh-mldsa-65', 'PKCS#11'],
+    algorithms: [
+      'ML-KEM-768',
+      'X25519',
+      'ML-DSA-65',
+      'ssh-mldsa-65',
+      'SLH-DSA-SHA2-128s',
+      'ssh-mldsa44-ed25519',
+      'sntrup761x25519-sha512',
+      'PKCS#11',
+    ],
     icon: Terminal,
     moduleLink: '/learn/vpn-ssh-pqc',
     keywords: [
@@ -617,10 +626,10 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'mldsa65',
       'userauth',
     ],
-    requires: ['sab', 'threads', 'chromium'],
+    requires: ['chromium'],
     intro: {
       whatYouWillDo:
-        'Pick a PQC KEX (hybrid or pure ML-KEM) and an ML-DSA or SLH-DSA host key, press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.',
+        'Pick a PQC KEX (an ML-KEM or NTRU Prime hybrid, or ML-KEM alone) and a host key (ML-DSA, SLH-DSA, the hybrid ssh-mldsa44-ed25519 of OpenSSH 10.6, or a classical key), or use the CNSA 2.0 profile button. Press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.',
       workedExample:
         'With the default mlkem768x25519-sha256 + ssh-mldsa-65 a real OpenSSH handshake runs: the log reports host and user C_Sign sizes and auth time, and the comparison bars show host pubkey, signature and KEX share bytes.',
     },

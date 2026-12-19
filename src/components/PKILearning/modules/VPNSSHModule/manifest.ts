@@ -13,6 +13,7 @@ const manifest: ModuleManifest = {
     { id: 'ikev2-downgrade-prevention', label: 'Downgrade Prevention' },
     { id: 'ikev2-who-ships', label: 'Who Ships Hybrid IKEv2 Today' },
     { id: 'ssh', label: 'SSH Key Exchange with PQC' },
+    { id: 'ssh-who-ships', label: 'Who Ships Post-Quantum SSH Today' },
     { id: 'wireguard', label: 'WireGuard & PQC' },
     { id: 'protocol-size-impact', label: 'Protocol Size Impact' },
     { id: 'authentication-missing-half', label: 'Authentication: The Missing Half' },

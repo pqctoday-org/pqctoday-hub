@@ -22,6 +22,7 @@ const selections: ConfigSelection[] = [
     options: [
       { value: 'classical', label: 'Classical' },
       { value: 'hybrid', label: 'Hybrid' },
+      { value: 'hybrid-keys', label: 'Hybrid key exchange and hybrid keys (10.6+)' },
       { value: 'pure-pqc', label: 'PQC only (no classical fallback)' },
     ],
     defaultValue: 'hybrid',
@@ -30,6 +31,7 @@ const selections: ConfigSelection[] = [
 
 function modeLabel(mode: string): string {
   if (mode === 'pure-pqc') return 'PQC Only, No Classical Fallback'
+  if (mode === 'hybrid-keys') return 'Hybrid Key Exchange and Hybrid Keys'
   if (mode === 'hybrid') return 'Hybrid Mode'
   return 'Classical Mode'
 }
@@ -78,6 +80,35 @@ HostKeyAlgorithms ssh-ed25519,rsa-sha2-512
 
 # Accepted public key algorithms for client authentication
 PubkeyAcceptedAlgorithms ssh-ed25519,rsa-sha2-512
+
+# Disable older MACs and ciphers
+Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com`
+    )
+  }
+
+  if (mode === 'hybrid-keys') {
+    return (
+      header +
+      `# Requires OpenSSH 10.6+ on this server
+# Create the hybrid host key once, before you use this file:
+#   sudo ssh-keygen -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key
+
+# Host keys: ML-DSA-44 + Ed25519, plus Ed25519 for clients older than 10.6
+HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+
+# Key exchange algorithms — hybrid PQC + classical, in preference order
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+
+# Host key algorithms for server identity
+# ssh-mldsa44-ed25519: composite signature from an Internet-Draft
+#   (draft-ietf-sshm-composite-sigs), enabled in OpenSSH 10.6
+HostKeyAlgorithms ssh-mldsa44-ed25519,ssh-ed25519
+
+# Accepted public key algorithms for client authentication
+# Remove ssh-ed25519 once every user has a hybrid key
+PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,ssh-ed25519
 
 # Disable older MACs and ciphers
 Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
@@ -163,6 +194,33 @@ Host *
     )
   }
 
+  if (mode === 'hybrid-keys') {
+    return (
+      header +
+      `# Requires OpenSSH 10.6+ on this client
+# Create the hybrid user key once, then add the .pub line to
+# ~/.ssh/authorized_keys on the server:
+#   ssh-keygen -t mldsa44-ed25519 -f ~/.ssh/id_mldsa44_ed25519
+
+Host *
+    # Key exchange algorithms — hybrid PQC + classical, in preference order
+    KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+
+    # Host key algorithms the client will accept from servers
+    # ssh-ed25519 stays for servers older than 10.6
+    HostKeyAlgorithms ssh-mldsa44-ed25519,ssh-ed25519
+
+    # Public keys for client authentication, hybrid key first
+    IdentityFile ~/.ssh/id_mldsa44_ed25519
+    IdentityFile ~/.ssh/id_ed25519
+    PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,ssh-ed25519
+
+    # Preferred ciphers and MACs
+    Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
+    MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com`
+    )
+  }
+
   // pure-pqc
   return (
     header +
@@ -210,7 +268,9 @@ const SSH_PACK: ConfigPackOptions = {
         : 'OpenSSH server (sshd_config)',
     profile: modeLabel(values.mode ?? 'hybrid').replace(/ Mode$/, ''),
     doesNotChange:
-      'Host and user authentication: key exchange only; host and user keys stay as configured',
+      values.mode === 'hybrid-keys'
+        ? 'Existing keys: the hybrid host and user keys must be created first, and Ed25519 stays accepted as a fallback'
+        : 'Host and user authentication: key exchange only; host and user keys stay as configured',
   }),
 }
 
@@ -225,7 +285,7 @@ export const SSHConfigGenerator: React.FC = () => {
   return (
     <OpsConfigGenerator
       title="PQC SSH Config Generator"
-      description="Generate SSH server and client configurations with post-quantum key exchange support."
+      description="Generate SSH server and client configurations with post-quantum key exchange and, from OpenSSH 10.6, hybrid host and user keys."
       selections={stableSelections}
       generateConfig={stableGenerateConfig}
       pack={SSH_PACK}

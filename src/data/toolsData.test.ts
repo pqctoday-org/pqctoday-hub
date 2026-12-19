@@ -541,6 +541,25 @@ describe('the move changed nothing a page shows', () => {
           if (rec?.module) tool.moduleLink = `/learn/${rec.module}`
         }
         if (tool.id === 'sbx-hsm-perf-bench') tool.category = 'HSM / PKCS#11'
+        // Dec 2026: the SSH simulator lists the NTRU Prime and hybrid-key choices it offers, and
+        // no longer asks for shared memory, which its OpenSSH build never used.
+        if (tool.id === 'pqc-ssh-sim') {
+          const ssh = tool as unknown as {
+            algorithms: string[]
+            requires: string[]
+            intro: { whatYouWillDo: string }
+          }
+          ssh.algorithms.splice(
+            ssh.algorithms.indexOf('PKCS#11'),
+            0,
+            'SLH-DSA-SHA2-128s',
+            'ssh-mldsa44-ed25519',
+            'sntrup761x25519-sha512'
+          )
+          ssh.requires = ['chromium']
+          ssh.intro.whatYouWillDo =
+            'Pick a PQC KEX (an ML-KEM or NTRU Prime hybrid, or ML-KEM alone) and a host key (ML-DSA, SLH-DSA, the hybrid ssh-mldsa44-ed25519 of OpenSSH 10.6, or a classical key), or use the CNSA 2.0 profile button. Press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.'
+        }
       }
     }
     if (key === 'businessTools') {

@@ -562,7 +562,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stage: 'rfc-published',
         stageNote:
           'RFC 9941 (sntrup761x25519-sha512, Informational) published 2026-04. RFC 10042 (Informational, August 2026) defines three ML-KEM hybrids: mlkem768x25519-sha256, mlkem768nistp256-sha256 and mlkem1024nistp384-sha384. All four names are in the IANA registry as SHOULD.',
-        note: 'OpenSSH implements sntrup761x25519-sha512 and mlkem768x25519-sha256; stock OpenSSH 10.6 does not implement the two NIST-curve hybrids of RFC 10042.',
+        note: 'OpenSSH 10.6p2 implements three of the four: sntrup761x25519-sha512 and mlkem768x25519-sha256 by default, and mlkem768nistp256-sha256, which is off by default. It does not implement mlkem1024nistp384-sha384.',
         refs: [
           {
             kind: 'rfc',

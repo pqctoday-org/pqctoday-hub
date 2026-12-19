@@ -11,10 +11,11 @@
  * for the real markers:
  *
  *   sab      — a `SharedArrayBuffer` reference
- *   threads  — an import of a pthread-built engine under wasm/{strongswan,openssh}
+ *   threads  — an import of a pthread-built engine under wasm/strongswan (the
+ *              OpenSSH build is single-threaded)
  *   chromium — ChromiumGateBanner / useChromiumGate / detectBrowser
  *
- * A first version of this scan matched /strongswan|openssh/ anywhere and lit up
+ * A first version of this scan matched the engine names anywhere and lit up
  * 11 tools through data/pqcProtocolMatrix.ts, which merely lists those protocols
  * as data. Hence the import-shaped patterns: the marker has to be the tool
  * *using* the engine, not mentioning its name.
@@ -62,7 +63,7 @@ const MARKERS: { req: ToolRuntimeRequirement; re: RegExp }[] = [
   { req: 'chromium', re: /ChromiumGateBanner|useChromiumGate|detectBrowser/ },
   {
     req: 'threads',
-    re: /(?:from\s+'|import\(')(?:@\/)?(?:[^']*\/)?wasm\/(?:strongswan|openssh)[^']*'/,
+    re: /(?:from\s+'|import\(')(?:@\/)?(?:[^']*\/)?wasm\/strongswan[^']*'/,
   },
 ]
 

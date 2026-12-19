@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { formatBytes } from '@/lib/format'
 export type SSHKexAlgorithm =
-  'curve25519-sha256' | 'sntrup761x25519-sha512' | 'mlkem768x25519-sha256'
+  | 'curve25519-sha256'
+  | 'sntrup761x25519-sha512'
+  | 'mlkem768x25519-sha256'
+  | 'mlkem768nistp256-sha256'
+  | 'mlkem1024nistp384-sha384'
+  | 'mlkem512-sha256'
+  | 'mlkem768-sha256'
+  | 'mlkem1024-sha384'
 
 export interface SSHKexConfig {
   id: SSHKexAlgorithm
@@ -64,6 +71,66 @@ export const SSH_KEX_ALGORITHMS: SSHKexConfig[] = [
     rfcOrDraft: 'RFC 10042 (Aug 2026)',
     quantumSafe: true,
   },
+  {
+    id: 'mlkem768nistp256-sha256',
+    label: 'mlkem768nistp256-sha256',
+    description:
+      'Hybrid ML-KEM-768 + NIST P-256 key exchange, for sites that must use a NIST curve. OpenSSH 10.6p2 implements it but leaves it out of its default list, so an administrator has to add it to KexAlgorithms.',
+    classicalComponent: 'ECDH on NIST P-256',
+    pqcComponent: 'ML-KEM-768 (FIPS 203)',
+    hashFunction: 'SHA-256',
+    opensshVersion: '10.6p2 (off by default)',
+    rfcOrDraft: 'RFC 10042 (Aug 2026)',
+    quantumSafe: true,
+  },
+  {
+    id: 'mlkem1024nistp384-sha384',
+    label: 'mlkem1024nistp384-sha384',
+    description:
+      'Hybrid ML-KEM-1024 + NIST P-384 key exchange, the largest of the three RFC 10042 methods. OpenSSH 10.6p2 does not implement it.',
+    classicalComponent: 'ECDH on NIST P-384',
+    pqcComponent: 'ML-KEM-1024 (FIPS 203)',
+    hashFunction: 'SHA-384',
+    opensshVersion: 'Not in 10.6p2',
+    rfcOrDraft: 'RFC 10042 (Aug 2026)',
+    quantumSafe: true,
+  },
+  {
+    id: 'mlkem512-sha256',
+    label: 'mlkem512-sha256',
+    description:
+      'ML-KEM-512 alone, with no classical exchange behind it. Defined in an Internet-Draft, not a standard.',
+    classicalComponent: null,
+    pqcComponent: 'ML-KEM-512 (FIPS 203)',
+    hashFunction: 'SHA-256',
+    opensshVersion: 'Not in 10.6p2',
+    rfcOrDraft: 'draft-harrison-sshm-mlkem-04',
+    quantumSafe: true,
+  },
+  {
+    id: 'mlkem768-sha256',
+    label: 'mlkem768-sha256',
+    description:
+      'ML-KEM-768 alone, with no classical exchange behind it. Defined in an Internet-Draft, not a standard.',
+    classicalComponent: null,
+    pqcComponent: 'ML-KEM-768 (FIPS 203)',
+    hashFunction: 'SHA-256',
+    opensshVersion: 'Not in 10.6p2',
+    rfcOrDraft: 'draft-harrison-sshm-mlkem-04',
+    quantumSafe: true,
+  },
+  {
+    id: 'mlkem1024-sha384',
+    label: 'mlkem1024-sha384',
+    description:
+      'ML-KEM-1024 alone, with no classical exchange behind it. Defined in an Internet-Draft; the draft CNSA 2.0 profile for SSH requires this method.',
+    classicalComponent: null,
+    pqcComponent: 'ML-KEM-1024 (FIPS 203)',
+    hashFunction: 'SHA-384',
+    opensshVersion: 'Not in 10.6p2',
+    rfcOrDraft: 'draft-harrison-sshm-mlkem-04',
+    quantumSafe: true,
+  },
 ]
 
 export const SSH_KEX_SIZES: SSHKexSizes[] = [
@@ -101,7 +168,69 @@ export const SSH_KEX_SIZES: SSHKexSizes[] = [
     sharedSecretBytes: 64,
     totalHandshakeBytes: 3296,
   },
+  // Shares: ML-KEM key or ciphertext (FIPS 203), plus an uncompressed P-256 (65 B) or
+  // P-384 (97 B) point for the hybrids. Secrets: 32 B ML-KEM, plus 32 B or 48 B of ECDH.
+  {
+    id: 'mlkem768nistp256-sha256',
+    clientKexInitBytes: 240,
+    serverKexInitBytes: 240,
+    clientKexDHInitBytes: 1261,
+    serverKexDHReplyBytes: 1621,
+    publicKeyBytes: 1249,
+    ciphertextOrShareBytes: 1153,
+    sharedSecretBytes: 64,
+    totalHandshakeBytes: 3362,
+  },
+  {
+    id: 'mlkem1024nistp384-sha384',
+    clientKexInitBytes: 240,
+    serverKexInitBytes: 240,
+    clientKexDHInitBytes: 1677,
+    serverKexDHReplyBytes: 2133,
+    publicKeyBytes: 1665,
+    ciphertextOrShareBytes: 1665,
+    sharedSecretBytes: 80,
+    totalHandshakeBytes: 4290,
+  },
+  {
+    id: 'mlkem512-sha256',
+    clientKexInitBytes: 240,
+    serverKexInitBytes: 240,
+    clientKexDHInitBytes: 812,
+    serverKexDHReplyBytes: 1236,
+    publicKeyBytes: 800,
+    ciphertextOrShareBytes: 768,
+    sharedSecretBytes: 32,
+    totalHandshakeBytes: 2528,
+  },
+  {
+    id: 'mlkem768-sha256',
+    clientKexInitBytes: 240,
+    serverKexInitBytes: 240,
+    clientKexDHInitBytes: 1196,
+    serverKexDHReplyBytes: 1556,
+    publicKeyBytes: 1184,
+    ciphertextOrShareBytes: 1088,
+    sharedSecretBytes: 32,
+    totalHandshakeBytes: 3232,
+  },
+  {
+    id: 'mlkem1024-sha384',
+    clientKexInitBytes: 240,
+    serverKexInitBytes: 240,
+    clientKexDHInitBytes: 1580,
+    serverKexDHReplyBytes: 2036,
+    publicKeyBytes: 1568,
+    ciphertextOrShareBytes: 1568,
+    sharedSecretBytes: 32,
+    totalHandshakeBytes: 4096,
+  },
 ]
+
+/** The draft-harrison-sshm-mlkem methods: ML-KEM with no classical exchange. */
+export function isMlkemOnly(kex: SSHKexAlgorithm): boolean {
+  return /^mlkem\d+-sha\d+$/.test(kex)
+}
 
 export interface SSHHandshakeStep {
   id: string
@@ -168,12 +297,18 @@ export const SSH_AUTH_KEY_TYPES: SSHAuthKeyConfig[] = [
 
 /**
  * The handshake as the chosen key exchange's own specification names it:
- * RFC 10042 calls messages 30 and 31 KEX_HYBRID for the ML-KEM hybrids, while
- * RFC 8731 and RFC 9941 keep KEX_ECDH. The two user authentication steps
+ * RFC 10042 calls messages 30 and 31 KEX_HYBRID for the ML-KEM hybrids, the
+ * ML-KEM-only draft calls them KEX_KEM, and RFC 8731 and RFC 9941 keep KEX_ECDH. The two user authentication steps
  * (RFC 4252) follow the key exchange.
  */
 export function sshHandshakeSteps(kex: SSHKexAlgorithm): SSHHandshakeStep[] {
-  const hybridNames = kex === 'mlkem768x25519-sha256'
+  const mlkemOnly = isMlkemOnly(kex)
+  const hybridNames = kex.startsWith('mlkem') && !mlkemOnly
+  const messages = mlkemOnly
+    ? 'SSH_MSG_KEX_KEM'
+    : hybridNames
+      ? 'SSH_MSG_KEX_HYBRID'
+      : 'SSH_MSG_KEX_ECDH'
   return [
     {
       id: 'version',
@@ -196,20 +331,24 @@ export function sshHandshakeSteps(kex: SSHKexAlgorithm): SSHHandshakeStep[] {
     },
     {
       id: 'kex-dh-init',
-      label: hybridNames ? 'SSH_MSG_KEX_HYBRID_INIT' : 'SSH_MSG_KEX_ECDH_INIT',
+      label: `${messages}_INIT`,
       direction: 'client',
-      description: hybridNames
-        ? 'The client sends C_INIT, concatenating its ephemeral ML-KEM public key (C_PK2) followed by its ephemeral classical ECDH public key (C_PK1).'
-        : `The client sends its ephemeral public value Q_C, which is ${formatBytes(32)} for X25519 alone or ${formatBytes(1158)} of sntrup761 public key concatenated with ${formatBytes(32)} of X25519.`,
+      description: mlkemOnly
+        ? 'The client sends C_INIT, which is its ephemeral ML-KEM public key (C_PK). There is no classical share.'
+        : hybridNames
+          ? 'The client sends C_INIT, concatenating its ephemeral ML-KEM public key (C_PK2) followed by its ephemeral classical ECDH public key (C_PK1).'
+          : `The client sends its ephemeral public value Q_C, which is ${formatBytes(32)} for X25519 alone or ${formatBytes(1158)} of sntrup761 public key concatenated with ${formatBytes(32)} of X25519.`,
     },
     {
       id: 'kex-dh-reply',
-      label: hybridNames ? 'SSH_MSG_KEX_HYBRID_REPLY' : 'SSH_MSG_KEX_ECDH_REPLY',
+      label: `${messages}_REPLY`,
       direction: 'server',
       description:
         kex === 'curve25519-sha256'
           ? 'Server sends its host key, ephemeral public share, and exchange hash signature.'
-          : 'The server sends its host public key K_S, its ephemeral reply (KEM ciphertext concatenated with its classical public key), and its signature on the exchange hash.',
+          : mlkemOnly
+            ? 'The server sends its host public key K_S, S_REPLY (the ML-KEM ciphertext S_CT), and its signature on the exchange hash.'
+            : 'The server sends its host public key K_S, its ephemeral reply (KEM ciphertext concatenated with its classical public key), and its signature on the exchange hash.',
     },
     {
       id: 'newkeys',

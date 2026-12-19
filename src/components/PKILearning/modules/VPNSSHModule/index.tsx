@@ -30,7 +30,8 @@ const PARTS: WorkshopPart[] = [
   {
     id: 'ssh-key-exchange',
     title: 'Step 2: SSH Key Exchange',
-    description: 'Compare SSH KEX algorithms: curve25519, sntrup761, and mlkem768.',
+    description:
+      'Compare SSH KEX algorithms: classical, the NTRU Prime and ML-KEM hybrids, and ML-KEM alone.',
     icon: Terminal,
     frame: {
       shows:

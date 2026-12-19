@@ -70,6 +70,7 @@ export const content: ModuleContent = {
     getStandard('strongSwan-6-2-0-Release'), // ML-DSA and composite signatures in IKEv2
     getStandard('Libreswan-5-4-Release'), // ML-KEM-768 additional key exchange.
     getStandard('Rosenpass-0-2-3-Release'), // Rosenpass message sizes and primitives.
+    getStandard('X-509v3-ML-DSA-Certificates-for-the-Secure-Shell-SSH-Protoco'), // draft-rpe-ssh-x509-mldsa
   ],
 
   algorithms: [

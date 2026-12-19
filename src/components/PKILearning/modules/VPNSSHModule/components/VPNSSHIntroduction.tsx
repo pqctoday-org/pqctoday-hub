@@ -539,12 +539,14 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               identical wire encoding. RFC 10042 (August 2026) defines three ML-KEM hybrids:{' '}
               <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code>,{' '}
               <code className="text-xs bg-muted px-1 rounded">mlkem768nistp256-sha256</code>, and{' '}
-              <code className="text-xs bg-muted px-1 rounded">mlkem1024nistp384-sha384</code>. Among
-              these four methods, only{' '}
-              <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code> (with
-              its <code className="text-xs bg-muted px-1 rounded">@openssh.com</code> alias) and{' '}
-              <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> appear in
-              the OpenSSH release notes through 10.6p2.
+              <code className="text-xs bg-muted px-1 rounded">mlkem1024nistp384-sha384</code>.
+              OpenSSH 10.6p2 implements three of these four methods. It offers{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> and{' '}
+              <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code> by
+              default, and an administrator can switch on{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem768nistp256-sha256</code>. It
+              does not implement{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem1024nistp384-sha384</code>.
             </p>
           </div>
           <div>
@@ -616,6 +618,154 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               <code className="text-xs bg-muted px-1 rounded">WarnWeakCrypto</code> to{' '}
               <code className="text-xs bg-muted px-1 rounded">sshd_config</code>, also on by
               default, to log such connections on the server.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3b: Who ships post-quantum SSH, and what else a migration touches */}
+      <section data-section-id="ssh-who-ships" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Terminal size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Who Ships Post-Quantum SSH Today</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            OpenSSH is not the only choice. These are examples with public documentation, not a
+            complete list, and they do not all support the same methods.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-2 font-bold text-foreground">Product</th>
+                  <th className="p-2 font-bold text-foreground">What it ships</th>
+                  <th className="p-2 font-bold text-foreground">Since</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr className="border-b border-border/50">
+                  <td className="p-2">OpenSSH</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> and{' '}
+                    <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code> by
+                    default,{' '}
+                    <code className="text-xs bg-muted px-1 rounded">mlkem768nistp256-sha256</code>{' '}
+                    when switched on, and one hybrid signature key,{' '}
+                    <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>
+                  </td>
+                  <td className="p-2">
+                    9.0 (NTRU Prime by default); 10.0, April 2025 (ML-KEM by default); 10.6, October
+                    2026 (hybrid key)
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">PuTTY</td>
+                  <td className="p-2">
+                    NTRU Prime with Curve25519, and ML-KEM hybrids with Curve25519, NIST P-256 or
+                    NIST P-384
+                  </td>
+                  <td className="p-2">0.78 (NTRU Prime); 0.83, February 2025 (ML-KEM)</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">WinSCP</td>
+                  <td className="p-2">
+                    The same hybrids, from PuTTY&apos;s SSH code, on which it is built
+                  </td>
+                  <td className="p-2">
+                    6.0 beta, February 2023 (NTRU Prime); 6.4.2 beta, January 2025 (ML-KEM)
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">GitHub</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code>{' '}
+                    for Git over SSH on GitHub.com and GitHub Enterprise Cloud, except in the United
+                    States data residency region, which allows only FIPS-approved cryptography
+                  </td>
+                  <td className="p-2">September 2025</td>
+                </tr>
+                <tr>
+                  <td className="p-2">AWS Transfer Family (SFTP)</td>
+                  <td className="p-2">
+                    The three RFC 10042 hybrids, through the security policies{' '}
+                    <code className="text-xs bg-muted px-1 rounded">
+                      TransferSecurityPolicy-2025-03
+                    </code>{' '}
+                    and{' '}
+                    <code className="text-xs bg-muted px-1 rounded">
+                      TransferSecurityPolicy-FIPS-2025-03
+                    </code>
+                  </td>
+                  <td className="p-2">2025</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            SSH uses the first method on the client&apos;s list that the server also supports. If
+            the two ends share no post-quantum method, the connection falls back to a classical one
+            when both still allow it.
+          </p>
+          <div>
+            <h3 className="type-block-title mb-1">SSH certificates</h3>
+            <p className="text-xs text-muted-foreground">
+              OpenSSH can replace one-by-one trust in keys with certificates. A certificate
+              authority (CA) key signs host and user keys, and clients and servers trust the CA key
+              instead. <code className="text-xs bg-muted px-1 rounded">ssh-keygen -s</code> signs a
+              key, and <code className="text-xs bg-muted px-1 rounded">-h</code> makes it a host
+              certificate. These certificates use OpenSSH&apos;s own format, not X.509.
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">
+              A certificate holds both the certified public key and the CA&apos;s signature, so two
+              algorithms have to migrate. A classical CA signature leaves sign-in open to forgery by
+              an attacker with a quantum computer, even when the certified key is post-quantum.
+              OpenSSH 10.6p2 accepts{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code> for both.
+              The option{' '}
+              <code className="text-xs bg-muted px-1 rounded">CASignatureAlgorithms</code> controls
+              which CA signatures it accepts.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Registered names are not standards</h3>
+            <p className="text-xs text-muted-foreground">
+              IANA&apos;s SSH registry lists{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-44</code>,{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-65</code>,{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-87</code>,{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code> and{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa87-p384</code>, and all five
+              entries still point to Internet-Drafts. Registration fixes the spelling. It does not
+              make the draft a standard or mean that a product supports the name.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Advice from ANSSI</h3>
+            <p className="text-xs text-muted-foreground">
+              ANSSI, the French cybersecurity agency, published technical note ANSSI-FT-116 on the
+              post-quantum transition of SSHv2 on 2 February 2026. It is advice, not regulation. It
+              recommends hybrid methods for both key exchange and signatures, and it treats key
+              exchange as the more urgent half because recorded traffic can be decrypted later.
+              SSHv2 has no pre-shared key option, so the pre-shared keys (PPKs) described above for
+              IKEv2 are not an alternative here. The note says no official standard exists yet.
+              Since then RFC 9941 and RFC 10042 have been published for key exchange, as
+              Informational RFCs; hybrid signatures for SSH are still Internet-Drafts.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Early drafts to watch</h3>
+            <p className="text-xs text-muted-foreground">
+              <code className="text-xs bg-muted px-1 rounded">draft-liu-sshm-kem-userauth-00</code>{' '}
+              (26 October 2026) proposes user sign-in without a signature: the server encapsulates a
+              fresh secret to the user&apos;s ML-KEM key, and the client proves it could recover the
+              secret. Host authentication does not change.{' '}
+              <code className="text-xs bg-muted px-1 rounded">draft-rpe-ssh-x509-mldsa-01</code>{' '}
+              (July 2026) describes X.509 certificates with ML-DSA keys in SSH, for sites that use
+              X.509 rather than OpenSSH certificates. Both are individual Internet-Drafts, and the
+              OpenSSH release notes through 10.6p2 mention neither.
             </p>
           </div>
         </div>
@@ -816,12 +966,13 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>{' '}
                 (1312+32-byte key, 2420+64-byte signature) and{' '}
                 <code className="text-xs bg-muted px-1 rounded">ssh-mldsa87-p384</code>. OpenSSH
-                10.4 (2026-07-06) added experimental{' '}
-                <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code> off by
-                default. OpenSSH 10.6 (2026-10-06) enabled it under its final name, requiring
-                experimental keys to be regenerated. OpenSSH 10.6p2 (2026-11-05) allowed it for CA
-                signatures. The OpenSSH release notes through 10.6p2 list no standalone ML-DSA keys
-                and no SLH-DSA keys.
+                10.4 (2026-07-06) added this key type as an experiment, off by default and named
+                with an <code className="text-xs bg-muted px-1 rounded">@openssh.com</code> suffix.
+                OpenSSH 10.6 (2026-10-06) enabled it under its final name,{' '}
+                <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>, and keys
+                made for the experiment must be regenerated. OpenSSH 10.6p2 (2026-11-05) allowed it
+                for CA signatures. The OpenSSH release notes through 10.6p2 list no standalone
+                ML-DSA keys and no SLH-DSA keys.
               </p>
             </div>
           </div>

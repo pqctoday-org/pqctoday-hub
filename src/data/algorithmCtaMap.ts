@@ -221,7 +221,7 @@ export function getAlgoCtas(requestedName: string): AlgoCtas | null {
           : algoName === 'DH (Diffie-Hellman)'
             ? 'Choose a DH group before running an exact demonstration.'
             : algoName.startsWith('sntrup')
-              ? 'The sntrup761 KEM is not bundled in the served SSH build.'
+              ? 'sntrup761 runs only inside the sntrup761x25519-sha512 hybrid in the PQC SSH Simulator.'
               : 'Reference only: no exact executable launch is available.',
   }
 }
