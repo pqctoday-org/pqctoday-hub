@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:0ae34d4f-b8a8-50de-a41f-c803e6a6c6bc",
+  "serialNumber": "urn:uuid:ad2305c4-ef3b-51fc-b6dc-afc8e5efde8c",
   "version": 1,
   "metadata": {
     "component": {
@@ -8743,7 +8743,7 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/defcff88307405343ddefb10822c54ca6b36a208"
+          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/babee40eeb7c06708c17c7a58ece498b06aea788"
         }
       ],
       "properties": [

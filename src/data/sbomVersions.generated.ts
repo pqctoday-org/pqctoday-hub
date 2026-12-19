@@ -449,7 +449,7 @@ export const SBOM_BUILDS: Readonly<
   },
   strongswan: {
     repo: 'pqctoday-org/pqctoday-hsm',
-    commit: 'defcff88307405343ddefb10822c54ca6b36a208',
-    sha256: '800930dd9db9074c82b1da44aaf221f81ae5a18357605224c743e8a1196dfb7e',
+    commit: 'babee40eeb7c06708c17c7a58ece498b06aea788',
+    sha256: 'e8b2cb373eda953bffa41f9b76519955f3f142e082afe80c69b76c1bd2e367f6',
   },
 }

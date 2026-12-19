@@ -265,16 +265,16 @@
       }
     },
     "strongswan": {
-      "hsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
+      "hsmCommit": "babee40eeb7c06708c17c7a58ece498b06aea788",
       "release": {
-        "tag": "engines-9",
-        "asset": "strongswan-defcff88.tar.gz",
-        "tarballSha256": "c33a92e94fc62c99cf18d327a2bcab064a16d73f240d8a08b6f93453f723cc34"
+        "tag": "engines-10",
+        "asset": "strongswan-babee40e.tar.gz",
+        "tarballSha256": "d594f39daf42cda59fd23be3664698736345b7d966554f3ffb3758a030a10f43"
       },
       "files": {
         "public/wasm/strongswan.wasm": {
-          "sha256": "800930dd9db9074c82b1da44aaf221f81ae5a18357605224c743e8a1196dfb7e",
-          "bytes": 13557029
+          "sha256": "e8b2cb373eda953bffa41f9b76519955f3f142e082afe80c69b76c1bd2e367f6",
+          "bytes": 13557815
         }
       }
     }
