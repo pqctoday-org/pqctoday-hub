@@ -98,11 +98,15 @@ vi.mock('../HsmContext', async () => {
   }
 })
 
+/** A test registered for one engine only (e.g. the Rust-only KMAC draft-number rows) has no row on the other. */
+const runsOn = (t: { engines: readonly string[] }, engineLabel: string): boolean =>
+  t.engines.includes(engineLabel === 'C++' ? 'cpp' : 'rust')
+
 /** Concrete row id → registry case ids (`${testId}#${caseKey}`) for one engine. */
 const rowIndex = (engineLabel: string): Map<string, string[]> => {
   const m = new Map<string, string[]>()
   for (const t of TEST_REGISTRY) {
-    if (t.runner !== 'useAcvpSuite') continue
+    if (t.runner !== 'useAcvpSuite' || !runsOn(t, engineLabel)) continue
     for (const c of t.cases) {
       if (!c.rowId) continue
       const id = c.rowId.replace('{engine}', engineLabel)
@@ -116,7 +120,7 @@ const rowIndex = (engineLabel: string): Map<string, string[]> => {
 const skipRowIndex = (engineLabel: string): Map<string, string[]> => {
   const m = new Map<string, string[]>()
   for (const t of TEST_REGISTRY) {
-    if (t.runner !== 'useAcvpSuite' || !t.skipRowId) continue
+    if (t.runner !== 'useAcvpSuite' || !t.skipRowId || !runsOn(t, engineLabel)) continue
     m.set(
       t.skipRowId.replace('{engine}', engineLabel),
       t.cases.map((c) => `${t.id}#${caseKeyOf(c)}`)

@@ -12,4 +12,4 @@ Never equate a CAVP algorithm certificate (or ACVP validation record) or a Modul
 
 ### What's Happening
 
-Final NIST IR 8547 (October 2026) deprecates quantum-vulnerable public-key algorithms by 2030 and disallows them under NIST standards after 2035. NIST finalized SP 800-90C in September 2025 alongside mandatory CMVP ESV validation, EUCC operates under CIR (EU) 2024/482 with ACM v2 PQC guidance, and PCI SSC separates PTS HSM v5.0 device approvals from PCI DSS v4.0.1 operational assessments.
+Final NIST IR 8547 (October 2026) deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST standards after 2035. NIST finalized SP 800-90C in September 2025 alongside mandatory CMVP ESV validation, EUCC operates under CIR (EU) 2024/482 with ACM v3 PQC guidance, and PCI SSC separates PTS HSM v5.0 device approvals from PCI DSS v4.0.1 operational assessments.

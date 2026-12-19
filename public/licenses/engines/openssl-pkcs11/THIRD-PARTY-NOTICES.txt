@@ -1,8 +1,8 @@
 Third-party notices for the openssl-pkcs11 engine bundle
 ============================================================
 
-Built from https://github.com/pqctoday-org/pqctoday-hsm at commit b928f007a96a61472c495cae262dbce8a1bfee6e
-(source: https://github.com/pqctoday-org/pqctoday-hsm/tree/b928f007a96a61472c495cae262dbce8a1bfee6e).
+Built from https://github.com/pqctoday-org/pqctoday-hsm at commit defcff88307405343ddefb10822c54ca6b36a208
+(source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208).
 Code written by PQC Today, LLC is under the licence in that repository.
 This file lists the third-party code compiled into the bundle, its
 licence and where its full licence text is (LICENSES/ next to this file).
@@ -15,7 +15,7 @@ Code written by PQC Today, LLC (Rust PKCS#11 engine, KMIP server and policy engi
   Licence:   AGPL-3.0-only
   Copyright: Copyright (c) 2024-2026 PQC Today, LLC
   Source:    this repository (see COPYRIGHT.md)
-  Source:    Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/b928f007a96a61472c495cae262dbce8a1bfee6e. It stays available there, and on request from PQC Today, LLC (pqctoday@proton.me), for at least three years after this bundle is published.
+  Source:    Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208. It stays available there, and on request from PQC Today, LLC (pqctoday@proton.me), for at least three years after this bundle is published.
   Text:      LICENSES/pqctoday-rust/AGPL-3.0-only.txt
 
 OpenSSL Studio shims (TLS, CMP and CMS simulators, static PKCS#11 binding)
@@ -23,15 +23,15 @@ OpenSSL Studio shims (TLS, CMP and CMS simulators, static PKCS#11 binding)
   Licence:   AGPL-3.0-only
   Copyright: Copyright (c) 2026 PQC Today, LLC
   Source:    wasm/openssl-studio/ in this repository (see its README.md)
-  Source:    Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/b928f007a96a61472c495cae262dbce8a1bfee6e (shims, OpenSSL patch and build script) plus the OpenSSL 3.6.3 tarball and the pkcs11-provider source named in this file. It stays available there, and on request from PQC Today, LLC, for at least three years after this bundle is published.
+  Source:    Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208 (shims, OpenSSL patch and build script) plus the OpenSSL 4.1.1 tarball and the pkcs11-provider source named in this file. It stays available there, and on request from PQC Today, LLC, for at least three years after this bundle is published.
   Text:      LICENSES/pqctoday-rust/AGPL-3.0-only.txt
 
 OpenSSL, library and openssl command-line tool
-  Version:   3.6.3
+  Version:   4.1.1
   Licence:   Apache-2.0
   Copyright: Copyright (c) 1998-2026 The OpenSSL Project Authors
-  Source:    https://www.openssl.org/source/openssl-3.6.3.tar.gz (SHA-256 243a86649cf6f23eeb6a2ff2456e09e5d77dd9018a54d3d96b0c6bdd6ba6c7f1); built with its apps by scripts/build-openssl-studio-wasm.sh
-  Changes:   apps/openssl.c changed by PQC Today, LLC to register pkcs11-provider at start-up; see wasm/openssl-studio/patches/0001-apps_startup-register-pkcs11-provider.patch
+  Source:    https://www.openssl.org/source/openssl-4.1.1.tar.gz (SHA-256 cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62); built with its apps by scripts/build-openssl-studio-wasm.sh
+  Changes:   apps/openssl.c changed by PQC Today, LLC to register pkcs11-provider at start-up (wasm/openssl-studio/patches/0001-apps_startup-register-pkcs11-provider.patch), and the CMP code changed to accept ML-KEM encrypted-certificate proof of possession (wasm/openssl-studio/patches/0002-cmp-encrypted-certificate-popo.patch)
   Text:      LICENSES/openssl-cli/LICENSE.txt
 
 pkcs11-provider (OpenSSL 3 provider), PQC Today fork

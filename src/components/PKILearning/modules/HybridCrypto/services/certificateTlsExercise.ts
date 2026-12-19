@@ -100,7 +100,7 @@ export async function runCertificateTlsExercise(
         files.set(caKey, { name: caKey, data: issuer.caKey })
       } else {
         await command(
-          `openssl req -x509 -newkey ${keyArg} -noenc -keyout ${caKey} -out ${ca} -days 2 -subj "/CN=Hybrid Exercise ${algorithm} CA" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"`
+          `openssl req -x509 -newkey ${keyArg} -noenc -keyout ${caKey} -out ${ca} -days 2 -subj "/CN=Hybrid Exercise ${algorithm} CA" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" -addext "subjectKeyIdentifier=hash"`
         )
       }
       await command(

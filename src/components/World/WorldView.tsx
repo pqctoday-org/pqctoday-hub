@@ -38,13 +38,13 @@ const LEVELS: { id: WorldLevel; label: string; hint: string }[] = [
   { id: 'city', label: 'City', hint: 'How cryptography protects daily life' },
 ]
 
-// The globe runs in its own frame, so its Layers and Map records panels cannot
-// be stacked above the slider: hide the slider while either panel is open.
+// The globe runs in its own frame, so its Layers, Map records, Country detail, and Site detail
+// drawers cannot stack cleanly alongside the floating level switcher: hide the switcher while open.
 const OPEN_PANEL_SELECTOR =
-  '#toggle-layers[aria-expanded="true"], #toggle-records[aria-expanded="true"]'
+  '#toggle-layers[aria-expanded="true"], #toggle-records[aria-expanded="true"], #country-detail[data-open], #country-record-detail[data-open], #record-detail[data-open], #country-detail:not([hidden]).open, #country-record-detail:not([hidden]).open, #record-detail:not([hidden]).open'
 
-/** The Globe's ids are short slugs; anything else in a message is not counted. */
-const isId = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9-]{1,200}$/.test(v)
+/** The Globe's ids are short slugs or WS-xxxx site IDs; anything else in a message is not counted. */
+const isId = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]{1,200}$/.test(v)
 
 function globePanelOpen(frame: HTMLIFrameElement | null): boolean {
   try {
@@ -111,6 +111,7 @@ function WorldScene() {
     buildingId,
     activeBuildingId,
     activeUseCaseId,
+    activeRoomId,
     highlightThreatId,
     rawRoom,
     sitesOf,
@@ -118,8 +119,10 @@ function WorldScene() {
     rawSite,
     rawVendor,
     rawLayer,
+    setParams,
     go,
     selectBuilding,
+    selectUseCase,
   } = useWorldParams()
   // Bumped to reload the Globe at its starting view when Globe is chosen again.
   const [frameRun, setFrameRun] = useState(0)
@@ -288,16 +291,59 @@ function WorldScene() {
         type?: string
         building?: string
         site?: string
+        country?: string | null
         layer?: string
         href?: string
         open?: boolean
       } | null
       if (data?.type === 'pqc-world-panel-state' && typeof data.open === 'boolean') {
         setPanelOpen(data.open)
+        // Until the linked country or site has been handed to this Globe page, its empty first
+        // reports must not clear the link. After that, what it opened itself needs no second open.
+        const now = applied.current
+        if (now.win === event.source && ('country' in data || 'site' in data)) {
+          if (data.country !== undefined) now.country = data.country || null
+          if (data.site !== undefined) now.site = data.site || null
+          setParams(
+            (prev) => {
+              const p = new URLSearchParams(prev)
+              if (typeof data.country === 'string' && data.country) p.set('country', data.country)
+              else if (data.country === null) p.delete('country')
+              if (typeof data.site === 'string' && data.site) p.set('site', data.site)
+              else if (data.site === null) p.delete('site')
+              return p
+            },
+            { replace: true }
+          )
+        }
+        return
+      }
+      if (data?.type === 'pqc-world-country-opened' && typeof data.country === 'string') {
+        setParams(
+          (prev) => {
+            const p = new URLSearchParams(prev)
+            if (data.country) p.set('country', data.country)
+            else p.delete('country')
+            p.delete('site')
+            return p
+          },
+          { replace: true }
+        )
         return
       }
       if (data?.type === 'pqc-world-site-opened') {
         if (isId(data.site) && isId(data.layer)) logWorldGlobeSiteOpened(data.site, data.layer)
+        if (isId(data.site)) {
+          setParams(
+            (prev) => {
+              const p = new URLSearchParams(prev)
+              p.set('site', data.site!)
+              p.delete('country')
+              return p
+            },
+            { replace: true }
+          )
+        }
         return
       }
       if (data?.type === 'pqc-world-navigate') {
@@ -311,8 +357,23 @@ function WorldScene() {
         go({ level: 'city', building: data.building })
     }
     window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [go, navigate])
+    const forwardEscape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !onGlobe) return
+      try {
+        // The Globe listens on its document, and an event sent to its window does not reach it.
+        frameRef.current?.contentDocument?.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+        )
+      } catch {
+        // Ignore cross-origin frame access
+      }
+    }
+    window.addEventListener('keydown', forwardEscape)
+    return () => {
+      window.removeEventListener('message', onMessage)
+      window.removeEventListener('keydown', forwardEscape)
+    }
+  }, [go, navigate, onGlobe, setParams])
 
   const goLevel = (l: WorldLevel) => {
     // Globe again restarts it at its starting view; City again closes the open building.
@@ -356,8 +417,10 @@ function WorldScene() {
             onChangeQuantumFocus={setQuantumFocus}
             initialBuildingId={activeBuildingId}
             initialUseCaseId={activeUseCaseId}
+            initialRoomId={activeRoomId}
             highlightThreatId={highlightThreatId}
             onSelectBuilding={selectBuilding}
+            onSelectUseCase={selectUseCase}
             onOpenGlobe={(id) => go({ level: 'globe', sites: id })}
           />
         </Suspense>

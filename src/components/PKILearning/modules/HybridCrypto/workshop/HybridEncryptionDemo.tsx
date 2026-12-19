@@ -560,23 +560,13 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
           concatenated secrets (ML-KEM first, as RFC 10024 §4.3 orders X25519MLKEM768). Both secrets
           contribute to the 32 B hybrid session key, which stays secret as long as either component
           is unbroken, given an approved combiner form such as concatenation into an HKDF (
-          <a
-            href="/library?ref=FIPS%20203"
-            className="text-primary underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Link to="/library?ref=FIPS%20203" className="text-primary underline">
             FIPS 203
-          </a>
+          </Link>
           {' · '}
-          <a
-            href="/library?ref=RFC 5869"
-            className="text-primary underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Link to="/library?ref=RFC%205869" className="text-primary underline">
             RFC 5869
-          </a>
+          </Link>
           ).
         </p>
       </div>

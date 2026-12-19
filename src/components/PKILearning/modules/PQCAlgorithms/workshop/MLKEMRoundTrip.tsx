@@ -9,7 +9,6 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { Lock } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { RoleButton } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { ClaimLine } from '../components/ClaimLine'
@@ -155,6 +154,7 @@ export const MLKEMRoundTrip = () => {
                 key={p}
                 dense
                 emphasis={alg === p ? 'primary' : 'secondary'}
+                aria-pressed={alg === p}
                 onClick={() => chooseAlgorithm(p)}
                 disabled={busy}
               >
@@ -172,17 +172,12 @@ export const MLKEMRoundTrip = () => {
           <RoleButton emphasis="primary" onClick={generate} disabled={busy}>
             1. Generate a key pair
           </RoleButton>
-          <Button type="button" variant="outline" onClick={encapsulate} disabled={busy || !keys}>
+          <RoleButton emphasis="secondary" onClick={encapsulate} disabled={busy || !keys}>
             2. Encapsulate
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={decapsulate}
-            disabled={busy || !ciphertext}
-          >
+          </RoleButton>
+          <RoleButton emphasis="secondary" onClick={decapsulate} disabled={busy || !ciphertext}>
             3. Decapsulate
-          </Button>
+          </RoleButton>
         </div>
 
         {error ? <ErrorAlert message={error} /> : null}
@@ -224,22 +219,12 @@ export const MLKEMRoundTrip = () => {
         </p>
 
         <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={alterCiphertext}
-            disabled={busy || !ciphertext}
-          >
+          <RoleButton emphasis="secondary" onClick={alterCiphertext} disabled={busy || !ciphertext}>
             4. Change one byte of the ciphertext
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={decapsulateAltered}
-            disabled={busy || !altered}
-          >
+          </RoleButton>
+          <RoleButton emphasis="secondary" onClick={decapsulateAltered} disabled={busy || !altered}>
             5. Decapsulate the changed ciphertext
-          </Button>
+          </RoleButton>
         </div>
 
         <dl className="grid gap-2 text-sm" aria-live="polite">

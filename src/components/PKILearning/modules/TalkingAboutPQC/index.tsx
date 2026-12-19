@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { FC } from 'react'
 import { ArrowRight, MessageSquareWarning, MessagesSquare } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, RoleButton } from '@/components/grammar'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import { Introduction } from './components/Introduction'
 import { ChoiceDrill } from './workshop/ChoiceDrill'
@@ -85,14 +84,13 @@ export const TalkingAboutPQCModule: FC = () => (
               <p className="type-small text-muted-foreground pt-1">{ex.selfCheck}</p>
             </Expander>
             <div>
-              <Button
-                variant="outline"
-                size="sm"
+              <RoleButton
+                emphasis="secondary"
                 onClick={() => api.goToWorkshop(ex.step)}
-                className="gap-1.5 border-primary text-primary hover:bg-primary/10"
+                className="gap-1.5"
               >
                 {ex.cta} <ArrowRight size={13} />
-              </Button>
+              </RoleButton>
             </div>
           </div>
         ))}

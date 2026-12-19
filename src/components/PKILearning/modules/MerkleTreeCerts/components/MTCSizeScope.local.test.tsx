@@ -37,9 +37,9 @@ describe('MTC learning surfaces use the existing authentication component model'
 
   it('derives the visible default table and advantage from the real model, with explicit denominator', () => {
     const { container } = intro()
-    fireEvent.click(
-      screen.getByRole('button', { name: /Deep Dive: Landmark-relative Certificates/ })
-    )
+    expect(
+      screen.queryByRole('button', { name: /Deep Dive: Landmark-relative Certificates/ })
+    ).not.toBeInTheDocument()
     const table = screen.getByRole('table')
     const traditional = within(table).getByRole('row', { name: /Traditional X.509/ })
     const standalone = within(table).getByRole('row', { name: /Standalone MTC/ })

@@ -2,12 +2,11 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useMemo, useCallback, useRef } from 'react'
 import { Search, Copy, Check, AlertTriangle, ShieldCheck, Loader2 } from 'lucide-react'
-import { Verdict } from '@/components/grammar'
+import { RoleButton, TagChip, Verdict } from '@/components/grammar'
 import { ml_dsa44, ml_dsa65, ml_dsa87 } from '@noble/post-quantum/ml-dsa.js'
 import { SAMPLE_JWTS, JOSE_SIGNING_ALGORITHMS } from '../constants'
 import { decodeJWT, verifyJWS } from '../jwtUtils'
 import joseKat from '@/data/acvp/cose-dilithium-11-jose-kat.json'
-import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 
 // Map alg → IETF KAT seed → derived public key (for the "Verify against IETF KAT" button)
@@ -128,18 +127,15 @@ export const JWTInspector: React.FC = () => {
       {/* Sample Selector */}
       <div className="flex flex-wrap gap-2">
         {(Object.keys(SAMPLE_JWTS) as SampleKey[]).map((key) => (
-          <Button
-            variant="ghost"
+          <RoleButton
             key={key}
+            emphasis={selectedSample === key ? 'primary' : 'secondary'}
+            aria-pressed={selectedSample === key}
+            dense
             onClick={() => handleSampleChange(key)}
-            className={`max-md:min-h-touch px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              selectedSample === key
-                ? 'bg-primary/20 text-primary border border-primary/50'
-                : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-            }`}
           >
             {key}
-          </Button>
+          </RoleButton>
         ))}
       </div>
 
@@ -149,14 +145,10 @@ export const JWTInspector: React.FC = () => {
           <label htmlFor="jwt-token-input" className="text-sm font-medium text-foreground">
             JWT Token
           </label>
-          <Button
-            variant="ghost"
-            onClick={handleCopy}
-            className="max-md:min-h-touch flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
+          <RoleButton emphasis="quiet" dense onClick={handleCopy}>
             {copied ? <Check size={14} /> : <Copy size={14} />}
             {copied ? 'Copied' : 'Copy'}
-          </Button>
+          </RoleButton>
         </div>
         <Textarea
           id="jwt-token-input"
@@ -241,20 +233,18 @@ export const JWTInspector: React.FC = () => {
                 </span>
                 {algorithmInfo ? (
                   algorithmInfo.broken ? (
-                    <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50 flex items-center gap-1">
+                    <TagChip>
                       <AlertTriangle size={10} />
                       Classical: vulnerable to a future quantum computer
-                    </span>
+                    </TagChip>
                   ) : (
-                    <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-success/20 text-success border-success/50 flex items-center gap-1">
+                    <TagChip>
                       <ShieldCheck size={10} />
                       Post-quantum algorithm
-                    </span>
+                    </TagChip>
                   )
                 ) : (
-                  <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border">
-                    Unknown Algorithm
-                  </span>
+                  <TagChip>Unknown Algorithm</TagChip>
                 )}
               </div>
               <p className="type-small text-muted-foreground">
@@ -295,7 +285,14 @@ export const JWTInspector: React.FC = () => {
               <div className="text-xs text-muted-foreground">
                 <strong>Signature length:</strong> {parts.signature.length} base64url characters
                 {algorithmInfo?.sigBytes && (
-                  <span> (~{algorithmInfo.sigBytes.toLocaleString()} raw bytes)</span>
+                  <span>
+                    {' '}
+                    (
+                    {algorithmInfo.jose === 'ES256'
+                      ? `${algorithmInfo.sigBytes.toLocaleString()} B raw R || S per RFC 7518 §3.4`
+                      : `${algorithmInfo.sigBytes.toLocaleString()} B`}
+                    )
+                  </span>
                 )}
               </div>
               <div className="text-xs text-muted-foreground mt-1">
@@ -308,11 +305,11 @@ export const JWTInspector: React.FC = () => {
           {/* Verify against the IETF KAT public key (ML-DSA-44/65/87 only) */}
           {katPublicKey && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
+              <RoleButton
+                emphasis="secondary"
+                dense
                 onClick={() => void handleVerifyAgainstKat()}
                 disabled={verifying}
-                className="text-xs"
               >
                 {verifying ? (
                   <>
@@ -325,7 +322,7 @@ export const JWTInspector: React.FC = () => {
                     Verify against IETF KAT public key
                   </>
                 )}
-              </Button>
+              </RoleButton>
               {katResult && (
                 <Verdict word={katResult.valid ? 'Valid' : 'Invalid'} detail={katResult.alg} />
               )}

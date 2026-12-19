@@ -863,13 +863,13 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'Can I test PQC algorithms in my browser?',
         answer:
-          "Yes. PQC Today's Playground provides 35 interactive WebAssembly and client-side cryptographic tools — including ML-KEM, ML-DSA, SLH-DSA, LMS/HSS, XMSS, dual-engine SoftHSMv3 (C++ and Rust) PKCS#11 v3.2, OpenSSL 3.6.3 WASM, KMIP, TPM 2.0, SP 800-90B entropy assessment, SSH/IKEv2/TLS/HPKE/Hybrid Certs labs, ACVP vector suites, and editable Pyodide (Python 3.14.2) PKCS#11 and KMIP workbenches — without sending keys or sample data to a server (plus 23 separate local Docker sandbox scenarios for users running the optional sandbox runtime). Playground runs teach mechanism behavior, wire framing, and capability requirements using sample keys; they do not substitute for testing or certifying your own CMVP-validated production hardware and software.",
+          "Yes. PQC Today's Playground provides 35 interactive WebAssembly and client-side cryptographic tools — including ML-KEM, ML-DSA, SLH-DSA, LMS/HSS, XMSS, dual-engine SoftHSMv3 (C++ and Rust) PKCS#11 v3.2, OpenSSL 4.1.1 WASM, KMIP, TPM 2.0, SP 800-90B entropy assessment, SSH/IKEv2/TLS/HPKE/Hybrid Certs labs, ACVP vector suites, and editable Pyodide (Python 3.14.2) PKCS#11 and KMIP workbenches — without sending keys or sample data to a server (plus 23 separate local Docker sandbox scenarios for users running the optional sandbox runtime). Playground runs teach mechanism behavior, wire framing, and capability requirements using sample keys; they do not substitute for testing or certifying your own CMVP-validated production hardware and software.",
         deepLink: '/playground',
       },
       {
         question: 'What is OpenSSL WASM Studio?',
         answer:
-          'OpenSSL WASM Studio lets you run OpenSSL 3.6 commands directly in your browser via WebAssembly, enabling you to generate PQC key pairs, create X.509 certificates, perform hybrid encryption, and test algorithm performance without installing anything locally. All operations happen client-side — no keys or data leave your browser. The Studio includes pre-built command templates for common PQC workflows.',
+          'OpenSSL WASM Studio lets you run OpenSSL 4.1 commands directly in your browser via WebAssembly, enabling you to generate PQC key pairs, create X.509 certificates, perform hybrid encryption, and test algorithm performance without installing anything locally. All operations happen client-side — no keys or data leave your browser. The Studio includes pre-built command templates for common PQC workflows.',
         deepLink: '/openssl',
       },
       {

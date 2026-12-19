@@ -671,12 +671,9 @@ async function instantiateAsync(binary, binaryFile, imports) {
   if (!binary
       // Don't use streaming for file:// delivered objects in a webview, fetch them synchronously.
       && !isFileURI(binaryFile)
-      // Avoid instantiateStreaming() on Node.js environment for now, as while
-      // Node.js v18.1.0 implements it, it does not have a full fetch()
-      // implementation yet.
-      //
-      // Reference:
-      //   https://github.com/emscripten-core/emscripten/pull/16917
+      // Avoid using instantiateStreaming() on Node.js since the `fetch()` API
+      // does not support `file://` URLs.
+      // See: https://github.com/emscripten-core/emscripten/pull/16917
       && !ENVIRONMENT_IS_NODE
      ) {
     try {
@@ -819,297 +816,55 @@ async function createWasm() {
 
   
 
-  var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
-  
-  
-    /**
-   * heapOrArray is either a regular array, or a JavaScript typed array view.
-   * @param {number} idx
-   * @param {number=} maxBytesToRead
-   * @param {boolean=} ignoreNul
-   * @return {number}
-   */
-  var findStringEnd = (heapOrArray, idx, maxBytesToRead, ignoreNul) => {
-      var maxIdx = idx + maxBytesToRead;
-      if (ignoreNul) return maxIdx;
-      // TextDecoder needs to know the byte length in advance, it doesn't stop on
-      // null terminator by itself.
-      // As a tiny code save trick, compare idx against maxIdx using a negation,
-      // so that maxBytesToRead=undefined/NaN means Infinity.
-      while (heapOrArray[idx] && !(idx >= maxIdx)) ++idx;
-      return idx;
-    };
-  
-  
-    /**
-   * Given a pointer 'idx' to a null-terminated UTF8-encoded string in the given
-   * array that contains uint8 values, returns a copy of that string as a
-   * Javascript String object.
-   * heapOrArray is either a regular array, or a JavaScript typed array view.
-   * @param {number=} idx
-   * @param {number=} maxBytesToRead
-   * @param {boolean=} ignoreNul - If true, the function will not stop on a NUL character.
-   * @return {string}
-   */
-  var UTF8ArrayToString = (heapOrArray, idx = 0, maxBytesToRead, ignoreNul) => {
-  
-      var endPtr = findStringEnd(heapOrArray, idx, maxBytesToRead, ignoreNul);
-  
-      // When using conditional TextDecoder, skip it for short strings as the overhead of the native call is not worth it.
-      if (endPtr - idx > 16 && heapOrArray.buffer && UTF8Decoder) {
-        return UTF8Decoder.decode(heapOrArray.subarray(idx, endPtr));
-      }
-      var str = '';
-      while (idx < endPtr) {
-        // For UTF8 byte structure, see:
-        // http://en.wikipedia.org/wiki/UTF-8#Description
-        // https://www.ietf.org/rfc/rfc2279.txt
-        // https://tools.ietf.org/html/rfc3629
-        var u0 = heapOrArray[idx++];
-        if (!(u0 & 0x80)) { str += String.fromCharCode(u0); continue; }
-        var u1 = heapOrArray[idx++] & 63;
-        if ((u0 & 0xE0) == 0xC0) { str += String.fromCharCode(((u0 & 31) << 6) | u1); continue; }
-        var u2 = heapOrArray[idx++] & 63;
-        if ((u0 & 0xF0) == 0xE0) {
-          u0 = ((u0 & 15) << 12) | (u1 << 6) | u2;
-        } else {
-          if ((u0 & 0xF8) != 0xF0) warnOnce(`Invalid UTF-8 leading byte ${ptrToString(u0)} encountered when deserializing a UTF-8 string in wasm memory to a JS string!`);
-          u0 = ((u0 & 7) << 18) | (u1 << 12) | (u2 << 6) | (heapOrArray[idx++] & 63);
-        }
-  
-        if (u0 < 0x10000) {
-          str += String.fromCharCode(u0);
-        } else {
-          var ch = u0 - 0x10000;
-          str += String.fromCharCode(0xD800 | (ch >> 10), 0xDC00 | (ch & 0x3FF));
-        }
-      }
-      return str;
-    };
-  
-  /** @type {!Uint8Array} */
-  var HEAPU8;
-  
-    /**
-   * Given a pointer 'ptr' to a null-terminated UTF8-encoded string in the
-   * emscripten HEAP, returns a copy of that string as a Javascript String object.
-   *
-   * @param {number} ptr
-   * @param {number=} maxBytesToRead - An optional length that specifies the
-   *   maximum number of bytes to read. You can omit this parameter to scan the
-   *   string until the first 0 byte. If maxBytesToRead is passed, and the string
-   *   at [ptr, ptr+maxBytesToReadr[ contains a null byte in the middle, then the
-   *   string will cut short at that byte index.
-   * @param {boolean=} ignoreNul - If true, the function will not stop on a NUL character.
-   * @return {string}
-   */
-  var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => {
-      assert(typeof ptr == 'number', `UTF8ToString expects a number (got ${typeof ptr})`);
-      return ptr ? UTF8ArrayToString(HEAPU8, ptr, maxBytesToRead, ignoreNul) : '';
-    };
-  var ___assert_fail = (condition, filename, line, func) =>
-      abort(`Assertion failed: ${UTF8ToString(condition)}, at: ` + [filename ? UTF8ToString(filename) : 'unknown filename', line, func ? UTF8ToString(func) : 'unknown function']);
-
   var ___call_sighandler = (fp, sig) => ((a1) => dynCall_vi(fp, a1))(sig);
 
-  var exceptionCaught =  [];
-  
-  
-  var uncaughtExceptionCount = 0;
-  var ___cxa_begin_catch = (ptr) => {
-      var info = new ExceptionInfo(ptr);
-      if (!info.get_caught()) {
-        info.set_caught(true);
-        uncaughtExceptionCount--;
-      }
-      info.set_rethrown(false);
-      exceptionCaught.push(info);
-      return ___cxa_get_exception_ptr(ptr);
-    };
+  function ___cxa_begin_catch(...args
+  ) {
+  abort('missing function: __cxa_begin_catch');
+  }
+  ___cxa_begin_catch.stub = true;
 
-  
-  
-  
-  var exceptionLast = null;
-  var ___cxa_end_catch = () => {
-      // Clear state flag.
-      _setThrew(0, 0);
-      assert(exceptionCaught.length > 0);
-      // Call destructor if one is registered then clear it.
-      var info = exceptionCaught.pop();
-  
-      ___cxa_decrement_exception_refcount(info.excPtr);
-      exceptionLast = null; // XXX in decRef?
-    };
+  function ___cxa_end_catch(...args
+  ) {
+  abort('missing function: __cxa_end_catch');
+  }
+  ___cxa_end_catch.stub = true;
 
-  
-  
-  class ExceptionInfo {
-      // excPtr - Thrown object pointer to wrap. Metadata pointer is calculated from it.
-      constructor(excPtr) {
-        this.excPtr = excPtr;
-        this.ptr = excPtr - 24;
-      }
-  
-      set_type(type) {
-        HEAPU32[(((this.ptr)+(4))>>2)] = type;
-      }
-  
-      get_type() {
-        return HEAPU32[(((this.ptr)+(4))>>2)];
-      }
-  
-      set_destructor(destructor) {
-        HEAPU32[(((this.ptr)+(8))>>2)] = destructor;
-      }
-  
-      get_destructor() {
-        return HEAPU32[(((this.ptr)+(8))>>2)];
-      }
-  
-      set_caught(caught) {
-        caught = caught ? 1 : 0;
-        HEAP8[(this.ptr)+(12)] = caught;
-      }
-  
-      get_caught() {
-        return HEAP8[(this.ptr)+(12)] != 0;
-      }
-  
-      set_rethrown(rethrown) {
-        rethrown = rethrown ? 1 : 0;
-        HEAP8[(this.ptr)+(13)] = rethrown;
-      }
-  
-      get_rethrown() {
-        return HEAP8[(this.ptr)+(13)] != 0;
-      }
-  
-      // Initialize native structure fields. Should be called once after allocated.
-      init(type, destructor) {
-        this.set_adjusted_ptr(0);
-        this.set_type(type);
-        this.set_destructor(destructor);
-      }
-  
-      set_adjusted_ptr(adjustedPtr) {
-        HEAPU32[(((this.ptr)+(16))>>2)] = adjustedPtr;
-      }
-  
-      get_adjusted_ptr() {
-        return HEAPU32[(((this.ptr)+(16))>>2)];
-      }
-    }
-  
-  
-  var setTempRet0 = (val) => __emscripten_tempret_set(val);
-  var findMatchingCatch = (args) => {
-      var thrown = exceptionLast?.excPtr;
-      if (!thrown) {
-        // just pass through the null ptr
-        setTempRet0(0);
-        return 0;
-      }
-      var info = new ExceptionInfo(thrown);
-      info.set_adjusted_ptr(thrown);
-      var thrownType = info.get_type();
-      if (!thrownType) {
-        // just pass through the thrown ptr
-        setTempRet0(0);
-        return thrown;
-      }
-  
-      // can_catch receives a **, add indirection
-      // The different catch blocks are denoted by different types.
-      // Due to inheritance, those types may not precisely match the
-      // type of the thrown object. Find one which matches, and
-      // return the type of the catch block which should be called.
-      for (var caughtType of args) {
-        if (caughtType === 0 || caughtType === thrownType) {
-          // Catch all clause matched or exactly the same type is caught
-          break;
-        }
-        var adjusted_ptr_addr = info.ptr + 16;
-        if (___cxa_can_catch(caughtType, thrownType, adjusted_ptr_addr)) {
-          setTempRet0(caughtType);
-          return thrown;
-        }
-      }
-      setTempRet0(thrownType);
-      return thrown;
-    };
-  var ___cxa_find_matching_catch_2 = () => findMatchingCatch([]);
+  function ___cxa_find_matching_catch_2(...args
+  ) {
+  abort('missing function: __cxa_find_matching_catch_2');
+  }
+  ___cxa_find_matching_catch_2.stub = true;
 
-  var ___cxa_find_matching_catch_3 = (arg0) => findMatchingCatch([arg0]);
+  function ___cxa_find_matching_catch_3(...args
+  ) {
+  abort('missing function: __cxa_find_matching_catch_3');
+  }
+  ___cxa_find_matching_catch_3.stub = true;
 
-  
-  
-  
-  var ___cxa_rethrow = () => {
-      if (!exceptionCaught.length) {
-        abort('no exception to throw');
-      }
-      var info = exceptionCaught.at(-1);
-      var ptr = info.excPtr;
-      info.set_rethrown(true);
-      info.set_caught(false);
-      uncaughtExceptionCount++;
-      ___cxa_increment_exception_refcount(ptr);
-      exceptionLast = new CppException(ptr);
-      throw exceptionLast;
-    };
+  function ___cxa_rethrow(...args
+  ) {
+  abort('missing function: __cxa_rethrow');
+  }
+  ___cxa_rethrow.stub = true;
 
-  
-  
-  
-  
-  
-  
-  
-  
-  var stackAlloc = (sz) => __emscripten_stack_alloc(sz);
-  
-  
-  var getExceptionMessageCommon = (ptr) => {
-      var sp = stackSave();
-      var type_addr_addr = stackAlloc(4);
-      var message_addr_addr = stackAlloc(4);
-      ___get_exception_message(ptr, type_addr_addr, message_addr_addr);
-      var type_addr = HEAPU32[((type_addr_addr)>>2)];
-      var message_addr = HEAPU32[((message_addr_addr)>>2)];
-      var type = UTF8ToString(type_addr);
-      _free(type_addr);
-      var message;
-      if (message_addr) {
-        message = UTF8ToString(message_addr);
-        _free(message_addr);
-      }
-      stackRestore(sp);
-      return [type, message];
-    };
-  var getExceptionMessage = (exn) => getExceptionMessageCommon(exn.excPtr);
-  
-  var decrementExceptionRefcount = (exn) => ___cxa_decrement_exception_refcount(exn.excPtr);
-  
-  var incrementExceptionRefcount = (exn) => ___cxa_increment_exception_refcount(exn.excPtr);
-  var ___cxa_throw = (ptr, type, destructor) => {
-      var info = new ExceptionInfo(ptr);
-      // Initialize ExceptionInfo content after it was allocated in __cxa_allocate_exception.
-      info.init(type, destructor);
-      ___cxa_increment_exception_refcount(ptr);
-      exceptionLast = new CppException(ptr);
-      uncaughtExceptionCount++;
-      throw exceptionLast;
-    };
+  function ___cxa_throw(...args
+  ) {
+  abort('missing function: __cxa_throw');
+  }
+  ___cxa_throw.stub = true;
 
-  var ___cxa_uncaught_exceptions = () => uncaughtExceptionCount;
+  function ___cxa_uncaught_exceptions(...args
+  ) {
+  abort('missing function: __cxa_uncaught_exceptions');
+  }
+  ___cxa_uncaught_exceptions.stub = true;
 
-  var ___resumeException = (ptr) => {
-      if (!exceptionLast) {
-        exceptionLast = new CppException(ptr);
-      }
-      throw exceptionLast;
-    };
+  function ___resumeException(...args
+  ) {
+  abort('missing function: __resumeException');
+  }
+  ___resumeException.stub = true;
 
   var initRandomFill = () => {
       // This block is not needed on v19+ since crypto.getRandomValues is builtin
@@ -1239,73 +994,140 @@ relative:(from, to) => {
 };
 
 
+var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
 
-var FS_stdin_getChar_buffer = [];
 
-var lengthBytesUTF8 = (str) => {
-    var len = 0;
-    for (var i = 0; i < str.length; ++i) {
-      // Gotcha: charCodeAt returns a 16-bit word that is a UTF-16 encoded code
-      // unit, not a Unicode code point of the character! So decode
-      // UTF16->UTF32->UTF8.
-      // See http://unicode.org/faq/utf_bom.html#utf16-3
-      var c = str.charCodeAt(i); // possibly a lead surrogate
-      if (c <= 0x7F) {
-        len++;
-      } else if (c <= 0x7FF) {
-        len += 2;
-      } else if (c >= 0xD800 && c <= 0xDFFF) {
-        len += 4; ++i;
-      } else {
-        len += 3;
+  /**
+   * heapOrArray is either a regular array, or a JavaScript typed array view.
+   * @param {number} idx
+   * @param {number=} maxBytesToRead
+   * @param {boolean=} ignoreNul
+   * @return {number}
+   */
+  var findStringEnd = (heapOrArray, idx, maxBytesToRead, ignoreNul) => {
+      var maxIdx = idx + maxBytesToRead;
+      if (ignoreNul) return maxIdx;
+      // TextDecoder needs to know the byte length in advance, it doesn't stop on
+      // null terminator by itself.
+      // As a tiny code save trick, compare idx against maxIdx using a negation,
+      // so that maxBytesToRead=undefined/NaN means Infinity.
+      while (heapOrArray[idx] && !(idx >= maxIdx)) ++idx;
+      return idx;
+    };
+  
+  
+    /**
+   * Given a pointer 'idx' to a null-terminated UTF8-encoded string in the given
+   * array that contains uint8 values, returns a copy of that string as a
+   * Javascript String object.
+   * heapOrArray is either a regular array, or a JavaScript typed array view.
+   * @param {number=} idx
+   * @param {number=} maxBytesToRead
+   * @param {boolean=} ignoreNul - If true, the function will not stop on a NUL character.
+   * @return {string}
+   */
+  var UTF8ArrayToString = (heapOrArray, idx = 0, maxBytesToRead, ignoreNul) => {
+  
+      var endPtr = findStringEnd(heapOrArray, idx, maxBytesToRead, ignoreNul);
+  
+      // When using conditional TextDecoder, skip it for short strings as the overhead of the native call is not worth it.
+      if (endPtr - idx > 16 && heapOrArray.buffer && UTF8Decoder) {
+        return UTF8Decoder.decode(heapOrArray.subarray(idx, endPtr));
       }
-    }
-    return len;
-  };
-
-var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
-    assert(typeof str === 'string', `stringToUTF8Array expects a string (got ${typeof str})`);
-    // Parameter maxBytesToWrite is not optional. Negative values, 0, null,
-    // undefined and false each don't write out any bytes.
-    if (!(maxBytesToWrite > 0))
-      return 0;
-
-    var startIdx = outIdx;
-    var endIdx = outIdx + maxBytesToWrite - 1; // -1 for string null terminator.
-    for (var i = 0; i < str.length; ++i) {
-      // For UTF8 byte structure, see http://en.wikipedia.org/wiki/UTF-8#Description
-      // and https://www.ietf.org/rfc/rfc2279.txt
-      // and https://tools.ietf.org/html/rfc3629
-      var u = str.codePointAt(i);
-      if (u <= 0x7F) {
-        if (outIdx >= endIdx) break;
-        heap[outIdx++] = u;
-      } else if (u <= 0x7FF) {
-        if (outIdx + 1 >= endIdx) break;
-        heap[outIdx++] = 0xC0 | (u >> 6);
-        heap[outIdx++] = 0x80 | (u & 63);
-      } else if (u <= 0xFFFF) {
-        if (outIdx + 2 >= endIdx) break;
-        heap[outIdx++] = 0xE0 | (u >> 12);
-        heap[outIdx++] = 0x80 | ((u >> 6) & 63);
-        heap[outIdx++] = 0x80 | (u & 63);
-      } else {
-        if (outIdx + 3 >= endIdx) break;
-        if (u > 0x10FFFF) warnOnce(`Invalid Unicode code point ${ptrToString(u)} encountered when serializing a JS string to a UTF-8 string in wasm memory! (Valid unicode code points should be in range 0-0x10FFFF).`);
-        heap[outIdx++] = 0xF0 | (u >> 18);
-        heap[outIdx++] = 0x80 | ((u >> 12) & 63);
-        heap[outIdx++] = 0x80 | ((u >> 6) & 63);
-        heap[outIdx++] = 0x80 | (u & 63);
-        // Gotcha: if codePoint is over 0xFFFF, it is represented as a surrogate pair in UTF-16.
-        // We need to manually skip over the second code unit for correct iteration.
-        i++;
+      var str = '';
+      while (idx < endPtr) {
+        // For UTF8 byte structure, see:
+        // http://en.wikipedia.org/wiki/UTF-8#Description
+        // https://www.ietf.org/rfc/rfc2279.txt
+        // https://tools.ietf.org/html/rfc3629
+        var u0 = heapOrArray[idx++];
+        if (!(u0 & 0x80)) { str += String.fromCharCode(u0); continue; }
+        var u1 = heapOrArray[idx++] & 63;
+        if ((u0 & 0xE0) == 0xC0) { str += String.fromCharCode(((u0 & 31) << 6) | u1); continue; }
+        var u2 = heapOrArray[idx++] & 63;
+        if ((u0 & 0xF0) == 0xE0) {
+          u0 = ((u0 & 15) << 12) | (u1 << 6) | u2;
+        } else {
+          if ((u0 & 0xF8) != 0xF0) warnOnce(`Invalid UTF-8 leading byte ${ptrToString(u0)} encountered when deserializing a UTF-8 string in wasm memory to a JS string!`);
+          u0 = ((u0 & 7) << 18) | (u1 << 12) | (u2 << 6) | (heapOrArray[idx++] & 63);
+        }
+  
+        if (u0 < 0x10000) {
+          str += String.fromCharCode(u0);
+        } else {
+          var ch = u0 - 0x10000;
+          str += String.fromCharCode(0xD800 | (ch >> 10), 0xDC00 | (ch & 0x3FF));
+        }
       }
-    }
-    // Null-terminate the pointer to the buffer.
-    heap[outIdx] = 0;
-    return outIdx - startIdx;
-  };
-/** @type {function(string, boolean=, number=)} */
+      return str;
+    };
+  
+  var FS_stdin_getChar_buffer = [];
+  
+  var lengthBytesUTF8 = (str) => {
+      var len = 0;
+      for (var i = 0; i < str.length; ++i) {
+        // Gotcha: charCodeAt returns a 16-bit word that is a UTF-16 encoded code
+        // unit, not a Unicode code point of the character! So decode
+        // UTF16->UTF32->UTF8.
+        // See http://unicode.org/faq/utf_bom.html#utf16-3
+        var c = str.charCodeAt(i); // possibly a lead surrogate
+        if (c <= 0x7F) {
+          len++;
+        } else if (c <= 0x7FF) {
+          len += 2;
+        } else if (c >= 0xD800 && c <= 0xDFFF) {
+          len += 4; ++i;
+        } else {
+          len += 3;
+        }
+      }
+      return len;
+    };
+  
+  var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
+      assert(typeof str === 'string', `stringToUTF8Array expects a string (got ${typeof str})`);
+      // Parameter maxBytesToWrite is not optional. Negative values, 0, null,
+      // undefined and false each don't write out any bytes.
+      if (!(maxBytesToWrite > 0))
+        return 0;
+  
+      var startIdx = outIdx;
+      var endIdx = outIdx + maxBytesToWrite - 1; // -1 for string null terminator.
+      for (var i = 0; i < str.length; ++i) {
+        // For UTF8 byte structure, see http://en.wikipedia.org/wiki/UTF-8#Description
+        // and https://www.ietf.org/rfc/rfc2279.txt
+        // and https://tools.ietf.org/html/rfc3629
+        var u = str.codePointAt(i);
+        if (u <= 0x7F) {
+          if (outIdx >= endIdx) break;
+          heap[outIdx++] = u;
+        } else if (u <= 0x7FF) {
+          if (outIdx + 1 >= endIdx) break;
+          heap[outIdx++] = 0xC0 | (u >> 6);
+          heap[outIdx++] = 0x80 | (u & 63);
+        } else if (u <= 0xFFFF) {
+          if (outIdx + 2 >= endIdx) break;
+          heap[outIdx++] = 0xE0 | (u >> 12);
+          heap[outIdx++] = 0x80 | ((u >> 6) & 63);
+          heap[outIdx++] = 0x80 | (u & 63);
+        } else {
+          if (outIdx + 3 >= endIdx) break;
+          if (u > 0x10FFFF) warnOnce(`Invalid Unicode code point ${ptrToString(u)} encountered when serializing a JS string to a UTF-8 string in wasm memory! (Valid unicode code points should be in range 0-0x10FFFF).`);
+          heap[outIdx++] = 0xF0 | (u >> 18);
+          heap[outIdx++] = 0x80 | ((u >> 12) & 63);
+          heap[outIdx++] = 0x80 | ((u >> 6) & 63);
+          heap[outIdx++] = 0x80 | (u & 63);
+          // Gotcha: if codePoint is over 0xFFFF, it is represented as a surrogate pair in UTF-16.
+          // We need to manually skip over the second code unit for correct iteration.
+          i++;
+        }
+      }
+      // Null-terminate the pointer to the buffer.
+      heap[outIdx] = 0;
+      return outIdx - startIdx;
+    };
+  /** @type {function(string, boolean=, number=)} */
   var intArrayFromString = (stringy, dontAddNull, length) => {
       var len = length > 0 ? length : lengthBytesUTF8(stringy)+1;
       var u8array = new Array(len);
@@ -1415,12 +1237,15 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
             } catch (e) {
               throw new FS.ErrnoError(29);
             }
-            if (result === undefined && bytesRead === 0) {
+            if (result === undefined && !bytesRead) {
               throw new FS.ErrnoError(6);
             }
             if (result === null || result === undefined) break;
             bytesRead++;
             buffer[offset+i] = result;
+            // We currently only support canonical mode (ICANON), where
+            // read(2) returns as soon as a line delimiter is read.
+            if (result === 10) break;
           }
           if (bytesRead) {
             stream.node.atime = Date.now();
@@ -1503,6 +1328,8 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
   };
   
   
+  /** @type {!Uint8Array} */
+  var HEAPU8;
   var zeroMemory = (ptr, size) => HEAPU8.fill(0, ptr, ptr + size);
   
   var alignMemory = (size, alignment) => {
@@ -1745,10 +1572,10 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
           node.mtime = node.ctime = Date.now();
   
           if (canOwn) {
-            assert(position === 0, 'canOwn must imply no weird position inside the file');
+            assert(!position, 'canOwn must imply no weird position inside the file');
             node.contents = buffer.subarray(offset, offset + length);
             node.usedBytes = length;
-          } else if (node.usedBytes === 0 && position === 0) { // If this is a simple first write to an empty file, do a fast set since we don't need to care about old data.
+          } else if (!node.usedBytes && !position) { // If this is a simple first write to an empty file, do a fast set since we don't need to care about old data.
             node.contents = buffer.slice(offset, offset + length);
             node.usedBytes = length;
           } else {
@@ -1850,6 +1677,25 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
   
   
   
+  
+  
+    /**
+   * Given a pointer 'ptr' to a null-terminated UTF8-encoded string in the
+   * emscripten HEAP, returns a copy of that string as a Javascript String object.
+   *
+   * @param {number} ptr
+   * @param {number=} maxBytesToRead - An optional length that specifies the
+   *   maximum number of bytes to read. You can omit this parameter to scan the
+   *   string until the first 0 byte. If maxBytesToRead is passed, and the string
+   *   at [ptr, ptr+maxBytesToReadr[ contains a null byte in the middle, then the
+   *   string will cut short at that byte index.
+   * @param {boolean=} ignoreNul - If true, the function will not stop on a NUL character.
+   * @return {string}
+   */
+  var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => {
+      assert(typeof ptr == 'number', `UTF8ToString expects a number (got ${typeof ptr})`);
+      return ptr ? UTF8ArrayToString(HEAPU8, ptr, maxBytesToRead, ignoreNul) : '';
+    };
   
   var strError = (errno) => UTF8ToString(_strerror(errno));
   
@@ -2036,7 +1882,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
       assert(id, 'addRunDependency requires an ID')
       assert(!runDependencyTracking[id]);
       runDependencyTracking[id] = 1;
-      if (runDependencyWatcher === null && globalThis.setInterval) {
+      if (!runDependencyWatcher && globalThis.setInterval) {
         // Check for missing dependencies every few seconds
         runDependencyWatcher = setInterval(() => {
           if (ABORT) {
@@ -3291,8 +3137,8 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
         // to write to file opened in read-only mode with MAP_PRIVATE flag,
         // as all modifications will be visible only in the memory of
         // the current process.
-        if ((prot & 2) !== 0
-            && (flags & 2) === 0
+        if ((prot & 2)
+            && !(flags & 2)
             && (stream.flags & 2097155) !== 2) {
           throw new FS.ErrnoError(2);
         }
@@ -3385,7 +3231,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
         // use a buffer to avoid overhead of individual crypto calls per byte
         var randomBuffer = new Uint8Array(1024), randomLeft = 0;
         var randomByte = () => {
-          if (randomLeft === 0) {
+          if (!randomLeft) {
             randomFill(randomBuffer);
             randomLeft = randomBuffer.byteLength;
           }
@@ -3601,7 +3447,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
               } catch (e) {
                 throw new FS.ErrnoError(29);
               }
-              if (result === undefined && bytesRead === 0) {
+              if (result === undefined && !bytesRead) {
                 throw new FS.ErrnoError(6);
               }
               if (result === null || result === undefined) break;
@@ -3842,13 +3688,17 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
            ) {
           throw new FS.ErrnoError(5);
         }
-        type &= ~526336; // Some applications may pass it; it makes no sense for a single process.
+        var flags = 2;
+        type &= ~526336; // SOCK_CLOEXEC makes no sense for a single process.
         // Emscripten only supports SOCK_STREAM and SOCK_DGRAM
         if (type != 1 && type != 2) {
           throw new FS.ErrnoError(28);
         }
         var streaming = type == 1;
-        if (streaming && protocol && protocol != 6) {
+        // The IPPROTO_TCP protocol guard only applies to INET stream sockets; unix
+        // stream sockets use protocol 0.
+        if (streaming && protocol && protocol != 6
+           ) {
           throw new FS.ErrnoError(66); // if SOCK_STREAM, must be tcp or 0.
         }
   
@@ -3875,7 +3725,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
         var stream = FS.createStream({
           path: name,
           node,
-          flags: 2,
+          flags,
           seekable: false,
           stream_ops: SOCKFS.stream_ops
         });
@@ -4544,42 +4394,6 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
   
   
   
-  /** @type {!Int16Array} */
-  var HEAP16;
-  
-  /** @param {number=} addrlen */
-  var writeSockaddr = (sa, family, addr, port, addrlen) => {
-      switch (family) {
-        case 2:
-          addr = inetPton4(addr);
-          zeroMemory(sa, 16);
-          if (addrlen) {
-            HEAP32[((addrlen)>>2)] = 16;
-          }
-          HEAP16[((sa)>>1)] = family;
-          HEAP32[(((sa)+(4))>>2)] = addr;
-          HEAP16[(((sa)+(2))>>1)] = _htons(port);
-          break;
-        case 10:
-          addr = inetPton6(addr);
-          zeroMemory(sa, 28);
-          if (addrlen) {
-            HEAP32[((addrlen)>>2)] = 28;
-          }
-          HEAP32[((sa)>>2)] = family;
-          HEAP32[(((sa)+(8))>>2)] = addr[0];
-          HEAP32[(((sa)+(12))>>2)] = addr[1];
-          HEAP32[(((sa)+(16))>>2)] = addr[2];
-          HEAP32[(((sa)+(20))>>2)] = addr[3];
-          HEAP16[(((sa)+(2))>>1)] = _htons(port);
-          break;
-        default:
-          return 5;
-      }
-      return 0;
-    };
-  
-  
   var DNS = {
   address_map:{
   id:1,
@@ -4624,13 +4438,52 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
         return null;
       },
   };
+  
+  
+  /** @type {!Int16Array} */
+  var HEAP16;
+  
+  /** @param {number=} addrlen */
+  var writeSockaddr = (sa, family, addr, port, addrlen) => {
+      switch (family) {
+        case 2:
+          // The address may still be an unresolved hostname (e.g. a peer name
+          // recorded at connect time); map it to its (possibly fake) IP here so
+          // callers can pass names and IPs alike.
+          addr = inetPton4(DNS.lookup_name(addr));
+          zeroMemory(sa, 16);
+          if (addrlen) {
+            HEAP32[((addrlen)>>2)] = 16;
+          }
+          HEAP16[((sa)>>1)] = family;
+          HEAP32[(((sa)+(4))>>2)] = addr;
+          HEAP16[(((sa)+(2))>>1)] = _htons(port);
+          break;
+        case 10:
+          addr = inetPton6(DNS.lookup_name(addr));
+          zeroMemory(sa, 28);
+          if (addrlen) {
+            HEAP32[((addrlen)>>2)] = 28;
+          }
+          HEAP32[((sa)>>2)] = family;
+          HEAP32[(((sa)+(8))>>2)] = addr[0];
+          HEAP32[(((sa)+(12))>>2)] = addr[1];
+          HEAP32[(((sa)+(16))>>2)] = addr[2];
+          HEAP32[(((sa)+(20))>>2)] = addr[3];
+          HEAP16[(((sa)+(2))>>1)] = _htons(port);
+          break;
+        default:
+          return 5;
+      }
+      return 0;
+    };
   function ___syscall_accept4(fd, addr, len, flags, u1, u2) {
   try {
   
       var sock = getSocketFromFD(fd);
       var newsock = sock.sock_ops.accept(sock);
       if (addr) {
-        var errno = writeSockaddr(addr, newsock.family, DNS.lookup_name(newsock.daddr), newsock.dport, len);
+        var errno = writeSockaddr(addr, newsock.family, newsock.daddr, newsock.dport, len);
         assert(!errno);
       }
       return newsock.stream.fd;
@@ -4685,7 +4538,10 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
       var v4part = '';
       // check if the 10 high-order bytes are all zeros (first 5 words)
       for (i = 0; i < 5; i++) {
-        if (parts[i] !== 0) { hasipv4 = false; break; }
+        if (parts[i]) {
+          hasipv4 = false;
+          break;
+        }
       }
   
       if (hasipv4) {
@@ -4698,7 +4554,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
           return str;
         }
         // IPv4-compatible IPv6 address if 16-bit value (bytes 11 and 12) == 0x0000 (6th word)
-        if (parts[5] === 0) {
+        if (!parts[5]) {
           str = '::';
           // special case IPv6 addresses
           if (v4part === '0.0.0.0') v4part = ''; // any/unspecified address
@@ -4712,7 +4568,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
   
       // first run to find the longest contiguous zero words
       for (word = 0; word < 8; word++) {
-        if (parts[word] === 0) {
+        if (!parts[word]) {
           if (word - lastzero > 1) {
             len = 0;
           }
@@ -4728,10 +4584,10 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
       for (word = 0; word < 8; word++) {
         if (longest > 1) {
           // compress contiguous zeros - to produce '::'
-          if (parts[word] === 0 && word >= zstart && word < (zstart + longest) ) {
+          if (!parts[word] && word >= zstart && word < (zstart + longest) ) {
             if (word === zstart) {
               str += ':';
-              if (zstart === 0) str += ':'; //leading zeros case
+              if (!zstart) str += ':'; //leading zeros case
             }
             continue;
           }
@@ -5581,17 +5437,17 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
           // When the last write end closes, wake any poll/epoll waiter on the read
           // end with POLLHUP so a reader blocked on the writer dropping unblocks.
           if ((stream.flags & 2097155) === 1) {
-            if (--pipe.writerCount === 0) {
+            if (!--pipe.writerCount) {
               pipe.writeClosed = true;
               pipe.readNode.notifyListeners(16 | 64 | 1);
             }
-          } else if (--pipe.readerCount === 0) {
+          } else if (!--pipe.readerCount) {
             // Mirror: when the last read end closes, wake any poll/epoll waiter on
             // the write end with POLLERR (a further write would get EPIPE).
             pipe.readClosed = true;
             pipe.writeNode.notifyListeners(8 | 256 | 4);
           }
-          if (pipe.readerCount === 0 && pipe.writerCount === 0) {
+          if (!pipe.readerCount && !pipe.writerCount) {
             pipe.buckets = null;
           }
         },
@@ -5638,9 +5494,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
       if (!stream) return 32;
       // Streams without a poll handler (regular files, incl. NODERAWFS/NODEFS
       // which leave stream_ops unset) are treated as always readable+writable.
-      var flags = stream.stream_ops?.poll
-        ? stream.stream_ops.poll(stream)
-        : 5;
+      var flags = stream.stream_ops?.poll?.(stream) ?? 5;
       return flags & (events | 8 | 16 | 32);
     };
   
@@ -5682,7 +5536,6 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
 
   
   
-  
   function ___syscall_recvfrom(fd, buf, len, flags, addr, alen) {
   try {
   
@@ -5690,7 +5543,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
       var msg = sock.sock_ops.recvmsg(sock, len, flags);
       if (!msg) return 0; // socket is closed
       if (addr) {
-        var errno = writeSockaddr(addr, sock.family, DNS.lookup_name(msg.addr), msg.port, alen);
+        var errno = writeSockaddr(addr, sock.family, msg.addr, msg.port, alen);
         assert(!errno);
       }
       HEAPU8.set(msg.buffer, buf);
@@ -6253,7 +6106,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
       var stream = SYSCALLS.getStreamFromFD(fd);
       FS.llseek(stream, offset, whence);
       HEAP64[((newOffset)>>3)] = BigInt(stream.position);
-      if (stream.getdents && offset === 0 && whence === 0) stream.getdents = null; // reset readdir state
+      if (stream.getdents && !offset && whence === 0) stream.getdents = null; // reset readdir state
       return 0;
     } catch (e) {
     if (typeof FS == 'undefined' || !(e.name === 'ErrnoError')) throw e;
@@ -6373,10 +6226,10 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
   
       // If type or proto are set to zero in hints we should really be returning multiple addrinfo values, but for
       // now default to a TCP STREAM socket so we can at least return a sensible addrinfo given NULL hints.
-      if (proto === 0) {
+      if (!proto) {
         proto = 6;
       }
-      if (type === 0) {
+      if (!type) {
         type = 1;
       }
   
@@ -6387,14 +6240,14 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
           1024|8|16|32)) {
         return -1;
       }
-      if (hint !== 0 && (HEAP32[((hint)>>2)] & 2) && !node) {
+      if (hint && (HEAP32[((hint)>>2)] & 2) && !node) {
         return -1;
       }
       if (flags & 32) {
         // TODO
         return -2;
       }
-      if (type !== 0 && type !== 1 && type !== 2) {
+      if (type && type !== 1 && type !== 2) {
         return -7;
       }
       if (family !== 0 && family !== 2 && family !== 10) {
@@ -6419,7 +6272,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
         if (family === 0) {
           family = 2;
         }
-        if ((flags & 1) === 0) {
+        if (!(flags & 1)) {
           if (family === 2) {
             addr = _htonl(2130706433);
           } else {
@@ -6579,7 +6432,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
       // to add extra entries from /etc/protocols if desired - though not sure if that'd actually be useful.
       var list = Protocols.list;
       var map  = Protocols.map;
-      if (list.length === 0) {
+      if (!list.length) {
           var entry = allocprotoent('tcp', 6, ['TCP']);
           list.push(entry);
           map['tcp'] = map['6'] = entry;
@@ -6605,6 +6458,9 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
   _initgroups.stub = true;
 
 
+  
+  var _random_get = (buffer, size) => randomFill(HEAPU8.subarray(buffer, buffer + size));
+
 
   var handleException = (e) => {
       // Certain exception types we do not treat as errors since they are used for
@@ -6626,6 +6482,7 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
 
   
   
+  var stackAlloc = (sz) => __emscripten_stack_alloc(sz);
   var stringToUTF8OnStack = (str) => {
       var size = lengthBytesUTF8(str) + 1;
       var ret = stackAlloc(size);
@@ -6949,6 +6806,7 @@ if (Module['printErr']) err = Module['printErr'];
   'convertI32PairToI53Checked',
   'convertU32PairToI53',
   'getTempRet0',
+  'setTempRet0',
   'createNamedFunction',
   'withStackSave',
   'readEmAsmArgs',
@@ -7031,6 +6889,7 @@ if (Module['printErr']) err = Module['printErr'];
   'wasiRightsToMuslOFlags',
   'wasiOFlagsToMuslOFlags',
   'safeSetTimeout',
+  'safeClearTimeout',
   'setImmediateWrapped',
   'safeRequestAnimationFrame',
   'clearImmediateWrapped',
@@ -7041,8 +6900,6 @@ if (Module['printErr']) err = Module['printErr'];
   'addPromise',
   'idsToPromises',
   'makePromiseCallback',
-  'incrementUncaughtExceptionCount',
-  'decrementUncaughtExceptionCount',
   'Browser_asyncPrepareDataCounter',
   'arraySum',
   'addDays',
@@ -7075,7 +6932,6 @@ if (Module['printErr']) err = Module['printErr'];
   'writeAsciiToMemory',
   'allocateUTF8',
   'allocateUTF8OnStack',
-  'demangle',
   'stackTrace',
   'getNativeTypeSize',
 ];
@@ -7100,7 +6956,6 @@ missingLibrarySymbols.forEach(missingLibrarySymbol)
   'HEAPF64',
   'HEAP64',
   'HEAPU64',
-  'setTempRet0',
   'ptrToString',
   'zeroMemory',
   'exitJS',
@@ -7165,15 +7020,6 @@ missingLibrarySymbols.forEach(missingLibrarySymbol)
   'emClearImmediate_deps',
   'emClearImmediate',
   'promiseMap',
-  'uncaughtExceptionCount',
-  'exceptionLast',
-  'exceptionCaught',
-  'ExceptionInfo',
-  'findMatchingCatch',
-  'getExceptionMessageCommon',
-  'incrementExceptionRefcount',
-  'decrementExceptionRefcount',
-  'getExceptionMessage',
   'Browser',
   'requestFullscreen',
   'setCanvasSize',
@@ -7364,7 +7210,7 @@ function checkIncomingModuleAPI() {
   ignoredModuleProp('wasmMemory');
   ignoredModuleProp('wasmBinary');
 }
-function wasm_net_receive(buf,buflen,src_ip_out,src_port_out,dst_ip_out,dst_port_out) { var sab = Module._wasm_net_sab; if (!sab) return 0; var hdr = new Int32Array(sab, 0, 6); var body = new Uint8Array(sab, 24); while (Atomics.load(hdr, 0) !== 1) { Atomics.wait(hdr, 0, 0); } var len = Atomics.load(hdr, 1); if (len > buflen) len = buflen; var srcIp = Atomics.load(hdr, 2); var srcPort = Atomics.load(hdr, 3) & 0xffff; var dstIp = Atomics.load(hdr, 4); var dstPort = Atomics.load(hdr, 5) & 0xffff; for (var i = 0; i < len; i++) HEAPU8[buf + i] = body[i]; HEAPU32[src_ip_out >> 2] = srcIp; HEAPU32[src_port_out >> 2] = srcPort; HEAPU32[dst_ip_out >> 2] = dstIp; HEAPU32[dst_port_out >> 2] = dstPort || 500; Atomics.store(hdr, 0, 0); Atomics.notify(hdr, 0, 1); return len; }
+function wasm_net_receive(buf,buflen,src_ip_out,src_port_out,dst_ip_out,dst_port_out,poll_ms) { var sab = Module._wasm_net_sab; if (!sab) return 0; var hdr = new Int32Array(sab, 0, 6); var body = new Uint8Array(sab, 24); while (Atomics.load(hdr, 0) !== 1) { if (poll_ms > 0) { if (Atomics.wait(hdr, 0, 0, poll_ms) === 'timed-out') return -1; } else { Atomics.wait(hdr, 0, 0); } } var len = Atomics.load(hdr, 1); if (len > buflen) len = buflen; var srcIp = Atomics.load(hdr, 2); var srcPort = Atomics.load(hdr, 3) & 0xffff; var dstIp = Atomics.load(hdr, 4); var dstPort = Atomics.load(hdr, 5) & 0xffff; for (var i = 0; i < len; i++) HEAPU8[buf + i] = body[i]; HEAPU32[src_ip_out >> 2] = srcIp; HEAPU32[src_port_out >> 2] = srcPort; HEAPU32[dst_ip_out >> 2] = dstIp; HEAPU32[dst_port_out >> 2] = dstPort || 500; Atomics.store(hdr, 0, 0); Atomics.notify(hdr, 0, 1); return len; }
 function wasm_net_send(buf,buflen,src_ip,src_port,dst_ip,dst_port) { var pkt = new Uint8Array(buflen); for (var i = 0; i < buflen; i++) pkt[i] = HEAPU8[buf + i]; self.postMessage({ type: 'PACKET_OUT', payload: { srcIp: src_ip >>> 0, srcPort: src_port >>> 0, destIp: dst_ip >>> 0, destPort: dst_port >>> 0, data: pkt.buffer, }, }, [pkt.buffer]); return buflen; }
 function pkcs11_rpc_call(opcode,args_buf,args_len) { var sab = Module._wasm_pkcs11_sab; if (!sab) return -1; return 0; }
 function pkcs11_sab_wi32(offset,value) { var sab = Module._wasm_pkcs11_sab; if (!sab) return; var i32 = new Int32Array(sab); Atomics.store(i32, offset >> 2, value); }
@@ -7391,6 +7237,7 @@ var _wasm_set_auth_mode = Module['_wasm_set_auth_mode'] = makeInvalidEarlyAccess
 var _wasm_get_peer_by_name = Module['_wasm_get_peer_by_name'] = makeInvalidEarlyAccess('_wasm_get_peer_by_name');
 var _wasm_create_peer_enum = Module['_wasm_create_peer_enum'] = makeInvalidEarlyAccess('_wasm_create_peer_enum');
 var _wasm_create_ike_enum = Module['_wasm_create_ike_enum'] = makeInvalidEarlyAccess('_wasm_create_ike_enum');
+var _wasm_gen_composite = Module['_wasm_gen_composite'] = makeInvalidEarlyAccess('_wasm_gen_composite');
 var _pkcs11_set_rpc_mode = Module['_pkcs11_set_rpc_mode'] = makeInvalidEarlyAccess('_pkcs11_set_rpc_mode');
 var _pkcs11_wasm_wrap_function_list = Module['_pkcs11_wasm_wrap_function_list'] = makeInvalidEarlyAccess('_pkcs11_wasm_wrap_function_list');
 var _pkcs11_wasm_C_GetFunctionList = Module['_pkcs11_wasm_C_GetFunctionList'] = makeInvalidEarlyAccess('_pkcs11_wasm_C_GetFunctionList');
@@ -7413,17 +7260,11 @@ var _emscripten_stack_get_end = makeInvalidEarlyAccess('_emscripten_stack_get_en
 var _emscripten_stack_get_base = makeInvalidEarlyAccess('_emscripten_stack_get_base');
 var _emscripten_builtin_memalign = makeInvalidEarlyAccess('_emscripten_builtin_memalign');
 var _setThrew = makeInvalidEarlyAccess('_setThrew');
-var __emscripten_tempret_set = makeInvalidEarlyAccess('__emscripten_tempret_set');
 var _emscripten_stack_init = makeInvalidEarlyAccess('_emscripten_stack_init');
 var _emscripten_stack_get_free = makeInvalidEarlyAccess('_emscripten_stack_get_free');
 var __emscripten_stack_restore = makeInvalidEarlyAccess('__emscripten_stack_restore');
 var __emscripten_stack_alloc = makeInvalidEarlyAccess('__emscripten_stack_alloc');
 var _emscripten_stack_get_current = makeInvalidEarlyAccess('_emscripten_stack_get_current');
-var ___cxa_decrement_exception_refcount = makeInvalidEarlyAccess('___cxa_decrement_exception_refcount');
-var ___cxa_increment_exception_refcount = makeInvalidEarlyAccess('___cxa_increment_exception_refcount');
-var ___get_exception_message = makeInvalidEarlyAccess('___get_exception_message');
-var ___cxa_can_catch = makeInvalidEarlyAccess('___cxa_can_catch');
-var ___cxa_get_exception_ptr = makeInvalidEarlyAccess('___cxa_get_exception_ptr');
 var dynCall_viiii = makeInvalidEarlyAccess('dynCall_viiii');
 var dynCall_vi = makeInvalidEarlyAccess('dynCall_vi');
 var dynCall_iii = makeInvalidEarlyAccess('dynCall_iii');
@@ -7456,10 +7297,7 @@ var dynCall_iiiiiiiiiii = makeInvalidEarlyAccess('dynCall_iiiiiiiiiii');
 var dynCall_vjii = makeInvalidEarlyAccess('dynCall_vjii');
 var dynCall_vji = makeInvalidEarlyAccess('dynCall_vji');
 var dynCall_iiid = makeInvalidEarlyAccess('dynCall_iiid');
-var dynCall_jiji = makeInvalidEarlyAccess('dynCall_jiji');
-var dynCall_iidiiiii = makeInvalidEarlyAccess('dynCall_iidiiiii');
 var dynCall_viijii = makeInvalidEarlyAccess('dynCall_viijii');
-var dynCall_jiiii = makeInvalidEarlyAccess('dynCall_jiiii');
 var dynCall_iiiiiiiiiiiii = makeInvalidEarlyAccess('dynCall_iiiiiiiiiiiii');
 var dynCall_fiii = makeInvalidEarlyAccess('dynCall_fiii');
 var dynCall_diii = makeInvalidEarlyAccess('dynCall_diii');
@@ -7470,6 +7308,8 @@ var dynCall_iiiiij = makeInvalidEarlyAccess('dynCall_iiiiij');
 var dynCall_iiiiid = makeInvalidEarlyAccess('dynCall_iiiiid');
 var dynCall_iiiiijj = makeInvalidEarlyAccess('dynCall_iiiiijj');
 var dynCall_iiiiiijj = makeInvalidEarlyAccess('dynCall_iiiiiijj');
+var dynCall_jiji = makeInvalidEarlyAccess('dynCall_jiji');
+var dynCall_iidiiiii = makeInvalidEarlyAccess('dynCall_iidiiiii');
 var memory = makeInvalidEarlyAccess('memory');
 var __indirect_function_table = makeInvalidEarlyAccess('__indirect_function_table');
 var wasmMemory = makeInvalidEarlyAccess('wasmMemory');
@@ -7493,6 +7333,7 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['wasm_get_peer_by_name'] != 'undefined', 'missing Wasm export: wasm_get_peer_by_name');
   assert(typeof wasmExports['wasm_create_peer_enum'] != 'undefined', 'missing Wasm export: wasm_create_peer_enum');
   assert(typeof wasmExports['wasm_create_ike_enum'] != 'undefined', 'missing Wasm export: wasm_create_ike_enum');
+  assert(typeof wasmExports['wasm_gen_composite'] != 'undefined', 'missing Wasm export: wasm_gen_composite');
   assert(typeof wasmExports['pkcs11_set_rpc_mode'] != 'undefined', 'missing Wasm export: pkcs11_set_rpc_mode');
   assert(typeof wasmExports['pkcs11_wasm_wrap_function_list'] != 'undefined', 'missing Wasm export: pkcs11_wasm_wrap_function_list');
   assert(typeof wasmExports['pkcs11_wasm_C_GetFunctionList'] != 'undefined', 'missing Wasm export: pkcs11_wasm_C_GetFunctionList');
@@ -7515,17 +7356,11 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['emscripten_stack_get_base'] != 'undefined', 'missing Wasm export: emscripten_stack_get_base');
   assert(typeof wasmExports['emscripten_builtin_memalign'] != 'undefined', 'missing Wasm export: emscripten_builtin_memalign');
   assert(typeof wasmExports['setThrew'] != 'undefined', 'missing Wasm export: setThrew');
-  assert(typeof wasmExports['_emscripten_tempret_set'] != 'undefined', 'missing Wasm export: _emscripten_tempret_set');
   assert(typeof wasmExports['emscripten_stack_init'] != 'undefined', 'missing Wasm export: emscripten_stack_init');
   assert(typeof wasmExports['emscripten_stack_get_free'] != 'undefined', 'missing Wasm export: emscripten_stack_get_free');
   assert(typeof wasmExports['_emscripten_stack_restore'] != 'undefined', 'missing Wasm export: _emscripten_stack_restore');
   assert(typeof wasmExports['_emscripten_stack_alloc'] != 'undefined', 'missing Wasm export: _emscripten_stack_alloc');
   assert(typeof wasmExports['emscripten_stack_get_current'] != 'undefined', 'missing Wasm export: emscripten_stack_get_current');
-  assert(typeof wasmExports['__cxa_decrement_exception_refcount'] != 'undefined', 'missing Wasm export: __cxa_decrement_exception_refcount');
-  assert(typeof wasmExports['__cxa_increment_exception_refcount'] != 'undefined', 'missing Wasm export: __cxa_increment_exception_refcount');
-  assert(typeof wasmExports['__get_exception_message'] != 'undefined', 'missing Wasm export: __get_exception_message');
-  assert(typeof wasmExports['__cxa_can_catch'] != 'undefined', 'missing Wasm export: __cxa_can_catch');
-  assert(typeof wasmExports['__cxa_get_exception_ptr'] != 'undefined', 'missing Wasm export: __cxa_get_exception_ptr');
   assert(typeof wasmExports['dynCall_viiii'] != 'undefined', 'missing Wasm export: dynCall_viiii');
   assert(typeof wasmExports['dynCall_vi'] != 'undefined', 'missing Wasm export: dynCall_vi');
   assert(typeof wasmExports['dynCall_iii'] != 'undefined', 'missing Wasm export: dynCall_iii');
@@ -7558,10 +7393,7 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['dynCall_vjii'] != 'undefined', 'missing Wasm export: dynCall_vjii');
   assert(typeof wasmExports['dynCall_vji'] != 'undefined', 'missing Wasm export: dynCall_vji');
   assert(typeof wasmExports['dynCall_iiid'] != 'undefined', 'missing Wasm export: dynCall_iiid');
-  assert(typeof wasmExports['dynCall_jiji'] != 'undefined', 'missing Wasm export: dynCall_jiji');
-  assert(typeof wasmExports['dynCall_iidiiiii'] != 'undefined', 'missing Wasm export: dynCall_iidiiiii');
   assert(typeof wasmExports['dynCall_viijii'] != 'undefined', 'missing Wasm export: dynCall_viijii');
-  assert(typeof wasmExports['dynCall_jiiii'] != 'undefined', 'missing Wasm export: dynCall_jiiii');
   assert(typeof wasmExports['dynCall_iiiiiiiiiiiii'] != 'undefined', 'missing Wasm export: dynCall_iiiiiiiiiiiii');
   assert(typeof wasmExports['dynCall_fiii'] != 'undefined', 'missing Wasm export: dynCall_fiii');
   assert(typeof wasmExports['dynCall_diii'] != 'undefined', 'missing Wasm export: dynCall_diii');
@@ -7572,6 +7404,8 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['dynCall_iiiiid'] != 'undefined', 'missing Wasm export: dynCall_iiiiid');
   assert(typeof wasmExports['dynCall_iiiiijj'] != 'undefined', 'missing Wasm export: dynCall_iiiiijj');
   assert(typeof wasmExports['dynCall_iiiiiijj'] != 'undefined', 'missing Wasm export: dynCall_iiiiiijj');
+  assert(typeof wasmExports['dynCall_jiji'] != 'undefined', 'missing Wasm export: dynCall_jiji');
+  assert(typeof wasmExports['dynCall_iidiiiii'] != 'undefined', 'missing Wasm export: dynCall_iidiiiii');
   assert(typeof wasmExports['memory'] != 'undefined', 'missing Wasm export: memory');
   assert(typeof wasmExports['__indirect_function_table'] != 'undefined', 'missing Wasm export: __indirect_function_table');
   _main = Module['_main'] = createExportWrapper('__main_argc_argv', wasmExports['__main_argc_argv'], 2);
@@ -7591,6 +7425,7 @@ function assignWasmExports(wasmExports) {
   _wasm_get_peer_by_name = Module['_wasm_get_peer_by_name'] = createExportWrapper('wasm_get_peer_by_name', wasmExports['wasm_get_peer_by_name'], 2);
   _wasm_create_peer_enum = Module['_wasm_create_peer_enum'] = createExportWrapper('wasm_create_peer_enum', wasmExports['wasm_create_peer_enum'], 3);
   _wasm_create_ike_enum = Module['_wasm_create_ike_enum'] = createExportWrapper('wasm_create_ike_enum', wasmExports['wasm_create_ike_enum'], 3);
+  _wasm_gen_composite = Module['_wasm_gen_composite'] = createExportWrapper('wasm_gen_composite', wasmExports['wasm_gen_composite'], 6);
   _pkcs11_set_rpc_mode = Module['_pkcs11_set_rpc_mode'] = createExportWrapper('pkcs11_set_rpc_mode', wasmExports['pkcs11_set_rpc_mode'], 1);
   _pkcs11_wasm_wrap_function_list = Module['_pkcs11_wasm_wrap_function_list'] = createExportWrapper('pkcs11_wasm_wrap_function_list', wasmExports['pkcs11_wasm_wrap_function_list'], 1);
   _pkcs11_wasm_C_GetFunctionList = Module['_pkcs11_wasm_C_GetFunctionList'] = createExportWrapper('pkcs11_wasm_C_GetFunctionList', wasmExports['pkcs11_wasm_C_GetFunctionList'], 1);
@@ -7613,17 +7448,11 @@ function assignWasmExports(wasmExports) {
   _emscripten_stack_get_base = wasmExports['emscripten_stack_get_base'];
   _emscripten_builtin_memalign = createExportWrapper('emscripten_builtin_memalign', wasmExports['emscripten_builtin_memalign'], 2);
   _setThrew = createExportWrapper('setThrew', wasmExports['setThrew'], 2);
-  __emscripten_tempret_set = createExportWrapper('_emscripten_tempret_set', wasmExports['_emscripten_tempret_set'], 1);
   _emscripten_stack_init = wasmExports['emscripten_stack_init'];
   _emscripten_stack_get_free = wasmExports['emscripten_stack_get_free'];
   __emscripten_stack_restore = wasmExports['_emscripten_stack_restore'];
   __emscripten_stack_alloc = wasmExports['_emscripten_stack_alloc'];
   _emscripten_stack_get_current = wasmExports['emscripten_stack_get_current'];
-  ___cxa_decrement_exception_refcount = createExportWrapper('__cxa_decrement_exception_refcount', wasmExports['__cxa_decrement_exception_refcount'], 1);
-  ___cxa_increment_exception_refcount = createExportWrapper('__cxa_increment_exception_refcount', wasmExports['__cxa_increment_exception_refcount'], 1);
-  ___get_exception_message = createExportWrapper('__get_exception_message', wasmExports['__get_exception_message'], 3);
-  ___cxa_can_catch = createExportWrapper('__cxa_can_catch', wasmExports['__cxa_can_catch'], 3);
-  ___cxa_get_exception_ptr = createExportWrapper('__cxa_get_exception_ptr', wasmExports['__cxa_get_exception_ptr'], 1);
   dynCall_viiii = createExportWrapper('dynCall_viiii', wasmExports['dynCall_viiii'], 5);
   dynCall_vi = createExportWrapper('dynCall_vi', wasmExports['dynCall_vi'], 2);
   dynCall_iii = createExportWrapper('dynCall_iii', wasmExports['dynCall_iii'], 3);
@@ -7656,10 +7485,7 @@ function assignWasmExports(wasmExports) {
   dynCall_vjii = createExportWrapper('dynCall_vjii', wasmExports['dynCall_vjii'], 4);
   dynCall_vji = createExportWrapper('dynCall_vji', wasmExports['dynCall_vji'], 3);
   dynCall_iiid = createExportWrapper('dynCall_iiid', wasmExports['dynCall_iiid'], 4);
-  dynCall_jiji = createExportWrapper('dynCall_jiji', wasmExports['dynCall_jiji'], 4);
-  dynCall_iidiiiii = createExportWrapper('dynCall_iidiiiii', wasmExports['dynCall_iidiiiii'], 8);
   dynCall_viijii = createExportWrapper('dynCall_viijii', wasmExports['dynCall_viijii'], 6);
-  dynCall_jiiii = createExportWrapper('dynCall_jiiii', wasmExports['dynCall_jiiii'], 5);
   dynCall_iiiiiiiiiiiii = createExportWrapper('dynCall_iiiiiiiiiiiii', wasmExports['dynCall_iiiiiiiiiiiii'], 13);
   dynCall_fiii = createExportWrapper('dynCall_fiii', wasmExports['dynCall_fiii'], 4);
   dynCall_diii = createExportWrapper('dynCall_diii', wasmExports['dynCall_diii'], 4);
@@ -7670,13 +7496,13 @@ function assignWasmExports(wasmExports) {
   dynCall_iiiiid = createExportWrapper('dynCall_iiiiid', wasmExports['dynCall_iiiiid'], 6);
   dynCall_iiiiijj = createExportWrapper('dynCall_iiiiijj', wasmExports['dynCall_iiiiijj'], 7);
   dynCall_iiiiiijj = createExportWrapper('dynCall_iiiiiijj', wasmExports['dynCall_iiiiiijj'], 8);
+  dynCall_jiji = createExportWrapper('dynCall_jiji', wasmExports['dynCall_jiji'], 4);
+  dynCall_iidiiiii = createExportWrapper('dynCall_iidiiiii', wasmExports['dynCall_iidiiiii'], 8);
   memory = wasmMemory = wasmExports['memory'];
   __indirect_function_table = wasmTable = wasmExports['__indirect_function_table'];
 }
 
 var wasmImports = {
-  /** @export */
-  __assert_fail: ___assert_fail,
   /** @export */
   __call_sighandler: ___call_sighandler,
   /** @export */
@@ -7826,13 +7652,9 @@ var wasmImports = {
   /** @export */
   invoke_iiiiiiii,
   /** @export */
-  invoke_iiiiiiiiiii,
-  /** @export */
   invoke_iiiiiiiiiiii,
   /** @export */
   invoke_iiiiiiiiiiiii,
-  /** @export */
-  invoke_jiiii,
   /** @export */
   invoke_v,
   /** @export */
@@ -7853,6 +7675,8 @@ var wasmImports = {
   pkcs11_trace,
   /** @export */
   proc_exit: _proc_exit,
+  /** @export */
+  random_get: _random_get,
   /** @export */
   wasm_net_receive,
   /** @export */
@@ -7980,40 +7804,6 @@ function invoke_iiiiiiii(index,a1,a2,a3,a4,a5,a6,a7) {
   }
 }
 
-function invoke_iiiiiiiiiii(index,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10) {
-  var sp = stackSave();
-  try {
-    return dynCall_iiiiiiiiiii(index,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10);
-  } catch(e) {
-    stackRestore(sp);
-    if (!(e instanceof EmscriptenEH)) throw e;
-    _setThrew(1, 0);
-  }
-}
-
-function invoke_iiiii(index,a1,a2,a3,a4) {
-  var sp = stackSave();
-  try {
-    return dynCall_iiiii(index,a1,a2,a3,a4);
-  } catch(e) {
-    stackRestore(sp);
-    if (!(e instanceof EmscriptenEH)) throw e;
-    _setThrew(1, 0);
-  }
-}
-
-function invoke_jiiii(index,a1,a2,a3,a4) {
-  var sp = stackSave();
-  try {
-    return dynCall_jiiii(index,a1,a2,a3,a4);
-  } catch(e) {
-    stackRestore(sp);
-    if (!(e instanceof EmscriptenEH)) throw e;
-    _setThrew(1, 0);
-    return 0n;
-  }
-}
-
 function invoke_iiiiiiiiiiiii(index,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12) {
   var sp = stackSave();
   try {
@@ -8047,10 +7837,10 @@ function invoke_diii(index,a1,a2,a3) {
   }
 }
 
-function invoke_i(index) {
+function invoke_iiiii(index,a1,a2,a3,a4) {
   var sp = stackSave();
   try {
-    return dynCall_i(index);
+    return dynCall_iiiii(index,a1,a2,a3,a4);
   } catch(e) {
     stackRestore(sp);
     if (!(e instanceof EmscriptenEH)) throw e;
@@ -8062,6 +7852,17 @@ function invoke_viiiiiii(index,a1,a2,a3,a4,a5,a6,a7) {
   var sp = stackSave();
   try {
     dynCall_viiiiiii(index,a1,a2,a3,a4,a5,a6,a7);
+  } catch(e) {
+    stackRestore(sp);
+    if (!(e instanceof EmscriptenEH)) throw e;
+    _setThrew(1, 0);
+  }
+}
+
+function invoke_i(index) {
+  var sp = stackSave();
+  try {
+    return dynCall_i(index);
   } catch(e) {
     stackRestore(sp);
     if (!(e instanceof EmscriptenEH)) throw e;

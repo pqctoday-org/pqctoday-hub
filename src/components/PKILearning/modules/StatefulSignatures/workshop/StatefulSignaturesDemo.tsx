@@ -544,7 +544,7 @@ export function StatefulSignaturesDemo() {
                         <code>CKR_KEY_EXHAUSTED</code> when the Final Node is consumed. Note: this
                         browser WASM engine is an educational sandbox with volatile memory, not a
                         CMVP-validated production HSM with non-volatile monotonic state storage (SP
-                        800-208 §6.2).
+                        800-208 §8.1).
                       </p>
                     </div>
                   </div>
@@ -1167,8 +1167,9 @@ export function StatefulSignaturesDemo() {
                         SHA-256).
                       </li>
                       <li>
-                        <strong>Hashing Design:</strong> Standard, straightforward Merkle tree
-                        concatenations: <code>H(Left || Right)</code>.
+                        <strong>Hashing Design:</strong> Domain-separated Merkle tree
+                        concatenations:{' '}
+                        <code>H(I || u32str(r) || u16str(D_INTR) || Left || Right)</code>.
                       </li>
                       <li>
                         <strong>Multi-Tree:</strong> Called <strong>HSS</strong> (Hierarchical
@@ -1204,7 +1205,7 @@ export function StatefulSignaturesDemo() {
                       <li>
                         <strong>Hashing Design:</strong> Applies pseudo-randomly generated{' '}
                         <strong>Bitmasks</strong> via XOR before hashing nodes:{' '}
-                        <code>H( (Left ⊕ Mask) || (Right ⊕ Mask) )</code>.
+                        <code>H(KEY, (Left ⊕ BM_0) || (Right ⊕ BM_1))</code>.
                       </li>
                       <li>
                         <strong>Multi-Tree:</strong> Called <strong>XMSS^MT</strong>.

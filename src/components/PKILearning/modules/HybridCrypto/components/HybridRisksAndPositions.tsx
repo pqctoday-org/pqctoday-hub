@@ -254,12 +254,12 @@ const POSITION_GROUPS: PositionGroup[] = [
       {
         org: 'EU — ECCG (EUCC certification)',
         position:
-          'Agreed Cryptographic Mechanisms v2.0 recommends rolling out PQC in hybrid mode where confidentiality must hold for the long term, and agrees the CatKDF and CasKDF combiners. ENISA’s 2026 report on hybridization surveys standards and is explicitly not a recommendation.',
+          'Agreed Cryptographic Mechanisms v3 (published 3 December 2026) recommends rolling out PQC in hybrid mode where confidentiality must hold for the long term, and agrees the CatKDF and CasKDF combiners and the hybrid TLS groups X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024. ENISA’s 2026 report on hybridization surveys standards and is explicitly not a recommendation.',
         pureAlone:
-          'The v3 draft (not yet applicable) says lattice-based mechanisms should not be used standalone.',
+          'Version 3 (applicable since 3 December 2026) says lattice-based mechanisms should not be used standalone: lattice KEMs shall be combined with a classical mechanism. Hash-based signatures may be used alone.',
         sources: [
-          { label: 'ACM v2.0', refId: 'EUCC v2.0 ACM' },
-          { label: 'ACM v3 draft', refId: 'ECCG-ACM-v3-Draft-2026' },
+          { label: 'ACM v3', refId: 'ECCG-Agreed-Cryptographic-Mechanisms-version-3' },
+          { label: 'ACM v2.0 (archived)', refId: 'EUCC v2.0 ACM' },
           { label: 'ENISA report', refId: 'ENISA-Hybridization-Standardisation-Status' },
         ],
       },

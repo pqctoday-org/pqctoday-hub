@@ -42,9 +42,9 @@
         },
         "wasm": {
           "bundle": "softhsm-cpp-engine",
-          "bundleHsmCommit": "d1f62a418ce02d6d4aa90fc32674b7aad1a5f2a0",
+          "bundleHsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
           "engineCommitEqualsBundleCommit": false,
-          "commitsFromEngineToBundle": 2,
+          "commitsFromEngineToBundle": 105,
           "commitsFromBundleToEngine": 0
         },
         "cases": [
@@ -1056,10 +1056,10 @@
         },
         "wasm": {
           "bundle": "softhsmrustv3-engine",
-          "bundleHsmCommit": "5443f045961e32ced16fdecc48b2700a4a1bc015",
+          "bundleHsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
           "engineCommitEqualsBundleCommit": false,
-          "commitsFromEngineToBundle": 0,
-          "commitsFromBundleToEngine": 7
+          "commitsFromEngineToBundle": 81,
+          "commitsFromBundleToEngine": 0
         },
         "cases": [
           [

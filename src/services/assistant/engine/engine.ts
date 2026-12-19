@@ -63,7 +63,12 @@ const TYPE_GROUP: Record<string, string[]> = {
 
 /** Alias key: case, accents, punctuation and spacing folded away (the same folding the knowledge files use for their alias keys). */
 export function normName(text: string): string {
-  return text.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  return text
+    .normalize('NFKD')
+    .replace(/[^\x00-\x7f\u0370-\u052f\u4e00-\u9fff]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\u0370-\u052f\u4e00-\u9fff]+/g, ' ')
+    .trim()
 }
 
 function escapeRx(s: string): string {

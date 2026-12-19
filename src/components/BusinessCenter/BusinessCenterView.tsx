@@ -68,6 +68,13 @@ import { useCommandCenterOnboardingStore } from '@/store/useCommandCenterOnboard
 import type { ExecutiveDocument, ExecutiveDocumentType } from '@/services/storage/types'
 import { commandCenterIntroFor } from '@/data/commandCenterIntro'
 import { formatDateStamp } from '@/lib/format'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { globeCountryName } from '@/components/World/worldCoverage'
+import {
+  worldGlobeCountryHref,
+  worldIndustryHref,
+  worldRoleHref,
+} from '@/components/World/worldHref'
 
 const planningIssueUrl = buildFlagUrl({
   category: 'pqc-tool-endorsement',
@@ -596,6 +603,7 @@ export function BusinessCenterView() {
   const showToolbar = !metrics.isFullyEmpty && allArtifacts.length > 0 && showTopToolbar(density)
   const welcome = metrics.isFullyEmpty && !workshopActive && !showZoneMap
 
+  const ccGlobeCountry = globeCountryName(metrics.country)
   const header = (
     <PageHeader
       eyebrow={zoneEmphasis.headline}
@@ -605,6 +613,36 @@ export function BusinessCenterView() {
       takeaway={zoneEmphasis.tagline ?? PILOT_SITE_PAGES.commandCenter.takeaway}
       titleClassName="page-title"
       forYou={forYou}
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <WorldLinkPill
+            to={
+              metrics.industry
+                ? worldIndustryHref(metrics.industry)
+                : selectedPersona
+                  ? worldRoleHref(selectedPersona)
+                  : '/world?level=city'
+            }
+            label={
+              metrics.industry
+                ? 'See sector in the World'
+                : selectedPersona
+                  ? 'See role in the World'
+                  : 'See it in the World'
+            }
+            title="Open the matching place or role room in the World City"
+            testId="command-center-world-link"
+          />
+          {ccGlobeCountry && (
+            <WorldLinkPill
+              to={worldGlobeCountryHref(ccGlobeCountry)}
+              label={`${ccGlobeCountry} on the Globe`}
+              title={`Open ${ccGlobeCountry} on the World Globe`}
+              testId="command-center-world-globe-link"
+            />
+          )}
+        </div>
+      }
     />
   )
 

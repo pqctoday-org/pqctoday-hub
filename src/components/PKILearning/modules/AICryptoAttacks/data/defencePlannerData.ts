@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * System profiles and layered defensive controls for Workshop Step 5 (Defence Planner).
- * Cross-links only verified existing /learn/* routes; references Module A1 (LM-083)
- * as plain text ("optional further reading") until A1 is merged.
+ * Cross-links verified live /learn/* routes, including Custody Key Threats & Controls (LM-083).
  */
 import type { SourceClaimId } from './sourceClaims'
 
@@ -13,7 +12,7 @@ export interface DefenceLayerOption {
   readonly addressesDelta: string
   readonly residualRisk: string
   readonly relatedLink?: { readonly label: string; readonly to: string }
-  readonly plainTextFurtherReading?: string
+  readonly furtherReadingLink?: { readonly label: string; readonly to: string }
   readonly claimId: SourceClaimId
 }
 
@@ -29,16 +28,19 @@ export const DEFENCE_OPTIONS: readonly DefenceLayerOption[] = [
   {
     id: 'push-protection-oidc',
     layer: 'Keys & Secrets in Software',
-    controlLabel: 'Pre-commit push protection + short-lived OIDC workload identity',
+    controlLabel: 'Push protection + short-lived OIDC workload identity',
     addressesDelta:
       'Blocks static secrets pre-push and eliminates long-lived CI tokens targeted by infostealers and LLM enumeration.',
     residualRisk:
-      'Developer workstations still require endpoint hardening and immediate revocation playbooks; AI-agent wallet scoping is covered in Module A1 (LM-083) §2c / W6 (optional further reading).',
+      'Developer workstations still require endpoint hardening and immediate revocation playbooks; AI-agent wallet scoping is covered in Custody Key Threats & Controls (LM-083).',
     relatedLink: {
       label: 'Secrets Management & PQC (LM-022)',
       to: '/learn/secrets-management-pqc',
     },
-    plainTextFurtherReading: 'Module A1 (LM-083) §2c / W6 (optional further reading)',
+    furtherReadingLink: {
+      label: 'Custody Key Threats & Controls (LM-083)',
+      to: '/learn/custody-threats-controls',
+    },
     claimId: 'AI-7.2',
   },
   {

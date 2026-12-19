@@ -1,0 +1,52 @@
+[
+  {
+    "platform_name": "Microsoft SEAL",
+    "category": "Cryptographic Libraries",
+    "product_name": "Microsoft SEAL",
+    "product_brief": "Easy-to-use open-source (MIT licensed) homomorphic encryption library developed by the Cryptography Research Group at Microsoft, written in C++.",
+    "pqc_support": "Unknown",
+    "pqc_capability_description": "Unknown",
+    "pqc_migration_priority": "Low",
+    "crypto_primitives": "BFV, BGV, CKKS (homomorphic encryption schemes); Blake2xb and Shake256 XOFs for random byte generation",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Software cryptographic library (homomorphic encryption)",
+    "infrastructure_layer": "Security Stack",
+    "license_type": "Open Source",
+    "license": "MIT",
+    "latest_version": "4.7",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Windows, Linux, macOS, Android, iOS, FreeBSD, WebAssembly; .NET wrapper (64-bit only)",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unit tests (GoogleTest 1.18.0) and benchmarks (GoogleBenchmark 1.9.5) are available; no further validation methods are stated.",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Open-source (MIT licensed) with no required dependencies; optional dependencies include Intel HEXL, Microsoft GSL, ZLIB, Zstandard.",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "Latest Version": "This document pertains to Microsoft SEAL version 4.7.",
+      "License": "Microsoft SEAL is an easy-to-use open-source ( MIT licensed ) homomorphic encryption library",
+      "Crypto Primitives": "Microsoft SEAL comes with two different homomorphic encryption schemes with very different properties. The BFV and BGV schemes allow modular arithmetic"
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-18"
+    }
+  }
+]

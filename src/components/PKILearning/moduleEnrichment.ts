@@ -14,6 +14,7 @@
 // undefined / [] and the UI degrades to the same affordances as before.
 
 import type { PersonaId } from '@/data/learningPersonas'
+import { TOOL_BY_MODULE_ID } from '@/data/moduleToolLinks'
 import { MANIFESTS } from './manifest/registry'
 import { buildPlaygroundTools, buildTaxonomy } from './manifest/derive'
 
@@ -25,10 +26,14 @@ import { buildPlaygroundTools, buildTaxonomy } from './manifest/derive'
 export const MODULE_PLAYGROUND_TOOL: Readonly<Record<string, string>> =
   buildPlaygroundTools(MANIFESTS)
 
-/** Returns the matching Playground tool id, or undefined when no curated mapping exists. */
+/**
+ * Returns the matching Playground tool id (curated `playground_tool` first,
+ * falling back to the reverse `tools_*.csv` → module derivation), or undefined
+ * when neither mapping exists.
+ */
 export function getPlaygroundToolForModule(moduleId: string): string | undefined {
   // eslint-disable-next-line security/detect-object-injection
-  return MODULE_PLAYGROUND_TOOL[moduleId]
+  return MODULE_PLAYGROUND_TOOL[moduleId] ?? TOOL_BY_MODULE_ID.get(moduleId)
 }
 
 /**

@@ -22,6 +22,9 @@ describe('PQC 101 workshop, step 1: exposure', () => {
   it('reports exposure for the starting numbers and no exposure once the assumption moves out', () => {
     const done = vi.fn()
     render(<ExposureStep onComplete={done} />)
+    expect(screen.getByTestId('exposure-legend')).toHaveTextContent(/Migration time/)
+    expect(screen.getByTestId('exposure-legend')).toHaveTextContent(/Data secrecy lifetime/)
+    expect(screen.getByTestId('exposure-legend')).toHaveTextContent(/Assumed quantum arrival/)
     expect(screen.getByTestId('exposure-result')).toHaveAttribute('data-exposed', 'yes')
     expect(done).not.toHaveBeenCalled()
     fireEvent.change(screen.getByLabelText(new RegExp(W.exposure.labels.arrival.slice(0, 20))), {
@@ -64,17 +67,37 @@ describe('PQC 101 workshop, step 2: which locks break', () => {
 })
 
 describe('PQC 101 workshop, step 3: the replacement in action', () => {
-  it('runs a real ML-KEM-768 exchange and a real ML-DSA-65 signature, and rejects a changed message', () => {
+  it('runs a real ML-KEM-768 exchange and a real ML-DSA-65 signature, displays byte sizes, and rejects a changed message', () => {
     const done = vi.fn()
     inRouter(<ReplacementStep onComplete={done} />)
     for (const step of W.replacement.kemSteps)
       fireEvent.click(screen.getByRole('button', { name: new RegExp(step.label) }))
     expect(screen.getByTestId('kem-match')).toHaveAttribute('data-kem-match', 'yes')
+    expect(screen.getByTestId('kem-key-sizes')).toHaveTextContent(/1,184 B/)
+    expect(screen.getByTestId('kem-key-sizes')).toHaveTextContent(/2,400 B/)
+    expect(done).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: /Sign the sample update/ }))
-    expect(screen.getByTestId('signature-original')).toHaveAttribute('data-verified', 'yes')
+    const orig = screen.getByTestId('signature-original')
+    expect(orig).toHaveAttribute('data-verified', 'yes')
+    expect(orig).toHaveTextContent(/1,952 B/)
+    expect(orig).toHaveTextContent(/3,309 B/)
     fireEvent.click(screen.getByRole('button', { name: W.replacement.tamperLabel }))
     expect(screen.getByTestId('signature-changed')).toHaveAttribute('data-verified', 'no')
+    expect(done).toHaveBeenCalled()
+  }, 30_000)
+
+  it('completes when ML-DSA sign and tamper check are performed before ML-KEM decapsulation', () => {
+    const done = vi.fn()
+    inRouter(<ReplacementStep onComplete={done} />)
+    fireEvent.click(screen.getByRole('button', { name: /Sign the sample update/ }))
+    fireEvent.click(screen.getByRole('button', { name: W.replacement.tamperLabel }))
+    expect(screen.getByTestId('signature-changed')).toHaveAttribute('data-verified', 'no')
+    expect(done).not.toHaveBeenCalled()
+
+    for (const step of W.replacement.kemSteps)
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(step.label) }))
+    expect(screen.getByTestId('kem-match')).toHaveAttribute('data-kem-match', 'yes')
     expect(done).toHaveBeenCalled()
   }, 30_000)
 })

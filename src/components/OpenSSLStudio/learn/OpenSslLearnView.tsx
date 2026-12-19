@@ -286,7 +286,7 @@ export function OpenSslLearnView({
       return met
     } catch (error) {
       if (!current()) return false
-      // These exact CLI boundaries were observed in the bundled OpenSSL 3.6.3.
+      // These exact CLI boundaries were observed in the bundled OpenSSL 4.1.1.
       // A generic exit/error, another command, or a throw outside ctx.run is not evidence.
       const log = logs.length === 1 ? logs[0] : undefined
       const observed =

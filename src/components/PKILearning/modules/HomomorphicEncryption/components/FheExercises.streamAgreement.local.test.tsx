@@ -113,7 +113,7 @@ describe('Supported streamed export versus sample evaluation placement', () => {
     expect(answer).not.toHaveTextContent(
       /planned engine|refuses it by design|need.*GPU or FPGA acceleration/
     )
-    await user.click(p.getByRole('button', { name: 'Open Workshop' }))
+    await user.click(p.getByRole('button', { name: /^Open step \d+$/ }))
     expect(navigate).toHaveBeenCalledExactlyOnceWith(1)
     await user.click(p.getByRole('button', { name: 'Explanation' }))
     expect(p.queryByRole('status')).not.toBeInTheDocument()
@@ -130,7 +130,7 @@ describe('Supported streamed export versus sample evaluation placement', () => {
       </EmbedProvider>
     )
     await user.click(screen.getByRole('tab', { name: /Exercises/ }))
-    await user.click(within(panel()).getByRole('button', { name: 'Open Workshop' }))
+    await user.click(within(panel()).getByRole('button', { name: /^Open step \d+$/ }))
     await user.click(await screen.findByRole('button', { name: /Specialist comparisons/ }))
     expect(
       await screen.findByRole('button', { name: /What can run in the HSM\?/ })

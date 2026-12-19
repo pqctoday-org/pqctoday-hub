@@ -484,9 +484,9 @@ describe('Playground index: category filter and counts from the route table', ()
     }
   })
 
-  it('has six categories: the Digital Identity tool joins Blockchain & Digital Assets', () => {
+  it('has seven categories: the Digital Identity tool joins Blockchain & Digital Assets', () => {
     renderWorkbench()
-    expect(INDEX_CATEGORIES).toHaveLength(6)
+    expect(INDEX_CATEGORIES).toHaveLength(7)
     expect(SIDEBAR_CATEGORIES).toEqual(INDEX_CATEGORIES)
     expect(SIDEBAR_CATEGORIES).not.toContain('Digital Identity')
     const joined = WORKSHOP_TOOLS.filter(

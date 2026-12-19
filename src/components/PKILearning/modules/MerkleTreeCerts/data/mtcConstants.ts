@@ -298,6 +298,22 @@ export function getSizeBreakdown(
 // ---------------------------------------------------------------------------
 
 // Seven-day validity, the short lifetime the draft's size estimates assume (§6.5).
+const DAY_MS = 24 * 60 * 60 * 1000
+export const MTC_SAMPLE_LIFETIME_DAYS = 7
+
+/** Rolling short-lived certificate window relative to `nowMs` (defaults to today). */
+export function rollingCertValidity(
+  issuedDaysAgo = 0,
+  lifetimeDays = MTC_SAMPLE_LIFETIME_DAYS,
+  nowMs = Date.now()
+): { notBefore: string; notAfter: string } {
+  const start = nowMs - issuedDaysAgo * DAY_MS
+  return {
+    notBefore: new Date(start).toISOString().slice(0, 10),
+    notAfter: new Date(start + lifetimeDays * DAY_MS).toISOString().slice(0, 10),
+  }
+}
+
 export const SAMPLE_CERTS: CertLeaf[] = [
   {
     id: 1,
@@ -305,8 +321,7 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-44',
     publicKeySize: 1312,
-    notBefore: '2026-12-01',
-    notAfter: '2026-12-08',
+    ...rollingCertValidity(3),
   },
   {
     id: 2,
@@ -314,8 +329,7 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-44',
     publicKeySize: 1312,
-    notBefore: '2026-12-01',
-    notAfter: '2026-12-08',
+    ...rollingCertValidity(3),
   },
   {
     id: 3,
@@ -323,8 +337,7 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-65',
     publicKeySize: 1952,
-    notBefore: '2026-12-02',
-    notAfter: '2026-12-09',
+    ...rollingCertValidity(2),
   },
   {
     id: 4,
@@ -332,8 +345,7 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-44',
     publicKeySize: 1312,
-    notBefore: '2026-12-03',
-    notAfter: '2026-12-10',
+    ...rollingCertValidity(1),
   },
   {
     id: 5,
@@ -341,8 +353,7 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-44',
     publicKeySize: 1312,
-    notBefore: '2026-12-03',
-    notAfter: '2026-12-10',
+    ...rollingCertValidity(1),
   },
   {
     id: 6,
@@ -350,8 +361,7 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-87',
     publicKeySize: 2592,
-    notBefore: '2026-12-01',
-    notAfter: '2026-12-08',
+    ...rollingCertValidity(3),
   },
   {
     id: 7,
@@ -359,8 +369,7 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-44',
     publicKeySize: 1312,
-    notBefore: '2026-12-04',
-    notAfter: '2026-12-11',
+    ...rollingCertValidity(0),
   },
   {
     id: 8,
@@ -368,8 +377,7 @@ export const SAMPLE_CERTS: CertLeaf[] = [
     issuer: 'MTC Authority',
     algorithm: 'ML-DSA-65',
     publicKeySize: 1952,
-    notBefore: '2026-12-02',
-    notAfter: '2026-12-09',
+    ...rollingCertValidity(2),
   },
 ]
 

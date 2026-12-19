@@ -221,7 +221,7 @@ function generateApacheConfig(mode: string): string {
 }
 
 function generateHAProxyConfig(mode: string): string {
-  const header = `# PQC TLS Configuration (${modeLabel(mode)})\n# Server: HAProxy\n# Requires OpenSSL 3.5+ for PQC key exchange support\n`
+  const header = `# PQC TLS Configuration (${modeLabel(mode)})\n# Server: HAProxy\n# Requires HAProxy built against OpenSSL 3.5+ or AWS-LC for PQC key exchange support\n`
 
   if (mode === 'classical') {
     return (

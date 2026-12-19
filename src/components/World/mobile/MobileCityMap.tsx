@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Interactive 2D schematic city map for phones, projected directly from cityLayout.ts coordinates
+// Interactive 2D schematic city map for phones and WebGL fallback, projected directly from
+// cityLayout.ts (Austin-to-Texas-Coast miniature: Lady Bird Lake, 3 bridges, CapMetro rail, and Gulf Bay)
 // and cityLinks. Zero WebGL: crisp SVG touch markers, dependency arcs, pan/zoom, and group filters.
 import { useMemo, useRef, useState } from 'react'
 import { Minus, Network, Plus, RotateCcw } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { ChoiceChips } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
-import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from '../cityBuildings'
-import { RAIL_Z, SHORE_X } from '../cityLayout'
+import { CITY_GROUPS, type CityBuilding, type CityGroup } from '../cityBuildings'
+import { BRIDGE_XS, LAND, RAIL_Z, RIVER_MAX_Z, RIVER_MIN_Z, SHORE_X } from '../cityLayout'
 import type { CityLink } from '../cityLinks'
 import type { BreakMode } from '../worldCrypto'
 
@@ -24,13 +26,13 @@ interface MobileCityMapProps {
 
 const SVG_W = 420
 const SVG_H = 440
-const MIN_X = -75
-const MAX_X = 110
-const MIN_Z = -85
-const MAX_Z = 88
+const MIN_X = -86
+const MAX_X = 128
+const MIN_Z = -86
+const MAX_Z = 100
 
 export function projectCityPoint(x: number, z: number, width = SVG_W, height = SVG_H) {
-  const pad = 28
+  const pad = 26
   const px = ((x - MIN_X) / (MAX_X - MIN_X)) * (width - pad * 2) + pad
   const py = ((z - MIN_Z) / (MAX_Z - MIN_Z)) * (height - pad * 2) + pad
   return [px, py] as const
@@ -43,7 +45,7 @@ function shortLabel(name: string): string {
 
 function markerStrokeClass(b: CityBuilding, mode: BreakMode, exp: number): string {
   if (mode === 'quantum' && exp > 0) return 'stroke-destructive'
-  if (mode === 'ai') return 'stroke-warning'
+  if (mode === 'ai' && b.useCaseIds.length > 0) return 'stroke-warning'
   if (b.group === 'life') return 'stroke-city-life'
   if (b.group === 'support') return 'stroke-city-support'
   return 'stroke-city-shared'
@@ -84,7 +86,10 @@ export function MobileCityMap({
   const vbX = (SVG_W - vbW) / 2 - pan.x
   const vbY = (SVG_H - vbH) / 2 - pan.y
 
+  const [westPx] = projectCityPoint(LAND.minX, 0)
   const [shorePx] = projectCityPoint(SHORE_X, 0)
+  const [, riverNorthPy] = projectCityPoint(0, RIVER_MIN_Z)
+  const [, riverSouthPy] = projectCityPoint(0, RIVER_MAX_Z)
   const [, railPy] = projectCityPoint(0, RAIL_Z)
 
   const clampZoom = (next: number) => setZoom(Math.min(2.2, Math.max(0.9, Number(next.toFixed(2)))))
@@ -96,42 +101,22 @@ export function MobileCityMap({
   return (
     <div className="flex flex-col gap-2.5 p-3 pb-24" data-mobile-city-map>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label="Filter map by group" className="flex gap-1.5 overflow-x-auto">
-          <Button
-            type="button"
-            size="sm"
-            variant={group === 'all' ? 'default' : 'outline'}
-            className="rounded-full"
-            aria-pressed={group === 'all'}
-            onClick={() => setGroup('all')}
-          >
-            All
-          </Button>
-          {CITY_GROUPS.map((g) => (
-            <Button
-              key={g.id}
-              type="button"
-              size="sm"
-              variant={group === g.id ? 'default' : 'outline'}
-              className="gap-1.5 rounded-full"
-              aria-pressed={group === g.id}
-              onClick={() => setGroup(g.id)}
-            >
-              <span
-                className={`inline-block h-2 w-2 rounded-full border border-ink ${GROUP_SWATCH[g.id]}`}
-                aria-hidden
-              />
-              {g.label}
-            </Button>
-          ))}
-        </div>
+        <ChoiceChips
+          label="Filter map by group"
+          options={[
+            { value: 'all', label: 'All' },
+            ...CITY_GROUPS.map((g) => ({ value: g.id, label: g.label })),
+          ]}
+          value={group}
+          onChange={(v) => setGroup(v as MapFilter)}
+        />
 
         <div className="flex items-center gap-1">
           <Button
             type="button"
             size="sm"
             variant={showLinks ? 'default' : 'outline'}
-            className="gap-1 rounded-full"
+            className="min-h-touch gap-1 rounded-full"
             aria-pressed={showLinks}
             onClick={() => setShowLinks((v) => !v)}
           >
@@ -142,6 +127,7 @@ export function MobileCityMap({
             type="button"
             size="icon"
             variant="outline"
+            className="min-h-touch min-w-touch"
             aria-label="Zoom out"
             onClick={() => clampZoom(zoom - 0.25)}
           >
@@ -151,6 +137,7 @@ export function MobileCityMap({
             type="button"
             size="icon"
             variant="outline"
+            className="min-h-touch min-w-touch"
             aria-label="Zoom in"
             onClick={() => clampZoom(zoom + 0.25)}
           >
@@ -160,6 +147,7 @@ export function MobileCityMap({
             type="button"
             size="icon"
             variant="outline"
+            className="min-h-touch min-w-touch"
             aria-label="Reset map view"
             onClick={resetView}
           >
@@ -171,7 +159,7 @@ export function MobileCityMap({
       <div className="overflow-hidden rounded-2xl border border-border bg-card">
         <svg
           role="img"
-          aria-label="2D schematic map of the World city"
+          aria-label="2D schematic map of the Austin-to-Gulf World city"
           viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
           className="h-[54dvh] min-h-[320px] w-full touch-none select-none bg-background"
           onPointerDown={(e) => {
@@ -193,14 +181,40 @@ export function MobileCityMap({
             dragRef.current = null
           }}
         >
-          {/* Shoreline & rail schematic cues from cityLayout.ts */}
+          {/* Lady Bird Lake / Colorado River flowing into the Southeast Texas Gulf Bay */}
+          <rect
+            x={Math.max(0, westPx)}
+            y={riverNorthPy}
+            width={Math.max(0, shorePx - Math.max(0, westPx))}
+            height={Math.max(6, riverSouthPy - riverNorthPy)}
+            className="fill-primary/12"
+          />
           <rect
             x={shorePx}
-            y={0}
+            y={riverNorthPy}
             width={Math.max(0, SVG_W - shorePx)}
-            height={SVG_H}
-            className="fill-primary/10"
+            height={Math.max(0, SVG_H - riverNorthPy)}
+            className="fill-primary/12"
           />
+
+          {/* Three Austin bridges across Lady Bird Lake (MoPac, Congress Ave, I-35) */}
+          {BRIDGE_XS.map((bx) => {
+            const [bpx] = projectCityPoint(bx, 0)
+            return (
+              <line
+                key={bx}
+                x1={bpx}
+                y1={riverNorthPy - 2}
+                x2={bpx}
+                y2={riverSouthPy + 2}
+                className="stroke-border"
+                strokeWidth={4}
+                strokeLinecap="round"
+              />
+            )
+          })}
+
+          {/* Railway corridor south of South Austin */}
           <line
             x1={16}
             y1={railPy}
@@ -272,7 +286,7 @@ export function MobileCityMap({
                   className={
                     mode === 'quantum' && exp > 0
                       ? 'fill-destructive'
-                      : mode === 'ai'
+                      : mode === 'ai' && b.useCaseIds.length > 0
                         ? 'fill-warning'
                         : 'fill-primary'
                   }

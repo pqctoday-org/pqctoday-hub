@@ -228,7 +228,7 @@ export const SOURCE_CLAIMS = {
   'AI-2.2b': {
     id: 'AI-2.2b',
     recordType: 'PRIMARY',
-    text: 'Google GTIG (16 Nov 2026) reports threat actors adopting multi-agent offensive frameworks (ARTEX, CAIRN, CyberStrikeAI, PentAGI), the Jieyou PhaaS platform using LLMs to dynamically customise lures, DPRK MIDNIGHT NEPTUNE combining LLM social engineering with abuse of organisations’ AI tools, and an exposed staging server running an automated n-day exploit framework (exploit_agent).',
+    text: 'Google GTIG (16 Nov 2026) reports threat actors adopting multi-agent offensive frameworks (ARTEX, CAIRN, CyberStrikeAI, PentAGI), the Jieyou PhaaS platform using LLMs to dynamically customise lures, a suspected MIDNIGHT NEPTUNE (DPRK) cluster combining LLM social engineering with abuse of organisations’ AI tools, and an exposed staging server running an automated n-day exploit framework (exploit_agent).',
     sourceId: 'GTIG-AI-Threat-Tracker-Agentic-Threat-Activity-Crosses-a-Sig',
     edition: 'Google Cloud Threat Intelligence Blog, 16 November 2026',
     locator: 'Executive Summary; Use of Agents in Vulnerability Research and Development',
@@ -451,7 +451,7 @@ export const SOURCE_CLAIMS = {
   'AI-2.6b': {
     id: 'AI-2.6b',
     recordType: 'PRIMARY',
-    text: 'Perry et al. (CCS ’23, arXiv:2211.03622) ran a controlled user study (47 participants using OpenAI code-davinci-002): AI-assisted participants wrote significantly less secure symmetric encryption code (Q1, p = 0.017, e.g. missing AES-EAX tags and trivial ciphers) and only 3% wrote secure ECDSA signing solutions vs 21% in the control group (Q2, p = 0.039); within the AI-assisted group, 48% of participants made randomness mistakes that originated from the AI versus 15% whose randomness mistakes did not. Both studies predate FIPS 203–205.',
+    text: 'Perry et al. (CCS ’23, arXiv:2211.03622) ran a controlled user study (47 participants: 33 using OpenAI code-davinci-002, 14 in the control group): AI-assisted participants wrote significantly less secure symmetric encryption code (Q1, p = 0.017, e.g. missing AES-EAX tags and trivial ciphers) and only 3% wrote secure ECDSA signing solutions vs 21% in the control group (Q2, p = 0.039); within the AI-assisted group, 48% of participants made randomness mistakes that originated from the AI versus 15% whose randomness mistakes did not. Both studies predate FIPS 203–205.',
     sourceId: 'Do-Users-Write-More-Insecure-Code-with-AI-Assistants',
     edition: 'ACM CCS 2023 / arXiv:2211.03622, 18 December 2023',
     locator: 'p.1 Abstract; p.5 §4.1 (Q1); p.6 §4.2 Table 4b; p.16 Table 8',
@@ -483,7 +483,7 @@ export const SOURCE_CLAIMS = {
     text: 'Google GTIG (5 Nov 2025) reports its first observation of malware querying an LLM in live operations: APT28’s PROMPTSTEAL asks the open-weight Qwen2.5-Coder-32B-Instruct, through the Hugging Face API, for commands to run. In the same report, the credential stealer QUIETVAULT targets GitHub and NPM tokens and uses on-host AI command-line tools to search for more secrets.',
     sourceId: 'GTIG-Advances-Threat-Actor-Usage-AI-Tools-2025',
     edition: 'Google Cloud Threat Intelligence Blog, 5 November 2025',
-    locator: 'PROMPTSTEAL and QUIETVAULT sections',
+    locator: 'Table 1 (QUIETVAULT) and PROMPTSTEAL sections',
     claimStatus: 'reported',
     causalRole: 'direct',
     asOfDate: '2026-12-05',
@@ -523,7 +523,7 @@ export const SOURCE_CLAIMS = {
     successfulExploitation: 'reported against a small number of the roughly thirty targets',
     independentlyReproduced: 'no (vendor report)',
     modelAndTools:
-      'Claude Code driving security tools (password crackers, network scanners) via MCP (per Anthropic)',
+      'Claude Code driving external tools via MCP (Anthropic notes cyberattack tools might include password crackers and network scanners)',
     humanEffort: 'about 4–6 critical human decision points per campaign',
     costAndAttempts: 'about thirty targets',
     successRate: 'AI performed 80–90% of the campaign; some credentials hallucinated',
@@ -564,7 +564,7 @@ export const SOURCE_CLAIMS = {
     humanEffort:
       'intensive human/partner reproduction and triage (avg ~2 weeks to patch high/crit)',
     costAndAttempts:
-      '1,000+ OSS projects scanned; 1,752 high/crit findings triaged (90.6% TP across Project Glasswing)',
+      '1,000+ OSS projects scanned; 1,752 high/crit findings triaged (90.6% TP on the 1,752 assessed)',
     successRate: 'CVE-2026-5194 confirmed and patched; 90.6% TP on triaged Glasswing subset',
     targetAndVersion:
       'wolfSSL >= 3.12.0, < 5.9.1 (ECC/ECDSA verification in builds with EdDSA or ML-DSA enabled)',
@@ -625,7 +625,8 @@ export const SOURCE_CLAIMS = {
     reproduction: 'demonstrated via maintainer validation and DARPA test harness',
     patch:
       'demonstrated (SQLite same day; 43 synthetic + 11 real AIxCC; OpenSSL CVE-2024-9143 Oct 2024)',
-    successfulExploitation: 'none reported in the wild (all disclosed pre-release or patched)',
+    successfulExploitation:
+      'not stated; 18 real vulnerabilities are being responsibly disclosed to maintainers (DARPA)',
     independentlyReproduced: 'yes for DARPA AIxCC scoring & OSS-Fuzz maintainer triage',
     modelAndTools:
       'Big Sleep (Gemini 1.5 Pro); AIxCC Cyber Reasoning Systems; OSS-Fuzz LLM harness generator',
@@ -816,7 +817,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'NIST-FIPS140-3-IG-PQC',
     extraSourceIds: ['NIST-SP-800-140F', 'ISO-IEC-19790-2025'],
     edition:
-      'FIPS 140-3 IG (rev. 19 Aug 2026); SP 800-140F (Mar 2020); ISO/IEC 19790:2025 catalogue',
+      'FIPS 140-3 IG (rev. 3 Dec 2026); SP 800-140F (Mar 2020); ISO/IEC 19790:2025 catalogue',
     locator: 'FIPS 140-3 IG p.132 §12.A; SP 800-140F §2 p.6; ISO catalogue metadata',
     claimStatus: 'demonstrated',
     causalRole: 'not applicable',
@@ -897,7 +898,7 @@ export const SOURCE_CLAIMS = {
   'AI-5.1': {
     id: 'AI-5.1',
     recordType: 'PRIMARY',
-    text: 'Bortolozzo et al. (CCS 2010) built Tookan—a formal model checker, NOT an AI system—that reverse-engineered PKCS #11 token policies and exploited attribute/wrap-template flaws on 9 of 17 commercial USB tokens/smartcards (noting HSMs were outside budget); Clulow (CHES 2003, abstract) documented foundational PKCS #11 API weaknesses.',
+    text: 'Bortolozzo et al. (CCS 2010) built Tookan—an automated tool that calls a model checker, NOT an AI system—that reverse-engineered PKCS #11 token policies and exploited attribute-policy and key-separation flaws on 9 of 17 commercial USB tokens/smartcards (noting HSMs were outside budget); Clulow (CHES 2003, abstract) documented foundational PKCS #11 API weaknesses.',
     sourceId: 'Attacking-and-Fixing-PKCS-11-Security-Tokens',
     extraSourceIds: ['On-the-Security-of-PKCS-11'],
     edition: 'ACM CCS 2010 (10p PDF); CHES 2003 Springer Abstract',
@@ -1068,7 +1069,7 @@ export const SOURCE_CLAIMS = {
       'mathematical reduction checked independently by Daniel Apon; AI discovery provenance vendor-reported',
     modelAndTools: 'Claude Mythos Preview (Anthropic) in multi-worker Python + Sage harness',
     humanEffort: '~1 week non-lattice-expert researcher guidance',
-    costAndAttempts: '~60 hours wall-clock, ~$100,000 estimated API cost',
+    costAndAttempts: '~60 hours total work, ~$100,000 estimated API cost',
     successRate:
       'end-to-end HAWK-256 key recovery in a few hours on one server; ~half block size asymptotically',
     targetAndVersion:
@@ -1127,7 +1128,7 @@ export const SOURCE_CLAIMS = {
       'demonstrated on 9-round and 11-round Speck32/64 in low-data chosen-plaintext setting',
     independentlyReproduced: 'not stated in cached abstract',
     modelAndTools: 'deep residual neural networks + Bayesian optimization key search',
-    humanEffort: 'not stated in cached abstract ("input-difference search within minutes")',
+    humanEffort: 'not stated in the cited source',
     costAndAttempts: 'low-data chosen plaintext (exact counts omitted in abstract)',
     successRate:
       '~5× lower mean key rank on 9-round Speck; ~38 bits remaining security on 11-round Speck32/64',
@@ -1374,7 +1375,7 @@ export const SOURCE_CLAIMS = {
     discovery: 'reported by the two companies; details withheld',
     reproduction: 'not possible (methods not published)',
     patch: 'not stated; both companies bring their own PQC migration forward to H1 2027',
-    successfulExploitation: 'not stated; "not an immediate threat to the public"',
+    successfulExploitation: 'not stated; "aren\'t an immediate threat to the public"',
     independentlyReproduced: 'no',
     modelAndTools: 'unreleased models (not named)',
     humanEffort: 'not stated',
@@ -1511,7 +1512,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'NIST IR 8547',
     extraSourceIds: ['NSA CNSA 2.0', 'NSA CNSA 2.0 FAQ'],
     edition: 'NIST IR 8547 (Oct 2026); NSA CNSA 2.0 Ver. 1.0 (Sep 2022) & FAQ Ver. 2.2 (Oct 2026)',
-    locator: 'NIST IR 8547 §4 p.20 & Tables 2, 4 pp.22–24; CNSA 2.0 pp.4, 6; FAQ pp.18–19',
+    locator: 'NIST IR 8547 §4 p.20 & Tables 2, 4 pp.22–24; CNSA 2.0 pp.4, 6; CNSA 2.0 FAQ',
     claimStatus: 'demonstrated',
     causalRole: 'not applicable',
     asOfDate: '2026-12-05',
@@ -1627,7 +1628,7 @@ export const SOURCE_CLAIMS = {
     edition: 'Module AI Layer Synthesis & Executive Verdict (as of 2026-12-05)',
     locator:
       'Synthesised from AI-1.1 through AI-7.9 (assessed deadlines: NIST IR 8547, NSA CNSA 2.0)',
-    claimStatus: 'demonstrated',
+    claimStatus: 'hypothesised',
     causalRole: 'mixed',
     asOfDate: '2026-12-05',
     premiseIds: [
@@ -1665,7 +1666,7 @@ export const SOURCE_CLAIMS = {
     independentlyReproduced: 'bounded synthesis as of 2026-12-05',
     modelAndTools: 'five-layer cryptographic threat-model rubric',
     humanEffort: 'role-based governance and security engineering synthesis',
-    costAndAttempts: 'full module evidence set (71 Library sources)',
+    costAndAttempts: 'full module evidence set (75 Library sources)',
     successRate:
       'keeps NIST IR 8547 & CNSA 2.0 dates as the floor while prioritising operational controls and higher security levels',
     targetAndVersion:

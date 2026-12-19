@@ -437,7 +437,7 @@ export const CcModel = () => (
     <P>
       For a worked example of how three post-quantum requirements could be written in a Security
       Target, see the section{' '}
-      <InLink to={`${LEARN}&section=eucc-pqc-today`}>“PQC under EUCC today (ACM v2)”</InLink> on the
+      <InLink to={`${LEARN}&section=eucc-pqc-today`}>“PQC under EUCC today (ACM v3)”</InLink> on the
       EUCC path.
     </P>
 
@@ -824,7 +824,7 @@ export const CcLifecycle = () => (
       <p>
         <strong>Under EUCC:</strong> The EUCC cryptography guidelines say evaluators should verify
         that protection profiles and products preferably rely on the agreed cryptographic mechanisms
-        in the ECCG ACM (ACM v2), which lists post-quantum mechanisms; the ACM is a guideline rather
+        in the ECCG ACM (ACM v3), which lists post-quantum mechanisms; the ACM is a guideline rather
         than a legal list. CIR 2025/2462 defines minor and major changes, and the certification body
         decides which applies. An EUCC carve-out keeps older protection profiles (CC 3.1 revisions
         1–4) usable where eIDAS, Decision 2016/650 or the tachograph rules require them, with no end
@@ -1157,7 +1157,7 @@ export const EuccScheme = () => (
         [
           'Guideline',
           <>
-            Cryptography (ACM v2); product series (version 1, July 2025); assurance-continuity
+            Cryptography (ACM v3); product series (version 1, July 2025); assurance-continuity
             change scenarios (v1, October 2025); vulnerability management and disclosure (v1.1,
             adopted 10 January 2025)
           </>,
@@ -1820,7 +1820,7 @@ const SecurityTargetExample = () => (
           update signatures.
         </li>
         <li>
-          The classical half keeps its existing ECDSA or RSA iteration. ACM v2 says lattice
+          The classical half keeps its existing ECDSA or RSA iteration. ACM v3 says lattice
           mechanisms should be combined with a classical one, and that a hybrid signature can be a
           concatenation of signatures that must all verify. The excerpt does not show how the hybrid
           signature itself is claimed; see the note after the two panels.
@@ -1978,8 +1978,12 @@ const SecurityTargetExample = () => (
           id="ANSSI-CC-PP-2016-05-EN-419221-5"
           label="EN 419 221-5 protection profile v0.15"
         />
-        ; <SourceCite id="EUCC v2.0 ACM" label="ECCG Agreed Cryptographic Mechanisms v2" />;{' '}
-        <SourceCite id="NIST-FIPS140-3-IG-PQC" label="FIPS 140-3 Implementation Guidance D.S" />;
+        ;{' '}
+        <SourceCite
+          id="ECCG-Agreed-Cryptographic-Mechanisms-version-3"
+          label="ECCG Agreed Cryptographic Mechanisms v3"
+        />
+        ; <SourceCite id="NIST-FIPS140-3-IG-PQC" label="FIPS 140-3 Implementation Guidance D.S" />;
         NIAP {NIAP_DSC},{' '}
         <SourceCite
           id="NIAP-PP-General-Purpose-Computing-Platforms-Version-2-0"
@@ -2325,7 +2329,7 @@ const ExampleLimitsNote = () => (
           scheme expects for ML-KEM, so the example shows FCS_CKM.2 and does not decide. <MA />
         </li>
         <li>
-          <strong>How a hybrid signature is claimed.</strong> ACM v2 describes a hybrid signature as
+          <strong>How a hybrid signature is claimed.</strong> ACM v3 describes a hybrid signature as
           signatures from different schemes that must all verify. CC:2022 Part 2, the errata, the
           CEM and the NIAP profiles read contain no rule for writing that as requirements (for
           example two FCS_COP.1 iterations, or one iteration with a refinement), or for what
@@ -2387,47 +2391,56 @@ export const EuccPqcToday = () => (
       Security Target.
     </P>
 
-    <Callout tone="current" title="Applicable cryptographic guidance checked 18 November 2026">
+    <Callout tone="current" title="Applicable cryptographic guidance checked 18 December 2026">
       <p>
-        <SourceCite id="EUCC v2.0 ACM" label="ECCG Agreed Cryptographic Mechanisms v2" /> (the
-        document is dated April 2025) and the EUCC Guidelines on Cryptography v2; ENISA’s page lists
-        both with the date 6 May 2025:
+        ENISA lists ECCG Agreed Cryptographic Mechanisms v3 (published 3 December 2026) as the
+        applicable version; v2 (the document is dated April 2025, listed by ENISA on 6 May 2025) is
+        archived. The points below are checked against the text of{' '}
+        <SourceCite
+          id="ECCG-Agreed-Cryptographic-Mechanisms-version-3"
+          label="ECCG Agreed Cryptographic Mechanisms v3"
+        />{' '}
+        (Version 3.0, December 2026):
       </p>
       <ul className="list-disc space-y-1 pl-5">
         <li>
-          <strong>Key establishment:</strong> ML-KEM (FIPS 203) and FrodoKEM are agreed. Recommended
-          parameters: “the highest possible standardised parameter size, either ML-KEM-1024 or
-          ML-KEM-768” (FrodoKEM-1344 or -976).
+          <strong>Key establishment:</strong> ML-KEM (FIPS 203) and FrodoKEM are agreed and marked
+          recommended. Recommended parameters: “the highest possible standardised parameter size,
+          either ML-KEM-1024 or ML-KEM-768” (FrodoKEM-1344 or -976, Notes 63 and 64). In TLS 1.3 the
+          hybrid groups X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 are listed as
+          recommended.
         </li>
         <li>
-          <strong>Signatures:</strong> ML-DSA (FIPS 204), SLH-DSA (FIPS 205), XMSS and LMS (SP
-          800-208) are agreed. ML-DSA: “either ML-DSA-87 or ML-DSA-65”. SLH-DSA: the parameter sets
-          at security levels 3 and 5.
+          <strong>Signatures:</strong> ML-DSA (FIPS 204), SLH-DSA (FIPS 205), XMSS and LMS/HSS (SP
+          800-208) are agreed and marked recommended. ML-DSA: “either ML-DSA-87 or ML-DSA-65” (Note
+          57). SLH-DSA: the parameter sets at security levels 3 and 5 (Note 53).
         </li>
         <li>
           <strong>Hybridisation of lattice schemes:</strong> “LWE or MLWE based cryptographic
           mechanisms shouldn’t be used in a standalone way to provide the intended security
           functionality, but should be combined with a well established classical cryptomechanism.”
-          (ACM v2.0, Note 40) For signatures, concatenating signatures that must all verify is
-          acceptable.
+          (ACM v3, Note 41) For signatures, concatenating signatures that must all verify is
+          acceptable (Note 52). For KEMs, v3 is firmer: given “the maturity of KEM hybridization
+          mechanisms”, lattice-based KEMs “shall be combined with a classical cryptomechanism” (Note
+          62).
         </li>
         <li>
-          <strong>Hash-based signatures:</strong> hybridisation optional — they “may however also be
-          used in a standalone way”. The state of LMS/XMSS is critical data to protect against
-          replay.
+          <strong>Hash-based signatures:</strong> hybridisation optional — “they can be used in a
+          standalone way, hybridization with a classically secure digital signature is not required”
+          (Note 54). The state of LMS/XMSS is critical data to protect against replay (Note 55).
         </li>
         <li>
           <strong>Classical asymmetric:</strong> where quantum resistance is required, RSA and
           discrete-log mechanisms “shall not be used without being combined with a quantum resistant
-          mechanism”.
+          mechanism” (Notes 51 and 61).
         </li>
       </ul>
     </Callout>
 
     <H3>What that means for the anchor HSM</H3>
     <DataTable
-      caption="ACM v2 applied to the Orrin N7 change"
-      head={['Plan', 'Alignment with cited ACM v2 guidance', 'Why']}
+      caption="ACM v3 applied to the Orrin N7 change"
+      head={['Plan', 'Alignment with cited ACM v3 guidance', 'Why']}
       rows={[
         [
           'ML-KEM-768 or -1024 combined with ECDH (hybrid KEM)',
@@ -2472,7 +2485,7 @@ export const EuccPqcToday = () => (
         iterations naming the mechanism and parameter set, and updated TOE summary specification.
       </li>
       <li>
-        <strong>The hybrid construction itself:</strong> ACM v2 says hybrid modes “shall ensure that
+        <strong>The hybrid construction itself:</strong> ACM v3 says hybrid modes “shall ensure that
         all combined pre or post-quantum cryptographic mechanisms need to be broken simultaneously
         for the hybrid mode to be broken” — so the combiner is part of what is examined, not just
         the two algorithms.
@@ -2483,7 +2496,7 @@ export const EuccPqcToday = () => (
       </li>
       <li>
         <strong>Guidance and life cycle:</strong> administrator guidance for the new keys, and — for
-        LMS/XMSS — the state handling ACM v2 treats as critical data.
+        LMS/XMSS — the state handling ACM v3 treats as critical data.
       </li>
     </ul>
 
@@ -2491,12 +2504,11 @@ export const EuccPqcToday = () => (
     <ExampleLessonPointer />
     <ExampleLimitsNote />
 
-    <Callout tone="planning" title="Planning implication — not yet applicable">
+    <Callout tone="planning" title="Planning implication — ACM v3 now applies">
       <ul className="list-disc space-y-1 pl-5">
         <li>
-          <strong>ACM v3</strong> is a draft. ENISA posted the “draft for public review” on 2 June
-          2026 (a working draft dated April 2026) with review until the end of July 2026. v2 remains
-          the applicable version <AsOf />.
+          <strong>ACM v3</strong> was published on 3 December 2026 after public review (2 June to
+          the end of July 2026) and is the applicable version; v2 is archived.
         </li>
         <li>
           <strong>ENISA hybridisation report</strong> (
@@ -2515,16 +2527,17 @@ export const EuccPqcToday = () => (
     <Callout tone="warn" title="Two shortcuts to avoid">
       <p>
         “NIST approved it, so EUCC accepts it as-is” — no: ACM is the EU’s own list and prefers
-        larger parameters and hybrids. “ACM v3 is out, so follow it” — no: it is a draft until ENISA
-        publishes it as applicable.
+        larger parameters and hybrids. “ACM v3 is out, so follow it” — yes since 3 December 2026;
+        always check ENISA’s page for the applicable version.
       </p>
     </Callout>
 
     <Sources>
-      <SourceCite id="EUCC v2.0 ACM" label="ECCG ACM v2" />,{' '}
+      <SourceCite id="ECCG-Agreed-Cryptographic-Mechanisms-version-3" label="ECCG ACM v3" />,{' '}
+      <SourceCite id="EUCC v2.0 ACM" label="ECCG ACM v2 (archived)" />,{' '}
       <SourceCite id="ENISA-Hybridization-Standardisation-Status" />,{' '}
       <SourceCite id="EU-NIS-CG-Roadmap-v1.1" />; ENISA “EUCC Guidelines on Cryptography” page
-      (lists ACM v2 as applicable and the v3 draft for public review).
+      (lists ACM v3, published 3 December 2026, as the applicable version).
     </Sources>
   </Section>
 )
@@ -3061,15 +3074,15 @@ export const NiapPqcRoute = () => (
     </P>
     <P>
       NIAP adds the CNSA rule by Technical Decision TD1011, published 26 March 2026. NIAP endorsed
-      CPP_DSC_V2.1 on that date, and the older CPP_DSC_V1.0E “will sunset effective 26 September
-      2026” (<ExternalSource name="NIAP news item" />
-      ). TD1011 says: “In order to be listed on the NIAP PCL, evaluations against CPP_DSC_V2.1 must
-      meet the following requirements:” and “Each applicable Cryptographic SFR (FCS_) must include
-      at least one selection conforming to Commercial National Security Algorithm (CNSA) Suite V1.0
-      or V2.0;”. Its list includes “ML-KEM-1024”, “ML-DSA-87” and “LMS or XMSS (LMS 256-192
-      preferred) for soft/firmware signature”, next to “ECDH 384”, “ECDSA 384” and “RSA with minimum
-      3072-bit modulus”; and “Evaluations certified by NIAP must only make CNSA-compliant
-      selections.” (
+      CPP_DSC_V2.1 on that date, and stated that the older CPP_DSC_V1.0E “will sunset effective 26
+      September 2026” (<ExternalSource name="NIAP news item" />; that 26 September 2026 sunset date
+      has now passed). TD1011 says: “In order to be listed on the NIAP PCL, evaluations against
+      CPP_DSC_V2.1 must meet the following requirements:” and “Each applicable Cryptographic SFR
+      (FCS_) must include at least one selection conforming to Commercial National Security
+      Algorithm (CNSA) Suite V1.0 or V2.0;”. Its list includes “ML-KEM-1024”, “ML-DSA-87” and “LMS
+      or XMSS (LMS 256-192 preferred) for soft/firmware signature”, next to “ECDH 384”, “ECDSA 384”
+      and “RSA with minimum 3072-bit modulus”; and “Evaluations certified by NIAP must only make
+      CNSA-compliant selections.” (
       <SourceCite id="NIAP-TD1011-DSC-v2-1-Endorsement" label="TD1011" />) So post-quantum is one
       allowed route, not the only one: CNSA 1.0 selections such as ECDSA 384 and RSA 3072 also
       count.
@@ -3378,11 +3391,13 @@ export const NiapPqcRoute = () => (
     </P>
 
     <P>
-      Related lessons:{' '}
+      Related lessons and procurement tools:{' '}
       <InLink to="/learn/stateful-signatures">Stateful Hash-Based Signatures</InLink> (LMS and XMSS
-      in both profiles), <InLink to="/learn/hsm-pqc">HSM and PQC</InLink>, and the{' '}
+      in both profiles), <InLink to="/learn/hsm-pqc">HSM and PQC</InLink>, the{' '}
       <InLink to="/compliance?tab=records">Compliance product records</InLink> (real certificates
-      and their claimed profiles).
+      and their claimed profiles), the{' '}
+      <InLink to="/business/tools/vendor-scorecard">Vendor PQC Scorecard</InLink>, and the{' '}
+      <InLink to="/business/tools/contract-clause">Contract Clause Builder</InLink>.
     </P>
 
     <Sources readOn="23 October 2026">

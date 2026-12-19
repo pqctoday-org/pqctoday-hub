@@ -62,7 +62,7 @@ const ROWS: CombinerRow[] = [
     binding:
       'CatKDF puts all public keys and ciphertexts of both components into its context, which the composite ML-KEM draft calls the more conservative choice.',
     scope:
-      'Agreed in the EU certification mechanisms (ACM v2.0): TLS and IKE child SAs use the concatenate principle, the IKE SA uses the cascade.',
+      'Agreed in the EU certification mechanisms (ACM v3): TLS and IKE child SAs use the concatenate principle, the IKE SA uses the cascade.',
     refId: 'ETSI TS 103 744',
     refLabel: 'ETSI TS 103 744',
   },

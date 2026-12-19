@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useEffect, type FC } from 'react'
-import { Expander } from '@/components/grammar'
+import { Expander, RoleButton, roleButtonClass } from '@/components/grammar'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
 import { AlertTriangle, BookOpen, Rocket, ClipboardCheck } from 'lucide-react'
 import { Introduction } from './components/Introduction'
 import { EXEC_GUIDE_DATA } from './data'
@@ -95,37 +94,46 @@ export function SelfAssessmentStep() {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-6 space-y-4">
+      <div className="rounded-lg border border-border bg-card p-6 space-y-4">
         <h3 className="type-block-title">Organisational Evidence Scope</h3>
         <p className="text-sm text-muted-foreground">
           Answer every question with Yes, No, or Unknown. This educational checklist identifies
-          decision drivers and evidence requests; it is not a risk score or audit.
+          decision drivers and evidence requests; it is not a risk score or audit. Scope evidence
+          requests to operated business services (such as public portals, the records archiving and
+          retrieval service, and software signing) rather than treating protected assets (such as
+          long-lived retained records) as services, and keep Hub sample runs outside your evidence
+          pack.
         </p>
         <div className="space-y-3">
           {items.map((item) => (
-            <fieldset key={item.id} className="glass-panel-row p-3 space-y-2">
+            <fieldset
+              key={item.id}
+              className="rounded-lg border border-border bg-muted/30 p-3 space-y-2"
+            >
               <legend className="text-sm text-foreground leading-snug">{item.label}</legend>
               <div className="flex flex-wrap gap-2">
-                {(['yes', 'no', 'unknown'] as const).map((answer) => (
-                  <Button
-                    key={answer}
-                    type="button"
-                    size="sm"
-                    variant={answers[item.id] === answer ? 'default' : 'outline'}
-                    aria-pressed={answers[item.id] === answer}
-                    onClick={() => setAnswers((current) => ({ ...current, [item.id]: answer }))}
-                    className="capitalize"
-                  >
-                    {answer}
-                  </Button>
-                ))}
+                {(['yes', 'no', 'unknown'] as const).map((answer) => {
+                  const selected = answers[item.id] === answer
+                  return (
+                    <RoleButton
+                      key={answer}
+                      dense
+                      emphasis={selected ? 'primary' : 'secondary'}
+                      aria-pressed={selected}
+                      onClick={() => setAnswers((current) => ({ ...current, [item.id]: answer }))}
+                      className="capitalize"
+                    >
+                      {answer}
+                    </RoleButton>
+                  )
+                })}
               </div>
             </fieldset>
           ))}
         </div>
       </div>
 
-      <div className="glass-panel p-6 space-y-3">
+      <div className="rounded-lg border border-border bg-card p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">Evidence scope completed</span>
           <span className="type-stat">
@@ -181,12 +189,17 @@ export function SelfAssessmentStep() {
             </div>
           )}
         </div>
-        <Link
-          to="/business/tools/kpi-dashboard"
-          className="mt-2 inline-flex items-center rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
-        >
-          Build the executive measurement pack
-        </Link>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Link to="/business/tools/kpi-dashboard" className={roleButtonClass('secondary')}>
+            Build the executive measurement pack
+          </Link>
+          <Link to="/business/tools/program-charter" className={roleButtonClass('secondary')}>
+            Draft discovery charter
+          </Link>
+          <Link to="/business/tools/audit-checklist" className={roleButtonClass('secondary')}>
+            Review audit checklist
+          </Link>
+        </div>
       </div>
     </div>
   )
@@ -197,41 +210,41 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
         <h2 className="type-section-title mb-2">Executive Exercises</h2>
-        <p className="text-sm text-muted-foreground mb-6">
+        <p className="text-sm text-muted-foreground">
           Apply what you learned in the workshop to these executive-level scenarios. Open the
           executive decision checklist on each scenario to verify your framing against authority,
           scope, and evidence rules.
         </p>
-        <div className="space-y-4">
-          {EXEC_QUANTUM_EXERCISES.map((exercise, idx) => {
-            return (
-              <div key={idx} className="glass-panel-row p-5 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="type-block-title">{exercise.title}</h3>
-                  <ExerciseStepButton
-                    stepIndex={exercise.workshopStepIndex}
-                    onClick={() => onGoToWorkshop(exercise.workshopStepIndex)}
-                  />
-                </div>
-                <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-                <div className="border-t border-border pt-3 space-y-2">
-                  <p className="text-xs text-muted-foreground italic">
-                    Use all four workshop steps. Classify claims by authority, record Unknown where
-                    evidence is missing, and carry only verified organizational measurements into
-                    the KPI Dashboard.
-                  </p>
-                  <Expander compact title="Decision checklist">
-                    <ul className="list-disc list-inside space-y-1.5 pt-2 border-t border-border text-xs text-foreground/90">
-                      {exercise.decisionChecklist.map((point, pointIdx) => (
-                        <li key={pointIdx}>{point}</li>
-                      ))}
-                    </ul>
-                  </Expander>
-                </div>
+      </div>
+      <div className="space-y-4">
+        {EXEC_QUANTUM_EXERCISES.map((exercise, idx) => {
+          return (
+            <div key={idx} className="glass-panel p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="type-block-title">{exercise.title}</h3>
+                <ExerciseStepButton
+                  stepIndex={exercise.workshopStepIndex}
+                  onClick={() => onGoToWorkshop(exercise.workshopStepIndex)}
+                />
               </div>
-            )
-          })}
-        </div>
+              <p className="text-sm text-foreground/80">{exercise.prompt}</p>
+              <div className="border-t border-border pt-3 space-y-2">
+                <p className="text-xs text-muted-foreground italic">
+                  Use all four workshop steps. Classify claims by authority, record Unknown where
+                  evidence is missing, and carry only verified organizational measurements into the
+                  KPI Dashboard.
+                </p>
+                <Expander compact title="Decision checklist">
+                  <ul className="list-disc list-inside space-y-1.5 pt-2 border-t border-border text-xs text-foreground/90">
+                    {exercise.decisionChecklist.map((point, pointIdx) => (
+                      <li key={pointIdx}>{point}</li>
+                    ))}
+                  </ul>
+                </Expander>
+              </div>
+            </div>
+          )
+        })}
       </div>
     </div>
   )

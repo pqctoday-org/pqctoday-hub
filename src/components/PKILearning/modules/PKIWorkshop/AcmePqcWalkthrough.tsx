@@ -10,6 +10,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { generateAcmeSampleArtifacts } from './acmeSampleArtifacts'
 import { ACME_STEPS } from '@/data/acmeFixtures'
@@ -186,12 +187,10 @@ export function AcmePqcWalkthrough() {
       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_260px] gap-4">
         {/* Left: step content */}
         <div className="min-w-0 space-y-4">
-          <div className="glass-panel p-5">
+          <div className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-start justify-between gap-3 mb-3">
               <h2 className="type-section-title">{currentStep.title}</h2>
-              <span className="type-code font-mono text-muted-foreground shrink-0 mt-0.5">
-                {currentStep.rfc}
-              </span>
+              <TagChip>{currentStep.rfc}</TagChip>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
               {currentStep.description}
@@ -366,7 +365,7 @@ export function AcmePqcWalkthrough() {
         </div>
 
         {/* Right: educational sidebar */}
-        <div className="glass-panel p-4 h-fit">
+        <div className="rounded-xl border border-border bg-card p-4 h-fit">
           <div className="flex items-center gap-2 mb-3">
             <BookOpen size={14} className="text-primary" aria-hidden="true" />
             <p className="type-block-title text-foreground">About This Step</p>

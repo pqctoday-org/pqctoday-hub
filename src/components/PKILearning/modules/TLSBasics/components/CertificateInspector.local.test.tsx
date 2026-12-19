@@ -70,6 +70,14 @@ describe('CertificateInspector PQC annotation', () => {
     expect(panelText()).toContain(pubKey)
   })
 
+  it('reports SEC1 public-key encoding (65 B) and DER signature range (70–72 B) for classical ECDSA P-256 equivalent', async () => {
+    await inspect(certText({ keyAlgo: 'ML-DSA-44', sigAlgo: 'ML-DSA-44' }))
+    expect(panelText()).toContain('(classical: 65 B (SEC1))')
+    expect(panelText()).toContain(
+      'ECDSA P-256 sig: 70–72 B (DER), pub key: 65 B (SEC1; 64 B raw X||Y)'
+    )
+  })
+
   it.each([
     // [parameter set, category, public key (2n bytes), signature (FIPS 205 Table 2)]
     ['SLH-DSA-SHA2-128s', 'category 1', '32 B', '7,856 B'],

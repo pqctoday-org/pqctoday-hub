@@ -17,8 +17,13 @@ const AXES = [
   'HPC / architecture',
 ] as const
 
+export interface CrqcTrajectoryChartProps {
+  /** Drop the outer glass-panel card frame when rendered inside a ModuleShell workshop step. */
+  embedded?: boolean
+}
+
 /** Evidence-led CRQC progress view. Demonstrations and roadmaps stay separate. */
-export const CrqcTrajectoryChart: React.FC = () => {
+export const CrqcTrajectoryChart: React.FC<CrqcTrajectoryChartProps> = ({ embedded = false }) => {
   const headingLevel = useHeadingLevel()
   const descriptions = useMemo(
     () => new Map(CRQC_DRIVERS.map((driver) => [driver.category, driver.layman])),
@@ -40,7 +45,7 @@ export const CrqcTrajectoryChart: React.FC = () => {
 
   return (
     <section
-      className="glass-panel glass-panel-row p-3"
+      className={embedded ? 'space-y-3' : 'glass-panel glass-panel-row p-3'}
       aria-labelledby="crqc-trajectory-heading"
       data-testid="crqc-trajectory-chart"
     >

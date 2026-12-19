@@ -60,7 +60,7 @@ export const KEM_HISTORY: KemHistoryEntry[] = [
     family: 'Lattice',
     outcome: 'eliminated',
     summary:
-      'Long-standing lattice KEM. Strong design but Kyber edged it out on a balance of size, speed, and IP clarity.',
+      'Long-standing lattice KEM. Strong design but Kyber edged it out on security-assumption confidence and performance (the IP situation of NTRU was actually clearer).',
   },
   {
     name: 'NTRU Prime',

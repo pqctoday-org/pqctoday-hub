@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The two collapsed panels and the visible note added to "PQC under EUCC today (ACM v2)", and the
+ * The two collapsed panels and the visible note added to "PQC under EUCC today (ACM v3)", and the
  * one-line pointer to them in "The Common Criteria model": that the panels start closed with their
  * summaries showing, open on a click, keep the module's own reading marked, carry the pinned
  * identifiers and figures, link where they should, and leave no drafting tags in the page text.
@@ -156,7 +156,7 @@ describe('the visible note and the lesson pointer', () => {
 
   it('places the example, the box and the note where the lesson put them', () => {
     renderToday()
-    const table = screen.getByRole('table', { name: 'ACM v2 applied to the Orrin N7 change' })
+    const table = screen.getByRole('table', { name: 'ACM v3 applied to the Orrin N7 change' })
     const heading = screen.getByRole('heading', {
       name: 'What changes in the evaluation when PQC enters',
     })
@@ -177,14 +177,14 @@ describe('the Common Criteria model points to the worked example', () => {
         <CcModel />
       </MemoryRouter>
     )
-    const link = screen.getByRole('link', { name: /PQC under EUCC today \(ACM v2\)/ })
+    const link = screen.getByRole('link', { name: /PQC under EUCC today \(ACM v3\)/ })
     const href = link.getAttribute('href') ?? ''
     expect(href).toBe('/learn/cc-eucc-certification?tab=learn&section=eucc-pqc-today')
     expect(unresolvedInAppLinks([href])).toEqual([])
     // eslint-disable-next-line testing-library/no-node-access -- the sentence is the link's paragraph
     const sentence = link.closest('p')
     expect(sentence).toHaveTextContent(
-      'For a worked example of how three post-quantum requirements could be written in a Security Target, see the section “PQC under EUCC today (ACM v2)” on the EUCC path.'
+      'For a worked example of how three post-quantum requirements could be written in a Security Target, see the section “PQC under EUCC today (ACM v3)” on the EUCC path.'
     )
     const callout = screen.getByText('So: is ML-KEM in the certificate?')
     const next = screen.getByRole('heading', { name: 'Conformance to a Protection Profile' })
@@ -348,7 +348,7 @@ describe('the panels’ tables and citations', () => {
       'NIST SP 800-227',
       'RFC 5869',
       'ANSSI-CC-PP-2016-05-EN-419221-5',
-      'EUCC v2.0 ACM',
+      'ECCG-Agreed-Cryptographic-Mechanisms-version-3',
       'NIST-FIPS140-3-IG-PQC',
       'CIR-EU-2025-2462-EUCC-Amendment',
       'ENISA-EUCC-HSM-PP-FPT-PHP-Interpretation',

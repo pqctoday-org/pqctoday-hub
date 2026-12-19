@@ -438,7 +438,7 @@ export const CMVP_ROUTES: readonly CmvpRoute[] = [
     section: '7.1.13',
     when: 'A physical-only enclosure change with no operational impact; physical security re-tested.',
     certificate: 'Updated',
-    codeChanges: 'No',
+    codeChanges: 'Limited',
     sunset: 'Unchanged',
     onMip: false,
   },

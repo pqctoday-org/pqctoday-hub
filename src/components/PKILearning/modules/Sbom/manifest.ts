@@ -21,7 +21,7 @@ const manifest: ModuleManifest = {
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {
     step: 'sbom-format-explorer',
-    text: "Pick a sample component in the SBOM Format Explorer: the same package is shown as a CycloneDX entry and an SPDX package side by side, with the nine minimum elements mapped to each format's fields.",
+    text: "Pick a sample component in the SBOM Format Explorer: the same package is shown as a CycloneDX entry and an SPDX package side by side, with the seven 2021 NTIA baseline elements plus three per-component 2026 CISA additions mapped to each format's fields.",
   },
   // Sim-embeddable since 2026-09-28 (user decision D1): a P2 tree step.
   embeddable: true,

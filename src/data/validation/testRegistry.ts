@@ -1982,6 +1982,24 @@ const USE_ACVP_SUITE: RegisteredTest[] = [
       )
     )
   ),
+  {
+    ...acvp(
+      '35c',
+      '§35c (sections/kdfMacAcvp.ts)',
+      'KMAC-128 NIST reference samples through the PKCS #11 v3.3 working-draft number CKM_KMAC128 (0x1e) and CK_KMAC_PARAMS: the same two byte-aligned non-XOF MVT cases as §35b. Draft mechanism number, not part of PKCS #11 v3.2.',
+      casesOf('kmac_acvp_test').map((c) =>
+        mc(
+          c.caseId,
+          NIST,
+          c.expectation,
+          [x('CKM_KMAC128', 'verify')],
+          `kmac128-nist-draft-${upstreamIds(c)}-{engine}`
+        )
+      ),
+      'Rust engine only: the C++ engine does not advertise CKM_KMAC128, so it emits no draft rows (asserted in useAcvpSuite.classicalAcvp.local.test.ts).'
+    ),
+    engines: RUST,
+  },
   acvp(
     '36',
     '§36',

@@ -156,18 +156,25 @@ export function useSyncedToolStep(
  * starts from the address (`?alg=` or `?tab=`, matched without regard to case against `allowed`)
  * and writes every change back, lower case. `initial` is the value that has no parameter. The
  * tool's state is the truth, so a change made inside an async operation is never undone by a stale
- * address. `start` is a value that wins over the address (a launch link or a prop). Outside a
- * tool frame it is plain local state and the address is not touched.
+ * address. `start` is a value that wins over the address (a launch link or a prop). `aliases` maps
+ * a retired address value (lower case) to the choice that replaced it, so an old link still opens
+ * the right one. Outside a tool frame it is plain local state and the address is not touched.
  */
 export function useSyncedToolParam<T extends string>(
   key: 'alg' | 'tab',
   allowed: readonly T[],
   initial: T,
-  { push = key === 'tab', start }: { push?: boolean; start?: T } = {}
+  {
+    push = key === 'tab',
+    start,
+    aliases,
+  }: { push?: boolean; start?: T; aliases?: Readonly<Record<string, T>> } = {}
 ): [T, React.Dispatch<React.SetStateAction<T>>] {
   const [fromAddress, setAddress] = useToolParam(key, { push })
   const match = React.useCallback(
-    (raw: string | undefined) => allowed.find((a) => a.toLowerCase() === raw?.toLowerCase()),
+    (raw: string | undefined) =>
+      allowed.find((a) => a.toLowerCase() === raw?.toLowerCase()) ??
+      (raw ? aliases?.[raw.toLowerCase()] : undefined),
     // The list is a fresh array each render in some tools; its content is what counts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [allowed.join('|')]

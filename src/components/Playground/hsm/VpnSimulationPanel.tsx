@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { vpnDerivationExample, vpnExchangeLabel } from './vpn/exchangeDescription'
+import { rsaBitsFromChoice } from './vpn/rsaChoice'
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
@@ -19,13 +20,15 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSyncedToolParam } from '../toolFrame/toolAddress'
-import { ClosedSection, Expander, RoleButton, verbLabel } from '@/components/grammar'
+import { ClosedSection, RoleButton, verbLabel } from '@/components/grammar'
 import { useScrollToWhenOpen } from '@/hooks/useScrollToWhenOpen'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { VpnWireVisualization } from './VpnWireVisualization'
 import { VpnPacketInspector } from './VpnPacketInspector'
 import { VpnScorecard } from './VpnScorecard'
+import { VpnRunProof } from './vpn/VpnRunProof'
+import { authKeyLabel, compositeVariant, COMPOSITE_VARIANTS, SIGNATURE_BYTES } from './vpn/authKeys'
 import { VpnLearnSection } from './VpnLearnSection'
 import { VpnComparisonPanel } from './VpnComparisonPanel'
 import { GlossaryAutoWrap } from '@/components/PKILearning/common/GlossaryAutoWrap'
@@ -77,6 +80,7 @@ import { useHsmContext } from './HsmContext'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { ChromiumGateBanner, useChromiumGate } from '@/components/shared/ChromiumGateBanner'
 import { derCat, derTLV, derBitString, encodeRsaPublicKeyDER } from '../derCodec'
 import { canonicalPositiveInteger } from '@/utils/derInteger'
@@ -128,6 +132,25 @@ const ML_DSA_OID_FOR_VARIANT: Record<44 | 65 | 87, string> = {
   44: '2.16.840.1.101.3.4.3.17',
   65: '2.16.840.1.101.3.4.3.18',
   87: '2.16.840.1.101.3.4.3.19',
+}
+
+// ── SLH-DSA (FIPS 205) SHA2 small variants: OID 2.16.840.1.101.3.4.3.{20,22,24}, parameters absent.
+type SlhBits = 128 | 192 | 256
+const SLH_DSA_OID: Record<SlhBits, string> = {
+  128: '2.16.840.1.101.3.4.3.20',
+  192: '2.16.840.1.101.3.4.3.22',
+  256: '2.16.840.1.101.3.4.3.24',
+}
+const SLH_DSA_ALG_DER: Record<SlhBits, Uint8Array> = {
+  128: new Uint8Array([
+    0x30, 0x0b, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x14,
+  ]),
+  192: new Uint8Array([
+    0x30, 0x0b, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x16,
+  ]),
+  256: new Uint8Array([
+    0x30, 0x0b, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x18,
+  ]),
 }
 
 // ── softhsmv3 RSA public key extraction via C_GetAttributeValue ───────────────
@@ -241,17 +264,13 @@ function buildKemSecretKeyTmpl(M: SoftHSMWasmModule): {
 // @peculiar/asn1-x509 handles TBSCertificate DER encoding.
 // softhsmv3 C_Sign (CKM_SHA256_RSA_PKCS) produces the signature.
 // Certificate DER is assembled manually to avoid re-serialisation divergence.
-function buildHsmSelfSignedCert(
-  M: SoftHSMWasmModule,
-  hSession: number,
-  hPubKey: number,
-  hPrivKey: number,
+function buildRsaTbsCertificate(
+  n: Uint8Array,
+  e: Uint8Array,
   cn: string,
   org: string,
   keyId?: Uint8Array
-): string {
-  // 1. Extract RSA public key (n, e) from softhsmv3
-  const { n, e } = hsmExtractRsaPublicKey(M, hSession, hPubKey)
+): Uint8Array {
   const rsaPubKeyDer = encodeRsaPublicKeyDER(n, e) // RSAPublicKey DER
 
   // 2. Build SubjectPublicKeyInfo via @peculiar/asn1-x509
@@ -313,18 +332,31 @@ function buildHsmSelfSignedCert(
     extensions,
   })
   const tbsDer = new Uint8Array(AsnSerializer.serialize(tbs))
+  return tbsDer
+}
 
-  // 6. Sign TBSCertificate with the softhsmv3 private key (never exported)
-  const signature = hsmSign(M, hSession, hPrivKey, tbsDer)
-
-  // 7. Assemble Certificate DER manually (avoids re-serialisation of TBS)
-  //    Certificate ::= SEQUENCE { tbsCertificate, signatureAlgorithm, signatureValue }
+// Certificate ::= SEQUENCE { tbsCertificate, signatureAlgorithm, signatureValue }
+// Assembled by hand so the signed TBS bytes are not re-serialised.
+function assembleRsaCertificatePem(tbsDer: Uint8Array, signature: Uint8Array): string {
   const certDer = derTLV(0x30, derCat(tbsDer, SHA256_RSA_ALG_DER, derBitString(signature)))
-
-  // 8. PEM encode
   const b64 = btoa(String.fromCharCode(...certDer))
   const lines = b64.match(/.{1,64}/g) ?? []
   return `-----BEGIN CERTIFICATE-----\n${lines.join('\n')}\n-----END CERTIFICATE-----\n`
+}
+
+function buildHsmSelfSignedCert(
+  M: SoftHSMWasmModule,
+  hSession: number,
+  hPubKey: number,
+  hPrivKey: number,
+  cn: string,
+  org: string,
+  keyId?: Uint8Array
+): string {
+  const { n, e } = hsmExtractRsaPublicKey(M, hSession, hPubKey)
+  const tbsDer = buildRsaTbsCertificate(n, e, cn, org, keyId)
+  // Signed by the softhsmv3 private key, which is never exported
+  return assembleRsaCertificatePem(tbsDer, hsmSign(M, hSession, hPrivKey, tbsDer))
 }
 
 // ── Build a self-signed X.509 certificate with ML-DSA signature ───────────────
@@ -436,7 +468,7 @@ function buildHsmMlDsaSelfSignedCert(
  */
 async function buildMlDsaSelfSignedCertAsync(
   pubKeyBytes: Uint8Array,
-  variant: 44 | 65 | 87,
+  variant: 44 | 65 | 87 | { oid: string; der: Uint8Array },
   cn: string,
   org: string,
   signFn: (tbsDer: Uint8Array) => Promise<Uint8Array>,
@@ -445,7 +477,9 @@ async function buildMlDsaSelfSignedCertAsync(
   const pubKeyCopy = new Uint8Array(pubKeyBytes.length)
   pubKeyCopy.set(pubKeyBytes)
 
-  const sigAlgId = new X509AlgId({ algorithm: ML_DSA_OID_FOR_VARIANT[variant] })
+  const sigAlgId = new X509AlgId({
+    algorithm: typeof variant === 'object' ? variant.oid : ML_DSA_OID_FOR_VARIANT[variant],
+  })
   const spki = new X509SPKI({ algorithm: sigAlgId, subjectPublicKey: pubKeyCopy.buffer })
 
   const buildName = (commonName: string, organization: string) =>
@@ -494,7 +528,7 @@ async function buildMlDsaSelfSignedCertAsync(
 
   const signature = await signFn(tbsDer)
 
-  const algDer = ML_DSA_ALG_DER_FOR_VARIANT[variant]
+  const algDer = typeof variant === 'object' ? variant.der : ML_DSA_ALG_DER_FOR_VARIANT[variant]
   const certDer = derTLV(0x30, derCat(tbsDer, algDer, derBitString(signature)))
   const b64 = btoa(String.fromCharCode(...certDer))
   const lines = b64.match(/.{1,64}/g) ?? []
@@ -642,10 +676,6 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const [proposalRejected, setProposalRejected] = useState(false)
   const [responderKemSize, setResponderKemSize] = useState<KemSize | null>(null)
   const [sabError, setSabError] = useState<string | null>(null)
-  const [rpcMode, setRpcMode] = useState(() => {
-    const p = new URLSearchParams(window.location.search).get('vpnRpc')
-    return p !== '0' // default true unless explicitly disabled
-  })
   // RAW escape hatch (2026-08-31) — lets an e2e/manual test request an exact,
   // arbitrary IKE proposal string (e.g. a mixed-size hybrid like
   // "aes256-sha256-mlkem768-ke1_mlkem512" that the kemSize selector below
@@ -734,16 +764,81 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const responderKemOverride = canCompareProposals
     ? buildKemOverrideProposal(selectedMode, activeResponderKemSize)
     : undefined
+  // RFC 8784 post-quantum pre-shared key (off by default). Empty value = that peer has no PPK.
+  const [ppkEnabled, setPpkEnabled] = useState(false)
+  const [ppkId, setPpkId] = useState('pqc-ppk-1')
+  const [clientPpk, setClientPpk] = useState('pq-secret-0123456789abcdef')
+  const [serverPpk, setServerPpk] = useState('pq-secret-0123456789abcdef')
+  const [ppkRequired, setPpkRequired] = useState(false)
+  // Composite run: give the responder a certificate for the initiator that is NOT the one the
+  // initiator signs with, to see the refusal.
+  const [compositeWrongCert, setCompositeWrongCert] = useState(false)
+  const [compositeWrongRespCert, setCompositeWrongRespCert] = useState(false)
+  // The options of the run now on screen, taken when it started: the proof reads these, not the
+  // form, and the log it reads is cleared at the same moment.
+  const [runSnapshot, setRunSnapshot] = useState<{
+    ppk: {
+      enabled: boolean
+      id: string
+      initiatorHasSecret: boolean
+      responderHasSecret: boolean
+      required: boolean
+    }
+    rekey: { enabled: boolean; secs: number }
+    hybrid: boolean
+  } | null>(null)
+  // Timed rekey of the running tunnel (off by default), started by the initiator.
+  const [rekeyEnabled, setRekeyEnabled] = useState(false)
+  const [rekeySecs, setRekeySecs] = useState(5)
   const [clientPsk, setClientPsk] = useState('pqc-wasm-demo-key-2026')
   const [serverPsk, setServerPsk] = useState('pqc-wasm-demo-key-2026')
   const pskMismatch = clientPsk !== serverPsk
+  // What the engine gets for RFC 8784 and the rekey (undefined = off). A PPK needs an id; an
+  // empty value for one peer means that peer has no PPK, which is how "required but missing"
+  // is set up.
+  const ppkOptions = React.useMemo(
+    () =>
+      ppkEnabled && ppkId.trim()
+        ? {
+            id: ppkId.trim(),
+            initiatorSecret: clientPpk,
+            responderSecret: serverPpk,
+            required: ppkRequired,
+          }
+        : undefined,
+    [ppkEnabled, ppkId, clientPpk, serverPpk, ppkRequired]
+  )
+  // "Required" with no value on either peer is not a PPK run at all: the engine only applies the
+  // requirement to a peer that holds a PPK, so nothing would be enforced. Do not start it.
+  const ppkNothingToRequire = !!ppkOptions?.required && !clientPpk && !serverPpk
+  const rekeyOptions = React.useMemo(
+    () =>
+      rekeyEnabled && rekeySecs >= 2
+        ? { ikeSecs: Math.round(rekeySecs) + 3, childSecs: Math.round(rekeySecs) }
+        : undefined,
+    [rekeyEnabled, rekeySecs]
+  )
+  // A run begins: forget the previous run's lines and snapshot the options it uses.
+  const beginRun = useCallback(() => {
+    setSsLogs([])
+    setRunSnapshot({
+      ppk: {
+        enabled: !!ppkOptions,
+        id: ppkOptions?.id ?? '',
+        initiatorHasSecret: !!ppkOptions?.initiatorSecret,
+        responderHasSecret: !!ppkOptions?.responderSecret,
+        required: !!ppkOptions?.required,
+      },
+      rekey: { enabled: !!rekeyOptions, secs: Math.round(rekeySecs) },
+      hybrid: selectedMode === 'hybrid',
+    })
+  }, [ppkOptions, rekeyOptions, rekeySecs, selectedMode])
 
-  // Key Gen State for Client — default to RSA so the daemon handshake works out
-  // of the box. Users can switch to ML-DSA to generate real PQC cert artifacts
-  // (visible via Inspect + HSM panels) but the daemon won't run on ML-DSA yet;
-  // see VpnSimulationPanel's Start Daemon tooltip and pqctoday-hsm's
-  // strongswan-wasm-shims/STATUS.md for context.
-  const [clientAlg, setClientAlg] = useState('RSA')
+  // Key Gen State for Client. Certificate mode starts with ML-DSA on both
+  // peers so the post-quantum IKE_AUTH runs without the learner changing
+  // anything. Each daemon signs with whatever key type its peer was given
+  // (generateCertsViaWorker).
+  const [clientAlg, setClientAlg] = useState('ML-DSA')
   const [clientSize, setClientSize] = useState('65')
   const [clientClassAlg, setClientClassAlg] = useState('RSA-3072')
 
@@ -751,6 +846,27 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const [serverAlg, setServerAlg] = useState('ML-DSA')
   const [serverSize, setServerSize] = useState('65')
   const [serverClassAlg, setServerClassAlg] = useState('RSA-3072')
+  const compositeRun = clientAlg === 'COMPOSITE' && serverAlg === 'COMPOSITE'
+  // Composite keys live in the daemon, not in the token, and the engine was tested with the same
+  // composite on both peers: choosing it on one peer sets the other, leaving it leaves both.
+  const changeAuthAlg = (side: 'client' | 'server', id: string) => {
+    const setAlg = side === 'client' ? setClientAlg : setServerAlg
+    const setSize = side === 'client' ? setClientSize : setServerSize
+    const otherAlg = side === 'client' ? serverAlg : clientAlg
+    const setOtherAlg = side === 'client' ? setServerAlg : setClientAlg
+    const setOtherSize = side === 'client' ? setServerSize : setClientSize
+    const defaultSize =
+      id === 'SLH-DSA' ? '128' : id === 'COMPOSITE' ? COMPOSITE_VARIANTS[0].id : '65'
+    setAlg(id)
+    if (id !== 'RSA') setSize(defaultSize)
+    if (id === 'COMPOSITE') {
+      setOtherAlg('COMPOSITE')
+      setOtherSize(defaultSize)
+    } else if (otherAlg === 'COMPOSITE') {
+      setOtherAlg(id)
+      if (id !== 'RSA') setOtherSize(defaultSize)
+    }
+  }
 
   // Cert pre-provisioning state (C8): certs must be generated before starting the daemon
   const [certData, setCertData] = useState<{
@@ -797,7 +913,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     // also provides them — strongSwan's IKE engine looks up transforms by named
     // plugin, and without these `IKE version 2 not supported` aborts the run.
     const pluginList =
-      'pem pkcs1 pkcs8 x509 pubkey pkcs11 nonce aes sha1 sha2 hmac kdf openssl random constraints revocation'
+      'pem pkcs1 pkcs8 x509 pubkey pkcs11 nonce aes sha1 sha2 hmac kdf openssl random constraints revocation compsigs'
     return `charon {
   threads = 4
   fragment_size = ${fragMtu}
@@ -2363,9 +2479,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   // Displayed auth algorithm per side. PSK carries no CERT payload; cert
   // ("dual") mode is dominated by the certificate + AUTH signature bytes.
   const initiatorAuthAlg =
-    authMode === 'psk' ? 'PSK' : clientAlg === 'RSA' ? clientClassAlg : `ML-DSA-${clientSize}`
+    authMode === 'psk' ? 'PSK' : authKeyLabel(clientAlg, clientSize, clientClassAlg)
   const responderAuthAlg =
-    authMode === 'psk' ? 'PSK' : serverAlg === 'RSA' ? serverClassAlg : `ML-DSA-${serverSize}`
+    authMode === 'psk' ? 'PSK' : authKeyLabel(serverAlg, serverSize, serverClassAlg)
 
   const steps = useMemo(() => {
     if (!exchange) return []
@@ -2527,6 +2643,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const handleReset = useCallback(() => {
     setCurrentStep(0)
     setSsLogs([])
+    setRunSnapshot(null)
     setCharonFailed(false)
     setCertData(null)
     setKemSecrets({})
@@ -2662,16 +2779,18 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       const { init: realInitSlot, resp: realRespSlot } = vpnSlotsRef.current
       const ts = new Date().toISOString()
 
+      type RsaVariant = 'RSA-2048' | 'RSA-3072' | 'RSA-4096'
       const provisionKeys = (
         alg: string,
         size: string,
+        rsaChoice: string,
         hSess: number,
         label: string
       ): {
         pubHandle: number
         privHandle: number
         family: 'rsa' | 'ml-dsa'
-        variant: 'RSA-3072' | 'ML-DSA-44' | 'ML-DSA-65' | 'ML-DSA-87'
+        variant: RsaVariant | 'ML-DSA-44' | 'ML-DSA-65' | 'ML-DSA-87'
         mldsaVariant?: 44 | 65 | 87
         keyId?: Uint8Array
       } => {
@@ -2691,17 +2810,31 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             keyId,
           }
         }
-        const keys = hsm_generateRSAKeyPair(M, hSess, 3072, false, label, true)
+        // Honour the size the learner picked (was fixed at 3072 whatever the menu said).
+        const rsaBits = rsaBitsFromChoice(rsaChoice)
+        const keys = hsm_generateRSAKeyPair(M, hSess, rsaBits, false, label, true)
         return {
           pubHandle: keys.pubHandle,
           privHandle: keys.privHandle,
           family: 'rsa',
-          variant: 'RSA-3072',
+          variant: `RSA-${rsaBits}` as RsaVariant,
         }
       }
 
-      const initKeys = provisionKeys(clientAlg, clientSize, hSessInit, 'vpn-initiator')
-      const respKeys = provisionKeys(serverAlg, serverSize, hSessResp, 'vpn-responder')
+      const initKeys = provisionKeys(
+        clientAlg,
+        clientSize,
+        clientClassAlg,
+        hSessInit,
+        'vpn-initiator'
+      )
+      const respKeys = provisionKeys(
+        serverAlg,
+        serverSize,
+        serverClassAlg,
+        hSessResp,
+        'vpn-responder'
+      )
 
       // ── Diagnostic: dump panel softhsm slot list as charon will see it ──────────
       // Goal: confirm our VPN init/resp slots are visible to C_GetSlotList(tokenPresent=TRUE).
@@ -2858,8 +2991,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     addHsmKey,
     clientAlg,
     clientSize,
+    clientClassAlg,
     serverAlg,
     serverSize,
+    serverClassAlg,
     selectedMode,
     kemSize,
     authMode,
@@ -2877,8 +3012,23 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
    */
   const generateCertsViaWorker = useCallback(async () => {
     setCertGenLoading(true)
+    beginRun()
     try {
-      const variant = (parseInt(clientSize, 10) as 44 | 65 | 87) || 65
+      // Each peer keeps its own ML-DSA parameter set (the responder used to
+      // silently take the initiator's).
+      const clientVariant = (parseInt(clientSize, 10) as 44 | 65 | 87) || 65
+      const serverVariant = (parseInt(serverSize, 10) as 44 | 65 | 87) || 65
+      // RSA sizes come from the RSA choice ("RSA-3072"), kept per peer.
+      const clientLabel =
+        clientAlg === 'RSA'
+          ? `RSA-${rsaBitsFromChoice(clientClassAlg)}`
+          : authKeyLabel(clientAlg, clientSize, clientClassAlg)
+      const serverLabel =
+        serverAlg === 'RSA'
+          ? `RSA-${rsaBitsFromChoice(serverClassAlg)}`
+          : authKeyLabel(serverAlg, serverSize, serverClassAlg)
+      const slhBitsOf = (alg: string, size: string): SlhBits | null =>
+        alg === 'SLH-DSA' ? (parseInt(size, 10) as SlhBits) || 128 : null
 
       // Pre-generate CKA_IDs BEFORE engine.init. Emscripten's getenv() reads
       // from a snapshot taken during preRun (Module instantiation, triggered
@@ -2891,8 +3041,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       const respCkaId = crypto.getRandomValues(new Uint8Array(20))
       const toHex = (b: Uint8Array) =>
         Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
-      const initKeyIdHex = toHex(initCkaId)
-      const respKeyIdHex = toHex(respCkaId)
+      // Composite keys are not in the token, so they have no CKA_ID identity: the daemons name
+      // each other by key fingerprint (empty key ids leave WASM_LOCAL/REMOTE_KEYID unset).
+      const initKeyIdHex = compositeRun ? '' : toHex(initCkaId)
+      const respKeyIdHex = compositeRun ? '' : toHex(respCkaId)
 
       // Step 1: Spawn workers in spawn-only mode (token init via wasm_hsm_init
       // alg_type=2 → no RSA keygen). Configs include strongswan.conf,
@@ -2922,7 +3074,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       strongSwanEngine.dispatchLog({
         level: 'info',
-        text: `[CERT-WORKER] Spawning workers (spawn-only) for in-worker ML-DSA provisioning... (ipsec.conf=${initIpsec.length} chars dual-mode)`,
+        text: `[CERT-WORKER] Spawning workers (spawn-only) for in-worker key provisioning... (ipsec.conf=${initIpsec.length} chars dual-mode)`,
       })
       strongSwanEngine.setKeySpec(2, 0, 0) // alg_type=2 → token init only
       const ready = strongSwanEngine.init(
@@ -2943,18 +3095,21 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           phase: 'spawn-only',
           authMode: 'dual',
           keyIds: { initKeyId: initKeyIdHex, respKeyId: respKeyIdHex },
+          compositeKeys: compositeRun,
           // Real KEM-size wiring (2026-08-31): ENV must be set by preRun, before
           // _main() runs — this spawn-only init is the ONLY init() call in the
           // dual+ML-DSA flow (dualWorkerReadyRef's later start() reuses these
           // already-spawned workers), so kemOverride has to land here to take
           // effect for that flow at all.
           kemOverride: kemOverrideProposal,
+          ppk: ppkOptions,
+          rekey: rekeyOptions,
         }
       )
       await ready
       strongSwanEngine.dispatchLog({
         level: 'info',
-        text: '[CERT-WORKER] Workers ready. Provisioning ML-DSA keys + certs via PKCS#11 RPC...',
+        text: `[CERT-WORKER] Workers ready. Provisioning ${clientLabel} and ${serverLabel} keys + certs in each worker's token...`,
       })
 
       // Step 2: For each role, open a session, login, generate ML-DSA keypair,
@@ -2964,8 +3119,36 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       const provisionRole = async (
         role: 'initiator' | 'responder',
         cn: string,
-        ckaId: Uint8Array
+        ckaId: Uint8Array,
+        variant: 44 | 65 | 87,
+        rsaBits: 2048 | 3072 | 4096 | null,
+        slhBits: SlhBits | null
       ): Promise<{ certPem: string; ckaId: Uint8Array }> => {
+        if (compositeRun) {
+          // The daemon builds the composite key and a self-signed certificate itself and writes
+          // them to its own filesystem; the token is not involved.
+          const variantInfo = compositeVariant(role === 'initiator' ? clientSize : serverSize)
+          const gen = await strongSwanEngine.pkcs11(
+            role,
+            'wasm_gen_composite',
+            {
+              type: variantInfo.id,
+              dn: `CN=${cn}, O=PQC-Simulation`,
+              days: 3650,
+              keyPath: `/etc/ipsec.d/private/${role}.key`,
+              certPath: `/etc/ipsec.d/certs/${role}.crt`,
+              ca: false,
+            },
+            300_000
+          )
+          if (gen.rv !== 0)
+            throw new Error(`${role} composite key and certificate generation failed`)
+          strongSwanEngine.dispatchLog({
+            level: 'info',
+            text: `[CERT-WORKER] ${role} ${variantInfo.id}: composite key held in the daemon (not in the token), certificate ${(gen.data.pem as string).length} chars of PEM`,
+          })
+          return { certPem: gen.data.pem as string, ckaId }
+        }
         // softhsmv3's slot IDs are NOT 0/1 — wasm_hsm_init discovers
         // empty slots via C_GetSlotList. Ask the worker for the actual IDs
         // (only token-present slots).
@@ -2993,6 +3176,131 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         // in by wasm_hsm_init's setup path.
         if (login.rv !== 0 && login.rv !== 0x100)
           throw new Error(`${role} C_Login rv=0x${login.rv.toString(16)}`)
+
+        if (rsaBits !== null) {
+          // RSA: generated and used inside this worker's token, like ML-DSA, so
+          // charon can find the private key at IKE_AUTH. Key generation at 4096
+          // bits can take a while in WASM, hence the longer wait.
+          const genRsa = await strongSwanEngine.pkcs11(
+            role,
+            'C_GenerateKeyPair_RSA',
+            { hSess, bits: rsaBits, ckaId: Array.from(ckaId) },
+            300_000
+          )
+          if (genRsa.rv !== 0)
+            throw new Error(`${role} C_GenerateKeyPair (RSA) rv=0x${genRsa.rv.toString(16)}`)
+          const hPubRsa = genRsa.data.hPub as number
+          const hPriRsa = genRsa.data.hPri as number
+          const readAttr = async (attrType: number) => {
+            const r = await strongSwanEngine.pkcs11(role, 'C_GetAttributeValue', {
+              hSess,
+              hObj: hPubRsa,
+              attrType,
+            })
+            if (r.rv !== 0) throw new Error(`${role} C_GetAttributeValue rv=0x${r.rv.toString(16)}`)
+            return new Uint8Array(r.data.value as number[])
+          }
+          const modulus = await readAttr(0x00000120) // CKA_MODULUS
+          const exponent = await readAttr(0x00000122) // CKA_PUBLIC_EXPONENT
+          const tbsDer = buildRsaTbsCertificate(modulus, exponent, cn, 'PQC-Simulation', ckaId)
+          const signed = await strongSwanEngine.pkcs11(role, 'C_Sign_RSA', {
+            hSess,
+            hPri: hPriRsa,
+            data: Array.from(tbsDer),
+          })
+          if (signed.rv !== 0) throw new Error(`${role} C_Sign rv=0x${signed.rv.toString(16)}`)
+          const rsaCertPem = assembleRsaCertificatePem(
+            tbsDer,
+            new Uint8Array(signed.data.sig as number[])
+          )
+          const rsaTs = new Date().toISOString()
+          const rsaSlotId = role === 'initiator' ? 0 : 1
+          for (const [handle, keyRole] of [
+            [hPubRsa, 'public'],
+            [hPriRsa, 'private'],
+          ] as const) {
+            addHsmKey({
+              handle,
+              family: 'rsa',
+              role: keyRole,
+              label: `RSA-${rsaBits} ${keyRole === 'public' ? 'Public' : 'Private'} Key (worker)`,
+              variant: `RSA-${rsaBits}`,
+              wasmContext: role === 'initiator' ? 'worker-init' : 'worker-resp',
+              engine: 'rust',
+              generatedAt: rsaTs,
+              slotId: rsaSlotId,
+              sessionHandle: hSess,
+              uniqueId: `worker:${role}:${hSess}:${handle}`,
+            })
+          }
+          return { certPem: rsaCertPem, ckaId }
+        }
+
+        if (slhBits !== null) {
+          // SLH-DSA (FIPS 205): same shape as ML-DSA. The key is made and used inside this
+          // daemon's own token; the page builds the TBS and the token signs it.
+          const slhName = `SLH-DSA-SHA2-${slhBits}s`
+          const genSlh = await strongSwanEngine.pkcs11(
+            role,
+            'C_GenerateKeyPair_SLHDSA',
+            { hSess, variant: slhBits, ckaId: Array.from(ckaId) },
+            300_000
+          )
+          if (genSlh.rv !== 0)
+            throw new Error(`${role} C_GenerateKeyPair_SLHDSA rv=0x${genSlh.rv.toString(16)}`)
+          const hPubSlh = genSlh.data.hPub as number
+          const hPriSlh = genSlh.data.hPri as number
+          const slhVal = await strongSwanEngine.pkcs11(role, 'C_GetAttributeValue', {
+            hSess,
+            hObj: hPubSlh,
+            attrType: 0x00000011,
+          })
+          if (slhVal.rv !== 0)
+            throw new Error(`${role} C_GetAttributeValue rv=0x${slhVal.rv.toString(16)}`)
+          const slhPub = new Uint8Array(slhVal.data.value as number[])
+          const slhCertPem = await buildMlDsaSelfSignedCertAsync(
+            slhPub,
+            { oid: SLH_DSA_OID[slhBits], der: SLH_DSA_ALG_DER[slhBits] },
+            cn,
+            'PQC-Simulation',
+            async (tbs) => {
+              const r = await strongSwanEngine.pkcs11(
+                role,
+                'C_Sign_SLHDSA',
+                { hSess, hPri: hPriSlh, data: Array.from(tbs) },
+                300_000
+              )
+              if (r.rv !== 0) throw new Error(`${role} C_Sign rv=0x${r.rv.toString(16)}`)
+              const sig = new Uint8Array(r.data.sig as number[])
+              strongSwanEngine.dispatchLog({
+                level: 'info',
+                text: `[CERT-WORKER] ${role} ${slhName}: certificate signed in the token, signature ${sig.length} B, public key ${slhPub.length} B`,
+              })
+              return sig
+            },
+            ckaId
+          )
+          const slhTs = new Date().toISOString()
+          const slhSlotId = role === 'initiator' ? 0 : 1
+          for (const [handle, keyRole] of [
+            [hPubSlh, 'public'],
+            [hPriSlh, 'private'],
+          ] as const) {
+            addHsmKey({
+              handle,
+              family: 'slh-dsa',
+              role: keyRole,
+              label: `${slhName} ${keyRole === 'public' ? 'Public' : 'Private'} Key (worker)`,
+              variant: slhName,
+              engine: 'rust',
+              generatedAt: slhTs,
+              slotId: slhSlotId,
+              sessionHandle: hSess,
+              uniqueId: `worker:${role}:${hSess}:${handle}`,
+            })
+          }
+          return { certPem: slhCertPem, ckaId }
+        }
 
         const gen = await strongSwanEngine.pkcs11(role, 'C_GenerateKeyPair_MLDSA', {
           hSess,
@@ -3067,18 +3375,81 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         return { certPem, ckaId }
       }
 
-      const initResult = await provisionRole('initiator', 'vpn-initiator', initCkaId)
-      const respResult = await provisionRole('responder', 'vpn-responder', respCkaId)
+      const initResult = await provisionRole(
+        'initiator',
+        'vpn-initiator',
+        initCkaId,
+        clientVariant,
+        clientAlg === 'RSA' ? rsaBitsFromChoice(clientClassAlg) : null,
+        slhBitsOf(clientAlg, clientSize)
+      )
+      const respResult = await provisionRole(
+        'responder',
+        'vpn-responder',
+        respCkaId,
+        serverVariant,
+        serverAlg === 'RSA' ? rsaBitsFromChoice(serverClassAlg) : null,
+        slhBitsOf(serverAlg, serverSize)
+      )
 
       // Step 3: Land cert PEMs in BOTH workers (each peer needs its own cert
       // and the other peer's cert for trust).
+      // Mirror demo: the INITIATOR is handed a different certificate for the responder. The
+      // responder then accepts the initiator and may log "established" before the initiator
+      // rejects the responder's AUTH.
+      let respCertSeenByInitiator = respResult.certPem
+      if (compositeRun && compositeWrongRespCert) {
+        const other = await strongSwanEngine.pkcs11(
+          'initiator',
+          'wasm_gen_composite',
+          {
+            type: compositeVariant(serverSize).id,
+            dn: 'CN=other-responder, O=PQC-Simulation',
+            days: 3650,
+            keyPath: '/tmp/other-responder.key',
+            certPath: '/tmp/other-responder.crt',
+            ca: false,
+          },
+          300_000
+        )
+        if (other.rv !== 0) throw new Error('initiator could not make the substitute certificate')
+        respCertSeenByInitiator = other.data.pem as string
+        strongSwanEngine.dispatchLog({
+          level: 'info',
+          text: '[CERT-WORKER] initiator was given a different certificate for the responder (refusal demo)',
+        })
+      }
       strongSwanEngine.writeFiles('initiator', {
         '/etc/ipsec.d/certs/initiator.crt': initResult.certPem,
-        '/etc/ipsec.d/certs/responder.crt': respResult.certPem,
+        '/etc/ipsec.d/certs/responder.crt': respCertSeenByInitiator,
       })
+      // Refusal demo: the responder is handed a DIFFERENT composite certificate as "the
+      // initiator's" (same variant, another key), so it holds no trusted key for the signer.
+      let initCertSeenByResponder = initResult.certPem
+      if (compositeRun && compositeWrongCert) {
+        const other = await strongSwanEngine.pkcs11(
+          'responder',
+          'wasm_gen_composite',
+          {
+            type: compositeVariant(clientSize).id,
+            dn: 'CN=other-initiator, O=PQC-Simulation',
+            days: 3650,
+            keyPath: '/tmp/other-initiator.key',
+            certPath: '/tmp/other-initiator.crt',
+            ca: false,
+          },
+          300_000
+        )
+        if (other.rv !== 0) throw new Error('responder could not make the substitute certificate')
+        initCertSeenByResponder = other.data.pem as string
+        strongSwanEngine.dispatchLog({
+          level: 'info',
+          text: '[CERT-WORKER] responder was given a different certificate for the initiator (refusal demo)',
+        })
+      }
       strongSwanEngine.writeFiles('responder', {
         '/etc/ipsec.d/certs/responder.crt': respResult.certPem,
-        '/etc/ipsec.d/certs/initiator.crt': initResult.certPem,
+        '/etc/ipsec.d/certs/initiator.crt': initCertSeenByResponder,
       })
 
       setCertData({
@@ -3091,7 +3462,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       dualWorkerReadyRef.current = true
       strongSwanEngine.dispatchLog({
         level: 'info',
-        text: `[CERT-WORKER] ML-DSA-${variant} certs provisioned in worker softhsm. Click Run IKEv2 exchange.`,
+        text: `[CERT-WORKER] ${clientLabel} (initiator) and ${serverLabel} (responder) certs provisioned ${compositeRun ? 'in the daemons' : 'in worker softhsm'}. Click Run IKEv2 exchange.`,
       })
     } catch (err: unknown) {
       const msg = translateCryptoError(err instanceof Error ? err.message : String(err))
@@ -3103,6 +3474,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       setCertGenLoading(false)
     }
   }, [
+    clientAlg,
+    serverAlg,
+    clientClassAlg,
+    serverClassAlg,
     activeInitConfig,
     activeRespConfig,
     addHsmKey,
@@ -3113,25 +3488,31 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     selectedMode,
     kemSize,
     kemOverrideProposal,
+    ppkOptions,
+    rekeyOptions,
+    beginRun,
+    compositeRun,
+    compositeWrongCert,
+    compositeWrongRespCert,
     serverPsk,
+    serverSize,
   ])
 
   // Retry after the engine reports ERROR: full reset (terminates the workers,
   // closes this panel's sessions), then re-run the step that loads strongSwan.
-  // Dual ML-DSA loads it in Generate Certs; PSK mode loads it in Start Daemon,
-  // which is clicked once the reset has re-rendered the idle controls. Dual
-  // RSA needs fresh certificates first, so it stops at the idle state.
+  // Certificate mode loads it in Generate Certs; PSK mode loads it in Start
+  // Daemon, which is clicked once the reset has re-rendered the idle controls.
   const startDaemonBtnRef = useRef<HTMLButtonElement>(null)
   const [retryStartPending, setRetryStartPending] = useState(false)
   const handleRetry = useCallback(() => {
     setSabError(null)
     handleReset()
     if (authMode === 'dual') {
-      if (clientAlg === 'ML-DSA' && serverAlg === 'ML-DSA') void generateCertsViaWorker()
+      void generateCertsViaWorker()
     } else {
       setRetryStartPending(true)
     }
-  }, [handleReset, authMode, clientAlg, serverAlg, generateCertsViaWorker])
+  }, [handleReset, authMode, generateCertsViaWorker])
   useEffect(() => {
     if (!retryStartPending || ssState !== 'UNINITIALIZED' || currentStep !== 0) return
     setRetryStartPending(false)
@@ -3140,6 +3521,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
   // Benchmark keygen + self-sign across RSA-3072 and ML-DSA-{44,65,87}.
   // Reuses the initiator session if already initialized; otherwise initializes it first.
+  const benchmarkBlocked =
+    authMode === 'dual' && [clientAlg, serverAlg].some((a) => a === 'SLH-DSA' || a === 'COMPOSITE')
   const runBenchmarkMatrix = useCallback(async () => {
     setBenchmarkRunning(true)
     try {
@@ -3253,6 +3636,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       // Destroy running daemon — config changes require restart
       strongSwanEngine.destroy()
       setSsLogs([])
+      setRunSnapshot(null)
       setSelectedMode(mode)
       setCurrentStep(0)
       setCharonFailed(false)
@@ -3278,6 +3662,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     (size: KemSize) => {
       strongSwanEngine.destroy()
       setSsLogs([])
+      setRunSnapshot(null)
       setKemSize(size)
       setCurrentStep(0)
       setCharonFailed(false)
@@ -3414,18 +3799,12 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             Step auto-advance: driven by log-string heuristics, not by charon bus events.
           </div>
           <div>
-            {authMode === 'dual' ? (
-              <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
-                REAL
-              </span>
-            ) : (
-              <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-warning/15 text-status-warning border border-status-warning/30 mr-1">
-                Simulated
-              </span>
-            )}
+            <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
+              REAL
+            </span>
             {authMode === 'dual'
-              ? 'IKE_AUTH: charon uses AUTH_CLASS_PUBKEY + ML-DSA cert; C_SignInit/C_Sign run in-process via statically-linked softhsmv3.'
-              : 'IKE_AUTH uses the pre-shared key in this mode; choose PSK + Certificate to sign with ML-DSA on the soft token.'}
+              ? 'IKE_AUTH: charon uses AUTH_CLASS_PUBKEY; C_SignInit/C_Sign run inside each daemon, in its statically-linked softhsmv3 token.'
+              : 'IKE_AUTH: charon authenticates both peers with the pre-shared key (AUTH_CLASS_PSK). No signature is made in this mode; choose Certificate to sign with ML-DSA on the soft token.'}
           </div>
           <div className="md:col-span-2 mt-1 pt-1 border-t border-border type-small">
             <strong className="text-foreground">Roadmap:</strong> remaining work is the ESP data
@@ -3769,11 +4148,17 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 The matrix needs a Chromium-based browser (Chrome, Edge or Brave) for the live
                 softhsmv3 session.
               </GateReason>
+              {benchmarkBlocked && (
+                <p data-testid="vpn-benchmark-blocked" className="type-small text-muted-foreground">
+                  The matrix prepares its session from the selected key type and supports RSA and
+                  ML-DSA only. Choose RSA or ML-DSA for both peers to run it.
+                </p>
+              )}
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
                   className="text-xs whitespace-nowrap"
-                  disabled={benchmarkRunning || !browserSupport.supported}
+                  disabled={benchmarkRunning || !browserSupport.supported || benchmarkBlocked}
                   onClick={runBenchmarkMatrix}
                 >
                   {benchmarkRunning ? 'Benchmarking…' : 'Run algorithm matrix'}
@@ -3837,8 +4222,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       authMode,
                       initiatorKemSize: kemSize,
                       responderKemSize: canCompareProposals ? responderKemSize : null,
-                      clientVariant: clientAlg === 'RSA' ? clientClassAlg : `ML-DSA-${clientSize}`,
-                      serverVariant: serverAlg === 'RSA' ? serverClassAlg : `ML-DSA-${serverSize}`,
+                      clientVariant: authKeyLabel(clientAlg, clientSize, clientClassAlg),
+                      serverVariant: authKeyLabel(serverAlg, serverSize, serverClassAlg),
                       mtu,
                       allowFragmentation,
                       strongswanConfInit: activeInitConfig,
@@ -4219,27 +4604,6 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               {pskMismatch && <span className="type-small text-status-warning">mismatch</span>}
             </div>
           )}
-          {currentStep === 0 && (ssState === 'UNINITIALIZED' || ssState === 'READY') && (
-            <div className="flex flex-col gap-0.5">
-              <label className="max-md:min-h-touch flex items-center gap-1.5 type-small text-muted-foreground cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rpcMode}
-                  onChange={(e) => setRpcMode(e.target.checked)}
-                  className="accent-primary"
-                />
-                Route crypto through main-thread HSM
-              </label>
-              <Expander compact title="What this means">
-                HSM RPC: bridges the charon WASM daemon to the softhsmv3 WASM module running on the
-                main thread via SharedArrayBuffer. When enabled, all PKCS#11 calls (key generation,
-                KEM encap/decap, signing) are dispatched from the daemon worker to the main-thread
-                HSM and logged in the Diagnostic Boundary below. Requires SharedArrayBuffer
-                (Cross-Origin Isolation). Disable to run charon with its built-in software crypto
-                instead.
-              </Expander>
-            </div>
-          )}
           {currentStep === 0 && (ssState === 'UNINITIALIZED' || ssState === 'READY') ? (
             <div className="flex items-center gap-2 flex-wrap">
               {authMode === 'dual' && (
@@ -4247,12 +4611,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   <Button
                     data-testid="vpn-gen-certs"
                     variant="ghost"
-                    onClick={
-                      authMode === 'dual' && clientAlg === 'ML-DSA' && serverAlg === 'ML-DSA'
-                        ? generateCertsViaWorker
-                        : generateCerts
-                    }
-                    disabled={certGenLoading}
+                    onClick={generateCertsViaWorker}
+                    disabled={certGenLoading || ppkNothingToRequire}
                     className="max-md:min-h-touch px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-bold rounded shadow-sm hover:bg-secondary/90 text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {certGenLoading
@@ -4301,20 +4661,16 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     // algType: 1=RSA, 2=ML-DSA. size: RSA bits or ML-DSA level.
                     const algType = clientAlg === 'ML-DSA' ? 2 : 1
                     const slot0Size =
-                      algType === 2
-                        ? parseInt(clientSize) || 65
-                        : parseInt(clientClassAlg.split('-')[1] || '3072') || 3072
+                      algType === 2 ? parseInt(clientSize) || 65 : rsaBitsFromChoice(clientClassAlg)
                     const slot1Size =
-                      algType === 2
-                        ? parseInt(serverSize) || 65
-                        : parseInt(serverClassAlg.split('-')[1] || '3072') || 3072
+                      algType === 2 ? parseInt(serverSize) || 65 : rsaBitsFromChoice(serverClassAlg)
                     strongSwanEngine.setKeySpec(algType, slot0Size, slot1Size)
 
-                    // In RPC mode, ensure the main-thread softhsmv3 is initialized and
+                    // Ensure the page-side softhsmv3 is initialized and
                     // both VPN tokens (initiator + responder) are ready in their own slots.
                     // NOTE: moduleRef.current may already be set by another HSM panel —
                     // we guard with vpnRpcInitRef, not moduleRef.
-                    if (rpcMode) {
+                    {
                       // Same as generateCerts: pin the Rust engine so the
                       // SAB-RPC dispatcher and the cert provisioning operate on
                       // the same softhsm instance.
@@ -4322,7 +4678,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       if (moduleRef.current && moduleRef.current !== rawM) {
                         strongSwanEngine.dispatchLog({
                           level: 'info',
-                          text: '[VPN] Pinning the VPN run to the softhsmv3 Rust engine (the RPC dispatcher and cert provisioning must share one instance).',
+                          text: '[VPN] Pinning the VPN run to the softhsmv3 Rust engine (the page-side key panels use one instance).',
                         })
                       }
                       moduleRef.current = rawM
@@ -4383,14 +4739,14 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
                         strongSwanEngine.dispatchLog({
                           level: 'info',
-                          text: `[RPC] softhsmv3 ready — initSlot=${realInitSlot} respSlot=${realRespSlot}`,
+                          text: `[HSM] page-side softhsmv3 ready — initSlot=${realInitSlot} respSlot=${realRespSlot}`,
                         })
                       } else {
                         // Slots already initialized by generateCerts (pre-provisioning flow).
                         // Key pairs are already in the HSM and Key Inspector — do not regenerate.
                         strongSwanEngine.dispatchLog({
                           level: 'info',
-                          text: `[RPC] reusing pre-provisioned VPN slots — initSlot=${vpnSlotsRef.current.init} respSlot=${vpnSlotsRef.current.resp}`,
+                          text: `[HSM] reusing page-side VPN slots — initSlot=${vpnSlotsRef.current.init} respSlot=${vpnSlotsRef.current.resp}`,
                         })
                       }
 
@@ -4411,6 +4767,19 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       text: `[START] click — authMode=${authMode} clientAlg=${clientAlg} serverAlg=${serverAlg} dualWorkerReady=${dualWorkerReadyRef.current} certData=${certData ? `set(initCkaId=${certData.initCkaId?.slice(0, 12)}…/respCkaId=${certData.respCkaId?.slice(0, 12)}…)` : 'null'}`,
                     })
 
+                    if (authMode === 'dual' && !dualWorkerReadyRef.current) {
+                      // Certificates from another flow (a benchmark run or a loaded
+                      // session) belong to keys the daemons cannot reach. Make fresh
+                      // keys and certificates in the daemon tokens, then stop so the
+                      // next click starts from the new state.
+                      strongSwanEngine.dispatchLog({
+                        level: 'info',
+                        text: '[CERT] Making keys and certificates in the daemon tokens first. Click Run IKEv2 exchange again when they are ready.',
+                      })
+                      await generateCertsViaWorker()
+                      return
+                    }
+
                     if (dualWorkerReadyRef.current) {
                       // Workers were already spawned + provisioned by
                       // generateCertsViaWorker (dual+ML-DSA flow): keys live
@@ -4427,65 +4796,16 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                           : undefined
                       strongSwanEngine.dispatchLog({
                         level: 'info',
-                        text: `[CERT] Workers already provisioned for ML-DSA dual auth. keyIds=${keyIds ? `init=${keyIds.initKeyId.slice(0, 12)}…/resp=${keyIds.respKeyId.slice(0, 12)}…` : 'UNDEFINED — falling back to PSK!'}`,
+                        text: `[CERT] Workers already provisioned for certificate auth. keyIds=${keyIds ? `init=${keyIds.initKeyId.slice(0, 12)}…/resp=${keyIds.respKeyId.slice(0, 12)}…` : 'none (the daemons name each other by key fingerprint)'}`,
                       })
                       strongSwanEngine.start(keyIds)
-                    } else if (authMode === 'dual' && certData) {
-                      // Use pre-provisioned certs generated before daemon start (C8 flow).
-                      // ipsec.secrets: PSK only — charon's pkcs11 plugin discovers the private
-                      // key via PKCS#11 RPC (C_FindObjects matching the cert's public key modulus).
-                      // No RSA key file needed in ipsec.secrets when leftauth=pubkey via pkcs11.
-                      const initSecrets = `: PSK "${clientPsk}"\n`
-                      const respSecrets = `: PSK "${serverPsk}"\n`
-                      strongSwanEngine.dispatchLog({
-                        level: 'info',
-                        text: `[CERT] Loading pre-provisioned ${clientAlg}/${serverAlg} certificates into daemon filesystem. Private keys accessed via PKCS#11 RPC.`,
-                      })
-                      // For ML-DSA dual auth, pass the keyIds (hex CKA_IDs) to
-                      // workers via ENV. wasm_setup_config builds ID_KEY_ID
-                      // identities from those, hitting get_private fast path.
-                      const keyIds =
-                        clientAlg === 'ML-DSA' &&
-                        serverAlg === 'ML-DSA' &&
-                        certData.initCkaId &&
-                        certData.respCkaId
-                          ? {
-                              initKeyId: certData.initCkaId,
-                              respKeyId: certData.respCkaId,
-                            }
-                          : undefined
-                      strongSwanEngine.init(
-                        {
-                          'strongswan.conf': activeInitConfig,
-                          'ipsec.conf': activeInitIpsec,
-                          'ipsec.secrets': initSecrets,
-                          '/etc/ipsec.d/certs/initiator.crt': certData.initCert,
-                          '/etc/ipsec.d/certs/responder.crt': certData.respCert,
-                        },
-                        {
-                          'strongswan.conf': activeRespConfig,
-                          'ipsec.conf': activeRespIpsec,
-                          'ipsec.secrets': respSecrets,
-                          '/etc/ipsec.d/certs/responder.crt': certData.respCert,
-                          '/etc/ipsec.d/certs/initiator.crt': certData.initCert,
-                        },
-                        { initPsk: clientPsk, respPsk: serverPsk },
-                        rpcMode,
-                        proposalMode,
-                        {
-                          authMode,
-                          keyIds,
-                          fragmentation: allowFragmentation,
-                          childSa: true,
-                          kemOverride: kemOverrideProposal,
-                        }
-                      )
                     } else {
+                      beginRun()
                       strongSwanEngine.init(
                         { 'strongswan.conf': activeInitConfig, 'ipsec.conf': activeInitIpsec },
                         { 'strongswan.conf': activeRespConfig, 'ipsec.conf': activeRespIpsec },
                         { initPsk: clientPsk, respPsk: serverPsk },
-                        rpcMode,
+                        false,
                         proposalMode,
                         {
                           authMode,
@@ -4493,6 +4813,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                           childSa: true,
                           kemOverride: kemOverrideProposal,
                           responderKemOverride,
+                          ppk: ppkOptions,
+                          rekey: rekeyOptions,
                         }
                       )
                     }
@@ -4504,9 +4826,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   }
                 }}
                 disabled={
-                  authMode === 'dual'
+                  ppkNothingToRequire ||
+                  (authMode === 'dual'
                     ? !certData // certs ready → workers already up, browser is fine
-                    : !browserSupport.supported
+                    : !browserSupport.supported)
                 }
                 className="px-4 py-2 font-bold rounded shadow-sm text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="vpn-start-daemon"
@@ -4517,9 +4840,16 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               {authMode === 'dual' && !certData && (
                 <p className="type-small text-muted-foreground">Generate certificates first.</p>
               )}
+              {ppkNothingToRequire && (
+                <p data-testid="vpn-ppk-nothing" className="type-small text-status-warning">
+                  A PPK is required but neither peer has a PPK value, so there is nothing to
+                  require. Give at least one peer a value, or clear “require”.
+                </p>
+              )}
               {authMode === 'dual' &&
                 certData &&
-                (clientAlg === 'ML-DSA' || serverAlg === 'ML-DSA') && (
+                clientAlg === 'ML-DSA' &&
+                serverAlg === 'ML-DSA' && (
                   <p className="type-small text-muted-foreground">
                     ML-DSA cert auth runs end-to-end: charon uses AUTH_CLASS_PUBKEY, looks up the
                     private key via CKA_ID=cert SKID in the statically-linked softhsmv3, and signs
@@ -4587,11 +4917,17 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               return (
                 <div
                   key={i}
+                  data-role={log.role}
                   className={log.level === 'error' ? 'text-destructive' : 'text-foreground'}
                 >
                   <span className="text-muted-foreground mr-2">
                     [{new Date().toISOString().split('T')[1]?.split('.')[0]}]
                   </span>
+                  {log.role && (
+                    <span className="type-small px-1 py-0.5 rounded mr-1.5 bg-muted text-muted-foreground">
+                      {log.role === 'initiator' ? 'I' : 'R'}
+                    </span>
+                  )}
                   {phase && (
                     <span
                       className={`type-small px-1 py-0.5 rounded mr-1.5 font-bold ${IKE_PHASE_CLASS[phase]}`}
@@ -4605,6 +4941,17 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             })
           )}
         </div>
+      </div>
+
+      <div className="mt-3">
+        {runSnapshot && (
+          <VpnRunProof
+            logs={ssLogs}
+            ppk={runSnapshot.ppk}
+            rekey={runSnapshot.rekey}
+            hybrid={runSnapshot.hybrid}
+          />
+        )}
       </div>
 
       <div className="pt-4 border-t border-border space-y-3">
@@ -4874,10 +5221,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               <Cpu size={16} /> PKCS#11 Cryptographic Diagnostic Boundary
             </h3>
             <div className="text-xs text-muted-foreground flex items-center gap-1">
-              {rpcMode && ssState !== 'UNINITIALIZED' ? (
+              {ssState !== 'UNINITIALIZED' ? (
                 <>
                   <span className="w-2 h-2 rounded-full bg-status-success"></span>
-                  Full WASM Proxy Active
+                  In-worker softhsmv3 tokens active
                 </>
               ) : (
                 <>
@@ -4915,25 +5262,60 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     <div className="flex items-start gap-2 p-2 rounded border border-status-warning/40 bg-status-warning/10 type-small text-foreground">
                       <ShieldAlert size={12} className="text-status-warning mt-0.5 shrink-0" />
                       <span>
-                        {clientAlg === 'ML-DSA' || serverAlg === 'ML-DSA' ? (
+                        {clientAlg === 'ML-DSA' && serverAlg === 'ML-DSA' ? (
                           <>
                             <span className="font-semibold text-status-warning">
                               ML-DSA cert generation and the IKE handshake are both real.
                             </span>{' '}
-                            Generate Certs produces a real ML-DSA-{clientSize}–signed X.509 in the
-                            worker softhsmv3 (visible in Inspect + HSM Key panels + PKCS#11 log),
-                            and the daemon runs the ML-DSA handshake end-to-end: charon looks up the
-                            private key via CKA_ID and signs IKE_AUTH with C_Sign (CKM_ML_DSA) in
-                            its in-process softhsmv3.
+                            Generate Certs produces real ML-DSA-{clientSize} (client) and ML-DSA-
+                            {serverSize} (server) X.509 certificates in the worker softhsmv3
+                            (visible in Inspect + HSM Key panels + PKCS#11 log), and the daemon runs
+                            the ML-DSA handshake end-to-end: charon looks up the private key via
+                            CKA_ID and signs IKE_AUTH with C_Sign (CKM_ML_DSA) in its in-process
+                            softhsmv3.
+                          </>
+                        ) : compositeRun ? (
+                          <>
+                            <span className="font-semibold text-status-warning">
+                              Composite ML-DSA: use in IKEv2 is not yet standardised.
+                            </span>{' '}
+                            Generate Certs makes a{' '}
+                            {authKeyLabel(clientAlg, clientSize, clientClassAlg)} key and
+                            self-signed certificate inside each VPN daemon. The handshake below is a
+                            real run; read the result from the daemon lines (
+                            <em>
+                              authentication of '…' with {compositeVariant(clientSize).method}{' '}
+                              successful
+                            </em>
+                            ).
+                          </>
+                        ) : clientAlg !== 'RSA' && serverAlg !== 'RSA' ? (
+                          <>
+                            <span className="font-semibold text-status-warning">
+                              Post-quantum signatures on both peers.
+                            </span>{' '}
+                            Generate Certs makes{' '}
+                            {authKeyLabel(clientAlg, clientSize, clientClassAlg)} (client) and{' '}
+                            {authKeyLabel(serverAlg, serverSize, serverClassAlg)} (server) X.509
+                            certificates inside each daemon's softhsmv3, and charon signs IKE_AUTH
+                            with C_Sign in that token.
+                          </>
+                        ) : clientAlg !== 'RSA' || serverAlg !== 'RSA' ? (
+                          <>
+                            <span className="font-semibold text-status-warning">
+                              {`Mixed RSA and ${clientAlg === 'RSA' ? serverAlg : clientAlg}: auth is NOT fully quantum-safe.`}
+                            </span>{' '}
+                            The handshake runs, but one peer still proves its identity with RSA, a
+                            classical algorithm. Select ML-DSA for both peers below to make
+                            authentication quantum-safe.
                           </>
                         ) : (
                           <>
                             <span className="font-semibold text-status-warning">
                               Auth is NOT quantum-safe.
                             </span>{' '}
-                            Certificate auth uses RSA-3072 — a classical algorithm. Select ML-DSA
-                            below to generate a real post-quantum cert artifact (daemon handshake
-                            remains classical for now).
+                            Both certificates use RSA, a classical algorithm. Select ML-DSA for both
+                            peers below to sign IKE_AUTH with ML-DSA.
                           </>
                         )}
                       </span>
@@ -4989,6 +5371,178 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 )}
               </div>
             )}
+            {ssState === 'UNINITIALIZED' && (
+              <div
+                data-testid="vpn-run-options"
+                className="mb-4 p-3 border border-border rounded-lg bg-muted/30 space-y-3"
+              >
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold">
+                    Post-quantum pre-shared key (RFC 8784), optional
+                  </div>
+                  <label className="max-md:min-h-touch flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      data-testid="vpn-ppk-enable"
+                      checked={ppkEnabled}
+                      onChange={(e) => setPpkEnabled(e.target.checked)}
+                      className="w-3 h-3 accent-primary"
+                    />
+                    <span className="text-xs text-foreground">
+                      Mix a post-quantum pre-shared key (PPK) into the IKE keys
+                    </span>
+                  </label>
+                  <p className="type-small text-muted-foreground">
+                    RFC 8784 mixes the PPK into SK_d, SK_pi and SK_pr. The IPsec (CHILD_SA) keys and
+                    the keys of any IKE SA made by rekeying the first one derive from SK_d, and the
+                    AUTH payloads use SK_pi and SK_pr, so those keys and the peer authentication
+                    depend on the PPK. The encryption and integrity keys of the first IKE SA (SK_ei,
+                    SK_er, SK_ai, SK_ar) are not changed by the PPK, so what that first IKE SA
+                    carries (identities, traffic selectors) is only as quantum-safe as its key
+                    exchange. RFC 9867, a later specification, addresses that; it is not implemented
+                    here.
+                  </p>
+                  {ppkEnabled && (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <div>
+                        <label htmlFor="vpn-ppk-id" className="block type-small font-semibold mb-1">
+                          PPK id
+                        </label>
+                        <Input
+                          id="vpn-ppk-id"
+                          data-testid="vpn-ppk-id"
+                          value={ppkId}
+                          onChange={(e) => setPpkId(e.target.value)}
+                          className="font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="vpn-ppk-client"
+                          className="block type-small font-semibold mb-1"
+                        >
+                          Client PPK value
+                        </label>
+                        <Input
+                          id="vpn-ppk-client"
+                          data-testid="vpn-ppk-client"
+                          value={clientPpk}
+                          onChange={(e) => setClientPpk(e.target.value)}
+                          className="font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="vpn-ppk-server"
+                          className="block type-small font-semibold mb-1"
+                        >
+                          Server PPK value
+                        </label>
+                        <Input
+                          id="vpn-ppk-server"
+                          data-testid="vpn-ppk-server"
+                          value={serverPpk}
+                          onChange={(e) => setServerPpk(e.target.value)}
+                          className="font-mono"
+                        />
+                      </div>
+                      <label className="max-md:min-h-touch md:col-span-3 flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          data-testid="vpn-ppk-required"
+                          checked={ppkRequired}
+                          onChange={(e) => setPpkRequired(e.target.checked)}
+                          className="w-3 h-3 accent-primary"
+                        />
+                        <span className="text-xs text-foreground">
+                          Require the PPK: each peer refuses an IKE_SA that does not use it
+                        </span>
+                      </label>
+                      <p className="type-small text-muted-foreground md:col-span-3">
+                        Leave a value empty to give that peer no PPK. With “require” chosen, a peer
+                        without a value is refused: the peer that does hold the PPK insists on it.
+                        Two different values also make the exchange fail. If neither peer has a
+                        value there is no PPK at all, so a required PPK cannot be run. The reason
+                        shown for a refusal is the daemon's own log line.
+                      </p>
+                    </div>
+                  )}
+                </div>
+                {authMode === 'dual' && compositeRun && (
+                  <label className="max-md:min-h-touch flex items-center gap-2 cursor-pointer border-t border-border pt-3">
+                    <input
+                      type="checkbox"
+                      data-testid="vpn-composite-wrong-resp-cert"
+                      checked={compositeWrongRespCert}
+                      onChange={(e) => setCompositeWrongRespCert(e.target.checked)}
+                      className="w-3 h-3 accent-primary"
+                    />
+                    <span className="text-xs text-foreground">
+                      Give the initiator a different certificate for the responder (the exchange
+                      should be refused)
+                    </span>
+                  </label>
+                )}
+                {authMode === 'dual' && compositeRun && (
+                  <label className="max-md:min-h-touch flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      data-testid="vpn-composite-wrong-cert"
+                      checked={compositeWrongCert}
+                      onChange={(e) => setCompositeWrongCert(e.target.checked)}
+                      className="w-3 h-3 accent-primary"
+                    />
+                    <span className="text-xs text-foreground">
+                      Give the responder a different certificate for the initiator (the exchange
+                      should be refused)
+                    </span>
+                  </label>
+                )}
+                <div className="space-y-2 border-t border-border pt-3">
+                  <div className="text-xs font-semibold">Rekey the running tunnel, optional</div>
+                  <label className="max-md:min-h-touch flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      data-testid="vpn-rekey-enable"
+                      checked={rekeyEnabled}
+                      onChange={(e) => setRekeyEnabled(e.target.checked)}
+                      className="w-3 h-3 accent-primary"
+                    />
+                    <span className="text-xs text-foreground">
+                      Rekey the tunnel after it comes up (CREATE_CHILD_SA, RFC 7296)
+                    </span>
+                  </label>
+                  {rekeyEnabled && (
+                    <div className="flex items-end gap-3 flex-wrap">
+                      <div className="w-32">
+                        <label
+                          htmlFor="vpn-rekey-secs"
+                          className="block type-small font-semibold mb-1"
+                        >
+                          Seconds
+                        </label>
+                        <Input
+                          id="vpn-rekey-secs"
+                          data-testid="vpn-rekey-secs"
+                          type="number"
+                          min={2}
+                          max={60}
+                          value={rekeySecs}
+                          onChange={(e) =>
+                            setRekeySecs(Math.min(60, Math.max(2, Number(e.target.value) || 2)))
+                          }
+                        />
+                      </div>
+                      <p className="type-small text-muted-foreground flex-1 min-w-[16rem]">
+                        The initiator rekeys the CHILD_SA this many seconds after the IKE_SA is
+                        established, and the IKE_SA 3 seconds later. The daemon lines below show
+                        what each rekey exchanged.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
             <Tabs defaultValue="client" className="w-full">
               <TabsList className="mb-4 grid grid-cols-2 w-full max-w-[400px]">
                 <TabsTrigger
@@ -5026,7 +5580,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         </p>
                       )}
                       <p className="type-small text-muted-foreground mt-1">
-                        PSK can be distributed via QKD for quantum-safe key establishment.
+                        This key only authenticates the two peers. It is not mixed into the session
+                        keys. The separate post-quantum pre-shared key of RFC 8784 is set in the
+                        “Post-quantum pre-shared key” options above.
                       </p>
                     </div>
                     <div>
@@ -5035,16 +5591,58 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         <FilterDropdown
                           items={[
                             { id: 'ML-DSA', label: 'ML-DSA (PQC)' },
+                            { id: 'SLH-DSA', label: 'SLH-DSA (PQC, hash-based)' },
+                            {
+                              id: 'COMPOSITE',
+                              label: 'Composite ML-DSA (use in IKEv2 not yet standardised)',
+                            },
                             { id: 'RSA', label: 'RSA (Classical)' },
                           ]}
                           selectedId={clientAlg}
-                          onSelect={(id) => setClientAlg(id)}
+                          onSelect={(id) => changeAuthAlg('client', id)}
                           ariaLabel="Client authentication key type"
                           hideDefaultOption
                           noContainer
                           size="sm"
                         />
-                        {clientAlg === 'ML-DSA' ? (
+                        {clientAlg === 'COMPOSITE' ? (
+                          <FilterDropdown
+                            items={COMPOSITE_VARIANTS.map((v) => ({ id: v.id, label: v.label }))}
+                            selectedId={clientSize}
+                            onSelect={(id) => {
+                              setClientSize(id)
+                              // Same composite on both peers.
+                              setServerSize(id)
+                            }}
+                            ariaLabel="Client composite ML-DSA variant"
+                            hideDefaultOption
+                            noContainer
+                            size="sm"
+                          />
+                        ) : clientAlg === 'SLH-DSA' ? (
+                          <FilterDropdown
+                            items={[
+                              {
+                                id: '128',
+                                label: `SLH-DSA-SHA2-128s (signature ${SIGNATURE_BYTES['SLH-DSA-SHA2-128s'].toLocaleString('en-US')} B)`,
+                              },
+                              {
+                                id: '192',
+                                label: `SLH-DSA-SHA2-192s (signature ${SIGNATURE_BYTES['SLH-DSA-SHA2-192s'].toLocaleString('en-US')} B)`,
+                              },
+                              {
+                                id: '256',
+                                label: `SLH-DSA-SHA2-256s (signature ${SIGNATURE_BYTES['SLH-DSA-SHA2-256s'].toLocaleString('en-US')} B)`,
+                              },
+                            ]}
+                            selectedId={clientSize}
+                            onSelect={(id) => setClientSize(id)}
+                            ariaLabel="Client SLH-DSA parameter set"
+                            hideDefaultOption
+                            noContainer
+                            size="sm"
+                          />
+                        ) : clientAlg === 'ML-DSA' ? (
                           <FilterDropdown
                             items={[
                               { id: '44', label: 'ML-DSA-44' },
@@ -5070,16 +5668,62 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                           />
                         )}
                         <span className="type-small text-muted-foreground mr-4">
-                          Keys generated in worker HSM
+                          {clientAlg === 'COMPOSITE'
+                            ? 'Key generated in the VPN daemon'
+                            : 'Keys generated in worker HSM'}
                         </span>
                       </div>
+                      {clientAlg === 'COMPOSITE' && (
+                        <div
+                          data-testid="vpn-client-composite-note"
+                          className="mt-2 p-2 bg-warning/10 border border-status-warning/30 rounded flex items-start gap-2 max-w-[500px]"
+                        >
+                          <FlaskConical className="text-status-warning shrink-0 mt-0.5" size={14} />
+                          <div className="type-small text-status-warning font-medium leading-tight space-y-1">
+                            <p>
+                              Composite ML-DSA signs with an ML-DSA key and a classical key
+                              together; the certificate format is RFC 10073. Using it for IKEv2
+                              authentication is not yet standardised (the IETF work is{' '}
+                              <em>draft-ietf-ipsecme-pq-hybrid-auth</em>, an early working-group
+                              draft). This workshop shows only what the daemon logs and does not
+                              claim to follow that draft.
+                            </p>
+                            <p>
+                              The composite private key is generated and held inside the VPN daemon,
+                              not in the PKCS#11 token: strongSwan 6.2.0 loads composite keys only
+                              from a key blob and has no token path for them. ML-DSA, RSA and
+                              SLH-DSA keys stay in the token. These certificates carry no
+                              SubjectKeyIdentifier, so the log names each peer by its key
+                              fingerprint, not by subject.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                      {clientAlg === 'SLH-DSA' && (
+                        <div
+                          data-testid="vpn-client-slh-note"
+                          className="mt-2 p-2 bg-warning/10 border border-status-warning/30 rounded flex items-start gap-2 max-w-[500px]"
+                        >
+                          <FlaskConical className="text-status-warning shrink-0 mt-0.5" size={14} />
+                          <div className="type-small text-status-warning font-medium leading-tight">
+                            SLH-DSA is a hash-based signature (FIPS 205). Its signatures are larger
+                            than ML-DSA's (ML-DSA-65: 3,309 B; ML-DSA-87: 4,627 B), so the
+                            certificate and the AUTH payload each carry one and IKE_AUTH is split
+                            into many fragments (RFC 7383). The authentication rules follow{' '}
+                            <em>draft-ietf-ipsecme-ikev2-pqc-auth</em>, which is in the RFC Editor
+                            queue and not yet an RFC; it reuses the Digital Signature method of RFC
+                            7427.
+                          </div>
+                        </div>
+                      )}
                       {clientAlg === 'ML-DSA' && (
                         <div className="mt-2 p-2 bg-warning/10 border border-status-warning/30 rounded flex items-start gap-2 max-w-[500px]">
                           <FlaskConical className="text-status-warning shrink-0 mt-0.5" size={14} />
                           <div className="type-small text-status-warning font-medium leading-tight">
-                            ML-DSA requires an IANA AUTH assignment not yet standardized. This
-                            simulation relies on preliminary draft constructs matching{' '}
-                            <em>draft-sfluhrer-ipsecme-ikev2-mldsa</em>.
+                            ML-DSA signs IKE_AUTH through the existing Digital Signature
+                            authentication method (RFC 7427), so no new IANA number is needed. The
+                            rules are in <em>draft-ietf-ipsecme-ikev2-pqc-auth</em>, which is in the
+                            RFC Editor queue and not yet an RFC.
                           </div>
                         </div>
                       )}
@@ -5126,7 +5770,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         </p>
                       )}
                       <p className="type-small text-muted-foreground mt-1">
-                        PSK can be distributed via QKD for quantum-safe key establishment.
+                        This key only authenticates the two peers. It is not mixed into the session
+                        keys. The separate post-quantum pre-shared key of RFC 8784 is set in the
+                        “Post-quantum pre-shared key” options above.
                       </p>
                     </div>
                     <div>
@@ -5135,16 +5781,58 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         <FilterDropdown
                           items={[
                             { id: 'ML-DSA', label: 'ML-DSA (PQC)' },
+                            { id: 'SLH-DSA', label: 'SLH-DSA (PQC, hash-based)' },
+                            {
+                              id: 'COMPOSITE',
+                              label: 'Composite ML-DSA (use in IKEv2 not yet standardised)',
+                            },
                             { id: 'RSA', label: 'RSA (Classical)' },
                           ]}
                           selectedId={serverAlg}
-                          onSelect={(id) => setServerAlg(id)}
+                          onSelect={(id) => changeAuthAlg('server', id)}
                           ariaLabel="Server authentication key type"
                           hideDefaultOption
                           noContainer
                           size="sm"
                         />
-                        {serverAlg === 'ML-DSA' ? (
+                        {serverAlg === 'COMPOSITE' ? (
+                          <FilterDropdown
+                            items={COMPOSITE_VARIANTS.map((v) => ({ id: v.id, label: v.label }))}
+                            selectedId={serverSize}
+                            onSelect={(id) => {
+                              setServerSize(id)
+                              // Same composite on both peers.
+                              setClientSize(id)
+                            }}
+                            ariaLabel="Server composite ML-DSA variant"
+                            hideDefaultOption
+                            noContainer
+                            size="sm"
+                          />
+                        ) : serverAlg === 'SLH-DSA' ? (
+                          <FilterDropdown
+                            items={[
+                              {
+                                id: '128',
+                                label: `SLH-DSA-SHA2-128s (signature ${SIGNATURE_BYTES['SLH-DSA-SHA2-128s'].toLocaleString('en-US')} B)`,
+                              },
+                              {
+                                id: '192',
+                                label: `SLH-DSA-SHA2-192s (signature ${SIGNATURE_BYTES['SLH-DSA-SHA2-192s'].toLocaleString('en-US')} B)`,
+                              },
+                              {
+                                id: '256',
+                                label: `SLH-DSA-SHA2-256s (signature ${SIGNATURE_BYTES['SLH-DSA-SHA2-256s'].toLocaleString('en-US')} B)`,
+                              },
+                            ]}
+                            selectedId={serverSize}
+                            onSelect={(id) => setServerSize(id)}
+                            ariaLabel="Server SLH-DSA parameter set"
+                            hideDefaultOption
+                            noContainer
+                            size="sm"
+                          />
+                        ) : serverAlg === 'ML-DSA' ? (
                           <FilterDropdown
                             items={[
                               { id: '44', label: 'ML-DSA-44' },
@@ -5170,16 +5858,62 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                           />
                         )}
                         <span className="type-small text-muted-foreground mr-4">
-                          Keys generated in worker HSM
+                          {serverAlg === 'COMPOSITE'
+                            ? 'Key generated in the VPN daemon'
+                            : 'Keys generated in worker HSM'}
                         </span>
                       </div>
+                      {serverAlg === 'COMPOSITE' && (
+                        <div
+                          data-testid="vpn-server-composite-note"
+                          className="mt-2 p-2 bg-warning/10 border border-status-warning/30 rounded flex items-start gap-2 max-w-[500px]"
+                        >
+                          <FlaskConical className="text-status-warning shrink-0 mt-0.5" size={14} />
+                          <div className="type-small text-status-warning font-medium leading-tight space-y-1">
+                            <p>
+                              Composite ML-DSA signs with an ML-DSA key and a classical key
+                              together; the certificate format is RFC 10073. Using it for IKEv2
+                              authentication is not yet standardised (the IETF work is{' '}
+                              <em>draft-ietf-ipsecme-pq-hybrid-auth</em>, an early working-group
+                              draft). This workshop shows only what the daemon logs and does not
+                              claim to follow that draft.
+                            </p>
+                            <p>
+                              The composite private key is generated and held inside the VPN daemon,
+                              not in the PKCS#11 token: strongSwan 6.2.0 loads composite keys only
+                              from a key blob and has no token path for them. ML-DSA, RSA and
+                              SLH-DSA keys stay in the token. These certificates carry no
+                              SubjectKeyIdentifier, so the log names each peer by its key
+                              fingerprint, not by subject.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                      {serverAlg === 'SLH-DSA' && (
+                        <div
+                          data-testid="vpn-server-slh-note"
+                          className="mt-2 p-2 bg-warning/10 border border-status-warning/30 rounded flex items-start gap-2 max-w-[500px]"
+                        >
+                          <FlaskConical className="text-status-warning shrink-0 mt-0.5" size={14} />
+                          <div className="type-small text-status-warning font-medium leading-tight">
+                            SLH-DSA is a hash-based signature (FIPS 205). Its signatures are larger
+                            than ML-DSA's (ML-DSA-65: 3,309 B; ML-DSA-87: 4,627 B), so the
+                            certificate and the AUTH payload each carry one and IKE_AUTH is split
+                            into many fragments (RFC 7383). The authentication rules follow{' '}
+                            <em>draft-ietf-ipsecme-ikev2-pqc-auth</em>, which is in the RFC Editor
+                            queue and not yet an RFC; it reuses the Digital Signature method of RFC
+                            7427.
+                          </div>
+                        </div>
+                      )}
                       {serverAlg === 'ML-DSA' && (
                         <div className="mt-2 p-2 bg-warning/10 border border-status-warning/30 rounded flex items-start gap-2 max-w-[500px]">
                           <FlaskConical className="text-status-warning shrink-0 mt-0.5" size={14} />
                           <div className="type-small text-status-warning font-medium leading-tight">
-                            ML-DSA requires an IANA AUTH assignment not yet standardized. This
-                            simulation relies on preliminary draft constructs matching{' '}
-                            <em>draft-sfluhrer-ipsecme-ikev2-mldsa</em>.
+                            ML-DSA signs IKE_AUTH through the existing Digital Signature
+                            authentication method (RFC 7427), so no new IANA number is needed. The
+                            rules are in <em>draft-ietf-ipsecme-ikev2-pqc-auth</em>, which is in the
+                            RFC Editor queue and not yet an RFC.
                           </div>
                         </div>
                       )}
@@ -5250,12 +5984,12 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             draft-ietf-ipsecme-ikev2-mlkem →
           </Link>
           <Link
-            to="/library?ref=draft-sfluhrer-ipsecme-ikev2-mldsa"
+            to="/library?ref=draft-ietf-ipsecme-ikev2-pqc-auth-12"
             className="text-primary hover:underline font-medium"
             target="_blank"
             rel="noopener noreferrer"
           >
-            draft-sfluhrer-ipsecme-ikev2-mldsa →
+            draft-ietf-ipsecme-ikev2-pqc-auth →
           </Link>
           <Link
             to="/library?ref=FIPS%20203"

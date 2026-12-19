@@ -193,6 +193,13 @@ self.onmessage = (e) => {
       const CKP_ML_DSA_44 = 1
       const CKP_ML_DSA_65 = 2
       const CKP_ML_DSA_87 = 3
+      // SLH-DSA (FIPS 205, SHA2 small variants) as softhsmv3 numbers them:
+      //   CKK_SLH_DSA = 0x4b, CKM_SLH_DSA_KEY_PAIR_GEN = 0x2d, CKM_SLH_DSA = 0x2e,
+      //   CKA_PARAMETER_SET = CKP_SLH_DSA_SHA2_128S/192S/256S = 1/5/9.
+      const CKK_SLH_DSA = 0x0000004b
+      const CKM_SLH_DSA_KEY_PAIR_GEN = 0x0000002d
+      const CKM_SLH_DSA = 0x0000002e
+      const SLH_DSA_PARAM_SETS = { 128: 1, 192: 5, 256: 9 }
       const CKF_SERIAL_SESSION = 0x00000004
       const CKF_RW_SESSION = 0x00000002
       const CKU_USER = 1
@@ -207,7 +214,8 @@ self.onmessage = (e) => {
         const ATTR_SIZE = 12 // sizeof(CK_ATTRIBUTE) on wasm32
         const tmplPtr = M._malloc(attrs.length * ATTR_SIZE)
         const valPtrs = []
-        const dv = new DataView(M.HEAPU8.buffer)
+        // A fresh view per write: any _malloc may grow the heap and detach an older view.
+        const w32 = (ptr, value) => new DataView(M.HEAPU8.buffer).setUint32(ptr, value, true)
         for (let i = 0; i < attrs.length; i++) {
           const a = attrs[i]
           let valPtr, valLen
@@ -223,12 +231,12 @@ self.onmessage = (e) => {
             // 'ulong' (default)
             valLen = 4
             valPtr = M._malloc(valLen)
-            dv.setUint32(valPtr, (a.value >>> 0) >>> 0, true)
+            w32(valPtr, (a.value >>> 0) >>> 0)
           }
           valPtrs.push(valPtr)
-          dv.setUint32(tmplPtr + i * ATTR_SIZE + 0, a.type >>> 0, true)
-          dv.setUint32(tmplPtr + i * ATTR_SIZE + 4, valPtr, true)
-          dv.setUint32(tmplPtr + i * ATTR_SIZE + 8, valLen, true)
+          w32(tmplPtr + i * ATTR_SIZE + 0, a.type >>> 0)
+          w32(tmplPtr + i * ATTR_SIZE + 4, valPtr)
+          w32(tmplPtr + i * ATTR_SIZE + 8, valLen)
         }
         return { tmplPtr, valPtrs, count: attrs.length }
       }
@@ -287,6 +295,65 @@ self.onmessage = (e) => {
           const rv = M._C_Login(hSess, userType, pinPtr, pinBytes.length) >>> 0
           M._free(pinPtr)
           reply(rv, {})
+          break
+        }
+        case 'C_GenerateKeyPair_RSA': {
+          // RSA key pair in this worker's own token, so charon can sign with it.
+          const hSess = args.hSess >>> 0
+          const bits = args.bits === 2048 ? 2048 : args.bits === 4096 ? 4096 : 3072
+          const ckaId = args.ckaId
+            ? args.ckaId instanceof Uint8Array
+              ? args.ckaId
+              : new Uint8Array(args.ckaId)
+            : crypto.getRandomValues(new Uint8Array(20))
+          const mechPtr = M._malloc(12)
+          const dv = new DataView(M.HEAPU8.buffer)
+          dv.setUint32(mechPtr + 0, 0x00000000, true) // CKM_RSA_PKCS_KEY_PAIR_GEN
+          dv.setUint32(mechPtr + 4, 0, true)
+          dv.setUint32(mechPtr + 8, 0, true)
+          const pubAttrs = [
+            { type: CKA_CLASS, kind: 'ulong', value: CKO_PUBLIC_KEY },
+            { type: CKA_KEY_TYPE, kind: 'ulong', value: 0x00000000 }, // CKK_RSA
+            { type: CKA_TOKEN, kind: 'bool', value: true },
+            { type: CKA_VERIFY, kind: 'bool', value: true },
+            { type: 0x00000121, kind: 'ulong', value: bits }, // CKA_MODULUS_BITS
+            { type: 0x00000122, kind: 'bytes', value: new Uint8Array([0x01, 0x00, 0x01]) }, // CKA_PUBLIC_EXPONENT
+            { type: CKA_ID, kind: 'bytes', value: ckaId },
+          ]
+          const priAttrs = [
+            { type: CKA_CLASS, kind: 'ulong', value: CKO_PRIVATE_KEY },
+            { type: CKA_KEY_TYPE, kind: 'ulong', value: 0x00000000 }, // CKK_RSA
+            { type: CKA_TOKEN, kind: 'bool', value: true },
+            { type: CKA_PRIVATE, kind: 'bool', value: true },
+            { type: CKA_SENSITIVE, kind: 'bool', value: true },
+            { type: CKA_EXTRACTABLE, kind: 'bool', value: false },
+            { type: CKA_SIGN, kind: 'bool', value: true },
+            { type: CKA_ID, kind: 'bytes', value: ckaId },
+          ]
+          const pubT = writeAttrTemplate(pubAttrs)
+          const priT = writeAttrTemplate(priAttrs)
+          const hPubPtr = M._malloc(4)
+          const hPriPtr = M._malloc(4)
+          const rv =
+            M._C_GenerateKeyPair(
+              hSess,
+              mechPtr,
+              pubT.tmplPtr,
+              pubT.count,
+              priT.tmplPtr,
+              priT.count,
+              hPubPtr,
+              hPriPtr
+            ) >>> 0
+          const dv2 = new DataView(M.HEAPU8.buffer)
+          const hPub = rv === 0 ? dv2.getUint32(hPubPtr, true) : 0
+          const hPri = rv === 0 ? dv2.getUint32(hPriPtr, true) : 0
+          M._free(hPubPtr)
+          M._free(hPriPtr)
+          M._free(mechPtr)
+          freeAttrTemplate(pubT)
+          freeAttrTemplate(priT)
+          reply(rv, { hPub, hPri, ckaId: Array.from(ckaId) })
           break
         }
         case 'C_GenerateKeyPair_MLDSA': {
@@ -358,6 +425,105 @@ self.onmessage = (e) => {
           freeAttrTemplate(pubT)
           freeAttrTemplate(priT)
           reply(rv, { hPub, hPri, ckaId: Array.from(ckaId) })
+          break
+        }
+        case 'C_GenerateKeyPair_SLHDSA': {
+          const hSess = args.hSess >>> 0
+          const paramSet = SLH_DSA_PARAM_SETS[args.variant]
+          if (!paramSet) {
+            reply(0x00000013 /* CKR_ATTRIBUTE_VALUE_INVALID */, { reason: 'unknown SLH-DSA variant' })
+            break
+          }
+          const ckaId = args.ckaId
+            ? args.ckaId instanceof Uint8Array
+              ? args.ckaId
+              : new Uint8Array(args.ckaId)
+            : crypto.getRandomValues(new Uint8Array(20))
+          const mechPtr = M._malloc(12)
+          const dv = new DataView(M.HEAPU8.buffer)
+          dv.setUint32(mechPtr + 0, CKM_SLH_DSA_KEY_PAIR_GEN, true)
+          dv.setUint32(mechPtr + 4, 0, true)
+          dv.setUint32(mechPtr + 8, 0, true)
+          const pubAttrs = [
+            { type: CKA_CLASS, kind: 'ulong', value: CKO_PUBLIC_KEY },
+            { type: CKA_KEY_TYPE, kind: 'ulong', value: CKK_SLH_DSA },
+            { type: CKA_TOKEN, kind: 'bool', value: true },
+            { type: CKA_VERIFY, kind: 'bool', value: true },
+            { type: CKA_PARAMETER_SET, kind: 'ulong', value: paramSet },
+            { type: CKA_ID, kind: 'bytes', value: ckaId },
+          ]
+          const priAttrs = [
+            { type: CKA_CLASS, kind: 'ulong', value: CKO_PRIVATE_KEY },
+            { type: CKA_KEY_TYPE, kind: 'ulong', value: CKK_SLH_DSA },
+            { type: CKA_TOKEN, kind: 'bool', value: true },
+            { type: CKA_PRIVATE, kind: 'bool', value: true },
+            { type: CKA_SENSITIVE, kind: 'bool', value: true },
+            { type: CKA_EXTRACTABLE, kind: 'bool', value: false },
+            { type: CKA_SIGN, kind: 'bool', value: true },
+            { type: CKA_ID, kind: 'bytes', value: ckaId },
+          ]
+          const pubT = writeAttrTemplate(pubAttrs)
+          const priT = writeAttrTemplate(priAttrs)
+          const hPubPtr = M._malloc(4)
+          const hPriPtr = M._malloc(4)
+          const rv =
+            M._C_GenerateKeyPair(
+              hSess,
+              mechPtr,
+              pubT.tmplPtr,
+              pubT.count,
+              priT.tmplPtr,
+              priT.count,
+              hPubPtr,
+              hPriPtr
+            ) >>> 0
+          const hPub = rv === 0 ? new DataView(M.HEAPU8.buffer).getUint32(hPubPtr, true) : 0
+          const hPri = rv === 0 ? new DataView(M.HEAPU8.buffer).getUint32(hPriPtr, true) : 0
+          M._free(hPubPtr)
+          M._free(hPriPtr)
+          M._free(mechPtr)
+          freeAttrTemplate(pubT)
+          freeAttrTemplate(priT)
+          reply(rv, { hPub, hPri, ckaId: Array.from(ckaId) })
+          break
+        }
+        case 'wasm_gen_composite': {
+          // Composite ML-DSA key + self-signed certificate, built by strongSwan's own code inside
+          // this daemon (no PKCS#11 token path exists for composite keys in strongSwan 6.2.0).
+          // Writes the key to keyPath and the certificate to certPath; replies with the PEM.
+          const cstr = (str) => {
+            const n = M.lengthBytesUTF8(str) + 1
+            const ptr = M._malloc(n)
+            M.stringToUTF8(str, ptr, n)
+            return ptr
+          }
+          const typePtr = cstr(args.type)
+          const dnPtr = cstr(args.dn)
+          const keyPathPtr = cstr(args.keyPath)
+          const certPathPtr = cstr(args.certPath)
+          let pemPtr = 0
+          try {
+            pemPtr = M._wasm_gen_composite(
+              typePtr,
+              dnPtr,
+              args.days | 0,
+              keyPathPtr,
+              certPathPtr,
+              args.ca ? 1 : 0
+            )
+          } finally {
+            M._free(typePtr)
+            M._free(dnPtr)
+            M._free(keyPathPtr)
+            M._free(certPathPtr)
+          }
+          if (!pemPtr) {
+            reply(1, {})
+            break
+          }
+          const pem = M.UTF8ToString(pemPtr)
+          M._free(pemPtr)
+          reply(0, { pem })
           break
         }
         case 'C_GetAttributeValue': {
@@ -492,6 +658,8 @@ self.onmessage = (e) => {
           reply(0, attrs)
           break
         }
+        case 'C_Sign_RSA':
+        case 'C_Sign_SLHDSA':
         case 'C_Sign_MLDSA': {
           const hSess = args.hSess >>> 0
           const hPri = args.hPri >>> 0
@@ -501,7 +669,11 @@ self.onmessage = (e) => {
           // C_SignInit
           const mechPtr = M._malloc(12)
           const dv = new DataView(M.HEAPU8.buffer)
-          dv.setUint32(mechPtr + 0, CKM_ML_DSA, true)
+          dv.setUint32(
+            mechPtr + 0,
+            op === 'C_Sign_RSA' ? 0x00000040 : op === 'C_Sign_SLHDSA' ? CKM_SLH_DSA : CKM_ML_DSA,
+            true
+          ) // 0x40 = CKM_SHA256_RSA_PKCS
           dv.setUint32(mechPtr + 4, 0, true)
           dv.setUint32(mechPtr + 8, 0, true)
           let rv = M._C_SignInit(hSess, mechPtr, hPri) >>> 0
@@ -515,7 +687,8 @@ self.onmessage = (e) => {
           const dataPtr = M._malloc(data.length)
           M.HEAPU8.set(data, dataPtr)
           const sigLenPtr = M._malloc(4)
-          dv.setUint32(sigLenPtr, 0, true)
+          // Fresh views after every call that may grow the WASM heap.
+          new DataView(M.HEAPU8.buffer).setUint32(sigLenPtr, 0, true)
           rv = M._C_Sign(hSess, dataPtr, data.length, 0, sigLenPtr) >>> 0
           if (rv !== 0) {
             M._free(mechPtr)
@@ -524,12 +697,11 @@ self.onmessage = (e) => {
             reply(rv, {})
             break
           }
-          // Some PKCS#11 impls require a fresh SignInit between size-query and full call;
-          // softhsmv3 supports re-init via state machine. Call SignInit again to be safe.
-          M._C_SignInit(hSess, mechPtr, hPri)
+          // The size query leaves the signing operation active (PKCS#11), so the
+          // second C_Sign below completes it; no second C_SignInit.
           const sigLen = new DataView(M.HEAPU8.buffer).getUint32(sigLenPtr, true)
           const sigPtr = M._malloc(sigLen)
-          dv.setUint32(sigLenPtr, sigLen, true)
+          new DataView(M.HEAPU8.buffer).setUint32(sigLenPtr, sigLen, true)
           rv = M._C_Sign(hSess, dataPtr, data.length, sigPtr, sigLenPtr) >>> 0
           let sig = null
           if (rv === 0) {
@@ -635,6 +807,14 @@ self.onmessage = (e) => {
   // one. Used to exercise ML-KEM-512/1024, which proposalMode's three fixed
   // modes don't expose.
   const kemOverrideEnv = payload.kemOverride || ''
+  // RFC 8784 post-quantum pre-shared key for THIS peer (set at INIT: the daemon reads
+  // getenv() once, in wasm_setup_config). An empty secret means this peer has no PPK.
+  const ppkEnv = payload.ppk && payload.ppk.id && payload.ppk.secret ? payload.ppk : null
+  // Timed rekey (initiator only, honoured by the engine only on the initiator).
+  // Composite ML-DSA: the daemon loads its own private key from this file (WASM_LOCAL_PRIVKEY_FILE).
+  const privKeyFile = payload.privKeyFile || ''
+  const rekeyIkeSecs = payload.rekey && payload.rekey.ikeSecs > 0 ? payload.rekey.ikeSecs : 0
+  const rekeyChildSecs = payload.rekey && payload.rekey.childSecs > 0 ? payload.rekey.childSecs : 0
   netInboxSab = payload.netSab || payload.netInboxSab
   if (netInboxSab) {
     netInboxI32 = new Int32Array(netInboxSab, 0, 4)
@@ -722,6 +902,14 @@ self.onmessage = (e) => {
             ENV['WASM_FRAGMENTATION'] = fragEnv
             ENV['WASM_CHILDSA'] = childSaEnv
             if (kemOverrideEnv) ENV['WASM_IKE_PROPOSAL'] = kemOverrideEnv
+            if (ppkEnv) {
+              ENV['WASM_PPK_ID'] = ppkEnv.id
+              ENV['WASM_PPK'] = ppkEnv.secret
+              if (ppkEnv.required) ENV['WASM_PPK_REQUIRED'] = '1'
+            }
+            if (rekeyIkeSecs) ENV['WASM_IKE_REKEY_SECS'] = String(rekeyIkeSecs)
+            if (privKeyFile) ENV['WASM_LOCAL_PRIVKEY_FILE'] = privKeyFile
+            if (rekeyChildSecs) ENV['WASM_CHILD_REKEY_SECS'] = String(rekeyChildSecs)
             if (localKeyId) ENV['WASM_LOCAL_KEYID'] = localKeyId
             if (remoteKeyId) ENV['WASM_REMOTE_KEYID'] = remoteKeyId
             self.postMessage({

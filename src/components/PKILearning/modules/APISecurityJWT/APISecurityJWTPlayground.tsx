@@ -29,7 +29,7 @@ const SECTIONS: Omit<SectionSpec, 'render'>[] = [
     id: 'hybrid-jwt',
     title: 'Step 3 — Hybrid JWT',
     description:
-      'Composite ML-DSA-65+Ed25519 JWT per draft-ietf-jose-pq-composite-sigs-06, checked against its published examples; nested-JWT migration pattern',
+      'Composite ML-DSA-44+Ed25519 JWT per draft-ietf-jose-pq-composite-sigs-07, checked against its published examples; nested-JWT migration pattern',
   },
   {
     id: 'jwe-encryption',

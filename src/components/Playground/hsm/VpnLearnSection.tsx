@@ -361,7 +361,8 @@ export function VpnLearnSection() {
             <p className="type-eyebrow font-semibold text-status-success">Real</p>
             <ul className="list-disc pl-4 space-y-1">
               <li>
-                ML-KEM-768 key exchange in the primary KE slot of IKE_SA_INIT — real{' '}
+                ML-KEM key exchange (512, 768 or 1024) — in IKE_SA_INIT in pure mode, in
+                IKE_INTERMEDIATE in hybrid mode — real{' '}
                 <span className="font-mono text-foreground">C_EncapsulateKey</span> /{' '}
                 <span className="font-mono text-foreground">C_DecapsulateKey</span> (PKCS#11 v3.2)
                 on softhsmv3 WASM.

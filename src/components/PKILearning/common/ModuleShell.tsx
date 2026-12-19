@@ -203,6 +203,8 @@ export interface ModuleShellProps {
   /** Workshop steps named after the old `?flow=` values: an address with `?flow=<step id>` and no
    *  `?step=` opens that step. Off for every module that uses `?flow=` for something else. */
   flowOpensStep?: boolean
+  /** Optional predicate controlling whether moving forward past a workshop step marks it complete. */
+  canAutoCompleteStep?: (stepId: string, stepIndex: number) => boolean
   /** One sentence shown above the Tools & Products list, for a lesson whose listed
    *  products are things that were tested rather than tools the lesson teaches with. */
   toolsIntro?: ReactNode
@@ -412,6 +414,7 @@ export const ModuleShell = ({
   renderWorkshopStep,
   onReset,
   flowOpensStep,
+  canAutoCompleteStep,
   toolsIntro,
   toolFilter,
   children,
@@ -462,6 +465,7 @@ export const ModuleShell = ({
     dotSteps: manifest.workshopSteps?.filter((st) => requiredStepIds.includes(st.id)),
     resetLabel: `Restart ${manifest.title}?`,
     flowOpensStep,
+    canAutoCompleteStep,
   })
 
   // Indices of `parts` visible on the active path, and where the stepper
@@ -490,6 +494,13 @@ export const ModuleShell = ({
   // The six tabs keep their fixed order; a tab with nothing to show is left out, never replaced
   // (handoff 6.2). Each test below is the same one the tab's own body uses to decide it is empty.
   const declaredTabs = manifest.tabs ?? STANDARD_TABS
+  const iframeEmbedded = useIsEmbedded()
+  const showAside = !embedded && !iframeEmbedded
+  const playgroundTools = useMemo(() => resolveModuleTools(manifest), [manifest])
+  const migrateToolCount = useMemo(
+    () => moduleToolItems(manifest.id, toolFilter, activePathId).length,
+    [manifest.id, toolFilter, activePathId]
+  )
   const hasWorkshopBody =
     declaredTabs.some((t) => t.value === 'workshop') &&
     (workshop !== undefined || (parts.length > 0 && renderWorkshopStep !== undefined))
@@ -497,10 +508,7 @@ export const ModuleShell = ({
     () => moduleHasReferences(manifest.id, activePathId),
     [manifest.id, activePathId]
   )
-  const hasTools = useMemo(
-    () => moduleToolItems(manifest.id, toolFilter, activePathId).length > 0,
-    [manifest.id, toolFilter, activePathId]
-  )
+  const hasTools = migrateToolCount > 0 || (showAside && playgroundTools.length > 0)
   const hasVisualSlot = visual !== undefined
   const hasExercisesSlot = exercises !== undefined
   const shownTabValues = useMemo(() => {
@@ -637,7 +645,6 @@ export const ModuleShell = ({
   // The way back is the breadcrumb above the title: Learn, then the place the learner came from
   // (their path or All modules), then this lesson. Hidden in both embed contexts: neither the
   // sim panel nor an iframe embed has a Learn page to go back to.
-  const iframeEmbedded = useIsEmbedded()
   const showBackLink = !embedded && !iframeEmbedded
   const origin = useJourneyOrigin()
   const browseSearch = location.state?.learnBrowseSearch
@@ -767,7 +774,6 @@ export const ModuleShell = ({
     const idx = entry.modules.findIndex((m) => m.id === manifest.id)
     return idx >= 0 && idx < entry.modules.length - 1 ? entry.modules[idx + 1] : null
   })()
-  const playgroundTools = resolveModuleTools(manifest)
   // Try it: the lesson's workshop steps, the one it starts with first, three at most.
   const tryItCards: GridCard[] = (() => {
     if (embedded || iframeEmbedded || parts.length === 0 || !hasWorkshopBody) return []
@@ -888,7 +894,6 @@ export const ModuleShell = ({
 
   // Named closed sections after the lesson's text (decision 115): About this lesson first, then what
   // the lesson links to, then the way on.
-  const showAside = !embedded && !iframeEmbedded
   const landscapeCards = industryLandscapeCards(manifest.id)
   const quizCount = understandingCheckCount(manifest.id)
   const quizCategory = resolveModuleQuizCategory(manifest.id)
@@ -1088,10 +1093,14 @@ export const ModuleShell = ({
                         {toolsIntro}
                       </p>
                     ) : null}
-                    <ModuleMigrateTab
-                      moduleId={manifest.id}
-                      itemFilter={toolFilter ? (item) => toolFilter(item, activePathId) : undefined}
-                    />
+                    {(migrateToolCount > 0 || !showAside || playgroundTools.length === 0) && (
+                      <ModuleMigrateTab
+                        moduleId={manifest.id}
+                        itemFilter={
+                          toolFilter ? (item) => toolFilter(item, activePathId) : undefined
+                        }
+                      />
+                    )}
                   </div>
                 )}
               </div>

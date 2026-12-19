@@ -12,7 +12,7 @@ describe('AI question source and worked-answer scope through the actual loader',
     const q = question('aisec-010')
     expect(q.type).toBe('multiple-choice')
     expect(q.correctAnswer).toBe('c')
-    expect(q.question).toMatch(/2026.*7 years.*2033/)
+    expect(q.question).toMatch(/2026.*7-year.*2033/)
     expect(q.options.find((o) => o.id === 'c')?.text).toMatch(
       /^Medium.*after 2030.*no later than 2035/
     )

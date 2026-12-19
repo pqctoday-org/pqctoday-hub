@@ -14,7 +14,7 @@ it('keeps the nested exercise routing while explaining its emitted token limits'
   expect(screen.getByText(/not the simple sum of two token lengths/)).toBeInTheDocument()
   expect(screen.getByText(/unmodified classical-only verifier cannot validate/)).toBeInTheDocument()
   expect(screen.queryByText(/roughly the sum of both JWTs/)).not.toBeInTheDocument()
-  fireEvent.click(screen.getAllByRole('button', { name: /Load.*Run/ })[2])
+  fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ })[2])
   expect(config).toHaveBeenCalledWith({ step: 2 })
   expect(navigate).toHaveBeenCalledOnce()
 })

@@ -9,16 +9,16 @@
         "artifacts": [
           {
             "path": "public/wasm/softhsm.wasm",
-            "sha256": "9ce56d71c324a4893b7fd0080a63ff8ec379b9bf654ee6216915587ff13ad83b"
+            "sha256": "d9c090cda553504e03ecac7492adeccff5401a807cb82f4e23a850ab0d5905c5"
           },
           {
             "path": "public/wasm/softhsm.js",
-            "sha256": "367f93cfbcd2bab3575cd05d8e5aeb244ec7e054b69445ae7cdd018e5fbd0547"
+            "sha256": "2b154d4f52d18639ec1fdedaaebfda504a0cf2a7e1d8ac6401cdaafc5b50a4a3"
           }
         ],
-        "sourceCommit": "d1f62a418ce02d6d4aa90fc32674b7aad1a5f2a0",
+        "sourceCommit": "defcff88307405343ddefb10822c54ca6b36a208",
         "sourceRepo": "pqctoday-org/pqctoday-hsm",
-        "builtAt": "2026-10-22",
+        "builtAt": "2026-12-18",
         "sourceCommitProvenance": "public/wasm/wasm-provenance.json"
       },
       "capture": {
@@ -27,8 +27,8 @@
       },
       "inventory": {
         "schema": "pqctoday.mechanism-inventory/v1",
-        "mechanismCount": 165,
-        "inventorySha256": "3d7d00d25931940d12f33c90a19cd02f71c7a88836b94dca4cf64b202b2202cd",
+        "mechanismCount": 163,
+        "inventorySha256": "19b0f9ef864c1fd4008b90f0afc61cb3868856dce0785152d5fcb0cd776a1da1",
         "mechanisms": [
           {
             "type": 0,
@@ -3322,34 +3322,6 @@
             "findings": []
           },
           {
-            "type": 2147483651,
-            "infoRv": 0,
-            "ulMinKeySize": 261120,
-            "ulMaxKeySize": 1357824,
-            "flags": 65536,
-            "typeHex": "0x80000003",
-            "name": "CKM_PQCTODAY_CLASSIC_MCELIECE_KEY_PAIR_GEN",
-            "family": "pqc",
-            "flagsHex": "0x00010000",
-            "flagNames": ["CKF_GENERATE_KEY_PAIR"],
-            "requiredOperations": ["generate-key-pair"],
-            "findings": []
-          },
-          {
-            "type": 2147483652,
-            "infoRv": 0,
-            "ulMinKeySize": 261120,
-            "ulMaxKeySize": 1357824,
-            "flags": 805306368,
-            "typeHex": "0x80000004",
-            "name": "CKM_PQCTODAY_CLASSIC_MCELIECE_ENCAPSULATE",
-            "family": "pqc",
-            "flagsHex": "0x30000000",
-            "flagNames": ["CKF_ENCAPSULATE", "CKF_DECAPSULATE"],
-            "requiredOperations": ["encapsulate", "decapsulate"],
-            "findings": []
-          },
-          {
             "type": 2147483904,
             "infoRv": 0,
             "ulMinKeySize": 16,
@@ -3475,16 +3447,16 @@
         "artifacts": [
           {
             "path": "src/wasm/softhsmrustv3_bg.wasm",
-            "sha256": "fbabbc6880500e78f7f410088c4c05ac773513f285f1c6db8606cf8f8ce08ef0"
+            "sha256": "9d5415e1ea8b6591d50e0087116ffe5618e30424c6af2bbcf2a9289d4e3b77dd"
           },
           {
             "path": "src/wasm/softhsmrustv3_bg.js",
             "sha256": "1e4692718112fdceeb7373ab3d8eab348b5b067fc2fb996bbe05cb8bb2342d88"
           }
         ],
-        "sourceCommit": "5443f045961e32ced16fdecc48b2700a4a1bc015",
+        "sourceCommit": "defcff88307405343ddefb10822c54ca6b36a208",
         "sourceRepo": "pqctoday-org/pqctoday-hsm",
-        "builtAt": "2026-10-29",
+        "builtAt": "2026-12-18",
         "sourceCommitProvenance": "public/wasm/wasm-provenance.json"
       },
       "capture": {
@@ -3493,8 +3465,8 @@
       },
       "inventory": {
         "schema": "pqctoday.mechanism-inventory/v1",
-        "mechanismCount": 179,
-        "inventorySha256": "e14b4db3a4785dd1c8bdaf46db1f4fd427f8500a4970b20280479ded04973ed6",
+        "mechanismCount": 181,
+        "inventorySha256": "6f5da627b83bfaadbb7ef18e45abf9a09509327d03dc522e443a761de50246cb",
         "mechanisms": [
           {
             "type": 0,
@@ -3748,6 +3720,20 @@
             "findings": []
           },
           {
+            "type": 30,
+            "infoRv": 0,
+            "ulMinKeySize": 1,
+            "ulMaxKeySize": 2147483647,
+            "flags": 10240,
+            "typeHex": "0x0000001e",
+            "name": "CKM_KMAC128",
+            "family": "symmetric",
+            "flagsHex": "0x00002800",
+            "flagNames": ["CKF_SIGN", "CKF_VERIFY"],
+            "requiredOperations": ["sign", "verify"],
+            "findings": []
+          },
+          {
             "type": 31,
             "infoRv": 0,
             "ulMinKeySize": 1312,
@@ -3772,6 +3758,20 @@
               "message-sign-multipart",
               "message-verify-multipart"
             ],
+            "findings": []
+          },
+          {
+            "type": 34,
+            "infoRv": 0,
+            "ulMinKeySize": 1,
+            "ulMaxKeySize": 2147483647,
+            "flags": 10240,
+            "typeHex": "0x00000022",
+            "name": "CKM_KMAC256",
+            "family": "symmetric",
+            "flagsHex": "0x00002800",
+            "flagNames": ["CKF_SIGN", "CKF_VERIFY"],
+            "requiredOperations": ["sign", "verify"],
             "findings": []
           },
           {
@@ -7183,6 +7183,14 @@
     "onlyCpp": [],
     "onlyRust": [
       {
+        "typeHex": "0x0000001e",
+        "name": "CKM_KMAC128"
+      },
+      {
+        "typeHex": "0x00000022",
+        "name": "CKM_KMAC256"
+      },
+      {
         "typeHex": "0x00000240",
         "name": "CKM_RIPEMD160"
       },
@@ -7221,6 +7229,14 @@
       {
         "typeHex": "0x80000002",
         "name": "CKM_PQCTODAY_FRODOKEM_ENCAPSULATE"
+      },
+      {
+        "typeHex": "0x80000003",
+        "name": "CKM_PQCTODAY_CLASSIC_MCELIECE_KEY_PAIR_GEN"
+      },
+      {
+        "typeHex": "0x80000004",
+        "name": "CKM_PQCTODAY_CLASSIC_MCELIECE_ENCAPSULATE"
       },
       {
         "typeHex": "0x80000010",

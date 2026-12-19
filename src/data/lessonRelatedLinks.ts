@@ -689,7 +689,18 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'Key lifecycle management for keys that live in hardware',
       },
     ],
-    pages: [],
+    pages: [
+      {
+        to: '/library?q=Homomorphic',
+        title: 'Standards Library',
+        reason: 'Browse ISO/IEC 28033, FHE library records, and IND-CPA-D security papers',
+      },
+      {
+        to: '/algorithms?highlight=ML-KEM,ML-DSA',
+        title: 'Algorithm Explorer',
+        reason: 'Compare the ML-KEM and ML-DSA primitives used to seal seeds and sign FHE key sets',
+      },
+    ],
   },
   'hsm-pqc': {
     lessons: [
@@ -1187,7 +1198,26 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'Where accelerators sit next to TPMs, HSMs and DPUs',
       },
     ],
-    pages: [],
+    pages: [
+      {
+        to: '/playground/sbx-hsm-perf-bench',
+        title: 'HSM Performance Benchmark',
+        reason:
+          'Benchmark PKCS#11 classical, PQC, and hybrid operations interactively in the Playground',
+      },
+      {
+        to: '/migrate',
+        title: 'Migrate Product Catalog',
+        reason:
+          'Browse PQC hardware IP cores, FPGA accelerators, HSMs, and optimized crypto libraries',
+      },
+      {
+        to: '/algorithms?highlight=ML-DSA,SLH-DSA,ML-KEM',
+        title: 'Algorithm Explorer',
+        reason:
+          'Compare ML-DSA, SLH-DSA, and ML-KEM parameter sizes, security levels, and primitives',
+      },
+    ],
   },
   'pqc-risk-management': {
     lessons: [
@@ -1405,8 +1435,8 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'Detailed specs for all PQC algorithms including LMS and XMSS',
       },
       {
-        to: '/library?q=stateful',
-        title: 'Software Library',
+        to: '/migrate',
+        title: 'Migrate Product Catalog',
         reason: 'PQC-ready libraries and tools with stateful signature support',
       },
       {

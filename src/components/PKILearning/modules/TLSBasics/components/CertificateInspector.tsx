@@ -23,7 +23,7 @@ interface PqcAlgoInfo {
   classicalPubKey: string
 }
 
-const ECDSA_P256_REF = 'ECDSA P-256 sig: ~72 B, pub key: 64 B'
+const ECDSA_P256_REF = 'ECDSA P-256 sig: 70–72 B (DER), pub key: 65 B (SEC1; 64 B raw X||Y)'
 
 // SLH-DSA public key = 2n bytes; the signature size depends on the parameter set (FIPS 205,
 // Table 2). One row per parameter set: [name, OID suffix after 2.16.840.1.101.3.4.3,
@@ -48,22 +48,22 @@ const PQC_ALGO_INFO: Record<string, PqcAlgoInfo> = {
     sigSize: '2,420 B',
     pubKeySize: '1,312 B',
     level: 'NIST category 2',
-    classical: 'ECDSA P-256 sig: ~72 B, pub key: 64 B',
-    classicalPubKey: '64 B',
+    classical: ECDSA_P256_REF,
+    classicalPubKey: '65 B (SEC1)',
   },
   'ML-DSA-65': {
     sigSize: '3,309 B',
     pubKeySize: '1,952 B',
     level: 'NIST category 3',
-    classical: 'ECDSA P-384 sig: ~96 B, pub key: 96 B',
-    classicalPubKey: '96 B',
+    classical: 'ECDSA P-384 sig: 102–104 B (DER), pub key: 97 B (SEC1)',
+    classicalPubKey: '97 B (SEC1)',
   },
   'ML-DSA-87': {
     sigSize: '4,627 B',
     pubKeySize: '2,592 B',
     level: 'NIST category 5',
-    classical: 'ECDSA P-521 sig: ~139 B, pub key: 132 B',
-    classicalPubKey: '132 B',
+    classical: 'ECDSA P-521 sig: 137–139 B (DER), pub key: 133 B (SEC1)',
+    classicalPubKey: '133 B (SEC1)',
   },
   'ML-KEM-512': {
     pubKeySize: '800 B',
@@ -91,7 +91,7 @@ const PQC_ALGO_INFO: Record<string, PqcAlgoInfo> = {
         pubKeySize,
         level: `NIST category ${category}`,
         classical: ECDSA_P256_REF,
-        classicalPubKey: '64 B',
+        classicalPubKey: '65 B (SEC1)',
       },
     ])
   ),
@@ -533,7 +533,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
 
             {/* Footer */}
             <div className="p-3 border-t bg-muted/30 type-small text-muted-foreground flex justify-between">
-              <span>Powered by OpenSSL 3.6.3 (WASM)</span>
+              <span>Powered by OpenSSL 4.1.1 (WASM)</span>
               <span className="font-mono">
                 {activeDerBytes !== null
                   ? pemBlocks.length > 1 && totalChainDerBytes !== null

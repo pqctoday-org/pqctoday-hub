@@ -96,9 +96,9 @@ export const PARTS: WorkshopPart[] = [
   },
   {
     id: 'crqc-trajectory',
-    title: 'Step 6: Trajectory to Q-Day',
+    title: 'Step 6: CRQC Progress Evidence',
     description:
-      'Compare logical-qubit trajectories with published, model-specific RSA and elliptic-curve resource estimates.',
+      'Review discrete logical-qubit demonstrations and disclosed hardware roadmaps alongside published, model-specific RSA and elliptic-curve resource estimates.',
     icon: TrendingUp,
     frame: {
       shows:
@@ -165,7 +165,7 @@ export const QuantumThreatsModule: FC = () => (
         case 4:
           return <HNFLTimeline />
         case 5:
-          return <CrqcTrajectoryChart />
+          return <CrqcTrajectoryChart embedded />
         case 6:
           return <Rsa2048ResourceEstimates />
         default:

@@ -1,10 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The city's cards and controls, drawn in the Hub's shared Storybook Blue grammar: hover card,
-// building panel, use-case card, picture-story viewer, the day-in-a-life tour card, the legend and
-// the first-time explainer of the two quantum attack types.
+// building panel, use-case card, picture-story viewer, the critical-threats tour card, the legend
+// and the first-time explainer of the two quantum attack types.
 import { useEffect, useRef, useState } from 'react'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
-import { Expander, FacetPill, LearningFrame } from '@/components/grammar'
+import {
+  CHIP_FAMILIES,
+  Chip,
+  ChoiceChips,
+  Expander,
+  FacetPill,
+  ImageLightbox,
+  LearningFrame,
+  TagChip,
+} from '@/components/grammar'
+import { AskAssistantButton } from '@/components/ui/AskAssistantButton'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { Link, useSearchParams } from 'react-router'
 import {
@@ -17,6 +27,7 @@ import {
   Globe,
   Images,
   KeyRound,
+  Maximize2,
   Network,
   PenLine,
   ShieldCheck,
@@ -26,10 +37,11 @@ import {
 } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
+import { AI_DOCUMENTS } from '@/data/aiReferencesData'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
 import { canonicalThreatIndustry } from '@/data/threatRowRules'
-import type { ThreatData } from '@/data/threatsData'
+import { threatsData, type ThreatData } from '@/data/threatsData'
 import type { BreakMode } from './CityView'
 import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from './cityBuildings'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
@@ -58,8 +70,9 @@ import { THREAT_STORY, storyById, type TourStop } from './cityTour'
 import { ALGORITHM_EXPLANATIONS } from '@/data/algorithmExplanations'
 import {
   HOW_THE_FIX_STOPS_IT,
-  isQuantumBroken,
   WHAT_STILL_HOLDS,
+  classifyUseCaseCrypto,
+  classifyUseCaseSubjectKind,
   type QuantumFocus,
 } from './worldCrypto'
 import { PERSONAS } from '@/data/learningPersonas'
@@ -80,11 +93,29 @@ import {
   type NextLink,
 } from './worldNext'
 
-const chip =
-  'inline-flex items-center gap-1 rounded-full border-2 border-ink bg-chip px-2 py-0.5 text-xs font-bold text-chip-foreground'
 const eyebrow = 'type-eyebrow mb-1'
-const storyLabel =
-  'inline-flex rounded-full border-2 border-ink bg-caution px-2 py-0.5 text-xs font-bold text-caution-foreground'
+
+const THREAT_ID_SET = new Set(threatsData.map((t) => t.threatId))
+const AI_REF_SET = new Set(AI_DOCUMENTS.map((d) => d.referenceId))
+
+function storyRecordHref(recordId: string): { href: string; collection: string } {
+  if (THREAT_ID_SET.has(recordId)) {
+    return {
+      href: `/threats?open=${encodeURIComponent(recordId)}`,
+      collection: 'Threats catalogue',
+    }
+  }
+  if (AI_REF_SET.has(recordId)) {
+    return {
+      href: `/ai?open=${encodeURIComponent(recordId)}`,
+      collection: 'AI & cryptography library',
+    }
+  }
+  return {
+    href: `/library?open=${encodeURIComponent(recordId)}`,
+    collection: 'PQC Library',
+  }
+}
 
 function protection(cases: IndustryUseCase[]) {
   return {
@@ -96,28 +127,36 @@ function protection(cases: IndustryUseCase[]) {
 function GroupChip({ group }: { group: CityGroup }) {
   const g = CITY_GROUPS.find((x) => x.id === group)!
   return (
-    <span className={chip}>
+    <TagChip>
       <span
-        className={`inline-block h-2.5 w-2.5 rounded-full border border-ink ${GROUP_SWATCH[group]}`}
+        className={`mr-1 inline-block h-2 w-2 rounded-full border border-ink ${GROUP_SWATCH[group]}`}
         aria-hidden
       />
       {g.label}
-    </span>
+    </TagChip>
   )
+}
+
+function SeverityBadge({ criticality }: { criticality: string }) {
+  if (Object.hasOwn(CHIP_FAMILIES.severity, criticality)) {
+    return <Chip family="severity" word={criticality as keyof (typeof CHIP_FAMILIES)['severity']} />
+  }
+  return <TagChip>{criticality}</TagChip>
 }
 
 function AttackKinds({ decryptLater, forgeLater }: { decryptLater: boolean; forgeLater: boolean }) {
   return (
     <span className="inline-flex flex-wrap gap-1">
       {decryptLater && (
-        <span className={chip}>
-          <Eye className="h-3.5 w-3.5" aria-hidden /> {ATTACK_KIND_TEXT.decryptLater.label}
-        </span>
+        <TagChip>
+          <Eye className="mr-1 inline h-3 w-3" aria-hidden /> {ATTACK_KIND_TEXT.decryptLater.label}
+        </TagChip>
       )}
       {forgeLater && (
-        <span className={chip}>
-          <PenLine className="h-3.5 w-3.5" aria-hidden /> {ATTACK_KIND_TEXT.forgeLater.label}
-        </span>
+        <TagChip>
+          <PenLine className="mr-1 inline h-3 w-3" aria-hidden />{' '}
+          {ATTACK_KIND_TEXT.forgeLater.label}
+        </TagChip>
       )}
     </span>
   )
@@ -127,13 +166,13 @@ function ThreatStatusLine({ bt }: { bt: BuildingThreats }) {
   if (bt.status === 'none')
     return (
       <p className="mt-1.5">
-        <span className={storyLabel}>No published threat yet</span>
+        <TagChip>No published threat article yet</TagChip>
       </p>
     )
   if (bt.status === 'no-attack')
     return (
       <p className="mt-1.5">
-        <span className={storyLabel}>No published attack scenario yet</span>
+        <TagChip>Guidance on record · no attack article yet</TagChip>
       </p>
     )
   return (
@@ -157,12 +196,61 @@ function IllustrativeStory({ b, mode }: { b: CityBuilding; mode: BreakMode }) {
   if (!outcome) return null
   return (
     <div className="mt-2 rounded-xl border-2 border-dashed border-border p-2">
-      <span className={storyLabel}>Illustrative story</span>
+      <Chip family="origin" word="Sample" />
       <p className="mt-1 text-sm">
         <span className="font-semibold text-foreground">{outcome.indicator}. </span>
         <span className="text-fg2">{outcome.impact}</span>
       </p>
     </div>
+  )
+}
+
+/** Tap-to-enlarge picture wrapper: preserves full 3:2 (960×640) framing with zero cropping and opens ImageLightbox. */
+function ZoomablePicture({
+  src,
+  alt,
+  label,
+  frameClassName = '',
+  imgClassName = 'block aspect-[3/2] w-full object-contain',
+}: {
+  src: string
+  alt: string
+  label?: string
+  frameClassName?: string
+  imgClassName?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const effectiveLabel = label ?? (alt || 'Illustration')
+  return (
+    <>
+      <div className={`group relative overflow-hidden bg-muted/40 ${frameClassName}`}>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => setOpen(true)}
+          aria-label={`Enlarge illustration: ${effectiveLabel}`}
+          className="relative block h-auto w-full cursor-zoom-in rounded-none p-0 text-left hover:bg-transparent"
+        >
+          <img src={src} alt={alt} width={960} height={640} className={imgClassName} />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full border border-border bg-card/90 px-2 py-0.5 text-xs font-medium text-fg2 opacity-85 shadow-sm transition-opacity group-hover:opacity-100"
+          >
+            <Maximize2 className="h-3 w-3" />
+            Zoom
+          </span>
+        </Button>
+      </div>
+      <ImageLightbox
+        open={open}
+        onClose={() => setOpen(false)}
+        src={src}
+        alt={effectiveLabel}
+        label={effectiveLabel}
+        width={960}
+        height={640}
+      />
+    </>
   )
 }
 
@@ -176,8 +264,8 @@ const STAKE_ROWS: { mode: BreakMode; label: string }[] = [
 function AttackKindTag({ kind }: { kind: 'decryptLater' | 'forgeLater' }) {
   const k = ATTACK_KIND_TEXT[kind]
   return (
-    <span className="type-chip mb-0.5 mr-1 inline-block rounded-full border border-ink bg-muted px-1.5 text-foreground">
-      {k.label}
+    <span className="mb-0.5 mr-1 inline-block align-middle">
+      <TagChip>{k.label}</TagChip>
     </span>
   )
 }
@@ -204,6 +292,7 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
         const o = room[m]
         if (!o) return null
         const current = m === mode
+        const pic = current ? roomPicture(id, m) : undefined
         return (
           <div
             key={m}
@@ -216,17 +305,16 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
               {current && <span className="sr-only"> (shown now)</span>}
             </dt>
             <dd className={`text-sm ${current ? 'text-foreground' : 'text-fg2'}`}>
-              {current && roomPicture(id, m) && (
-                <img
-                  src={roomPicture(id, m)}
+              {pic && (
+                <ZoomablePicture
+                  src={pic}
                   alt={
                     m !== 'normal'
-                      ? ''
+                      ? `${room.title}: ${o.indicator}`
                       : `Drawing: ${room.title} working as intended, its protected links shown as closed padlocks.`
                   }
-                  width={960}
-                  height={640}
-                  className="mb-1 block aspect-[3/2] w-full rounded-lg border-2 border-ink object-cover"
+                  label={`${room.title} (${label})`}
+                  frameClassName="mb-1.5 mt-1 rounded-lg border-2 border-ink"
                 />
               )}
               {m === 'quantum' && o.attack && <AttackKindTag kind={o.attack} />}
@@ -256,21 +344,20 @@ function RolePath({ id }: { id: string }) {
   )
 }
 
-/** A PQC Today role: its responsibility, in the words of its learning path, then its duties. The
- *  same in every mode. */
+/** A PQC Today role: its responsibility, in the words of its learning path, then its duties. */
 function RoleRows({ id, room }: { id: string; room: CityRoom }) {
   const persona = id.slice('persona-'.length)
   const picture = roomPicture(id, 'normal')
   if (!isPersonaId(persona)) return null
+  const roleTitle = room.title.split(' · ')[0]
   return (
     <div className="mt-1 text-sm text-foreground">
       {picture && (
-        <img
+        <ZoomablePicture
           src={picture}
-          alt={`Drawing: ${room.title.split(' · ')[0]} at work, with the main tasks of the role around them.`}
-          width={960}
-          height={640}
-          className="mb-1 block aspect-[3/2] w-full rounded-lg border-2 border-ink object-cover"
+          alt={`Drawing: ${roleTitle} at work, with the main tasks of the role around them.`}
+          label={roleTitle}
+          frameClassName="mb-1.5 rounded-lg border-2 border-ink"
         />
       )}
       <p className="font-semibold">{PERSONAS[persona].description}</p>
@@ -284,26 +371,46 @@ function RoleRows({ id, room }: { id: string; room: CityRoom }) {
 }
 
 /** What each part of the place does, and what happens to it when its cryptography is broken. */
-function AtStake({ building, mode }: { building: CityBuilding; mode: BreakMode }) {
+function AtStake({
+  building,
+  mode,
+  bare = false,
+  initialRoomId = null,
+}: {
+  building: CityBuilding
+  mode: BreakMode
+  /** True when already wrapped inside BuildingPanel's outer Expander (prevents nested Expanders & duplicate headings). */
+  bare?: boolean
+  initialRoomId?: string | null
+}) {
   const rooms = building.rooms
     .map((id) => ({ id, room: CITY_ROOMS[id] }))
     .filter((r): r is { id: string; room: CityRoom } => !!(r.room?.normal || r.room?.duties))
   const [params] = useSearchParams()
   if (rooms.length === 0) return null
   const tower = building.id === 'pqc-today'
-  // A story's fix step links to the role that works on it: that role's room opens first.
-  const wanted = rooms.findIndex((r) => r.id === `persona-${params.get('role')}`)
-  const open = Math.max(wanted, 0)
+  const byRoom = initialRoomId ? rooms.findIndex((r) => r.id === initialRoomId) : -1
+  const byRole = rooms.findIndex((r) => r.id === `persona-${params.get('role')}`)
+  const open = byRoom >= 0 ? byRoom : Math.max(byRole, 0)
   return (
-    <section className="mb-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 className="type-eyebrow mb-0">{tower ? 'The team' : 'What is at stake here'}</h3>
-        {!tower && <span className={storyLabel}>Illustrative story</span>}
-      </div>
-      <div className="mt-1.5 grid gap-1.5">
+    <section className={bare ? '' : 'mb-3'}>
+      {!bare && (
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="type-eyebrow mb-0">{tower ? 'The team' : 'What is at stake here'}</h3>
+          {!tower && <Chip family="origin" word="Sample" />}
+        </div>
+      )}
+      <div className={`${bare ? '' : 'mt-1.5 '}grid gap-2`}>
         {rooms.map(({ id, room }, i) =>
-          rooms.length === 1 ? (
-            <div key={id}>
+          bare || rooms.length === 1 ? (
+            <div
+              key={id}
+              className={
+                bare && rooms.length > 1
+                  ? 'rounded-xl border border-border bg-background/60 p-2.5'
+                  : ''
+              }
+            >
               <p className="text-sm font-semibold text-heading">{room.title}</p>
               {tower ? (
                 <RoleRows id={id} room={room} />
@@ -317,7 +424,7 @@ function AtStake({ building, mode }: { building: CityBuilding; mode: BreakMode }
               key={`${id}-${i === open}`}
               title={room.title}
               defaultOpen={i === open}
-              onOpenChange={(open) => open && logWorldRoomOpened(id)}
+              onOpenChange={(isOpen) => isOpen && logWorldRoomOpened(id)}
             >
               {tower ? (
                 <RoleRows id={id} room={room} />
@@ -333,12 +440,29 @@ function AtStake({ building, mode }: { building: CityBuilding; mode: BreakMode }
   )
 }
 
-function PlacePicture({ building }: { building: CityBuilding }) {
+function PlacePicture({
+  building,
+  embedded = false,
+}: {
+  building: CityBuilding
+  embedded?: boolean
+}) {
   const pic = placePicture(building.id)
   if (!pic) return null
   return (
-    <figure className="-mx-3 -mt-3 mb-2.5 border-b-2 border-ink">
-      <img src={pic.src} alt={pic.alt} className="block max-h-36 w-full object-cover" />
+    <figure
+      className={
+        embedded
+          ? 'mb-3 overflow-hidden rounded-2xl border-2 border-ink'
+          : '-mx-3 -mt-3 mb-2.5 border-b-2 border-ink'
+      }
+    >
+      <ZoomablePicture
+        src={pic.src}
+        alt={pic.alt}
+        label={building.name}
+        imgClassName="block aspect-[3/2] w-full object-contain"
+      />
     </figure>
   )
 }
@@ -366,7 +490,6 @@ export function HoverCard({
     <div
       className="glass-panel pointer-events-none absolute z-30 w-72 p-3 text-sm"
       style={{ left: Math.min(x + 16, window.innerWidth - 320), top: Math.max(8, y - 20) }}
-      role="tooltip"
     >
       <p className="font-display text-base font-semibold text-heading">{building.name}</p>
       <div className="mt-1">
@@ -380,7 +503,7 @@ export function HoverCard({
       ) : (
         <>
           <p className="mt-1.5 text-foreground">
-            {cases.length} services protected by cryptography
+            {cases.length} items protected by cryptography
             {protectedCount > 0 && `, ${protectedCount} already post-quantum`}
           </p>
           {mode === 'quantum' && (
@@ -415,6 +538,8 @@ function ThreatItem({
   }, [highlighted])
   const storyId = THREAT_STORY[t.threatId]
   const story = storyId ? storyById(storyId) : undefined
+  const recordType = getThreatRecordType(t)
+  const isImplVuln = recordType === 'implementation vulnerability'
   return (
     <li
       ref={itemRef}
@@ -430,12 +555,16 @@ function ThreatItem({
         {threatHeadline(t)}
       </Link>
       <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
-        <span className="font-bold text-status-error">{t.criticality}</span>
-        <AttackKinds
-          decryptLater={t.threatClass === 'hndl' || t.threatClass === 'both'}
-          forgeLater={t.threatClass === 'hnfl' || t.threatClass === 'both'}
-        />
-        {highlighted && story && openStory && (
+        <SeverityBadge criticality={t.criticality} />
+        {isImplVuln ? (
+          <TagChip>{THREAT_RECORD_TYPE_LABELS[recordType]}</TagChip>
+        ) : (
+          <AttackKinds
+            decryptLater={t.threatClass === 'hndl' || t.threatClass === 'both'}
+            forgeLater={t.threatClass === 'hnfl' || t.threatClass === 'both'}
+          />
+        )}
+        {story && openStory && (
           <Button
             variant="outline"
             size="sm"
@@ -535,7 +664,7 @@ function ThreatsSection({
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs text-foreground">
           <span>
             Filtered to <span className="font-bold">{focusLabel}</span> ({shownAttacks} of{' '}
-            {totalAttacks} {totalAttacks === 1 ? 'attack' : 'attacks'})
+            {totalAttacks} published {totalAttacks === 1 ? 'article' : 'articles'})
           </span>
           {onClearQuantumFocus && (
             <Button
@@ -552,7 +681,8 @@ function ThreatsSection({
       {!filteringAttacks && <ThreatStatusLine bt={bt} />}
       {filteringAttacks && shownAttacks === 0 && (
         <p className="mt-1.5 text-xs text-fg2">
-          No published {focusLabel?.toLowerCase()} attacks for this sector.
+          Unmigrated cryptography here faces {focusLabel?.toLowerCase()} risk, though no separate
+          sector attack article is published yet on the Threats page.
         </p>
       )}
       {main.map((ind) => {
@@ -625,11 +755,7 @@ function DependencySection({
   const inbound = links.filter((l) => l.to === building.id)
   if (!out.length && !inbound.length && !unlisted) return null
   return (
-    <section className="mb-3">
-      <h3 className={eyebrow}>
-        <Network className="mr-1 inline h-3.5 w-3.5" aria-hidden />
-        Depends on
-      </h3>
+    <section>
       {out.length > 0 && (
         <ul className="grid gap-0.5 text-sm">
           {out.map((l) => (
@@ -662,7 +788,7 @@ function DependencySection({
       <p className="mt-1 text-xs text-fg2">
         Linked through the protocols in its use cases.
         {unlisted &&
-          ' Some of its services list no protocol, and power, water and most network links are not recorded yet, so links may be missing.'}
+          ' Some of its items list no protocol, and power, water and most network links are not recorded yet, so links may be missing.'}
       </p>
     </section>
   )
@@ -704,6 +830,7 @@ export function BuildingPanel({
   broken,
   threats,
   highlightThreatId,
+  initialRoomId = null,
   links,
   nameOf,
   onSelectBuilding,
@@ -728,6 +855,7 @@ export function BuildingPanel({
   broken: (u: IndustryUseCase) => boolean
   threats: BuildingThreats
   highlightThreatId?: string | null
+  initialRoomId?: string | null
   links: CityLink[]
   nameOf: (id: string) => string
   onSelectBuilding?: (id: string) => void
@@ -761,7 +889,8 @@ export function BuildingPanel({
     threats,
     inboundLinks.length,
     brokenCount,
-    mode
+    mode,
+    building.id
   )
   const matchesStoryMode = (s: CityStory): boolean => {
     if (mode === 'quantum') {
@@ -779,7 +908,8 @@ export function BuildingPanel({
     return s && matchesStoryMode(s) ? s : undefined
   }
   const [params] = useSearchParams()
-  const hasRoleDeepLink = tower && !!params.get('role')
+  const hasRoomDeepLink =
+    (tower && !!params.get('role')) || (!!initialRoomId && building.rooms.includes(initialRoomId))
   const roomCount = building.rooms.filter(
     (r) => !!(CITY_ROOMS[r]?.normal || CITY_ROOMS[r]?.duties)
   ).length
@@ -792,7 +922,7 @@ export function BuildingPanel({
       )}
       {children ?? (
         <>
-          <PlacePicture building={building} />
+          <PlacePicture building={building} embedded={embedded} />
           {/* R-Ladder Level 1: Decision & takeaway */}
           <section className="mb-3 space-y-2" aria-label="Decision takeaway">
             <p className="border-l-[3px] border-heading pl-2.5 text-sm font-medium text-foreground">
@@ -818,7 +948,7 @@ export function BuildingPanel({
             ) : (
               <div>
                 <p className="text-xs text-fg2">
-                  <span className="font-semibold text-foreground">{cases.length} services</span> ·{' '}
+                  <span className="font-semibold text-foreground">{cases.length} items</span> ·{' '}
                   <span className="font-semibold text-status-success">
                     {protectedCount} post-quantum
                   </span>
@@ -840,10 +970,10 @@ export function BuildingPanel({
             )}
             {(visibleBuildingStories.length > 0 || onOpenGlobe) && (
               <div className="grid gap-1.5 pt-0.5">
-                {visibleBuildingStories.map((s) => (
+                {visibleBuildingStories.map((s, idx) => (
                   <Button
                     key={s.id}
-                    variant="gradient"
+                    variant={idx === 0 ? 'gradient' : 'outline'}
                     type="button"
                     size="sm"
                     className="w-full justify-start gap-2"
@@ -870,7 +1000,7 @@ export function BuildingPanel({
             )}
           </section>
 
-          {/* R-Ladder Level 2: The answer — Services & Threats / AI refs */}
+          {/* R-Ladder Level 2: What cryptography protects here (Services, Long-lived records, Hardware / ID, Policy) */}
           {cases.length > 0 &&
             (() => {
               const filterPqc = mode === 'quantum' && quantumFocus === 'pqc'
@@ -880,8 +1010,8 @@ export function BuildingPanel({
               return (
                 <section className="mb-3">
                   <h3 className={eyebrow}>
-                    Services ({filterPqc ? `${shownCases.length} of ${cases.length}` : cases.length}
-                    )
+                    What cryptography protects here (
+                    {filterPqc ? `${shownCases.length} of ${cases.length}` : cases.length})
                   </h3>
                   {filterPqc && (
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs text-foreground">
@@ -902,29 +1032,38 @@ export function BuildingPanel({
                   )}
                   {shownCases.length === 0 ? (
                     <p className="text-xs text-fg2">
-                      No services in this sector have moved to production PQC yet.
+                      No items in this place have moved to production PQC yet.
                     </p>
                   ) : (
                     <ul className="grid gap-0.5">
-                      {shownCases.map((u) => (
-                        <li key={u.useCaseId}>
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            className="flex h-auto w-full items-start justify-start gap-2 whitespace-normal px-2 py-1.5 text-left text-sm"
-                            onClick={() => openUseCase(u.useCaseId)}
-                          >
-                            <UseCaseMark u={u} broken={mode === 'quantum' && broken(u)} />
-                            <span className="text-foreground">{u.useCaseLabel}</span>
-                            {visibleStoryFor(u.useCaseId) && (
-                              <Images
-                                className="ml-auto h-4 w-4 shrink-0 text-fg2"
-                                aria-label="Has a picture story"
-                              />
-                            )}
-                          </Button>
-                        </li>
-                      ))}
+                      {shownCases.map((u) => {
+                        const subjectKind = classifyUseCaseSubjectKind(u)
+                        const rowStory = visibleStoryFor(u.useCaseId)
+                        return (
+                          <li key={u.useCaseId}>
+                            <Button
+                              variant="ghost"
+                              type="button"
+                              className="flex h-auto w-full items-start justify-start gap-2 whitespace-normal px-2 py-1.5 text-left text-sm"
+                              onClick={() => openUseCase(u.useCaseId)}
+                            >
+                              <UseCaseMark u={u} broken={mode === 'quantum' && broken(u)} />
+                              <span className="min-w-0 flex-1 text-foreground">
+                                {u.useCaseLabel}
+                              </span>
+                              <span className="ml-auto flex shrink-0 items-center gap-1.5">
+                                <TagChip>{subjectKind}</TagChip>
+                                {rowStory && (
+                                  <Images
+                                    className="h-4 w-4 shrink-0 text-fg2"
+                                    aria-label="Has a picture story"
+                                  />
+                                )}
+                              </span>
+                            </Button>
+                          </li>
+                        )
+                      })}
                     </ul>
                   )}
                 </section>
@@ -941,18 +1080,19 @@ export function BuildingPanel({
           )}
           {mode === 'ai' && !tower && <AiReferencesSection cases={cases} />}
 
-          {/* R-Ladder Level 4: Evidence & context (Depth ① Expander) */}
+          {/* R-Ladder Level 4: Evidence & context (Depth ① Expander — single level, zero nested Expanders) */}
           {tower ? (
-            <AtStake building={building} mode={mode} />
+            <AtStake building={building} mode={mode} initialRoomId={initialRoomId} />
           ) : (
             roomCount > 0 && (
               <div className="mb-2">
                 <Expander
+                  key={`rooms-${building.id}-${hasRoomDeepLink}`}
                   title={`What is at stake here (${roomCount} ${roomCount === 1 ? 'scene' : 'scenes'})`}
-                  defaultOpen={hasRoleDeepLink}
+                  defaultOpen={hasRoomDeepLink}
                 >
                   <div className="pt-1">
-                    <AtStake building={building} mode={mode} />
+                    <AtStake building={building} mode={mode} bare initialRoomId={initialRoomId} />
                   </div>
                 </Expander>
               </div>
@@ -984,7 +1124,7 @@ export function BuildingPanel({
             <div className="mt-2">
               <Expander title="What this view establishes & its limits" defaultOpen={false}>
                 <LearningFrame
-                  {...learningFrameForBuilding(building.name, cases, brokenCount)}
+                  {...learningFrameForBuilding(building.name, cases, brokenCount, building.id)}
                   className="mt-1.5"
                 />
               </Expander>
@@ -1008,7 +1148,14 @@ export function BuildingPanel({
             <GroupChip group={building.group} />
           </div>
         </div>
-        <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close">
+        <Button
+          variant="ghost"
+          size="icon"
+          type="button"
+          className="min-h-touch min-w-touch"
+          onClick={onClose}
+          aria-label="Close"
+        >
           <X className="h-4 w-4" aria-hidden />
         </Button>
       </header>
@@ -1080,7 +1227,15 @@ export function NextStepsBlock({
           <NextLinkItem key={t.href} link={t} kind="Try it" />
         ))}
         {n.products && <NextLinkItem link={n.products} kind="Products" />}
-        {n.source && <NextLinkItem link={n.source} kind="Source" />}
+        {n.source && (
+          <NextLinkItem
+            link={n.source}
+            kind={useCase.sourceCitationType === 'driver' ? 'Policy driver' : 'Primary source'}
+          />
+        )}
+        {n.mechanismSources.slice(0, 2).map((ms) => (
+          <NextLinkItem key={ms.href} link={ms} kind="Mechanism spec" />
+        ))}
         <NextLinkItem link={n.record} kind="Record" />
       </ul>
     </section>
@@ -1203,6 +1358,113 @@ function ParamRow({ label, params }: { label: string; params: string[] }) {
   )
 }
 
+function PlainListRow({ label, values }: { label: string; values: string[] }) {
+  if (!values.length) return null
+  return (
+    <div className="mb-1.5">
+      <dt className="text-xs font-bold text-fg2">{label}</dt>
+      <dd className="mt-0.5 flex flex-wrap gap-1 text-xs text-foreground">
+        {values.map((v) => (
+          <TagChip key={v}>{v}</TagChip>
+        ))}
+      </dd>
+    </div>
+  )
+}
+
+function CertificationBlock({ u }: { u: IndustryUseCase }) {
+  const hasCert =
+    u.fipsCertification ||
+    u.ccCertification ||
+    u.pciCertification ||
+    u.certificationLogic ||
+    u.certificationFuture
+  if (!hasCert) return null
+  return (
+    <section className="mt-2.5 rounded-xl border border-border bg-background/60 p-2.5 text-xs">
+      <h4 className={eyebrow}>Certification &amp; assurance baselines</h4>
+      <dl className="grid gap-1">
+        {u.fipsCertification && (
+          <div>
+            <dt className="inline font-bold text-foreground">FIPS 140-3 / CMVP: </dt>
+            <dd className="inline text-fg2">{u.fipsCertification}</dd>
+          </div>
+        )}
+        {u.ccCertification && (
+          <div>
+            <dt className="inline font-bold text-foreground">Common Criteria: </dt>
+            <dd className="inline text-fg2">{u.ccCertification}</dd>
+          </div>
+        )}
+        {u.pciCertification && (
+          <div>
+            <dt className="inline font-bold text-foreground">PCI: </dt>
+            <dd className="inline text-fg2">{u.pciCertification}</dd>
+          </div>
+        )}
+        {u.certificationLogic && (
+          <div>
+            <dt className="inline font-bold text-foreground">Scope logic: </dt>
+            <dd className="inline text-fg2">{u.certificationLogic}</dd>
+          </div>
+        )}
+        {u.certificationFuture && (
+          <div>
+            <dt className="inline font-bold text-foreground">PQC certification outlook: </dt>
+            <dd className="inline text-fg2">{u.certificationFuture}</dd>
+          </div>
+        )}
+      </dl>
+    </section>
+  )
+}
+
+function UseCaseCryptoVerdict({ u }: { u: IndustryUseCase }) {
+  const cls = classifyUseCaseCrypto(u)
+  switch (cls) {
+    case 'exposed':
+      return (
+        <p className="mt-2 rounded-xl border-2 p-2 text-sm bg-status-error text-status-error">
+          A large quantum computer could break the public-key cryptography used here.
+        </p>
+      )
+    case 'production-hybrid-kem':
+      return (
+        <p className="mt-2 rounded-xl border-2 border-primary/50 bg-primary/10 p-2 text-sm text-foreground">
+          Hybrid post-quantum key exchange is in production to protect confidentiality against
+          harvest-now-decrypt-later; authentication signatures still use classical certificates.
+        </p>
+      )
+    case 'production-full':
+      return (
+        <p className="mt-2 rounded-xl border-2 p-2 text-sm bg-status-success text-status-success">
+          Moved to post-quantum cryptography in production. “Cryptography today” lists what it
+          replaces.
+        </p>
+      )
+    case 'legacy-symmetric':
+      return (
+        <p className="mt-2 rounded-xl border-2 border-ink bg-caution p-2 text-sm text-caution-foreground">
+          Uses legacy symmetric cryptography (such as 3DES) with constrained effective key strength
+          — upgrade to AES-256 alongside post-quantum key management.
+        </p>
+      )
+    case 'symmetric-safe':
+      return (
+        <p className="mt-2 rounded-xl border-2 p-2 text-sm bg-status-success text-status-success">
+          Protected by symmetric or hash-based cryptography. {WHAT_STILL_HOLDS}
+        </p>
+      )
+    case 'policy-or-unmapped':
+      return (
+        <p className="mt-2 rounded-xl border border-border bg-muted/60 p-2 text-sm text-fg2">
+          Governance, policy, or inventory scope — inspect the underlying technical protocols, keys,
+          and certificates this programme governs.
+        </p>
+      )
+  }
+}
+
 export function UseCaseCard({
   useCase: u,
   broken,
@@ -1221,14 +1483,25 @@ export function UseCaseCard({
   openStory: (s: CityStory) => void
 }) {
   const minor: IndustryThreats | undefined = useCaseThreats(threats, u.useCaseId)
+  const subjectKind = classifyUseCaseSubjectKind(u)
+  const assistantQuestion =
+    u.pqcMechanisms.length > 0
+      ? `How does ${u.useCaseLabel} in ${u.industry} migrate from ${u.classicalMechanisms.join(', ') || 'classical cryptography'} to ${u.pqcMechanisms.join(', ')}?`
+      : `What post-quantum cryptography standards apply to ${u.useCaseLabel} in ${u.industry}?`
   return (
     <div>
-      <Button variant="link" type="button" className="mb-2 px-0" onClick={onBack}>
-        <ChevronLeft className="h-4 w-4" aria-hidden /> All services
-      </Button>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <Button variant="link" type="button" className="px-0" onClick={onBack}>
+          <ChevronLeft className="h-4 w-4" aria-hidden /> All items
+        </Button>
+        <AskAssistantButton variant="text" label="Ask Assistant" question={assistantQuestion} />
+      </div>
+      <div className="mb-1 flex flex-wrap items-center gap-1.5">
+        <TagChip>{subjectKind}</TagChip>
+        <span className="text-xs text-fg2">{u.industry}</span>
+      </div>
       <h3 className="type-block-title">{u.useCaseLabel}</h3>
-      <p className="mb-2 text-xs text-fg2">{u.industry}</p>
-      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
+      <p className="mb-2 mt-1 flex items-center gap-1.5 text-sm font-semibold">
         <UseCaseMark u={u} broken={broken} />
         <span
           className={u.migrationStatus === 'production' ? 'text-status-success' : 'text-foreground'}
@@ -1253,18 +1526,11 @@ export function UseCaseCard({
         <ParamRow label="Keys and parameters today" params={u.classicalParameters} />
         <AlgorithmRow label="Post-quantum replacement" values={u.pqcMechanisms} />
         <ParamRow label="Post-quantum parameters" params={u.pqcParameters} />
+        <PlainListRow label="Post-quantum constructions" values={u.pqcConstructions} />
         <ProtocolRow label="Protocols after migration" protocolIds={u.protocolsTarget} />
       </dl>
-      <p
-        className={`mt-2 rounded-xl border-2 p-2 text-sm ${broken ? 'bg-status-error text-status-error' : 'bg-status-success text-status-success'}`}
-      >
-        {broken
-          ? 'A large quantum computer could break the public-key cryptography used here.'
-          : u.migrationStatus === 'production' && isQuantumBroken(u)
-            ? 'Moved to post-quantum cryptography in production. “Cryptography today” lists what it replaces.'
-            : `No public-key cryptography is listed here that a quantum computer breaks. ${WHAT_STILL_HOLDS}`}
-      </p>
-      <LearningFrame {...learningFrameForUseCase(u, broken)} className="mt-3" />
+      <UseCaseCryptoVerdict u={u} />
+      <CertificationBlock u={u} />
       {mode === 'quantum' && minor && (minor.attacks.length > 0 || minor.other.length > 0) && (
         <section className="mt-3">
           <h4 className={eyebrow}>On the Threats page ({minor.industry})</h4>
@@ -1276,30 +1542,85 @@ export function UseCaseCard({
           <OtherRecords rows={minor.other} industry={minor.industry} />
         </section>
       )}
+      {/* R-Ladder Level 3: Actions & Hub next steps before Level 5 Limits */}
       <NextStepsBlock useCase={u} />
+      <LearningFrame {...learningFrameForUseCase(u, broken)} className="mt-3" />
     </div>
   )
 }
 
-/** Who at PQC Today works on a story's fix, and the lesson that teaches it. */
-function FixLinks({ step }: { step: CityStoryStep }) {
+/** Who at PQC Today works on a story's fix, the lesson that teaches it, and how far migration has come. */
+function FixLinks({
+  step,
+  story,
+  useCase,
+}: {
+  step: CityStoryStep
+  story: CityStory
+  useCase?: IndustryUseCase
+}) {
   const lesson = step.lesson ? learnLink(step.lesson) : undefined
+  const fixDetail =
+    story.quantumAttack || useCase
+      ? [
+          story.quantumAttack ? HOW_THE_FIX_STOPS_IT[story.quantumAttack] : '',
+          useCase ? MIGRATION_TEXT[useCase.migrationStatus] : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : ''
   return (
-    <ul className="mt-2 grid gap-1 rounded-xl border-2 border-border p-2">
-      {step.role && (
-        <li>
-          <span className="text-xs font-bold text-fg2">Who works on it: </span>
-          <Link
-            className="text-sm text-primary hover:underline"
-            to={`/world?level=city&building=pqc-today&role=${step.role}`}
-          >
-            {PERSONAS[step.role].label}
-          </Link>
-        </li>
-      )}
-      {lesson && <NextLinkItem link={lesson} kind="Learn" />}
-    </ul>
+    <div className="mt-2 space-y-2 rounded-xl border-2 border-border p-2.5">
+      {fixDetail && <p className="text-xs text-fg2">{fixDetail}</p>}
+      <ul className="grid gap-1">
+        {step.role && (
+          <li>
+            <span className="text-xs font-bold text-fg2">Who works on it: </span>
+            <Link
+              className="text-sm text-primary hover:underline"
+              to={`/world?level=city&building=pqc-today&role=${step.role}`}
+            >
+              {PERSONAS[step.role].label}
+            </Link>
+          </li>
+        )}
+        {lesson && <NextLinkItem link={lesson} kind="Learn" />}
+      </ul>
+    </div>
   )
+}
+
+function StoryProvenanceLine({ story }: { story: CityStory }) {
+  if (story.recordId) {
+    const target = storyRecordHref(story.recordId)
+    return (
+      <p className="mt-2.5 rounded-xl border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-fg2">
+        <span className="font-semibold text-foreground">Source record: </span>
+        <Link to={target.href} className="font-medium text-primary hover:underline">
+          {story.recordId}
+        </Link>{' '}
+        ({target.collection})
+      </p>
+    )
+  }
+  if (story.citedSource) {
+    return (
+      <p className="mt-2.5 rounded-xl border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-fg2">
+        <span className="font-semibold text-foreground">Cited source: </span>
+        <a
+          href={story.citedSource.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
+        >
+          Primary publication
+          <ArrowUpRight className="h-3 w-3" aria-hidden />
+        </a>{' '}
+        (archived {story.citedSource.savedOn})
+      </p>
+    )
+  }
+  return null
 }
 
 export function StoryViewer({
@@ -1356,6 +1677,7 @@ export function StoryViewer({
       tabIndex={-1}
       aria-label={story.title}
       data-world-story
+      data-record-viewer
       onTouchStart={(e) => {
         touchStartX.current = e.touches[0]?.clientX ?? null
       }}
@@ -1378,10 +1700,10 @@ export function StoryViewer({
         <header className="flex items-start justify-between gap-2 border-b-2 border-ink p-3">
           <div>
             <div className="flex flex-wrap gap-1.5">
-              <span className={storyLabel}>Illustrative story</span>
-              <span className={chip}>{STORY_KIND_LABEL[story.kind]}</span>
+              <Chip family="origin" word="Sample" />
+              <Chip family="category" word={STORY_KIND_LABEL[story.kind]} />
               {story.quantumAttack && (
-                <span className={chip}>{ATTACK_KIND_TEXT[story.quantumAttack].label}</span>
+                <TagChip>{ATTACK_KIND_TEXT[story.quantumAttack].label}</TagChip>
               )}
             </div>
             <h2 className="type-section-title mt-1">{story.title}</h2>
@@ -1391,21 +1713,22 @@ export function StoryViewer({
             variant="ghost"
             size="icon"
             type="button"
+            className="min-h-touch min-w-touch"
             onClick={onClose}
             aria-label="Close story"
           >
             <X className="h-4 w-4" aria-hidden />
           </Button>
         </header>
-        <div className="overflow-y-auto p-3">
+        <div className="min-h-0 flex-1 overflow-y-auto p-3">
           {step.image ? (
-            <img
+            <ZoomablePicture
               key={step.image}
               src={`${STORY_IMAGE_DIR}${step.image}`}
               alt={`${step.title}. ${step.text}`}
-              width={960}
-              height={640}
-              className="mx-auto aspect-[3/2] max-h-[46vh] w-auto max-w-full rounded-2xl border-2 border-ink bg-muted object-cover"
+              label={`${story.title} — ${step.title}`}
+              frameClassName="mx-auto max-w-full rounded-2xl border-2 border-ink bg-muted"
+              imgClassName="mx-auto block aspect-[3/2] max-h-[42dvh] w-auto max-w-full object-contain"
             />
           ) : step.phase !== 'attacker' ? null : (
             <div className="flex aspect-[3/1] w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink bg-muted p-4 text-center">
@@ -1424,7 +1747,7 @@ export function StoryViewer({
               {story.cause}
             </p>
           )}
-          {step.phase === 'fix' && <FixLinks step={step} />}
+          {step.phase === 'fix' && <FixLinks step={step} story={story} useCase={useCase} />}
           {step.phase === 'impact' && fix && (
             <p className="mt-2 rounded-xl border-2 border-border p-2 text-sm text-foreground">
               {fix}
@@ -1435,6 +1758,7 @@ export function StoryViewer({
               <WhoGains gain={story.gain} />
             </p>
           )}
+          <StoryProvenanceLine story={story} />
           {i === last && story.kind === 'ai' && (
             <section className="mt-3" aria-label="What to do next">
               <h3 className={eyebrow}>What to do next</h3>
@@ -1649,7 +1973,7 @@ export function TourCard({
                 aria-label={`Stop ${n + 1}: ${label}`}
                 title={label}
                 onClick={() => onSelectStop(n)}
-                className={`h-6 min-w-6 rounded-full border border-ink px-1.5 py-0 text-xs font-bold transition-colors ${
+                className={`h-8 min-w-8 rounded-full border border-ink px-2 py-0 text-xs font-bold transition-colors max-md:min-h-touch max-md:min-w-touch ${
                   isCurrent
                     ? 'bg-primary text-primary-foreground'
                     : isVisited
@@ -1729,10 +2053,10 @@ export function Legend({
 }) {
   const [userCollapsed, setUserCollapsed] = useState(false)
   const collapsed = touring || userCollapsed
-  const options: { id: GroupFilter; label: string }[] = [
-    { id: 'all', label: 'Everything' },
-    { id: 'life', label: 'My day' },
-    { id: 'support', label: 'Behind the scenes' },
+  const options: { value: GroupFilter; label: string }[] = [
+    { value: 'all', label: 'Everything' },
+    { value: 'life', label: 'My day' },
+    { value: 'support', label: 'Behind the scenes' },
   ]
 
   const searchItems = searchEntries
@@ -1792,20 +2116,13 @@ export function Legend({
               </li>
             ))}
           </ul>
-          <div role="radiogroup" aria-label="Show buildings" className="mb-2 flex flex-wrap gap-1">
-            {options.map((o) => (
-              <Button
-                key={o.id}
-                variant={filter === o.id ? 'default' : 'outline'}
-                size="dense"
-                type="button"
-                role="radio"
-                aria-checked={filter === o.id}
-                onClick={() => setFilter(o.id)}
-              >
-                {o.label}
-              </Button>
-            ))}
+          <div className="mb-2 flex flex-wrap items-center gap-1.5">
+            <ChoiceChips
+              label="Show buildings"
+              options={options}
+              value={filter}
+              onChange={(v) => setFilter(v as GroupFilter)}
+            />
             {roleLabel && onToggleRoleFilter && (
               <FacetPill
                 label={`For ${roleLabel}`}
@@ -1885,17 +2202,8 @@ const AI_ATTACK_WAYS = [
   },
 ]
 
-/**
- * A reading panel (the story, the two explainers), the site's record-viewer pattern: not a
- * dialog and no focus trap. It takes focus when it opens, Escape closes it (only the topmost
- * overlay), and on close focus goes back to what opened it. Focus is only handed back when it
- * was in the panel or fell to the page: a panel that closes because another one opened leaves
- * the new one's focus alone. An explainer stays mounted but hidden while a story is open, so
- * closing the story hands focus back to the story's own trigger.
- */
 function useReadingPanel(onClose: () => void, shown = true) {
   const ref = useRef<HTMLElement>(null)
-  // Taken while rendering, before any panel this one replaces gives focus back.
   const [opener] = useState(() =>
     document.activeElement instanceof HTMLElement ? document.activeElement : null
   )
@@ -1912,17 +2220,14 @@ function useReadingPanel(onClose: () => void, shown = true) {
   return ref
 }
 
-/** The story card: the record viewer's sticker card at the right edge, a bottom sheet on a phone. */
 const READING_PANEL =
   'flex flex-col overflow-hidden bg-card text-card-foreground border-2 border-ink shadow-[0_6px_0_hsl(var(--edge))] outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ' +
   'md:fixed md:inset-y-3 md:right-3 md:z-panel md:w-[min(560px,calc(100vw-1.5rem))] md:rounded-3xl ' +
-  'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:max-h-[85vh] max-md:rounded-t-3xl max-md:border-b-0'
+  'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:max-h-[88dvh] max-md:rounded-t-3xl max-md:border-b-0'
 
-/** An explainer card, over the top of the city. */
 const EXPLAINER_PANEL =
   'glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm outline-none focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid'
 
-/** What an AI-assisted attack is, shown the first time AI mode is chosen. */
 export function AiExplainer({
   onClose,
   hidden = false,

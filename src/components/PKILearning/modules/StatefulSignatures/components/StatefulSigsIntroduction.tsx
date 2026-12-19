@@ -2,8 +2,10 @@
 import React from 'react'
 import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { LearnStepper } from '@/components/PKILearning/LearnStepper'
+import { LearnSection, useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
+import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import {
   Shield,
   GitBranch,
@@ -32,7 +34,7 @@ const Step1WhyAndMerkle: React.FC = () => (
   <div className="space-y-8 w-full">
     {/* Section 1: Why Stateful? */}
     <ReaderSubsection subsectionId="why-stateful-signatures">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
@@ -102,12 +104,12 @@ const Step1WhyAndMerkle: React.FC = () => (
             </div>
           </div>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
 
     {/* Section 2: Merkle Tree Signatures */}
     <ReaderSubsection subsectionId="merkle-tree-signatures">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-secondary/10">
             <GitBranch size={24} className="text-secondary" />
@@ -246,7 +248,7 @@ const Step1WhyAndMerkle: React.FC = () => (
             </div>
           </div>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
   </div>
 )
@@ -257,7 +259,7 @@ const Step2LmsXmss: React.FC = () => (
   <div className="space-y-8 w-full">
     {/* Section 3: LMS/HSS */}
     <ReaderSubsection subsectionId="lms-hss">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Layers size={24} className="text-primary" />
@@ -325,8 +327,8 @@ const Step2LmsXmss: React.FC = () => (
                 </div>
               ))}
               <p className="text-xs text-muted-foreground mt-2 pt-2 border-t border-border">
-                <strong>Security note:</strong> W has <em>zero impact on security level</em>. It
-                only controls the size&thinsp;/&thinsp;speed trade-off. Security is determined by
+                <strong>Security note:</strong> W has <em>little effect on security level</em>. It
+                mainly controls the size&thinsp;/&thinsp;speed trade-off. Security is determined by
                 the hash function and n (hash output length), not by W.
               </p>
             </div>
@@ -348,12 +350,12 @@ const Step2LmsXmss: React.FC = () => (
             </p>
           </div>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
 
     {/* Section 4: XMSS/XMSS^MT */}
     <ReaderSubsection subsectionId="xmss">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-secondary/10">
             <ArrowLeftRight size={24} className="text-secondary" />
@@ -433,12 +435,12 @@ const Step2LmsXmss: React.FC = () => (
             <p>
               <strong className="text-foreground">XMSS internals:</strong> Two key constructions
               distinguish XMSS from LMS. An <strong>L-tree</strong> compresses the WOTS+ public key
-              (up to 67 hash values) into a single leaf via an unbalanced binary tree.{' '}
-              <strong>RAND_HASH</strong> randomizes each internal node by XOR&rsquo;ing inputs with
-              PRF-derived bitmasks before hashing, providing domain separation and multi-target
-              attack resistance. These add ~4&times; the hash computations of LMS but yield a
-              security proof that does not rely on the collision resistance of the hash functions
-              (RFC 8391).
+              (67 hash values for the 256-bit parameter sets, 131 for RFC 8391&rsquo;s 512-bit sets)
+              into a single leaf via an unbalanced binary tree. <strong>RAND_HASH</strong>{' '}
+              randomizes each internal node by XOR&rsquo;ing inputs with PRF-derived bitmasks before
+              hashing, providing domain separation and multi-target attack resistance. These add
+              ~4&times; the hash computations of LMS but yield a security proof that does not rely
+              on the collision resistance of the hash functions (RFC 8391).
             </p>
             <p>
               Both LMS and XMSS are approved by NIST SP 800-208. NSA CNSA 2.0 allows only the
@@ -447,7 +449,7 @@ const Step2LmsXmss: React.FC = () => (
             </p>
           </div>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
   </div>
 )
@@ -460,7 +462,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
   <div className="space-y-8 w-full">
     {/* Section 5: The State Problem */}
     <ReaderSubsection subsectionId="state-problem">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-destructive/10">
             <AlertTriangle size={24} className="text-destructive" />
@@ -586,12 +588,12 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
             </p>
           </div>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
 
     {/* What the lab tests */}
     <ReaderSubsection subsectionId="what-the-lab-tests">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <ClipboardCheck size={24} className="text-primary" />
@@ -839,7 +841,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
             .
           </p>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
 
     {/* Which scheme for which use */}
@@ -866,26 +868,24 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
 export const StatefulSigsIntroduction: React.FC<StatefulSigsIntroductionProps> = ({
   onNavigateToWorkshop,
 }) => {
-  const steps = [
-    {
-      id: 'lms',
-      label: 'Stateful Signatures',
-      content: <Step1WhyAndMerkle />,
-      steps: 'auto' as const,
-    },
-    {
-      id: 'xmss',
-      label: 'LMS/HSS & XMSS',
-      content: <Step2LmsXmss />,
-      steps: 'auto' as const,
-    },
-    {
-      id: 'state',
-      label: 'State Problem',
-      content: <Step3StateAndResources onNavigateToWorkshop={onNavigateToWorkshop} />,
-      steps: 'auto' as const,
-    },
-  ]
+  useSectionAnchors()
 
-  return <LearnStepper steps={steps} />
+  return (
+    <div className="space-y-8 w-full">
+      <LearnSection sectionId="lms" title="Stateful Sigs Overview" steps="auto">
+        <Step1WhyAndMerkle />
+      </LearnSection>
+
+      <LearnSection sectionId="xmss" title="LMS/HSS & XMSS/XMSS^MT" steps="auto">
+        <Step2LmsXmss />
+      </LearnSection>
+
+      <LearnSection sectionId="state" title="The State Problem" steps="auto">
+        <Step3StateAndResources onNavigateToWorkshop={onNavigateToWorkshop} />
+      </LearnSection>
+
+      <RecordDecisionLink topic="hsm-choice" />
+      <ReadingCompleteButton />
+    </div>
+  )
 }

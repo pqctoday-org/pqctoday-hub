@@ -16,14 +16,16 @@ interface StandardizationLifecycleProps {
 const ROUNDS = [
   {
     id: 'round-1',
+    stageBadge: 'Round 1',
     label: 'Round 1 — Initial submission',
     description:
-      '40 schemes submitted. Public cryptanalysis period opens. NIST checks each submission against the evaluation criteria and runs preliminary benchmarks.',
-    rangeStart: '2023-09-01',
+      '50 schemes submitted, 40 accepted as first-round candidates. Public cryptanalysis period opens. NIST checks each submission against the evaluation criteria and runs preliminary benchmarks.',
+    rangeStart: '2023-07-01',
     rangeEnd: '2024-10-23',
   },
   {
     id: 'round-2',
+    stageBadge: 'Round 2',
     label: 'Round 2 — Refinement and cryptanalysis',
     description:
       '14 schemes advance per NIST IR 8528 (Oct 2024). New cryptanalysis emerges (Ran wedge, Furue–Ikematsu). Teams revise parameters. Candidates that cannot recover are dropped.',
@@ -32,6 +34,7 @@ const ROUNDS = [
   },
   {
     id: 'round-3',
+    stageBadge: 'Round 3',
     label: 'Round 3 — Down-selection',
     description:
       'Nine schemes advance (14 May 2026): FAEST, MQOM, SDitH, UOV, MAYO, QR-UOV, SNOVA, SQIsign, HAWK. HAWK is withdrawn in July 2026, leaving eight. NIST has set no end date for this round; the bar assumes about two years, an illustrative figure.',
@@ -40,9 +43,10 @@ const ROUNDS = [
   },
   {
     id: 'standardisation',
-    label: 'Standardisation — Draft FIPS',
+    stageBadge: 'Draft FIPS',
+    label: 'Draft FIPS / Standardisation',
     description:
-      'Selected schemes move to draft FIPS publications, on dates NIST has not set. Public comment period. Errata cycle. ISO/IEC SC 27 begins adoption. KpqC concluded its competition on 16 January 2025; we found no later Korean standardisation date in the documents we hold.',
+      'Selected schemes move to draft FIPS publications, on dates NIST has not set. Public comment period. Errata cycle. ISO/IEC SC 27 begins adoption. KpqC concluded its competition on 16 January 2025, and in its 22 April 2026 notice reported that Korean Standard (KS) proposals had been submitted for the two KEMs while proposals for the two signatures remained under review, with no final KS publication date set.',
     rangeStart: '2028-05-14',
     rangeEnd: '2029-12-31',
   },
@@ -105,9 +109,9 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
       {/* Round timeline */}
       <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="type-block-title">Standardisation rounds</h3>
+          <h3 className="type-block-title">Standardisation lifecycle</h3>
           <span className="text-xs text-muted-foreground">
-            Round {roundIdx + 1} of {ROUNDS.length}
+            {round?.stageBadge} · Stage {roundIdx + 1} of {ROUNDS.length}
           </span>
         </div>
         <div className="grid grid-cols-4 gap-2">
@@ -115,6 +119,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
             <Button
               key={r.id}
               variant="ghost"
+              aria-pressed={idx === roundIdx}
               onClick={() => setRoundIdx(idx)}
               className={`max-md:min-h-touch rounded-md border p-2 text-left transition-colors h-auto block ${
                 idx === roundIdx
@@ -133,7 +138,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
                       : 'text-muted-foreground'
                 }`}
               >
-                Round {idx + 1}
+                {r.stageBadge}
               </div>
               <div className="text-xs font-semibold text-foreground mt-1 leading-tight">
                 {r.label.split('—')[1]?.trim() ?? r.label}
@@ -232,21 +237,21 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
 
       {/* Round navigation */}
       <div className="flex justify-between gap-3">
-        <Button
-          variant="ghost"
+        <RoleButton
+          emphasis="secondary"
           onClick={() => setRoundIdx(Math.max(0, roundIdx - 1))}
           disabled={roundIdx === 0}
-          className="gap-2 max-md:min-h-touch"
+          className="gap-2"
         >
-          <ChevronLeft size={14} /> Previous round
-        </Button>
+          <ChevronLeft size={14} /> Previous stage
+        </RoleButton>
         <RoleButton
           emphasis="primary"
           onClick={() => setRoundIdx(Math.min(ROUNDS.length - 1, roundIdx + 1))}
           disabled={roundIdx === ROUNDS.length - 1}
           className="gap-2"
         >
-          Next round <ChevronRight size={14} />
+          Next stage <ChevronRight size={14} />
         </RoleButton>
       </div>
     </div>

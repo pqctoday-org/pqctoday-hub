@@ -25,7 +25,7 @@ describe('hospital retention teaching scope', () => {
     expect(
       screen.queryByText(/6-year minimum retention from last patient encounter/)
     ).not.toBeInTheDocument()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Load & Run' })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ })[0])
     expect(setConfig).toHaveBeenCalledExactlyOnceWith({ step: 0 })
     expect(navigate).toHaveBeenCalledOnce()
   })

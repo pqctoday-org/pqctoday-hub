@@ -92,7 +92,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: "Quantum-resistant signatures are added alongside the existing ones, starting with NIST's approved algorithms, and new systems are built so the algorithm can be changed.",
+        text: 'Proposals add quantum-resistant signatures alongside existing wallet schemes and avoid address-reuse key exposure while consensus migration is planned.',
         role: 'architect',
         lesson: 'digital-assets',
         image: 'bitcoin-fix.webp',
@@ -189,6 +189,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         text: 'Utilities issue post-quantum device certificates and verify meter authentication against updated trust anchors.',
         role: 'ops',
         lesson: 'energy-utilities-pqc',
+        image: 'ami-fix.webp',
       },
     ],
   },
@@ -458,7 +459,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Binding signatures move to ML-DSA, SLH-DSA or hash-based signatures.',
+        text: 'Binding signatures move to ML-DSA or stateless hash-based SLH-DSA (while stateful LMS/XMSS remains confined to hardware-tracked module signing).',
         role: 'grc',
         lesson: 'trust-services-pqc',
         image: 'qualified_signature-fix.webp',
@@ -552,7 +553,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'Backup keys are re-wrapped with ML-KEM-derived keys, with AES-256 for the data.',
+        text: 'Backup transfers upgrade to hybrid post-quantum TLS in transit and ML-KEM key encapsulation for archive keys at rest, with AES-256 for the payload.',
         role: 'ops',
         lesson: 'kms-pqc',
         image: 'cloud_backup-fix.webp',
@@ -696,6 +697,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         text: 'Card issuers and payment networks move offline card authentication to post-quantum signatures and plan terminal updates ahead of card replacement.',
         role: 'architect',
         lesson: 'emv-payment-pqc',
+        image: 'emv_card-fix.webp',
       },
     ],
   },
@@ -1215,7 +1217,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The network conceals subscriber identities with ML-KEM.',
+        text: 'Proposed 3GPP post-quantum SUCI profiles encapsulate subscriber identities with ML-KEM before radio transmission.',
         role: 'architect',
         lesson: '5g-security',
         image: 'suci_privacy-fix.webp',
@@ -1462,6 +1464,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         text: 'Device makers and hub platforms plan post-quantum attestation certificates so future hubs reject forged device identities.',
         role: 'developer',
         lesson: 'iot-pqc',
+        image: 'matter_enrollment-fix.webp',
       },
     ],
   },
@@ -1499,7 +1502,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'Traffic reaches the attacker',
-        text: 'Traffic meant for the service reaches the attacker, who can intercept it, read it or change it.',
+        text: 'Traffic meant for the service is diverted to the attacker for interception, disruption, or active man-in-the-middle attempts against unmigrated transport sessions.',
         image: 'routing_origin-impact.webp',
       },
       {
@@ -1598,7 +1601,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'People limit how much of their voice and image is online.',
+        text: 'Banks replace voice-only verification with phishing-resistant passkeys and signed out-of-band app approvals, while customers limit public voice samples.',
         role: 'curious',
         lesson: 'ai-crypto-attacks',
         image: 'bank-ai-fix.webp',
@@ -2097,6 +2100,100 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         role: 'developer',
         lesson: 'code-signing',
         image: 'satellite-q-fix.webp',
+      },
+    ],
+  },
+  {
+    id: 'insurance_claims',
+    title: 'Recorded policyholder claims are opened years later',
+    kind: 'quantum',
+    useCaseId: 'ins-policyholder-data',
+    recordId: 'INSU-001',
+    cause:
+      'A future quantum computer recovers the private key behind ECDH or RSA key exchange, letting an attacker decrypt recorded policyholder claim transfers years later.',
+    gain: {
+      actor: 'Data harvester',
+      gain: 'Decades-sensitive medical, life, and liability claim files recorded from past transfers.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'Claims transfers arrive over encrypted links',
+        text: 'Hospitals, brokers, and claims adjusters transmit policyholder medical and liability files to the insurer over encrypted TLS connections.',
+        image: 'insurance_claims-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'Recorded claim archives are opened years later',
+        text: 'Years later, archived policyholder medical histories and long-tail liability files are decrypted and read in plain text.',
+        image: 'insurance_claims-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The thief stores encrypted claim traffic',
+        text: 'An eavesdropper records encrypted claims-intake traffic today and later uses a quantum computer to recover the session keys.',
+        image: 'insurance_claims-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'Lifetime medical and policy records are exposed',
+        text: 'Decades-sensitive health disclosures and legal settlements are exposed while policies and claims are still active.',
+        image: 'insurance_claims-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'Insurers enable hybrid post-quantum TLS with ML-KEM on claims and broker portals and re-encrypt long-lived archives.',
+        role: 'grc',
+        lesson: 'tls-basics',
+        image: 'insurance_claims-fix.webp',
+      },
+    ],
+  },
+  {
+    id: 'rail_signaling',
+    title: 'Forged movement orders reach the locomotive cab',
+    kind: 'quantum',
+    useCaseId: 'rail-ptc',
+    recordId: '49-CFR-Part-236-Subpart-I-Positive-Train-Control-Systems',
+    cause:
+      'A future quantum computer recovers the railway PKI private key behind RSA or ECDSA, letting an intruder authenticate forged movement authorities to locomotives.',
+    gain: {
+      actor: 'Saboteur',
+      gain: 'They send false speed restrictions or movement orders that disrupt rail corridor operations.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'Locomotives check who sent each movement authority',
+        text: 'The rail dispatch center sends movement authorities over railway radio, authenticated with the railway PKI, and the locomotive verifies them.',
+        image: 'rail_signaling-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'A locomotive accepts a forged speed order',
+        text: 'A locomotive cab display accepts a forged track restriction order as if it came from the railway control center.',
+        image: 'rail_signaling-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The intruder signs false wayside messages',
+        text: 'Trackside intruders with a radio transmitter sign false wayside and dispatch messages using the recovered railway PKI key.',
+        image: 'rail_signaling-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'Corridor dispatchers halt trains across the line',
+        text: 'Rail dispatchers detect conflicting signal authorities and bring corridor trains to a protective stop across the station line.',
+        image: 'rail_signaling-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'Rail operators segment wayside radio networks and migrate train-control PKI certificates to NIST-approved post-quantum signatures during signaling upgrades.',
+        role: 'ops',
+        lesson: 'ot-pqc',
+        image: 'rail_signaling-fix.webp',
       },
     ],
   },

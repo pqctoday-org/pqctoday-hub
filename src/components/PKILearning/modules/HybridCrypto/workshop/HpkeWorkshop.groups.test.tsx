@@ -9,6 +9,7 @@
  */
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 
 vi.mock('@/wasm/softhsm', async (importOriginal) => ({
@@ -23,7 +24,11 @@ const flat = (s: string) => s.replace(/\s+/g, ' ')
 
 describe('HPKE workshop: three groups, before 3.3 / no standard / after 3.3', () => {
   it('captions the three groups and labels each button by what it is', () => {
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     const text = flat(document.body.textContent ?? '')
     expect(text).toContain('Before 3.3 (standard, today)')
     expect(text).toContain('Not part of any standard')
@@ -38,7 +43,11 @@ describe('HPKE workshop: three groups, before 3.3 / no standard / after 3.3', ()
   })
 
   it('does not present the single-call mechanism as a vNext or v3.3 item', () => {
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     expect(flat(document.body.textContent ?? '')).not.toMatch(/vNext/i)
     fireEvent.click(screen.getByRole('button', { name: /PQCToday proposal — CKM_HPKE/ }))
     const text = flat(document.body.textContent ?? '')
@@ -51,12 +60,20 @@ describe('HPKE workshop: three groups, before 3.3 / no standard / after 3.3', ()
   })
 
   it('says plainly that the composite KEM is not HPKE', () => {
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     expect(flat(document.body.textContent ?? '')).toContain('the v3.3 draft has none either')
   })
 
   it('explains why SHAKE256 is missing outside the single-call group', () => {
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     expect(flat(document.body.textContent ?? '')).toContain(
       'The SHAKE256 key derivation (draft-ietf-hpke-pq) is offered only in the PQCToday proposal sequence'
     )

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { formatBytes } from '@/lib/format'
 export type SSHKexAlgorithm =
   'curve25519-sha256' | 'sntrup761x25519-sha512' | 'mlkem768x25519-sha256'
 
@@ -31,7 +32,7 @@ export const SSH_KEX_ALGORITHMS: SSHKexConfig[] = [
     id: 'curve25519-sha256',
     label: 'curve25519-sha256',
     description:
-      'Classical Curve25519 ECDH key exchange (RFC 8731). The default in OpenSSH since 6.5. Fast and widely deployed, but vulnerable to quantum computers.',
+      'Classical Curve25519 ECDH key exchange (RFC 8731). The default in OpenSSH since 6.5, first under the name curve25519-sha256@libssh.org and under this name since 7.4. Fast and widely deployed, but vulnerable to quantum computers.',
     classicalComponent: 'X25519 (Curve25519 ECDH)',
     pqcComponent: null,
     hashFunction: 'SHA-256',
@@ -48,7 +49,7 @@ export const SSH_KEX_ALGORITHMS: SSHKexConfig[] = [
     pqcComponent: 'sntrup761 (Streamlined NTRU Prime)',
     hashFunction: 'SHA-512',
     opensshVersion: '8.5+ (default in 9.0–9.9)',
-    rfcOrDraft: 'draft-josefsson-ntruprime-ssh',
+    rfcOrDraft: 'RFC 9941 (Apr 2026)',
     quantumSafe: true,
   },
   {
@@ -109,44 +110,126 @@ export interface SSHHandshakeStep {
   description: string
 }
 
-export const SSH_HANDSHAKE_STEPS: SSHHandshakeStep[] = [
+/** Host and user key types the simulator can show. Sizes are raw key and signature bytes. */
+export type SSHAuthKeyType =
+  'ssh-ed25519' | 'ssh-mldsa-44' | 'ssh-mldsa-65' | 'ssh-mldsa-87' | 'ssh-mldsa44-ed25519'
+
+export interface SSHAuthKeyConfig {
+  id: SSHAuthKeyType
+  publicKeyBytes: number
+  signatureBytes: number
+  spec: string
+  quantumSafe: boolean
+  note: string
+}
+
+export const SSH_AUTH_KEY_TYPES: SSHAuthKeyConfig[] = [
   {
-    id: 'version',
-    label: 'Protocol Version Exchange',
-    direction: 'client',
-    description: 'Client and server exchange SSH-2.0 version strings.',
+    id: 'ssh-ed25519',
+    publicKeyBytes: 32,
+    signatureBytes: 64,
+    spec: 'RFC 8709',
+    quantumSafe: false,
+    note: "Classical elliptic curve signature key with a 32-byte public key and 64-byte signature; OpenSSH's default generated key type.",
   },
   {
-    id: 'kex-init',
-    label: 'SSH_MSG_KEXINIT',
-    direction: 'client',
-    description:
-      'Client sends supported KEX algorithms, host key types, ciphers, MACs, and compression.',
+    id: 'ssh-mldsa-44',
+    publicKeyBytes: 1312,
+    signatureBytes: 2420,
+    spec: 'draft-sfluhrer-ssh-mldsa-08',
+    quantumSafe: true,
+    note: 'Standalone ML-DSA-44 key (NIST Category 2, 1312-byte public key, 2420-byte signature) from Internet-Draft draft-sfluhrer-ssh-mldsa-08; not listed in OpenSSH through 10.6p2.',
   },
   {
-    id: 'kex-init-reply',
-    label: 'SSH_MSG_KEXINIT',
-    direction: 'server',
-    description: 'Server sends its supported algorithms. Both sides select the best match.',
+    id: 'ssh-mldsa-65',
+    publicKeyBytes: 1952,
+    signatureBytes: 3309,
+    spec: 'draft-sfluhrer-ssh-mldsa-08',
+    quantumSafe: true,
+    note: 'Standalone ML-DSA-65 key (NIST Category 3, 1952-byte public key, 3309-byte signature) from Internet-Draft draft-sfluhrer-ssh-mldsa-08; not listed in OpenSSH through 10.6p2.',
   },
   {
-    id: 'kex-dh-init',
-    label: 'SSH_MSG_KEX_ECDH_INIT',
-    direction: 'client',
-    description:
-      'Client sends its ephemeral public key (or hybrid public key: PQC key first, then classical, concatenated).',
+    id: 'ssh-mldsa-87',
+    publicKeyBytes: 2592,
+    signatureBytes: 4627,
+    spec: 'draft-sfluhrer-ssh-mldsa-08',
+    quantumSafe: true,
+    note: 'Standalone ML-DSA-87 key (NIST Category 5, 2592-byte public key, 4627-byte signature) from Internet-Draft draft-sfluhrer-ssh-mldsa-08; required by CNSA 2.0 profile draft.',
   },
   {
-    id: 'kex-dh-reply',
-    label: 'SSH_MSG_KEX_ECDH_REPLY',
-    direction: 'server',
-    description:
-      'Server sends its host key, ephemeral public share (or ciphertext), and exchange hash signature.',
-  },
-  {
-    id: 'newkeys',
-    label: 'SSH_MSG_NEWKEYS',
-    direction: 'client',
-    description: 'Both sides switch to the negotiated encryption keys. Handshake complete.',
+    id: 'ssh-mldsa44-ed25519',
+    publicKeyBytes: 1344,
+    signatureBytes: 2484,
+    spec: 'draft-ietf-sshm-composite-sigs-01',
+    quantumSafe: true,
+    note: 'Composite ML-DSA-44 plus Ed25519 key (1344-byte public key, 2484-byte signature) from draft-ietf-sshm-composite-sigs-01; enabled in OpenSSH 10.6 (2026-10-06).',
   },
 ]
+
+/**
+ * The handshake as the chosen key exchange's own specification names it:
+ * RFC 10042 calls messages 30 and 31 KEX_HYBRID for the ML-KEM hybrids, while
+ * RFC 8731 and RFC 9941 keep KEX_ECDH. The two user authentication steps
+ * (RFC 4252) follow the key exchange.
+ */
+export function sshHandshakeSteps(kex: SSHKexAlgorithm): SSHHandshakeStep[] {
+  const hybridNames = kex === 'mlkem768x25519-sha256'
+  return [
+    {
+      id: 'version',
+      label: 'Protocol Version Exchange',
+      direction: 'client',
+      description: 'Client and server exchange SSH-2.0 version strings.',
+    },
+    {
+      id: 'kex-init',
+      label: 'SSH_MSG_KEXINIT',
+      direction: 'client',
+      description:
+        'Client sends supported KEX algorithms, host key types, ciphers, MACs, and compression.',
+    },
+    {
+      id: 'kex-init-reply',
+      label: 'SSH_MSG_KEXINIT',
+      direction: 'server',
+      description: 'Server sends its supported algorithms. Both sides select the best match.',
+    },
+    {
+      id: 'kex-dh-init',
+      label: hybridNames ? 'SSH_MSG_KEX_HYBRID_INIT' : 'SSH_MSG_KEX_ECDH_INIT',
+      direction: 'client',
+      description: hybridNames
+        ? 'The client sends C_INIT, concatenating its ephemeral ML-KEM public key (C_PK2) followed by its ephemeral classical ECDH public key (C_PK1).'
+        : `The client sends its ephemeral public value Q_C, which is ${formatBytes(32)} for X25519 alone or ${formatBytes(1158)} of sntrup761 public key concatenated with ${formatBytes(32)} of X25519.`,
+    },
+    {
+      id: 'kex-dh-reply',
+      label: hybridNames ? 'SSH_MSG_KEX_HYBRID_REPLY' : 'SSH_MSG_KEX_ECDH_REPLY',
+      direction: 'server',
+      description:
+        kex === 'curve25519-sha256'
+          ? 'Server sends its host key, ephemeral public share, and exchange hash signature.'
+          : 'The server sends its host public key K_S, its ephemeral reply (KEM ciphertext concatenated with its classical public key), and its signature on the exchange hash.',
+    },
+    {
+      id: 'newkeys',
+      label: 'SSH_MSG_NEWKEYS',
+      direction: 'client',
+      description: 'Both sides switch to the negotiated encryption keys. Key exchange complete.',
+    },
+    {
+      id: 'userauth-request',
+      label: 'SSH_MSG_USERAUTH_REQUEST',
+      direction: 'client',
+      description:
+        'In SSH_MSG_USERAUTH_REQUEST with the "publickey" method, the client sends its public key blob and a private key signature over the session identifier and the request fields.',
+    },
+    {
+      id: 'userauth-success',
+      label: 'SSH_MSG_USERAUTH_SUCCESS',
+      direction: 'server',
+      description:
+        'The server sends SSH_MSG_USERAUTH_SUCCESS once when authentication is complete, and then starts the requested service.',
+    },
+  ]
+}

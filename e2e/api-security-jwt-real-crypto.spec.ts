@@ -347,10 +347,10 @@ test.describe('API Security & JWT workshop — real crypto', () => {
 
     await page.getByRole('button', { name: /Run JOSE KAT suite/ }).click()
 
-    // 12 vectors: 3 RFC 9964 ML-DSA JOSE KATs + the 7 published composite examples
-    // of draft-ietf-jose-pq-composite-sigs-06 Appendix A.1 + the 2 published HPKE JWE
+    // 10 vectors: 3 RFC 9964 ML-DSA JOSE KATs + the 5 published composite examples
+    // of draft-ietf-jose-pq-composite-sigs-07 Appendix A.1 + the 2 published HPKE JWE
     // examples of draft-ietf-jose-hpke-pq-pqt-02 Appendix A
-    await expect(page.getByTestId('kat-pass-count')).toHaveText('12 of 12 passed', {
+    await expect(page.getByTestId('kat-pass-count')).toHaveText('10 of 10 passed', {
       timeout: 60_000,
     })
     await expect(page.getByTestId('kat-fail-count')).toHaveCount(0)

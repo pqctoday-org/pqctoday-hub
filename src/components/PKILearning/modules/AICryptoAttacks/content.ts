@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'ai-crypto-attacks',
   version: '1.0.0',
   // lastReviewed is left unset until the module review record is written.
-  lastEdited: '2026-12-11',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('Discovering-cryptographic-weaknesses-with-Claude'),
@@ -85,6 +85,10 @@ export const content: ModuleContent = {
     getStandard('Anthropic-OpenAI-Joint-Statement-Cryptography-2026'),
     getStandard('Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe'),
     getStandard('Joint-Statement-Transition-to-PQC-Nine-Companies-2026'),
+    getStandard('OMB-M-26-15'),
+    getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('CNSSP 15'),
+    getStandard('NSM-10'),
   ],
 
   algorithms: [

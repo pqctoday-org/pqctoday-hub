@@ -60,7 +60,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A filterable list of FIPS 140-3 module certificates and CAVP algorithm certificates for HSM products, showing which ones list ML-KEM, ML-DSA or other PQC algorithms and their status.',
       limits:
-        'The entries are a snapshot checked on 24 September 2026 and certificates change status after that. A CAVP algorithm certificate does not make a product FIPS 140-3 validated, and a Modules in Process line is only a queue position.',
+        'The entries are a snapshot checked on 13 December 2026 and certificates change status after that. A CAVP algorithm certificate does not make a product FIPS 140-3 validated, and a Modules in Process line is only a queue position.',
       withYourTools:
         'Look up your module on the NIST CMVP validated-modules search, open its Security Policy, and read the approved-algorithm table to see whether ML-KEM and ML-DSA appear for your firmware version.',
     },

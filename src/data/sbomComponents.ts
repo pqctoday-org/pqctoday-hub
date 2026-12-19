@@ -408,8 +408,8 @@ export const SBOM_GROUPS: readonly SbomGroup[] = [
         name: 'strongSwan (IKEv2 / VPN, WASM)',
         license: 'GPL-2.0-or-later',
         embedded: 'strongswan',
-        source: 'https://download.strongswan.org/strongswan-6.0.5.tar.bz2',
-        note: 'Built from the strongSwan 6.0.5 release with PQC Today patches and a PKCS#11 plugin; the link is the exact pqctoday-hsm commit holding them.',
+        source: 'https://download.strongswan.org/strongswan-6.2.0.tar.bz2',
+        note: 'Built from the strongSwan 6.2.0 release with PQC Today patches and a PKCS#11 plugin; the link is the exact pqctoday-hsm commit holding them.',
       },
       { name: 'LMS/HSS hash-based signature module (WASM)', license: 'not recorded', built: 'lms' },
       {

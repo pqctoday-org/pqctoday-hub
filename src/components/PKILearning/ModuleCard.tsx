@@ -319,7 +319,7 @@ export const ModuleCard = ({
               resourceLabel={module.title}
               resourceType="Module"
             />
-            <AskAssistantButton question={moduleQuestion(module.title)} />
+            {module.id !== 'quiz' && <AskAssistantButton question={moduleQuestion(module.title)} />}
           </div>
           {status === 'completed' ? (
             <CheckCircle className="text-status-success" size={20} aria-hidden="true" />

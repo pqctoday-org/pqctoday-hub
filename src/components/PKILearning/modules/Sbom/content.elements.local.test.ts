@@ -13,6 +13,8 @@ describe('SBOM minimum-elements narrative', () => {
 
   it('states procurement and EU CRA scope without a blanket US vendor mandate', () => {
     const regulation = content.narratives?.regulation ?? ''
+    expect(regulation).toContain('OMB Memorandum M-26-05 (23 January 2026)')
+    expect(regulation).toContain('rescinded M-22-18 and M-23-16')
     expect(regulation).toContain('may require an SBOM in solicitations')
     expect(regulation).toContain('not a blanket rule')
     expect(regulation).toContain('at least top-level dependencies')

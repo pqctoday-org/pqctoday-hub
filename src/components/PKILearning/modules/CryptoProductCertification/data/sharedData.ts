@@ -57,7 +57,7 @@ export const SHARED_SOURCES = {
   eucc: getStandard('CIR-EU-2024-482-EUCC-Cybersecurity-Certification-Scheme'),
   eucc3144: getStandard('CIR-EU-2024-3144-EUCC-Amendment'),
   eucc2462: getStandard('CIR-EU-2025-2462-EUCC-Amendment'),
-  acm2: getStandard('EUCC v2.0 ACM'),
+  acm3: getStandard('ECCG-Agreed-Cryptographic-Mechanisms-version-3'),
   enisaHybrid: getStandard('ENISA-Hybridization-Standardisation-Status'),
   enisaContinuity: getStandard('ENISA-EUCC-Assurance-Continuity-Change-Scenarios'),
   nisCgRoadmap: getStandard('EU-NIS-CG-Roadmap-v1.1'),
@@ -67,7 +67,6 @@ export const SHARED_SOURCES = {
   kmo: getStandard('PCI-SSC-Blog-KMO-v1-0-Published'),
   pciCryptoGuidance: getStandard('PCI-SSC-Blog-Authentication-Cryptography-Guidance'),
   dss: getStandard('PCI-DSS-v4-0-1-Requirements-and-Testing-Procedures'),
-  acm3Draft: getStandard('ECCG-ACM-v3-Draft-2026'),
   bsiTr021021: getStandard('BSI TR-02102-1'),
   anssiPqcFaq: getStandard('ANSSI-PQC-FAQ-2025'),
   // PCI SSC blog guest posts (vendor views, not PCI requirements); owner 2026-10-22: "Yes, one line"
@@ -107,12 +106,12 @@ export const HYBRID_POSITIONS: HybridPositionRow[] = [
   {
     scheme: 'EUCC (EU)',
     keyEstablishment:
-      '“(M)LWE based cryptographic mechanisms shouldn’t be used in a standalone way … but should be combined with a classical cryptomechanism.”',
+      '“LWE or MLWE based cryptographic mechanisms shouldn’t be used in a standalone way … but should be combined with a well established classical cryptomechanism.” For KEMs such as ML-KEM, version 3 goes further: they “shall be combined with a classical cryptomechanism.”',
     signatures:
-      'ML-DSA: the same rule — combine with a classical scheme. Hash-based (SLH-DSA, LMS, XMSS): “may however also be used in a standalone way.”',
+      'ML-DSA: the same rule — combine with a classical scheme. Hash-based (SLH-DSA, LMS, XMSS): “can be used in a standalone way”; hybridisation “is not required.”',
     sourceNote:
-      'ECCG Agreed Cryptographic Mechanisms v2, Notes 51, 53 and 60 (applicable); unchanged in the v3 draft for public review (Notes 53, 55 and 63)',
-    sources: [SHARED_SOURCES.acm2, SHARED_SOURCES.acm3Draft],
+      'ECCG Agreed Cryptographic Mechanisms v3 (published 3 December 2026, applicable), Notes 41, 52, 54 and 62',
+    sources: [SHARED_SOURCES.acm3],
   },
   {
     scheme: 'Germany (BSI)',
@@ -275,16 +274,16 @@ export const PQC_SCHEME_TABLE: SchemePqcRow[] = [
   {
     scheme: 'EUCC',
     current:
-      'The applicable ECCG Agreed Cryptographic Mechanisms v2 lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, XMSS and LMS, and recommends ML-KEM-768/1024 and ML-DSA-65/87. Its rules on combining them with classical algorithms are in the hybrid table below. This is guidance: it does not make PQC mandatory (and only SLH-DSA security levels 3 and 5 are agreed).',
-    currentSources: [SHARED_SOURCES.acm2],
+      'The applicable ECCG Agreed Cryptographic Mechanisms v3 (published 3 December 2026) lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, XMSS and LMS as recommended, and recommends ML-KEM-768/1024 and ML-DSA-65/87. Its rules on combining them with classical algorithms are in the hybrid table below. This is guidance: it does not make PQC mandatory (and only SLH-DSA security levels 3 and 5 are agreed).',
+    currentSources: [SHARED_SOURCES.acm3],
     planning:
-      'ACM v3 is a draft and not yet adopted (its public review closed at the end of July 2026). ENISA’s hybridisation report (30 April 2026) and the NIS Cooperation Group roadmap v1.1 are guidance, not EUCC mandates.',
+      'ACM v3 is now the applicable version (published 3 December 2026 after public review); v2 is archived. ENISA’s hybridisation report (30 April 2026) and the NIS Cooperation Group roadmap v1.1 are guidance, not EUCC mandates.',
     planningSources: [SHARED_SOURCES.enisaHybrid, SHARED_SOURCES.nisCgRoadmap],
   },
   {
     scheme: 'eIDAS / QSCD',
     current:
-      'Legal roles are unchanged. The regulation text names no algorithm: Annex II asks that the signature be “reliably protected against forgery using currently available technology”, and Art 30(3) bases QSCD certification on a security evaluation under a listed assessment standard or, only where no such standard exists or an evaluation is ongoing, a process with comparable security levels. The algorithm basis therefore follows the assessment route used, not ACM alone; in this module’s scenario the route is EUCC against EN 419221-5, where ACM v2 is guidance. QSCD certification is valid for at most 5 years, with a vulnerability assessment every 2 years (Reg. 2024/1183, Art 30(3a)).',
+      'Legal roles are unchanged. The regulation text names no algorithm: Annex II asks that the signature be “reliably protected against forgery using currently available technology”, and Art 30(3) bases QSCD certification on a security evaluation under a listed assessment standard or, only where no such standard exists or an evaluation is ongoing, a process with comparable security levels. The algorithm basis therefore follows the assessment route used, not ACM alone; in this module’s scenario the route is EUCC against EN 419221-5, where ACM v3 is guidance. QSCD certification is valid for at most 5 years, with a vulnerability assessment every 2 years (Reg. 2024/1183, Art 30(3a)).',
     currentSources: [SHARED_SOURCES.eidas],
     planning:
       'Changes to the Commission implementing act that lists the assessment standards, and to the standards it lists. No algorithm or PQC deadline is set by the regulation text read here.',
@@ -313,12 +312,12 @@ export const HONESTY_TIERS: { id: HonestyTier; label: string; example: string }[
   {
     id: 'guidance',
     label: 'Applicable current guidance',
-    example: 'FIPS 140-3 IG 10.3.A on PQC self-tests; ECCG ACM v2 under EUCC.',
+    example: 'FIPS 140-3 IG 10.3.A on PQC self-tests; ECCG ACM v3 under EUCC.',
   },
   {
     id: 'draft',
     label: 'Published draft or public review',
-    example: 'ACM v3; SP 1800-40B (Initial Public Draft).',
+    example: 'SP 1800-40B (Initial Public Draft).',
   },
   {
     id: 'engineering',
@@ -482,7 +481,7 @@ export const ROUTE_DECISION_AID: RouteAid[] = [
       },
       {
         ask: 'Is it major — a new primitive changing the ST, cryptographic SFRs, key management or attack potential?',
-        then: 'Evaluation under EUCC, in which ACM v2 is guidance: evaluators should check that the product preferably relies on the agreed cryptographic mechanisms.',
+        then: 'Evaluation under EUCC, in which ACM v3 is guidance: evaluators should check that the product preferably relies on the agreed cryptographic mechanisms.',
       },
     ],
     caveat:
@@ -522,7 +521,7 @@ export const MAINTAIN_VALID: { scheme: string; pattern: string; limit: string }[
     pattern:
       'Apply the minor / major-change process, product-series planning where designed in advance, and the monitoring and vulnerability-handling duties.',
     limit:
-      'ACM v2 and any applicable PP or state-of-the-art document constrain the claim. A new PQC implementation may need repeated evaluator work.',
+      'ACM v3 and any applicable PP or state-of-the-art document constrain the claim. A new PQC implementation may need repeated evaluator work.',
   },
   {
     scheme: 'PCI PTS HSM',
@@ -791,7 +790,7 @@ export const CHANGE_CASES: ChangeCase[] = [
     detail: 'A new service combines ECDH and ML-KEM into one shared secret.',
     likely: ['bounded', 'broad'],
     explanation:
-      'Combining mechanisms is a new service with its own guidance — and under EUCC the applicable ACM v2 asks for lattice mechanisms to be combined with a classical one.',
+      'Combining mechanisms is a new service with its own guidance — and under EUCC the applicable ACM v3 asks for lattice mechanisms to be combined with a classical one.',
     fips: {
       affected:
         'Hybrid-KEM guidance (IG D.S Scenario 2, 9 April 2026); services; the Security Policy.',
@@ -1244,10 +1243,10 @@ export const EIDAS_LINKS: EidasLink[] = [
   {
     id: 'crypto',
     label: 'PQC cryptography reference',
-    expected: 'acm2',
+    expected: 'acm3',
     options: [
-      { id: 'acm2', label: 'ECCG ACM v2 (applicable)' },
-      { id: 'acm3', label: 'ACM v3 (draft, treated as applicable)' },
+      { id: 'acm2', label: 'ECCG ACM v2 (archived)' },
+      { id: 'acm3', label: 'ECCG ACM v3 (applicable since 3 December 2026)' },
       { id: 'fips-only', label: 'FIPS 203 / 204 only' },
     ],
   },

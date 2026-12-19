@@ -97,8 +97,8 @@ describe('MobilePlaygroundView', () => {
 
   it('renders every real category as a filter chip with a live, non-invented count', () => {
     renderView()
-    // Six categories: the Digital Identity tool counts under Blockchain & Digital Assets.
-    expect(INDEX_CATEGORIES).toHaveLength(6)
+    // Seven categories: the Digital Identity tool counts under Blockchain & Digital Assets.
+    expect(INDEX_CATEGORIES).toHaveLength(7)
     for (const cat of INDEX_CATEGORIES) {
       const count = MOBILE_TOOLS.filter((t) => indexCategoryOf(t.category) === cat).length
       if (count === 0) continue // a category could be fully dropped in principle

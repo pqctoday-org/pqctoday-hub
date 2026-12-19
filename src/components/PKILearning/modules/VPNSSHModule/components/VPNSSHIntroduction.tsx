@@ -3,8 +3,19 @@ import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Shield, ArrowRight, Network, Terminal, Lock, Ruler, AlertTriangle } from 'lucide-react'
+import {
+  Shield,
+  ArrowRight,
+  Network,
+  Terminal,
+  Lock,
+  Ruler,
+  AlertTriangle,
+  KeyRound,
+  ShieldAlert,
+} from 'lucide-react'
 import { RoleButton } from '@/components/grammar'
+import { formatBytes } from '@/lib/format'
 
 interface VPNSSHIntroductionProps {
   onNavigateToSimulate: () => void
@@ -65,8 +76,9 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
           <p className="text-xs text-muted-foreground">
             The KE payload carries{' '}
             <InlineTooltip term="Diffie-Hellman">Diffie-Hellman</InlineTooltip> public values. Both
-            parties derive the same shared secret (SKEYSEED) from their DH exchange, nonces, and
-            SPIs, then derive encryption and integrity keys for the IKE SA.
+            parties derive the same shared secret from their DH exchange, then compute SKEYSEED from
+            that secret and the nonces, and derive the encryption and integrity keys for the IKE SA
+            from SKEYSEED, the nonces, and the SPIs.
           </p>
         </div>
       </section>
@@ -169,13 +181,13 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                   {
                     name: 'ML-KEM-768 (36)',
                     size: '1,192 / 1,096 B',
-                    rule: 'SHOULD NOT over UDP without PMTU discovery when the path MTU is unknown, unless IKE runs over TCP',
+                    rule: 'SHOULD NOT over UDP without PMTU discovery when the PMTU is unknown or restricted; MAY be used with reliable transport or a guaranteed sufficient PMTU',
                     color: 'text-warning',
                   },
                   {
                     name: 'ML-KEM-1024 (37)',
                     size: '1,576 / 1,576 B',
-                    rule: 'SHOULD NOT over UDP without PMTU discovery when the path MTU is unknown, unless IKE runs over TCP',
+                    rule: 'SHOULD NOT over UDP without PMTU discovery when the PMTU is unknown or restricted; MAY be used with reliable transport or a guaranteed sufficient PMTU',
                     color: 'text-warning',
                   },
                 ].map((row) => (
@@ -225,6 +237,190 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
         </div>
       </section>
 
+      {/* Section 2c: Post-quantum pre-shared keys (RFC 8784, RFC 9867) */}
+      <section data-section-id="ikev2-ppk" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <KeyRound size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Post-Quantum Pre-Shared Keys (PPK)</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            IKEv2 has a second route to quantum resistance that needs no new public-key algorithm.{' '}
+            <strong>RFC 8784</strong> adds a post-quantum pre-shared key (PPK): a secret both peers
+            already hold, mixed into the keys SK_d, SK_pi and SK_pr. This is not the ordinary IKEv2
+            pre-shared key. The ordinary one only authenticates the peers and is not used in key
+            derivation, so it does nothing against an attacker who records traffic today and
+            decrypts it later.
+          </p>
+          <p>
+            Because the IPsec (Child SA) keys and the keys of a rekeyed IKE SA are derived from
+            SK_d, they stay safe as long as the PPK has enough entropy. RFC 8784 calls at least 256
+            bits the strongest practice. It does not protect the first IKE SA: an attacker with a
+            quantum computer who breaks the classical exchange can still read the peer identities,
+            configuration parameters and traffic selectors, though not the IPsec session keys.
+          </p>
+          <p>
+            <strong>RFC 9867</strong> (November 2025) closes that gap. It mixes the PPK during
+            IKE_INTERMEDIATE, so the first IKE SA is protected before IKE_AUTH begins, and it lets
+            peers mix a fresh PPK in CREATE_CHILD_SA without building a new IKE SA from scratch.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-2 font-bold text-foreground">Method</th>
+                  <th className="p-2 font-bold text-foreground">What it protects</th>
+                  <th className="p-2 font-bold text-foreground">What it needs</th>
+                  <th className="p-2 font-bold text-foreground">Status</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Ordinary pre-shared key</td>
+                  <td className="p-2">Peer authentication only</td>
+                  <td className="p-2">A shared authentication key</td>
+                  <td className="p-2">RFC 7296</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">PPK in IKE_AUTH</td>
+                  <td className="p-2">IPsec keys and rekeyed IKE SAs, not the first IKE SA</td>
+                  <td className="p-2">A high-entropy PPK and its identifier on both peers</td>
+                  <td className="p-2">RFC 8784</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">PPK in IKE_INTERMEDIATE</td>
+                  <td className="p-2">The first IKE SA as well, plus fresh PPKs on rekey</td>
+                  <td className="p-2">The same, plus IKE_INTERMEDIATE support (RFC 9242)</td>
+                  <td className="p-2">RFC 9867</td>
+                </tr>
+                <tr>
+                  <td className="p-2">Hybrid ML-KEM</td>
+                  <td className="p-2">IKE and IPsec keys, with no secret shared in advance</td>
+                  <td className="p-2">RFC 9370 and ML-KEM on both peers</td>
+                  <td className="p-2">RFC 9370 published; ML-KEM draft in the RFC Editor queue</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            The cost is operational. A fixed PPK and its identifier (sent in the PPK_IDENTITY
+            notification) must be placed on each peer out of band, and RFC 8784 leaves that
+            distribution outside IKEv2. PPKs suit sites that already manage symmetric keys between a
+            small number of gateways; hybrid ML-KEM removes the key distribution problem.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 2d: Downgrade prevention (draft-ietf-ipsecme-ikev2-downgrade-prevention-08) */}
+      <section
+        data-section-id="ikev2-downgrade-prevention"
+        className="glass-panel p-6 scroll-mt-20"
+      >
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-warning/10">
+            <ShieldAlert size={24} className="text-warning" />
+          </div>
+          <h2 className="type-section-title">Downgrade Prevention</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            Offering ML-KEM is not enough if an attacker can talk both peers out of using it. The
+            ML-KEM draft says so directly: when both peers also accept a classical-only sequence of
+            key exchanges, an active on-path attacker with a quantum computer may be able to
+            convince them to use it. The draft&apos;s short-term advice is local policy: an
+            initiator that knows its peer supports ML-KEM should only send proposals that include
+            ML-KEM, or abort if the responder picks one without it.
+          </p>
+          <p>
+            The long-term fix is{' '}
+            <code className="text-xs bg-muted px-1 rounded">
+              draft-ietf-ipsecme-ikev2-downgrade-prevention-08
+            </code>
+            , which updates RFC 7296. It describes two downgrade attacks on standard IKEv2
+            authentication, a key-compromise impersonation attack and an identity misbinding attack,
+            and removes both by making each peer authenticate the full IKE_SA_INIT transcript. Peers
+            signal support with the IKE_SA_INIT_FULL_TRANSCRIPT_AUTH notification and then sign both
+            real IKE_SA_INIT messages, not only their own.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            With the extension on both sides and at least one uncompromised authentication key, an
+            attacker cannot alter the IKE_SA_INIT messages, or pretend the peer lacks the extension,
+            without being detected. The draft is in the RFC Editor queue and is not yet a published
+            RFC.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 2e: Who ships hybrid IKEv2 */}
+      <section data-section-id="ikev2-who-ships" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Network size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Who Ships Hybrid IKEv2 Today</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            Open-source stacks, a cloud service and firewall vendors already ship hybrid IKEv2 with
+            RFC 9370 multiple key exchanges while the ML-KEM draft waits in the RFC Editor queue.
+            Not every product uses ML-KEM yet, so check the exact algorithm before assuming two
+            products will interoperate.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-2 font-bold text-foreground">Implementation</th>
+                  <th className="p-2 font-bold text-foreground">What it ships</th>
+                  <th className="p-2 font-bold text-foreground">Since</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr className="border-b border-border/50">
+                  <td className="p-2">strongSwan</td>
+                  <td className="p-2">
+                    ML-KEM with RFC 9370; ML-DSA certificates and IKEv2 authentication, and
+                    composite signatures
+                  </td>
+                  <td className="p-2">6.0.0 (ML-KEM); 6.2.0, December 2026 (ML-DSA, composite)</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Libreswan</td>
+                  <td className="p-2">ML-KEM-768 as an RFC 9370 additional key exchange</td>
+                  <td className="p-2">5.4</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Cloudflare IPsec</td>
+                  <td className="p-2">
+                    Hybrid ML-KEM IKEv2 with third-party devices, documented for Cisco 8000 Series
+                    Secure Routers (release 26.1.1) and Fortinet FortiOS (7.6.6 and later)
+                  </td>
+                  <td className="p-2">April 2026</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Palo Alto Networks PAN-OS</td>
+                  <td className="p-2">
+                    Hybrid IKEv2 (RFC 9370) from 11.2; the documentation does not name the KEM per
+                    release, and ML-KEM for GlobalProtect IKEv2 tunnels needs 12.1.8 or later
+                  </td>
+                  <td className="p-2">11.2; 12.1.8 for GlobalProtect ML-KEM</td>
+                </tr>
+                <tr>
+                  <td className="p-2">Cisco Secure Firewall</td>
+                  <td className="p-2">
+                    Hybrid IKEv2 multiple key exchanges on ASA; ML-KEM is on the roadmap, not yet
+                    shipped
+                  </td>
+                  <td className="p-2">ASA 9.19</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       {/* Section 3: SSH Key Exchange with PQC */}
       <section data-section-id="ssh" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
@@ -238,26 +434,35 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            OpenSSH has been a pioneer in deploying post-quantum key exchange. Since version 8.5
-            (March 2021), it has shipped with <strong>sntrup761x25519-sha512</strong> &mdash; a
-            hybrid of Streamlined NTRU Prime and X25519 (default from 9.0). In OpenSSH 9.9
-            (September 2024), <strong>mlkem768x25519-sha256</strong>, OpenSSH&rsquo;s hybrid of
-            ML-KEM-768 (FIPS 203, standardised by NIST) and X25519, was added, and in OpenSSH 10.0
-            (April 2025) it became the default key exchange.
+            OpenSSH 9.0 (2022-04-08) made the hybrid key exchange{' '}
+            <code className="text-xs bg-muted px-1 rounded">
+              sntrup761x25519-sha512@openssh.com
+            </code>{' '}
+            the default to defend against &quot;capture now, decrypt later&quot; attacks. OpenSSH
+            9.9 (2024-09-19) added the IANA-assigned name{' '}
+            <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code> and
+            introduced <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code>,
+            which combines ML-KEM with X25519. OpenSSH 10.0 (2025-04-09) made{' '}
+            <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> the default
+            key agreement method. OpenSSH 10.1 (2025-10-06) added client warnings for
+            non-post-quantum key exchange. By OpenSSH 10.6 (2026-10-06), the server logged those
+            warnings too and enabled the hybrid{' '}
+            <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code> signature
+            algorithm.
           </p>
           <div className="divide-y divide-border">
             {[
               {
                 version: 'OpenSSH 8.5',
                 year: '2021',
-                kex: 'sntrup761x25519-sha512',
-                status: 'Available',
+                kex: 'sntrup761x25519-sha512@openssh.com',
+                status: 'Off by default',
                 statusColor: 'text-warning',
               },
               {
                 version: 'OpenSSH 9.0',
                 year: '2022',
-                kex: 'sntrup761x25519-sha512',
+                kex: 'sntrup761x25519-sha512@openssh.com',
                 status: 'Default (9.0–9.9)',
                 statusColor: 'text-success',
               },
@@ -275,6 +480,34 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 status: 'Default (10.0+)',
                 statusColor: 'text-success',
               },
+              {
+                version: 'OpenSSH 10.1',
+                year: '2025',
+                kex: 'WarnWeakCrypto (client)',
+                status: 'Warning on by default',
+                statusColor: 'text-warning',
+              },
+              {
+                version: 'OpenSSH 10.4',
+                year: '2026',
+                kex: 'ML-DSA-44 + Ed25519 signatures',
+                status: 'Experimental, off by default',
+                statusColor: 'text-warning',
+              },
+              {
+                version: 'OpenSSH 10.6',
+                year: '2026',
+                kex: 'ssh-mldsa44-ed25519 · WarnWeakCrypto (server)',
+                status: 'Enabled',
+                statusColor: 'text-success',
+              },
+              {
+                version: 'OpenSSH 10.6p2',
+                year: '2026',
+                kex: 'ssh-mldsa44-ed25519 for CA signatures',
+                status: 'Allowed',
+                statusColor: 'text-primary',
+              },
             ].map((entry) => (
               <div key={entry.version} className="flex items-center gap-3 py-3">
                 <span className="text-sm font-bold text-primary shrink-0 w-28">
@@ -289,11 +522,102 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               </div>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">
-            SSH hybrid KEX works by concatenating the PQC and classical public keys (PQC first) in
-            SSH_MSG_KEX_ECDH_INIT, and concatenating the KEM ciphertext and classical share in
-            SSH_MSG_KEX_ECDH_REPLY. The shared secret is derived from both components.
-          </p>
+          <div>
+            <h3 className="type-block-title mb-1">Standardised hybrid key exchanges</h3>
+            <p className="text-xs text-muted-foreground">
+              Two Informational RFCs specify hybrid post-quantum key exchange for SSH. RFC 9941
+              (April 2026) defines{' '}
+              <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code>, pairing
+              Streamlined NTRU Prime{' '}
+              <code className="text-xs bg-muted px-1 rounded">sntrup761</code> with X25519 and
+              SHA-512. It keeps the message names{' '}
+              <code className="text-xs bg-muted px-1 rounded">SSH_MSG_KEX_ECDH_INIT</code> and{' '}
+              <code className="text-xs bg-muted px-1 rounded">SSH_MSG_KEX_ECDH_REPLY</code>, though
+              implementations may use{' '}
+              <code className="text-xs bg-muted px-1 rounded">SSH_MSG_KEX_HYBRID_INIT</code> and{' '}
+              <code className="text-xs bg-muted px-1 rounded">SSH_MSG_KEX_HYBRID_REPLY</code> with
+              identical wire encoding. RFC 10042 (August 2026) defines three ML-KEM hybrids:{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code>,{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem768nistp256-sha256</code>, and{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem1024nistp384-sha384</code>. Among
+              these four methods, only{' '}
+              <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code> (with
+              its <code className="text-xs bg-muted px-1 rounded">@openssh.com</code> alias) and{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> appear in
+              the OpenSSH release notes through 10.6p2.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">How a hybrid exchange works</h3>
+            <p className="text-xs text-muted-foreground">
+              In RFC 10042 (August 2026), the client sends{' '}
+              <code className="text-xs bg-muted px-1 rounded">SSH_MSG_KEX_HYBRID_INIT</code>{' '}
+              containing <code className="text-xs bg-muted px-1 rounded">C_INIT</code>, formed by
+              concatenating the ephemeral ML-KEM public key (
+              <code className="text-xs bg-muted px-1 rounded">C_PK2</code>) followed by the
+              classical ECDH public key (
+              <code className="text-xs bg-muted px-1 rounded">C_PK1</code>). The server replies with{' '}
+              <code className="text-xs bg-muted px-1 rounded">SSH_MSG_KEX_HYBRID_REPLY</code>,
+              containing its host public key{' '}
+              <code className="text-xs bg-muted px-1 rounded">K_S</code>,{' '}
+              <code className="text-xs bg-muted px-1 rounded">S_REPLY</code>, and a signature on the
+              exchange hash. <code className="text-xs bg-muted px-1 rounded">S_REPLY</code>{' '}
+              concatenates the ML-KEM ciphertext (
+              <code className="text-xs bg-muted px-1 rounded">S_CT2</code>) followed by the
+              server&apos;s classical ECDH public key (
+              <code className="text-xs bg-muted px-1 rounded">S_PK1</code>). Both sides compute{' '}
+              <code className="text-xs bg-muted px-1 rounded">
+                K = HASH(K_PQ {'|'}
+                {'|'} K_CL)
+              </code>
+              .
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">ML-KEM alone and the CNSA 2.0 profile</h3>
+            <p className="text-xs text-muted-foreground">
+              The individual Internet-Draft{' '}
+              <code className="text-xs bg-muted px-1 rounded">draft-harrison-sshm-mlkem-03</code>{' '}
+              (22 November 2026) defines standalone ML-KEM methods:{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem512-sha256</code>,{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem768-sha256</code>, and{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem1024-sha384</code>. They use{' '}
+              <code className="text-xs bg-muted px-1 rounded">SSH_MSG_KEX_KEM_INIT</code> and{' '}
+              <code className="text-xs bg-muted px-1 rounded">SSH_MSG_KEX_KEM_REPLY</code>, and
+              place <code className="text-xs bg-muted px-1 rounded">K_PQ</code> directly into the
+              exchange hash <code className="text-xs bg-muted px-1 rounded">H</code>. Without a
+              classical exchange as a backstop, security depends solely on ML-KEM; a hybrid stays at
+              least as secure as its stronger component. The Internet-Draft{' '}
+              <code className="text-xs bg-muted px-1 rounded">
+                draft-becker-cnsa2-ssh-profile-08
+              </code>{' '}
+              (3 December 2026), which would obsolete RFC 9212 if approved and has no IETF
+              consensus, requires{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem1024-sha384</code> only, SHA-384
+              or SHA-512 for the exchange hash,{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-87</code> (ML-DSA-87) for
+              host and public-key user authentication,{' '}
+              <code className="text-xs bg-muted px-1 rounded">AEAD_AES_256_GCM</code> or{' '}
+              <code className="text-xs bg-muted px-1 rounded">aes256-gcm@openssh.com</code>, and
+              forbids Trust on First Use. It notes that this suite is not appropriate for all use
+              cases.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Warnings for connections that are not post-quantum
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              OpenSSH 10.1 (2025-10-06) added a client warning when a connection negotiates a
+              non-post-quantum key agreement algorithm. The{' '}
+              <code className="text-xs bg-muted px-1 rounded">WarnWeakCrypto</code> option in{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh_config</code> controls it and
+              defaults to on. OpenSSH 10.6 (2026-10-06) added{' '}
+              <code className="text-xs bg-muted px-1 rounded">WarnWeakCrypto</code> to{' '}
+              <code className="text-xs bg-muted px-1 rounded">sshd_config</code>, also on by
+              default, to log such connections on the server.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -357,6 +681,12 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             resistance. The PSK is rotated periodically. WireGuard&apos;s classical security holds
             even if Rosenpass is compromised; the post-quantum protection does not.
           </p>
+          <p className="text-xs text-muted-foreground mt-2">
+            Classic McEliece is under review. In a notice dated 29 September 2026 the German BSI
+            advised against it in new developments while reporting no practical attack, and liboqs
+            0.17.0 (9 December 2026) turns it off by default ahead of removing it in 0.18.0. A
+            deployment that relies on Rosenpass should follow how the project responds.
+          </p>
         </div>
       </section>
 
@@ -413,7 +743,8 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             post-quantum protection with Rosenpass means four extra Rosenpass messages, InitHello
             1,092 B, RespHello 1,132 B, InitConf 176 B and EmptyData 64 B, 2,464 B in total
             (Rosenpass white paper, Figure 2). The paper gives no comparison with WireGuard&apos;s
-            own handshake, so none is stated here. Rosenpass&apos;s large McEliece public keys are
+            own handshake; Step 3 sets the two side by side (240 B for WireGuard alone, plus 2,464 B
+            when Rosenpass runs beside it). Rosenpass&apos;s large McEliece public keys are
             exchanged out of band, not in the handshake. IKEv2 handles fragmentation explicitly (RFC
             7383) over UDP, but only for encrypted messages, so it cannot help IKE_SA_INIT. SSH
             handles larger payloads natively because it relies on TCP transport.
@@ -444,21 +775,53 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">IKEv2 (IKE_AUTH)</div>
               <p className="text-xs text-muted-foreground">
-                In addition to the additional key exchanges, draft-ietf-ipsecme-ikev2-pqc-auth
-                updates the IKE_AUTH phase to support{' '}
+                <code className="text-xs bg-muted px-1 rounded">
+                  draft-ietf-ipsecme-ikev2-pqc-auth-12
+                </code>{' '}
+                (RFC Editor queue) covers{' '}
                 <InlineTooltip term="ML-DSA">
                   <strong>ML-DSA</strong>
                 </InlineTooltip>{' '}
-                (<InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>). The Auth payload verifies
-                identities using post-quantum certificates.
+                (<InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>) and SLH-DSA in IKE_AUTH.
+                It reuses the Digital Signature method of RFC 7427 and asks IANA for nothing new.
+                Size is the cost: the draft gives {formatBytes(1312)} for an ML-DSA-44 public key
+                and {formatBytes(2420)} for its signature, and about {formatBytes(7856)} for the
+                smallest SLH-DSA signature. Composite signatures, which pair ML-DSA with a
+                traditional algorithm, are a separate working group draft
+                (draft-ietf-ipsecme-pq-hybrid-auth-01). strongSwan 6.2.0 implements both ML-DSA and
+                composite signatures.
               </p>
             </div>
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">SSH Host &amp; User Auth</div>
               <p className="text-xs text-muted-foreground">
-                SSH requires PQC host keys (server identity) and user keys (UserAuth). OpenSSH 9.9
-                added ML-KEM key exchange; OpenSSH 10.6 added the hybrid ssh-mldsa44-ed25519
-                signature algorithm, while standardizing ML-DSA keys is still an active effort.
+                OpenSSH 10.0 made hybrid post-quantum mlkem768x25519-sha256 key agreement the
+                default while ed25519 keys remained supported and hybrid post-quantum signatures
+                were not enabled until 10.6, so key exchange and signatures migrate separately. In
+                SSH, the server sends its host public key and signs the exchange hash inside the key
+                exchange reply. User public key authentication also validates a public key and
+                verifies a signature under RFC 4252, so larger keys and signatures increase message
+                sizes. The individual Internet-Draft{' '}
+                <code className="text-xs bg-muted px-1 rounded">draft-sfluhrer-ssh-mldsa-08</code>{' '}
+                (28 August 2026) defines{' '}
+                <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-44</code> (1312-byte key,
+                2420-byte signature),{' '}
+                <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-65</code> (1952, 3309),
+                and <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-87</code> (2592,
+                4627). The working group Internet-Draft{' '}
+                <code className="text-xs bg-muted px-1 rounded">
+                  draft-ietf-sshm-composite-sigs-01
+                </code>{' '}
+                (17 November 2026) defines{' '}
+                <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>{' '}
+                (1312+32-byte key, 2420+64-byte signature) and{' '}
+                <code className="text-xs bg-muted px-1 rounded">ssh-mldsa87-p384</code>. OpenSSH
+                10.4 (2026-07-06) added experimental{' '}
+                <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code> off by
+                default. OpenSSH 10.6 (2026-10-06) enabled it under its final name, requiring
+                experimental keys to be regenerated. OpenSSH 10.6p2 (2026-11-05) allowed it for CA
+                signatures. The OpenSSH release notes through 10.6p2 list no standalone ML-DSA keys
+                and no SLH-DSA keys.
               </p>
             </div>
           </div>

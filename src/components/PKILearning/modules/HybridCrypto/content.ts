@@ -11,8 +11,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'hybrid-crypto',
   version: '1.4.0',
-  lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-28',
+  lastReviewed: '2026-12-18',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('FIPS 203'),
@@ -104,7 +104,7 @@ export const content: ModuleContent = {
     getStandard('UK-NCSC-PQC-Whitepaper-2024'),
     getStandard('CA-CCCS-ITSP-40-111'),
     getStandard('EUCC v2.0 ACM'),
-    getStandard('ECCG-ACM-v3-Draft-2026'), // draft, not yet applicable
+    getStandard('ECCG-Agreed-Cryptographic-Mechanisms-version-3'),
     getStandard('ENISA-Hybridization-Standardisation-Status'),
     getStandard('ETSI TS 103 744'),
     getStandard('ETSI-TR-103-966'),
@@ -144,7 +144,7 @@ export const content: ModuleContent = {
     getStandard('Microsoft-PQC-Windows-Insiders-Linux-2025'),
     getStandard('Microsoft-SymCrypt-Changelog'),
     getStandard('Microsoft-KB5099536'),
-    getStandard('OpenSSL-4-1-0-Release'),
+    getStandard('OpenSSL-4-1-1-Release'),
     getStandard('OpenSSL-3-6-Release-Notes'),
     getStandard('OpenSSL-SSL-CTX-set1-curves-3-5'),
     getStandard('Go-1-24-Release-Notes'),
@@ -161,7 +161,7 @@ export const content: ModuleContent = {
     getStandard('NSS-3-105-Release-Notes'),
     getStandard('Firefox-132-Release-Notes'),
     getStandard('wolfSSL-5-9-4-Release'),
-    getStandard('liboqs-0-16-0-Release'),
+    getStandard('liboqs-0-17-0-Release'),
     getStandard('oqs-provider-0-12-0-Release'),
     getStandard('OASIS-PKCS11-TC-v33-Working-Header'),
     getStandard('OASIS-PKCS11-TC-v33-Composite-KEM-Draft'),

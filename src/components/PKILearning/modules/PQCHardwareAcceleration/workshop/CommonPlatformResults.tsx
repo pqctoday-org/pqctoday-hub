@@ -58,8 +58,8 @@ export const CommonPlatformResults: React.FC = () => {
           </h3>
           <p className="text-xs text-muted-foreground mt-1 max-w-3xl">
             Same CPU PKCS#11 workload across seven systems: classical controls, pure PQC, and the
-            PKCS#11 v3.3 hybrid mechanisms. This is a CPU comparison, not an FPGA, GPU, or NPU
-            comparison.
+            OASIS PKCS#11 v3.3 working-draft hybrid mechanisms. This is a CPU comparison, not an
+            FPGA, GPU, or NPU comparison.
           </p>
         </div>
         <span className="type-small px-2 py-1 rounded border border-primary/30 bg-primary/5 text-primary font-bold">
@@ -183,9 +183,10 @@ export const CommonPlatformResults: React.FC = () => {
             <Cpu size={14} className="text-status-success" /> Hybrid is not an inferred sum
           </div>
           <p className="text-muted-foreground">
-            The hybrid rows are direct PKCS#11 v3.3 measurements. Their classical and PQC secrets
-            are combined inside the HSM, so compare them with their measured ECDSA/X25519 and
-            ML-DSA/ML-KEM controls rather than adding separate TPS figures.
+            The hybrid rows are direct OASIS PKCS#11 v3.3 working-draft measurements. Their
+            classical and PQC secrets are combined inside the HSM, so compare them with their
+            measured ECDSA/X25519 and ML-DSA/ML-KEM controls rather than adding separate TPS
+            figures.
           </p>
         </div>
       </div>

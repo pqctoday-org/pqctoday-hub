@@ -115,11 +115,11 @@ add('X-Wing', 'api-security-jwt', {
 })
 add('HPKE-PQ', 'hybrid-encrypt', { suite: 'MLKEM768-X25519', operation: 'hpke', backend: 'rust' })
 add('mlkem768x25519-sha256', 'pqc-ssh-sim', {
-  parameter: 'mlkem768-curve25519-sha256',
+  parameter: 'mlkem768x25519-sha256',
   operation: 'ssh-handshake',
 })
 add('mlkem768nistp256-sha256', 'pqc-ssh-sim', {
-  parameter: 'mlkem768-nistp256-sha256',
+  parameter: 'mlkem768nistp256-sha256',
   operation: 'ssh-handshake',
 })
 

@@ -3,7 +3,7 @@ import type { FC } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
 import { Package, FileJson, ListChecks, Bug, Scale, ArrowRightLeft, Sparkles } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface Props {
   onNavigateToWorkshop?: (step?: number) => void
@@ -87,7 +87,7 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       <Section id="sbom-formats" icon={FileJson} title="SPDX vs CycloneDX — general BOM formats">
         <p>
           <Badge kind="std" />
-          <strong>SPDX</strong> is an international open standard (ISO/IEC 5962:2021 for v2.x;
+          <strong>SPDX</strong> is an international open standard (ISO/IEC 5962:2021 for v2.2.1;
           released v3.0.1). <strong>CycloneDX</strong> is an OWASP community specification;
           CycloneDX 1.6 was published as ECMA-424 and v1.7 is the 2nd edition. Both formats
           represent software components and relationships, but use different schemas and field
@@ -105,14 +105,9 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           </Link>
           .
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onNavigateToWorkshop?.(0)}
-          className="border-primary text-primary hover:bg-primary/10"
-        >
+        <RoleButton emphasis="secondary" onClick={() => onNavigateToWorkshop?.(0)}>
           Compare a component in both formats →
-        </Button>
+        </RoleButton>
       </Section>
 
       <Section id="sbom-elements" icon={ListChecks} title="NTIA's minimum elements">
@@ -128,10 +123,15 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           <Badge kind="std" />
           CISA finalized a successor on 29 July 2026 — the{' '}
-          <em>2026 Minimum Elements for a Software Bill of Materials</em>, v2.1 — co-authored with
-          NSA, FBI, and 15 international partner cyber agencies. It revises or replaces several 2021
-          fields and adds ten new elements; it is not a strict superset. See the next section for
-          what changed and why.
+          <Link
+            to="/library?ref=2026-Minimum-Elements-for-a-Software-Bill-of-Materials-SBOM"
+            className="text-primary underline underline-offset-2"
+          >
+            <em>2026 Minimum Elements for a Software Bill of Materials</em>
+          </Link>
+          , v2.1 — co-authored with NSA, FBI, and 15 international partner cyber agencies. It
+          revises or replaces several 2021 fields and adds ten new elements; it is not a strict
+          superset. See the next section for what changed and why.
         </p>
       </Section>
 
@@ -162,22 +162,12 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           and requirements.
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigateToWorkshop?.(0)}
-            className="border-primary text-primary hover:bg-primary/10"
-          >
+          <RoleButton emphasis="secondary" onClick={() => onNavigateToWorkshop?.(0)}>
             See the new fields mapped in both formats →
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onNavigateToWorkshop?.(1)}
-            className="border-primary text-primary hover:bg-primary/10"
-          >
+          </RoleButton>
+          <RoleButton emphasis="secondary" onClick={() => onNavigateToWorkshop?.(1)}>
             See the tool references by artifact type →
-          </Button>
+          </RoleButton>
         </div>
       </Section>
 
@@ -205,20 +195,14 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="std" />
           <strong>Executive Order 14028</strong> directed federal software supply-chain security
           work, including the original NTIA minimum-elements effort. For federal procurement,{' '}
-          <a
-            href="https://www.whitehouse.gov/wp-content/uploads/2022/09/M-22-18.pdf"
-            target="_blank"
-            rel="noreferrer"
-            className="font-semibold text-primary underline underline-offset-2"
-          >
-            OMB M-22-18
-          </a>{' '}
-          says agencies may require an SBOM in solicitations based on software criticality or agency
-          determination; this is not a blanket rule that every federal software vendor must provide
-          one. The <strong>EU Cyber Resilience Act</strong> (Regulation EU 2024/2847) requires
-          manufacturers of in-scope products with digital elements to document components and
-          vulnerabilities, including an SBOM in a commonly used machine-readable format covering at
-          least top-level dependencies. Its general application date is{' '}
+          <strong>OMB Memorandum M-26-05</strong> (23 January 2026) rescinded OMB M-22-18 and
+          M-23-16 and states that agencies may choose to adopt contractual terms requiring a
+          software producer to provide a current SBOM upon request; this depends on the agency and
+          contract rather than imposing a blanket rule that every federal software vendor must
+          provide one. The <strong>EU Cyber Resilience Act</strong> (Regulation EU 2024/2847)
+          requires manufacturers of in-scope products with digital elements to document components
+          and vulnerabilities, including an SBOM in a commonly used machine-readable format covering
+          at least top-level dependencies. Its general application date is{' '}
           <strong>11 December 2027</strong>, with earlier dates for specified provisions.
         </p>
         <p>
@@ -260,15 +244,21 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             </Link>
             .
           </li>
+          <li>
+            Need to practice the <code>SBOM &rarr; CBOM</code> enrichment workflow hands-on? Open
+            the{' '}
+            <Link
+              to="/business/tools/crypto-cbom-builder"
+              className="text-primary underline underline-offset-2"
+            >
+              Crypto CBOM Builder
+            </Link>{' '}
+            in the Business Center.
+          </li>
         </ul>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onNavigateToWorkshop?.(1)}
-          className="border-primary text-primary hover:bg-primary/10"
-        >
+        <RoleButton emphasis="secondary" onClick={() => onNavigateToWorkshop?.(1)}>
           Pick a generation tool for your build →
-        </Button>
+        </RoleButton>
       </Section>
     </div>
   )

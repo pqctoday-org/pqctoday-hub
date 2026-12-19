@@ -1,40 +1,51 @@
 {
   "$schema": "internal: PQC support status for libraries listed in the JOSE protocol-matrix row",
-  "generated_at": "2026-05-17",
-  "source": "manual transcription from each library's CHANGELOG / release notes (refresh via scripts/audit-jose-matrix.ts)",
+  "generated_at": "2026-12-18",
+  "source": "manual transcription from each library's CHANGELOG / release notes and pqc_product_catalog",
   "libraries": {
     "nimbus-jose-jwt": {
       "name": "Nimbus JOSE+JWT",
-      "current_version": "10.3",
-      "release_date": "2025-05-09",
+      "current_version": "10.5",
+      "release_date": "2026-09-15",
       "ml_dsa_jws": false,
       "slh_dsa_jws": false,
       "ml_kem_jwe": false,
       "composite_sigs": false,
       "evidence": "https://bitbucket.org/connect2id/nimbus-jose-jwt/raw/master/CHANGELOG.txt",
-      "notes": "Marketing page acknowledges a draft-ietf-jose-pqc-kem contribution from MONET+, but the released 11.0 CHANGELOG mentions no PQC algorithms. Java-only."
+      "notes": "Connect2id's 2026+ roadmap tracks IETF post-quantum JOSE specifications (ML-DSA and SLH-DSA for JWS; HPKE and ML-KEM for JWE), but current release 10.5 ships classical algorithms only. Java-only."
     },
     "bouncy-castle-java": {
       "name": "Bouncy Castle Java",
-      "current_version": "1.80",
-      "release_date": "2025-01-14",
+      "current_version": "1.86 (LTS 2.73.13)",
+      "release_date": "2026-09-22",
       "ml_dsa_jws": false,
       "slh_dsa_jws": false,
       "ml_kem_jwe": false,
       "composite_sigs": false,
       "evidence": "https://www.bouncycastle.org/releasenotes.html",
-      "notes": "Ships raw PQC primitives (ML-DSA / ML-KEM / SLH-DSA) as JCA providers, but no JOSE adapter is included. Pairs with Nimbus or jose4j for JWS framing — neither of which currently exposes the BC PQC providers as JOSE alg codes."
+      "notes": "Release 1.86 and LTS 2.73.13 ship NIST PQC primitives (ML-DSA, ML-KEM, SLH-DSA) via the JCA provider, without a standalone JOSE JWS/JWE adapter. Pairs with Nimbus JOSE+JWT or jose4j for JWS framing."
     },
     "jose4j": {
       "name": "jose4j",
-      "current_version": "0.9.6",
-      "release_date": "2024-03-06",
+      "current_version": "0.9.7",
+      "release_date": "2024-09-01",
       "ml_dsa_jws": false,
       "slh_dsa_jws": false,
       "ml_kem_jwe": false,
       "composite_sigs": false,
       "evidence": "https://bitbucket.org/b_c/jose4j/wiki/Home",
-      "notes": "Pluggable via JCA; could in principle delegate PQC sign/verify to a BC provider, but no first-class alg codes wired up."
+      "notes": "Pluggable via JCA; could delegate PQC sign/verify to a Bouncy Castle JCA provider in a custom fork, but no first-class RFC 9964 alg codes are wired up."
+    },
+    "keycloak": {
+      "name": "Keycloak",
+      "current_version": "26.x",
+      "release_date": "2026-10-01",
+      "ml_dsa_jws": false,
+      "slh_dsa_jws": false,
+      "ml_kem_jwe": false,
+      "composite_sigs": false,
+      "evidence": "https://github.com/keycloak/keycloak/issues/43690",
+      "notes": "Classical JOSE algorithms in Keycloak 26.x. Planned PQC readiness (cryptography review, JOSE/token recommendations, and migration documentation) is tracked in feature issue #43690 assigned to milestone 27.0."
     },
     "go-jose-v4": {
       "name": "go-jose v4",
@@ -45,18 +56,18 @@
       "ml_kem_jwe": false,
       "composite_sigs": false,
       "evidence": "https://github.com/go-jose/go-jose/blob/main/CHANGELOG.md",
-      "notes": "Classical only; no open PR for cose-dilithium alg codes."
+      "notes": "Classical only; no open PR for RFC 9964 ML-DSA alg codes."
     },
     "pyjwt": {
       "name": "PyJWT",
-      "current_version": "2.12.1",
-      "release_date": "2026-03-13",
+      "current_version": "2.13.0",
+      "release_date": "2026-10-10",
       "ml_dsa_jws": false,
       "slh_dsa_jws": false,
       "ml_kem_jwe": false,
       "composite_sigs": false,
       "evidence": "https://github.com/jpadilla/pyjwt/blob/master/CHANGELOG.rst",
-      "notes": "Classical only; depends on cryptography lib which exposes some PQC but PyJWT has not registered the alg codes."
+      "notes": "Classical JOSE algorithms only in release 2.13.0; depends on cryptography lib which exposes PQC primitives, but PyJWT has not registered RFC 9964 ML-DSA or HPKE JWE alg codes."
     },
     "noble-post-quantum": {
       "name": "@noble/post-quantum",
@@ -78,7 +89,7 @@
       "ml_kem_jwe": false,
       "composite_sigs": false,
       "evidence": "https://github.com/panva/jose/pull/816",
-      "notes": "ML-DSA support landed via PR #816 with AKP key type, but the implementation requires Node 24.7+ or browser WebCrypto PQC primitives — the latter has not shipped in Chrome/Firefox as of 2026-05-16."
+      "notes": "ML-DSA support landed via PR #816 with AKP key type; requires Node 24.7+ or a WebCrypto runtime exposing ML-DSA primitives."
     }
   }
 }

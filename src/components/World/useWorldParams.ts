@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Shared World URL & deep-link parameter management (?level=, ?building=, ?room=, ?mode=, ?sites=,
-// ?country=, ?site=, ?vendor=, ?layer=, ?usecase=, ?threat=, ?module=, ?tool=, ?product=, ?ref=,
-// ?protocol=, ?mechanism=).
+// Shared World URL & deep-link parameter management (?level=, ?building=, ?room=, ?mode=, ?focus=,
+// ?sites=, ?country=, ?site=, ?vendor=, ?layer=, ?usecase=, ?threat=, ?module=, ?tool=, ?product=,
+// ?ref=, ?protocol=, ?mechanism=, ?industry=).
 // Used by both desktop WorldScene and phone MobileWorldView so every shared link and cross-page
 // deep link resolves identically on all screen sizes.
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
@@ -25,10 +25,20 @@ export const WORLD_BREAK_MODES: { id: BreakMode; label: string; shortLabel: stri
 
 const isRoom = (id: string | null): id is string => !!id && Object.hasOwn(CITY_ROOMS, id)
 
-/** The next address keeps the current Protected / Quantum / AI view. */
+/** The next address keeps the current Protected / Quantum / AI view and active Quantum sub-lens. */
 export function keepWorldMode(prev: URLSearchParams, next: URLSearchParams): URLSearchParams {
   const mode = prev.get('mode')
-  if (mode === 'quantum' || mode === 'ai') next.set('mode', mode)
+  if (mode === 'quantum' || mode === 'ai') {
+    next.set('mode', mode)
+    const focus = prev.get('focus')
+    if (
+      mode === 'quantum' &&
+      focus &&
+      QUANTUM_FOCUS_OPTIONS.some((f) => f.id === focus && f.id !== 'all')
+    ) {
+      next.set('focus', focus)
+    }
+  }
   return next
 }
 
@@ -39,6 +49,9 @@ export function useWorldParams() {
   const rawBuilding = params.get('building')
   const buildingId = ALL_BUILDINGS.some((b) => b.id === rawBuilding) ? rawBuilding : null
   const rawRoom = params.get('room')
+  const [resolvedRoomId, setResolvedRoomId] = useState<string | null>(() =>
+    isRoom(rawRoom) ? rawRoom : null
+  )
   const roomHome = isRoom(rawRoom)
     ? ((rawBuilding
         ? ALL_BUILDINGS.find((b) => b.id === rawBuilding && b.rooms.includes(rawRoom))
@@ -49,16 +62,19 @@ export function useWorldParams() {
     (next: {
       level: WorldLevel
       building?: string | null
+      usecase?: string | null
       sites?: string
       country?: string
       site?: string
       vendor?: string
       layer?: string
     }) => {
+      setResolvedRoomId(null)
       setParams((prev) => {
         const p = new URLSearchParams()
         p.set('level', next.level)
         if (next.building) p.set('building', next.building)
+        if (next.usecase) p.set('usecase', next.usecase)
         if (next.sites) p.set('sites', next.sites)
         if (next.country) p.set('country', next.country)
         if (next.site) p.set('site', next.site)
@@ -72,6 +88,7 @@ export function useWorldParams() {
 
   const selectBuilding = useCallback(
     (id: string | null) => {
+      setResolvedRoomId(null)
       setParams(
         (prev) => {
           const p = new URLSearchParams({ level: 'city' })
@@ -84,21 +101,45 @@ export function useWorldParams() {
     [setParams]
   )
 
+  const selectUseCase = useCallback(
+    (useCaseId: string | null) => {
+      setParams(
+        (prev) => {
+          const p = new URLSearchParams(prev)
+          if (useCaseId) {
+            p.set('usecase', useCaseId)
+            p.delete('useCase')
+          } else {
+            p.delete('usecase')
+            p.delete('useCase')
+          }
+          return p
+        },
+        { replace: true }
+      )
+    },
+    [setParams]
+  )
+
   useEffect(() => {
     if (!rawRoom) return
+    if (isRoom(rawRoom)) setResolvedRoomId(rawRoom)
     setParams(
       (prev) => {
         const p = new URLSearchParams({ level: 'city' })
         if (roomHome) p.set('building', roomHome.id)
+        if (rawRoom.startsWith('persona-')) {
+          p.set('role', rawRoom.slice('persona-'.length))
+        }
         return keepWorldMode(prev, p)
       },
       { replace: true }
     )
   }, [rawRoom, roomHome, setParams])
 
-  // Resolve links from other Hub pages (?usecase=, ?threat=, ?module=, ?tool=, ?product=, ?ref=,
-  // ?protocol=, ?mechanism=) to the City building that holds or cites that resource.
-  const rawUseCase = params.get('usecase')
+  // Resolve links from other Hub pages (?usecase=, ?useCase=, ?threat=, ?module=, ?tool=, ?product=,
+  // ?ref=, ?protocol=, ?mechanism=, ?industry=) to the City building that holds or cites that resource.
+  const rawUseCase = params.get('usecase') ?? params.get('useCase')
   const rawThreat = params.get('threat')
   const rawModule = params.get('module')
   const rawTool = params.get('tool')
@@ -106,6 +147,7 @@ export function useWorldParams() {
   const rawRef = params.get('ref')
   const rawProtocol = params.get('protocol')
   const rawMechanism = params.get('mechanism')
+  const rawIndustry = params.get('industry')
   const needsUseCaseResolve =
     !!rawUseCase &&
     (!buildingId ||
@@ -117,7 +159,8 @@ export function useWorldParams() {
     rawProduct ||
     rawRef ||
     rawProtocol ||
-    rawMechanism
+    rawMechanism ||
+    rawIndustry
   )
 
   useEffect(() => {
@@ -136,6 +179,7 @@ export function useWorldParams() {
         } else if (needsThreatResolve && rawThreat) {
           const t = threatsData.find((x) => x.threatId === rawThreat)
           id = t ? links.buildingForThreat(t, useCases) : undefined
+          targetMode = 'quantum'
         } else {
           const resolved = rawModule
             ? links.targetForLearnModule(rawModule, useCases)
@@ -149,7 +193,9 @@ export function useWorldParams() {
                     ? links.targetForProtocol(rawProtocol, useCases)
                     : rawMechanism
                       ? links.targetForMechanism(rawMechanism, useCases)
-                      : undefined
+                      : rawIndustry
+                        ? links.targetForIndustry(rawIndustry, useCases)
+                        : undefined
           id = resolved?.buildingId
           uc = resolved?.useCaseId
           targetMode = resolved?.mode
@@ -160,6 +206,10 @@ export function useWorldParams() {
             if (id) p.set('building', id)
             if (uc) p.set('usecase', uc)
             if (needsThreatResolve && rawThreat && id) p.set('threat', rawThreat)
+            const prevMode = prev.get('mode')
+            if (prevMode === 'quantum' || prevMode === 'ai') {
+              return keepWorldMode(prev, p)
+            }
             if (targetMode && targetMode !== 'normal') {
               p.set('mode', targetMode)
               return p
@@ -185,13 +235,16 @@ export function useWorldParams() {
     rawRef,
     rawProtocol,
     rawMechanism,
+    rawIndustry,
     setParams,
   ])
 
   const rawMode = params.get('mode')
   const mode: BreakMode = WORLD_BREAK_MODES.some((m) => m.id === rawMode)
     ? (rawMode as BreakMode)
-    : 'normal'
+    : rawThreat
+      ? 'quantum'
+      : 'normal'
 
   const rawFocus = params.get('focus')
   const quantumFocus: QuantumFocus =
@@ -258,6 +311,7 @@ export function useWorldParams() {
     buildingId,
     activeBuildingId,
     activeUseCaseId,
+    activeRoomId: resolvedRoomId,
     highlightThreatId,
     rawRoom,
     roomHome,
@@ -268,5 +322,6 @@ export function useWorldParams() {
     rawLayer,
     go,
     selectBuilding,
+    selectUseCase,
   }
 }

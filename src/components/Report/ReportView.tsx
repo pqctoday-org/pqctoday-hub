@@ -50,6 +50,9 @@ import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildReportShareUrl } from './sections/reportContentActions'
 import { ReportSummary, answersGiven } from './ReportSummary'
 import { hasAnyAnswer, TRACK_INFO } from '@/components/Assess/redesign/assessFlowModel'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { globeCountryName } from '@/components/World/worldCoverage'
+import { worldGlobeCountryHref, worldIndustryHref } from '@/components/World/worldHref'
 
 const planningIssueUrl = buildFlagUrl({
   category: 'pqc-tool-endorsement',
@@ -555,6 +558,8 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
     </>
   )
 
+  const reportIndustry = result.assessmentProfile?.industry?.trim()
+  const reportGlobeCountry = globeCountryName(result.assessmentProfile?.country)
   const header = (
     <PageHeader
       title="PQC Assessment Report"
@@ -570,6 +575,30 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       }
       titleClassName="page-title"
       forYou={forYou}
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <WorldLinkPill
+            to={
+              reportIndustry ? worldIndustryHref(reportIndustry) : '/world?level=city&mode=quantum'
+            }
+            label={reportIndustry ? 'See sector in the World' : 'See it in the World'}
+            title={
+              reportIndustry
+                ? `Open the World City at the building for ${reportIndustry}`
+                : 'Open the World City in Quantum mode'
+            }
+            testId="report-world-link"
+          />
+          {reportGlobeCountry && (
+            <WorldLinkPill
+              to={worldGlobeCountryHref(reportGlobeCountry)}
+              label={`${reportGlobeCountry} on the Globe`}
+              title={`Open ${reportGlobeCountry} on the World Globe`}
+              testId="report-world-globe-link"
+            />
+          )}
+        </div>
+      }
     />
   )
   const notice = (

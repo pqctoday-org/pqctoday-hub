@@ -175,9 +175,9 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
                       'PKCS#11 v3.2 mechanism conformance — CKM_ML_KEM_*, CKM_ML_DSA_*, CKM_HASH_ML_DSA_*, CKM_SLH_DSA_*, CKM_AES_* per §5.x tables',
                   },
                   {
-                    src: 'OpenSSL 3.6',
+                    src: 'OpenSSL 3.5',
                     detail:
-                      'Underlying EVP calls validated against OpenSSL test suite (openssl/test/recipes); all PQC providers via oqs-provider for parity',
+                      'Underlying EVP calls validated against OpenSSL test suite (openssl/test/recipes); PQC through the native OpenSSL 3.5 providers',
                   },
                   {
                     src: 'IETF RFC 5649 / 3394',
@@ -229,8 +229,8 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
                 <div className="glass-panel p-3 rounded-lg space-y-1">
                   <p className="text-xs font-bold text-foreground">C++ Engine</p>
                   <p className="text-xs">SoftHSMv3 WASM</p>
-                  <p className="text-xs">OpenSSL 3.6 EVP API</p>
-                  <p className="text-xs">liboqs (OQS provider)</p>
+                  <p className="text-xs">OpenSSL 3.5 EVP API</p>
+                  <p className="text-xs">Native OpenSSL 3.5 PQC providers</p>
                   <p className="text-xs">PKCS#11 v3.2 full stack</p>
                 </div>
                 <div className="glass-panel p-3 rounded-lg space-y-1">

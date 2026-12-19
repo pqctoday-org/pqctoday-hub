@@ -48,7 +48,18 @@
       "PRD:pqc-posture-Claude-Code-skill": "Product added in this release; it links only to its maker so far.",
       "VND-637": "Maker of a product added in this release; it links only to that product so far.",
       "PRD:quantakrypto-pqc-tools": "Product added in this release; it links only to its maker so far.",
-      "VND-633": "Maker of a product added in this release; it links only to that product so far."
+      "VND-633": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:OpenFHE": "Product added in this release; it links only to its maker and source so far.",
+      "VND-645": "Maker of a product added in this release; it links only to that product so far.",
+      "SRC:openfhe": "Trusted source added in this release; only one product relies on it so far.",
+      "PRD:Lattigo": "Product added in this release; it links only to its maker and source so far.",
+      "VND-643": "Maker of a product added in this release; it links only to that product so far.",
+      "SRC:tune-insight": "Trusted source added in this release; only one product relies on it so far.",
+      "PRD:DataKrypto-FHEnom-for-AI": "Product added in this release; it links only to its maker, source and certificate so far.",
+      "VND-644": "Maker of a product added in this release; it links only to that product so far.",
+      "SRC:datakrypto": "Trusted source added in this release; only one product relies on it so far.",
+      "CERT:FIPS-140-3-5175": "Certificate of a product added in this release; it links only to that product so far.",
+      "QC:trust-services-pqc": "Practice quiz category added in this release; not linked to other entries yet."
     }
   }
 }

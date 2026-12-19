@@ -5,21 +5,29 @@ import {
   CRQC_ESTIMATE_KIND_LABELS,
   getCrqcForecast,
 } from '../data/quantumConstants'
-import { Button } from '@/components/ui/button'
 import { EstimateClaims } from '@/components/common/EstimateClaims'
-import { TagChip } from '@/components/grammar'
+import { Chip, RoleButton, type ChipTone } from '@/components/grammar'
 
 const CURRENT_YEAR = new Date().getFullYear()
+
+type UrgencyKey = 'overdue' | 'critical' | 'urgent' | 'planning' | 'short-lived'
 
 export const HNFLTimeline: React.FC = () => {
   const [credentialValidity, setCredentialValidity] = useState(20)
   const [reissuanceTime, setReissuanceTime] = useState(5)
   const [crqcYear, setCrqcYear] = useState(() => getCrqcForecast().planningYear)
 
-  // Re-issuance must complete before CRQC arrives
+  // Trust-anchor / PKI infrastructure lead-time deadline before CRQC arrives
   const reissuanceDeadline = useMemo(() => crqcYear - reissuanceTime, [crqcYear, reissuanceTime])
 
   const yearsRemaining = useMemo(() => reissuanceDeadline - CURRENT_YEAR, [reissuanceDeadline])
+
+  // Latest year a classical credential of this validity can be issued without overlapping crqcYear
+  const leafSwitchDeadline = useMemo(
+    () => crqcYear - credentialValidity,
+    [crqcYear, credentialValidity]
+  )
+  const leafYearsRemaining = useMemo(() => leafSwitchDeadline - CURRENT_YEAR, [leafSwitchDeadline])
 
   // Credential issued today expires at:
   const credentialExpiryYear = useMemo(
@@ -27,43 +35,88 @@ export const HNFLTimeline: React.FC = () => {
     [credentialValidity]
   )
 
-  // Is this credential still valid when CRQC arrives? If so, it's forgeable.
+  // Is this credential still valid when CRQC arrives? If so, it's forgeable as a live credential.
   const credentialAtRisk = useMemo(
     () => credentialExpiryYear >= crqcYear,
     [credentialExpiryYear, crqcYear]
   )
 
-  const urgencyLevel = useMemo(() => {
+  const urgencyLevel: UrgencyKey = useMemo(() => {
+    if (!credentialAtRisk) return 'short-lived'
     if (yearsRemaining < 0) return 'overdue'
     if (yearsRemaining <= 2) return 'critical'
     if (yearsRemaining <= 5) return 'urgent'
     return 'planning'
-  }, [yearsRemaining])
+  }, [credentialAtRisk, yearsRemaining])
 
-  const urgencyConfig = {
+  const urgencyConfig: Record<
+    UrgencyKey,
+    {
+      label: string
+      chipTone: ChipTone
+      color: string
+      bg: string
+      headlineLabel: string
+      headlineYear: number
+      formulaText: string
+      formulaCaption: string
+      message: string
+    }
+  > = {
     overdue: {
       label: 'OVERDUE',
+      chipTone: 'critical',
       color: 'text-destructive',
       bg: 'bg-destructive/10 border-destructive/20',
-      message: `The scenario's re-issuance deadline passed ${Math.abs(yearsRemaining)} year${Math.abs(yearsRemaining) === 1 ? '' : 's'} ago. Start the inventory and signing migration review; this planning result is not evidence that a CRQC exists.`,
+      headlineLabel: 'Trust-Anchor Re-issuance Deadline',
+      headlineYear: reissuanceDeadline,
+      formulaText: `${crqcYear} \u2212 ${reissuanceTime} = ${reissuanceDeadline}`,
+      formulaCaption: 'CRQC Year \u2212 PKI Re-issuance Lead Time',
+      message: `A ${credentialValidity}-year credential issued today remains valid until ${credentialExpiryYear} (past ${crqcYear}), and the ${reissuanceTime}-year PKI migration lead-time deadline passed ${Math.abs(yearsRemaining)} year${Math.abs(yearsRemaining) === 1 ? '' : 's'} ago. Start signing inventory and CA migration review; this planning result is not evidence that a CRQC exists.`,
     },
     critical: {
       label: 'CRITICAL',
+      chipTone: 'critical',
       color: 'text-destructive',
       bg: 'bg-destructive/10 border-destructive/20',
-      message: `Only ${yearsRemaining} year${yearsRemaining === 1 ? '' : 's'} remaining. PQC signing migration must begin immediately.`,
+      headlineLabel: 'Trust-Anchor Re-issuance Deadline',
+      headlineYear: reissuanceDeadline,
+      formulaText: `${crqcYear} \u2212 ${reissuanceTime} = ${reissuanceDeadline}`,
+      formulaCaption: 'CRQC Year \u2212 PKI Re-issuance Lead Time',
+      message: `Only ${yearsRemaining} year${yearsRemaining === 1 ? '' : 's'} remaining before the PKI re-issuance lead-time cutoff for a ${credentialValidity}-year credential valid through ${credentialExpiryYear}. PQC signing migration must begin immediately.`,
     },
     urgent: {
       label: 'URGENT',
+      chipTone: 'warn',
       color: 'text-warning',
       bg: 'bg-warning/10 border-warning/20',
-      message: `${yearsRemaining} years remaining. Credential re-issuance planning should be underway.`,
+      headlineLabel: 'Trust-Anchor Re-issuance Deadline',
+      headlineYear: reissuanceDeadline,
+      formulaText: `${crqcYear} \u2212 ${reissuanceTime} = ${reissuanceDeadline}`,
+      formulaCaption: 'CRQC Year \u2212 PKI Re-issuance Lead Time',
+      message: `${yearsRemaining} years remaining. Because a ${credentialValidity}-year credential issued today stays valid until ${credentialExpiryYear}, PQC CA and trust-anchor re-issuance planning should be underway.`,
     },
     planning: {
       label: 'PLANNING',
+      chipTone: 'ok',
       color: 'text-success',
       bg: 'bg-success/10 border-success/20',
-      message: `${yearsRemaining} years remaining. Begin PKI inventory and PQC signing algorithm selection.`,
+      headlineLabel: 'Trust-Anchor Re-issuance Deadline',
+      headlineYear: reissuanceDeadline,
+      formulaText: `${crqcYear} \u2212 ${reissuanceTime} = ${reissuanceDeadline}`,
+      formulaCaption: 'CRQC Year \u2212 PKI Re-issuance Lead Time',
+      message: `${yearsRemaining} years remaining before the ${reissuanceTime}-year PKI re-issuance window. Begin PKI inventory and PQC signing algorithm selection.`,
+    },
+    'short-lived': {
+      label: 'EXPIRES BEFORE CRQC',
+      chipTone: 'ok',
+      color: 'text-success',
+      bg: 'bg-success/10 border-success/20',
+      headlineLabel: 'Latest Classical Leaf Issuance Cutoff',
+      headlineYear: leafSwitchDeadline,
+      formulaText: `${crqcYear} \u2212 ${credentialValidity} = ${leafSwitchDeadline}`,
+      formulaCaption: 'CRQC Year \u2212 Credential Validity',
+      message: `A ${credentialValidity}-year leaf credential issued today expires in ${credentialExpiryYear} — well before ${crqcYear} — so this certificate is not live or forgeable at CRQC arrival (${leafYearsRemaining} year${leafYearsRemaining === 1 ? '' : 's'} until newly issued ${credentialValidity}-year leaves would overlap ${crqcYear}). Separate leaf rotation from CA trust-anchor lead time: your issuing CA & trust stores still need ${reissuanceTime} year${reissuanceTime === 1 ? '' : 's'} of PKI readiness work (target CA readiness start: ${reissuanceDeadline}).`,
     },
   }
 
@@ -121,20 +174,21 @@ export const HNFLTimeline: React.FC = () => {
               { label: 'Intermediate CA', years: 10 },
               { label: 'Root CA', years: 20 },
               { label: 'Long-lived firmware', years: 25 },
-            ].map((preset) => (
-              <Button
-                variant="ghost"
-                key={preset.label}
-                onClick={() => setCredentialValidity(preset.years)}
-                className={`max-md:min-h-touch text-xs px-2 py-1 rounded border transition-colors ${
-                  credentialValidity === preset.years
-                    ? 'bg-primary/20 border-primary/50 text-primary'
-                    : 'bg-muted/50 border-border text-muted-foreground hover:border-primary/30'
-                }`}
-              >
-                {preset.label} ({preset.years}y)
-              </Button>
-            ))}
+            ].map((preset) => {
+              const isSelected = credentialValidity === preset.years
+              return (
+                <RoleButton
+                  key={preset.label}
+                  emphasis={isSelected ? 'primary' : 'secondary'}
+                  aria-pressed={isSelected}
+                  dense
+                  onClick={() => setCredentialValidity(preset.years)}
+                  className="text-xs"
+                >
+                  {preset.label} ({preset.years} yr)
+                </RoleButton>
+              )
+            })}
           </div>
           <div className="mt-3 p-2 text-xs text-muted-foreground">
             <strong className="text-foreground">Credential expiry:</strong>{' '}
@@ -204,10 +258,14 @@ export const HNFLTimeline: React.FC = () => {
           <div className="border-t border-border pt-4">
             <label
               htmlFor="reissuance-time-slider"
-              className="block text-sm font-medium text-foreground mb-2"
+              className="block text-sm font-medium text-foreground mb-1"
             >
-              PKI Re-issuance Time
+              CA &amp; Trust-Anchor Migration Lead Time
             </label>
+            <p className="text-xs text-muted-foreground mb-2">
+              Years needed to stand up PQC CAs, HSM signing keys, and relying-party trust stores
+              (distinct from automated leaf rotation).
+            </p>
             <div className="flex items-center gap-3">
               <input
                 id="reissuance-time-slider"
@@ -229,26 +287,30 @@ export const HNFLTimeline: React.FC = () => {
       </div>
 
       {/* Result */}
-      <div className={`rounded-2xl border border-border bg-card p-6 border ${urgency.bg}`}>
+      <div
+        data-testid="hnfl-urgency-card"
+        data-urgency={urgencyLevel}
+        className={`rounded-2xl border border-border bg-card p-6 border ${urgency.bg}`}
+      >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <TagChip className={`px-2 py-0.5 rounded border ${urgency.bg} ${urgency.color}`}>
-                {urgency.label}
-              </TagChip>
-              <span className="text-sm text-muted-foreground">Re-issuance Deadline</span>
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <Chip family="category" word={urgency.label} tone={urgency.chipTone} />
+              <span className="text-sm text-muted-foreground">{urgency.headlineLabel}</span>
             </div>
-            <div className={`type-stat ${urgency.color}`}>{reissuanceDeadline}</div>
+            <div className={`type-stat ${urgency.color}`}>{urgency.headlineYear}</div>
             <p className="text-sm text-muted-foreground mt-1">{urgency.message}</p>
           </div>
-          <div className="text-right">
-            <div className="text-xs text-muted-foreground">HNFL Re-issuance Formula</div>
-            <div className="font-mono text-sm text-foreground">
-              {crqcYear} &minus; {reissuanceTime} = {reissuanceDeadline}
-            </div>
-            <div className="text-xs text-muted-foreground mt-1">
-              CRQC Year &minus; Re-issuance Time
-            </div>
+          <div className="sm:text-right shrink-0">
+            <div className="text-xs text-muted-foreground">HNFL Planning Formula</div>
+            <div className="font-mono text-sm text-foreground">{urgency.formulaText}</div>
+            <div className="text-xs text-muted-foreground mt-1">{urgency.formulaCaption}</div>
+            {!credentialAtRisk && (
+              <div className="text-xs text-muted-foreground mt-2 pt-2 border-t border-border/60">
+                CA trust-anchor readiness target: <strong>{reissuanceDeadline}</strong> ({crqcYear}{' '}
+                &minus; {reissuanceTime})
+              </div>
+            )}
           </div>
         </div>
       </div>

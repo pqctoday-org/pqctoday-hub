@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { Chip, TagChip } from '@/components/grammar'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { timelineMilestones } from './content'
 import { AlertTriangle, Shield, Lightbulb, ChevronRight } from 'lucide-react'
@@ -175,7 +176,7 @@ const Step2WhatsChanging: React.FC = () => {
               </tr>
               <tr className="border-b border-border/50">
                 <td className="py-2.5 pr-4 font-medium text-foreground">
-                  <InlineTooltip term="Digital Signature">Digital Signatures</InlineTooltip>
+                  <InlineTooltip term="Digital Signatures">Digital Signatures</InlineTooltip>
                 </td>
                 <td className="py-2.5 pr-4">
                   RSA, <InlineTooltip term="ECDSA">ECDSA</InlineTooltip>,{' '}
@@ -306,9 +307,7 @@ const Step3Timeline: React.FC = () => {
                 <div className="glass-panel-row p-4 flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-sm font-bold text-foreground">{m.year}</span>
-                    <span className="type-small font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                      {m.phase}
-                    </span>
+                    <TagChip>{m.phase}</TagChip>
                   </div>
                   <p className="text-sm text-muted-foreground">{m.event}</p>
                 </div>
@@ -352,46 +351,44 @@ const Step3Timeline: React.FC = () => {
 }
 
 const Step4WhoNeedsToAct: React.FC = () => {
-  const sectors = [
+  const sectors: Array<{
+    name: string
+    urgency: 'Critical' | 'High' | 'Medium'
+    reason: string
+  }> = [
     {
       name: 'Finance & Banking',
       urgency: 'Critical',
       reason:
         'Payment systems, inter-bank transfers, and channels protecting customer data rely on RSA or elliptic-curve cryptography for key establishment and digital signatures.',
-      color: 'text-destructive',
     },
     {
       name: 'Government & Defense',
       urgency: 'Critical',
       reason:
         'Classified data has decades-long sensitivity. HNDL attacks are an active concern today.',
-      color: 'text-destructive',
     },
     {
       name: 'Healthcare',
       urgency: 'High',
       reason:
         'Some health data stays sensitive for decades; this lesson assumes a long-lived sensitivity as an illustration, not a retention rule. HIPAA sets no medical-record retention period (state law generally does) and its encryption specification names no algorithm, so use your own risk assessment and the retention rules that apply to you.',
-      color: 'text-status-warning',
     },
     {
       name: 'Telecommunications',
       urgency: 'High',
       reason: '5G infrastructure uses ECC for subscriber identity protection (SUCI).',
-      color: 'text-status-warning',
     },
     {
       name: 'Blockchain & Crypto',
       urgency: 'High',
       reason:
         'Both Bitcoin and Ethereum use ECDSA on the secp256k1 curve, whose signing keys a sufficiently large, fault-tolerant quantum computer could recover if one is built.',
-      color: 'text-status-warning',
     },
     {
       name: 'IoT & Automotive',
       urgency: 'Medium',
       reason: 'Long device lifecycles mean firmware signing must be PQC-ready now.',
-      color: 'text-secondary',
     },
   ]
 
@@ -406,9 +403,9 @@ const Step4WhoNeedsToAct: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {sectors.map((s) => (
           <div key={s.name} className="glass-panel-row p-4">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between gap-2 mb-2">
               <h4 className="type-block-title">{s.name}</h4>
-              <span className={`text-xs font-bold ${s.color}`}>{s.urgency}</span>
+              <Chip family="severity" word={s.urgency} />
             </div>
             <p className="text-sm text-muted-foreground">{s.reason}</p>
           </div>

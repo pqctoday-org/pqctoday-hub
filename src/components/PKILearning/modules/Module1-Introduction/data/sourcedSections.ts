@@ -17,6 +17,11 @@ const EO_14412 = {
   edition:
     'Executive Order 14412, Securing the Nation Against Advanced Cryptographic Attacks, 2026-06',
 }
+const OMB_M_26_15 = {
+  sourceId: 'OMB-M-26-15',
+  edition:
+    'OMB Memorandum M-26-15 — Execution of the Migration to Post-Quantum Cryptography, 2026-06',
+}
 const IR_8547 = {
   sourceId: 'NIST IR 8547',
   edition: 'Transition to Post-Quantum Cryptography Standards, 2026-10',
@@ -40,6 +45,10 @@ const PLACES: Record<string, Place> = {
   'WN-01': {
     ...EO_14412,
     locator: 'Paragraph directing OMB guidance to agencies, items (ii) and (iii)',
+  },
+  'WN-12': {
+    ...OMB_M_26_15,
+    locator: 'Section 3.D Plan Submission, PDF pp. 4–5',
   },
   'WN-02': { ...IR_8547, locator: 'Section 4 PQC Standards Transition Timeline, PDF p. 20' },
   'WN-03': {

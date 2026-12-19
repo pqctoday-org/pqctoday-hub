@@ -139,7 +139,8 @@ export const SOURCE_CLAIMS = {
     id: 'SC-2.9b',
     text: 'RFC 9909 specifies the conventions for using SLH-DSA in the X.509 Public Key Infrastructure.',
     sourceId: 'RFC-9909',
-    edition: 'Profile for Use of SLH-DSA in the Internet X.509 PKI',
+    edition:
+      'Internet X.509 Public Key Infrastructure -- Algorithm Identifiers for the Stateless Hash-Based Digital Signature Algorithm (SLH-DSA)',
     locator: 'Abstract',
   },
   'SC-2.9c': {
@@ -154,7 +155,7 @@ export const SOURCE_CLAIMS = {
     text: 'RFC 9980 (June 2026) defines a post-quantum public key algorithm extension for OpenPGP, extending RFC 9580; for signatures it specifies the composite schemes ML-DSA-65+Ed25519 (MUST) and ML-DSA-87+Ed448 (SHOULD), and the standalone SLH-DSA schemes (MAY).',
     sourceId: 'RFC 9980',
     edition: 'RFC 9980, June 2026',
-    locator: 'Abstract; 5 Algorithm Specifications',
+    locator: 'Abstract; 2.1 Algorithm Specifications',
   },
   'SC-2.11': {
     id: 'SC-2.11',
@@ -182,7 +183,7 @@ export const SOURCE_CLAIMS = {
     text: "The TUF specification (version 1.0.37) names four fundamental top-level roles, root, targets, snapshot and timestamp, plus one optional top-level role, mirrors; all roles can use one or more keys and require a threshold of signatures of the role's keys to trust a metadata file; the root role delegates trust to the keys of the other top-level roles; and the framework should provide means to minimize the impact of key compromise.",
     sourceId: 'TUF-Specification-v1-0-37',
     edition: 'The Update Framework Specification 1.0.37, 8 Oct 2026',
-    locator: '5 Roles and metadata; goals',
+    locator: '2.1 Roles and PKI; 1.5 Goals',
   },
   'SC-3.4': {
     id: 'SC-3.4',

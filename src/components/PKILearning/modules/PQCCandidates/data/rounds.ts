@@ -70,7 +70,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
   },
   {
     id: 'sig-round-1-2023',
-    date: '2023-09-01',
+    date: '2023-07-01',
     kind: 'milestone',
     title: 'Signature on-ramp Round 1 begins',
     detail: '40 submissions accepted for evaluation. First public cryptanalysis period opens.',
@@ -89,25 +89,16 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
     kind: 'selection',
     title: 'NIST IR 8528 — Round 2 selection',
     detail:
-      '14 of 40 first-round submissions advance to Round 2: CROSS, FAEST, HAWK, LESS, MAYO, Mirath, MQOM, PERK, QR-UOV, RYDE, SDitH, SNOVA, SQIsign, UOV. NIST cites security, performance, implementation characteristics, and IP as the four evaluation axes.',
+      '14 of 40 first-round submissions advance to Round 2: CROSS, FAEST, HAWK, LESS, MAYO, Mirath, MQOM, PERK, QR-UOV, RYDE, SDitH, SNOVA, SQIsign, UOV. NIST cites three broad criteria: security, cost and performance, and algorithm and implementation characteristics.',
   },
   {
     id: 'wedge-attack-2025',
-    date: '2025-01-15',
+    date: '2025-01-01',
     kind: 'cryptanalysis',
     title: 'Ran wedge attack on UOV (char 2)',
     detail:
-      'Exterior-product attack exposes hidden oil subspace in characteristic-2 UOV instances. 3 of 4 UOV parameter sets fall below security target; MAYO-2 loses ~30 bits; most SNOVA parameter sets broken.',
+      'Exterior-product attack exposes hidden oil subspace in characteristic-2 UOV instances. Security margins drop on 3 of 4 UOV parameter sets; MAYO-2 loses ~30 bits. (A later small-field attack pushes the UOV sets below target; a wedge variant breaks most SNOVA sets.)',
     affects: ['uov', 'mayo', 'snova'],
-  },
-  {
-    id: 'furue-ikematsu-2025',
-    date: '2025-03-10',
-    kind: 'cryptanalysis',
-    title: 'Furue–Ikematsu small-field attack',
-    detail:
-      'Independent attack exploiting small-field characteristics in UOV pushes uov-Ip, uov-III, uov-V further below their advertised security strengths.',
-    affects: ['uov'],
   },
   {
     id: 'hqc-kem-alternate-2025',
@@ -134,6 +125,15 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
     detail:
       "HAWK team addresses an omSVP-definition discrepancy with a refined formulation. smLIP advances do not currently apply to HAWK's cyclotomic number fields.",
     affects: ['hawk'],
+  },
+  {
+    id: 'furue-ikematsu-2026',
+    date: '2026-01-01',
+    kind: 'cryptanalysis',
+    title: 'Furue–Ikematsu small-field attack',
+    detail:
+      'Independent attack exploiting small-field characteristics in UOV pushes uov-Ip, uov-III, uov-V further below their advertised security strengths.',
+    affects: ['uov'],
   },
   {
     id: 'sig-round-3-selection',

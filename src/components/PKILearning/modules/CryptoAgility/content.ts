@@ -3,9 +3,11 @@
  * Structured content for the CryptoAgility module.
  */
 import type { ModuleContent } from '@/types/ModuleContentTypes'
-import { CNSA_2_0 } from '@/data/regulatoryTimelines'
+import { CNSA_2_0, EO_14412 } from '@/data/regulatoryTimelines'
 import {
   CNSA_2022_PREFERRED_LABEL,
+  CNSA_ACQUISITION_LABEL,
+  CNSA_MANDATE_LABEL,
   CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 import { getAlgorithm } from '@/data/algorithmProperties'
@@ -13,9 +15,9 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'crypto-agility',
-  version: '1.0.1',
+  version: '1.1.0',
   lastReviewed: '2026-08-18',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('NIST SP 800-208'),
@@ -49,6 +51,15 @@ export const content: ModuleContent = {
     // 2026-10-16: the Introduction now quotes the CSWP 39upd1 definition of crypto agility
     // (it replaced a quote attributed to NIST IR 8547 that the IR does not contain).
     getStandard('NIST CSWP 39'),
+    getStandard('NIST SP 800-53'),
+    getStandard('COMMON-CRITERIA'),
+    getStandard('NIST SP 800-207'),
+    getStandard('ANSSI-s-views-on-crypto-agility'),
+    getStandard('CCCS-ITSAP40018'),
+    getStandard('RFC-10024'),
+    getStandard('RFC 10042'),
+    getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('OMB-M-26-15'),
   ],
 
   algorithms: [
@@ -70,7 +81,27 @@ export const content: ModuleContent = {
       year: CNSA_2_0.softwarePreferred,
       source: 'CNSA 2.0',
     },
+    {
+      label: CNSA_ACQUISITION_LABEL,
+      year: CNSA_2_0.networkingRequired,
+      source: 'CNSA 2.0',
+    },
     { label: CNSA_PHASE_OUT_LABEL, year: CNSA_2_0.softwareExclusive, source: 'CNSA 2.0' },
+    {
+      label: CNSA_MANDATE_LABEL,
+      year: CNSA_2_0.networkingExclusive,
+      source: 'CNSA 2.0',
+    },
+    {
+      label: 'EO 14412 / OMB M-26-15: federal civilian agency key establishment on PQC',
+      year: EO_14412.keyEstablishment,
+      source: 'EO 14412 / OMB M-26-15',
+    },
+    {
+      label: 'EO 14412 / OMB M-26-15: federal civilian agency digital signatures on PQC',
+      year: EO_14412.digitalSignatures,
+      source: 'EO 14412 / OMB M-26-15',
+    },
   ],
 
   narratives: {

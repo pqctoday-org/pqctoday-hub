@@ -16,7 +16,12 @@
 //
 // Venue: `*.local.test.ts` — local gate only, not CI.
 import { describe, it, expect } from 'vitest'
-import { newModule, runOpenssl, writeFile } from '../../../test/kat/openssl-driver'
+import {
+  BUNDLED_OPENSSL_VERSION,
+  newModule,
+  runOpenssl,
+  writeFile,
+} from '../../../test/kat/openssl-driver'
 import { parseOpensslArgs } from '../worker/commandParser'
 import {
   parseProviders,
@@ -43,7 +48,7 @@ describe('algorithmListParser — parses the real openssl list output', () => {
 
     expect(byKey.default, raw).toBeTruthy()
     expect(byKey.default.reportedStatus).toBe('active')
-    expect(byKey.default.version).toBe('3.6.3')
+    expect(byKey.default.version).toBe(BUNDLED_OPENSSL_VERSION)
 
     expect(byKey.pkcs11, raw).toBeTruthy()
     expect(byKey.pkcs11.reportedStatus).toBe('active')

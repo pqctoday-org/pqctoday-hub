@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { vpnExchangeLabel } from './exchangeDescription'
+import { authKeyLabel } from './authKeys'
 /**
  * Export the current VPN simulator configuration as a downloadable bundle.
  * Produces a .zip containing strongswan.conf, ipsec.conf / swanctl.conf,
@@ -49,8 +50,8 @@ Exported from the pqctoday-hub PKCS#11 VPN simulator.
 
 - IKE mode: \`${cfg.mode}\`
 - Auth mode: \`${cfg.authMode}\`
-- Initiator signature: ${cfg.clientAlg === 'RSA' ? cfg.clientClassAlg : `ML-DSA-${cfg.clientSize}`}
-- Responder signature: ${cfg.serverAlg === 'RSA' ? cfg.serverClassAlg : `ML-DSA-${cfg.serverSize}`}
+- Initiator signature: ${authKeyLabel(cfg.clientAlg, cfg.clientSize, cfg.clientClassAlg)}
+- Responder signature: ${authKeyLabel(cfg.serverAlg, cfg.serverSize, cfg.serverClassAlg)}
 - MTU: ${cfg.mtu}
 - Fragmentation: ${cfg.allowFragmentation ? 'enabled' : 'disabled'}
 
@@ -108,9 +109,10 @@ the simulator does, not whether the result is safe to run. It is not.
   required. The ML-KEM IKEv2 Key Exchange Method IDs (35/36/37) are
   IANA-assigned.
 - ML-DSA certificate OIDs follow RFC 9881 (ML-DSA in X.509) — verify your
-  peer strongSwan understands these OIDs before deploying. ML-DSA as an
-  IKEv2 AUTH method (draft-sfluhrer-ipsecme-ikev2-mldsa) has no IANA
-  assignment yet.
+  peer strongSwan understands these OIDs before deploying. ML-DSA signs
+  IKE_AUTH through the existing Digital Signature method (RFC 7427), as
+  set out in draft-ietf-ipsecme-ikev2-pqc-auth (RFC Editor queue); no new
+  IANA assignment is needed.
 
 Generated ${new Date().toISOString()}.
 `

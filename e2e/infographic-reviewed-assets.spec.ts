@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
-import { INFOGRAPHIC_IMAGE_REVISIONS } from '../src/data/infographicImageRevisions'
+import {
+  INFOGRAPHIC_IMAGE_REVISIONS,
+  NONTECH_INFOGRAPHIC_IMAGE_REVISIONS,
+} from '../src/data/infographicImageRevisions'
 import { INFOGRAPHIC_SAMPLE_ASSUMPTIONS } from '../src/data/infographicSampleAssumptions'
 
 test.beforeEach(async ({ page }) => {
@@ -32,6 +35,13 @@ for (const width of [1280, 390]) {
           .scrollIntoViewIfNeeded()
         const open = page.getByRole('button', { name: 'Open infographic full size', exact: true })
         await expect(open).toBeVisible({ timeout: 25000 })
+        // A lesson with two posters opens on the plain-language one; the reviewed picture checked here is the technical one.
+        if (id in NONTECH_INFOGRAPHIC_IMAGE_REVISIONS) {
+          await page
+            .getByTestId('poster-variant-switch')
+            .getByText('Technical', { exact: true })
+            .click()
+        }
         const image = page.locator('figure').getByRole('img')
         await expect(image).toHaveAttribute(
           'src',

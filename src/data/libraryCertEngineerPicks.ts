@@ -33,9 +33,9 @@ export const LIBRARY_CERT_ENGINEER_PICKS: readonly LibraryCertEngineerPick[] = [
       'How a KEM such as ML-KEM must be implemented and used, whichever certification route applies. Start with §3 (requirements for secure KEM implementations) and §4.6 (combining a post-quantum and a classical KEM).',
   },
   {
-    referenceId: 'EUCC v2.0 ACM',
-    label: 'ECCG Agreed Cryptographic Mechanisms v2.0',
+    referenceId: 'ECCG-Agreed-Cryptographic-Mechanisms-version-3',
+    label: 'ECCG Agreed Cryptographic Mechanisms v3.0',
     blurb:
-      'Which post-quantum mechanisms the EU certification route (EUCC) accepts, and on what conditions. Start with §1.4 (post-quantum cryptography and hybrid use), then the ML-KEM, ML-DSA and SLH-DSA rows in §5 with their notes on hybridisation and parameter sizes. ENISA lists version 2 as applicable; version 3 is still a draft.',
+      'Which post-quantum mechanisms the EU certification route (EUCC) accepts, and on what conditions. Start with §1.4 (post-quantum cryptography and hybrid use), then the ML-KEM, ML-DSA and SLH-DSA rows in §5 with their notes on hybridisation and parameter sizes. ENISA lists version 3 (published 3 December 2026) as applicable; version 2 is archived.',
   },
 ] as const

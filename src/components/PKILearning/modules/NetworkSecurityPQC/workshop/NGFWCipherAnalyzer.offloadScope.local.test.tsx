@@ -126,7 +126,7 @@ describe('NGFW explicit selected-algorithm sample offload assumption', () => {
     expect(text).toHaveTextContent('5,000 × 0.72 = 3,600')
     expect(text).toHaveTextContent('500,000 × 0.72 = 360,000')
     expect(text).toHaveTextContent('apply 0.90 and obtain 450,000')
-    fireEvent.click(screen.getAllByRole('button', { name: /Load.*Run/ })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ })[0])
     expect(config).toHaveBeenCalledWith({ step: 0 })
     expect(navigate).toHaveBeenCalledOnce()
     view.unmount()

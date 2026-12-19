@@ -27,7 +27,7 @@ describe('sample capacity interpretation', () => {
       'href',
       'https://etcd.io/docs/v3.5/dev-guide/limit/'
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Open Step 5' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open step 5' }))
     expect(configure).toHaveBeenCalledWith({ step: 4 })
     expect(navigate).toHaveBeenCalledOnce()
   })

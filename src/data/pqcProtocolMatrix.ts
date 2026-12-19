@@ -53,7 +53,7 @@
 import type { Freshness } from './contentFreshness'
 
 /** ISO date of the last manual update to PROTOCOL_MATRIX below. */
-export const PROTOCOL_MATRIX_LAST_UPDATED = '2026-12-05'
+export const PROTOCOL_MATRIX_LAST_UPDATED = '2026-12-18'
 
 /**
  * Structured freshness for the content-freshness manifest — pairs the snapshot
@@ -506,50 +506,54 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     latestDraft: [
       {
         id: 'draft-harrison-sshm-mlkem',
-        title: 'draft-harrison-sshm-mlkem — Pure ML-KEM KEX for SSH',
+        title:
+          'draft-harrison-sshm-mlkem-03 — Pure ML-KEM KEX for SSH (mlkem512-sha256, mlkem768-sha256, mlkem1024-sha384)',
         url: 'https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/',
-        date: '2026-02',
+        date: '2026-11-22',
       },
       {
         id: 'draft-sfluhrer-ssh-mldsa',
-        title: 'draft-sfluhrer-ssh-mldsa — ML-DSA Authentication for SSH',
+        title:
+          'draft-sfluhrer-ssh-mldsa-08 — ML-DSA Authentication for SSH (ssh-mldsa-44, ssh-mldsa-65, ssh-mldsa-87)',
         url: 'https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/',
-        date: '2026-01',
+        date: '2026-08-28',
       },
       {
         id: 'draft-josefsson-ssh-sphincs',
-        title: 'draft-josefsson-ssh-sphincs — SLH-DSA Authentication for SSH',
+        title:
+          'draft-josefsson-ssh-sphincs-02 — SLH-DSA Authentication for SSH (expired Internet-Draft; names not IANA-registered)',
         url: 'https://datatracker.ietf.org/doc/draft-josefsson-ssh-sphincs/',
-        date: '2025-11',
+        date: '2026-05-06',
       },
       {
         id: 'draft-ietf-sshm-composite-sigs',
         title:
-          'draft-ietf-sshm-composite-sigs — Post-Quantum Composite Signatures in SSH (WG-adopted; was draft-miller-sshm-composite-sigs)',
+          'draft-ietf-sshm-composite-sigs-01 — Post-Quantum Composite Signatures in SSH (WG document; ssh-mldsa44-ed25519, ssh-mldsa87-p384; was draft-miller-sshm-composite-sigs)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/',
-        date: '2026-08-21',
+        date: '2026-11-17',
       },
       {
-        id: 'draft-becker-cnsa2-ssh-profile-07',
+        id: 'draft-becker-cnsa2-ssh-profile-08',
         title:
-          'draft-becker-cnsa2-ssh-profile-07 — CNSA 2.0 Profile for SSH (Independent Submission, sent to the RFC Editor)',
+          'draft-becker-cnsa2-ssh-profile-08 — CNSA 2.0 Profile for SSH (Independent Submission, with the RFC Editor; would obsolete RFC 9212)',
         url: 'https://datatracker.ietf.org/doc/draft-becker-cnsa2-ssh-profile/',
-        date: '2026-10-30',
+        date: '2026-12-03',
       },
     ],
     dimensions: {
       pureKem: {
         value: 'draft',
         stage: 'individual-draft',
-        stageNote: 'Internet-Draft',
-        note: 'ML-KEM-1024 required by CNSA 2.0 SSH profile from 2027 (Independent Submission track).',
+        stageNote:
+          'Individual Internet-Draft (draft-harrison-sshm-mlkem-03, 2026-11-22), not adopted by the SSHM working group. Its three method names are in the IANA SSH key exchange registry as MAY.',
+        note: 'Method names: mlkem512-sha256, mlkem768-sha256, mlkem1024-sha384. The CNSA 2.0 SSH profile (draft-becker-cnsa2-ssh-profile-08, Independent Submission) requires mlkem1024-sha384 and allows no other key exchange. Stock OpenSSH 10.6 does not implement pure ML-KEM.',
         refs: [
           {
             kind: 'draft',
             id: 'draft-harrison-sshm-mlkem',
             title: 'Pure ML-KEM KEX for SSH',
             url: 'https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/',
-            publishedOn: '2026-02',
+            publishedOn: '2026-11-22',
           },
         ],
       },
@@ -557,7 +561,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'rfc',
         stage: 'rfc-published',
         stageNote:
-          'RFC 9941 (sntrup761 hybrid) published 2026-04; the ML-KEM hybrid key exchange was published as RFC 10042 (Informational) in August 2026.',
+          'RFC 9941 (sntrup761x25519-sha512, Informational) published 2026-04. RFC 10042 (Informational, August 2026) defines three ML-KEM hybrids: mlkem768x25519-sha256, mlkem768nistp256-sha256 and mlkem1024nistp384-sha384. All four names are in the IANA registry as SHOULD.',
+        note: 'OpenSSH implements sntrup761x25519-sha512 and mlkem768x25519-sha256; stock OpenSSH 10.6 does not implement the two NIST-curve hybrids of RFC 10042.',
         refs: [
           {
             kind: 'rfc',
@@ -580,21 +585,23 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       pureSig: {
         value: 'draft',
         stage: 'individual-draft',
-        stageNote: 'Internet-Drafts (individual)',
+        stageNote:
+          'ML-DSA: draft-sfluhrer-ssh-mldsa-08 (2026-08-28), an active individual Internet-Draft; ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87 are in the IANA SSH public key registry. SLH-DSA: draft-josefsson-ssh-sphincs-02 has expired and its names are not registered.',
+        note: 'Stock OpenSSH 10.6 has no standalone ML-DSA or SLH-DSA keys; its only post-quantum signature is the composite ssh-mldsa44-ed25519. The CNSA 2.0 SSH profile requires ML-DSA-87 for host and user authentication.',
         refs: [
           {
             kind: 'draft',
             id: 'draft-sfluhrer-ssh-mldsa',
             title: 'ML-DSA Authentication for SSH',
             url: 'https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/',
-            publishedOn: '2026-01',
+            publishedOn: '2026-08-28',
           },
           {
             kind: 'draft',
             id: 'draft-josefsson-ssh-sphincs',
-            title: 'SLH-DSA Authentication for SSH',
+            title: 'SLH-DSA Authentication for SSH (expired Internet-Draft)',
             url: 'https://datatracker.ietf.org/doc/draft-josefsson-ssh-sphincs/',
-            publishedOn: '2025-11',
+            publishedOn: '2026-05-06',
           },
         ],
       },
@@ -602,8 +609,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          'Verified live 2026-09-01: the individual submission was adopted by the SSHM working group and replaced by draft-ietf-sshm-composite-sigs (WG document, IESG state "I-D Exists"). Was individual-draft.',
-        note: 'Composite ML-DSA+Ed25519 host-key authentication track; the CNSA 2.0 SSH profile (Independent Submission) also touches composite-sig host-key semantics. OpenSSH 10.4 (2026-07-06) shipped the first implementation — experimental, opt-in support for mldsa44-ed25519 host keys and user auth (ssh-keygen -t mldsa44-ed25519; not enabled by default).',
+          'Verified live 2026-12-18: draft-ietf-sshm-composite-sigs-01 is an SSHM working group document (IESG state "I-D Exists"); it replaced the earlier individual submission.',
+        note: 'draft-ietf-sshm-composite-sigs-01 (2026-11-17) defines ssh-mldsa44-ed25519 (ML-DSA-44 + Ed25519) and ssh-mldsa87-p384 (ML-DSA-87 + ECDSA P-384); both names are in the IANA SSH public key registry. OpenSSH 10.4 (2026-07-06) shipped experimental, opt-in support under a vendor-suffixed name; OpenSSH 10.6 (2026-10-06) enabled ssh-mldsa44-ed25519 under its final name (keys from the experimental version must be regenerated), and 10.6p2 (2026-11-05) allowed it as a CA signature algorithm. A second, individual proposal exists (draft-sun-ssh-composite-sigs).',
         refs: [
           {
             kind: 'draft',
@@ -611,7 +618,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             title:
               'Post-Quantum Composite Signatures in SSH (WG document; was draft-miller-sshm-composite-sigs)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/',
-            publishedOn: '2026-08-21',
+            publishedOn: '2026-11-17',
+          },
+          {
+            kind: 'draft',
+            id: 'draft-sun-ssh-composite-sigs',
+            title:
+              'Composite ML-DSA signatures for SSH (individual Internet-Draft, a second proposal)',
+            url: 'https://datatracker.ietf.org/doc/draft-sun-ssh-composite-sigs/',
           },
           {
             kind: 'rfc',
@@ -629,7 +643,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         productId: 'openssh',
         name: 'OpenSSH',
         versionNote:
-          '10.0+ (mlkem768x25519 default KEX); 10.4 (2026-07-06) adds experimental opt-in composite ML-DSA-44+Ed25519 signatures',
+          '10.0+ (mlkem768x25519 default KEX); 10.6 (2026-10-06) enables the composite ssh-mldsa44-ed25519 signature algorithm (experimental since 10.4); 10.6p2 allows it for CA signatures',
       },
     ],
     commercialLibraries: [
@@ -646,14 +660,16 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           pureKem: 'full',
           hybridKem: 'full',
           pureSig: 'full',
-          hybridSig: 'none',
+          hybridSig: 'full',
         },
+        pureKemNote:
+          'Modeled only: stock OpenSSH has no pure ML-KEM key exchange, so the tool shows token operations and message sizes, not an OpenSSH run.',
       },
     ],
     liveDeployments: [
       {
         provider: 'OpenSSH',
-        what: 'mlkem768x25519-sha256 default key exchange since OpenSSH 10.0 (added in 9.9); 10.1+ warns on non-PQ KEX',
+        what: 'mlkem768x25519-sha256 default key exchange since OpenSSH 10.0 (added in 9.9); the client warns on non-PQ KEX from 10.1 and the server logs it from 10.6 (WarnWeakCrypto)',
         since: '2025-04',
         referenceUrl: 'https://www.openssh.com/pq.html',
       },
@@ -674,12 +690,12 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     recommended: true,
     recommendedReason:
-      'RFC 9941 published (April 2026) standardizes sntrup761x25519 — the hybrid GitHub SSH runs; mlkem768x25519 ships by default in OpenSSH 10.0 and is offered by AWS Transfer Family.',
+      'RFC 9941 (April 2026) specifies sntrup761x25519, the hybrid GitHub SSH runs; RFC 10042 (August 2026) specifies mlkem768x25519, the OpenSSH default since 10.0 and offered by AWS Transfer Family.',
     sources: [
       {
         label: 'OpenSSH release notes',
         url: 'https://www.openssh.com/releasenotes.html',
-        note: 'mlkem768x25519 default since 10.0 (Apr 2025); 10.4 (2026-07-06) adds experimental composite ML-DSA-44+Ed25519 signatures (opt-in)',
+        note: 'mlkem768x25519 default since 10.0 (Apr 2025); composite ssh-mldsa44-ed25519 signatures experimental in 10.4 (2026-07-06), enabled in 10.6 (2026-10-06), CA signatures in 10.6p2 (2026-11-05)',
       },
       {
         label: 'IETF SSHM working group documents',
@@ -1237,7 +1253,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         toolName: 'Hybrid Certificate Workshop',
         // Restored to 'full' 2026-09-30 after the refresh: every format is built
         // to its standard and checked by hybridCertConformance.test.ts (@noble +
-        // OpenSSL 3.6.3), and the browser smoke (e2e/hybrid-cert-formats.local
+        // OpenSSL 4.1.1), and the browser smoke (e2e/hybrid-cert-formats.local
         // .spec.ts) confirms Generate All, cancel and key cleanup in the page.
         testability: {
           pureKem: 'full',
@@ -1248,7 +1264,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         pureKemNote:
           'Issues an ML-KEM-768 end-entity certificate from an ML-DSA-65 workshop CA, with keyUsage keyEncipherment; the chain is verified independently.',
         hybridKemNote:
-          'Encodes a composite ML-KEM public key in a CA-issued certificate and verifies the chain. The card does not run encapsulation or decapsulation, and OpenSSL 3.6.3 cannot parse the composite key.',
+          'Encodes a composite ML-KEM public key in a CA-issued certificate and verifies the chain. The card does not run encapsulation or decapsulation, and OpenSSL 4.1.1 cannot parse the composite key.',
         pureSigNote:
           'Issues ML-DSA-65 and SLH-DSA end-entity certificates from workshop CAs; signatures and chains are verified independently.',
         hybridSigNote:
@@ -1262,8 +1278,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           'The certificate command only self-signs (req -x509), and an ML-KEM key cannot sign, so no ML-KEM certificate can be issued here.',
         pureSigNote:
           'Generates an ML-DSA or SLH-DSA key and self-signs a certificate from it (req -x509); no CA chain is built.',
-        hybridKemNote: 'Stock OpenSSL 3.6.3 registers no composite algorithms.',
-        hybridSigNote: 'Stock OpenSSL 3.6.3 registers no composite algorithms.',
+        hybridKemNote: 'Stock OpenSSL 4.1.1 registers no composite algorithms.',
+        hybridSigNote: 'Stock OpenSSL 4.1.1 registers no composite algorithms.',
       },
       {
         toolId: 'cert-capacity',
@@ -1473,7 +1489,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         toolName: 'S/MIME & CMS Workshop (Email Signing)',
         testability: { pureKem: 'full', hybridKem: 'none', pureSig: 'full', hybridSig: 'partial' },
         pureSigNote:
-          'ML-DSA-44/65/87 and SLH-DSA-SHA2-128s sign+verify via real OpenSSL 3.6 WASM CMS SignedData; toggle routes signing key through softhsmv3 PKCS#11 HSM — private key never enters the openssl process address space.',
+          'ML-DSA-44/65/87 and SLH-DSA-SHA2-128s sign+verify via real OpenSSL 4.1 WASM CMS SignedData; toggle routes signing key through softhsmv3 PKCS#11 HSM — private key never enters the openssl process address space.',
         pureKemNote:
           'ML-KEM-512/768/1024 encrypt+decrypt via CMS AuthEnvelopedData with KEMRecipientInfo; CA-issued cert flow for KEM-only keys. X25519 also exercised.',
         hybridSigNote:
@@ -1756,11 +1772,11 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       // "PQ KEMs for COSE" and no longer covers JOSE/JWE. JWE PQ encryption is
       // the HPKE pair below.
       {
-        id: 'draft-ietf-jose-pq-composite-sigs-06',
+        id: 'draft-ietf-jose-pq-composite-sigs-07',
         title:
-          'draft-ietf-jose-pq-composite-sigs-06 — PQ/T Hybrid Composite Signatures for JOSE and COSE',
+          'draft-ietf-jose-pq-composite-sigs-07 — PQ/T Hybrid Composite Signatures for JOSE and COSE',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/',
-        date: '2026-10-20',
+        date: '2026-11-23',
       },
       {
         id: 'draft-ietf-jose-hpke-encrypt-22',
@@ -1933,7 +1949,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           // Names the revision explicitly: this says what the tool was verified against,
           // not which revision is current. Bump only together with the implementation
           // and the fixture.
-          "All seven composite algorithms per draft-ietf-jose-pq-composite-sigs-06, verified against that draft's published Appendix A.1 JOSE examples. Work-in-progress draft.",
+          "All five composite algorithms per draft-ietf-jose-pq-composite-sigs-07, verified against that draft's published Appendix A.1 JOSE examples. Work-in-progress draft.",
       },
     ],
     liveDeployments: [],
@@ -2085,9 +2101,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         pureKemNote:
           'ML-KEM-768 key generation + encapsulation/decapsulation drives the RFC 9810 encrCert POP round-trip; full CMP KUR PKIMessage wrap is illustrative.',
         hybridKemNote:
-          'Composite KEM (draft-ietf-lamps-pq-composite-kem) deferred — awaiting composite provider support; stock OpenSSL 3.6.3 registers no composite algorithms (verified 2026-08-17).',
+          'Composite KEM (draft-ietf-lamps-pq-composite-kem) deferred — awaiting composite provider support; stock OpenSSL 4.1.1 registers no composite algorithms (verified 2026-12-18).',
         hybridSigNote:
-          'Composite sigs (RFC 10073) deferred — awaiting composite provider support; stock OpenSSL 3.6.3 registers no composite algorithms (verified 2026-08-17).',
+          'Composite sigs (RFC 10073) deferred — awaiting composite provider support; stock OpenSSL 4.1.1 registers no composite algorithms (verified 2026-12-18).',
       },
     ],
     liveDeployments: [
@@ -2534,13 +2550,19 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         id: 'RFC-9867',
         title: 'RFC 9867 — PSK Mixing in IKE_INTERMEDIATE / CREATE_CHILD_SA',
         url: 'https://datatracker.ietf.org/doc/html/rfc9867',
-        date: '2025',
+        date: '2025-11',
       },
       {
         id: 'RFC-9242',
         title: 'RFC 9242 — IKE_INTERMEDIATE Exchange',
         url: 'https://datatracker.ietf.org/doc/html/rfc9242',
         date: '2022-05',
+      },
+      {
+        id: 'RFC-9329',
+        title: 'RFC 9329 — TCP Encapsulation of IKE and IPsec Packets',
+        url: 'https://datatracker.ietf.org/doc/html/rfc9329',
+        date: '2022-11',
       },
     ],
     latestDraft: [
@@ -2556,13 +2578,49 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         title:
           'draft-ietf-ipsecme-ikev2-pqc-auth-12 — PQ Authentication in IKEv2 (RFC Editor Queue)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/',
-        date: '2026-08-20',
+        date: '2026-08-21',
+      },
+      {
+        id: 'draft-ietf-ipsecme-ikev2-downgrade-prevention-08',
+        title:
+          'draft-ietf-ipsecme-ikev2-downgrade-prevention-08 — Downgrade Prevention for IKEv2 (RFC Editor Queue)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-downgrade-prevention/',
+        date: '2026-07-01',
+      },
+      {
+        id: 'draft-ietf-ipsecme-pq-hybrid-auth-01',
+        title:
+          'draft-ietf-ipsecme-pq-hybrid-auth-01 — Use of Composite Signatures in IKEv2 (IPSECME WG document)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/',
+        date: '2026-11-02',
+      },
+      {
+        id: 'draft-ietf-ipsecme-hybrid-kem-ikev2-frodo-03',
+        title:
+          'draft-ietf-ipsecme-hybrid-kem-ikev2-frodo-03 — Post-quantum Key Exchange in IKEv2 with FrodoKEM (IPSECME WG document)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-hybrid-kem-ikev2-frodo/',
+        date: '2026-08-11',
+      },
+      {
+        id: 'draft-guthrie-cnsa2-ipsec-profile-06',
+        title:
+          'draft-guthrie-cnsa2-ipsec-profile-06 — CNSA 2.0 Profile for IPsec (Independent Submission, with the RFC Editor)',
+        url: 'https://datatracker.ietf.org/doc/draft-guthrie-cnsa2-ipsec-profile/',
+        date: '2026-12-08',
+      },
+      {
+        id: 'draft-reddy-ipsecme-ikev2-hqc-00',
+        title:
+          'draft-reddy-ipsecme-ikev2-hqc-00 — Post-Quantum Key Exchange with HQC in IKEv2 (individual draft)',
+        url: 'https://datatracker.ietf.org/doc/draft-reddy-ipsecme-ikev2-hqc/',
+        date: '2026-10-24',
       },
       {
         id: 'draft-hu-ipsecme-pqt-hybrid-auth',
-        title: 'draft-hu-ipsecme-pqt-hybrid-auth — PQ/T Hybrid Authentication for IKEv2',
+        title:
+          'draft-hu-ipsecme-pqt-hybrid-auth-05 — PQ/T Hybrid Authentication for IKEv2 (individual draft; the working-group document above carries this work)',
         url: 'https://datatracker.ietf.org/doc/draft-hu-ipsecme-pqt-hybrid-auth/',
-        date: '2026-04',
+        date: '2026-06-26',
       },
     ],
     dimensions: {
@@ -2590,7 +2648,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         note: 'Same draft as Pure KEM. No standalone RFC for hybrid KEM in IKEv2 (corrects an earlier mis-encoding to "rfc"). RFC 9370 multi-KE framework + draft-ietf-ipsecme-ikev2-mlkem together define the hybrid binding; the binding draft itself is still in the RFC Editor queue, matching Pure KEM. An IPSECME working-group draft defines FrodoKEM key exchange for IKEv2, and FrodoKEM is not a NIST-standardized algorithm.',
         deploymentPosture: 'production',
         deploymentNote:
-          'Cisco, Fortinet, Cloudflare, Palo Alto have shipped hybrid IKEv2 with multi-KE + ML-KEM in production while the binding draft is at IESG.',
+          'Cloudflare IPsec, Fortinet FortiOS 7.6.6 and later, Cisco 8000 Series branch connectors after version 26.1.1 and Palo Alto PAN-OS 12.1 and later ship hybrid IKEv2 with multi-KE + ML-KEM while the binding draft is in the RFC Editor queue. ML-KEM on Cisco Secure Firewall is still on the roadmap (see the deployments below).',
         refs: [
           {
             kind: 'draft',
@@ -2612,14 +2670,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'rfc-editor-queue',
         stageNote:
-          'Verified live 2026-09-01: draft-ietf-ipsecme-ikev2-pqc-auth has cleared IESG evaluation and is now in the RFC Editor queue, "Awaiting Editor Assignment" (revision -12, last updated 2026-08-31; OPSDIR review of -10 on 2026-08-04, SECDIR review of -10 on 2026-07-26, both clean). Supersedes the 2026-08-22 reading of "Submitted to IESG for Publication".',
+          'Verified live 2026-12-18: draft-ietf-ipsecme-ikev2-pqc-auth has cleared IESG evaluation and is in the RFC Editor queue (revision -12, published 2026-08-21; OPSDIR review of -10 on 2026-08-04, SECDIR review of -10 on 2026-07-26, both clean). Supersedes the 2026-08-22 reading of "Submitted to IESG for Publication".',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-ipsecme-ikev2-pqc-auth',
             title: 'PQ Authentication in IKEv2',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/',
-            publishedOn: '2026-08-20',
+            publishedOn: '2026-08-21',
           },
         ],
       },
@@ -2627,15 +2685,15 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          'draft-ietf-ipsecme-pq-hybrid-auth-00 is an IPSECME working-group document, published 2026-10-29',
-        note: 'The IPSECME working-group document specifies composite-signature authentication for IKEv2; an earlier individual submission by overlapping authors remains listed for context.',
+          'draft-ietf-ipsecme-pq-hybrid-auth-01 is an IPSECME working-group document (-00 published 2026-10-29, -01 on 2026-11-02)',
+        note: 'The IPSECME working-group document specifies composite-signature authentication for IKEv2; an earlier individual submission by overlapping authors remains listed for context. strongSwan 6.2.0 (2026-12-07) shipped the first open-source implementation of composite ML-DSA signatures for IKEv2 (compsigs plugin).',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-ipsecme-pq-hybrid-auth',
             title: 'Use of Composite Signatures in IKEv2 (IPSECME WG document)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/',
-            publishedOn: '2026-10-29',
+            publishedOn: '2026-11-02',
           },
           {
             kind: 'draft',
@@ -2643,7 +2701,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             title:
               'PQ/T Hybrid Authentication for IKEv2 (earlier individual draft by overlapping authors)',
             url: 'https://datatracker.ietf.org/doc/draft-hu-ipsecme-pqt-hybrid-auth/',
-            publishedOn: '2026-04',
+            publishedOn: '2026-06-26',
           },
           {
             kind: 'rfc',
@@ -2660,9 +2718,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         productId: 'strongswan',
         name: 'strongSwan',
-        versionNote: '6.0.1+ (ML-KEM + ML-DSA via plugin)',
+        versionNote:
+          '6.0.0+ (ML-KEM and RFC 9370 multiple key exchanges); 6.2.0 (2026-12-07) adds ML-DSA certificates and IKEv2 authentication, and composite signatures',
       },
-      { productId: 'libreswan', name: 'Libreswan' },
+      {
+        productId: 'libreswan',
+        name: 'Libreswan',
+        versionNote: '5.4+ (ML-KEM-768 with RFC 9370 additional key exchanges)',
+      },
     ],
     commercialLibraries: [
       { productId: 'cisco-ios-xe-pqc', name: 'Cisco IOS XE PQC' },
@@ -2732,7 +2795,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stage: 'experimental',
         stageNote:
           'Vendor/community technique (Rosenpass whitepaper, formally verified with ProVerif) — not an IETF or WireGuard-project standard',
-        note: "Rosenpass runs a separate handshake using Classic McEliece-460896 (static keys) and round-3 Kyber-512 (ephemeral keys), not FIPS 203 ML-KEM, and injects the combined shared secret into WireGuard's existing pre-shared-key (PSK) slot — an out-of-band combiner, not a change to the WireGuard wire protocol. Several VPN vendors ship equivalent WireGuard + ML-KEM hybrid combiners.",
+        note: "Rosenpass runs a separate handshake using Classic McEliece-460896 (static keys) and round-3 Kyber-512 (ephemeral keys), not FIPS 203 ML-KEM, and injects the combined shared secret into WireGuard's existing pre-shared-key (PSK) slot — an out-of-band combiner, not a change to the WireGuard wire protocol. Several VPN vendors ship equivalent WireGuard + ML-KEM hybrid combiners. Classic McEliece is under review: on 1 Oct 2026 the BSI advised against it in new developments while reporting no practical attack, and liboqs 0.17.0 (2026-12-09), the library Rosenpass takes it from, turns it off by default ahead of removing it in 0.18.0.",
         deploymentPosture: 'production',
         deploymentNote:
           'Mullvad ships this by default on all desktop platforms since Jan 2025; NordVPN, Surfshark, Windscribe, and IVPN ship comparable WireGuard + ML-KEM hybrid combiners.',
@@ -2744,6 +2807,20 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
               'Rosenpass: Formally Verified Post-Quantum Protocol for WireGuard (whitepaper; not an IETF or WireGuard-project standard)',
             url: 'https://rosenpass.eu/whitepaper.pdf',
             publishedOn: '2024-06',
+          },
+          {
+            kind: 'spec',
+            id: 'BSI Classic McEliece note',
+            title: 'BSI: Notes on recent developments concerning Classic McEliece',
+            url: 'https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Notes_Classic_McEliece.pdf?__blob=publicationFile&v=2',
+            publishedOn: '2026-10',
+          },
+          {
+            kind: 'spec',
+            id: 'liboqs 0.17.0',
+            title: 'liboqs 0.17.0 release notes (Classic McEliece disabled by default)',
+            url: 'https://github.com/open-quantum-safe/liboqs/releases/tag/0.17.0',
+            publishedOn: '2026-12',
           },
         ],
       },
@@ -2766,7 +2843,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         productId: 'rosenpass',
         name: 'Rosenpass',
-        versionNote: 'Rust daemon — ML-KEM + Classic McEliece PSK injection',
+        versionNote:
+          'Rust daemon — Classic McEliece-460896 + round-3 Kyber-512 PSK injection (not FIPS 203 ML-KEM)',
       },
       {
         productId: 'mullvad-vpn-app',

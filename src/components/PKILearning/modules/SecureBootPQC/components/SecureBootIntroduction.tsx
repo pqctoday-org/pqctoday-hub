@@ -14,6 +14,7 @@ import {
   formatVendorDate,
 } from '../data/secureBootProviderData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { LabTestsSummary } from './LabTestsSummary'
 import { TagChip, RoleButton } from '@/components/grammar'
@@ -70,6 +71,7 @@ const CALIPTRA_SPEC = findStandard(
   title: 'Caliptra: A Datacenter System on a Chip (SoC) Root of Trust (RoT)',
   deepLink: '/library?ref=Caliptra-A-Datacenter-System-on-a-Chip-SoC-Root-of-Trust-RoT',
 }
+const CALIPTRA_RTL = getStandard('Caliptra-RTL-v2.2.0')
 const ADAMS_MLDSA = findStandard(
   'ML-DSA-Documentation-Caliptra-2-1-Documentation-Adams-Bridge'
 ) ?? {
@@ -921,8 +923,9 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                 PCR signing and boot sections) and the{' '}
                 <LibCite std={ADAMS_MLDSA}>Adams Bridge ML-DSA page</LibCite>. All of this is from
                 the Caliptra 2.1 documentation; Caliptra 2.2, which the Tessera Chip Requirements
-                call for, is &ldquo;scheduled for release in December&rdquo; (Microsoft, 13 October
-                2026).
+                call for, was &ldquo;scheduled for release in December&rdquo; (Microsoft, 13 October
+                2026) and was released by the CHIPS Alliance on 15 December 2026 (
+                <LibCite std={CALIPTRA_RTL}>Caliptra RTL v2.2.0 Release</LibCite>).
               </p>
             </div>
           </div>
@@ -1016,7 +1019,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               title: 'Supply Chain Verification',
               icon: Shield,
               description:
-                'NIST SP 800-161r1 says the enterprise should ensure that code authentication mechanisms, such as digital signatures, are implemented to ensure the integrity of software, firmware, and information. Signing firmware manifests (SWID tags, SBOM attestations) with ML-DSA is one way to carry this out.',
+                'NIST SP 800-161r1-upd1 says the enterprise should ensure that code authentication mechanisms, such as digital signatures, are implemented to ensure the integrity of software, firmware, and information. Signing firmware manifests (SWID tags, SBOM attestations) with ML-DSA is one way to carry this out.',
             },
             {
               title: 'Firmware Update Pipeline',
@@ -1089,6 +1092,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           flows.
         </p>
       </div>
+      <RecordDecisionLink topic="hsm-choice" />
       <ReadingCompleteButton />
     </div>
   )

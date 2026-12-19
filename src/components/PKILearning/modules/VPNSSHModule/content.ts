@@ -9,8 +9,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'vpn-ssh-pqc',
   version: '1.0.1',
-  lastReviewed: '2026-08-23',
-  lastEdited: '2026-11-28',
+  lastReviewed: '2026-12-18',
+  lastEdited: '2026-12-18',
 
   // Expanded from a single line 2026-08-23. The one-line form is why the five
   // declarations below first landed in algorithms[] — an applier that looked for the
@@ -42,11 +42,34 @@ export const content: ModuleContent = {
     getStandard('draft-ietf-ipsecme-ikev2-mlkem-09'),
     // RFC 9329 (obsoletes RFC 8229): the reliable-transport route the limits section names
     getStandard('RFC-9329'),
+    // Cited by the PPK, downgrade prevention and authentication sections
+    getStandard('RFC 8784'),
+    getStandard('RFC 9867'),
+    getStandard('draft-ietf-ipsecme-ikev2-downgrade-prevention'),
+    getStandard('RFC-7427'),
+    getStandard('draft-ietf-ipsecme-pq-hybrid-auth'),
+    // Cited by the Rosenpass section (Classic McEliece under review).
+    getStandard('BSI-Hinweise-zu-aktuellen-Entwicklungen-um-Classic-McEliece'),
+    getStandard('liboqs-0-17-0-Release'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('RFC 10042'), // SSH mlkem768x25519-sha256 (sshConstants.ts)
     getStandard('OpenSSH-9-9'), // Historical source for ML-KEM key exchange introduction
     getStandard('OpenSSH-Post-Quantum-Cryptography'), // Current PQ status; release notes qualify role/version support
     getStandard('Multiple-Authentication-Exchanges-in-the-Internet-Key-Exchan'), // pt-vpn-sim: RFC 4739
+    // DECLARED 2026-12-18: the SSH section now names each of these to the reader.
+    getStandard('RFC 9941'), // sntrup761x25519-sha512
+    getStandard('RFC 4252'), // SSH user authentication (publickey method)
+    getStandard('draft-harrison-sshm-mlkem'), // ML-KEM alone
+    getStandard('draft-sfluhrer-ssh-mldsa-08'), // ssh-mldsa-44/65/87
+    getStandard('draft-becker-cnsa2-ssh-profile-08'), // CNSA 2.0 profile for SSH
+    getStandard('draft-ietf-sshm-composite-sigs-01'), // ML-DSA-44 + Ed25519 composite signatures for SSH
+    getStandard('OpenSSH-10.1-Release-Notes'), // client warnings for non-PQ key exchange
+    getStandard('OpenSSH-10.4-Release-Notes'), // experimental ML-DSA44+Ed25519, off by default
+    getStandard('OpenSSH-10.6-Release-Notes'), // ssh-mldsa44-ed25519 enabled
+    getStandard('OpenSSH-10.6p2-Release-Notes'), // allowed as CA signature algorithm
+    getStandard('strongSwan-6-2-0-Release'), // ML-DSA and composite signatures in IKEv2
+    getStandard('Libreswan-5-4-Release'), // ML-KEM-768 additional key exchange.
+    getStandard('Rosenpass-0-2-3-Release'), // Rosenpass message sizes and primitives.
   ],
 
   algorithms: [
@@ -65,7 +88,7 @@ export const content: ModuleContent = {
     ikeClassicalSize: "1,400 B (this workshop's sample handshake)",
     ikeHybridSize: "3,784 B (this workshop's sample handshake)",
     wireGuardIncrease:
-      "about 10x with Rosenpass (Rosenpass's 2,464 B of messages against WireGuard's 240 B handshake)",
+      "about 11x with Rosenpass (WireGuard's 240 B handshake plus Rosenpass's 2,464 B of messages, 2,704 B in all; this workshop's arithmetic, not a figure from the Rosenpass paper)",
     sshClassicalSize: "984 B (this workshop's sample handshake)",
     sshHybridSize: "3,296 B (this workshop's sample handshake)",
   },

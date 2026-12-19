@@ -8,7 +8,7 @@ import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS, type RoomOutcome } from './cityRooms'
 import { GLOBE_LAYER_OUTCOMES, type GlobeOutcome } from './globeLayerOutcomes'
 import { buildingThreats, threatHeadline, threatsUrl } from './cityThreats'
-import { isQuantumBroken } from './worldCrypto'
+import { isQuantumBroken, isQuantumExposed } from './worldCrypto'
 import { landscapeHref, nextSteps } from './worldNext'
 
 interface LayerLink {
@@ -87,7 +87,12 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
     room: 'control-payment-card',
   },
   'space-launch': { building: 'launch-site' },
-  'navigation-satellites': { building: 'launch-site', pick: ['aero-galileo-osnma'], room: null },
+  'navigation-satellites': {
+    building: 'launch-site',
+    pick: ['aero-galileo-osnma'],
+    room: null,
+    note: 'The service record below is Europe’s Galileo OSNMA civilian signal authentication; GPS (United States), QZSS (Japan) and NavIC (India) do not use OSNMA.',
+  },
   'migrate-hq': { building: 'software-company' },
   'cybersecurity-hq': { building: 'software-company' },
   'commercial-security-llms': {
@@ -319,7 +324,7 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
     const bt = buildingThreats(b, all)
     const records = [...bt.attacks, ...bt.other]
     const mainIndustry = bt.industries.find((i) => !i.minor)?.industry
-    const exposed = cases.filter(isQuantumBroken)
+    const exposed = cases.filter(isQuantumExposed)
     // Standards still being drafted is not a migration started: only a pilot or production counts.
     const unstarted = exposed.filter(
       (u) => u.migrationStatus === 'none' || u.migrationStatus === 'draft'
@@ -342,7 +347,7 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
           today: u.classicalMechanisms.map(mechanism),
           fix: u.pqcMechanisms.map(mechanism),
           status: isQuantumBroken(u) ? MIGRATION[u.migrationStatus] : NOTHING_TO_REPLACE,
-          exposed: isQuantumBroken(u),
+          exposed: isQuantumExposed(u),
         }
       }),
       note: link.note,

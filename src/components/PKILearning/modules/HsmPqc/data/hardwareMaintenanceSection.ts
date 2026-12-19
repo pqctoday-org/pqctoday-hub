@@ -15,7 +15,7 @@ export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
           id: 'K0780-03',
           text: 'NIST SP 800-53 Rev. 5 control MA-7 requires organisations to restrict or prohibit field maintenance on organisation-defined systems or system components to trusted maintenance facilities.',
           sourceId: 'NIST SP 800-53',
-          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2020-09',
+          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2025-08',
           locator: 'Section 3.9 Maintenance, MA-7 Field Maintenance, PDF p. 197',
         },
         {
@@ -40,7 +40,7 @@ export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
           sourceId: 'NIST-FIPS140-3-IG-PQC',
           edition:
             'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program, 2026-08',
-          locator: 'Section 7.4.3.4 / IG 10.3.F Resolution 9, PDF p. 128',
+          locator: 'Section 7.4.3.4 / IG 10.3.F Additional Comment 9, PDF p. 128',
         },
       ],
     },

@@ -498,6 +498,17 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       // Release 4.229.0 (the Learn reader): every heading sits inside a section, new sections carry their
       // own id, and a section is named by its first heading. These are the whole lists for those lessons.
       ...readerSections4229,
+      // Three sourced IKEv2 sections added after that release, placed after the ML-KEM sections.
+      'vpn-ssh-pqc': readerSections4229['vpn-ssh-pqc'].flatMap((s) =>
+        s.id === 'pure-ml-kem-ikev2'
+          ? [
+              s,
+              { id: 'ikev2-ppk', label: 'Post-Quantum Pre-Shared Keys (PPK)' },
+              { id: 'ikev2-downgrade-prevention', label: 'Downgrade Prevention' },
+              { id: 'ikev2-who-ships', label: 'Who Ships Hybrid IKEv2 Today' },
+            ]
+          : [s]
+      ),
       'pqc-governance': readerSections4229['pqc-governance'].map((s) =>
         s.id === 'kpi' ? { ...s, optional: true } : s
       ),
@@ -510,6 +521,15 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         return [
           ...secs.slice(0, idx),
           { id: 'capacity-verification', label: 'Capacity Planning & Handshake Verification' },
+          ...secs.slice(idx),
+        ]
+      })(),
+      'exec-quantum-impact': (() => {
+        const secs = readerSections4229['exec-quantum-impact']
+        const idx = secs.findIndex((s) => s.id === 'how-to-act')
+        return [
+          ...secs.slice(0, idx),
+          { id: 'service-checklists', label: 'Service Scope & Educational Checklists' },
           ...secs.slice(idx),
         ]
       })(),
@@ -602,6 +622,10 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         { id: 'ml-dsa-sign-verify', label: 'ML-DSA Sign and Verify' },
         { id: 'size-comparator', label: 'Size Comparator' },
       ],
+      // 2026-12-18: retitled Quantum Threats Step 6 to match CrqcTrajectoryChart.
+      'quantum-threats': golden.WORKSHOP_STEPS['quantum-threats'].map((s) =>
+        s.id === 'crqc-trajectory' ? { ...s, label: 'CRQC Progress Evidence' } : s
+      ),
       // 2026-12-13: 4.242 Learn audit clarified workshop step labels in compliance-strategy & tls-basics.
       'compliance-strategy': golden.WORKSHOP_STEPS['compliance-strategy'].map((s) =>
         s.id === 'audit-readiness'
@@ -683,7 +707,16 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
     expect(actual).toEqual(expected)
   })
   it('MODULE_PLAYGROUND_TOOL', () =>
-    expect(buildPlaygroundTools(MANIFESTS)).toEqual(golden.MODULE_PLAYGROUND_TOOL))
+    expect(buildPlaygroundTools(MANIFESTS)).toEqual({
+      ...golden.MODULE_PLAYGROUND_TOOL,
+      // Lessons whose playground tool already names them as its home now name the tool back.
+      'crypto-agility': 'cacp-kmip',
+      'iam-pqc': 'token-migration',
+      'secure-boot-pqc': 'firmware-signing',
+      'crypto-dev-apis': 'openssl-studio',
+      'confidential-computing': 'tee-channel',
+      qkd: 'kdf-derivation',
+    }))
   it('MODULE_TAXONOMY', () => {
     const hybrid = golden.MODULE_TAXONOMY['hybrid-crypto']
     const cryptoRegistry = golden.MODULE_TAXONOMY['crypto-registry']
@@ -720,6 +753,37 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       'soc-implementation-pqc': {
         ...socImpl,
         standards: [socImpl.standards[0], 'RFC 10024', ...socImpl.standards.slice(1)],
+      },
+      'merkle-tree-certs': {
+        algorithms: ['ML-DSA'],
+        standards: ['FIPS 204', 'RFC 9162', 'draft-ietf-plants-merkle-tree-certs'],
+      },
+      'vpn-ssh-pqc': {
+        algorithms: ['ML-KEM', 'ML-DSA', 'ECDH'],
+        standards: ['RFC 9370', 'RFC 9941', 'RFC 10042'],
+      },
+      'api-security-jwt': {
+        algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
+        standards: ['JOSE', 'RFC 9964'],
+      },
+      'secure-boot-pqc': {
+        ...golden.MODULE_TAXONOMY['secure-boot-pqc'],
+        algorithms: ['ML-DSA', 'ML-KEM', 'SLH-DSA', 'LMS/XMSS'],
+      },
+      'pqc-101': {
+        ...golden.MODULE_TAXONOMY['pqc-101'],
+        standards: [
+          'FIPS 203',
+          'FIPS 204',
+          'FIPS 205',
+          'NIST IR 8547',
+          'OMB M-26-15',
+          'NSA CNSA 2.0',
+        ],
+      },
+      'pqc-candidates': {
+        ...golden.MODULE_TAXONOMY['pqc-candidates'],
+        standards: ['NIST IR 8545', 'BSI TR-02102-1'],
       },
       'cert-quantum-impact': {
         algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],

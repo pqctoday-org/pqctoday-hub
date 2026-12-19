@@ -811,7 +811,7 @@ export const GRID_ROWS: GridRow[] = [
       ),
       'cloud-hsm': C(
         'varies',
-        'Azure Cloud HSM states 140-3 Level 3 and Google Cloud HSM 140-2 Level 3. AWS cites certificate 4703 for hsm2m.medium in FIPS mode; NIST lists 4703 as Marvell LS2 HSM Family, in approved mode.',
+        'Azure Cloud HSM states 140-3 Level 3; Google Cloud HSM cited 140-2 Level 3 (140-2 scheduled for CMVP Historical on 21/22 Sep 2026). AWS cites cert 4703 for hsm2m.medium in FIPS mode (NIST: Marvell LS2 HSM Family, approved mode).',
         AZ_CLOUD_HSM,
         GOOGLE_HSM,
         AWS_FAQ,

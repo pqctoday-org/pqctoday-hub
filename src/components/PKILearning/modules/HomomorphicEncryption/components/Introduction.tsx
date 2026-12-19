@@ -13,6 +13,7 @@ import {
   Sigma,
 } from 'lucide-react'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { LearnSection, useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import {
@@ -144,6 +145,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
       </ReaderSection>
 
       {/* ── Reading Complete ─────────────────────────────────────────────── */}
+      <RecordDecisionLink topic="kms-design" />
       <ReadingCompleteButton />
     </div>
   )

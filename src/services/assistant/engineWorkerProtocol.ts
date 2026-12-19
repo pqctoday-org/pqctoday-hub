@@ -5,7 +5,15 @@ import { answerOnThisThread, warmThisThread } from './engineHost'
 
 /** What the page sends the worker. */
 export type WorkerBody =
-  | { kind: 'ask'; question: string; persona: PersonaId | null; page: string | null }
+  | {
+      kind: 'ask'
+      question: string
+      persona: PersonaId | null
+      page: string | null
+      objective?: string | null
+      industry?: string | null
+      region?: string | null
+    }
   | { kind: 'warm' }
 export type WorkerRequest = WorkerBody & { id: number }
 
@@ -23,7 +31,13 @@ export async function handleWorkerRequest(msg: WorkerRequest): Promise<WorkerRep
     return {
       id: msg.id,
       ok: true,
-      answer: await answerOnThisThread(msg.question, { persona: msg.persona, page: msg.page }),
+      answer: await answerOnThisThread(msg.question, {
+        persona: msg.persona,
+        page: msg.page,
+        objective: msg.objective ?? null,
+        industry: msg.industry ?? null,
+        region: msg.region ?? null,
+      }),
     }
   } catch {
     return { id: msg.id, ok: false }

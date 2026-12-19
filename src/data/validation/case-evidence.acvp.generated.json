@@ -1,8 +1,8 @@
 {
   "schema": "pqctoday.case-evidence/v1",
   "inputs": {
-    "manifestSha256": "c02c28af2cd7b084733906e360719a1a182ced47e68314c7e15dbd6820b812d0",
-    "registrySha256": "b6112577271672cb5d4cfc14977cc6b1f929a8ed3d1af4e22ebc445e9172f1e0"
+    "manifestSha256": "6f9d45f9aff24164d9665c9cba947f6c872b3d81c9199c111e4c44c77daccffe",
+    "registrySha256": "05f7e95226b915d4d375d3cd1b15474efd0d22dce6bc8e56b0dd1455ea83c43a"
   },
   "records": {
     "acvp.01#aesgcm_test#/testGroups/0/tests/0": {
@@ -96399,6 +96399,86 @@
         "Upstream: KMAC-128 1.0 MVT (non-XOF, hex customization) → executed here: C_Verify (vendor CKM_KMAC_128 with customization and output length)",
         "subset: 2 case(s) (upstream tcId 771, 799) taken from upstream tgId 8 (800 case(s) in the upstream file).",
         "subset: Subset policy (file _provenance.subset_policy): Every byte-aligned (keyLen, msgLen and macLen all multiples of 8) non-XOF case in the pinned KMAC-128 sample: two cases, both in the MVT group with hex customization (one valid, one invalid). Every other group is listed in notExecuted: KMACXOF has no mechanism, and the remaining non-XOF cases use bit-oriented key/message/MAC lengths PKCS#11 cannot express. The KMAC-256 sample has no byte-aligned non-XOF case, so KMAC-256 has no NIST case here (the older kmac_test KMAC256 case stays quarantined)."
+      ]
+    },
+    "acvp.35c#kmac_acvp_test#/testGroups/0/tests/0": {
+      "id": "acvp.35c#kmac_acvp_test#/testGroups/0/tests/0",
+      "test": "acvp.35c",
+      "title": "KMAC-128 NIST reference samples through the PKCS #11 v3.3 working-draft number CKM_KMAC128 (0x1e) and CK_KMAC_PARAMS: the same two byte-aligned non-XOF MVT cases as §35b. Draft mechanism number, not part of PKCS #11 v3.2.",
+      "runner": "useAcvpSuite",
+      "engines": [
+        "rust"
+      ],
+      "caseId": "kmac_acvp_test#/testGroups/0/tests/0",
+      "evidenceClass": "nist-acvp-reference-sample",
+      "polarity": "negative",
+      "algorithm": "KMAC-128 1.0",
+      "operation": "mac-verify",
+      "testType": "MVT",
+      "parameters": {
+        "customizationBytes": 5,
+        "keyLen": 3696,
+        "macLen": 256,
+        "msgLen": 31072,
+        "xof": false
+      },
+      "upstream": {
+        "tgId": 8,
+        "tcId": 771
+      },
+      "source": {
+        "citation": "NIST ACVP-Server gen-val/json-files/KMAC-128-1.0/internalProjection.json @ 975de31e",
+        "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/KMAC-128-1.0/internalProjection.json",
+        "revision": "975de31eb83d87039ec88934fdc47d8c312b892d"
+      },
+      "exercises": [
+        "CKM_KMAC128 verify"
+      ],
+      "limitations": [
+        "Upstream: KMAC-128 1.0 MVT (non-XOF, hex customization) → executed here: C_Verify (vendor CKM_KMAC_128 with customization and output length)",
+        "subset: 2 case(s) (upstream tcId 771, 799) taken from upstream tgId 8 (800 case(s) in the upstream file).",
+        "subset: Subset policy (file _provenance.subset_policy): Every byte-aligned (keyLen, msgLen and macLen all multiples of 8) non-XOF case in the pinned KMAC-128 sample: two cases, both in the MVT group with hex customization (one valid, one invalid). Every other group is listed in notExecuted: KMACXOF has no mechanism, and the remaining non-XOF cases use bit-oriented key/message/MAC lengths PKCS#11 cannot express. The KMAC-256 sample has no byte-aligned non-XOF case, so KMAC-256 has no NIST case here (the older kmac_test KMAC256 case stays quarantined).",
+        "Rust engine only: the C++ engine does not advertise CKM_KMAC128, so it emits no draft rows (asserted in useAcvpSuite.classicalAcvp.local.test.ts)."
+      ]
+    },
+    "acvp.35c#kmac_acvp_test#/testGroups/0/tests/1": {
+      "id": "acvp.35c#kmac_acvp_test#/testGroups/0/tests/1",
+      "test": "acvp.35c",
+      "title": "KMAC-128 NIST reference samples through the PKCS #11 v3.3 working-draft number CKM_KMAC128 (0x1e) and CK_KMAC_PARAMS: the same two byte-aligned non-XOF MVT cases as §35b. Draft mechanism number, not part of PKCS #11 v3.2.",
+      "runner": "useAcvpSuite",
+      "engines": [
+        "rust"
+      ],
+      "caseId": "kmac_acvp_test#/testGroups/0/tests/1",
+      "evidenceClass": "nist-acvp-reference-sample",
+      "polarity": "positive",
+      "algorithm": "KMAC-128 1.0",
+      "operation": "mac-verify",
+      "testType": "MVT",
+      "parameters": {
+        "customizationBytes": 9,
+        "keyLen": 3936,
+        "macLen": 3824,
+        "msgLen": 3424,
+        "xof": false
+      },
+      "upstream": {
+        "tgId": 8,
+        "tcId": 799
+      },
+      "source": {
+        "citation": "NIST ACVP-Server gen-val/json-files/KMAC-128-1.0/internalProjection.json @ 975de31e",
+        "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/KMAC-128-1.0/internalProjection.json",
+        "revision": "975de31eb83d87039ec88934fdc47d8c312b892d"
+      },
+      "exercises": [
+        "CKM_KMAC128 verify"
+      ],
+      "limitations": [
+        "Upstream: KMAC-128 1.0 MVT (non-XOF, hex customization) → executed here: C_Verify (vendor CKM_KMAC_128 with customization and output length)",
+        "subset: 2 case(s) (upstream tcId 771, 799) taken from upstream tgId 8 (800 case(s) in the upstream file).",
+        "subset: Subset policy (file _provenance.subset_policy): Every byte-aligned (keyLen, msgLen and macLen all multiples of 8) non-XOF case in the pinned KMAC-128 sample: two cases, both in the MVT group with hex customization (one valid, one invalid). Every other group is listed in notExecuted: KMACXOF has no mechanism, and the remaining non-XOF cases use bit-oriented key/message/MAC lengths PKCS#11 cannot express. The KMAC-256 sample has no byte-aligned non-XOF case, so KMAC-256 has no NIST case here (the older kmac_test KMAC256 case stays quarantined).",
+        "Rust engine only: the C++ engine does not advertise CKM_KMAC128, so it emits no draft rows (asserted in useAcvpSuite.classicalAcvp.local.test.ts)."
       ]
     },
     "acvp.36#rsa_oaep_test#/testGroups/0/tests/0": {
@@ -287481,6 +287561,12 @@
     ],
     "kmac128-kat-{engine}": [
       "acvp.35#kmac_test#/testGroups/1/tests/0"
+    ],
+    "kmac128-nist-draft-tg8-tc771-{engine}": [
+      "acvp.35c#kmac_acvp_test#/testGroups/0/tests/0"
+    ],
+    "kmac128-nist-draft-tg8-tc799-{engine}": [
+      "acvp.35c#kmac_acvp_test#/testGroups/0/tests/1"
     ],
     "kmac128-nist-tg8-tc771-{engine}": [
       "acvp.35b#kmac_acvp_test#/testGroups/0/tests/0"

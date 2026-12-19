@@ -24,7 +24,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
       severity: 'critical',
       timeframe: '2025-2030 design window',
       exampleScenario:
-        'Your organization\u2019s root of trust is a FIPS 140-2 validated HSM with RSA-4096 root keys. The HSM vendor won\u2019t support ML-DSA until 2027. You need a migration path that maintains chain of trust during the transition without breaking existing certificate validation.',
+        'Your organization\u2019s root of trust is a legacy FIPS 140-2 HSM (NIST\u2019s CMVP transition timeline scheduled all remaining FIPS 140-2 certificates to move to the Historical List on 21/22 September 2026, with no active PQC validation path) holding RSA-4096 root keys. Your target FIPS 140-3 HSM firmware won\u2019t support ML-DSA until 2027. You need a migration path that maintains chain of trust during the transition without breaking existing certificate validation.',
     },
     {
       id: 'cert-chain-size',

@@ -112,7 +112,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Measured',
     badgeColor: 'bg-success/20 text-success border-success/50',
     observe:
-      'The hybrid rows are direct PKCS#11 v3.3 HSM operations: component secrets are combined inside the HSM. Do not add separate classical and PQC TPS values, and use one-worker versus whole-platform views to see the measured scaling.',
+      'The hybrid rows are direct OASIS PKCS#11 v3.3 working-draft HSM operations (extending ratified PKCS#11 v3.2): component secrets are combined inside the HSM. Do not add separate classical and PQC TPS values, and use one-worker versus whole-platform views to see the measured scaling.',
     config: { step: 2 },
   },
 ]

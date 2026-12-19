@@ -78,32 +78,41 @@ export const pageManuals: Record<PageId, PageManual> = {
   },
 
   world: {
-    title: 'World: Globe & City',
+    title: 'World: City & Globe',
     summary:
-      'Explore the global post-quantum landscape visually: see how standards bodies, regulators, quantum manufacturers, and AI security labs map across regions and domains.',
+      'See how cryptography protects everyday life and global infrastructure — across an interactive Austin-to-Texas-Coast miniature City of 24 places and a 3D Globe of verified infrastructure sites, routes, and national PQC presence.',
     sections: [
       {
-        heading: 'Globe & City Modes',
-        body: 'Switch between the interactive Globe (geographic distribution of national timelines, standards bodies, quantum hardware makers, and AI security labs) and City views (domain-level scenarios such as Quantum and AI-assisted attack models).',
+        heading: 'City View: Everyday Life & Shared Trust',
+        body: 'The City places all 23 Industry Landscape sectors plus the 8-role PQC Today tower across an Austin-to-Gulf miniature (UT & Capitol to the north, Downtown along Congress Avenue, Lady Bird Lake crossed by the MoPac, Congress Ave, and I-35 bridges, South Congress, Austin-Bergstrom Airport, and the Gulf Coast port and launch pad). Select any building to inspect what cryptography protects there — tagged as Service, Long-lived records, Hardware / ID, or Policy — along with its protocols, classical mechanisms, PQC replacements, certifications, dependencies, and role-specific decision takeaways.',
       },
       {
-        heading: 'Filtering & Inspection',
-        body: 'Use the layer and category controls to focus on specific actors or threats, and select any marker or building to inspect its summary and jump straight to the underlying Hub records.',
+        heading: 'Break Modes, Quantum Focus & Critical Threats Tour',
+        body: 'Use the top mode switch to compare Protected, Quantum breaks it, and AI-assisted attack views. In Quantum mode, filter by Decrypt later (harvest-now-decrypt-later confidentiality risk), Forge later (signature and root-of-trust forgery risk), or Already PQC. Launch Tour the critical threats from Map controls to glide stop-by-stop across every Critical attack record on the Threats page, or open five-step illustrated picture stories (Works → Break → Gain → Impact → Fix) tied to real Hub records.',
       },
       {
-        heading: 'Educational Scope',
-        body: 'The World views summarize public catalogue data to build spatial and domain intuition; open the linked Timeline, Library, or Threats records to inspect primary sources and dates.',
+        heading: 'Globe View: Infrastructure Layers & Country Presence',
+        body: 'Switch to Globe to inspect real-world infrastructure pins and corridors (submarine cables, QKD backbones, HSM sites, PKI authorities, chip fabs, quantum hardware makers, and AI security labs). The Globe opens with a clean core infrastructure preset and a one-click Show all 61 layers toggle. Click any highlighted jurisdiction — including national drawers, the European Union drawer, or Global & International — to inspect its Timeline milestones, Compliance frameworks, and Leaders, or open any pin to read its verified source quote.',
+      },
+      {
+        heading: 'Phone 2D Atlas, Map, Tour & Sites',
+        body: 'On phones, World opens a lightweight zero-WebGL interface with four tabs: Places (illustrated cards with search and role filtering), Map (pan/zoom 2D schematic map with dependency arcs), Tour (interactive mini-map and Critical Threats deck), and Sites (all layers, verified sites, corridors, source quotes, and country switcher). Tap any illustration to enlarge and pinch-zoom.',
+      },
+      {
+        heading: 'Educational Scope & Production Tool Guidance',
+        body: 'World scenarios and sample stories teach which cryptographic risks apply to your sector and what capabilities to verify in your own production tools (such as hybrid KEM handshake telemetry, CMVP/CC module scope, or stateful hash-signature counter management). Inspecting a building or map pin does not audit a live deployment; open each card’s What this view establishes & its limits section and linked primary sources before making operational changes.',
       },
     ],
     tips: [
-      'Links from the AI and Quantum libraries open the World views pre-filtered to those domains.',
-      'Prefer a relationship graph over a geographic map? Open Navigate for the 3D knowledge graph.',
+      'Choose your role in the top bar and toggle For your role in Map controls (or Places on mobile) to highlight the buildings and decisions that belong to your responsibilities.',
+      'Every deep link (?level=, ?building=, ?usecase=, ?mode=, ?focus=, ?country=, ?site=, ?vendor=, ?layer=) is shareable and works across desktop and mobile.',
+      'Prefer a relationship graph over a spatial map? Open Navigate for the 3D knowledge graph.',
     ],
     relatedLinks: [
-      { label: 'Knowledge Graph', to: '/navigate' },
+      { label: 'Quantum Threats', to: '/threats' },
       { label: 'Global Timeline', to: '/timeline' },
-      { label: 'AI Library', to: '/ai' },
-      { label: 'Quantum Library', to: '/quantum' },
+      { label: 'PQC Algorithms', to: '/algorithms?tab=landscape' },
+      { label: 'Knowledge Graph', to: '/navigate' },
     ],
   },
 
@@ -281,11 +290,11 @@ export const pageManuals: Record<PageId, PageManual> = {
   playground: {
     title: 'Interactive Playground',
     summary:
-      'Generate real post-quantum cryptographic keys, encrypt data, and sign messages directly in your browser using WebAssembly. 34 workshop tools across 6 index categories plus four full playgrounds — Interactive Crypto Lab, PKCS#11 HSM, KMIP 3.0 Control Plane, and Developer Sandbox.',
+      'Generate real post-quantum cryptographic keys, encrypt data, and sign messages directly in your browser using WebAssembly. 34 workshop tools across 7 index categories plus four full playgrounds — Interactive Crypto Lab, PKCS#11 HSM, KMIP 3.0 Control Plane, and Developer Sandbox.',
     sections: [
       {
         heading: 'Workshop Grid',
-        body: 'The main /playground view lists 34 workshop tools across 6 index categories: HSM / PKCS#11, Entropy & Random, Certificates & Proofs, Protocol Simulations, Digital identity and digital assets (combining Digital Identity with Blockchain & Digital Assets), and OpenSSL Studio. Each card shows how it runs (Real cryptography, Protocol model, Calculator, Simulation, or Sandbox only) and role-aware recommendations.',
+        body: 'The main /playground view lists 34 workshop tools across 6 index categories: HSM / PKCS#11, Entropy & Random, Certificates & Proofs, Protocol Simulations, Digital identity and digital assets (combining Digital Identity with Blockchain & Digital Assets), OpenSSL Studio, and Tokens & APIs. Each card shows how it runs (Real cryptography, Protocol model, Calculator, Simulation, or Sandbox only) and role-aware recommendations.',
       },
       {
         heading: 'Interactive Crypto Lab',
@@ -329,11 +338,11 @@ export const pageManuals: Record<PageId, PageManual> = {
   'openssl-studio': {
     title: 'OpenSSL Studio',
     summary:
-      'Interactive OpenSSL v3.6.3 environment running entirely in your browser via WebAssembly. Learn PQC CLI workflows, explore supported algorithms, and execute real OpenSSL commands in a visual workbench.',
+      'Interactive OpenSSL v4.1.1 environment running entirely in your browser via WebAssembly. Learn PQC CLI workflows, explore supported algorithms, and execute real OpenSSL commands in a visual workbench.',
     sections: [
       {
         heading: 'Three Tabs: Learn, Explore & Workbench',
-        body: 'Switch between Learn (guided step-by-step lessons running real OpenSSL 3.6.3 commands), Explore (the Algorithm Explorer showing native PQC and classical algorithms, OIDs, and provider support in this build), and Workbench (visual command builder, file manager, and terminal).',
+        body: 'Switch between Learn (guided step-by-step lessons running real OpenSSL 4.1.1 commands), Explore (the Algorithm Explorer showing native PQC and classical algorithms, OIDs, and provider support in this build), and Workbench (visual command builder, file manager, and terminal).',
       },
       {
         heading: 'Command Categories',
@@ -341,7 +350,7 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
       {
         heading: 'Workbench & Terminal Output',
-        body: 'Upload or create input files, edit command parameters, inspect the exact OpenSSL command line, and click Run to execute against the in-browser OpenSSL 3.6.3 WASM instance. Outputs appear in the terminal panel below, and the Logs view records raw execution output.',
+        body: 'Upload or create input files, edit command parameters, inspect the exact OpenSSL command line, and click Run to execute against the in-browser OpenSSL 4.1.1 WASM instance. Outputs appear in the terminal panel below, and the Logs view records raw execution output.',
       },
       {
         heading: 'File Viewer',

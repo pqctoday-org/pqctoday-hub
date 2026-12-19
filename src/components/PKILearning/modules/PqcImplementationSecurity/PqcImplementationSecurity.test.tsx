@@ -33,7 +33,7 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     expect(manifest.duration).toBe('60 min')
     expect(content.moduleId).toBe('pqc-implementation-security')
     expect(content.lastReviewed).toBeUndefined()
-    expect(content.lastEdited).toBe('2026-11-18')
+    expect(content.lastEdited).toBe('2026-12-18')
     expect(content.standards.length).toBeGreaterThanOrEqual(8)
     expect(content.algorithms.length).toBe(3)
   })

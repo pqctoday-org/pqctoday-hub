@@ -9,7 +9,6 @@
  */
 import { useEffect, useState } from 'react'
 import { PenLine } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { RoleButton } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { Textarea } from '@/components/ui/textarea'
@@ -157,6 +156,7 @@ export const MLDSASignVerify = () => {
                 key={p}
                 dense
                 emphasis={alg === p ? 'primary' : 'secondary'}
+                aria-pressed={alg === p}
                 onClick={() => chooseAlgorithm(p)}
                 disabled={busy}
               >
@@ -208,6 +208,7 @@ export const MLDSASignVerify = () => {
             <RoleButton
               dense
               emphasis={!deterministic ? 'primary' : 'secondary'}
+              aria-pressed={!deterministic}
               onClick={() => setDeterministic(false)}
               disabled={busy}
             >
@@ -216,6 +217,7 @@ export const MLDSASignVerify = () => {
             <RoleButton
               dense
               emphasis={deterministic ? 'primary' : 'secondary'}
+              aria-pressed={deterministic}
               onClick={() => setDeterministic(true)}
               disabled={busy}
             >
@@ -230,14 +232,9 @@ export const MLDSASignVerify = () => {
           </p>
         ) : null}
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={sign}
-          disabled={busy || !keys || !contextOk}
-        >
+        <RoleButton emphasis="secondary" onClick={sign} disabled={busy || !keys || !contextOk}>
           2. Sign the message
-        </Button>
+        </RoleButton>
         <p className="text-sm text-muted-foreground">
           Sign the same message twice in each mode and compare the two results.
         </p>
@@ -305,14 +302,13 @@ export const MLDSASignVerify = () => {
           </p>
         ) : null}
 
-        <Button
-          type="button"
-          variant="outline"
+        <RoleButton
+          emphasis="secondary"
           onClick={verify}
           disabled={busy || !signed || !verifyContextOk}
         >
           3. Verify the signature
-        </Button>
+        </RoleButton>
 
         {error ? <ErrorAlert message={error} /> : null}
 

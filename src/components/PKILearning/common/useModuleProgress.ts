@@ -29,6 +29,13 @@ export interface UseModuleProgressOptions {
    * per chain): `?flow=<step id>` opens that step when the address names no `?step=`.
    */
   flowOpensStep?: boolean
+  /**
+   * Optional predicate controlling whether advancing forward out of a workshop step automatically
+   * marks that step complete. Defaults to true for every step; a module with an explicit interaction
+   * gate (such as requiring two simulator runs before marking a comparison step complete) can return
+   * false for that step while still allowing forward navigation.
+   */
+  canAutoCompleteStep?: (stepId: string, stepIndex: number) => boolean
 }
 
 /** The step the address opens: `?step=N`, else (for a module that asks) the step named by `?flow=`. */
@@ -45,6 +52,7 @@ function initialWorkshopStep(
 }
 
 export function useModuleProgress(moduleId: string, opts: UseModuleProgressOptions = {}) {
+  const { canAutoCompleteStep } = opts
   const steps = opts.steps ?? []
   const stepIds = steps.map((s) => s.id)
 
@@ -103,13 +111,18 @@ export function useModuleProgress(moduleId: string, opts: UseModuleProgressOptio
   /** Jump to a tab, completing the current one (e.g. "go to Workshop" CTAs). */
   const navigateToTab = handleTabChange
 
-  // Advancing a workshop step completes the step you leave (forward only).
+  // Advancing a workshop step completes the step you leave (forward only), unless gated by the module.
   const handlePartChange = useCallback(
     (newPart: number) => {
-      if (newPart > currentPart) markStepComplete(moduleId, stepIds[currentPart], currentPart)
+      if (
+        newPart > currentPart &&
+        (canAutoCompleteStep ? canAutoCompleteStep(stepIds[currentPart], currentPart) : true)
+      ) {
+        markStepComplete(moduleId, stepIds[currentPart], currentPart)
+      }
       setCurrentPart(newPart)
     },
-    [currentPart, markStepComplete, moduleId, stepIds]
+    [canAutoCompleteStep, currentPart, markStepComplete, moduleId, stepIds]
   )
 
   /** Bump the remount key for workshop tools (used by "open at step" CTAs). */

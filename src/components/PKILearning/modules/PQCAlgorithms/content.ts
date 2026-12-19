@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-algorithms',
   version: '1.0.0',
   // lastReviewed is left unset: it is written together with the module's review record.
-  lastEdited: '2026-12-09',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('FIPS 203'),
@@ -21,7 +21,9 @@ export const content: ModuleContent = {
     getStandard('RFC 8391'),
     getStandard('NIST SP 800-227'),
     getStandard('NIST-SP-800-56C-R2'),
+    getStandard('NIST-SP-800-108-R1'),
     getStandard('NIST IR 8413'),
+    getStandard('NIST IR 8545'),
     getStandard('NIST IR 8547'),
     getStandard('NIST-Selects-HQC-as-Fifth-Algorithm-for-Post-Quantum-Encrypt'),
     getStandard('NSA CNSA 2.0 FAQ'),
@@ -39,6 +41,9 @@ export const content: ModuleContent = {
     getAlgorithm('ML-DSA-44'),
     getAlgorithm('ML-DSA-65'),
     getAlgorithm('ML-DSA-87'),
+    getAlgorithm('SLH-DSA-SHA2-128s'),
+    getAlgorithm('SLH-DSA-SHA2-256f'),
+    getAlgorithm('LMS-SHA256 (H20/W8)'),
     getAlgorithm('RSA-2048'),
     getAlgorithm('ECDSA P-256'),
   ],

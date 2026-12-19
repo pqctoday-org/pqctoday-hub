@@ -17,8 +17,10 @@ import {
   FlaskConical,
   BookOpen,
 } from 'lucide-react'
-import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { LearnSection, useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection, ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
+import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { slugify, RoleButton } from '@/components/grammar'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import {
@@ -151,8 +153,11 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
   return (
     <div className="space-y-8 w-full">
       {/* 1 — Where the time goes */}
-      <section data-section-id="where-time-goes" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Gauge} title="Where the Time Goes" />
+      <LearnSection
+        sectionId="where-time-goes"
+        title="Where the Time Goes"
+        icon={<Gauge size={24} className="text-primary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             “Accelerating PQC” is not one problem. Each algorithm spends its time in a different
@@ -196,11 +201,14 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             “ML-DSA vs SLH-DSA” below.
           </Ours>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 2 — Building blocks */}
-      <section data-section-id="building-blocks" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Blocks} title="The Five Building Blocks" tone="secondary" />
+      <LearnSection
+        sectionId="building-blocks"
+        title="The Five Building Blocks"
+        icon={<Blocks size={24} className="text-secondary" />}
+      >
         <div className="space-y-3 text-sm text-foreground/80">
           <p>
             Hardware rarely accelerates “an algorithm”. It accelerates the primitives underneath:
@@ -236,11 +244,14 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             can check by hand and an NTT butterfly network diagram.
           </p>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 3 — Models */}
-      <section data-section-id="acceleration-models" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Layers} title="Seven Models of Acceleration" />
+      <LearnSection
+        sectionId="acceleration-models"
+        title="Seven Models of Acceleration"
+        icon={<Layers size={24} className="text-primary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             From closest-to-the-CPU to furthest away: <strong>scalar</strong> code;{' '}
@@ -304,15 +315,14 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             extension — but the Cortex-A53 and A55 do not implement them.
           </Cited>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 4 — Arm generations */}
-      <section data-section-id="arm-generations" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader
-          icon={Cpu}
-          title="Arm Across Our Platforms — Including Ventuno Q"
-          tone="secondary"
-        />
+      <LearnSection
+        sectionId="arm-generations"
+        title="Arm Across Our Platforms — Including Ventuno Q"
+        icon={<Cpu size={24} className="text-secondary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             We run the same Rust PKCS#11 engine on several Arm platforms: an{' '}
@@ -387,14 +397,13 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             across all seven platforms, then inspect the older focused Arm/FPGA experiments.
           </p>
         </div>
-      </section>
+      </LearnSection>
 
-      <section data-section-id="amd64-instructions" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader
-          icon={Server}
-          title="AMD64 on AI X1 Pro: Flags Are Not Results"
-          tone="secondary"
-        />
+      <LearnSection
+        sectionId="amd64-instructions"
+        title="AMD64 on AI X1 Pro: Flags Are Not Results"
+        icon={<Server size={24} className="text-secondary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             The AI X1 Pro benchmark environment exposes 12 AMD64 virtual CPUs on a Ryzen AI 9 HX 370
@@ -446,7 +455,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             not implied by these CPU numbers and need their own workload and evidence.
           </p>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 4b — What we built */}
       <ReaderSection sectionId="our-arm-work" steps="auto">
@@ -547,14 +556,24 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
         </div>
       </ReaderSection>
 
-      <section data-section-id="hybrid-mechanisms" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Shuffle} title="Hybrid Mechanisms: Measure the Whole HSM Operation" />
+      <LearnSection
+        sectionId="hybrid-mechanisms"
+        title="Hybrid Mechanisms: Measure the Whole HSM Operation"
+        icon={<Shuffle size={24} className="text-primary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             A hybrid signature pairs <strong>ML-DSA-65 with ECDSA P-256</strong>. A hybrid KEM pairs{' '}
-            <strong>ML-KEM-768 with X25519</strong>. In the PKCS#11 v3.3 mechanisms we measured, the
-            component secrets are combined inside the HSM. The hybrid result is therefore a direct
-            operation measurement, not a total made by adding two independent benchmark rows.
+            <strong>ML-KEM-768 with X25519</strong>. In the OASIS PKCS#11 v3.3 working-draft
+            mechanisms we measured (extending ratified{' '}
+            <Link
+              to="/library?ref=PKCS11-V32-OS-OASIS"
+              className="text-primary underline hover:text-foreground"
+            >
+              PKCS#11 v3.2
+            </Link>
+            ), the component secrets are combined inside the HSM. The hybrid result is therefore a
+            direct operation measurement, not a total made by adding two independent benchmark rows.
           </p>
           <Ours label="Current common CPU benchmark — direct hybrid results">
             <div className="overflow-x-auto">
@@ -596,14 +615,25 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           <p className="text-xs text-muted-foreground">
             The Workshop lets you compare these direct hybrid rows with their ML-DSA/ML-KEM and
             ECDSA/X25519 controls at one worker and whole-platform scale. That exposes whether the
-            classical component, the PQC component, or worker contention is dominating.
+            classical component, the PQC component, or worker contention is dominating. You can also
+            exercise PKCS#11 throughput measurements interactively in the{' '}
+            <Link
+              to="/playground/sbx-hsm-perf-bench"
+              className="text-primary underline hover:text-foreground"
+            >
+              HSM Performance Benchmark sandbox
+            </Link>
+            .
           </p>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 5 — ML-DSA vs SLH-DSA */}
-      <section data-section-id="mldsa-vs-slhdsa" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Scale} title="ML-DSA vs SLH-DSA: Different Bottlenecks" />
+      <LearnSection
+        sectionId="mldsa-vs-slhdsa"
+        title="ML-DSA vs SLH-DSA: Different Bottlenecks"
+        icon={<Scale size={24} className="text-primary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-1">
@@ -674,15 +704,14 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             in software.
           </Ours>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 6 — FPGA limits */}
-      <section data-section-id="fpga-limits" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader
-          icon={CircuitBoard}
-          title="FPGA Limits: Area, Clock and the Bus"
-          tone="secondary"
-        />
+      <LearnSection
+        sectionId="fpga-limits"
+        title="FPGA Limits: Area, Clock and the Bus"
+        icon={<CircuitBoard size={24} className="text-secondary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             An FPGA is a grid of small programmable parts: <strong>LUTs</strong> (6-input truth
@@ -784,11 +813,14 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             Workshop steps 4 and 5 turn these into interactive labs.
           </p>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 6b — Crypto agility */}
-      <section data-section-id="crypto-agility" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Shuffle} title="Crypto Agility: Accelerating Many Algorithms" />
+      <LearnSection
+        sectionId="crypto-agility"
+        title="Crypto Agility: Accelerating Many Algorithms"
+        icon={<Shuffle size={24} className="text-primary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             A real system never runs one algorithm. It runs ML-KEM and ML-DSA for new sessions,
@@ -886,19 +918,33 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
               ● dominant cost · ○ also used. Read down a column: an accelerator for that building
               block helps every algorithm with a mark in it. Keccak is the most shared block in
               post-quantum cryptography. Standards:{' '}
-              {(['fips202', 'fips203', 'fips204', 'fips205', 'fndsa'] as const).map((k, i) => (
-                <React.Fragment key={k}>
+              {(
+                [
+                  { ref: 'FIPS 202', label: 'NIST FIPS 202' },
+                  { ref: 'FIPS 203', label: 'NIST FIPS 203' },
+                  { ref: 'FIPS 204', label: 'NIST FIPS 204' },
+                  { ref: 'FIPS 205', label: 'NIST FIPS 205' },
+                ] as const
+              ).map((item, i) => (
+                <React.Fragment key={item.ref}>
                   {i > 0 && ' · '}
-                  <a
-                    href={SOURCES[k].url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline"
+                  <Link
+                    to={`/library?ref=${encodeURIComponent(item.ref)}`}
+                    className="underline hover:text-foreground"
                   >
-                    {SOURCES[k].label.split(' (')[0].replace('NIST — ', '')}
-                  </a>
+                    {item.label}
+                  </Link>
                 </React.Fragment>
               ))}
+              {' · '}
+              <a
+                href={SOURCES.fndsa.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                FIPS 206 (planned)
+              </a>
             </p>
           </div>
 
@@ -915,7 +961,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             ))}
           </div>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 7 — GPU, ASIC, NPU */}
       <ReaderSection sectionId="gpu-asic-npu" steps="auto">
@@ -1105,7 +1151,13 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   </tbody>
                 </table>
               </div>
-              <p className="text-xs text-foreground/80 leading-relaxed">{IP_VENDOR_NOTE}</p>
+              <p className="text-xs text-foreground/80 leading-relaxed">
+                {IP_VENDOR_NOTE} Browse PQC hardware IP cores, HSMs and crypto libraries across the{' '}
+                <Link to="/migrate" className="text-primary underline hover:text-foreground">
+                  Migrate Product Catalog
+                </Link>
+                .
+              </p>
               <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 space-y-1.5">
                 <div className="text-xs font-bold text-warning">
                   In plain English: constant-time vs masked
@@ -1270,12 +1322,11 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
       </ReaderSection>
 
       {/* 8 — Lessons */}
-      <section data-section-id="lessons" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader
-          icon={GraduationCap}
-          title="Lessons: Owning an Instruction Is Not Using It"
-          tone="secondary"
-        />
+      <LearnSection
+        sectionId="lessons"
+        title="Lessons: Owning an Instruction Is Not Using It"
+        icon={<GraduationCap size={24} className="text-secondary" />}
+      >
         <div className="space-y-3 text-sm text-foreground/80">
           <Ours>
             <ul className="list-disc pl-4 space-y-1.5">
@@ -1310,7 +1361,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             end to end, under concurrency, against the best CPU path — not the reference code.
           </p>
         </div>
-      </section>
+      </LearnSection>
 
       <div className="text-center">
         <RoleButton
@@ -1325,6 +1376,9 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           measurements and FPGA labs.
         </p>
       </div>
+
+      <RecordDecisionLink topic="hsm-choice" />
+      <ReadingCompleteButton />
     </div>
   )
 }

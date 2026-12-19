@@ -87,7 +87,7 @@ describe('database encryption exercise wording', () => {
   it('keeps the workshop routing of the queryable exercise', () => {
     const { setConfig, navigate } = renderExercises()
     screen.getByRole('heading', { name: '4. Queryable Encryption Compatibility Matrix' })
-    fireEvent.click(screen.getAllByRole('button', { name: 'Load & Run' })[3])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ })[3])
     expect(setConfig).toHaveBeenCalledExactlyOnceWith({ step: 3 })
     expect(navigate).toHaveBeenCalledOnce()
   })

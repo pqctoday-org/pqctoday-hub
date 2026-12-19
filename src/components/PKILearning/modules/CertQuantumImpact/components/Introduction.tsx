@@ -122,7 +122,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
                 <strong>21 September 2026 (CMVP):</strong> Active FIPS 140-2 certificates
                 transitioned to the CMVP Historical List. New federal procurements and PQC module
                 additions require FIPS 140-3 validation with an active SP 800-90B ESV entropy
-                certificate.
+                certificate where the module claims internal (TOEPP) entropy.
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -131,7 +131,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
                 <strong>1 January 2027 (NSS / NIAP):</strong>{' '}
                 <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> FAQ v2.2 requires CNSA 2.0
                 algorithm support in new US National Security System acquisitions; NIAP CCEVS Policy
-                Letter #33 enforces aligned Protection Profile cut-offs.
+                Letter #33 sets aligned product evaluation-acceptance and PCL-posting cut-offs.
               </span>
             </li>
             <li className="flex items-start gap-2">

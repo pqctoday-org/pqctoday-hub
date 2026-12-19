@@ -4,13 +4,13 @@
  * browser on sample data. The signature is verified, then verified again after one byte of the
  * message is changed. Sizes and parameter sets are the PQC algorithms lesson's subject.
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { equalBytes } from '@noble/ciphers/utils.js'
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
-import { Button } from '@/components/ui/button'
 import { ErrorAlert } from '@/components/ui/error-alert'
+import { formatBytes } from '@/lib/format'
 import { LESSON_TEXT } from '../data/lessonText'
 import { RoleButton } from '@/components/grammar'
 
@@ -80,11 +80,17 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
       message[message.length - 1] ^= 0x01
       const verified = ml_dsa65.verify(sig.signature, message, sig.publicKey)
       setSig({ ...sig, tampered: { message, verified } })
-      if (kem.received) onComplete()
     })
 
   const sameSecret =
     kem.sent && kem.received ? equalBytes(kem.sent.sharedSecret, kem.received) : undefined
+  const tamperRejected = sig?.tampered !== undefined && !sig.tampered.verified
+
+  useEffect(() => {
+    if (sameSecret && tamperRejected) {
+      onComplete()
+    }
+  }, [sameSecret, tamperRejected, onComplete])
 
   return (
     <div className="space-y-6">
@@ -112,7 +118,7 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
               {/* eslint-disable-next-line security/detect-object-injection -- index of a fixed three-item list */}
               <p className="text-sm text-foreground">{TEXT.kemSteps[index].text}</p>
               <RoleButton
-                emphasis="primary"
+                emphasis={step.enabled && !step.done ? 'primary' : 'secondary'}
                 type="button"
                 onClick={step.run}
                 disabled={!step.enabled}
@@ -125,9 +131,36 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
         </ol>
 
         <dl className="grid gap-2 text-sm" aria-live="polite">
+          {kem.keys ? (
+            <div
+              data-testid="kem-key-sizes"
+              className="p-3 rounded-lg bg-muted/50 border border-border space-y-1"
+            >
+              <dt className="text-xs text-muted-foreground">
+                Public (encapsulation) key ({formatBytes(kem.keys.publicKey.length)})
+              </dt>
+              <dd className="font-mono text-xs break-all text-foreground">
+                {hex(kem.keys.publicKey)}
+              </dd>
+              <dt className="text-xs text-muted-foreground pt-1">
+                Private (decapsulation) key ({formatBytes(kem.keys.secretKey.length)})
+              </dt>
+              <dd className="font-mono text-xs break-all text-foreground">
+                {hex(kem.keys.secretKey)}
+              </dd>
+            </div>
+          ) : null}
           {kem.sent ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border">
-              <dt className="text-xs text-muted-foreground">Sender&apos;s shared secret</dt>
+            <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1">
+              <dt className="text-xs text-muted-foreground">
+                Ciphertext ({formatBytes(kem.sent.cipherText.length)})
+              </dt>
+              <dd className="font-mono text-xs break-all text-foreground">
+                {hex(kem.sent.cipherText)}
+              </dd>
+              <dt className="text-xs text-muted-foreground pt-1">
+                Sender&apos;s shared secret ({formatBytes(kem.sent.sharedSecret.length)})
+              </dt>
               <dd className="font-mono text-xs break-all text-foreground">
                 {hex(kem.sent.sharedSecret, 32)}
               </dd>
@@ -135,7 +168,9 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
           ) : null}
           {kem.received ? (
             <div className="p-3 rounded-lg bg-muted/50 border border-border">
-              <dt className="text-xs text-muted-foreground">Recipient&apos;s shared secret</dt>
+              <dt className="text-xs text-muted-foreground">
+                Recipient&apos;s shared secret ({formatBytes(kem.received.length)})
+              </dt>
               <dd className="font-mono text-xs break-all text-foreground">
                 {hex(kem.received, 32)}
               </dd>
@@ -157,12 +192,21 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
       <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <p className="text-sm text-muted-foreground">{TEXT.sigIntro}</p>
         <div className="flex flex-wrap gap-2">
-          <RoleButton emphasis="primary" type="button" onClick={signAndVerify}>
+          <RoleButton
+            emphasis={!sig ? 'primary' : 'secondary'}
+            type="button"
+            onClick={signAndVerify}
+          >
             Sign the sample update and verify it
           </RoleButton>
-          <Button type="button" variant="outline" onClick={tamper} disabled={!sig}>
+          <RoleButton
+            emphasis={sig && !sig.tampered ? 'primary' : 'secondary'}
+            type="button"
+            onClick={tamper}
+            disabled={!sig}
+          >
             {TEXT.tamperLabel}
-          </Button>
+          </RoleButton>
         </div>
 
         <dl className="grid gap-2 text-sm" aria-live="polite">
@@ -172,9 +216,19 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
               data-verified={sig.verified ? 'yes' : 'no'}
               className="p-3 rounded-lg bg-muted/50 border border-border space-y-1"
             >
-              <dt className="text-xs text-muted-foreground">Message</dt>
+              <dt className="text-xs text-muted-foreground">
+                Message ({formatBytes(sig.message.length)})
+              </dt>
               <dd className="font-mono text-xs text-foreground">{SAMPLE_UPDATE}</dd>
-              <dd className="text-foreground">
+              <dt className="text-xs text-muted-foreground pt-1">
+                Publisher public key ({formatBytes(sig.publicKey.length)})
+              </dt>
+              <dd className="font-mono text-xs break-all text-foreground">{hex(sig.publicKey)}</dd>
+              <dt className="text-xs text-muted-foreground pt-1">
+                ML-DSA-65 signature ({formatBytes(sig.signature.length)})
+              </dt>
+              <dd className="font-mono text-xs break-all text-foreground">{hex(sig.signature)}</dd>
+              <dd className="text-foreground pt-1">
                 {sig.verified ? TEXT.sigVerified : 'Verification failed on the untouched message.'}
               </dd>
             </div>

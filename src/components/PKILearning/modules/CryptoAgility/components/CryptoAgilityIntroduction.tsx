@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Repeat, Layers, FileSearch, Route, Building2, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
@@ -200,13 +201,29 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               </div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; IBM Quantum Safe Explorer</li>
-                <li>&bull; Keyfactor CBOM Generator</li>
-                <li>&bull; InfoSec Global AgileSec</li>
-                <li>&bull; Cryptosense Analyzer</li>
+                <li>&bull; Keyfactor AgileSec (formerly InfoSec Global AgileSec)</li>
+                <li>
+                  &bull; SandboxAQ AQtive Guard and Cryptosense Analyzer (Cryptosense SA, now part
+                  of SandboxAQ)
+                </li>
                 <li>&bull; Manual audit + code scanning</li>
               </ul>
             </div>
           </div>
+          <p className="text-xs text-muted-foreground">
+            Go deeper in the{' '}
+            <Link to="/learn/cbom" className="text-primary underline underline-offset-2">
+              CBOM module
+            </Link>{' '}
+            or build a sample inventory in the{' '}
+            <Link
+              to="/business/tools/crypto-cbom-builder"
+              className="text-primary underline underline-offset-2"
+            >
+              Crypto CBOM Builder
+            </Link>
+            .
+          </p>
         </div>
       </section>
 
@@ -287,6 +304,37 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
       </section>
 
       <SourcedSectionPanel section={SYSTEMS_ENGINEERING_SECTION} />
+
+      <section className="glass-panel p-5 space-y-2">
+        <h2 className="type-block-title">Practice Crypto Agility in the Hub</h2>
+        <p className="text-xs text-muted-foreground">
+          Explore policy-driven key and algorithm abstraction in the Playground and Business Center,
+          then apply those evaluation checks to your own production repositories and KMS tiers:
+        </p>
+        <div className="flex flex-wrap gap-3 text-xs font-medium">
+          <Link to="/playground/cacp" className="text-primary underline underline-offset-2">
+            CACP / KMIP Agility Playground
+          </Link>
+          <Link
+            to="/business/tools/crypto-api-refactor-audit"
+            className="text-primary underline underline-offset-2"
+          >
+            Crypto API Refactor Audit
+          </Link>
+          <Link
+            to="/business/tools/hybrid-transition-planner"
+            className="text-primary underline underline-offset-2"
+          >
+            Hybrid Transition Planner
+          </Link>
+          <Link
+            to="/business/tools/crypto-cbom-builder"
+            className="text-primary underline underline-offset-2"
+          >
+            Crypto CBOM Builder
+          </Link>
+        </div>
+      </section>
 
       {/* CTA */}
       <div className="text-center">

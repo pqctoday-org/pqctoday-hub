@@ -65,18 +65,21 @@ export const TraceLearning: React.FC = () => {
               Masking Order (ω): {maskingOrder}
             </span>
             <div className="flex gap-2" role="group" aria-label="Masking order">
-              {([1, 2, 3] as const).map((ord) => (
-                <RoleButton
-                  emphasis="primary"
-                  key={ord}
-                  type="button"
-                  dense
-                  onClick={() => setMaskingOrder(ord)}
-                  aria-pressed={maskingOrder === ord}
-                >
-                  Order {ord}
-                </RoleButton>
-              ))}
+              {([1, 2, 3] as const).map((ord) => {
+                const isSelected = maskingOrder === ord
+                return (
+                  <RoleButton
+                    emphasis={isSelected ? 'primary' : 'secondary'}
+                    key={ord}
+                    type="button"
+                    dense
+                    onClick={() => setMaskingOrder(ord)}
+                    aria-pressed={isSelected}
+                  >
+                    Order {ord}
+                  </RoleButton>
+                )
+              })}
             </div>
             <p className="type-small text-muted-foreground">
               Higher order suppresses single-sample signal.

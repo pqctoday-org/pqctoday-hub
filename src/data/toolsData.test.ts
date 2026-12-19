@@ -354,6 +354,17 @@ const PATCHED_4229 = [
   'pqc-ssh-sim',
   'api-security-jwt',
 ]
+// 18 Dec 2026 (release 4.250.0): five Playground tools changed with the new engines and the
+// VPN and SSH workshops; each took a patch revision, recorded in the revision log.
+const PATCHED_4250 = [
+  'vpn-sim',
+  'pqc-ssh-sim',
+  'openssl-studio',
+  'pki-enrollment',
+  'email-signing',
+  'hsm-capacity',
+  'api-security-jwt',
+]
 
 // Sandbox scenarios whose text was reworded on purpose in release 4.229.0 (owner-approved): the JWT
 // scenario states its sizes in KiB and says it compares the token size against the header limits.
@@ -398,6 +409,7 @@ describe('the move changed nothing a page shows', () => {
         id: string
         description: string
         sandbox?: boolean
+        category: string
         moduleLink: string
         version: string
       }[]) {
@@ -426,6 +438,15 @@ describe('the move changed nothing a page shows', () => {
         // 28 Nov 2026 (release 4.229.0): eight Playground tools changed and each took a patch
         // revision, recorded in the revision log.
         if (PATCHED_4229.includes(tool.id)) {
+          const [major, minor, patch] = tool.version.split('.').map(Number)
+          tool.version = `${major}.${minor}.${patch + 1}`
+        }
+        // 18 Dec 2026: the JWT tool and its sandbox twin move to the Tokens & APIs group.
+        if (tool.id === 'api-security-jwt' || tool.id === 'sbx-api-security-jwt')
+          tool.category = 'Tokens & APIs'
+        // 18 Dec 2026: the HSM capacity tool's home lesson is the HSM lesson.
+        if (tool.id === 'hsm-capacity') tool.moduleLink = '/learn/hsm-pqc'
+        if (PATCHED_4250.includes(tool.id)) {
           const [major, minor, patch] = tool.version.split('.').map(Number)
           tool.version = `${major}.${minor}.${patch + 1}`
         }
@@ -480,6 +501,7 @@ describe('the move changed nothing a page shows', () => {
       for (const [id, lessonId] of [
         ['cacp-kmip', 'crypto-agility'],
         ['openssl-studio', 'crypto-dev-apis'],
+        ['hsm-capacity', 'hsm-pqc'],
       ]) {
         const lesson = LEARN_MODULE_BY_ID[lessonId]
         ;(snapshot as unknown[])[ids.indexOf(id)] = {
@@ -550,15 +572,27 @@ describe('the move changed nothing a page shows', () => {
         }
       }
     }
+    if (key === 'categories') {
+      const list = snapshot as string[]
+      list.splice(list.indexOf('OpenSSL Studio') + 1, 0, 'Tokens & APIs')
+    }
+    if (key === 'toolsByModuleId')
+      for (const entry of snapshot as [string, string[]][])
+        if (entry[0] === 'pki-workshop') entry[1] = entry[1].filter((id) => id !== 'hsm-capacity')
+    if (key === 'toolByModuleId')
+      for (const entry of snapshot as [string, string][])
+        if (entry[0] === 'pki-workshop' && entry[1] === 'hsm-capacity') entry[1] = 'pki-workshop'
     if (key === 'toolsByModuleId')
       (snapshot as [string, string[]][]).push(
         ['crypto-agility', ['cacp-kmip']],
-        ['crypto-dev-apis', ['openssl-studio']]
+        ['crypto-dev-apis', ['openssl-studio']],
+        ['hsm-pqc', ['hsm-capacity']]
       )
     if (key === 'toolByModuleId')
       (snapshot as [string, string][]).push(
         ['crypto-agility', 'cacp-kmip'],
-        ['crypto-dev-apis', 'openssl-studio']
+        ['crypto-dev-apis', 'openssl-studio'],
+        ['hsm-pqc', 'hsm-capacity']
       )
     return snapshot
   }

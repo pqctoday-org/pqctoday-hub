@@ -62,6 +62,7 @@ describe('PQC101Module: signature risk and the healthcare example', () => {
     fireEvent.click(screen.getByText('Why Now'))
     const t = flat(container)
     expect(t).toMatch(/Executive Order 14412/)
+    expect(t).toMatch(/OMB Memorandum M-26-15/)
     expect(t).toMatch(/31 December 2030/)
     expect(t).toMatch(/harvest now, decrypt later/)
     expect(t).toMatch(/trust now, exploit later/)
@@ -69,7 +70,7 @@ describe('PQC101Module: signature risk and the healthcare example', () => {
     const claims = screen
       .getAllByRole('listitem')
       .filter((el) => /^WN-/.test(el.getAttribute('data-claim') ?? ''))
-    expect(claims).toHaveLength(11)
+    expect(claims).toHaveLength(12)
     const statement = claims
       .filter((el) => /^WN-0[6-9]$/.test(el.getAttribute('data-claim') ?? ''))
       .map((el) => el.textContent ?? '')

@@ -45,7 +45,12 @@ const PAIR = [
 ]
 
 export function normName(text: string): string {
-  return text.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  return text
+    .normalize('NFKD')
+    .replace(/[^\x00-\x7f\u0370-\u052f\u4e00-\u9fff]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\u0370-\u052f\u4e00-\u9fff]+/g, ' ')
+    .trim()
 }
 // Singular of a plural noun, enough to compare "library" with "libraries" and "HSM" with "HSMs".
 const stem = (w: string): string => {

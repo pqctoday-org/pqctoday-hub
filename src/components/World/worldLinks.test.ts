@@ -8,6 +8,7 @@ import { storyBuilding, storyById, THREAT_STORY } from './cityTour'
 import {
   worldGlobeCountryHref,
   worldGlobeVendorHref,
+  worldIndustryHref,
   worldLearnHref,
   worldLibraryHref,
   worldMechanismHref,
@@ -21,6 +22,7 @@ import {
 import {
   buildingForThreat,
   buildingForUseCase,
+  targetForIndustry,
   targetForLearnModule,
   targetForLibraryRef,
   targetForMechanism,
@@ -86,6 +88,12 @@ describe('links into the World', () => {
     expect(worldMechanismHref('ML-KEM')).toBe('/world?level=city&mechanism=ML-KEM')
     expect(worldGlobeCountryHref('France')).toBe('/world?level=globe&country=France')
     expect(worldGlobeVendorHref('VND-007')).toBe('/world?level=globe&vendor=VND-007')
+    expect(worldIndustryHref('Finance & Banking')).toBe(
+      '/world?level=city&industry=Finance%20%26%20Banking'
+    )
+    expect(targetForIndustry('Finance & Banking', useCases)?.buildingId).toBe('bank')
+    expect(hasWorldTool('openssl-studio')).toBe(true)
+    expect(targetForTool('openssl-studio', useCases)?.buildingId).toBe('software-company')
   })
 
   it('resolves every covered Learn module, tool, product, library ref, protocol and mechanism to a building', () => {
@@ -129,10 +137,17 @@ describe('links into the World', () => {
     expect(globeCountryName('USA')).toBe('United States')
     expect(globeCountryName('United States (CNSA)')).toBe('United States')
     expect(globeCountryName('UK')).toBe('United Kingdom')
-    expect(globeCountryName('Global')).toBeUndefined()
+    expect(globeCountryName('United States / Canada')).toBe('United States')
+    expect(globeCountryName('EU')).toBe('European Union')
+    expect(globeCountryName('European Union')).toBe('European Union')
+    expect(globeCountryName('Global')).toBe('Global & International')
+    expect(globeCountryName('International')).toBe('Global & International')
+    expect(globeCountryName('Atlantis')).toBeUndefined()
     expect(hasWorldVendor('VND-007')).toBe(true)
     expect(hasWorldVendor('VND-999999')).toBe(false)
     expect(worldMechanismForAlgorithm('ML-KEM-768')).toBe('ML-KEM')
     expect(worldMechanismForAlgorithm('RSA-2048')).toBe('RSA-sig')
+    expect(worldMechanismForAlgorithm('RSA-OAEP')).toBe('RSA-kex')
+    expect(worldMechanismForAlgorithm('Ed25519')).toBe('EdDSA')
   })
 })

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { FileJson, Check } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import {
   SAMPLE_COMPONENTS,
   SBOM_DOCUMENT_META,
@@ -85,17 +85,20 @@ export function SbomFormatExplorer() {
           relationships are represented elsewhere in a complete BOM document.
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {SAMPLE_COMPONENTS.map((c) => (
-            <Button
-              key={c.id}
-              variant="outline"
-              size="sm"
-              onClick={() => setPick(c.id)}
-              className={pick === c.id ? 'border-primary bg-primary/15 text-primary' : ''}
-            >
-              {c.name}
-            </Button>
-          ))}
+          {SAMPLE_COMPONENTS.map((c) => {
+            const selected = pick === c.id
+            return (
+              <RoleButton
+                key={c.id}
+                dense
+                emphasis={selected ? 'primary' : 'secondary'}
+                aria-pressed={selected}
+                onClick={() => setPick(c.id)}
+              >
+                {c.name}
+              </RoleButton>
+            )
+          })}
         </div>
       </div>
 

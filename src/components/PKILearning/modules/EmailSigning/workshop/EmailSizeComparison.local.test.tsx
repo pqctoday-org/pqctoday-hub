@@ -73,7 +73,7 @@ describe('Actual viewer measured comparison and exercise handoff', () => {
     )
     expect(screen.getByText('1. RSA vs ML-DSA Certificate Fields')).toBeVisible()
     expect(screen.getByText(/Compare the captured RSA-3072/)).toBeVisible()
-    fireEvent.click(screen.getAllByRole('button', { name: /Load & Run/ }).at(0)!)
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ }).at(0)!)
     expect(set).toHaveBeenCalledWith({ step: 0 })
     expect(go).toHaveBeenCalledOnce()
   })

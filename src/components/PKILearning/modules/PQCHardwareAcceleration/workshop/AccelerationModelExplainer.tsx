@@ -32,16 +32,19 @@ const FIT_LABELS: { key: keyof AccelModel['fit']; label: string }[] = [
 
 interface AccelerationModelExplainerProps {
   initialModel?: ModelId
+  goToStep?: (step: number) => void
 }
 
 export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProps> = ({
   initialModel,
+  goToStep,
 }) => {
   const [idx, setIdx] = useState(() => {
     const found = MODELS.findIndex((m) => m.id === initialModel)
     return found >= 0 ? found : 0
   })
   const model = MODELS[idx] // eslint-disable-line security/detect-object-injection
+  const isLastModel = idx === MODELS.length - 1
 
   return (
     <div className="space-y-6">
@@ -160,11 +163,23 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
         </Button>
         <RoleButton
           emphasis="primary"
-          onClick={() => setIdx(Math.min(MODELS.length - 1, idx + 1))}
-          disabled={idx === MODELS.length - 1}
+          onClick={() => {
+            if (isLastModel && goToStep) {
+              goToStep(1)
+            } else {
+              setIdx(Math.min(MODELS.length - 1, idx + 1))
+            }
+          }}
+          disabled={isLastModel && !goToStep}
           className="gap-2"
         >
-          Next model <ChevronRight size={14} />
+          {isLastModel && goToStep ? (
+            'Continue to Step 2 ›'
+          ) : (
+            <>
+              Next model <ChevronRight size={14} />
+            </>
+          )}
         </RoleButton>
       </div>
     </div>

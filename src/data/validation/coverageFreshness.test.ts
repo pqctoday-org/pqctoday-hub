@@ -60,15 +60,15 @@ describe.each(Object.entries(projections))('coverage projection %s is fresh', (_
     expect(entry?.title).toBe(curated.title)
   })
 
-  it('counts every row once per engine: advertised plus unsupported equals the row count, and the unsupported gap is 40', () => {
+  it('counts every row once per engine: advertised plus unsupported equals the row count, and the unsupported gap is 47', () => {
     const { rows, byEngine } = file.totals
-    expect(rows).toBe(2243)
+    expect(rows).toBe(2247)
     expect(byEngine.cpp.advertisedCells + byEngine.cpp.unsupportedCells).toBe(rows)
     expect(byEngine.rust.advertisedCells + byEngine.rust.unsupportedCells).toBe(rows)
-    expect([byEngine.cpp.advertisedCells, byEngine.rust.advertisedCells]).toEqual([2211, 2235])
-    expect([byEngine.cpp.unsupportedCells, byEngine.rust.unsupportedCells]).toEqual([32, 8])
+    expect([byEngine.cpp.advertisedCells, byEngine.rust.advertisedCells]).toEqual([2208, 2239])
+    expect([byEngine.cpp.unsupportedCells, byEngine.rust.unsupportedCells]).toEqual([39, 8])
     const gap = file.openGaps.find((g) => g.id === 'unsupported-cells')
-    expect(gap?.title.startsWith('40 unsupported')).toBe(true)
+    expect(gap?.title.startsWith('47 unsupported')).toBe(true)
   })
 })
 
@@ -93,8 +93,8 @@ describe('recorded run totals agree with the register', () => {
     { results: 0, pass: 0, fail: 0, skip: 0 }
   )
 
-  it('tallies 19,176 results: 19,043 pass, 44 fail, 89 skip', () => {
-    expect(tally).toEqual({ results: 19176, pass: 19043, fail: 44, skip: 89 })
+  it('tallies 19,178 results: 19,045 pass, 44 fail, 89 skip', () => {
+    expect(tally).toEqual({ results: 19178, pass: 19045, fail: 44, skip: 89 })
   })
 
   it('states the same four numbers in the curated run-results detail', () => {

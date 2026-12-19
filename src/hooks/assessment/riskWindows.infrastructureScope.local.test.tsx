@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { useAssessmentFormStore } from '../../store/useAssessmentFormStore'
 import { Step11Infrastructure } from '../../components/Assess/steps/Step11Infrastructure'
@@ -143,8 +143,10 @@ describe('migration effort from actual questionnaire inputs', () => {
         />
       </MemoryRouter>
     )
-    expect(screen.getByText('Moderate')).toBeVisible()
-    expect(screen.getByText(/Effort model: Complexity driven by: HSM dependency/)).toBeVisible()
-    expect(screen.getByText(/Not assessed from these inputs: legacy dependencies/)).toBeVisible()
+    // The report lists each transition twice (wide table and narrow list); check the wide table row.
+    const table = within(screen.getByRole('table'))
+    expect(table.getByText('Moderate')).toBeVisible()
+    expect(table.getByText(/Effort model: Complexity driven by: HSM dependency/)).toBeVisible()
+    expect(table.getByText(/Not assessed from these inputs: legacy dependencies/)).toBeVisible()
   })
 })

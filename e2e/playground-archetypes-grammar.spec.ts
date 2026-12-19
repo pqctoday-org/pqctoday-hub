@@ -123,13 +123,13 @@ test.describe('protocol simulator', () => {
   })
 
   test('SSH: the first choice is kept in the address', async ({ page }) => {
-    await page.goto('/playground/pqc-ssh-sim?alg=mlkem512-curve25519-sha256')
+    await page.goto('/playground/pqc-ssh-sim?alg=mlkem768nistp256-sha256')
     await expect(page.locator('[data-tool-frame="protocolSimulator"]')).toBeVisible({
       timeout: 45_000,
     })
-    // The 7 key-exchange options are a select; the chosen one shows on its trigger.
+    // The 6 key-exchange options are a select; the chosen one shows on its trigger.
     await expect(page.getByRole('button', { name: /PQC KEX algorithm/ })).toContainText(
-      'mlkem512-curve25519-sha256'
+      'mlkem768nistp256-sha256'
     )
     await expect(page.getByRole('button', { name: /start over/i })).toBeVisible()
   })

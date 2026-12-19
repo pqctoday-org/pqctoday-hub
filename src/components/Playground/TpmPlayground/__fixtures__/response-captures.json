@@ -111,6 +111,29 @@
       "public/wasm/rust/softhsmrustv3_bg.wasm": "fbabbc6880500e78f7f410088c4c05ac773513f285f1c6db8606cf8f8ce08ef0",
       "src/wasm/pqcCryptoBridge.ts": "23c222c5fbe8f3a69638344aba3a1586f6f175d18615bbaa20367ffd3c185db1",
       "src/wasm/tpmSerializer.ts": "fb2abb0b6e946c879e1b386c6515e2766ababfaf19a98d7c5215a74b78a7ecdf"
+    },
+    "layoutsReverified": {
+      "date": "2026-12-18",
+      "note": "The responses above were captured with the files listed under provenance.files. They were not re-captured. The request/response layouts were re-verified against the Rust engine named here by replaying the captured requests on the unchanged TPM wasm (see tpmResponseReplay.local.test.ts).",
+      "rustEngineSha256": "9d5415e1ea8b6591d50e0087116ffe5618e30424c6af2bbcf2a9289d4e3b77dd",
+      "replayedRequests": [
+        "TPM2_GetCapability MLKEM-768",
+        "TPM2_GetRandom MLKEM-768",
+        "TPM2_CreatePrimary MLKEM-768",
+        "TPM2_ReadPublic MLKEM-768",
+        "TPM2_Encapsulate MLKEM-768",
+        "TPM2_Decapsulate MLKEM-768",
+        "TPM2_CreatePrimary MLDSA-65",
+        "TPM2_ReadPublic MLDSA-65",
+        "TPM2_SignDigest MLDSA-65",
+        "TPM2_Quote MLDSA-65",
+        "TPM2_Certify MLDSA-65",
+        "TPM2_Encapsulate MLKEM-768 (rc 395)"
+      ],
+      "notReplayed": [
+        "TPM2_VerifyDigestSignature MLDSA-65 (request embeds the captured signature)",
+        "TPM2_NV_ReadPublic MLDSA-65 (needs the V2.7 provisioning of the NV index)"
+      ]
     }
   }
 }

@@ -37,7 +37,7 @@ export const ENGINE_ARTIFACTS: Record<
     wasm: 'src/vendor/softhsm-wasm/wasm/softhsm.wasm',
     bundle: 'softhsm-cpp-engine',
     label: 'softhsmv3 C++ engine',
-    implementation: 'pqctoday-hsm softhsmv3 C++ (OpenSSL 3.6 backend), Emscripten WASM',
+    implementation: 'pqctoday-hsm softhsmv3 C++ (OpenSSL 3.5 backend), Emscripten WASM',
   },
   rust: {
     glue: 'src/wasm/softhsmrustv3_bg.js',

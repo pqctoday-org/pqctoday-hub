@@ -29,7 +29,7 @@ describe('memory encryption sample scope', () => {
     ).toBeInTheDocument()
     expect(screen.queryByText(/Both use AES-XTS-128/)).not.toBeInTheDocument()
     expect(screen.queryByText(/Upgrade path: AES-XTS-256/)).not.toBeInTheDocument()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Load & Run' })[2])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ })[2])
     expect(setConfig).toHaveBeenCalledExactlyOnceWith({ step: 2 })
     expect(navigate).toHaveBeenCalledOnce()
   })

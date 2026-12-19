@@ -135,7 +135,11 @@ describe('educational selections do not establish performed checks', () => {
     expect(screen.getByTestId('export-content')).toHaveTextContent('No protocol topics selected.')
   })
   it('allows skipping straight to the last Merkle page but claims only self-marked review', () => {
-    render(<MerkleWorkshopSteps initialStep={4} />)
+    render(
+      <MemoryRouter>
+        <MerkleWorkshopSteps initialStep={4} />
+      </MemoryRouter>
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }))
     expect(screen.getByText('Workshop review marked complete')).toBeInTheDocument()
     expect(screen.getByText(/Navigation and this button do not establish/)).toBeInTheDocument()

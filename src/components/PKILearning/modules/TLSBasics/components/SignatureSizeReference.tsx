@@ -9,7 +9,7 @@ export function SignatureSizeReference({ selected }: { selected: string[] }) {
     <Expander title="Signature and public key sizes" compact className="space-y-2">
       <p className="text-muted-foreground">
         The public values below omit the SubjectPublicKeyInfo wrapper. RSA also needs the public
-        exponent; per RFC 9846 §4.2.3, <code className="font-mono">rsa_pss_rsae_*</code> signs with
+        exponent; per RFC 9846 §4.3.3, <code className="font-mono">rsa_pss_rsae_*</code> signs with
         standard <code className="font-mono">rsaEncryption</code> certificates while{' '}
         <code className="font-mono">rsa_pss_pss_*</code> requires an{' '}
         <code className="font-mono">id-RSASSA-PSS</code> certificate key. Measure the actual encoded

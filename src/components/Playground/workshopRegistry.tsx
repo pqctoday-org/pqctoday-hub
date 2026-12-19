@@ -39,6 +39,7 @@ import {
 // in the Crypto Lab Workbench redesign; each scenario is re-homed to its domain.
 export const CATEGORIES = [
   'OpenSSL Studio',
+  'Tokens & APIs',
   'HSM / PKCS#11',
   'Entropy & Random',
   'Certificates & Proofs',
@@ -236,7 +237,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'AES-256',
     ],
     icon: Gauge,
-    moduleLink: '/learn/pki-workshop',
+    moduleLink: '/learn/hsm-pqc',
     keywords: [
       'hsm',
       'capacity',
@@ -560,6 +561,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'IKEv2',
       'ML-KEM-768',
       'ML-DSA-65',
+      'SLH-DSA',
       'ECDH',
       'AES-256-CBC',
       'HMAC-SHA2-256',
@@ -620,7 +622,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       whatYouWillDo:
         'Pick a PQC KEX (hybrid or pure ML-KEM) and an ML-DSA or SLH-DSA host key, press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.',
       workedExample:
-        'With the default mlkem768-curve25519-sha256 + ssh-mldsa-65 a real OpenSSH handshake runs: the log reports host and user C_Sign sizes and auth time, and the comparison bars show host pubkey, signature and KEX share bytes.',
+        'With the default mlkem768x25519-sha256 + ssh-mldsa-65 a real OpenSSH handshake runs: the log reports host and user C_Sign sizes and auth time, and the comparison bars show host pubkey, signature and KEX share bytes.',
     },
     hasOutput: true,
     outputSpec:
@@ -1070,7 +1072,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
   {
     id: 'openssl-studio',
     description:
-      'Full OpenSSL v3.6.3 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM',
+      'Full OpenSSL v4.1.1 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM',
     algorithms: ['RSA', 'EC', 'Ed25519', 'ML-KEM', 'ML-DSA', 'SLH-DSA', 'AES', 'HKDF', 'X.509'],
     icon: Terminal,
     moduleLink: '/learn/crypto-dev-apis',
@@ -1195,14 +1197,14 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     outputSpec:
       'Issued X.509 cert (PEM) chained to the workshop mock CA root, signed with ML-DSA-65. Chain verification must succeed (openssl verify -CAfile root.crt ee.crt → OK).',
     opensourceTool: {
-      name: 'OpenSSL 3.6 cmp',
-      url: 'https://www.openssl.org/docs/man3.6/man1/openssl-cmp.html',
+      name: 'OpenSSL 4.1 cmp',
+      url: 'https://www.openssl.org/docs/man4.1/man1/openssl-cmp.html',
     },
   },
   {
     id: 'email-signing',
     description:
-      'Real OpenSSL 3.6 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt. Toggle routes signing key through softhsmv3 PKCS#11.',
+      'Real OpenSSL 4.1 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt. Toggle routes signing key through softhsmv3 PKCS#11.',
     algorithms: [
       'ML-DSA-44',
       'ML-DSA-65',
@@ -1236,7 +1238,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: [],
     intro: {
       whatYouWillDo:
-        'Sign, verify, encrypt and decrypt CMS messages with real OpenSSL 3.6 running in the browser, using ML-DSA, SLH-DSA and ML-KEM-768.',
+        'Sign, verify, encrypt and decrypt CMS messages with real OpenSSL 4.1 running in the browser, using ML-DSA, SLH-DSA and ML-KEM-768.',
       workedExample:
         'An ML-DSA-65 CMS SignedData signed and verified end to end, then an ML-KEM-768 AuthEnvelopedData encrypted and decrypted; toggle the signing key through the PKCS#11 provider.',
     },
@@ -1244,8 +1246,8 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     outputSpec:
       'CMS SignedData DER blob: outer ASN.1 SEQUENCE header (30 82 …), recovered plaintext matches input byte-for-byte. KEM path: decrypted plaintext matches DEFAULT_PAYLOAD.',
     opensourceTool: {
-      name: 'OpenSSL 3.6 cms',
-      url: 'https://www.openssl.org/docs/man3.6/man1/openssl-cms.html',
+      name: 'OpenSSL 4.1 cms',
+      url: 'https://www.openssl.org/docs/man4.1/man1/openssl-cms.html',
     },
   },
 ]

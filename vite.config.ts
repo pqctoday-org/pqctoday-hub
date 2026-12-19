@@ -415,6 +415,9 @@ export default defineConfig({
           'trusted-sources/manifest.json',
           'authoritative-sources/manifest.json',
           'industry-landscape/evidence/manifest.json',
+          // Country flags: one file per country, so the count grows with the Globe (71 on
+          // 2026-12-19, half of the 150-entry ceiling). src/sw.ts saves each one on first use.
+          'flags/*.svg',
         ],
         /**
          * Fail-safe. If the allow-list were ever empty — plugin removed, rollup

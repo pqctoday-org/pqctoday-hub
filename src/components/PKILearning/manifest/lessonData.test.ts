@@ -215,6 +215,150 @@ describe('the move changed nothing a page shows', () => {
     'skills-team-structure',
   ]
 
+  // Lessons whose content changed in 4.250.0 (VPN and SSH source corrections, hybrid crypto library
+  // row), one recorded update each.
+  const REVISED_IN_4250 = ['hybrid-crypto', 'standards-bodies', 'vpn-ssh-pqc']
+
+  // Lessons whose source citations and wording were corrected against their sources in 4.250.0.
+  const CORRECTED_IN_4250 = [
+    'cert-quantum-impact',
+    'custody-lifecycle-ops',
+    'custody-threats-controls',
+    'dnssec-pqc',
+    'energy-utilities-pqc',
+    'pqc-implementation-security',
+    'software-supply-chain-pqc',
+  ]
+
+  // Lessons whose source citations were corrected in 4.250.0 (one recorded update each).
+  const CITATIONS_CORRECTED_IN_4250 = ['cloud-pqc', 'custody-governance', 'custody-pqc-migration']
+
+  // Lessons whose content changed again in 4.250.0 (one recorded update each): the lesson-wide
+  // change records for 24 lessons edited in this release.
+  const RECORDED_IN_4250 = [
+    'ai-crypto-attacks',
+    'api-security-jwt',
+    'arch-quantum-impact',
+    'cc-eucc-certification',
+    'crypto-agility',
+    'crypto-product-certification',
+    'exec-quantum-impact',
+    'fips-140-3-certification',
+    'homomorphic-encryption',
+    'hsm-pqc',
+    'kms-pqc',
+    'merkle-tree-certs',
+    'pci-certification',
+    'pki-workshop',
+    'pqc-101',
+    'pqc-algorithms',
+    'pqc-candidates',
+    'pqc-hw-acceleration',
+    'quantum-threats',
+    'sbom',
+    'secure-boot-pqc',
+    'stateful-signatures',
+    'talking-about-pqc',
+    'tls-basics',
+  ]
+
+  // 4.250.0: four lessons whose playground tool link was added (see PLAYGROUND_TOOL_LINKS_4250) also
+  // gained one recorded update each, and the CBOM lesson gained one when it was pointed at the
+  // CBOM Builder tool.
+  const TOOL_LINKED_IN_4250 = [
+    'confidential-computing',
+    'crypto-dev-apis',
+    'iam-pqc',
+    'qkd',
+    'cbom',
+  ]
+
+  // 4.250.0: lesson-table corrections. Standards and algorithm tags now match what each lesson cites.
+  const TAXONOMY_CORRECTIONS_4250: Record<string, { was: unknown; now: unknown }> = {
+    'api-security-jwt': {
+      was: { algorithms: ['ML-DSA', 'SLH-DSA'], standards: ['JOSE', 'RFC 9421'] },
+      now: { algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'], standards: ['JOSE', 'RFC 9964'] },
+    },
+    'merkle-tree-certs': {
+      was: { algorithms: ['LMS/XMSS'], standards: ['NIST SP 800-208'] },
+      now: {
+        algorithms: ['ML-DSA'],
+        standards: ['FIPS 204', 'RFC 9162', 'draft-ietf-plants-merkle-tree-certs'],
+      },
+    },
+    'pqc-101': {
+      was: { algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'] },
+      now: {
+        algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
+        standards: [
+          'FIPS 203',
+          'FIPS 204',
+          'FIPS 205',
+          'NIST IR 8547',
+          'OMB M-26-15',
+          'NSA CNSA 2.0',
+        ],
+      },
+    },
+    'pqc-candidates': {
+      was: { algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'Falcon', 'HQC'] },
+      now: {
+        algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'Falcon', 'HQC'],
+        standards: ['NIST IR 8545', 'BSI TR-02102-1'],
+      },
+    },
+    'secure-boot-pqc': {
+      was: {
+        algorithms: ['ML-DSA', 'ML-KEM', 'SLH-DSA'],
+        standards: [
+          'NIST SP 800-161r1',
+          'FIPS 186-5',
+          'NIST SP 800-208',
+          'NSA CNSA 2.0',
+          'FIPS 140-3',
+        ],
+      },
+      now: {
+        algorithms: ['ML-DSA', 'ML-KEM', 'SLH-DSA', 'LMS/XMSS'],
+        standards: [
+          'NIST SP 800-161r1',
+          'FIPS 186-5',
+          'NIST SP 800-208',
+          'NSA CNSA 2.0',
+          'FIPS 140-3',
+        ],
+      },
+    },
+    'vpn-ssh-pqc': {
+      was: { algorithms: ['ML-KEM', 'ECDH'], standards: ['RFC 9442'] },
+      now: {
+        algorithms: ['ML-KEM', 'ML-DSA', 'ECDH'],
+        standards: ['RFC 9370', 'RFC 9941', 'RFC 10042'],
+      },
+    },
+  }
+
+  // 4.250.0: lesson-table corrections. Six lessons now name their matching playground tool.
+  const PLAYGROUND_TOOL_LINKS_4250: Record<string, string> = {
+    'confidential-computing': 'tee-channel',
+    'crypto-agility': 'cacp-kmip',
+    'crypto-dev-apis': 'openssl-studio',
+    'iam-pqc': 'token-migration',
+    qkd: 'kdf-derivation',
+    'secure-boot-pqc': 'firmware-signing',
+  }
+
+  // 4.250.0: lesson-table corrections. Two lesson descriptions were updated: the AI crypto attacks
+  // catalog description (evidence date) and the PQC candidates description (HAWK withdrawn).
+  const AI_ATTACKS_DESCRIPTION = {
+    was: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-11-21.',
+    now: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-12-05.',
+  }
+  const PQC_CANDIDATES_DESCRIPTION = {
+    was: 'How NIST evaluates new post-quantum mechanisms, the nine third-round signature on-ramp candidates (NIST IR 8610, May 2026) across four math families, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC).',
+    now: 'How NIST evaluates new post-quantum mechanisms, the nine third-round signature on-ramp candidates (NIST IR 8610, May 2026; HAWK since withdrawn) across four math families, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC).',
+  }
+
   // Lessons added after the move (none of them is in the pre-move snapshot). They are left out of
   // these comparisons; their facts come from their own data row, checked by the tests above and below.
   const ADDED_AFTER_MOVE = ['web-crypto-pqc']
@@ -254,6 +398,32 @@ describe('the move changed nothing a page shows', () => {
       for (const id of REVISED_IN_4235) expected[id] += 1
       for (const id of REVISED_IN_4236) expected[id] += 1
       for (const id of REVISED_IN_4239) expected[id] += 1
+      for (const id of REVISED_IN_4250) expected[id] += 1
+      for (const id of CITATIONS_CORRECTED_IN_4250) expected[id] += 1
+      for (const id of CORRECTED_IN_4250) expected[id] += 1
+      for (const id of RECORDED_IN_4250) expected[id] += 1
+      for (const id of TOOL_LINKED_IN_4250) expected[id] += 1
+    }
+    if (key === 'catalog') {
+      expect(expected['ai-crypto-attacks'].description).toBe(AI_ATTACKS_DESCRIPTION.was)
+      expected['ai-crypto-attacks'].description = AI_ATTACKS_DESCRIPTION.now
+    }
+    if (key === 'taxonomy') {
+      for (const [id, { was, now: changed }] of Object.entries(TAXONOMY_CORRECTIONS_4250)) {
+        expect(expected[id]).toEqual(was)
+        expected[id] = changed
+      }
+    }
+    if (key === 'playgroundTools') {
+      for (const [id, tool] of Object.entries(PLAYGROUND_TOOL_LINKS_4250)) {
+        expect(expected[id]).toBeUndefined()
+        expected[id] = tool
+      }
+    }
+    if (key === 'quizLabels') {
+      // 4.250.0: Trust Services quiz category restored (its label is shown for the lesson's questions).
+      expect(expected['trust-services-pqc']).toBeUndefined()
+      expected['trust-services-pqc'] = 'Trust Services & Long-Term Signatures'
     }
     if (key === 'relatedLessonLinks') {
       // 12 Dec 2026 (Playground audit): /playground/docker added to PAGE_RELATIONS (links to
@@ -348,6 +518,10 @@ describe('the move changed nothing a page shows', () => {
         .replace(/\s+/g, ' ')
         .trim()
     }
+    // 4.250.0: lesson-table corrections: the PQC candidates description notes HAWK was withdrawn.
+    const candidatesMeta = expected['/learn/pqc-candidates'] as { description?: string }
+    expect(candidatesMeta.description).toBe(PQC_CANDIDATES_DESCRIPTION.was)
+    candidatesMeta.description = PQC_CANDIDATES_DESCRIPTION.now
     expect(now.routeMeta).toEqual(expected)
   })
 

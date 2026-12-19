@@ -1,11 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { Link } from 'react-router'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
-import { Briefcase, Clock, Scale, AlertTriangle } from 'lucide-react'
+import { Briefcase, Clock, Scale, AlertTriangle, ClipboardList } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { RoleButton } from '@/components/grammar'
+import { RoleButton, TagChip } from '@/components/grammar'
+import { EXEC_SERVICE_CHECKLISTS, EXEC_SERVICE_VS_ASSET_SUMMARY } from '../data'
+
+export const FictionalBadge: React.FC<{ label?: string }> = ({
+  label = 'Fictional educational sample',
+}) => (
+  <TagChip className="border border-border bg-muted px-1.5 py-0.5 text-muted-foreground">
+    {label}
+  </TagChip>
+)
 
 interface Props {
   onNavigateToWorkshop: () => void
@@ -123,10 +133,24 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             <li className="flex items-start gap-2">
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
-                <strong>2030 (federal agencies):</strong> EO 14412 Sec. 4 — OMB guidance requires
-                agencies to move their High Value Assets and high-impact systems (National Security
-                Systems excluded) to PQC for <em>key establishment</em> (ML-KEM, FIPS 203) by 31
-                December 2030
+                <strong>2027 (NSS acquisitions):</strong> CNSA 2.0 requires its algorithms in new
+                national security system acquisitions from 1 January 2027 unless otherwise noted
+                (NSA CNSA 2.0 FAQ, version 2.2)
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
+              <span>
+                <strong>2030 (federal agencies):</strong> EO 14412 Sec. 4 — OMB guidance (
+                <Link
+                  to="/library?ref=OMB-M-26-15"
+                  className="text-primary underline-offset-2 hover:underline"
+                >
+                  OMB M-26-15
+                </Link>
+                ) requires agencies to move their High Value Assets and high-impact systems
+                (National Security Systems excluded) to PQC for <em>key establishment</em> (ML-KEM,
+                FIPS 203) by 31 December 2030
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -163,6 +187,118 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               </span>
             </li>
           </ul>
+          <p className="text-xs text-muted-foreground">
+            Compare applicable national timelines in the{' '}
+            <Link to="/compliance" className="text-primary underline-offset-2 hover:underline">
+              Compliance Tracker
+            </Link>
+            , including EU milestones under the Coordinated PQC Roadmap, DORA, and{' '}
+            <Link
+              to="/library?ref=eIDAS-2-Regulation"
+              className="text-primary underline-offset-2 hover:underline"
+            >
+              eIDAS 2.0
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+
+      {/* Section 2B: Business Services vs. Protected Assets & Educational Checklists */}
+      <section className="glass-panel p-6">
+        <div
+          data-section-id="service-checklists"
+          className="flex items-center gap-3 mb-4 scroll-mt-20"
+        >
+          <div className="p-2 rounded-lg bg-primary/10">
+            <ClipboardList size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Service Scope &amp; Educational Checklists</h2>
+        </div>
+        <div className="space-y-5 text-sm text-foreground/80">
+          <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-2">
+            <h3 className="type-block-title">
+              Distinguish Business Services from Protected Assets
+            </h3>
+            <p>{EXEC_SERVICE_VS_ASSET_SUMMARY}</p>
+            <p className="text-xs text-muted-foreground">
+              Educational boundary: the three checklists below teach executives what production tool
+              capabilities, evidence, and limitations to examine with their own teams. Fictional
+              artefacts illustrate what real evidence looks like; keep Hub playground or sample-test
+              runs outside organizational evidence checklists, and never treat an educational
+              checklist as a deployed-system certification or operational sign-off.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {EXEC_SERVICE_CHECKLISTS.map((item) => (
+              <div
+                key={item.id}
+                data-testid={`exec-checklist-${item.id}`}
+                className="rounded-lg border border-border bg-muted/30 p-4 space-y-3"
+              >
+                <h3 className="type-block-title">{item.title}</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div className="rounded border border-border bg-background/60 p-3">
+                    <span className="font-semibold text-foreground">Business service: </span>
+                    <span className="text-foreground/85">{item.businessService}</span>
+                  </div>
+                  <div className="rounded border border-border bg-background/60 p-3">
+                    <span className="font-semibold text-foreground">Protected asset: </span>
+                    <span className="text-foreground/85">{item.protectedAsset}</span>
+                  </div>
+                </div>
+
+                <div className="text-xs space-y-1">
+                  <p>
+                    <strong className="text-foreground">
+                      Production tool capabilities to require:
+                    </strong>{' '}
+                    {item.productionToolCapabilities}
+                  </p>
+                </div>
+
+                <div className="text-xs space-y-1">
+                  <p className="font-semibold text-foreground">
+                    Questions to ask your accountable team:
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1 text-foreground/85">
+                    {item.capabilityQuestions.map((question, qIdx) => (
+                      <li key={qIdx}>{question}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded border border-border bg-muted/50 p-3 text-xs space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-foreground">
+                      Sample evidence format ({item.fictionalEvidenceExample.organization} &mdash;{' '}
+                      {item.fictionalEvidenceExample.artefactLabel})
+                    </span>
+                    <FictionalBadge />
+                  </div>
+                  <p className="text-foreground/85">{item.fictionalEvidenceExample.summary}</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <span className="font-semibold text-foreground">What this establishes: </span>
+                    <span className="text-muted-foreground">{item.whatCheckEstablishes}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-foreground">Limitations: </span>
+                    <span className="text-muted-foreground">{item.limitations}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-foreground">
+                      Verify with your own tools:{' '}
+                    </span>
+                    <span className="text-muted-foreground">{item.verifyWithOwnTools}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -211,6 +347,46 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
                 Answer Yes, No, or Unknown to identify applicable drivers and evidence requests
                 without turning unanswered questions into a low-risk score.
               </p>
+            </div>
+          </div>
+          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+            <h3 className="type-block-title">Executive Planning &amp; Governance Tools</h3>
+            <p className="text-xs text-muted-foreground">
+              Draft educational planning templates in the Business Center, then replace sample
+              inputs with verified figures from your own production governance, finance, and
+              inventory tools:
+            </p>
+            <div className="flex flex-wrap gap-3 text-xs font-medium">
+              <Link
+                to="/business/tools/program-charter"
+                className="text-primary underline-offset-2 hover:underline"
+              >
+                Program Charter Builder
+              </Link>
+              <Link
+                to="/business/tools/roi-calculator"
+                className="text-primary underline-offset-2 hover:underline"
+              >
+                PQC ROI Calculator
+              </Link>
+              <Link
+                to="/business/tools/board-pitch"
+                className="text-primary underline-offset-2 hover:underline"
+              >
+                Board Pitch Builder
+              </Link>
+              <Link
+                to="/business/tools/stakeholder-comms"
+                className="text-primary underline-offset-2 hover:underline"
+              >
+                Stakeholder Communications Planner
+              </Link>
+              <Link
+                to="/business/tools/audit-checklist"
+                className="text-primary underline-offset-2 hover:underline"
+              >
+                PQC Audit Readiness Checklist
+              </Link>
             </div>
           </div>
         </div>

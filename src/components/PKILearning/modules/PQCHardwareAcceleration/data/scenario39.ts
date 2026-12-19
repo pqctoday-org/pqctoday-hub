@@ -211,7 +211,7 @@ export const SCENARIO39_OPERATIONS: Scenario39Operation[] = [
     label: 'ML-DSA-65 + ECDSA P-256 signing',
     category: 'hybrid',
     explanation:
-      'PKCS#11 v3.3 hybrid signature; the two signature components are combined inside the HSM.',
+      'OASIS PKCS#11 v3.3 working-draft hybrid signature; the two signature components are combined inside the HSM.',
     oneWorker: {
       x1Pro: 2970.74,
       mx95Pro: 354.79,
@@ -235,7 +235,8 @@ export const SCENARIO39_OPERATIONS: Scenario39Operation[] = [
     id: 'hybridKemEncap',
     label: 'ML-KEM-768 + X25519 encapsulation',
     category: 'hybrid',
-    explanation: 'PKCS#11 v3.3 hybrid KEM; the component secrets are combined inside the HSM.',
+    explanation:
+      'OASIS PKCS#11 v3.3 working-draft hybrid KEM; the component secrets are combined inside the HSM.',
     oneWorker: {
       x1Pro: 9056,
       mx95Pro: 979.57,

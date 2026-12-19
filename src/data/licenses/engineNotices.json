@@ -1,13 +1,9 @@
 {
   "_comment": "Third-party contents of every WebAssembly engine the site serves, for the generated notices at /licenses/ (scripts/sbom/notices.ts, run by the production build). One entry per bundle in public/wasm/wasm-provenance.json and src/data/sbomWasmArtifacts.json; the build fails if a bundle has no entry, an entry names a bundle that is not served, or a text file is missing. Rust crates are not typed here: they are read from the binaries at build time and their licence files come from crateLicenseTexts.json. `texts` are files in ./texts/, copied verbatim from the upstream source named in `textSources`. `incomplete` says what these notices do not yet cover; the engine repositories will ship their own notices.",
   "textSources": {
-    "softhsmv3-LICENSE.txt": "pqctoday-org/pqctoday-hsm LICENSE at 496f9e529d3d92248dc414e153b06afca8d3ff4f (SoftHSMv3 header followed by the original SoftHSM2 licence)",
     "openssl-3.6.3-LICENSE.txt": "https://github.com/openssl/openssl/blob/openssl-3.6.3/LICENSE.txt",
-    "pkcs11-provider-COPYING.txt": "pqctoday-org/pqctoday-hsm src/vendor/pkcs11-provider/COPYING at 496f9e529d3d92248dc414e153b06afca8d3ff4f",
-    "pkcs11-provider-LicenseRef-Public-Domain-PKCS11-Headers.txt": "pqctoday-org/pqctoday-hsm src/vendor/pkcs11-provider/LICENSES/LicenseRef-Public-Domain-PKCS11-Headers.txt at 496f9e529d3d92248dc414e153b06afca8d3ff4f",
-    "openssh-V_10_3_P1-LICENCE.txt": "https://github.com/openssh/openssh-portable/blob/V_10_3_P1/LICENCE",
-    "strongswan-6.0.5-COPYING.txt": "https://github.com/strongswan/strongswan/blob/6.0.5/COPYING",
-    "strongswan-6.0.5-LICENSE.txt": "https://github.com/strongswan/strongswan/blob/6.0.5/LICENSE",
+    "pkcs11-provider-COPYING.txt": "pqctoday-org/pqctoday-hsm src/vendor/pkcs11-provider/COPYING at defcff88307405343ddefb10822c54ca6b36a208 (identical at 496f9e529d3d92248dc414e153b06afca8d3ff4f)",
+    "pkcs11-provider-LicenseRef-Public-Domain-PKCS11-Headers.txt": "pqctoday-org/pqctoday-hsm src/vendor/pkcs11-provider/LICENSES/LicenseRef-Public-Domain-PKCS11-Headers.txt at defcff88307405343ddefb10822c54ca6b36a208 (identical at 496f9e529d3d92248dc414e153b06afca8d3ff4f)",
     "pqctoday-tpm-LICENSE.txt": "pqctoday-org/pqctoday-tpm LICENSE at acb13517f36534239c80050c90774759c6050d5a",
     "libtpms-LICENSE.txt": "pqctoday-org/pqctoday-tpm libtpms/LICENSE at acb13517f36534239c80050c90774759c6050d5a",
     "swtpm-LICENSE.txt": "pqctoday-org/pqctoday-tpm swtpm/LICENSE at acb13517f36534239c80050c90774759c6050d5a",
@@ -22,7 +18,7 @@
     "cpython-3.13.2-LICENSE.txt": "https://github.com/python/cpython/blob/v3.13.2/LICENSE",
     "coi-serviceworker-LICENSE.txt": "https://github.com/gzuidhof/coi-serviceworker/blob/master/LICENSE",
     "spdx/Apache-2.0.txt": "pqctoday-org/pqctoday-hsm src/vendor/pkcs11-provider/LICENSES/Apache-2.0.txt (the standard Apache License 2.0 text)",
-    "spdx/GPL-2.0.txt": "https://github.com/strongswan/strongswan/blob/6.0.5/COPYING (the standard GNU GPL version 2 text)",
+    "spdx/GPL-2.0.txt": "https://github.com/strongswan/strongswan/blob/6.2.0/COPYING (the standard GNU GPL version 2 text)",
     "spdx/LGPL-2.1.txt": "public/wasm/entropy90b/licenses/LICENSE.glibc-ldbl128 (the standard GNU LGPL version 2.1 text)",
     "spdx/MPL-2.0.txt": "https://github.com/pyodide/pyodide/blob/0.28.3/LICENSE (the standard Mozilla Public License 2.0 text)",
     "spdx/MIT.txt": "standard SPDX text (https://spdx.org/licenses/MIT.html)",
@@ -32,7 +28,19 @@
     "spdx/0BSD.txt": "standard SPDX text (https://spdx.org/licenses/0BSD.html)",
     "spdx/Zlib.txt": "standard SPDX text (https://spdx.org/licenses/Zlib.html)",
     "emscripten-5.0.7-musl-COPYRIGHT.txt": "Actual Emscripten 5.0.7 distribution system/lib/libc/musl/COPYRIGHT used by producer59947f47da2d06781816c04fdb19cc6d711341aa; text SHA256 f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af; emcc.py SHA2569265f2af265ffffc05d836b405e2260609613280e862ebe7a7fdc6a7bdf20a65.",
-    "pqctoday-hub-59947f47-LICENSE.txt": "pqctoday-org/pqctoday-hub LICENSE at producer59947f47da2d06781816c04fdb19cc6d711341aa; full AGPLv3 terms accompanying the AGPL-3.0-only caller wrapper."
+    "pqctoday-hub-59947f47-LICENSE.txt": "pqctoday-org/pqctoday-hub LICENSE at producer59947f47da2d06781816c04fdb19cc6d711341aa; full AGPLv3 terms accompanying the AGPL-3.0-only caller wrapper.",
+    "pqctoday-hsm-AGPL-3.0-only.txt": "pqctoday-org/pqctoday-hsm LICENSES/AGPL-3.0-only.txt at defcff88307405343ddefb10822c54ca6b36a208 (identical at fe5cada8084ee6d338a9fd6d8e3cbd6bfe61943c; the GNU AGPL version 3 text, also the repository LICENSE)",
+    "softhsmv3-BSD-2-Clause.txt": "pqctoday-org/pqctoday-hsm LICENSES/BSD-2-Clause.txt at defcff88307405343ddefb10822c54ca6b36a208 (identical at fe5cada8084ee6d338a9fd6d8e3cbd6bfe61943c; SoftHSMv3 header followed by the original SoftHSM2 licence)",
+    "openssl-3.5.10-LICENSE.txt": "https://github.com/openssl/openssl/blob/openssl-3.5.10/LICENSE.txt",
+    "openssl-4.1.1-LICENSE.txt": "https://github.com/openssl/openssl/blob/openssl-4.1.1/LICENSE.txt",
+    "openssh-V_10_6_P2-LICENCE.txt": "https://github.com/openssh/openssh-portable/blob/V_10_6_P2/LICENCE",
+    "openssh-libcrux-LICENSE-MIT.txt": "pqctoday-org/pqctoday-hsm engines/notices/texts/openssh-libcrux/LICENSE-MIT.txt at defcff88307405343ddefb10822c54ca6b36a208 (the libcrux licence bundled in OpenSSH 10.6p2)",
+    "strongswan-6.2.0-COPYING.txt": "https://github.com/strongswan/strongswan/blob/6.2.0/COPYING",
+    "strongswan-6.2.0-LICENSE.txt": "https://github.com/strongswan/strongswan/blob/6.2.0/LICENSE",
+    "strongswan-pkcs11-NOTICE.txt": "pqctoday-org/pqctoday-hsm strongswan-pkcs11/NOTICE at defcff88307405343ddefb10822c54ca6b36a208 (PQC Today change notice for the strongSwan PKCS#11 plugin)",
+    "hash-sigs-LICENSE.txt": "pqctoday-org/pqctoday-hsm engines/notices/texts/hash-sigs/license.txt at defcff88307405343ddefb10822c54ca6b36a208",
+    "xmss-reference-LICENSE.txt": "pqctoday-org/pqctoday-hsm engines/notices/texts/xmss-reference/LICENSE at defcff88307405343ddefb10822c54ca6b36a208",
+    "oasis-pkcs11-NOTICE.txt": "pqctoday-org/pqctoday-hsm engines/notices/texts/oasis-pkcs11/NOTICE.txt at defcff88307405343ddefb10822c54ca6b36a208"
   },
   "toolchains": {
     "emscripten-c": [
@@ -112,14 +120,33 @@
       "components": [
         {
           "name": "softhsmv3 (PQC Today fork of SoftHSM2 v2.7.0)",
-          "license": "BSD-2-Clause",
-          "texts": ["softhsmv3-LICENSE.txt"],
-          "changes": "Modified by PQC Today from SoftHSM2 v2.7.0; the changes are listed at the top of the licence file below."
+          "license": "AGPL-3.0-only AND BSD-2-Clause",
+          "texts": ["pqctoday-hsm-AGPL-3.0-only.txt", "softhsmv3-BSD-2-Clause.txt"],
+          "changes": "Modified by PQC Today from SoftHSM2 v2.7.0; the SoftHSM2 files keep BSD-2-Clause, the files written by PQC Today are AGPL-3.0-only.",
+          "sourceOffer": [
+            "Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208"
+          ]
         },
         {
-          "name": "OpenSSL libcrypto (the binary does not state its version; texts from OpenSSL 3.6.3)",
+          "name": "OASIS PKCS#11 v3.2 headers",
+          "license": "LicenseRef-OASIS-IPR",
+          "texts": ["oasis-pkcs11-NOTICE.txt"]
+        },
+        {
+          "name": "OpenSSL 3.5.10",
           "license": "Apache-2.0",
-          "texts": ["openssl-3.6.3-LICENSE.txt"]
+          "texts": ["openssl-3.5.10-LICENSE.txt"]
+        },
+        {
+          "name": "hash-sigs (HSS/LMS), PQC Today fork of cisco/hash-sigs",
+          "license": "BSD-3-Clause",
+          "texts": ["hash-sigs-LICENSE.txt"],
+          "changes": "SP 800-208 SHAKE-256 parameter sets and OpenSSL hashing, by PQC Today."
+        },
+        {
+          "name": "XMSS reference implementation",
+          "license": "CC0-1.0",
+          "texts": ["xmss-reference-LICENSE.txt"]
         }
       ],
       "incomplete": [
@@ -133,8 +160,11 @@
       "components": [
         {
           "name": "softhsmrustv3 (PQC Today)",
-          "license": "BSD-2-Clause",
-          "texts": ["softhsmv3-LICENSE.txt"]
+          "license": "AGPL-3.0-only",
+          "texts": ["pqctoday-hsm-AGPL-3.0-only.txt"],
+          "sourceOffer": [
+            "Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208"
+          ]
         }
       ],
       "incomplete": []
@@ -146,9 +176,12 @@
       "components": [
         {
           "name": "pqctoday-kmip (PQC Today)",
-          "license": "MIT",
-          "texts": [],
-          "note": "PQC Today's own code; its source and licence are in the pqctoday-hsm repository at the build commit above."
+          "license": "AGPL-3.0-only",
+          "texts": ["pqctoday-hsm-AGPL-3.0-only.txt"],
+          "note": "PQC Today's own code; its source and licence are in the pqctoday-hsm repository at the build commit above.",
+          "sourceOffer": [
+            "Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208"
+          ]
         }
       ],
       "incomplete": []
@@ -160,9 +193,10 @@
       "alsoToolchain": "rust",
       "components": [
         {
-          "name": "OpenSSL 3.6.3",
+          "name": "OpenSSL 4.1.1 (library and openssl command-line tool)",
           "license": "Apache-2.0",
-          "texts": ["openssl-3.6.3-LICENSE.txt"]
+          "texts": ["openssl-4.1.1-LICENSE.txt"],
+          "changes": "apps/openssl.c changed by PQC Today to register pkcs11-provider at start-up, and the CMP code changed to accept ML-KEM encrypted-certificate proof of possession (wasm/openssl-studio/patches/ in the pqctoday-hsm repository at the build commit)."
         },
         {
           "name": "pkcs11-provider (vendored in pqctoday-hsm)",
@@ -171,18 +205,24 @@
             "pkcs11-provider-COPYING.txt",
             "spdx/Apache-2.0.txt",
             "pkcs11-provider-LicenseRef-Public-Domain-PKCS11-Headers.txt"
+          ],
+          "changes": "Modified by PQC Today; see src/vendor/pkcs11-provider/PATCHES.md in the pqctoday-hsm repository at the build commit."
+        },
+        {
+          "name": "softhsmrustv3 PKCS#11 engine and OpenSSL Studio shims (PQC Today), linked in",
+          "license": "AGPL-3.0-only",
+          "texts": ["pqctoday-hsm-AGPL-3.0-only.txt"],
+          "sourceOffer": [
+            "Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208"
           ]
         },
         {
-          "name": "softhsmrustv3 PKCS#11 engine (PQC Today), linked in",
-          "license": "BSD-2-Clause",
-          "texts": ["softhsmv3-LICENSE.txt"]
+          "name": "OASIS PKCS#11 v3.2 headers",
+          "license": "LicenseRef-OASIS-IPR",
+          "texts": ["oasis-pkcs11-NOTICE.txt"]
         }
       ],
-      "incomplete": [
-        "Whether PQC Today changed the vendored pkcs11-provider files is not yet recorded; if it did, Apache-2.0 asks for a change notice in each changed file.",
-        "The OpenSSL link script is not yet in a public repository."
-      ]
+      "incomplete": []
     },
     {
       "key": "openssh-pkcs11",
@@ -190,20 +230,43 @@
       "toolchain": "emscripten-c",
       "components": [
         {
-          "name": "OpenSSH (openssh-portable V_10_3_P1)",
-          "license": "LicenseRef-OpenSSH (BSD-style, see LICENCE)",
-          "texts": ["openssh-V_10_3_P1-LICENCE.txt"],
+          "name": "OpenSSH (openssh-portable V_10_6_P2)",
+          "license": "LicenseRef-OpenSSH (BSD-style and ISC terms, see LICENCE); the bundled libcrux ML-KEM and ML-DSA code is MIT",
+          "texts": ["openssh-V_10_6_P2-LICENCE.txt", "openssh-libcrux-LICENSE-MIT.txt"],
           "changes": "Built with PQC Today patches and a PKCS#11 connector from the pqctoday-hsm openssh-pkcs11 folder at the build commit."
         },
         {
-          "name": "OpenSSL libcrypto (the binary does not state its version; texts from OpenSSL 3.6.3)",
+          "name": "softhsmv3 (PQC Today fork of SoftHSM2 v2.7.0)",
+          "license": "AGPL-3.0-only AND BSD-2-Clause",
+          "texts": ["pqctoday-hsm-AGPL-3.0-only.txt", "softhsmv3-BSD-2-Clause.txt"],
+          "changes": "Modified by PQC Today from SoftHSM2 v2.7.0; the SoftHSM2 files keep BSD-2-Clause, the files written by PQC Today are AGPL-3.0-only.",
+          "sourceOffer": [
+            "Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/fe5cada8084ee6d338a9fd6d8e3cbd6bfe61943c"
+          ]
+        },
+        {
+          "name": "OASIS PKCS#11 v3.2 headers",
+          "license": "LicenseRef-OASIS-IPR",
+          "texts": ["oasis-pkcs11-NOTICE.txt"]
+        },
+        {
+          "name": "OpenSSL 3.5.10",
           "license": "Apache-2.0",
-          "texts": ["openssl-3.6.3-LICENSE.txt"]
+          "texts": ["openssl-3.5.10-LICENSE.txt"]
+        },
+        {
+          "name": "hash-sigs (HSS/LMS), PQC Today fork of cisco/hash-sigs",
+          "license": "BSD-3-Clause",
+          "texts": ["hash-sigs-LICENSE.txt"],
+          "changes": "SP 800-208 SHAKE-256 parameter sets and OpenSSL hashing, by PQC Today."
+        },
+        {
+          "name": "XMSS reference implementation",
+          "license": "CC0-1.0",
+          "texts": ["xmss-reference-LICENSE.txt"]
         }
       ],
-      "incomplete": [
-        "The licence of the PQC Today connector code in openssh-pkcs11/ is still being corrected upstream (its LICENSE file names PQC Today under BSD-2-Clause rather than the OpenSSH licence)."
-      ]
+      "incomplete": []
     },
     {
       "key": "strongswan",
@@ -211,18 +274,50 @@
       "toolchain": "emscripten-c",
       "components": [
         {
-          "name": "strongSwan 6.0.5",
-          "license": "GPL-2.0-or-later",
-          "texts": ["strongswan-6.0.5-LICENSE.txt", "strongswan-6.0.5-COPYING.txt"],
-          "changes": "Modified by PQC Today: strongswan-6.0.5-pqc.patch, strongswan-6.0.5-wasm.patch and the strongswan-pkcs11 plugin in pqctoday-hsm.",
+          "name": "strongSwan 6.2.0",
+          "license": "GPL-2.0-or-later (with strongSwan's OpenSSL linking exception)",
+          "texts": [
+            "strongswan-6.2.0-LICENSE.txt",
+            "strongswan-6.2.0-COPYING.txt",
+            "strongswan-pkcs11-NOTICE.txt"
+          ],
+          "changes": "Modified by PQC Today: strongswan-6.2.0-pqc.patch, strongswan-6.2.0-wasm.patch, the strongswan-pkcs11 plugin and strongswan-wasm-shims in pqctoday-hsm, applied by scripts/build-strongswan-wasm.sh.",
           "sourceOffer": [
-            "Complete corresponding source: the upstream release https://download.strongswan.org/strongswan-6.0.5.tar.bz2 plus the patches, plugin and build script (scripts/build-strongswan-wasm.sh) in https://github.com/pqctoday-org/pqctoday-hsm/tree/bf53023b78b42078b5936dab91809eaeb9f756e3"
+            "Complete corresponding source: the upstream release https://download.strongswan.org/strongswan-6.2.0.tar.bz2 plus the patches, plugin, shims and build script in https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208"
           ]
+        },
+        {
+          "name": "softhsmv3 (PQC Today fork of SoftHSM2 v2.7.0)",
+          "license": "AGPL-3.0-only AND BSD-2-Clause",
+          "texts": ["pqctoday-hsm-AGPL-3.0-only.txt", "softhsmv3-BSD-2-Clause.txt"],
+          "changes": "Modified by PQC Today from SoftHSM2 v2.7.0; the SoftHSM2 files keep BSD-2-Clause, the files written by PQC Today are AGPL-3.0-only.",
+          "sourceOffer": [
+            "Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208"
+          ]
+        },
+        {
+          "name": "OASIS PKCS#11 v3.2 headers",
+          "license": "LicenseRef-OASIS-IPR",
+          "texts": ["oasis-pkcs11-NOTICE.txt"]
+        },
+        {
+          "name": "OpenSSL 3.5.10",
+          "license": "Apache-2.0",
+          "texts": ["openssl-3.5.10-LICENSE.txt"]
+        },
+        {
+          "name": "hash-sigs (HSS/LMS), PQC Today fork of cisco/hash-sigs",
+          "license": "BSD-3-Clause",
+          "texts": ["hash-sigs-LICENSE.txt"],
+          "changes": "SP 800-208 SHAKE-256 parameter sets and OpenSSL hashing, by PQC Today."
+        },
+        {
+          "name": "XMSS reference implementation",
+          "license": "CC0-1.0",
+          "texts": ["xmss-reference-LICENSE.txt"]
         }
       ],
-      "incomplete": [
-        "The GPL-2.0 text is not yet included in the pqctoday-hsm strongswan-pkcs11 folder itself."
-      ]
+      "incomplete": []
     },
     {
       "key": "pqctoday-tpm",

@@ -138,7 +138,7 @@ export const TLSClientPanel: React.FC = () => {
   return (
     <div
       className={clsx(
-        'glass-panel p-0 overflow-hidden flex flex-col h-full border-t-4',
+        'rounded-xl border border-border bg-card p-0 overflow-hidden flex flex-col h-full border-t-4',
         isConnected ? 'border-t-success' : 'border-t-primary'
       )}
     >
@@ -482,9 +482,9 @@ export const TLSClientPanel: React.FC = () => {
                 onChange={(signatureAlgorithms) => setClientConfig({ signatureAlgorithms })}
               />
               <p className="type-small text-muted-foreground mb-2">
-                SLH-DSA (FIPS 205) is not listed: OpenSSL registers no SLH-DSA TLS signature
-                schemes, so it cannot be negotiated here. No IETF working-group draft yet specifies
-                SLH-DSA for TLS 1.3 (an individual draft exists; signatures are 7–50 KB).
+                SLH-DSA (FIPS 205) is not listed: this simulation does not offer it. No IETF
+                working-group draft yet specifies SLH-DSA for TLS 1.3 (an individual draft exists;
+                signatures are 7–50 KB).
               </p>
               <SignatureSizeReference selected={clientConfig.signatureAlgorithms} />
             </div>

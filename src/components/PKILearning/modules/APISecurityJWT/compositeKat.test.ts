@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 /**
- * Composite JWS conformance — draft-ietf-jose-pq-composite-sigs-06 Appendix A.1.
+ * Composite JWS conformance — draft-ietf-jose-pq-composite-sigs-07 Appendix A.1.
  *
- * These are the draft authors' published JOSE examples for all seven composite
- * algorithms (src/data/acvp/composite-sigs-06-jose-examples.json), not our own
+ * These are the draft authors' published JOSE examples for all five composite
+ * algorithms (src/data/acvp/composite-sigs-07-jose-examples.json), not our own
  * output. For each one this checks that:
  *   - the composite public key re-derives from the published seeds
  *     (ML-DSA seed || X9.62 uncompressed ECDSA point / RFC 8032 EdDSA key);
@@ -21,7 +21,6 @@
 import { describe, expect, it } from 'vitest'
 import { ml_dsa44, ml_dsa65, ml_dsa87 } from '@noble/post-quantum/ml-dsa.js'
 import { ed25519 } from '@noble/curves/ed25519.js'
-import { ed448 } from '@noble/curves/ed448.js'
 import { p256, p384 } from '@noble/curves/nist.js'
 import {
   base64urlDecode,
@@ -32,7 +31,7 @@ import {
   verifyJWS,
   type CompositeAlg,
 } from './jwtUtils'
-import examples from '@/data/acvp/composite-sigs-06-jose-examples.json'
+import examples from '@/data/acvp/composite-sigs-07-jose-examples.json'
 
 interface Example {
   alg: CompositeAlg
@@ -61,23 +60,20 @@ function variantOf(alg: CompositeAlg): 44 | 65 | 87 {
 function tradPublicKey(alg: CompositeAlg, v: Example): Uint8Array {
   if (alg.endsWith('ES256')) return p256.getPublicKey(hexToBytes(v.ecdsa_d!), false)
   if (alg.endsWith('ES384')) return p384.getPublicKey(hexToBytes(v.ecdsa_d!), false)
-  if (alg.endsWith('Ed25519')) return ed25519.getPublicKey(hexToBytes(v.eddsa_seed!))
-  return ed448.getPublicKey(hexToBytes(v.eddsa_seed!))
+  return ed25519.getPublicKey(hexToBytes(v.eddsa_seed!))
 }
 
 const vectors = (examples as { vectors: Example[] }).vectors
 
-describe('Composite JWS — draft-ietf-jose-pq-composite-sigs-06 Appendix A.1', () => {
-  it('carries all seven JOSE composite algorithms', () => {
+describe('Composite JWS — draft-ietf-jose-pq-composite-sigs-07 Appendix A.1', () => {
+  it('carries all five JOSE composite algorithms', () => {
     expect(vectors.map((v) => v.alg).sort()).toEqual(
       [
         'ML-DSA-44-ES256',
         'ML-DSA-44-Ed25519',
         'ML-DSA-65-ES256',
         'ML-DSA-65-ES384',
-        'ML-DSA-65-Ed25519',
         'ML-DSA-87-ES384',
-        'ML-DSA-87-Ed448',
       ].sort()
     )
   })

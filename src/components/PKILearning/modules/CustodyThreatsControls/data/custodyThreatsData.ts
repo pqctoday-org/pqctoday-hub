@@ -474,7 +474,7 @@ export const TAKEAWAYS_MATRIX: TakeawayRow[] = [
     g1Authorities:
       'HSM SO firmware-loading quorum, DKG (no dealer), and no shared orchestrator commanding >= t parties.',
     residualRisk:
-      'Vendor in-HSM custom code may be Excluded Component outside FIPS-validated crypto boundary; TEEs remain vulnerable to physical bus interposers.',
+      'Vendor in-HSM custom code may be Excluded Component (inside the boundary, excluded from FIPS 140-3 requirements); TEEs remain vulnerable to physical bus interposers.',
     claimIds: ['DA-10.1a', 'DA-10.3a', 'DA-13.1', 'DA-13.3e'],
   },
   {

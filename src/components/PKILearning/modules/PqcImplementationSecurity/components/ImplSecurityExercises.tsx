@@ -113,7 +113,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
     checklist: [
       'Reject the 2023 FIPS 140-2 certificate for new acquisitions (FIPS 140-2 moved to Historical status in September 2026) and require an active FIPS 140-3 CMVP certificate covering PQC in Approved mode.',
       'Request full TVLA methodology details (trace count, fixed-vs-random vectors, probe points, and follow-up key-recovery analysis) and note that univariate TVLA pass alone does not rule out higher-order or template attacks.',
-      'Verify FIPS 140-3 non-invasive attack mitigation scope (ISO/IEC 19790, ISO/IEC 17825, NIST SP 800-140F, FIPS 140-3 IG PQC).',
+      'Verify FIPS 140-3 non-invasive attack mitigation scope (ISO/IEC 19790 and NIST SP 800-140F, which currently lists no additional requirements; ISO/IEC 17825 / EUCC testing are separate requirements).',
       'For high-assurance EUCC deployments, verify an active EUCC/CC certificate at AVA_VAN.4 or AVA_VAN.5 bound to the exact shipping firmware and silicon TOE revision.',
     ],
     evidenceToCollect:
