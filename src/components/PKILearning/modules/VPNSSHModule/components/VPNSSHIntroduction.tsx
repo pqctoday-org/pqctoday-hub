@@ -236,8 +236,8 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             and several firewall vendors already ship hybrid ML-KEM IKEv2.
           </p>
           <p className="text-xs text-muted-foreground">
-            Pure ML-KEM at the higher sizes over plain UDP is still not settled, and two working
-            group drafts work on it.{' '}
+            Pure ML-KEM at the higher sizes over plain UDP is still not settled. Two working group
+            drafts deal with large post-quantum IKEv2 payloads.{' '}
             <code className="text-xs bg-muted px-1 rounded">
               draft-ietf-ipsecme-ikev2-reliable-transport-09
             </code>{' '}
@@ -245,7 +245,8 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             so a large ML-KEM key can go in IKE_SA_INIT without UDP fragmentation.{' '}
             <code className="text-xs bg-muted px-1 rounded">draft-ietf-ipsecme-big-payload-00</code>{' '}
             (18 October 2026) lifts the 64 KB limit on one IKEv2 payload. That matters for Classic
-            McEliece public keys, which exceed 100 KB; ML-KEM does not need it.
+            McEliece public keys, which exceed 100 KB. ML-KEM does not need it, and the larger
+            payloads are not allowed in IKE_SA_INIT.
           </p>
         </div>
       </section>
@@ -425,12 +426,18 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               </thead>
               <tbody className="text-muted-foreground">
                 {[
-                  ['IKE encryption', 'AES-256-GCM, with no separate integrity algorithm'],
+                  [
+                    'IKE encryption',
+                    'AES-256-GCM with a 16-byte tag; no separate integrity algorithm',
+                  ],
                   ['IKE PRF', 'HMAC-SHA2-384 or HMAC-SHA2-512'],
                   ['IKE_SA_INIT key exchange', 'ECP-384, MODP-3072 or MODP-4096'],
                   ['IKE_INTERMEDIATE key exchange', 'ML-KEM-1024'],
                   ['Authentication', 'ML-DSA-87 signatures with X.509 certificates'],
-                  ['ESP encryption', 'AES-256-GCM, with no separate integrity algorithm'],
+                  [
+                    'ESP encryption',
+                    'AES-256-GCM with a 16-byte tag; no separate integrity algorithm',
+                  ],
                 ].map(([part, rule]) => (
                   <tr key={part} className="border-b border-border/50 last:border-b-0">
                     <td className="p-2">{part}</td>
@@ -445,8 +452,9 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             8784 because it enters the key schedule earlier. An IKE SA rekey must include a KE
             payload, and that payload uses ML-KEM-1024 itself. The draft says the suite does not fit
             every use case, so other data owners should make their own risk assessment. Step 1 can
-            run these algorithms; its rekey still uses a classical exchange followed by ML-KEM, so
-            it does not follow the draft&apos;s rekey rule.
+            run the IKE algorithms and ML-DSA-87 certificates. Two parts differ from the draft
+            there: ESP is fixed to AES-256-CBC with HMAC-SHA-256, and a rekey uses a classical
+            exchange followed by ML-KEM.
           </p>
         </div>
       </section>
@@ -497,23 +505,22 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                   <td className="p-2">Cloudflare IPsec</td>
                   <td className="p-2">
                     Hybrid ML-KEM IKEv2 with third-party devices, documented for Cisco 8000 Series
-                    Secure Routers (after version 26.1.1) and Fortinet FortiOS (7.6.6 and later)
+                    Secure Routers (IOS XE 26.1.1) and Fortinet FortiOS (7.6.6 and later)
                   </td>
                   <td className="p-2">April 2026</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="p-2">Cisco IOS XE (8000 Series Secure Routers)</td>
                   <td className="p-2">
-                    Hybrid ML-KEM IKEv2, confirmed by Cloudflare in interoperability tests
+                    Hybrid ML-KEM IKEv2; Cloudflare tested it against its own service in May 2026
                   </td>
-                  <td className="p-2">After version 26.1.1</td>
+                  <td className="p-2">26.1.1, the release tested</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="p-2">Fortinet FortiOS</td>
                   <td className="p-2">
                     RFC 9370 additional key exchanges with ML-KEM-512, 768 or 1024. It also offers
-                    BIKE, HQC and FrodoKEM, which its documentation does not list as FIPS 203
-                    compliant
+                    BIKE, HQC and FrodoKEM, which are not FIPS 203 algorithms
                   </td>
                   <td className="p-2">7.6.1</td>
                 </tr>
@@ -814,8 +821,8 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
           <p className="text-xs text-muted-foreground">
             VPN providers use the same slot without Rosenpass. Mullvad&apos;s app runs its own
             exchange inside the tunnel and has used it by default on all desktop platforms since
-            version 2025.2 (January 2025). It moved from Kyber to ML-KEM in 2024.9 and from Classic
-            McEliece to HQC in 2025.7 (June 2025).
+            version 2025.2 (January 2025). It moved from Kyber to ML-KEM in 2024.9-beta1 (December
+            2024) and from Classic McEliece to HQC in 2025.7 (June 2025).
           </p>
           <p className="text-xs text-muted-foreground mt-2">
             Classic McEliece is under review. In a notice dated 29 September 2026 the German BSI

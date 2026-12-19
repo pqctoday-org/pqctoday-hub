@@ -7,6 +7,7 @@ import { buildSwanctlConf } from './swanctlConf'
  * Produces a .zip containing swanctl.conf (the complete connection), strongswan.conf,
  * the legacy ipsec.conf, ipsec.secrets (for PSK mode), peer certs (for dual auth), and a README.
  */
+import { ESP_PROPOSAL } from './ikeSuite'
 import JSZip from 'jszip'
 import { saveAs } from 'file-saver'
 import type { IKEv2Mode } from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
@@ -121,6 +122,7 @@ Exported from the pqctoday-hub PKCS#11 VPN simulator.
 - IKE mode: \`${cfg.mode}\`
 - IKE proposal (initiator): \`${cfg.initiatorProposal}\`
 - IKE proposal (responder): \`${cfg.responderProposal}\`
+- IPsec (ESP) proposal: \`${ESP_PROPOSAL}\`${cfg.initiatorProposal.startsWith('aes256gcm16') ? ' (the CNSA 2.0 profile draft requires `aes256gcm16`)' : ''}
 - Auth mode: \`${cfg.authMode}\`
 ${authLines(cfg)}
 ${ppkLine(cfg)}

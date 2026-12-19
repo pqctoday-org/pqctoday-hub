@@ -25355,17 +25355,22 @@
     {
       "refId": "draft-ietf-ipsecme-pq-hybrid-auth",
       "title": "Use of Composite Signatures in IKEv2",
-      "url": "https://www.ietf.org/archive/id/draft-ietf-ipsecme-pq-hybrid-auth-00.html",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-ipsecme-pq-hybrid-auth-01.html",
       "status": "downloaded",
       "filename": "draft-ietf-ipsecme-pq-hybrid-auth.html",
-      "sizeBytes": 69533,
+      "sizeBytes": 72567,
       "contentType": "text/html",
-      "sha256": "2a66894aedaf33823e170d6b651218a542d0b18435dd4c649fb91a3727bae130",
+      "sha256": "1566a4683fdf410048428cf3f6939c0ab4b65a1518c6d04a7b8d805913807c5d",
       "artefact": "SOURCE",
-      "identity": "SKIPPED",
+      "identity": "MATCH",
       "unified": "converted",
-      "admittedAt": "2026-11-01T22:19:02.655738+00:00",
-      "admittedBy": "evidence admission"
+      "admittedAt": "2026-12-19T08:48:05.138381+00:00",
+      "admittedBy": "evidence admission",
+      "superseded_file": "_superseded-12192026/library/draft-ietf-ipsecme-pq-hybrid-auth.html",
+      "file": "library/draft-ietf-ipsecme-pq-hybrid-auth.html",
+      "replacedAt": "2026-12-19T08:48:04.921488+00:00",
+      "replacedBy": "evidence replacement",
+      "replaceReason": "row now links revision -01; the saved copy was -00"
     },
     {
       "refId": "draft-ietf-cose-pqc-kem",

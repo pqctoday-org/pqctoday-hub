@@ -101,7 +101,7 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       badge: 'PPK',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'Both daemons log USE_PPK in IKE_SA_INIT, PPK_ID in IKE_AUTH and "using PPK for PPK_ID". The IPsec keys now depend on the PPK, so they hold even though ECP-256 does not resist a quantum computer. The first IKE SA is not covered: peer identities and traffic selectors are only as safe as ECP-256. With two different values the responder cannot verify the AUTH payload and refuses.',
+        'Both daemons log USE_PPK in IKE_SA_INIT, PPK_ID (the log\'s short name for the PPK_IDENTITY notify) in IKE_AUTH, and "using PPK for PPK_ID". The IPsec keys now depend on the PPK, so they hold even though ECP-256 does not resist a quantum computer. The first IKE SA is not covered: peer identities and traffic selectors are only as safe as ECP-256. With two different values the responder cannot verify the AUTH payload and refuses.',
       config: { step: 0, ikev2Mode: 'classical', vpnPreset: 'ppk' },
     },
     {
@@ -141,11 +141,11 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       id: 'ikev2-cnsa2',
       title: '10. The CNSA 2.0 Algorithm Set',
       description:
-        'The CNSA 2.0 algorithms are already chosen: P-384 then ML-KEM-1024, AES-256-GCM, SHA-384 and ML-DSA-87 certificates. Generate the certificates and run the exchange. Then change the ML-KEM size to 768 and watch the checklist.',
+        'The CNSA 2.0 algorithms for IKE are already chosen: P-384 then ML-KEM-1024, AES-256-GCM, SHA-384 and ML-DSA-87 certificates. Generate the certificates and run the exchange. Then change the ML-KEM size to 768 and watch the checklist.',
       badge: 'CNSA 2.0',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'The charon log shows the selected proposal AES_GCM_16_256/PRF_HMAC_SHA2_384/ECP_384/KE1_ML_KEM_1024. P-384 is allowed in IKE_SA_INIT because ML-KEM-1024 there would exceed a typical path MTU. Changing one choice leaves the set. Matching the algorithms is not compliance: the profile also has certificate and message rules that this workshop does not check.',
+        'The charon log shows the selected proposal AES_GCM_16_256/PRF_HMAC_SHA2_384/ECP_384/KE1_ML_KEM_1024. P-384 is allowed in IKE_SA_INIT because ML-KEM-1024 there would exceed a typical path MTU. One line of the checklist always differs: this build negotiates AES-256-CBC with HMAC-SHA-256 for ESP, where the profile requires AES-256-GCM. Matching the algorithms is not compliance: the profile also has certificate and message rules that this workshop does not check.',
       config: { step: 0, ikev2Mode: 'hybrid', vpnPreset: 'cnsa2' },
     },
     {

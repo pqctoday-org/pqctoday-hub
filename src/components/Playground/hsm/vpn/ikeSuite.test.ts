@@ -22,15 +22,20 @@ describe('cnsaChecks', () => {
     initiatorAuth: 'ML-DSA-87',
     responderAuth: 'ML-DSA-87',
   }
-  it('all match for the full set', () => {
-    expect(cnsaChecks(full).every((c) => c.ok)).toBe(true)
+  const ESP = 'IPsec (ESP) encryption'
+  it('every choice matches for the full set, except ESP, which the engine fixes', () => {
+    expect(
+      cnsaChecks(full)
+        .filter((c) => !c.ok)
+        .map((c) => c.label)
+    ).toEqual([ESP])
   })
   it('flags authentication when one peer uses anything else', () => {
     const failed = cnsaChecks({ ...full, responderAuth: 'PSK' }).filter((c) => !c.ok)
-    expect(failed.map((c) => c.label)).toEqual(['Authentication, both peers'])
+    expect(failed.map((c) => c.label)).toEqual(['Authentication, both peers', ESP])
   })
   it('the workshop default does not pass as CNSA', () => {
-    expect(cnsaChecks({ ...full, suite: 'default' }).filter((c) => !c.ok)).toHaveLength(3)
+    expect(cnsaChecks({ ...full, suite: 'default' }).filter((c) => !c.ok)).toHaveLength(4)
   })
 })
 

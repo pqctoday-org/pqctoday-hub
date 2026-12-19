@@ -3,6 +3,8 @@
 // Writes the workshop's current choices as a strongSwan swanctl.conf. The legacy ipsec.conf has
 // no setting for a post-quantum pre-shared key, so this is the file that carries all of them.
 
+import { ESP_PROPOSAL } from './ikeSuite'
+
 export interface SwanctlInput {
   role: 'initiator' | 'responder'
   proposal: string
@@ -54,7 +56,7 @@ export function buildSwanctlConf(c: SwanctlInput): string {
     '      workshop {',
     `        local_ts = ${self}/32`,
     `        remote_ts = ${peer}/32`,
-    '        esp_proposals = aes256gcm16',
+    `        esp_proposals = ${ESP_PROPOSAL}`,
     ...(rekey ? [`        rekey_time = ${rekey.childSecs}s`, '        rand_time = 0s'] : []),
     `        start_action = ${initiator ? 'start' : 'trap'}`,
     '      }',

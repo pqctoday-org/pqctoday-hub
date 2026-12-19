@@ -2662,7 +2662,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         note: 'Same draft as Pure KEM. No standalone RFC for hybrid KEM in IKEv2 (corrects an earlier mis-encoding to "rfc"). RFC 9370 multi-KE framework + draft-ietf-ipsecme-ikev2-mlkem together define the hybrid binding; the binding draft itself is still in the RFC Editor queue, matching Pure KEM. An IPSECME working-group draft defines FrodoKEM key exchange for IKEv2, and FrodoKEM is not a NIST-standardized algorithm.',
         deploymentPosture: 'production',
         deploymentNote:
-          'Cloudflare IPsec, Fortinet FortiOS 7.6.1 and later, Cisco 8000 Series branch connectors after version 26.1.1 and Check Point R82 (Jumbo Hotfix Take 41 and later) ship hybrid IKEv2 with multi-KE + ML-KEM while the binding draft is in the RFC Editor queue. Palo Alto PAN-OS 11.2 and later ships hybrid site-to-site IKEv2, but its documentation does not name the KEM for each release. ML-KEM on Cisco Secure Firewall is still on the roadmap (see the deployments below).',
+          'Cloudflare IPsec, Fortinet FortiOS 7.6.1 and later, Cisco 8000 Series branch connectors on IOS XE 26.1.1 and Check Point R82 (Jumbo Hotfix Take 41 and later) ship hybrid IKEv2 with multi-KE + ML-KEM while the binding draft is in the RFC Editor queue. Palo Alto PAN-OS 11.2 and later ships hybrid site-to-site IKEv2, but its documentation does not name the KEM for each release. ML-KEM on Cisco Secure Firewall is still on the roadmap (see the deployments below).',
         refs: [
           {
             kind: 'draft',
@@ -2782,7 +2782,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     liveDeployments: [
       {
         provider: 'Cloudflare IPsec',
-        what: 'Hybrid ML-KEM IKEv2 (draft-ietf-ipsecme-ikev2-mlkem) generally available in Cloudflare IPsec since 2026-04-30; interoperability confirmed with Cisco 8000 Series branch connectors after version 26.1.1 and Fortinet FortiOS 7.6.6 and later',
+        what: 'Hybrid ML-KEM IKEv2 (draft-ietf-ipsecme-ikev2-mlkem) generally available in Cloudflare IPsec since 2026-04-30; interoperability confirmed with Cisco 8000 Series branch connectors on IOS XE 26.1.1 and Fortinet FortiOS 7.6.6 and later',
         since: '2026-04',
         referenceUrl: 'https://blog.cloudflare.com/post-quantum-ipsec/',
       },

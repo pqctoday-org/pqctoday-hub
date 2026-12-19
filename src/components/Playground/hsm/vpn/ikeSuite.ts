@@ -25,6 +25,12 @@ export function classicalGroupLabel(suite: IkeSuite = 'default'): string {
   return suite === 'cnsa2' ? 'ECP-384' : 'ECP-256'
 }
 
+/**
+ * The IPsec (ESP) algorithms every run negotiates. The engine sets them itself, so no choice on the
+ * page changes them: AES-256-CBC with HMAC-SHA-256.
+ */
+export const ESP_PROPOSAL = 'aes256-sha256'
+
 export interface CnsaCheck {
   label: string
   requirement: string
@@ -58,6 +64,10 @@ export function cnsaChecks(choices: {
       requirement: 'ML-DSA-87 certificates',
       ok: choices.initiatorAuth === 'ML-DSA-87' && choices.responderAuth === 'ML-DSA-87',
     },
-    { label: 'IPsec (ESP) encryption', requirement: 'AES-256-GCM', ok: true },
+    {
+      label: 'IPsec (ESP) encryption',
+      requirement: 'AES-256-GCM; this build always uses AES-256-CBC with HMAC-SHA-256',
+      ok: false,
+    },
   ]
 }

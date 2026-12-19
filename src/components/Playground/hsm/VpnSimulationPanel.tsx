@@ -35,7 +35,13 @@ import {
   parseAuthKeyLabel,
   SIGNATURE_BYTES,
 } from './vpn/authKeys'
-import { classicalGroupLabel, cnsaChecks, ikeProposal, type IkeSuite } from './vpn/ikeSuite'
+import {
+  ESP_PROPOSAL,
+  classicalGroupLabel,
+  cnsaChecks,
+  ikeProposal,
+  type IkeSuite,
+} from './vpn/ikeSuite'
 import { randomPpk } from './vpn/ppk'
 import { VPN_PRESETS, type VpnPreset } from './vpn/presets'
 import { VpnLearnSection } from './VpnLearnSection'
@@ -1047,7 +1053,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
         auth === 'psk'
           ? `  leftauth=psk\n  right=${right}\n  rightauth=psk`
           : `  leftauth=pubkey\n${leftAuthStr}\n${idLines}  right=${right}\n  rightauth=pubkey\n${rightAuthStr}`
-      return `config setup\n  strictcrlpolicy=no\nconn %default\n  ikelifetime=60m\n  keylife=20m\n  rekeymargin=3m\n  keyingtries=1\nconn host-host\n  left=${left}\n  leftsubnet=${left}/32\n${authLines}\n  rightsubnet=${right}/32\n  type=tunnel\n  ike=${modeIke}\n  esp=aes256gcm16!\n  auto=${auto}\n  fragmentation=${frag ? 'yes' : 'no'}`
+      return `config setup\n  strictcrlpolicy=no\nconn %default\n  ikelifetime=60m\n  keylife=20m\n  rekeymargin=3m\n  keyingtries=1\nconn host-host\n  left=${left}\n  leftsubnet=${left}/32\n${authLines}\n  rightsubnet=${right}/32\n  type=tunnel\n  ike=${modeIke}\n  esp=${ESP_PROPOSAL}!\n  auto=${auto}\n  fragmentation=${frag ? 'yes' : 'no'}`
     },
     [clientAlg, serverAlg, ikeSuite]
   )
@@ -4093,9 +4099,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
                 </div>
               ) : (
                 <p className="type-small text-muted-foreground">
-                  Sets hybrid mode with P-384 then ML-KEM-1024, AES-256-GCM with SHA-384, and
-                  ML-DSA-87 certificates on both peers. Without it, IKE runs with ECP-256,
-                  AES-256-CBC and SHA-256.
+                  Sets hybrid mode with P-384 then ML-KEM-1024, AES-256-GCM with SHA-384 for IKE,
+                  and ML-DSA-87 certificates on both peers. Without it, IKE runs with ECP-256,
+                  AES-256-CBC and SHA-256. The IPsec (ESP) algorithms stay AES-256-CBC with
+                  HMAC-SHA-256 either way.
                 </p>
               )}
 
