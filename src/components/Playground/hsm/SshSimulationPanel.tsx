@@ -53,6 +53,7 @@ import {
   REAL_ONLY_KEX_OPTIONS,
   REAL_ONLY_HOSTKEY_OPTIONS,
   REAL_CLASSICAL,
+  PINNED_SANDBOX_SSH,
 } from '@/wasm/openssh-real'
 import type { Pkcs11LogEntry } from '@/wasm/softhsm'
 import { useHsmContext } from './HsmContext'
@@ -647,10 +648,10 @@ export function SshSimulationPanel() {
               </p>
             ) : (
               <p className="type-small text-muted-foreground">
-                Pinned native Linux Sandbox OpenSSH10.5p1 recipe for the retained REAL profile. The
-                WASM driver does not parse these files. The native example uses fresh sample token
-                identities and verifies the pinned host public key; it does not export the WASM
-                private keys.
+                Pinned native Linux Sandbox OpenSSH {PINNED_SANDBOX_SSH.version} recipe for the
+                retained REAL profile. The WASM driver does not parse these files. The native
+                example uses fresh sample token identities and verifies the pinned host public key;
+                it does not export the WASM private keys.
               </p>
             )}
             {!pqcResult && !classicalResult ? (

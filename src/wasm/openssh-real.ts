@@ -515,7 +515,44 @@ export function buildStockSshConfig(
   }
 }
 
-/** Pinned Linux Sandbox OpenSSH10.5p1 + existing softhsmv3 PKCS#11 agent example.
+/** The Sandbox build the native recipe is pinned to. The published network image has one build per
+ * architecture, and their files differ, so each has its own SHA-256 list (read from the two halves
+ * of the published image, 2026-12-19). Moving the recipe to a new image changes only these values. */
+export const PINNED_SANDBOX_SSH = {
+  version: '10.5p1',
+  sha256: {
+    arm64: {
+      '/usr/local/ssh/bin/ssh': 'ab0160d0475f89846c0c047a90813c6416b91c2ad3e5de2609e5e936849f9bf1',
+      '/usr/local/ssh/sbin/sshd':
+        'f46cdf1c3b93bc999cfe77327c944772e503f9f2ef84aa0eddeeb266df91a207',
+      '/usr/local/ssh/bin/ssh-agent':
+        'a0ae2698ead23a705275d5010dec75aab7281afd2aed6fe09269e1c4cfa0aeeb',
+      '/usr/local/ssh/bin/ssh-add':
+        '41b0ba1f9696e4ca3f842e28701de06747614945689760d3112acba93ad0570d',
+      '/usr/local/lib/softhsm/libsofthsmv3.so':
+        '858d398f8d159487b1acc403ead8e395246b48139ba1e3ec1bbcf1b453e9a284',
+    },
+    amd64: {
+      '/usr/local/ssh/bin/ssh': 'edb2d7e1d2b9a4ed7f497f77b2e9e2efb68429ac60d1874d9babbef72a0ab767',
+      '/usr/local/ssh/sbin/sshd':
+        'dde59b70de0dc761ecf2c203b8b52fb5f821a535874fc0c434b0fc0fa5789499',
+      '/usr/local/ssh/bin/ssh-agent':
+        '5872394aaf6f0ffc6a9655c41c82fab025bbb9c02a91846fe3e4b5a5e6b94e14',
+      '/usr/local/ssh/bin/ssh-add':
+        'b6539c9d87bd6baede884f09df300764f632716375e26ce96a3c4ffdc14e1c61',
+      '/usr/local/lib/softhsm/libsofthsmv3.so':
+        '56686d9dc08850815f7f466a02afbb4732652d32557efd08cf19380454cebe24',
+    },
+  },
+} as const
+
+/** The list as `sha256sum -c` reads it: one "<hash>  <path>" line per file. */
+const sha256Lines = (files: Readonly<Record<string, string>>): string =>
+  Object.entries(files)
+    .map(([path, hash]) => `${hash}  ${path}`)
+    .join('\n')
+
+/** Pinned Linux Sandbox OpenSSH (PINNED_SANDBOX_SSH) + existing softhsmv3 PKCS#11 agent example.
  * The WASM driver does not parse these files; this native recipe is checked
  * separately. It uses fresh sample token identities, never the WASM private keys.
  * HostKeyAgent/public-sidecar contract: upstream V_10_5_P1 sshd_config.5. */
@@ -530,7 +567,7 @@ export function buildSshConfigArtifacts(
   if (!hostFile) throw new Error('Unsupported native host-key identity')
   const work = '/root/pqc-ssh-example'
   const sshdConfig = [
-    '# Pinned example: PQCToday Sandbox patched OpenSSH10.5p1, Linux disposable container.',
+    `# Pinned example: PQCToday Sandbox patched OpenSSH ${PINNED_SANDBOX_SSH.version}, Linux disposable container.`,
     '# Public .pub sidecar selects the exact token host key; no private key file exists.',
     'Port 2222',
     'ListenAddress 127.0.0.1',
@@ -584,9 +621,14 @@ export function buildSshConfigArtifacts(
     'SSHD=/usr/local/ssh/sbin/sshd',
     'MODULE=/usr/local/lib/softhsm/libsofthsmv3.so',
     `WORK=${work}`,
-    '"$BIN/ssh" -V 2>&1 | grep -q "^OpenSSH_10[.]5p1,"',
-    '# Exact retained test build; verify these binaries before using the recipe.',
-    "printf '%s\\n' 'ab0160d0475f89846c0c047a90813c6416b91c2ad3e5de2609e5e936849f9bf1  /usr/local/ssh/bin/ssh' 'f46cdf1c3b93bc999cfe77327c944772e503f9f2ef84aa0eddeeb266df91a207  /usr/local/ssh/sbin/sshd' 'a0ae2698ead23a705275d5010dec75aab7281afd2aed6fe09269e1c4cfa0aeeb  /usr/local/ssh/bin/ssh-agent' '41b0ba1f9696e4ca3f842e28701de06747614945689760d3112acba93ad0570d  /usr/local/ssh/bin/ssh-add' '858d398f8d159487b1acc403ead8e395246b48139ba1e3ec1bbcf1b453e9a284  /usr/local/lib/softhsm/libsofthsmv3.so' | sha256sum -c -",
+    `"$BIN/ssh" -V 2>&1 | grep -q "^OpenSSH_${PINNED_SANDBOX_SSH.version.replace('.', '[.]')},"`,
+    '# Exact published build; verify these files before using the recipe. Each architecture has its own list.',
+    'case "$(uname -m)" in',
+    `  aarch64|arm64) SUMS='${sha256Lines(PINNED_SANDBOX_SSH.sha256.arm64)}' ;;`,
+    `  x86_64|amd64) SUMS='${sha256Lines(PINNED_SANDBOX_SSH.sha256.amd64)}' ;;`,
+    '  *) echo "No published Sandbox image for $(uname -m): this recipe runs on arm64 and amd64 only." >&2; exit 1 ;;',
+    'esac',
+    'printf \'%s\\n\' "$SUMS" | sha256sum -c -',
     'mkdir -p "$WORK" /var/empty',
     'chmod 700 "$WORK"',
     'chmod 755 /var/empty',
