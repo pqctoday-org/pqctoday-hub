@@ -31913,6 +31913,36 @@
       "unified": "converted",
       "admittedAt": "2026-12-19T08:31:48.068455+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "draft-ietf-ipsecme-ikev2-reliable-transport-09",
+      "title": "Separate Transports for IKE and ESP",
+      "url": "https://datatracker.ietf.org/doc/html/draft-ietf-ipsecme-ikev2-reliable-transport-09",
+      "status": "downloaded",
+      "filename": "draft-ietf-ipsecme-ikev2-reliable-transport-09.html",
+      "sizeBytes": 110918,
+      "contentType": "text/html",
+      "sha256": "29eb9353db60679bc4d892dbf2e93caf5d6a075c482474904908ad535042ed02",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-19T08:41:44.655429+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "draft-ietf-ipsecme-big-payload-00",
+      "title": "A Larger Internet Key Exchange version 2 (IKEv2) Payload",
+      "url": "https://datatracker.ietf.org/doc/html/draft-ietf-ipsecme-big-payload-00",
+      "status": "downloaded",
+      "filename": "draft-ietf-ipsecme-big-payload-00.html",
+      "sizeBytes": 72766,
+      "contentType": "text/html",
+      "sha256": "0192ebc7691c73e94a33a266fd3440e2b2e48196ad837e726608078030a67c3d",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-19T08:42:11.366440+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [

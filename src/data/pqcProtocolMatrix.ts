@@ -2710,6 +2710,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             publishedOn: '2026-11-02',
           },
           {
+            kind: 'rfc',
+            id: 'RFC 10073',
+            title:
+              'Composite ML-DSA for Use in X.509 Public Key Infrastructure (dependency: X.509-layer composite signatures that TLS profiles)',
+            url: 'https://www.rfc-editor.org/rfc/rfc10073.html',
+            publishedOn: '2026-11',
+          },
+          {
             kind: 'draft',
             id: 'draft-hu-ipsecme-pqt-hybrid-auth',
             title:
