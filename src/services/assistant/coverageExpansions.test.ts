@@ -240,7 +240,10 @@ const directOf = (a: Awaited<ReturnType<typeof answerOnThisThread>>) =>
 
 describe('questions about one named record', () => {
   it('answers what a certificate covers and who holds it with the linked record itself', async () => {
-    stubKnowledgeFetch()
+    // the certification register loads too, as it does in the browser
+    const log = stubKnowledgeFetch({ alsoServe: ['/data/compliance-data.json'] })
+    await answerOnThisThread('Is ACVP #A5276 validated?')
+    expect(log.urls).toContain('/data/compliance-data.json')
     const covers = await answerOnThisThread('What does ACVP #A5276 certify?')
     expect(directOf(covers)).toBe('Nuvoton Cryptographic Library 3.0')
     const holder = await answerOnThisThread('Who was ACVP #A5276 issued to?')

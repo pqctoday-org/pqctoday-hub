@@ -434,8 +434,9 @@ export async function answerOnThisThread(
       : null
   // "What does ACVP #A5276 certify?" and "Who was it issued to?" are answered by the record's own link, not by the register
   const certRelation =
-    Boolean(raw.direct && raw.source) &&
-    ['certifies', 'issued_to'].includes(String(raw.direct?.field ?? ''))
+    Boolean(raw.direct?.value && raw.source) &&
+    String(raw.direct?.tag ?? '').startsWith('CERT:') &&
+    /\bcertif(?:y|ies)\b|\bissued\s+to\b/i.test(question)
   const certMipHit =
     !keepDirectNameCard && !worldHit && !cveHit && !certRelation && hasCertOrMipCue(question)
       ? await queryCertsAndMip(question, loaded.coreIdSet)
