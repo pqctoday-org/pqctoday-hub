@@ -131,7 +131,7 @@ export const CostModelExplorer: React.FC<{
           mid: comparison.monteCarlo.p50,
           hi: comparison.monteCarlo.p90,
         },
-        color: 'hsl(var(--status-success))',
+        color: 'hsl(var(--success))',
       },
       {
         key: 'scenario',
@@ -142,7 +142,7 @@ export const CostModelExplorer: React.FC<{
           mid: comparison.scenario.expected,
           hi: comparison.scenario.conservative,
         },
-        color: 'hsl(var(--status-warning))',
+        color: 'hsl(var(--warning))',
       },
       {
         key: 'analogical',
