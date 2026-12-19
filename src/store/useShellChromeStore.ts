@@ -40,12 +40,22 @@ function readPersistedShellChrome(persisted: unknown): PersistedShellChrome {
 
 interface ShellChromeState extends PersistedShellChrome {
   focusMode: boolean
+  /** Non-persisted: true when the active route or docked side Assistant requests a compact 68px rail. */
+  railAutoCompact: boolean
+  /** Non-persisted: explicit user click override for the current auto-compact context. */
+  railManualOverride: boolean | null
   setRailCompact: (compact: boolean) => void
   toggleRailCompact: () => void
+  setRailAutoCompact: (autoCompact: boolean) => void
   setFocusMode: (focus: boolean) => void
   toggleFocusMode: () => void
   setAssistantDockPreference: (dock: AssistantDockPreference) => void
   setAssistantBottomHeight: (height: number) => void
+}
+
+export function selectEffectiveRailCompact(state: ShellChromeState): boolean {
+  if (state.railManualOverride !== null) return state.railManualOverride
+  return state.railCompact || state.railAutoCompact
 }
 
 export const useShellChromeStore = create<ShellChromeState>()(
@@ -53,10 +63,30 @@ export const useShellChromeStore = create<ShellChromeState>()(
     (set) => ({
       railCompact: false,
       focusMode: false,
+      railAutoCompact: false,
+      railManualOverride: null,
       assistantDockPreference: 'auto',
       assistantBottomHeight: ASSISTANT_BOTTOM_DEFAULT,
-      setRailCompact: (railCompact) => set({ railCompact }),
-      toggleRailCompact: () => set((state) => ({ railCompact: !state.railCompact })),
+      setRailCompact: (compact) =>
+        set((state) =>
+          state.railAutoCompact
+            ? { railManualOverride: compact }
+            : { railCompact: compact, railManualOverride: null }
+        ),
+      toggleRailCompact: () =>
+        set((state) => {
+          const current = selectEffectiveRailCompact(state)
+          const next = !current
+          return state.railAutoCompact
+            ? { railManualOverride: next }
+            : { railCompact: next, railManualOverride: null }
+        }),
+      setRailAutoCompact: (railAutoCompact) =>
+        set((state) =>
+          state.railAutoCompact === railAutoCompact
+            ? state
+            : { railAutoCompact, railManualOverride: null }
+        ),
       setFocusMode: (focusMode) => set({ focusMode }),
       toggleFocusMode: () => set((state) => ({ focusMode: !state.focusMode })),
       setAssistantDockPreference: (assistantDockPreference) => set({ assistantDockPreference }),

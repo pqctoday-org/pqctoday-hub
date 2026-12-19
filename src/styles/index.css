@@ -1023,19 +1023,19 @@
     outline: 1px solid hsl(var(--border));
   }
 
-  /* Page title (H1): 28px bold on phones, 44px bold from 768px up, upright Swiss sans in solid ink. */
+  /* Page title (H1): 20px bold on phones, 26px bold from 768px up, upright Swiss sans in solid ink. */
   .page-title {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 700;
-    line-height: 1.18;
+    line-height: 1.2;
     letter-spacing: -0.02em;
     color: hsl(var(--foreground));
   }
 
   @media (min-width: 768px) {
     .page-title {
-      font-size: 30px;
+      font-size: 26px;
     }
   }
 

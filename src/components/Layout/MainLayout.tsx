@@ -35,7 +35,7 @@ import { ShareButton } from '../ui/ShareButton'
 import { DrawerToggleButton } from './DrawerToggleButton'
 import { TopBarDensityProvider, useTopBarDensityFor } from './topBarDensity'
 import { useDrawerPageStore } from '@/store/useDrawerPageStore'
-import { useShellChromeStore } from '@/store/useShellChromeStore'
+import { selectEffectiveRailCompact, useShellChromeStore } from '@/store/useShellChromeStore'
 import { useThemeStore } from '@/store/useThemeStore'
 import { useEffectiveTheme } from '@/hooks/useTheme'
 
@@ -523,7 +523,9 @@ const RailRow: React.FC<RailRowProps> = ({
         'text-sm',
         active || topLevel || recommended ? 'font-bold text-foreground' : 'font-normal',
         treatmentClass,
-        compact && active && 'bg-muted text-foreground'
+        compact &&
+          active &&
+          'bg-muted text-primary-legible border-l-[3px] border-l-primary rounded-l-none'
       )}
     >
       {compact ? (
@@ -651,10 +653,11 @@ export const MainLayout = () => {
       ),
     [selectedPersona]
   )
-  const railCompact = useShellChromeStore((s) => s.railCompact)
+  const railCompact = useShellChromeStore(selectEffectiveRailCompact)
   const focusMode = useShellChromeStore((s) => s.focusMode)
   const toggleRailCompact = useShellChromeStore((s) => s.toggleRailCompact)
   const setRailCompact = useShellChromeStore((s) => s.setRailCompact)
+  const setRailAutoCompact = useShellChromeStore((s) => s.setRailAutoCompact)
   const setFocusMode = useShellChromeStore((s) => s.setFocusMode)
   const effectiveTheme = useEffectiveTheme()
   const setTheme = useThemeStore((s) => s.setTheme)
@@ -1006,6 +1009,18 @@ export const MainLayout = () => {
   const isChatOpen = isPanelOpen && panelTab === 'chat'
   const assistantDockPosition = useAssistantDockPosition(assistantLayout, panelTab)
   const assistantBottomHeight = useShellChromeStore((s) => s.assistantBottomHeight)
+
+  // Auto-collapse the desktop left rail to the 68px icon rail whenever a dense
+  // reading/tool sub-route or the side-docked Assistant needs horizontal space.
+  const isDenseDetailRoute =
+    /^\/learn\/[^/]+/.test(location.pathname) ||
+    /^\/playground\/[^/]+/.test(location.pathname) ||
+    /^\/business\/tools\/[^/]+/.test(location.pathname)
+  const shouldAutoCompactRail =
+    isDenseDetailRoute || (isPanelOpen && assistantDockPosition === 'side')
+  useEffect(() => {
+    setRailAutoCompact(shouldAutoCompactRail)
+  }, [shouldAutoCompactRail, setRailAutoCompact])
   const isMyWorkRoute =
     location.pathname === '/my-work' ||
     (location.pathname.startsWith('/learn') &&
@@ -1456,6 +1471,10 @@ export const MainLayout = () => {
                 compact={railCompact}
               />
 
+              {railCompact && (
+                <div className="my-1 w-7 border-t border-border" aria-hidden="true" />
+              )}
+
               {/* Grouped destinations: Workflow, Practice, Reference */}
               {forYouGroups.map((group) => {
                 const displayPaths = computeGroupDisplayPaths(group, effectiveForYou).filter(
@@ -1492,7 +1511,7 @@ export const MainLayout = () => {
                       className={cn(
                         'mx-auto flex h-10 w-10 items-center justify-center rounded-[6px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                         groupHasActiveRoute
-                          ? 'bg-muted text-primary-legible'
+                          ? 'bg-muted text-primary-legible border-l-[3px] border-l-primary rounded-l-none'
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       )}
                     >

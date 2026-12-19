@@ -109,8 +109,8 @@
       "color": "foreground",
       "weight": 700,
       "lineHeight": 1.15,
-      "phone": 24,
-      "md": 32,
+      "phone": 22,
+      "md": 28,
       "tracking": "-0.02em",
       "note": "Home and Sponsor only"
     },
@@ -119,9 +119,9 @@
       "color": "foreground",
       "italic": true,
       "weight": 400,
-      "lineHeight": 1.25,
-      "phone": 19,
-      "md": 24,
+      "lineHeight": 1.3,
+      "phone": 17,
+      "md": 20,
       "note": "One focal human question or section takeaway per view (never full instructions)"
     },
     "editorial-hero": {
@@ -130,8 +130,8 @@
       "italic": true,
       "weight": 400,
       "lineHeight": 1.12,
-      "phone": 30,
-      "md": 44,
+      "phone": 28,
+      "md": 38,
       "note": "First-visit opening question (Who's asking?)"
     },
     "section-title": {
@@ -139,8 +139,8 @@
       "color": "foreground",
       "weight": 700,
       "lineHeight": 1.25,
-      "phone": 17,
-      "md": 20,
+      "phone": 16,
+      "md": 18,
       "tracking": "-0.01em"
     },
     "block-title": {

@@ -468,32 +468,13 @@ function SectionFoldHeader({
         className="border-b-0 bg-transparent"
         title={
           <span className="min-w-0 flex-1">
-            <span className="type-eyebrow mb-1 block">
-              {num} / {title}
-            </span>
-            {isOpen && summary ? (
-              <>
-                <h2 className="sr-only">
-                  {title}
-                  {isRead ? ' (read)' : ''}
-                </h2>
-                <p className="type-editorial m-0 whitespace-normal text-foreground">
-                  {summary}
-                  {isRead && (
-                    <span className="type-small ml-2 font-sans not-italic font-normal text-status-success">
-                      (read)
-                    </span>
-                  )}
-                </p>
-              </>
-            ) : (
-              <h2 className="type-section-title m-0 min-w-0 whitespace-normal text-heading">
-                {title}
-                {isRead && (
-                  <span className="type-small ml-2 font-normal text-status-success">(read)</span>
-                )}
-              </h2>
-            )}
+            <span className="type-eyebrow mb-1 block">Section {num}</span>
+            <h2 className="type-section-title m-0 min-w-0 whitespace-normal text-heading">
+              {title}
+              {isRead && (
+                <span className="type-small ml-2 font-normal text-status-success">(read)</span>
+              )}
+            </h2>
             {!isOpen && summary && (
               <span className="type-small mt-1 block line-clamp-1 font-normal text-muted-foreground">
                 {summary}

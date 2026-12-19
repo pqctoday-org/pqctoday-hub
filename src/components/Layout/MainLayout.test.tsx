@@ -1009,6 +1009,8 @@ describe('MainLayout', () => {
 
       renderLayout('/business/tools/data-at-rest-strategy')
       rail = getRailNav()
+      // Dense tool sub-routes auto-collapse the rail to compact icon mode; expand to verify links.
+      fireEvent.click(within(rail).getByRole('button', { name: 'Expand navigation rail' }))
       expect(within(rail).getByRole('link', { name: 'Business Tools view' })).toHaveAttribute(
         'aria-current',
         'page'

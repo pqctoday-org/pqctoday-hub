@@ -15,15 +15,15 @@ const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8')
 describe('page-title style', () => {
   const css = read('src/styles/index.css')
 
-  it('is 22px / 700 solid ink on phones and 30px from 768px up', () => {
+  it('is 20px / 700 solid ink on phones and 26px from 768px up', () => {
     const base = css.match(/\.page-title\s*\{([^}]*)\}/)?.[1] ?? ''
     expect(base).toMatch(/font-family:\s*var\(--font-display\)/)
-    expect(base).toMatch(/font-size:\s*22px/)
+    expect(base).toMatch(/font-size:\s*20px/)
     expect(base).toMatch(/font-weight:\s*700/)
     expect(base).toMatch(/color:\s*hsl\(var\(--foreground\)\)/)
     const wide =
       css.match(/@media \(min-width: 768px\)\s*\{\s*\.page-title\s*\{([^}]*)\}/)?.[1] ?? ''
-    expect(wide).toMatch(/font-size:\s*30px/)
+    expect(wide).toMatch(/font-size:\s*26px/)
   })
 
   // The shared header and every page that sets its own H1 (Hero pages Home and Sponsor are not here).

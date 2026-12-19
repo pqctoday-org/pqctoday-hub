@@ -5,7 +5,7 @@ import FocusLock from 'react-focus-lock'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
-import { useShellChromeStore } from '@/store/useShellChromeStore'
+import { selectEffectiveRailCompact, useShellChromeStore } from '@/store/useShellChromeStore'
 import { useWorkshopStore, isWorkshopPinning } from '@/store/useWorkshopStore'
 import { useEmbedState } from '@/embed/EmbedProvider'
 import { AssistantConversation } from '../Assistant/AssistantConversation'
@@ -57,7 +57,7 @@ export const RightPanel: React.FC = () => {
   const drawerWidth = useAssistantDrawerWidth()
   const dockPosition = useAssistantDockPosition(layout, activeTab)
   const isBottomWorkbench = !sheet && activeTab === 'chat' && dockPosition === 'bottom'
-  const railCompact = useShellChromeStore((s) => s.railCompact)
+  const railCompact = useShellChromeStore(selectEffectiveRailCompact)
   const focusMode = useShellChromeStore((s) => s.focusMode)
   const bottomHeight = useShellChromeStore((s) => s.assistantBottomHeight)
   const setBottomHeight = useShellChromeStore((s) => s.setAssistantBottomHeight)
