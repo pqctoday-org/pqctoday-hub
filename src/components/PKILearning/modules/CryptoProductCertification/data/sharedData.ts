@@ -481,7 +481,7 @@ export const ROUTE_DECISION_AID: RouteAid[] = [
       },
       {
         ask: 'Is it major — a new primitive changing the ST, cryptographic SFRs, key management or attack potential?',
-        then: 'Evaluation under EUCC, in which ACM v3 is guidance: evaluators should check that the product preferably relies on the agreed cryptographic mechanisms.',
+        then: 'Evaluation under EUCC, in which ACM v3 is guidance. ENISA’s EUCC cryptography guideline of May 2025, written for ACM v2 and now archived, says evaluators should verify that products “preferably rely on agreed cryptographic mechanisms”.',
       },
     ],
     caveat:
