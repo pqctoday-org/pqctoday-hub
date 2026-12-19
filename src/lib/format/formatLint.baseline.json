@@ -576,6 +576,11 @@
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 5
     }
   },
+  "src/data/moduleVideos.ts": {
+    "byteCount": {
+      "not bytes: step or section label": 1
+    }
+  },
   "src/data/playgroundCapabilityChecklists.ts": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 3
