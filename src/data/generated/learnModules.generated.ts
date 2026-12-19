@@ -1223,7 +1223,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA'],
     taxonomyStandards: ['FIPS 140-3', 'NIST IR 8547'],
-    contentVersion: 37,
+    contentVersion: 38,
     seoTitle:
       'Cryptographic Product Certification: Fundamentals — FIPS 140-3, CC, EUCC & PCI | PQC Today',
     seoDescription:
@@ -2107,7 +2107,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA'],
     taxonomyStandards: ['FIPS 140-3'],
-    contentVersion: 35,
+    contentVersion: 36,
     seoTitle: 'FIPS 140-3 Certification — CMVP, Security Levels & PQC | PQC Today',
     seoDescription:
       'FIPS 140-3 and the CMVP in depth: what a certificate proves, security levels, the validation queue, and what adding post-quantum cryptography means for a validated module.',
@@ -2332,7 +2332,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA'],
     taxonomyStandards: ['PKCS#11'],
-    contentVersion: 33,
+    contentVersion: 34,
     seoTitle: 'HSM & PQC Operations — PKCS#11 v3.2, Firmware Migration & FIPS 140-3 | PQC Today',
     seoDescription:
       'Deep dive into Hardware Security Modules for PQC: PKCS#11 v3.2 mechanisms, vendor comparison, firmware migration planning, and FIPS 140-3 validation tracking.',
