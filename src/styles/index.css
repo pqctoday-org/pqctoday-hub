@@ -1026,16 +1026,16 @@
   /* Page title (H1): 28px bold on phones, 44px bold from 768px up, upright Swiss sans in solid ink. */
   .page-title {
     font-family: var(--font-display);
-    font-size: 28px;
+    font-size: 22px;
     font-weight: 700;
-    line-height: 1.12;
+    line-height: 1.18;
     letter-spacing: -0.02em;
     color: hsl(var(--foreground));
   }
 
   @media (min-width: 768px) {
     .page-title {
-      font-size: 44px;
+      font-size: 30px;
     }
   }
 
