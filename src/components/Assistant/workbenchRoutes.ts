@@ -23,5 +23,15 @@ export function isWorkbenchRoute(pathname: string): boolean {
   return WORKBENCH_PATHS.some((p) => path === p || path.startsWith(`${p}/`))
 }
 
+/**
+ * True for technical lab & workbench routes where the Assistant defaults to the Bottom Workbench (Layout C)
+ * so wide two-column instruments (Playground tools, OpenSSL Studio, Simulation) retain full horizontal width.
+ */
+export function prefersBottomWorkbench(pathname: string): boolean {
+  if (isWorkbenchRoute(pathname)) return true
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  return path.startsWith('/playground/')
+}
+
 /** The window width below which the Workbench gets the narrower drawer (D1). */
 export const WORKBENCH_DRAWER_BELOW_PX = 1440

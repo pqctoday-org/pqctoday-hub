@@ -10,14 +10,9 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Download, AlertTriangle } from 'lucide-react'
-import {
-  StickerCard,
-  StoryButton,
-  StoryRow,
-  Chip,
-  Eyebrow,
-  StatusChip,
-} from '@/components/storybook'
+import { StoryButton, StoryRow, Chip, Eyebrow, StatusChip } from '@/components/storybook'
+import { useAssistantSessionStore } from '@/store/useAssistantSessionStore'
+import { useRightPanelStore } from '@/store/useRightPanelStore'
 import { useMyWorkStore, type SavedAnswerRecord } from '@/store/useMyWorkStore'
 import { FAILURE_WORDS, probeStorage, type StorageFailureReason } from '@/store/deviceLocalJson'
 import { useHistoryStore } from '@/store/useHistoryStore'
@@ -98,6 +93,11 @@ export function MyWorkPanel({
   const removeReference = useMyWorkStore((s) => s.removeReference)
   const events = useHistoryStore((s) => s.events)
   const docs = useModuleStore((s) => s.artifacts.executiveDocuments)
+  const threads = useAssistantSessionStore((s) => s.threads)
+  const activeThreadId = useAssistantSessionStore((s) => s.activeThreadId)
+  const activeThread = threads.find((t) => t.id === activeThreadId) ?? threads[0]
+  const latestTurn = activeThread?.turns[activeThread.turns.length - 1]
+  const primaryObjective = objectives[0]
 
   const [chosenObjective, setObjective] = useState<string>(ALL_OBJECTIVES)
   const [type, setType] = useState<TypeFilter>('all')
@@ -389,14 +389,8 @@ export function MyWorkPanel({
   const empty = items.length === 0
 
   return (
-    <StickerCard
-      as="section"
-      aria-labelledby={`${uid}-h`}
-      padding="roomy"
-      className={className}
-      data-testid="my-work-panel"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section aria-labelledby={`${uid}-h`} className={className} data-testid="my-work-panel">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-4">
         <div>
           <h2 id={`${uid}-h`} className="type-section-title">
             My work
@@ -405,10 +399,46 @@ export function MyWorkPanel({
             Stored on this device only. Nothing here counts as completion.
           </p>
         </div>
-        <StoryButton variant="secondary" onClick={exportAll} disabled={shown.length === 0}>
-          <Download size={16} aria-hidden="true" /> Export as Markdown
+        <StoryButton variant="quiet" onClick={exportAll} disabled={shown.length === 0}>
+          <Download size={15} aria-hidden="true" /> Export as Markdown ↓
         </StoryButton>
       </div>
+
+      {(primaryObjective || latestTurn) && (
+        <div className="grid grid-cols-1 gap-6 border-b border-border py-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <div>
+            <Eyebrow>Current objective</Eyebrow>
+            <p className="type-editorial mt-1.5 text-foreground">
+              {primaryObjective ? primaryObjective.title : 'Explore at your own pace'}
+            </p>
+            {primaryObjective && (
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                {primaryObjective.steps.length}{' '}
+                {primaryObjective.steps.length === 1 ? 'step' : 'steps'} tracked locally
+              </p>
+            )}
+          </div>
+          <div className="rounded-[6px] bg-muted/70 p-4">
+            <Eyebrow>Linked Assistant thread</Eyebrow>
+            <p className="mt-1.5 text-base font-bold text-foreground">
+              {activeThread?.title ?? 'Key essentials'}
+            </p>
+            {latestTurn && (
+              <p className="mt-1 font-serif italic text-base leading-snug text-foreground">
+                {latestTurn.question}
+              </p>
+            )}
+            <StoryButton
+              variant="quiet"
+              onClick={() => useRightPanelStore.getState().open('chat')}
+              className="mt-3 gap-1.5 px-0 text-primary-legible hover:bg-transparent hover:underline"
+            >
+              <span>Resume conversation</span>
+              <span aria-hidden="true">→</span>
+            </StoryButton>
+          </div>
+        </div>
+      )}
 
       {storage !== 'ok' && (
         <div
@@ -436,28 +466,30 @@ export function MyWorkPanel({
         </div>
       ) : (
         <>
-          <div role="group" aria-label="Filter by objective" className="mt-4 flex flex-wrap gap-2">
-            <Chip
-              pressed={objective === ALL_OBJECTIVES}
-              onClick={() => setObjective(ALL_OBJECTIVES)}
-            >
-              {`All (${counts.all})`}
-            </Chip>
-            {objectives.map((o) => (
-              <Chip key={o.id} pressed={objective === o.id} onClick={() => setObjective(o.id)}>
-                {`${o.title} (${counts.byObjective[o.id] ?? 0})`}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div role="group" aria-label="Filter by objective" className="flex flex-wrap gap-1.5">
+              <Chip
+                pressed={objective === ALL_OBJECTIVES}
+                onClick={() => setObjective(ALL_OBJECTIVES)}
+              >
+                {`All (${counts.all})`}
               </Chip>
-            ))}
-            <Chip pressed={objective === NOT_FILED} onClick={() => setObjective(NOT_FILED)}>
-              {`Not filed (${counts.notFiled})`}
-            </Chip>
-          </div>
-          <div role="group" aria-label="Filter by type" className="mt-2 flex flex-wrap gap-2">
-            {TYPE_FILTERS.map((t) => (
-              <Chip key={t.id} pressed={type === t.id} onClick={() => setType(t.id)}>
-                {t.label}
+              {objectives.map((o) => (
+                <Chip key={o.id} pressed={objective === o.id} onClick={() => setObjective(o.id)}>
+                  {`${o.title} (${counts.byObjective[o.id] ?? 0})`}
+                </Chip>
+              ))}
+              <Chip pressed={objective === NOT_FILED} onClick={() => setObjective(NOT_FILED)}>
+                {`Not filed (${counts.notFiled})`}
               </Chip>
-            ))}
+            </div>
+            <div role="group" aria-label="Filter by type" className="flex flex-wrap gap-1.5">
+              {TYPE_FILTERS.map((t) => (
+                <Chip key={t.id} pressed={type === t.id} onClick={() => setType(t.id)}>
+                  {t.label}
+                </Chip>
+              ))}
+            </div>
           </div>
 
           {shown.length === 0 ? (
@@ -465,11 +497,11 @@ export function MyWorkPanel({
               Nothing matches these filters.
             </p>
           ) : (
-            <div className="mt-4 space-y-5">
+            <div className="mt-5 space-y-6">
               {groups.map((g) => (
                 <section key={g.day} aria-label={dayHeading(g.day)}>
-                  <h3 className="type-eyebrow">{dayHeading(g.day)}</h3>
-                  <ul className="mt-2 space-y-3">
+                  <h3 className="type-eyebrow pb-2">{dayHeading(g.day)}</h3>
+                  <ul className="border-t border-border">
                     {g.items.map((item) => (
                       <StoryRow
                         as="li"
@@ -488,6 +520,6 @@ export function MyWorkPanel({
           )}
         </>
       )}
-    </StickerCard>
+    </section>
   )
 }

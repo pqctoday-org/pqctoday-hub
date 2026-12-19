@@ -437,11 +437,11 @@ export const AssessViewRedesign: React.FC<{
           Assess a documented example organisation instead — every question pre-answered, and the
           report says on its face that it came from a reference estate.
         </p>
-        <div className="mt-2 flex flex-col gap-2">
+        <div className="mt-2 flex flex-col border-t border-border">
           {REFERENCE_ESTATES.map((estate) => (
             <div
               key={estate.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/10 p-3"
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-3"
             >
               <div className="min-w-0 flex-1">
                 <p className="type-small font-semibold text-foreground">{estate.label}</p>
@@ -460,6 +460,7 @@ export const AssessViewRedesign: React.FC<{
   const header = simEmbed ? undefined : (
     <PageHeader
       title="PQC Risk Assessment"
+      editorialQuestion={compactHeader ? undefined : 'Where should we start?'}
       decision={compactHeader ? undefined : PILOT_ASSESS.decision}
       takeaway={compactHeader ? undefined : PILOT_ASSESS.takeaway}
       count={{ value: TRACK_INFO.comprehensive.count, unit: 'questions' }}

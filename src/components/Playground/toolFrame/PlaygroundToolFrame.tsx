@@ -65,6 +65,7 @@ import { downloadRunManifestJson } from '@/services/runRecordExport'
 import type { RunManifest } from '@/services/runManifest'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
+import { useShellChromeStore } from '@/store/useShellChromeStore'
 import { useOptionalHsmContext } from '../hsm/HsmContext'
 import { additionalEvidenceLabels, evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
@@ -207,7 +208,26 @@ function ToolHeader({
   const latest = ptId ? byRecord(revisions, 'tool', ptId)[0] : undefined
   const worldToolId = endorse?.toolId ?? routeKey
   const showWorldLink = hasWorldTool(worldToolId)
+  const focusMode = useShellChromeStore((s) => s.focusMode)
+  const setFocusMode = useShellChromeStore((s) => s.setFocusMode)
   const details = `**Tool:** ${name}\n**Category:** ${category}`
+  const backAction =
+    routeKey === 'hsm-capacity' ? (
+      <Link
+        to="/playground"
+        className="inline-flex min-h-touch items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
+      >
+        Back to Playground
+      </Link>
+    ) : module ? (
+      <Link
+        to={module.to}
+        className="inline-flex min-h-touch items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
+      >
+        <GraduationCap className="h-4 w-4" aria-hidden="true" />
+        Back to {module.title}
+      </Link>
+    ) : null
   return (
     <PageHeader
       titleClassName="page-title"
@@ -217,22 +237,19 @@ function ToolHeader({
       takeaway={takeaway}
       titleAside={<HowItRunsChip word={meta.howItRuns} />}
       actions={
-        routeKey === 'hsm-capacity' ? (
-          <Link
-            to="/playground"
-            className="inline-flex min-h-touch items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
-          >
-            Back to Playground
-          </Link>
-        ) : module ? (
-          <Link
-            to={module.to}
-            className="inline-flex min-h-touch items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
-          >
-            <GraduationCap className="h-4 w-4" aria-hidden="true" />
-            Back to {module.title}
-          </Link>
-        ) : undefined
+        <div className="flex flex-wrap items-center gap-3">
+          {backAction}
+          {!focusMode && (
+            <RoleButton
+              emphasis="quiet"
+              dense
+              onClick={() => setFocusMode(true)}
+              className="hidden lg:inline-flex"
+            >
+              Focus
+            </RoleButton>
+          )}
+        </div>
       }
       meta={
         <div className="flex flex-wrap items-center gap-2" data-tool-header>

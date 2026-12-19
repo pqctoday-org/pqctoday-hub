@@ -562,7 +562,9 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   const reportGlobeCountry = globeCountryName(result.assessmentProfile?.country)
   const header = (
     <PageHeader
+      eyebrow="POST-QUANTUM CRYPTOGRAPHY · BOARD BRIEF"
       title="PQC Assessment Report"
+      editorialQuestion="Where should we start?"
       decision={PILOT_SITE_PAGES.report.decision}
       takeaway={PILOT_SITE_PAGES.report.takeaway}
       count={

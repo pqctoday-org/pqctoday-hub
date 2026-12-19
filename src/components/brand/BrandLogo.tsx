@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import emblemLightUrl from '@/assets/brand-emblem.png'
-import emblemDarkUrl from '@/assets/brand-emblem-dark.png'
 import { cn } from '../../lib/utils'
 
 /** Full logo (globe, "PQC Today", tagline) for light mode: served from public/ for the pages that show it large. */
@@ -8,10 +6,19 @@ export const FULL_LOGO_SRC = '/brand/logo-full.png'
 /** The same logo for dark mode: the brand's dark navy logo. */
 export const FULL_LOGO_DARK_SRC = '/brand/logo-full-dark.png'
 
+/** Wave Equator + Custom Geometric Wordmark C (572x102 viewBox). */
+export const WORDMARK_C_LIGHT_SRC = '/brand/c-geometric-light.svg'
+export const WORDMARK_C_DARK_SRC = '/brand/c-geometric-dark.svg'
+/** Responsive Wave Equator emblems: Geometric (>= 28 px) and Compact (< 28 px). */
+export const WAVE_GEOMETRIC_LIGHT_SRC = '/brand/pqc-geometric-light.svg'
+export const WAVE_GEOMETRIC_DARK_SRC = '/brand/pqc-geometric-dark.svg'
+export const WAVE_COMPACT_LIGHT_SRC = '/brand/pqc-compact-light.svg'
+export const WAVE_COMPACT_DARK_SRC = '/brand/pqc-compact-dark.svg'
+
 export interface BrandLogoProps {
-  /** `full`: globe, wordmark and tagline. `emblem`: the globe only, no lettering. */
-  variant?: 'full' | 'emblem'
-  /** Edge length in px (the logo is square). */
+  /** `wordmark`: Wave Equator + Custom Geometric Wordmark C. `emblem`: Wave Equator symbol. `full`: legacy full tile. */
+  variant?: 'wordmark' | 'emblem' | 'full'
+  /** Height in px (for `wordmark`, width scales by 572/102; for `emblem`/`full`, square edge length). */
   size?: number
   /** Empty alt for a decorative copy that sits beside the words "PQC Today". */
   decorative?: boolean
@@ -19,11 +26,8 @@ export interface BrandLogoProps {
 }
 
 /**
- * The brand logo on its own rounded tile. Light mode shows the Storybook Blue light logo on the pale
- * brand ground; dark mode shows the brand's dark logo on its own navy ground. Both images are in the
- * page and the theme class (`.dark`, set by useTheme from the visitor's choice or the device) picks
- * one in CSS (`.brand-logo-*` in index.css), so an explicit theme choice switches the logo too, the
- * box never changes size, and no script runs. Lazy loading keeps the hidden copy from downloading.
+ * Theme-aware brand mark. Both light and dark SVGs/images sit in the DOM and CSS (`.brand-logo-*`
+ * in index.css) picks the active theme without JS flicker or layout shift.
  */
 export function BrandLogo({
   variant = 'emblem',
@@ -31,10 +35,52 @@ export function BrandLogo({
   decorative = false,
   className,
 }: BrandLogoProps) {
-  const light = variant === 'full' ? FULL_LOGO_SRC : emblemLightUrl
-  const dark = variant === 'full' ? FULL_LOGO_DARK_SRC : emblemDarkUrl
-  // The wrapper carries the accessible name once; both pictures are hidden from assistive
-  // technology, so the name is the same in light and dark and is never announced twice.
+  if (variant === 'wordmark') {
+    const width = Math.round((size * 572) / 102)
+    return (
+      <span
+        className={cn('brand-logo inline-flex shrink-0 items-center', className)}
+        style={{ width, height: size }}
+        data-brand-logo="wordmark"
+        {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': 'PQC Today' })}
+      >
+        <img
+          src={WORDMARK_C_LIGHT_SRC}
+          alt=""
+          aria-hidden
+          width={width}
+          height={size}
+          draggable={false}
+          className="brand-logo-light h-full w-full object-contain"
+          data-theme-logo="light"
+        />
+        <img
+          src={WORDMARK_C_DARK_SRC}
+          alt=""
+          aria-hidden
+          width={width}
+          height={size}
+          draggable={false}
+          className="brand-logo-dark h-full w-full object-contain"
+          data-theme-logo="dark"
+        />
+      </span>
+    )
+  }
+
+  const isCompact = size < 28
+  const light =
+    variant === 'full'
+      ? FULL_LOGO_SRC
+      : isCompact
+        ? WAVE_COMPACT_LIGHT_SRC
+        : WAVE_GEOMETRIC_LIGHT_SRC
+  const dark =
+    variant === 'full'
+      ? FULL_LOGO_DARK_SRC
+      : isCompact
+        ? WAVE_COMPACT_DARK_SRC
+        : WAVE_GEOMETRIC_DARK_SRC
   const common = {
     'aria-hidden': true as const,
     width: size,
@@ -45,7 +91,8 @@ export function BrandLogo({
   return (
     <span
       className={cn(
-        'brand-logo inline-flex shrink-0 overflow-hidden rounded-xl bg-logo-tile',
+        'brand-logo inline-flex shrink-0 overflow-hidden',
+        variant === 'full' ? 'rounded-xl bg-logo-tile' : 'bg-transparent',
         className
       )}
       style={{ width: size, height: size }}

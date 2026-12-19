@@ -81,16 +81,16 @@ export const AssistantInput = forwardRef<HTMLTextAreaElement, AssistantInputProp
             )}
           </div>
         )}
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-2 rounded-[6px] border border-border bg-card p-1.5 focus-within:border-primary">
           <StoryTextarea
             ref={ref}
             id="assistant-question-input"
             name="assistant-question"
             value={value}
-            rows={2}
+            rows={1}
             aria-label="Your question"
             placeholder={placeholder}
-            className="max-h-40 min-h-[64px] flex-1 resize-none"
+            className="max-h-36 min-h-[38px] flex-1 resize-none border-0 bg-transparent px-2 py-1.5 focus-visible:outline-none"
             onChange={(e) => {
               if (empty) setEmpty(false)
               onChange(e.target.value)
@@ -102,8 +102,12 @@ export const AssistantInput = forwardRef<HTMLTextAreaElement, AssistantInputProp
               }
             }}
           />
-          <StoryButton type="submit" aria-label={COPY.send} className="shrink-0 px-4">
-            <Send size={16} aria-hidden="true" />
+          <StoryButton
+            type="submit"
+            aria-label={COPY.send}
+            className="min-h-[36px] shrink-0 px-3.5"
+          >
+            <Send size={14} aria-hidden="true" />
             <span>{COPY.send}</span>
           </StoryButton>
         </div>

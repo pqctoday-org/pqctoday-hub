@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react'
 import { Archive, Trash2 } from 'lucide-react'
-import { Eyebrow, StickerCard, StoryButton } from '@/components/storybook'
+import { Eyebrow, StoryButton } from '@/components/storybook'
 import { cn } from '@/lib/utils'
 import type { AssistantRow } from '@/services/assistant/contract'
 import { getEntityProfile, type EntityProfile } from '@/services/knowledge/knowledgeProfiles'
@@ -168,18 +168,20 @@ export function ResponseCard({
         : COPY.earlierAnswerSummary(resources.total, names)
     const openButton = (
       <StoryButton
-        variant="secondary"
+        variant="quiet"
         aria-expanded="false"
         aria-controls={cardId}
         onClick={onOpen}
         className={cn(
-          'h-auto min-w-0 flex-1 flex-col items-start gap-0 whitespace-normal rounded-2xl px-3 py-2 text-left',
+          'h-auto min-w-0 flex-1 flex-col items-start gap-0.5 whitespace-normal rounded-none border-b border-border px-1 py-2.5 text-left',
           !onRemove && !canArchive && 'w-full',
           sheet ? 'min-h-[48px]' : 'min-h-[52px]'
         )}
       >
         <Eyebrow as="span">{COPY.earlierAnswer}</Eyebrow>
-        <span className="w-full truncate font-bold">{turn.question}</span>
+        <span className="w-full truncate font-serif italic text-base text-foreground">
+          {turn.question}
+        </span>
         <span className="w-full truncate text-xs font-normal text-muted-foreground">{summary}</span>
       </StoryButton>
     )
@@ -223,7 +225,10 @@ export function ResponseCard({
 
   const topRow = (
     <div className="space-y-1.5">
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <QuestionBlock question={turn.question} />
+        </div>
         {(canArchive || onRemove) && (
           <div className="flex shrink-0 items-center gap-1">
             {canArchive && (
@@ -231,10 +236,10 @@ export function ResponseCard({
                 variant="quiet"
                 onClick={handleArchive}
                 aria-label={COPY.archiveAnswerAria(turn.question)}
-                className="min-h-[36px] gap-1 px-2 text-xs"
+                className="min-h-[32px] gap-1 px-1.5 text-xs"
               >
-                <Archive size={14} aria-hidden="true" />
-                {COPY.archiveAnswer}
+                <Archive size={13} aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">{COPY.archiveAnswer}</span>
               </StoryButton>
             )}
             {onRemove && (
@@ -242,22 +247,21 @@ export function ResponseCard({
                 variant="quiet"
                 onClick={onRemove}
                 aria-label={COPY.deleteAnswerAria(turn.question)}
-                className="min-h-[36px] gap-1 px-2 text-xs"
+                className="min-h-[32px] gap-1 px-1.5 text-xs"
               >
-                <Trash2 size={14} aria-hidden="true" />
-                {COPY.deleteAnswer}
+                <Trash2 size={13} aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">{COPY.deleteAnswer}</span>
               </StoryButton>
             )}
           </div>
         )}
-        <QuestionBlock question={turn.question} />
       </div>
       {turn.carriedSubject && (
         <div
           data-testid="followup-context-row"
-          className="flex flex-wrap items-center justify-end gap-2 text-xs text-muted-foreground"
+          className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
         >
-          <span className="inline-flex items-center rounded-full border border-border bg-muted/60 px-2.5 py-0.5 font-medium text-foreground">
+          <span className="inline-flex items-center rounded-[4px] bg-muted px-2 py-0.5 font-medium text-foreground">
             {COPY.followingUpOn(turn.carriedSubject)}
           </span>
           {onAskStandalone && (
@@ -340,7 +344,7 @@ export function ResponseCard({
   return (
     <>
       <article id={cardId} aria-label={turn.question} style={style}>
-        <StickerCard padding="none" className={cn('space-y-2', sheet ? 'p-2' : 'p-3')}>
+        <div className={cn('space-y-3 border-b border-border', sheet ? 'py-2' : 'py-3')}>
           {topRow}
           {archiveFailed && (
             <p role="alert" className="text-xs text-status-error">
@@ -349,23 +353,26 @@ export function ResponseCard({
           )}
           {header}
           {shown && (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0">
-              {p.source && (
-                <SourceLineBlock
-                  source={p.source}
-                  link={link?.link}
-                  onOpen={link && onOpenLink ? (to) => onOpenLink(to, link.title) : undefined}
-                />
-              )}
-              <SaveAnswerBlock answer={answer} />
-              {link && (
-                <CopyLinkButton
-                  link={link.link}
-                  title={link.title}
-                  label={`${COPY.copyLinkToSource}: ${link.title}`}
-                  className="min-h-[36px] shrink-0 px-1.5 text-xs"
-                />
-              )}
+            <div className="space-y-1.5 border-t border-border pt-3">
+              {p.source && <Eyebrow as="p">{COPY.fromTheHub}</Eyebrow>}
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0">
+                {p.source && (
+                  <SourceLineBlock
+                    source={p.source}
+                    link={link?.link}
+                    onOpen={link && onOpenLink ? (to) => onOpenLink(to, link.title) : undefined}
+                  />
+                )}
+                <SaveAnswerBlock answer={answer} />
+                {link && (
+                  <CopyLinkButton
+                    link={link.link}
+                    title={link.title}
+                    label={`${COPY.copyLinkToSource}: ${link.title}`}
+                    className="min-h-[36px] shrink-0 px-1.5 text-xs"
+                  />
+                )}
+              </div>
             </div>
           )}
           {shown && entityProfile && <EntityProfileCard profile={entityProfile} />}
@@ -392,7 +399,7 @@ export function ResponseCard({
               />
             </>
           )}
-        </StickerCard>
+        </div>
       </article>
       {/* Below the card, not in it: the open card has to fit the drawer without scrolling. */}
       {shown &&
@@ -405,7 +412,7 @@ export function ResponseCard({
           return (
             <div
               data-testid="learn-practice-strip"
-              className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-muted/30 px-2.5 py-2"
+              className="flex flex-wrap items-center gap-1.5 border-b border-border py-2.5"
             >
               <Eyebrow as="span" className="mr-1">
                 Learn &amp; Practice
@@ -417,7 +424,7 @@ export function ResponseCard({
                   onClick={() => onAction(item.row)}
                   className="h-auto min-h-[34px] max-w-full gap-1.5 px-2.5 py-1 type-small"
                 >
-                  <span className="font-semibold text-primary">{item.badge}:</span>
+                  <span className="font-semibold text-primary-legible">{item.badge}:</span>
                   <span className="truncate">{item.title}</span>
                   <RowProgressChip row={item.row} />
                 </StoryButton>
@@ -442,20 +449,19 @@ export function ResponseCard({
           return (
             <div
               data-testid="grounded-followup-chips"
-              className="flex flex-wrap items-center gap-1.5 px-1"
+              className="flex flex-col divide-y divide-border"
             >
-              <Eyebrow as="span" className="mr-1">
-                Follow up
-              </Eyebrow>
               {chips.map((chip) => (
-                <StoryButton
+                // eslint-disable-next-line no-restricted-syntax -- full-width 1px-ruled editorial follow-up row
+                <button
                   key={chip.question}
-                  variant="quiet"
+                  type="button"
                   onClick={() => onAskFollowUp(chip.question)}
-                  className="h-auto min-h-[34px] rounded-full border border-border bg-card px-2.5 py-1 type-small"
+                  className="flex min-h-[38px] w-full items-center justify-between gap-2 py-2 text-left text-sm font-semibold text-primary-legible transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                 >
-                  {chip.label}
-                </StoryButton>
+                  <span>{chip.label}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
               ))}
             </div>
           )

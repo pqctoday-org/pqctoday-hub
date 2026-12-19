@@ -2,86 +2,71 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router'
-import { MobileBottomBar } from './MobileBottomBar'
+import type { PersonaId } from '@/data/learningPersonas'
+import { MobileBottomBar, roleShortcutGroupForPersona } from './MobileBottomBar'
 import { mobileGroupIdForPath } from './mobileNavGroups'
 import { FOR_YOU_GROUP_LABELS } from '@/components/Layout/railNav'
 
-function renderBar(initialPath = '/') {
+function renderBar(initialPath = '/', persona: PersonaId | null = null) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <Routes>
-        <Route
-          path="*"
-          element={
-            <>
-              <MobileBottomBar persona={null} />
-            </>
-          }
-        />
+        <Route path="*" element={<MobileBottomBar persona={persona} />} />
       </Routes>
     </MemoryRouter>
   )
 }
 
-describe('MobileBottomBar', () => {
-  it('renders the six tabs: Home, World, Learn, Workflow, Practice, Reference', () => {
-    renderBar()
-    for (const label of ['Home', 'World', 'Learn', 'Workflow', 'Practice', 'Reference']) {
+describe('MobileBottomBar (5-tab Interference v4.0 bar)', () => {
+  it('renders 5 tabs before role selection: Home, World, Learn, Reference, Browse', () => {
+    renderBar('/', null)
+    for (const label of ['Home', 'World', 'Learn', 'Reference', 'Browse']) {
       expect(screen.getByRole('button', { name: new RegExp(label) })).toBeInTheDocument()
     }
   })
 
-  it('marks Home as the current page at "/"', () => {
-    renderBar('/')
+  it('maps slot 4 to Workflow for executive/grc, Practice for developer/architect/ops/cert-engineer, Reference for researcher/curious/null', () => {
+    expect(roleShortcutGroupForPersona('executive')).toBe('workflow')
+    expect(roleShortcutGroupForPersona('grc')).toBe('workflow')
+    expect(roleShortcutGroupForPersona('developer')).toBe('practice')
+    expect(roleShortcutGroupForPersona('architect')).toBe('practice')
+    expect(roleShortcutGroupForPersona('ops')).toBe('practice')
+    expect(roleShortcutGroupForPersona('cert-engineer')).toBe('practice')
+    expect(roleShortcutGroupForPersona('researcher')).toBe('reference')
+    expect(roleShortcutGroupForPersona('curious')).toBe('reference')
+    expect(roleShortcutGroupForPersona(null)).toBe('reference')
+  })
+
+  it('marks Home, World, and Learn as current page on their routes', () => {
+    const { unmount } = renderBar('/')
     expect(screen.getByRole('button', { name: /Home/ })).toHaveAttribute('aria-current', 'page')
-  })
-
-  it('marks World as the current page at "/world"', () => {
-    renderBar('/world')
+    unmount()
+    const view = renderBar('/world')
     expect(screen.getByRole('button', { name: /World/ })).toHaveAttribute('aria-current', 'page')
-  })
-
-  it('marks Learn as the current page under /learn/*', () => {
+    view.unmount()
     renderBar('/learn/pqc-101')
     expect(screen.getByRole('button', { name: /Learn/ })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('opens the Reference group panel on tap, closed by default', () => {
-    renderBar()
-    expect(screen.queryByTestId('mobile-group-panel-reference')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Reference/ }))
-    expect(screen.getByTestId('mobile-group-panel-reference')).toBeInTheDocument()
-  })
-
-  it('only one group panel is open at a time', () => {
-    renderBar()
-    fireEvent.click(screen.getByRole('button', { name: /Workflow/ }))
-    expect(screen.getByTestId('mobile-group-panel-workflow')).toBeInTheDocument()
+  it('opens the role shortcut panel or Browse all groups sheet, one at a time', () => {
+    renderBar('/', 'developer')
+    expect(screen.queryByTestId('mobile-group-panel-practice')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Practice/ }))
-    expect(screen.queryByTestId('mobile-group-panel-workflow')).not.toBeInTheDocument()
     expect(screen.getByTestId('mobile-group-panel-practice')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Browse/ }))
+    expect(screen.queryByTestId('mobile-group-panel-practice')).not.toBeInTheDocument()
+    expect(screen.getByTestId('mobile-browse-panel')).toBeInTheDocument()
   })
 
-  // 2026-08-24 audit R5: a group tab used to light up only while its OWN
-  // sheet was open — landing on a route that belongs to a group any other
-  // way (deep link, a card tap) left every tab dark. Real path: '/timeline'
-  // is a documented Reference-group addition (mobileNavGroups.ts).
-  it('lights up the real owning group tab when the current route belongs to one, with no sheet open', () => {
+  it('lights up Reference when on /timeline and Browse when on a non-shortcut group route', () => {
     const groupId = mobileGroupIdForPath('/timeline')!
-    expect(groupId).toBeDefined()
-    renderBar('/timeline')
-    const label = FOR_YOU_GROUP_LABELS[groupId]
-    const tab = screen.getByRole('button', { name: new RegExp(label) })
-    expect(tab).toHaveClass('text-primary')
-    expect(screen.queryByTestId(`mobile-group-panel-${groupId}`)).not.toBeInTheDocument()
-  })
-
-  it('does not light up a group tab on a route that belongs to none of the three groups', () => {
-    renderBar('/')
-    for (const label of ['Workflow', 'Practice', 'Reference']) {
-      expect(screen.getByRole('button', { name: new RegExp(label) })).not.toHaveClass(
-        'text-primary'
-      )
-    }
+    expect(groupId).toBe('reference')
+    const { unmount } = renderBar('/timeline', null)
+    expect(
+      screen.getByRole('button', { name: new RegExp(FOR_YOU_GROUP_LABELS[groupId]) })
+    ).toHaveClass('text-primary')
+    unmount()
+    renderBar('/timeline', 'developer')
+    expect(screen.getByRole('button', { name: /Browse/ })).toHaveClass('text-primary')
   })
 })

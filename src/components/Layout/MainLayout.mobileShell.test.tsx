@@ -232,6 +232,10 @@ describe('MainLayout, phone: the role picker is for the home page; every other p
     await userEvent.click(
       await screen.findByRole('button', { name: new RegExp(PERSONAS.developer.label) })
     )
+    const commitBtns = await screen.findAllByRole('button', {
+      name: new RegExp(`Use this role — ${PERSONAS.developer.label}`),
+    })
+    await userEvent.click(commitBtns[0])
     expect(usePersonaStore.getState().selectedPersona).toBe('developer')
     expect(usePersonaStore.getState().hasSeenPersonaPicker).toBe(true)
     expect(window.localStorage.getItem('pqc-learning-persona')).toContain(

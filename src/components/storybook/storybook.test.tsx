@@ -49,11 +49,11 @@ describe('StickerCard and StoryRow', () => {
     expect(cls).not.toContain('p-5')
   })
 
-  it('draws the row: thin border, 6px corners, no offset edge', () => {
+  it('draws the row: 1px bottom rule, open surface, no offset edge', () => {
     render(<StoryRow data-testid="r">row</StoryRow>)
     const el = screen.getByTestId('r')
-    expect(el.className).toContain('border border-border')
-    expect(el.className).toContain('rounded-[6px]')
+    expect(el.className).toContain('border-b border-border')
+    expect(el.className).toContain('rounded-none')
     expect(el.className).not.toContain('shadow-[0_')
   })
 })

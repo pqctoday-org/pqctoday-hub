@@ -71,7 +71,7 @@ export function RecordList<T>({
   }
   return (
     <BlockFrame {...frame} status={frame.status ?? (rows.length === 0 ? 'empty' : 'ready')}>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col border-t border-border">
         {visible.map((r, index) => {
           const p = toRow(r)
           const label = groupBy?.(r)
@@ -588,7 +588,7 @@ export interface StatTilesProps extends BlockBase {
 
 /** The whole tile as a control (a filtering button or a link to another page). */
 const tileControlClass =
-  'flex min-h-touch w-full flex-col items-start gap-0 rounded-[6px] border border-border bg-card px-3.5 py-2.5 text-left max-md:px-2 max-md:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight'
+  'flex min-h-touch w-full flex-col items-start gap-0.5 bg-transparent px-4 py-2.5 text-left transition-colors hover:bg-muted/50 max-md:px-2.5 max-md:py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:bg-muted aria-pressed:shadow-[inset_0_-2px_0_hsl(var(--primary))]'
 
 /** 4 across (or `columns`); on a phone one row of 4 (3 across when more), number and label only. */
 const TILE_COLUMNS = {
@@ -616,7 +616,7 @@ export function StatTiles({
           so the first rows of the list stay on the first screen (decision 114). */}
       <ul
         className={cn(
-          'grid gap-3 max-md:gap-2',
+          'grid border-y border-border md:divide-x md:divide-border',
           // eslint-disable-next-line security/detect-object-injection -- columns is 3 to 6
           TILE_COLUMNS[columns],
           showPhoneActions ? 'grid-cols-2' : tiles.length <= 4 ? 'grid-cols-4' : 'grid-cols-3'
@@ -643,7 +643,7 @@ export function StatTiles({
               {(t.onSelect || t.href) && t.action && (
                 <span
                   className={cn(
-                    'text-[11px] font-extrabold text-primary',
+                    'text-[11.5px] font-medium text-primary-legible',
                     !showPhoneActions && 'max-md:hidden'
                   )}
                   data-tile-action
@@ -692,7 +692,7 @@ export function StatTiles({
               ) : (
                 <div
                   title={t.title}
-                  className="flex w-full flex-col items-start gap-0 rounded-[6px] border border-border bg-card px-3.5 py-2.5 max-md:px-2 max-md:py-1.5"
+                  className="flex w-full flex-col items-start gap-0.5 bg-transparent px-4 py-2.5 max-md:px-2.5 max-md:py-2"
                 >
                   {inner}
                 </div>
@@ -912,11 +912,11 @@ export function ChartPanel({
                       {fmt(b.value)}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-muted max-md:col-start-2 max-md:row-start-1">
+                  <div className="h-3 rounded-[2px] bg-muted/60 max-md:col-start-2 max-md:row-start-1">
                     <div
                       className={cn(
-                        'h-2 rounded-full',
-                        dim(b.label) ? 'bg-primary/40' : 'bg-primary'
+                        'h-3 rounded-[2px]',
+                        dim(b.label) ? 'bg-primary/35' : 'bg-primary'
                       )}
                       style={{ width: `${(b.value / max) * 100}%` }}
                     />
@@ -1178,10 +1178,7 @@ export function AccordionGroup({
       status={frame.status ?? (items.length === 0 ? 'empty' : 'ready')}
       emptyThing={frame.emptyThing ?? 'items'}
     >
-      <div
-        data-accordion
-        className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
-      >
+      <div data-accordion className="flex flex-col border-y border-border bg-transparent">
         {items.map((it, index) => {
           const open = !it.disabled && openId === it.id
           // The panel's id is by position: an item id may hold spaces, which an id reference cannot.
@@ -1759,16 +1756,17 @@ export function Workbench({ controls, run, instrument, ...frame }: WorkbenchProp
       <div className="@container">
         <div
           className={cn(
-            'grid grid-cols-1 gap-4',
-            !noInstrument && '@[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
+            'grid grid-cols-1 gap-6',
+            !noInstrument &&
+              '@[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @[900px]:gap-0 @[900px]:divide-x @[900px]:divide-border'
           )}
         >
-          <div className="flex flex-col gap-3" data-workbench="controls">
+          <div className="flex flex-col gap-3 @[900px]:pr-6" data-workbench="controls">
             {controls}
             <div data-workbench="run">{run}</div>
           </div>
           {!noInstrument && (
-            <div className="flex min-w-0 flex-col gap-3" data-workbench="instrument">
+            <div className="flex min-w-0 flex-col gap-3 @[900px]:pl-6" data-workbench="instrument">
               {instrument}
             </div>
           )}

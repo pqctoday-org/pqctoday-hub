@@ -6,15 +6,10 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { usePersonaStore } from '../../../store/usePersonaStore'
 import { ModuleVisualTab } from './ModuleVisualTab'
+import { infographicSrc } from './curiousSummaryData'
 
 const sha16 = (path: string) =>
   createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16)
-
-const imageSources = () =>
-  screen
-    .getAllByRole('img')
-    .map((image) => image.getAttribute('src'))
-    .filter((src) => src?.startsWith('/images/infographics/'))
 
 const view = (moduleId: string) => (
   <MemoryRouter>
@@ -26,72 +21,32 @@ beforeEach(() => {
   usePersonaStore.setState({ selectedPersona: null, experienceLevel: null })
 })
 
-describe('corrected AI infographic cache identity', () => {
-  it('uses the corrected image revision in the figure and the picture dialog', () => {
-    const rev = sha16('public/images/infographics/pqcstd_ai-security-pqc.png')
-    const corrected = `/images/infographics/pqcstd_ai-security-pqc.png?v=${rev}`
-    render(view('ai-security-pqc'))
-    fireEvent.click(screen.getByRole('radio', { name: 'Technical' }))
-    expect(imageSources()).toEqual([corrected])
-    expect(corrected).not.toBe('/images/infographics/pqcstd_ai-security-pqc.png?v=pqcstd_v4')
-    fireEvent.click(screen.getByRole('button', { name: 'Open infographic full size' }))
-    expect(imageSources()).toEqual([corrected, corrected])
-    fireEvent.click(screen.getAllByRole('button', { name: 'Close picture' }).at(-1)!)
-    expect(imageSources()).toEqual([corrected])
-  })
-
-  it('preserves other modules and resets the URL when the module changes', () => {
-    const agilityUrl = `/images/infographics/pqcnontech_crypto-agility.png?v=${sha16('public/images/infographics/pqcnontech_crypto-agility.png')}`
-    const aiUrl = `/images/infographics/pqcnontech_ai-security-pqc.png?v=${sha16('public/images/infographics/pqcnontech_ai-security-pqc.png')}`
-    const { rerender } = render(view('crypto-agility'))
-    expect(imageSources()).toEqual([agilityUrl])
-    rerender(view('ai-security-pqc'))
-    expect(imageSources()).toEqual([aiUrl])
-    rerender(view('crypto-agility'))
-    expect(imageSources()).toEqual([agilityUrl])
-  })
-})
-
-describe('corrected MTC authentication-component infographic cache identity', () => {
-  it('uses the actual corrected bitmap identity in the figure and the picture dialog', () => {
-    const revision = sha16('public/images/infographics/pqcstd_merkle-tree-certs.png')
-    const corrected = `/images/infographics/pqcstd_merkle-tree-certs.png?v=${revision}`
-    render(view('merkle-tree-certs'))
-    fireEvent.click(screen.getByRole('radio', { name: 'Technical' }))
-    expect(imageSources()).toEqual([corrected])
-    expect(imageSources()).not.toContain(
-      '/images/infographics/pqcstd_merkle-tree-certs.png?v=pqcstd_v4'
+describe('infographicSrc cache identity & native Visual Brief depth switcher', () => {
+  it('computes the corrected sha256-derived revision URLs in curiousSummaryData', () => {
+    const aiRev = sha16('public/images/infographics/pqcstd_ai-security-pqc.png')
+    expect(infographicSrc('ai-security-pqc', 'technical')).toBe(
+      `/images/infographics/pqcstd_ai-security-pqc.png?v=${aiRev}`
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Open infographic full size' }))
-    expect(imageSources()).toEqual([corrected, corrected])
-    fireEvent.click(screen.getAllByRole('button', { name: 'Close picture' }).at(-1)!)
-    expect(imageSources()).toEqual([corrected])
+    const mtcRev = sha16('public/images/infographics/pqcstd_merkle-tree-certs.png')
+    expect(infographicSrc('merkle-tree-certs', 'technical')).toBe(
+      `/images/infographics/pqcstd_merkle-tree-certs.png?v=${mtcRev}`
+    )
   })
-})
 
-describe('dual Technical / Plain-Language poster switcher', () => {
-  it('defaults to Plain-Language for every role and lets any user switch to Technical', () => {
-    const techUrl = `/images/infographics/pqcstd_pqc-101.png?v=${sha16('public/images/infographics/pqcstd_pqc-101.png')}`
-    const plainUrl = `/images/infographics/pqcnontech_pqc-101.png?v=${sha16('public/images/infographics/pqcnontech_pqc-101.png')}`
-
+  it('defaults the native Visual Brief to Plain-Language and switches cleanly to Technical', () => {
     usePersonaStore.setState({ selectedPersona: 'executive', experienceLevel: null })
-    const { unmount } = render(view('pqc-101'))
-    expect(imageSources()).toEqual([plainUrl])
-    fireEvent.click(screen.getByRole('radio', { name: 'Technical' }))
-    expect(imageSources()).toEqual([techUrl])
-    unmount()
-
-    usePersonaStore.setState({ selectedPersona: 'grc', experienceLevel: null })
-    const { unmount: unmountGrc } = render(view('pqc-101'))
-    expect(imageSources()).toEqual([plainUrl])
-    unmountGrc()
-
-    usePersonaStore.setState({ selectedPersona: 'developer', experienceLevel: 'expert' })
     render(view('pqc-101'))
-    expect(imageSources()).toEqual([plainUrl])
+    expect(screen.getByRole('radio', { name: 'Plain-Language' })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
+    expect(screen.getByTestId('native-visual-schematic')).toHaveTextContent(
+      'TODAY’S PUBLIC-KEY CRYPTO'
+    )
     fireEvent.click(screen.getByRole('radio', { name: 'Technical' }))
-    expect(imageSources()).toEqual([techUrl])
-    fireEvent.click(screen.getByRole('radio', { name: 'Plain-Language' }))
-    expect(imageSources()).toEqual([plainUrl])
+    expect(screen.getByRole('radio', { name: 'Technical' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByTestId('native-visual-schematic')).toHaveTextContent(
+      'ASYMMETRIC EXPOSURE (SHOR)'
+    )
   })
 })

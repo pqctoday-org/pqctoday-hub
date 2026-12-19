@@ -150,13 +150,13 @@
   --color-embed-table-row: var(--embed-table-row-bg, var(--color-background));
   --color-embed-text: var(--embed-text-color, var(--color-foreground));
 
-  /* Swiss sans + editorial italic serif hierarchy. Inter is the upright sans
-     for controls, body and titles; Newsreader Italic is for one major question or takeaway. */
+  /* Swiss sans + editorial italic serif hierarchy. Helvetica Neue / Inter is the upright sans
+     for controls, body and titles; Georgia / Newsreader Italic is for one major question or takeaway. */
   --font-family-sans:
-    'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-  --font-editorial: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+    'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-sans: 'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-display: 'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-editorial: 'Georgia', 'Newsreader', 'Iowan Old Style', serif;
 
   /* Z-index scale — centralised stacking order */
   --z-index-wip-badge: 51;

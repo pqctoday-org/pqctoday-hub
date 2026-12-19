@@ -5,7 +5,7 @@
  * returns to the control that opened it).
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router'
@@ -81,11 +81,11 @@ describe('Visual tab', () => {
     expect(screen.queryByText(/Reviewed by PQC Today/)).toBeNull()
   })
 
-  it('draws one figure with the five parts in order, when the summary has them all', () => {
+  it('draws one native vector schematic with the five parts in order, when the summary has them all', () => {
     view('tls-basics')
     expect(partHeadings()).toEqual(ORDER)
     expect(screen.getAllByRole('img')).toHaveLength(1)
-    expect(screen.getByRole('img')).toHaveAttribute('alt')
+    expect(screen.getByRole('img')).toHaveAttribute('aria-label')
   })
 
   it('shows each part the summary has, never empty (every summary has all four now; readExplainer leaves out one that is missing)', () => {
@@ -103,27 +103,16 @@ describe('Visual tab', () => {
     expect(EXPLAINER_PARTS.map((p) => p.label)).toEqual(ORDER.slice(1))
   })
 
-  it('opens the picture dialog, traps focus, closes on Escape and returns focus to the control', async () => {
+  it('provides reader-triggered Replay and Skip to end controls without downloadable raster posters', async () => {
     const user = userEvent.setup()
     view('crypto-agility')
-    const open = screen.getByRole('button', { name: 'Open infographic full size' })
-    await user.click(open)
-    const dialog = screen.getByRole('dialog', { name: 'Infographic full view' })
-    expect(within(dialog).getByRole('img')).toHaveAttribute('alt')
-    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))
-    for (let i = 0; i < 3; i++) {
-      await user.tab()
-      expect(dialog).toContainElement(document.activeElement as HTMLElement)
-    }
-    await user.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    await waitFor(() => expect(open).toHaveFocus())
-  })
-
-  it('opens the same dialog when the picture itself is clicked', () => {
-    view('crypto-agility')
-    fireEvent.click(screen.getAllByRole('img')[0])
-    expect(screen.getByRole('dialog', { name: 'Infographic full view' })).toBeInTheDocument()
+    expect(screen.getByTestId('native-visual-schematic')).toBeInTheDocument()
+    const skip = screen.getByRole('button', { name: 'Skip to end' })
+    expect(skip).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: /Replay/ }))
+    expect(skip).not.toBeDisabled()
+    await user.click(skip)
+    expect(skip).toBeDisabled()
   })
 
   it('draws the extra diagram once, below the poster and the explainer', () => {

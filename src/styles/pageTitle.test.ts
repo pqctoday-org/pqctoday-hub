@@ -53,7 +53,7 @@ describe('page-title style', () => {
     ['src/components/Mobile/screens/MobileModuleShell.tsx', /<h1 className="page-title"/],
     ['src/components/Algorithms/AlgorithmsView.tsx', /titleClassName="page-title"/],
     ['src/components/PersonaJourney/CuriousMobileBoard.tsx', /<h1 className="page-title /],
-    ['src/components/RoleHome/RoleHomeView.tsx', /titleClassName="page-title"/],
+    ['src/components/RoleHome/RoleHomeView.tsx', /type-editorial-hero/],
     // The mockups draw the Home role board and the Sponsor page with the same title as every page (4.229 mockup-match round).
     ['src/components/Sponsor/SponsorView.tsx', /titleClassName="page-title"/],
     ['src/components/PersonaJourney/PersonaBoardView.tsx', /titleClassName="page-title"/],

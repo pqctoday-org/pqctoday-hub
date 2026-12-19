@@ -85,6 +85,8 @@ export interface PageHeaderProps {
   decision?: React.ReactNode
   /** R-Header: one-line takeaway with a 3 px heading-colour bar on the left, always visible on desktop and phone. */
   takeaway?: React.ReactNode
+  /** Optional single focal italic serif question or takeaway ("Where should we start?"). */
+  editorialQuestion?: React.ReactNode
   className?: string
   /** The id of the title, for a section that names itself by it (`aria-labelledby`). */
   headingId?: string
@@ -128,6 +130,7 @@ export function PageHeader({
   actions,
   decision,
   takeaway,
+  editorialQuestion,
   className,
   headingId,
   phone = 'full',
@@ -201,7 +204,7 @@ export function PageHeader({
               data-count
               data-chip-count
               title={count.title}
-              className="type-chip mb-1 shrink-0 whitespace-nowrap rounded-[6px] border px-2.5 py-1 bg-chip-info-bg text-chip-info-fg border-chip-info-border/40"
+              className="font-mono text-xs mb-1 shrink-0 whitespace-nowrap tabular-nums text-muted-foreground"
             >
               {count.value.toLocaleString('en-GB')} {count.unit}
             </span>
@@ -211,6 +214,11 @@ export function PageHeader({
         <Title id={headingId} className={titleClassName}>
           {title}
         </Title>
+      )}
+      {editorialQuestion && (
+        <p data-page-part="editorial" className="type-editorial text-foreground">
+          {editorialQuestion}
+        </p>
       )}
       {meta}
       {decision && (
@@ -720,7 +728,7 @@ export function FilterRow({
             {...search.dataAttrs}
             className={cn(
               search.placeholder ? 'w-[220px]' : 'w-[160px]',
-              'min-h-[32px] max-md:min-h-touch max-md:w-full max-md:text-base rounded-[6px] border border-border bg-card pl-8 pr-3 type-small font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+              'min-h-[32px] max-md:min-h-touch max-md:w-full max-md:text-base rounded-[6px] border border-transparent bg-muted focus:bg-card focus:border-border pl-8 pr-3 type-small font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
             )}
           />
         </div>
@@ -892,7 +900,7 @@ export function RecordRow({
         <div className="min-w-0 flex-1">
           <p
             className={cn(
-              'text-[13.5px] font-extrabold leading-[1.15] text-card-foreground',
+              'text-[14px] font-semibold leading-[1.25] text-foreground',
               wrap ? 'break-words' : 'line-clamp-1 max-md:line-clamp-2'
             )}
           >
@@ -994,7 +1002,7 @@ export function RecordRow({
         {!own && (
           <ChevronRight
             size={16}
-            strokeWidth={3}
+            strokeWidth={1.75}
             aria-hidden="true"
             className="shrink-0 text-primary"
           />

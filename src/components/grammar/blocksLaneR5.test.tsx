@@ -17,11 +17,11 @@ import { PickerField, SwitchField } from '@/components/grammar/tool/fields'
 
 /** The shared blocks drawn to the boards (4.229 mockup round, blocks lane; owner decisions 40 to 43). */
 describe('notice band', () => {
-  it('is one slim band: the mark, the sentence and More ›, with the 2 px outline', () => {
+  it('is one slim band: the mark, the sentence and More ›, with a quiet left editorial rule', () => {
     render(<NoticeLine notA="legal advice" onMore={vi.fn()} />)
     const band = document.querySelector('[data-fixed-line="notice"]') as HTMLElement
     expect(band).toHaveTextContent('ⓘ')
-    expect(band.firstElementChild).toHaveClass('border', 'border-border', 'rounded-[6px]')
+    expect(band.firstElementChild).toHaveClass('border-l-2', 'border-border')
     expect(screen.getByText(/educational — not legal advice\./)).toBeInTheDocument()
   })
 
@@ -124,7 +124,7 @@ describe('accordion and tab bar', () => {
         ]}
       />
     )
-    expect(document.querySelector('[data-accordion]')).toHaveClass('rounded-2xl', 'border')
+    expect(document.querySelector('[data-accordion]')).toHaveClass('border-y', 'border-border')
     const first = screen.getByRole('button', { name: 'First' })
     const second = screen.getByRole('button', { name: 'Second' })
     expect(first).toHaveClass('bg-highlight')

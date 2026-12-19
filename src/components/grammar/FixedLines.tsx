@@ -238,7 +238,7 @@ export function NoticeLine({
           'flex items-center gap-2 max-md:flex-wrap',
           compact
             ? 'min-h-[24px] py-0.5'
-            : 'min-h-[32px] rounded-[6px] border border-border bg-muted px-3.5 py-1 max-md:min-h-[44px]'
+            : 'min-h-[28px] border-l-2 border-border bg-transparent pl-3 py-0.5 max-md:min-h-[40px]'
         )}
       >
         <span aria-hidden="true" className="shrink-0 text-[13px] font-bold text-warning-legible">

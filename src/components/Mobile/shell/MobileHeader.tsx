@@ -115,10 +115,15 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
               that has none must add one (a visually hidden one is fine). */}
           {isHome ? (
             <div className="flex min-w-0 flex-1 items-center gap-2">
-              <BrandLogo variant="emblem" size={30} decorative />
+              <span className="max-[359px]:hidden">
+                <BrandLogo variant="wordmark" size={22} decorative />
+              </span>
+              <span className="min-[360px]:hidden">
+                <BrandLogo variant="emblem" size={24} decorative />
+              </span>
               <p
                 data-testid="mobile-header-title"
-                className="min-w-0 flex-1 font-display type-stat font-bold text-heading"
+                className="sr-only min-[360px]:sr-only max-[359px]:not-sr-only font-bold text-sm text-foreground"
               >
                 PQC Today
               </p>
@@ -188,13 +193,13 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
 
             <Button
               type="button"
-              variant="ghost"
+              variant="primary"
               onClick={() => openAssistant('chat')}
               aria-label="Ask the Assistant"
-              className={cn(mobileIconButton, 'w-auto gap-1 px-2 type-small font-bold')}
+              className="h-9 min-h-[36px] w-auto gap-1 rounded-[6px] px-2.5 text-xs font-semibold"
             >
-              <MessageCircle size={15} aria-hidden="true" />
-              <span className="max-[429px]:sr-only">Ask</span>
+              <MessageCircle size={14} strokeWidth={1.75} aria-hidden="true" />
+              <span>Assistant</span>
             </Button>
 
             <Button

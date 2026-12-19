@@ -30,26 +30,26 @@ import { cva } from 'class-variance-authority'
  * (distill, never invent).
  */
 
-/** 32px wide × 44px tall icon button — header Search/Share/Guide/⋯. */
+/** 32px wide × 44px tall icon button — clean borderless header utility icon. */
 export const mobileIconButton =
-  'flex h-touch w-8 items-center justify-center rounded-[9px] border border-border bg-muted text-foreground'
+  'flex h-touch w-8 items-center justify-center rounded-[6px] border border-transparent bg-transparent text-foreground hover:bg-muted'
 
-/** Role pill in the header — tinted accent background, accent text. */
+/** Role pill in the header — clean flat muted trigger. */
 export const mobileRolePill =
-  'flex h-touch items-center gap-1.5 rounded-[9px] border border-primary/25 bg-primary/[0.08] px-[9px] type-small font-bold text-primary'
+  'flex h-touch items-center gap-1.5 rounded-[6px] border border-transparent bg-muted px-2.5 type-small font-medium text-foreground'
 
 /** Track chips (Foundations / Strategy / …) and filter chips. */
 export const mobileChip =
-  'inline-flex items-center rounded-full bg-muted px-3 py-1.5 type-small font-semibold text-foreground'
+  'inline-flex items-center rounded-full bg-muted px-3 py-1.5 type-small font-medium text-foreground'
 
-/** Bottom-bar tab: active vs inactive treatment (handoff "Navigation shell"). */
+/** Bottom-bar tab: 2 px top teal indicator bar on active tab, matching Codex Mobile-Light. */
 export const mobileNavTab = cva(
-  'flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5',
+  'flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-none border-t-2 px-0.5 py-1.5 transition-colors',
   {
     variants: {
       active: {
-        true: 'bg-primary/[0.08] text-primary',
-        false: 'text-muted-foreground',
+        true: 'border-t-primary bg-transparent text-primary',
+        false: 'border-t-transparent bg-transparent text-muted-foreground',
       },
     },
     defaultVariants: { active: false },
@@ -64,8 +64,8 @@ export const mobileSheetOverlay = 'fixed inset-0 z-overlay bg-scrim/60'
 
 /** Sheet panel chrome, shared by every sheet in the mobile layer. */
 export const mobileSheetPanel =
-  'fixed inset-x-0 bottom-0 z-dialog rounded-t-[18px] border-t border-border bg-card shadow-[0_-10px_28px_rgba(0,0,0,0.18)]'
+  'fixed inset-x-0 bottom-0 z-dialog rounded-t-[6px] border-t border-border bg-card shadow-lg'
 
 /** The docked workshop bar, pinned above the bottom nav. */
 export const mobileDockPanel =
-  'fixed inset-x-0 z-mobile-dock rounded-t-2xl border-t-[3px] border-primary bg-card shadow-[0_-8px_24px_rgba(0,0,0,0.12)]'
+  'fixed inset-x-0 z-mobile-dock rounded-none border-t-2 border-primary bg-card shadow-md'

@@ -27,22 +27,18 @@ import { COPY } from './copy'
 // ── Blocks ────────────────────────────────────────────────────────────────────
 
 export function QuestionBlock({ question }: { question: string }) {
-  return (
-    <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-chip px-3 py-2 text-sm font-semibold text-chip-foreground">
-      {question}
-    </p>
-  )
+  return <p className="type-editorial text-foreground">{question}</p>
 }
 
 export function AnswerTextBlock({ text }: { text: string }) {
-  return <p className="text-sm font-semibold text-foreground">{text}</p>
+  return <p className="type-body leading-relaxed text-foreground">{text}</p>
 }
 
 export function PassageBlock({ heading, text }: { heading: string; text: string }) {
   return (
-    <blockquote className="rounded-2xl border border-border bg-muted/40 px-3 py-2">
+    <blockquote className="border-l-2 border-secondary bg-highlight/55 px-3.5 py-2.5">
       <Eyebrow as="p">{heading}</Eyebrow>
-      <p className="mt-1 text-sm text-foreground">{text}</p>
+      <p className="mt-1 text-sm leading-relaxed text-foreground">{text}</p>
     </blockquote>
   )
 }
@@ -270,13 +266,7 @@ export function DirectAnswerBlock({
     })
   }
   return (
-    <StickerCard
-      tone="highlight"
-      padding="none"
-      className="px-2.5 py-1.5"
-      role="group"
-      aria-label={COPY.directAnswer}
-    >
+    <div className="space-y-2 pt-1" role="group" aria-label={COPY.directAnswer}>
       <div className="flex items-center justify-between gap-2">
         <Eyebrow as="p">{COPY.directAnswer}</Eyebrow>
         {hasStructured && (
@@ -295,15 +285,15 @@ export function DirectAnswerBlock({
           </StoryButton>
         )}
       </div>
-      <p className="whitespace-pre-line text-sm font-bold leading-snug text-heading">
+      <p className="whitespace-pre-line type-body leading-relaxed text-foreground">
         {direct.value}
       </p>
       {direct.comparison && <ComparisonBlock comparison={direct.comparison} sheet={sheet} />}
       {direct.steps && <StepsBlock steps={direct.steps} onOpenLink={onOpenLink} />}
-      <p className="mt-1 truncate text-xs text-foreground/80" title={evidence}>
+      <p className="mt-1 truncate text-xs text-muted-foreground" title={evidence}>
         {evidence}
       </p>
-    </StickerCard>
+    </div>
   )
 }
 

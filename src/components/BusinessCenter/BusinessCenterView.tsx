@@ -608,6 +608,7 @@ export function BusinessCenterView() {
     <PageHeader
       eyebrow={zoneEmphasis.headline}
       title="Command Center"
+      editorialQuestion="What needs governance first?"
       count={{ value: totalTypes, unit: 'plan items' }}
       decision={PILOT_SITE_PAGES.commandCenter.decision}
       takeaway={zoneEmphasis.tagline ?? PILOT_SITE_PAGES.commandCenter.takeaway}

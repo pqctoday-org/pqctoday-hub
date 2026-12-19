@@ -37,8 +37,51 @@ export interface AssistantViewer {
   question: string
 }
 
+export interface AssistantLocalThread {
+  id: string
+  title: string
+  turns: AssistantTurn[]
+  openTurnId: string | null
+}
+
+const DEFAULT_THREAD_ID = 'thread-default'
+const DEFAULT_THREAD_TITLE = 'Key essentials'
+
+function deriveThreadTitle(question: string): string {
+  const cleaned = question.replace(/[?!.]+$/, '').trim()
+  if (!cleaned) return DEFAULT_THREAD_TITLE
+  const words = cleaned.split(/\s+/).slice(0, 4).join(' ')
+  return words.length < cleaned.length ? `${words}…` : words
+}
+
+function syncActiveThread(
+  threads: AssistantLocalThread[],
+  activeThreadId: string,
+  turns: AssistantTurn[],
+  openTurnId: string | null
+): AssistantLocalThread[] {
+  const firstQuestion = turns[0]?.question
+  return threads.map((thread) =>
+    thread.id === activeThreadId
+      ? {
+          ...thread,
+          title:
+            thread.title === DEFAULT_THREAD_TITLE && firstQuestion
+              ? deriveThreadTitle(firstQuestion)
+              : thread.title,
+          turns,
+          openTurnId,
+        }
+      : thread
+  )
+}
+
 interface AssistantSessionState {
   turns: AssistantTurn[]
+  threads: AssistantLocalThread[]
+  activeThreadId: string
+  startThread: (title?: string) => void
+  switchThread: (id: string) => void
   /** The one answer card that is open; the others fold to one line. Null until a question is asked. */
   openTurnId: string | null
   setOpenTurn: (id: string) => void
@@ -136,8 +179,50 @@ let latestRequest = 0
 
 export const useAssistantSessionStore = create<AssistantSessionState>()((set, get) => ({
   turns: [],
+  threads: [{ id: DEFAULT_THREAD_ID, title: DEFAULT_THREAD_TITLE, turns: [], openTurnId: null }],
+  activeThreadId: DEFAULT_THREAD_ID,
+  startThread: (title) =>
+    set((s) => {
+      const saved = syncActiveThread(s.threads, s.activeThreadId, s.turns, s.openTurnId)
+      const nextId = `thread-${Date.now()}-${++counter}`
+      const nextThread: AssistantLocalThread = {
+        id: nextId,
+        title: title?.trim() || `Topic ${saved.length + 1}`,
+        turns: [],
+        openTurnId: null,
+      }
+      return {
+        threads: [...saved, nextThread],
+        activeThreadId: nextId,
+        turns: [],
+        openTurnId: null,
+        viewer: null,
+        failedQuestion: null,
+        contextReset: false,
+      }
+    }),
+  switchThread: (id) =>
+    set((s) => {
+      if (id === s.activeThreadId) return s
+      const saved = syncActiveThread(s.threads, s.activeThreadId, s.turns, s.openTurnId)
+      const target = saved.find((t) => t.id === id)
+      if (!target) return s
+      return {
+        threads: saved,
+        activeThreadId: target.id,
+        turns: target.turns,
+        openTurnId: target.openTurnId,
+        viewer: null,
+        failedQuestion: null,
+        contextReset: false,
+      }
+    }),
   openTurnId: null,
-  setOpenTurn: (id) => set({ openTurnId: id }),
+  setOpenTurn: (id) =>
+    set((s) => ({
+      openTurnId: id,
+      threads: syncActiveThread(s.threads, s.activeThreadId, s.turns, id),
+    })),
   cardNav: {},
   setCardNav: (id, nav) => set((s) => ({ cardNav: { ...s.cardNav, [id]: nav } })),
   viewer: null,
@@ -203,8 +288,8 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
     const resolved = resolveFollowUp(question, prior)
     const id = `turn-${Date.now()}-${++counter}`
     const request = ++latestRequest
-    set((s) => ({
-      turns: [
+    set((s) => {
+      const nextTurns: AssistantTurn[] = [
         ...s.turns,
         {
           id,
@@ -213,29 +298,35 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
           rootSubject: resolved.rootSubject,
           status: 'loading',
         },
-      ],
-      openTurnId: id,
-      draft: '',
-      failedQuestion: null,
-      contextReset: false,
-    }))
+      ]
+      return {
+        turns: nextTurns,
+        threads: syncActiveThread(s.threads, s.activeThreadId, nextTurns, id),
+        openTurnId: id,
+        draft: '',
+        failedQuestion: null,
+        contextReset: false,
+      }
+    })
     const answer = await askAssistant(resolved.effectiveQuestion, context)
     if (answer.state === 'data-not-loaded') {
       // Data did not load: no answer and no resources; the question goes back in the box, unless
       // a newer question has been asked since (its own outcome then decides what the box holds).
       set((s) => {
         const turns = s.turns.filter((t) => t.id !== id)
+        const nextOpenId =
+          s.openTurnId === id ? (turns[turns.length - 1]?.id ?? null) : s.openTurnId
         return {
           turns,
-          // The card that opened for this question is gone: the newest remaining card opens instead.
-          ...(s.openTurnId === id ? { openTurnId: turns[turns.length - 1]?.id ?? null } : {}),
+          openTurnId: nextOpenId,
+          threads: syncActiveThread(s.threads, s.activeThreadId, turns, nextOpenId),
           ...(request === latestRequest ? { draft: question, failedQuestion: question } : {}),
         }
       })
       return
     }
-    set((s) => ({
-      turns: s.turns.map((t) =>
+    set((s) => {
+      const nextTurns: AssistantTurn[] = s.turns.map((t) =>
         t.id === id
           ? {
               id,
@@ -246,8 +337,12 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
               answer,
             }
           : t
-      ),
-    }))
+      )
+      return {
+        turns: nextTurns,
+        threads: syncActiveThread(s.threads, s.activeThreadId, nextTurns, s.openTurnId),
+      }
+    })
     // Recorded once per answered question, scrubbed; the answer itself is built on the device.
     logChatQuestion(question, answer.state)
   },
@@ -263,27 +358,34 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
       const turns = s.turns.filter((t) => t.id !== id)
       const nextNav = { ...s.cardNav }
       delete nextNav[id]
+      const nextOpenId = s.openTurnId === id ? (turns[turns.length - 1]?.id ?? null) : s.openTurnId
       return {
         turns,
+        openTurnId: nextOpenId,
+        threads: syncActiveThread(s.threads, s.activeThreadId, turns, nextOpenId),
         cardNav: nextNav,
-        ...(s.openTurnId === id ? { openTurnId: turns[turns.length - 1]?.id ?? null } : {}),
         ...(turns.length === 0 ? { viewer: null } : {}),
       }
     }),
 
   clearTurns: () =>
-    set({
+    set((s) => ({
       turns: [],
       openTurnId: null,
+      threads: syncActiveThread(s.threads, s.activeThreadId, [], null),
       cardNav: {},
       viewer: null,
       failedQuestion: null,
       contextReset: false,
-    }),
+    })),
 
   reset: () =>
     set({
       turns: [],
+      threads: [
+        { id: DEFAULT_THREAD_ID, title: DEFAULT_THREAD_TITLE, turns: [], openTurnId: null },
+      ],
+      activeThreadId: DEFAULT_THREAD_ID,
       openTurnId: null,
       cardNav: {},
       viewer: null,

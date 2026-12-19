@@ -127,15 +127,22 @@ export function ToolFrame({ archetype, slots, className }: ToolFrameProps) {
       {(['T1', 'B', 'S', 'T2', 'T3', 'T4'] as const).map((id) => slot(id, slots[id]))}
       <div
         className={cn(
-          'grid grid-cols-1 gap-4',
+          'grid grid-cols-1 gap-6',
           slots.T9 &&
             (workbench
-              ? '@[900px]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]'
-              : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]')
+              ? '@[900px]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @[900px]:gap-0 @[900px]:divide-x @[900px]:divide-border'
+              : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-0 lg:divide-x lg:divide-border')
         )}
       >
-        <div className="flex min-w-0 flex-col gap-4">{main.map((id) => slot(id, slots[id]))}</div>
-        {slot('T9', slots.T9, 'min-w-0')}
+        <div
+          className={cn(
+            'flex min-w-0 flex-col gap-4',
+            slots.T9 && (workbench ? '@[900px]:pr-6' : 'lg:pr-6')
+          )}
+        >
+          {main.map((id) => slot(id, slots[id]))}
+        </div>
+        {slot('T9', slots.T9, cn('min-w-0', workbench ? '@[900px]:pl-6' : 'lg:pl-6'))}
       </div>
     </div>
   )

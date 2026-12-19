@@ -225,6 +225,7 @@ export function ListPage({
   const ref = React.useRef<HTMLDivElement>(null)
   useFirstScreenCheck(ref, 'list')
   const phone = useIsMobileShell()
+  const [splitPreview, setSplitPreview] = React.useState(false)
   const inForce = phone ? withRoleNarrowing(activeFilters, roleNarrowing) : activeFilters
   const content = (
     <>
@@ -233,16 +234,54 @@ export function ListPage({
         {inForce && inForce.filters.length > 0 ? <ActiveFilters {...inForce} /> : null}
       </Slot>
       <Slot name="tiles">{tiles}</Slot>
+      {viewer !== undefined && !phone && (
+        <div className="hidden xl:flex justify-end">
+          {/* eslint-disable-next-line no-restricted-syntax -- compact 28px grammar view-layout toggle pill */}
+          <button
+            type="button"
+            data-split-preview-toggle
+            aria-pressed={splitPreview}
+            onClick={() => setSplitPreview((v) => !v)}
+            className={cn(
+              'inline-flex h-7 items-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+              splitPreview
+                ? 'border-highlight-border bg-highlight text-foreground'
+                : 'border-border bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground'
+            )}
+          >
+            <span>Split Preview</span>
+          </button>
+        </div>
+      )}
       <div
         data-shape-slot="main"
-        className={cn('grid gap-4', facets ? 'lg:grid-cols-[224px_minmax(0,1fr)]' : '')}
+        data-split-preview={splitPreview && Boolean(viewer) ? 'true' : undefined}
+        className={cn(
+          'grid gap-5',
+          facets && splitPreview && viewer
+            ? 'lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_420px]'
+            : facets
+              ? 'lg:grid-cols-[200px_minmax(0,1fr)]'
+              : splitPreview && viewer
+                ? 'xl:grid-cols-[minmax(0,1fr)_420px]'
+                : ''
+        )}
       >
         {facets && (
-          <aside aria-label={facetsLabel} data-shape-slot="facets">
+          <aside
+            aria-label={facetsLabel}
+            data-shape-slot="facets"
+            className="lg:border-r lg:border-border lg:pr-4"
+          >
             {facets}
           </aside>
         )}
         <div className="flex min-w-0 flex-col gap-2">{main}</div>
+        {splitPreview && viewer && (
+          <div className="hidden xl:block xl:border-l xl:border-border xl:pl-5 [&_[data-record-viewer]]:xl:static [&_[data-record-viewer]]:xl:w-full [&_[data-record-viewer]]:xl:border-0 [&_[data-record-viewer]]:xl:max-h-[calc(100dvh-9rem)]">
+            {viewer}
+          </div>
+        )}
       </div>
       {nextAction && <div data-shape-slot="nextAction">{nextAction}</div>}
       <ShapeSections sections={sections} />
@@ -270,7 +309,7 @@ export function ListPage({
       ) : (
         content
       )}
-      {viewer}
+      {splitPreview && viewer ? <div className="xl:hidden">{viewer}</div> : viewer}
     </div>
   )
 }

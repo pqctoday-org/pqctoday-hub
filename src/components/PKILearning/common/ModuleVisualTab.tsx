@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The Visual tab: one figure per idea, plus an optional companion video view for lessons
- * registered in `MODULE_VIDEOS`. The figure carries the same explainer parts in the same
- * order: In simple terms, What this is about, Why it matters, The key takeaway, What's happening.
- * A part the lesson's summary does not have is left out, never shown empty. Clicking the figure
- * opens the picture dialog: focus stays inside it, Escape closes it, the picture has its alt text,
- * and focus returns to the control that opened it.
+ * Native web Visual Brief + optional zero-cookie YouTube companion video view.
  *
- * When a lesson has an entry in `MODULE_VIDEOS`, the view switcher adds a `Video` option that
- * renders a zero-cookie click-to-play facade before mounting `youtube-nocookie.com`, paired with
- * keyboard-accessible chapter jump controls and a direct Workshop handoff.
+ * Replaces static/downloadable raster poster images with a theme-aware native web schematic
+ * (Interference v4.0) paired with the lesson's five structured explainer parts in fixed order:
+ * In simple terms, What this is about, Why it matters, The key takeaway, What's happening.
+ * Includes reader-triggered Replay / Skip to end stepping on the vector diagram (static final
+ * state by default and under prefers-reduced-motion, VG-70) while preserving `MODULE_VIDEOS`
+ * zero-cookie YouTube playback and chapter navigation.
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ExternalLink, Play } from 'lucide-react'
@@ -19,15 +17,12 @@ import remarkGfm from 'remark-gfm'
 import { isNativeApp } from '@/embed/platform'
 import { COI_VIDEO_DROP_KEY } from '@/utils/crossOriginIsolation'
 import {
-  CardGrid,
   ChoiceChips,
   ChoiceRows,
   EmptyState,
-  ImageLightbox,
   ProvenanceLine,
   RoleButton,
   type ChoiceChipOption,
-  verbLabel,
 } from '@/components/grammar'
 import {
   PQCTODAY_YOUTUBE_CHANNEL_URL,
@@ -45,16 +40,14 @@ import {
   curiousSummaryText,
   hasNonTechInfographic,
   infographicAltText,
-  infographicSrc,
   readExplainer,
 } from './curiousSummaryData'
 
-/** The first of the five parts: the label the whole explainer sits under. */
 const IN_SIMPLE_TERMS = 'In simple terms'
 
 export type VisualViewMode = PosterVariant | 'video'
 
-const markdownParts = {
+const mdComponents = {
   p: ({ children, ...props }: React.ComponentProps<'p'>) => (
     <p {...props}>{applyGlossaryToChildren(children)}</p>
   ),
@@ -66,16 +59,450 @@ const markdownParts = {
 function Markdown({ children }: { children: string }) {
   return (
     <div className="prose prose-sm max-w-none text-muted-foreground prose-p:text-sm prose-p:leading-relaxed prose-strong:text-foreground prose-ul:text-sm prose-li:text-sm">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownParts}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
         {children}
       </ReactMarkdown>
     </div>
   )
 }
 
+type SchematicArchetype = 'hybrid' | 'signature' | 'kem' | 'migration' | 'quantum'
+
+function classifyModuleSchematic(moduleId: string): SchematicArchetype {
+  const id = moduleId.toLowerCase()
+  if (id.includes('hybrid') || id.includes('tls') || id.includes('ssh') || id.includes('vpn')) {
+    return 'hybrid'
+  }
+  if (
+    id.includes('dsa') ||
+    id.includes('sign') ||
+    id.includes('pki') ||
+    id.includes('cert') ||
+    id.includes('merkle')
+  ) {
+    return 'signature'
+  }
+  if (id.includes('kem') || id.includes('key') || id.includes('hsm') || id.includes('kms')) {
+    return 'kem'
+  }
+  if (
+    id.includes('quantum') ||
+    id.includes('101') ||
+    id.includes('qkd') ||
+    id.includes('lattice') ||
+    id.includes('threat')
+  ) {
+    return 'quantum'
+  }
+  return 'migration'
+}
+
+function extractEditorialLead(intro: string | undefined, takeaway: string | undefined): string {
+  const raw = (takeaway || intro || '').replace(/\*\*/g, '').replace(/`/g, '').trim()
+  if (!raw) return 'One clear cryptographic decision, step by step.'
+  const firstSentence = raw.split(/(?<=[.!?])\s+/)[0] ?? raw
+  return firstSentence.length <= 125 ? firstSentence : `${firstSentence.slice(0, 122).trimEnd()}…`
+}
+
+function NativeLessonSchematic({
+  moduleId,
+  alt,
+  variant,
+}: {
+  moduleId: string
+  alt: string
+  variant: PosterVariant
+}) {
+  const archetype = classifyModuleSchematic(moduleId)
+  // Step 3 = complete final state on initial render (zero autoplay motion).
+  const [step, setStep] = useState<1 | 2 | 3>(3)
+
+  useEffect(() => {
+    if (step === 3) return
+    const timer = window.setTimeout(() => {
+      setStep((s) => (s === 1 ? 2 : 3))
+    }, 550)
+    return () => window.clearTimeout(timer)
+  }, [step])
+
+  const teal = 'hsl(var(--primary))'
+  const violet = 'hsl(var(--secondary))'
+  const ink = 'hsl(var(--foreground))'
+  const mutedInk = 'hsl(var(--muted-foreground))'
+  const cardFill = 'hsl(var(--card))'
+  const border = 'hsl(var(--border))'
+  const technical = variant === 'technical'
+
+  return (
+    <div className="flex flex-col gap-2.5" data-testid="native-visual-schematic">
+      <div className="rounded-[4px] bg-muted/65 p-4 sm:p-6">
+        <svg
+          role="img"
+          aria-label={alt}
+          viewBox="0 0 420 210"
+          className="h-auto w-full"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          {archetype === 'hybrid' && (
+            <>
+              <text
+                x="86"
+                y="34"
+                textAnchor="middle"
+                fill={ink}
+                fontSize="13"
+                fontFamily="monospace"
+              >
+                {technical ? 'X25519 / ECDHE' : 'Classical'}
+              </text>
+              <text
+                x="334"
+                y="34"
+                textAnchor="middle"
+                fill={ink}
+                fontSize="13"
+                fontFamily="monospace"
+              >
+                {technical ? 'ML-KEM-768 (FIPS 203)' : 'Post-quantum'}
+              </text>
+              <path
+                d="M 86 48 V 96 H 210"
+                stroke={teal}
+                strokeWidth="2"
+                opacity={step >= 1 ? 1 : 0.25}
+              />
+              <path
+                d="M 334 48 V 96 H 210"
+                stroke={violet}
+                strokeWidth="2"
+                opacity={step >= 1 ? 1 : 0.25}
+              />
+              <line
+                x1="210"
+                y1="96"
+                x2="210"
+                y2="116"
+                stroke={violet}
+                strokeWidth="2"
+                opacity={step >= 2 ? 1 : 0.2}
+              />
+              <rect
+                x="148"
+                y="116"
+                width="124"
+                height="28"
+                rx="4"
+                fill={cardFill}
+                stroke={border}
+                opacity={step >= 2 ? 1 : 0.35}
+              />
+              <text
+                x="210"
+                y="134"
+                textAnchor="middle"
+                fill={ink}
+                fontSize="13"
+                fontWeight="700"
+                opacity={step >= 2 ? 1 : 0.35}
+              >
+                {technical ? 'KDF Combiner' : 'Combine'}
+              </text>
+              <path
+                d="M 210 144 V 176 M 204 170 L 210 177 L 216 170"
+                stroke={teal}
+                strokeWidth="2"
+                opacity={step >= 3 ? 1 : 0.2}
+              />
+              <text
+                x="210"
+                y="196"
+                textAnchor="middle"
+                fill={ink}
+                fontSize="13"
+                fontFamily="monospace"
+                opacity={step >= 3 ? 1 : 0.25}
+              >
+                {technical ? 'Derived shared secret (256-bit)' : 'Shared secret'}
+              </text>
+            </>
+          )}
+
+          {archetype === 'signature' && (
+            <>
+              <rect x="24" y="64" width="104" height="58" rx="4" fill={cardFill} stroke={border} />
+              <text x="76" y="88" textAnchor="middle" fill={ink} fontSize="12" fontWeight="700">
+                {technical ? 'ML-DSA / SLH-DSA' : 'Private key'}
+              </text>
+              <text
+                x="76"
+                y="106"
+                textAnchor="middle"
+                fill={mutedInk}
+                fontSize="11"
+                fontFamily="monospace"
+              >
+                {technical ? 'FIPS 204 / 205' : 'Signs message'}
+              </text>
+              <path
+                d="M 128 93 H 184 M 178 88 L 185 93 L 178 98"
+                stroke={violet}
+                strokeWidth="2"
+                opacity={step >= 1 ? 1 : 0.25}
+              />
+              <rect
+                x="186"
+                y="64"
+                width="108"
+                height="58"
+                rx="4"
+                fill={cardFill}
+                stroke={violet}
+                opacity={step >= 2 ? 1 : 0.3}
+              />
+              <text x="240" y="88" textAnchor="middle" fill={ink} fontSize="12" fontWeight="700">
+                {technical ? 'Signature + Cert' : 'Signed proof'}
+              </text>
+              <text
+                x="240"
+                y="106"
+                textAnchor="middle"
+                fill={mutedInk}
+                fontSize="11"
+                fontFamily="monospace"
+              >
+                {technical ? 'Public key verify' : 'Tamper-evident'}
+              </text>
+              <path
+                d="M 294 93 H 344 M 338 88 L 345 93 L 338 98"
+                stroke={teal}
+                strokeWidth="2"
+                opacity={step >= 3 ? 1 : 0.2}
+              />
+              <circle
+                cx="372"
+                cy="93"
+                r="20"
+                fill={cardFill}
+                stroke={teal}
+                strokeWidth="2"
+                opacity={step >= 3 ? 1 : 0.25}
+              />
+              <polyline
+                points="364,93 370,99 381,87"
+                stroke={teal}
+                strokeWidth="2"
+                opacity={step >= 3 ? 1 : 0.25}
+              />
+              <text
+                x="210"
+                y="172"
+                textAnchor="middle"
+                fill={mutedInk}
+                fontSize="12"
+                fontFamily="monospace"
+              >
+                {technical
+                  ? 'Authenticity & non-repudiation under quantum adversaries'
+                  : 'Anyone with the public key can verify; nobody can forge'}
+              </text>
+            </>
+          )}
+
+          {archetype === 'kem' && (
+            <>
+              <rect x="26" y="56" width="110" height="62" rx="4" fill={cardFill} stroke={border} />
+              <text x="81" y="82" textAnchor="middle" fill={ink} fontSize="12" fontWeight="700">
+                {technical ? 'Recipient KeyGen' : 'Public encapsulation'}
+              </text>
+              <text
+                x="81"
+                y="100"
+                textAnchor="middle"
+                fill={teal}
+                fontSize="11"
+                fontFamily="monospace"
+              >
+                {technical ? 'ek (1,184 B)' : 'Can be shared'}
+              </text>
+              <path
+                d="M 136 76 H 282 M 276 71 L 283 76 L 276 81"
+                stroke={teal}
+                strokeWidth="2"
+                opacity={step >= 1 ? 1 : 0.25}
+              />
+              <rect x="284" y="56" width="110" height="62" rx="4" fill={cardFill} stroke={border} />
+              <text x="339" y="82" textAnchor="middle" fill={ink} fontSize="12" fontWeight="700">
+                {technical ? 'Encaps(ek)' : 'Sender'}
+              </text>
+              <text
+                x="339"
+                y="100"
+                textAnchor="middle"
+                fill={violet}
+                fontSize="11"
+                fontFamily="monospace"
+              >
+                {technical ? 'ct (1,088 B)' : 'Wraps secret'}
+              </text>
+              <path
+                d="M 284 102 H 138 M 144 97 L 137 102 L 144 107"
+                stroke={violet}
+                strokeWidth="2"
+                opacity={step >= 2 ? 1 : 0.25}
+              />
+              <text
+                x="210"
+                y="168"
+                textAnchor="middle"
+                fill={ink}
+                fontSize="12.5"
+                fontFamily="monospace"
+                opacity={step >= 3 ? 1 : 0.25}
+              >
+                {technical
+                  ? 'Decaps(dk, ct) → matching 32-byte shared secret K'
+                  : 'Both sides derive the exact same secret key'}
+              </text>
+            </>
+          )}
+
+          {archetype === 'quantum' && (
+            <>
+              <text x="28" y="42" fill={mutedInk} fontSize="11" fontFamily="monospace">
+                {technical ? 'ASYMMETRIC EXPOSURE (SHOR)' : 'TODAY’S PUBLIC-KEY CRYPTO'}
+              </text>
+              <line
+                x1="28"
+                y1="62"
+                x2="236"
+                y2="62"
+                stroke={violet}
+                strokeWidth="2"
+                strokeDasharray="6 4"
+                opacity={step >= 1 ? 1 : 0.25}
+              />
+              <text x="252" y="66" fill={violet} fontSize="12" fontFamily="monospace">
+                {technical ? 'RSA / ECC → broken by CRQC' : 'RSA & ECC exposed'}
+              </text>
+
+              <text x="28" y="120" fill={mutedInk} fontSize="11" fontFamily="monospace">
+                {technical
+                  ? 'POST-QUANTUM REPLACEMENT (FIPS 203–205)'
+                  : 'QUANTUM-RESISTANT STANDARDS'}
+              </text>
+              <path
+                d="M 28 144 Q 58 126 88 144 T 148 144 T 208 144 L 236 144"
+                stroke={teal}
+                strokeWidth="2.2"
+                opacity={step >= 2 ? 1 : 0.25}
+              />
+              <text
+                x="252"
+                y="148"
+                fill={teal}
+                fontSize="12"
+                fontWeight="700"
+                fontFamily="monospace"
+                opacity={step >= 3 ? 1 : 0.25}
+              >
+                {technical ? 'ML-KEM · ML-DSA · SLH-DSA' : 'Lattice & hash protection'}
+              </text>
+            </>
+          )}
+
+          {archetype === 'migration' && (
+            <>
+              {[
+                {
+                  x: 24,
+                  stepNum: 1,
+                  title: technical ? '01 Inventory' : '01 Find',
+                  sub: technical ? 'CBOM & endpoints' : 'Where keys live',
+                  color: teal,
+                },
+                {
+                  x: 156,
+                  stepNum: 2,
+                  title: technical ? '02 Prioritise' : '02 Rank',
+                  sub: technical ? 'HNDL & deadlines' : 'Long-lived data first',
+                  color: violet,
+                },
+                {
+                  x: 288,
+                  stepNum: 3,
+                  title: technical ? '03 Transition' : '03 Upgrade',
+                  sub: technical ? 'Agile hybrid rollout' : 'Test & verify',
+                  color: teal,
+                },
+              ].map((node, idx) => (
+                <g key={node.title} opacity={step >= node.stepNum ? 1 : 0.25}>
+                  <rect
+                    x={node.x}
+                    y="68"
+                    width="108"
+                    height="68"
+                    rx="4"
+                    fill={cardFill}
+                    stroke={node.color}
+                    strokeWidth="1.6"
+                  />
+                  <text x={node.x + 12} y="94" fill={ink} fontSize="13" fontWeight="700">
+                    {node.title}
+                  </text>
+                  <text
+                    x={node.x + 12}
+                    y="116"
+                    fill={mutedInk}
+                    fontSize="11"
+                    fontFamily="monospace"
+                  >
+                    {node.sub}
+                  </text>
+                  {idx < 2 && (
+                    <path
+                      d={`M ${node.x + 110} 102 H ${node.x + 130} M ${node.x + 125} 97 L ${node.x + 131} 102 L ${node.x + 125} 107`}
+                      stroke={node.color}
+                      strokeWidth="1.8"
+                    />
+                  )}
+                </g>
+              ))}
+            </>
+          )}
+        </svg>
+      </div>
+
+      {/* Reader-triggered instructional controls (static until clicked) */}
+      <div className="flex items-center justify-between px-0.5">
+        <RoleButton
+          emphasis="quiet"
+          dense
+          onClick={() => {
+            if (
+              typeof window !== 'undefined' &&
+              window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+            ) {
+              setStep(3)
+              return
+            }
+            setStep(1)
+          }}
+        >
+          <span aria-hidden="true">▷</span>
+          <span>Replay</span>
+        </RoleButton>
+        <RoleButton emphasis="quiet" dense onClick={() => setStep(3)} disabled={step === 3}>
+          Skip to end
+        </RoleButton>
+      </div>
+    </div>
+  )
+}
+
 export interface ModuleVisualTabProps {
   moduleId: string
-  /** Optional interactive diagram rendered below the poster and simple-terms explainer. */
+  /** Optional interactive diagram rendered below the visual brief and simple-terms explainer. */
   diagram?: ReactNode
   /** Optional callback from ModuleShell to jump straight to the module's Workshop tab. */
   onOpenWorkshop?: () => void
@@ -153,10 +580,6 @@ function ModuleVisualTabBody({
     activeView === 'video' ? defaultPosterVariant : activeView
   const showingVideo = activeView === 'video' && Boolean(video)
 
-  // If the reader arrived via client-side SPA navigation from an isolated page
-  // (e.g. /playground or /learn under COEP), do a one-time full load of the
-  // video deep-link so the document drops COEP before mounting youtube-nocookie
-  // across Safari, Firefox, and Chrome.
   useEffect(() => {
     if (!showingVideo || typeof window === 'undefined' || isNativeApp()) return
     const dropKey = `${COI_VIDEO_DROP_KEY}:${moduleId}`
@@ -176,10 +599,6 @@ function ModuleVisualTabBody({
       // storage blocked: ignore
     }
   }, [showingVideo, moduleId, navigateTo])
-
-  const [open, setOpen] = useState(false)
-  // A picture that does not load is left out: the explainer stays, the figure does not show broken.
-  const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
   const viewOptions: ChoiceChipOption[] = useMemo(
     () => [
@@ -213,7 +632,6 @@ function ModuleVisualTabBody({
     }
   }
 
-  const src = infographicSrc(moduleId, activePosterVariant)
   const text = curiousSummaryText(moduleId, curious)
   if (!text) {
     return <EmptyState thing="visual summary" reason="not-recorded" />
@@ -221,7 +639,8 @@ function ModuleVisualTabBody({
   const explainer = readExplainer(text)
   const alt = infographicAltText(moduleId)
   const sampleNote = INFOGRAPHIC_SAMPLE_ASSUMPTIONS[moduleId] // eslint-disable-line security/detect-object-injection
-  const figureShown = failedSrc !== src
+  const takeawayPart = explainer.parts.find((p) => p.key === 'takeaway')
+  const editorialLead = extractEditorialLead(explainer.intro, takeawayPart?.body)
 
   const currentVideoState =
     videoPlayback && videoPlayback.moduleId === moduleId
@@ -242,69 +661,74 @@ function ModuleVisualTabBody({
   }
 
   const switcher = showViewSwitcher ? (
-    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <ChoiceChips
-        label={video ? 'Visual view' : 'Poster style'}
+        label={video ? 'Visual view' : 'Visual depth'}
         testId="poster-variant-switch"
         options={viewOptions}
         value={activeView}
         onChange={handleViewChange}
       />
+      {onOpenWorkshop && !showingVideo && (
+        <RoleButton emphasis="primary" dense onClick={onOpenWorkshop}>
+          Try in Workshop →
+        </RoleButton>
+      )}
     </div>
   ) : null
 
-  const posterBody = (
-    <div
-      className={
-        figureShown ? 'grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]' : ''
-      }
-    >
-      {figureShown && (
-        <figure className="m-0 self-start rounded-lg border border-border bg-muted/30 p-2 sm:p-3">
-          {switcher}
-          {/* A mouse shortcut to the Open action below: keyboard and assistive technology use that
-              button, so the picture is not a second control. Its alt text is read as the figure. */}
-          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
-          <img
-            src={src}
+  const nativeBriefBody = (
+    <div className="flex flex-col gap-6">
+      {switcher}
+
+      {/* Editorial italic focal takeaway */}
+      <p className="type-editorial max-w-3xl text-foreground">{editorialLead}</p>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,5.5fr)_minmax(0,4.5fr)] lg:items-start">
+        <figure className="m-0 flex flex-col gap-3">
+          <NativeLessonSchematic
+            key={`${moduleId}-${activePosterVariant}`}
+            moduleId={moduleId}
             alt={alt}
-            loading="lazy"
-            onClick={() => setOpen(true)}
-            onError={() => setFailedSrc(src)}
-            className="h-auto w-full cursor-zoom-in rounded-md object-contain shadow-md"
+            variant={activePosterVariant}
           />
           {sampleNote && (
             <figcaption
               data-testid="infographic-sample-assumptions"
-              className="mt-2.5 w-full rounded-md border border-primary/25 bg-card/80 p-2.5 text-left type-small text-muted-foreground"
+              className="border-l-2 border-primary pl-3 text-left type-small text-muted-foreground"
             >
               <p className="font-semibold text-foreground">{sampleNote.title}</p>
               <p className="mt-0.5 leading-relaxed">{sampleNote.assumptions}</p>
             </figcaption>
           )}
         </figure>
-      )}
-      <div className="flex min-w-0 flex-col gap-4" data-testid="visual-explainer">
-        <section aria-labelledby={`${moduleId}-visual-simple`}>
-          <h5 id={`${moduleId}-visual-simple`} className="type-eyebrow">
-            {IN_SIMPLE_TERMS}
-          </h5>
-          {explainer.intro && <Markdown>{explainer.intro}</Markdown>}
-        </section>
-        {explainer.parts.map((part) => (
-          <section key={part.key} data-explainer-part={part.key}>
-            <h5 className="type-eyebrow">{part.label}</h5>
-            <Markdown>{part.body}</Markdown>
+
+        <div
+          className="flex min-w-0 flex-col divide-y divide-border border-t border-border"
+          data-testid="visual-explainer"
+        >
+          <section aria-labelledby={`${moduleId}-visual-simple`} className="py-3.5">
+            <h5 id={`${moduleId}-visual-simple`} className="type-eyebrow mb-1">
+              {IN_SIMPLE_TERMS}
+            </h5>
+            {explainer.intro && <Markdown>{explainer.intro}</Markdown>}
           </section>
-        ))}
-        {explainer.extras.map((extra) => (
-          <section key={extra.heading} data-explainer-part="extra">
-            <h5 className="type-eyebrow">{extra.heading}</h5>
-            <Markdown>{extra.body}</Markdown>
-          </section>
-        ))}
-        {/* The summary is reviewed text; the line says so in the grammar's words (owner decision 5). */}
-        <ProvenanceLine reviewed draftedByAi dateless />
+          {explainer.parts.map((part) => (
+            <section key={part.key} data-explainer-part={part.key} className="py-3.5">
+              <h5 className="type-eyebrow mb-1">{part.label}</h5>
+              <Markdown>{part.body}</Markdown>
+            </section>
+          ))}
+          {explainer.extras.map((extra) => (
+            <section key={extra.heading} data-explainer-part="extra" className="py-3.5">
+              <h5 className="type-eyebrow mb-1">{extra.heading}</h5>
+              <Markdown>{extra.body}</Markdown>
+            </section>
+          ))}
+          <div className="pt-3">
+            <ProvenanceLine reviewed draftedByAi dateless />
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -314,17 +738,17 @@ function ModuleVisualTabBody({
       {switcher}
       <div
         className={cn(
-          'grid grid-cols-1 gap-4 items-start',
+          'grid grid-cols-1 gap-6 items-start',
           chapters.length > 0 && 'lg:grid-cols-12'
         )}
       >
         <div
           className={cn(
-            'overflow-hidden rounded-lg border border-border bg-muted/30 p-2 sm:p-3',
+            'overflow-hidden rounded-[6px] bg-muted/40 p-2 sm:p-3',
             chapters.length > 0 && 'lg:col-span-7'
           )}
         >
-          <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-card">
+          <div className="relative aspect-video w-full overflow-hidden rounded-[4px] border border-border bg-card">
             {currentVideoState.playing ? (
               <iframe
                 key={`${video.youtubeId}-${currentVideoState.nonce}-${activeStartSeconds}`}
@@ -346,7 +770,7 @@ function ModuleVisualTabBody({
                   <span className="type-eyebrow text-primary-legible">
                     PQC Today · Video explainer
                   </span>
-                  <span className="rounded border border-border bg-muted px-2 py-0.5 font-mono type-small text-muted-foreground">
+                  <span className="rounded-[4px] bg-muted px-2 py-0.5 font-mono type-small text-muted-foreground">
                     youtube-nocookie · loads on play
                   </span>
                 </div>
@@ -427,15 +851,27 @@ function ModuleVisualTabBody({
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-            <a
-              href={PQCTODAY_YOUTUBE_CHANNEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2 max-md:min-h-touch"
-            >
-              PQC Today YouTube channel
-              <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href={youtubeWatchUrl(video.youtubeId, activeStartSeconds)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open ${video.title} on YouTube`}
+                className="inline-flex items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2 max-md:min-h-touch"
+              >
+                Open on YouTube
+                <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+              </a>
+              <a
+                href={PQCTODAY_YOUTUBE_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 type-small text-muted-foreground hover:text-foreground underline underline-offset-2 max-md:min-h-touch"
+              >
+                PQC Today YouTube channel
+                <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
             {onOpenWorkshop && (
               <RoleButton emphasis="primary" dense onClick={onOpenWorkshop}>
                 Try in Workshop
@@ -450,43 +886,10 @@ function ModuleVisualTabBody({
   ) : null
 
   return (
-    <>
-      <CardGrid
-        title="Visual"
-        hideTitle
-        columns={1}
-        cards={[
-          {
-            id: moduleId,
-            title: 'Visual overview',
-            body: showingVideo ? videoBody : posterBody,
-            action:
-              showingVideo && video
-                ? {
-                    label: 'Open on YouTube',
-                    ariaLabel: `Open ${video.title} on YouTube`,
-                    href: youtubeWatchUrl(video.youtubeId, activeStartSeconds),
-                    external: true,
-                  }
-                : {
-                    label: verbLabel('open'),
-                    ariaLabel: 'Open infographic full size',
-                    onClick: () => setOpen(true),
-                  },
-          },
-        ]}
-      />
-      {diagram && <div className="mt-6">{diagram}</div>}
-      {!showingVideo && figureShown && (
-        <ImageLightbox
-          open={open}
-          onClose={() => setOpen(false)}
-          src={src}
-          alt={alt}
-          label="Infographic full view"
-        />
-      )}
-    </>
+    <div className="py-2">
+      {showingVideo ? videoBody : nativeBriefBody}
+      {diagram && <div className="mt-8 border-t border-border pt-6">{diagram}</div>}
+    </div>
   )
 }
 

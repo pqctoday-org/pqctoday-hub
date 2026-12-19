@@ -28,13 +28,16 @@ export const stickerCardVariants = cva('border rounded-[6px] text-card-foregroun
   defaultVariants: { tone: 'default', padding: 'default' },
 })
 
-/** Row inside a container: card fill, 1 px border, 6 px corners, no shadow. */
+/** Row inside a list: 1 px horizontal bottom rule, open surface, no individual card box. */
 export const storyRowVariants = cva(
-  'bg-card border border-border rounded-[6px] text-card-foreground',
+  'bg-transparent border-0 border-b border-border rounded-none text-foreground transition-colors duration-120 hover:bg-muted/50',
   {
     variants: {
-      padding: { none: '', default: 'px-4 py-3' },
-      tone: { default: '', highlight: 'bg-highlight border-highlight-border' },
+      padding: { none: '', default: 'px-2 py-3' },
+      tone: {
+        default: '',
+        highlight: 'bg-muted border-l-[3px] border-l-highlight-border pl-3',
+      },
     },
     defaultVariants: { padding: 'default', tone: 'default' },
   }
@@ -59,19 +62,16 @@ export const storyButtonVariants = cva(
   }
 )
 
-/** Labels and interactive filter pills: read-only labels use 6 px square corners; interactive toggles use pills. */
-export const chipVariants = cva(
-  'inline-flex items-center gap-1 font-semibold text-xs leading-none',
-  {
-    variants: {
-      interactive: {
-        true: `min-h-[32px] px-3 py-1 rounded-full type-small border border-border bg-card text-card-foreground cursor-pointer transition-colors duration-120 hover:bg-muted ${focusRing} aria-pressed:bg-highlight aria-pressed:text-foreground aria-pressed:border-highlight-border`,
-        false: 'px-2.5 py-1 rounded-[4px] bg-chip text-chip-foreground',
-      },
+/** Labels and interactive filter pills: read-only labels use 4 px corners; interactive toggles use flat muted pills. */
+export const chipVariants = cva('inline-flex items-center gap-1 font-medium text-xs leading-none', {
+  variants: {
+    interactive: {
+      true: `min-h-[30px] px-3 py-1 rounded-full type-small border border-transparent bg-muted text-foreground cursor-pointer transition-colors duration-120 hover:bg-muted-strong ${focusRing} aria-pressed:bg-highlight aria-pressed:text-foreground aria-pressed:border-highlight-border`,
+      false: 'px-2 py-0.5 rounded-[4px] bg-chip text-chip-foreground',
     },
-    defaultVariants: { interactive: false },
-  }
-)
+  },
+  defaultVariants: { interactive: false },
+})
 
 /** Status chip tones. The status word is always rendered; colour never carries the meaning alone. */
 export const statusToneClass = {

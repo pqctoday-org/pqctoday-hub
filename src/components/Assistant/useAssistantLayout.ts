@@ -12,8 +12,9 @@ import {
   maxWidthFor,
   useAssistantWidthStore,
 } from '@/store/useAssistantWidthStore'
+import { ASSISTANT_BOTTOM_DEFAULT, useShellChromeStore } from '@/store/useShellChromeStore'
 import type { RightPanelTab } from '@/types/HistoryTypes'
-import { isWorkbenchRoute } from './workbenchRoutes'
+import { isWorkbenchRoute, prefersBottomWorkbench } from './workbenchRoutes'
 
 /** Width below which the Hub itself gets the full-screen sheet (the `lg` breakpoint). */
 const SHEET_QUERY = '(max-width: 1023px)'
@@ -93,16 +94,37 @@ export function useAssistantDrawerWidth(): number {
 }
 
 /**
- * Right padding that keeps the page usable beside a docked drawer, as an inline style because the
- * width is a number the learner can change. The guided workshop keeps its own, wider width.
+ * Adaptive Assistant dock mode (`A · side` vs `C · bottom`):
+ * On desktop (`layout === 'docked'`) for the Assistant (`activeTab === 'chat'`), defaults to `'bottom'`
+ * on wide lab/workbench routes and `'side'` on reading/directory/home routes, unless the user explicitly toggled Side ↔ Bottom.
+ */
+export function useAssistantDockPosition(
+  layout: 'docked' | 'sheet',
+  activeTab: RightPanelTab
+): 'side' | 'bottom' {
+  const pathname = usePathname()
+  const preference = useShellChromeStore((s) => s.assistantDockPreference)
+  if (layout === 'sheet' || activeTab !== 'chat') return 'side'
+  if (preference === 'side') return 'side'
+  if (preference === 'bottom') return 'bottom'
+  return prefersBottomWorkbench(pathname) ? 'bottom' : 'side'
+}
+
+/**
+ * Page padding that keeps the page usable beside a docked side drawer or above a bottom workbench.
  */
 export function drawerPaddingStyle(
   isOpen: boolean,
   layout: 'docked' | 'sheet',
   tab: RightPanelTab,
-  width: number
+  width: number,
+  dockPosition: 'side' | 'bottom' = 'side',
+  bottomHeight: number = ASSISTANT_BOTTOM_DEFAULT
 ): CSSProperties | undefined {
   if (!isOpen || layout === 'sheet' || tab === 'workshop') return undefined
+  if (dockPosition === 'bottom' && tab === 'chat') {
+    return { paddingBottom: bottomHeight }
+  }
   return { paddingRight: width }
 }
 

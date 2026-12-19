@@ -420,11 +420,12 @@ export function LearnReader({
         )}
         {children}
       </div>
-      {foldHosts.map(({ id, host }) => {
+      {foldHosts.map(({ id, host }, idx) => {
         const s = sectionById.get(id)
         if (!s) return null
         return createPortal(
           <SectionFoldHeader
+            index={idx + 1}
             title={s.title}
             summary={s.summary}
             isOpen={openIds.has(id)}
@@ -444,41 +445,66 @@ export function LearnReader({
 
 /** Fold header injected at the top of each tracked section in LearnReader. */
 function SectionFoldHeader({
+  index,
   title,
   summary,
   isOpen,
   isRead,
   onToggle,
 }: {
+  index: number
   title: string
   summary: string
   isOpen: boolean
   isRead: boolean
   onToggle: () => void
 }) {
+  const num = String(index).padStart(2, '0')
   return (
-    <Expander
-      open={isOpen}
-      onOpenChange={() => onToggle()}
-      className="border-b-0"
-      title={
-        <span className="min-w-0 flex-1">
-          <h2 className="type-section-title m-0 min-w-0 whitespace-normal text-heading">
-            {title}
-            {isRead && (
-              <span className="type-small ml-2 font-normal text-status-success">(read)</span>
-            )}
-          </h2>
-          {!isOpen && summary && (
-            <span className="type-small mt-1 block line-clamp-1 font-normal text-muted-foreground">
-              {summary}
+    <div className="border-t border-border pt-3 first:border-t-0 first:pt-0">
+      <Expander
+        open={isOpen}
+        onOpenChange={() => onToggle()}
+        className="border-b-0 bg-transparent"
+        title={
+          <span className="min-w-0 flex-1">
+            <span className="type-eyebrow mb-1 block">
+              {num} / {title}
             </span>
-          )}
-        </span>
-      }
-    >
-      {null}
-    </Expander>
+            {isOpen && summary ? (
+              <>
+                <h2 className="sr-only">
+                  {title}
+                  {isRead ? ' (read)' : ''}
+                </h2>
+                <p className="type-editorial m-0 whitespace-normal text-foreground">
+                  {summary}
+                  {isRead && (
+                    <span className="type-small ml-2 font-sans not-italic font-normal text-status-success">
+                      (read)
+                    </span>
+                  )}
+                </p>
+              </>
+            ) : (
+              <h2 className="type-section-title m-0 min-w-0 whitespace-normal text-heading">
+                {title}
+                {isRead && (
+                  <span className="type-small ml-2 font-normal text-status-success">(read)</span>
+                )}
+              </h2>
+            )}
+            {!isOpen && summary && (
+              <span className="type-small mt-1 block line-clamp-1 font-normal text-muted-foreground">
+                {summary}
+              </span>
+            )}
+          </span>
+        }
+      >
+        {null}
+      </Expander>
+    </div>
   )
 }
 
@@ -499,7 +525,7 @@ function SectionSlots({
       {written.takeaway && (
         <div
           data-slot="takeaway"
-          className="rounded-2xl border-2 border-highlight-border bg-highlight p-4"
+          className="border-l-[3px] border-l-highlight-border bg-highlight px-5 py-4"
         >
           <p className="type-eyebrow">The key takeaway</p>
           <p className="type-body mt-1">{written.takeaway}</p>
