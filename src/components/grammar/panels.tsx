@@ -125,7 +125,11 @@ export interface ChoiceRowsProps {
  */
 export function ChoiceRows({ options, value, onChange, label, className }: ChoiceRowsProps) {
   return (
-    <ul aria-label={label} className={cn('flex flex-col gap-1.5', className)} data-choice-rows>
+    <ul
+      aria-label={label}
+      className={cn('flex flex-col border-t border-border', className)}
+      data-choice-rows
+    >
       {options.map((o) => {
         const chosen = o.value === value
         return (
@@ -139,11 +143,11 @@ export function ChoiceRows({ options, value, onChange, label, className }: Choic
               data-testid={o.testId}
               onClick={() => onChange(o.value)}
               className={cn(
-                'flex min-h-[36px] w-full items-center gap-2 rounded-[6px] border bg-card px-3 py-1.5 text-left type-small font-semibold text-foreground transition-colors duration-120 max-md:min-h-touch',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                'flex min-h-[38px] w-full items-center gap-2 rounded-none border-0 border-b border-border px-3 py-2 text-left type-small text-foreground transition-colors duration-120 max-md:min-h-touch',
+                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                 chosen
-                  ? 'border-highlight-border bg-highlight shadow-[inset_3px_0_0_hsl(var(--highlight-border))]'
-                  : 'border-border hover:bg-muted'
+                  ? 'border-l-[3px] border-l-highlight-border bg-highlight font-semibold'
+                  : 'border-l-[3px] border-l-transparent bg-transparent font-normal hover:bg-muted/50'
               )}
             >
               {o.label}
