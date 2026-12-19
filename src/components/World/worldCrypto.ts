@@ -137,7 +137,7 @@ export function classifyUseCaseCrypto(u: IndustryUseCase): UseCaseCryptoVerdict 
 
 /**
  * Distinguishes business services from protected long-lived records, hardware/identity credentials,
- * and governance/policy rules (AGENTS.md service-vs-asset rule + Owner Decision D7).
+ * and governance/policy rules: a service is not the same thing as the asset it protects.
  */
 export type UseCaseSubjectKind = 'Service' | 'Long-lived records' | 'Hardware / ID' | 'Policy'
 

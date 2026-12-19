@@ -157,6 +157,6 @@ export const ROUTE_SHARE: Partial<Record<string, { title: string; text?: string 
   },
   '/world': {
     title: 'PQC World — Interactive City & Global Infrastructure Map',
-    text: 'See what cryptography protects daily life across 24 sectors in an interactive miniature city, test quantum and AI-assisted break scenarios, and inspect verified infrastructure sites and national PQC presence on the Globe.',
+    text: 'See what cryptography protects daily life across 24 places in an interactive miniature city, test quantum and AI-assisted break scenarios, and inspect verified infrastructure sites and national PQC presence on the Globe.',
   },
 }

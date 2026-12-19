@@ -298,7 +298,12 @@ function WorldScene() {
       } | null
       if (data?.type === 'pqc-world-panel-state' && typeof data.open === 'boolean') {
         setPanelOpen(data.open)
-        if ('country' in data || 'site' in data) {
+        // Until the linked country or site has been handed to this Globe page, its empty first
+        // reports must not clear the link. After that, what it opened itself needs no second open.
+        const now = applied.current
+        if (now.win === event.source && ('country' in data || 'site' in data)) {
+          if (data.country !== undefined) now.country = data.country || null
+          if (data.site !== undefined) now.site = data.site || null
           setParams(
             (prev) => {
               const p = new URLSearchParams(prev)
@@ -355,7 +360,8 @@ function WorldScene() {
     const forwardEscape = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || !onGlobe) return
       try {
-        frameRef.current?.contentWindow?.dispatchEvent(
+        // The Globe listens on its document, and an event sent to its window does not reach it.
+        frameRef.current?.contentDocument?.dispatchEvent(
           new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
         )
       } catch {

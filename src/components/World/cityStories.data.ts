@@ -2104,53 +2104,6 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     ],
   },
   {
-    id: 'broadcast_ca',
-    title: 'Cloned decoders unlock protected broadcasts',
-    kind: 'quantum',
-    useCaseId: 'media-broadcast',
-    recordId: 'DVB-BlueBook-A165-Extensions-to-the-CI-Plus-Specification',
-    cause:
-      "A future quantum computer recovers the broadcaster's RSA or ECDSA private key, letting pirates sign unauthorized entitlement messages and receiver certificates.",
-    gain: {
-      actor: 'Broadcast pirate',
-      gain: 'They unlock and redistribute protected live broadcast feeds on unauthorized receivers.',
-    },
-    steps: [
-      {
-        phase: 'normal',
-        title: 'Authorized receivers play the broadcast',
-        text: 'The broadcast headend signs conditional-access entitlement messages so only subscribed receivers and cinema decoders play the live feed.',
-        image: 'broadcast_ca-normal.webp',
-      },
-      {
-        phase: 'breach',
-        title: 'Cloned receivers unlock the feed',
-        text: 'Unauthorized set-top receivers carrying cloned certificates unlock and play the protected broadcast feed as if subscribed.',
-        image: 'broadcast_ca-breach.webp',
-      },
-      {
-        phase: 'attacker',
-        title: 'The pirates issue forged entitlements',
-        text: 'Pirates use the recovered broadcaster signing key to issue forged entitlement messages and cloned receiver certificates.',
-        image: 'broadcast_ca-attacker.webp',
-      },
-      {
-        phase: 'impact',
-        title: 'Live feeds leak without subscriber control',
-        text: 'Live sports and studio feeds leak across pirate streams while the broadcaster cannot distinguish legitimate receivers from clones.',
-        image: 'broadcast_ca-impact.webp',
-      },
-      {
-        phase: 'fix',
-        title: 'What protects it',
-        text: 'Broadcasters and conditional-access vendors plan post-quantum receiver certificates and hardware root upgrades during decoder refresh cycles.',
-        role: 'architect',
-        lesson: 'trust-services-pqc',
-        image: 'broadcast_ca-fix.webp',
-      },
-    ],
-  },
-  {
     id: 'insurance_claims',
     title: 'Recorded policyholder claims are opened years later',
     kind: 'quantum',
@@ -2191,7 +2144,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         phase: 'fix',
         title: 'What protects it',
         text: 'Insurers enable hybrid post-quantum TLS with ML-KEM on claims and broker portals and re-encrypt long-lived archives.',
-        role: 'ciso',
+        role: 'grc',
         lesson: 'tls-basics',
         image: 'insurance_claims-fix.webp',
       },
@@ -2204,7 +2157,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'rail-ptc',
     recordId: '49-CFR-Part-236-Subpart-I-Positive-Train-Control-Systems',
     cause:
-      'A future quantum computer recovers the railway PKI private key behind RSA or ECDSA, letting an intruder sign forged movement authorities to locomotives.',
+      'A future quantum computer recovers the railway PKI private key behind RSA or ECDSA, letting an intruder authenticate forged movement authorities to locomotives.',
     gain: {
       actor: 'Saboteur',
       gain: 'They send false speed restrictions or movement orders that disrupt rail corridor operations.',
@@ -2212,8 +2165,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     steps: [
       {
         phase: 'normal',
-        title: 'Locomotives verify signed movement authorities',
-        text: 'The rail dispatch center sends digitally signed movement authorities over railway radio, and the locomotive cab console verifies them.',
+        title: 'Locomotives check who sent each movement authority',
+        text: 'The rail dispatch center sends movement authorities over railway radio, authenticated with the railway PKI, and the locomotive verifies them.',
         image: 'rail_signaling-normal.webp',
       },
       {

@@ -1230,7 +1230,7 @@ export function NextStepsBlock({
         {n.source && (
           <NextLinkItem
             link={n.source}
-            kind={n.sourceKind === 'driver' ? 'Regulatory / policy driver' : 'Primary source'}
+            kind={useCase.sourceCitationType === 'driver' ? 'Policy driver' : 'Primary source'}
           />
         )}
         {n.mechanismSources.slice(0, 2).map((ms) => (

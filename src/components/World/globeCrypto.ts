@@ -91,7 +91,7 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
     building: 'launch-site',
     pick: ['aero-galileo-osnma'],
     room: null,
-    note: 'The service record below is Europe’s Galileo OSNMA civilian signal authentication; GPS (United States), QZSS (Japan) and NavIC (India) run constellation-specific control and authentication architectures.',
+    note: 'The service record below is Europe’s Galileo OSNMA civilian signal authentication; GPS (United States), QZSS (Japan) and NavIC (India) do not use OSNMA.',
   },
   'migrate-hq': { building: 'software-company' },
   'cybersecurity-hq': { building: 'software-company' },

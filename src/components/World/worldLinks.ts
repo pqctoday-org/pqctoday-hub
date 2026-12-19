@@ -154,7 +154,7 @@ export function targetForIndustry(
   )
   if (direct) return direct
   const lower = trimmed.toLowerCase()
-  if (lower.includes('tech') || lower.includes('software') || lower === 'it') {
+  if (/\btech/.test(lower) || lower.includes('software') || lower === 'it') {
     return { buildingId: 'software-company' }
   }
   if (lower.includes('retail') || lower.includes('payment')) {
@@ -175,7 +175,7 @@ export function targetForIndustry(
   if (lower.includes('energy') || lower.includes('utilit')) {
     return { buildingId: 'power-plant-substation' }
   }
-  if (lower.includes('auto')) {
+  if (/\bauto(?:motive|mobile|mobiles)?\b/.test(lower)) {
     return { buildingId: 'street-car' }
   }
   if (lower.includes('aero') || lower.includes('aviation')) {

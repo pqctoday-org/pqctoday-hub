@@ -69,6 +69,7 @@ export function useWorldParams() {
       vendor?: string
       layer?: string
     }) => {
+      setResolvedRoomId(null)
       setParams((prev) => {
         const p = new URLSearchParams()
         p.set('level', next.level)
@@ -87,7 +88,7 @@ export function useWorldParams() {
 
   const selectBuilding = useCallback(
     (id: string | null) => {
-      if (!id) setResolvedRoomId(null)
+      setResolvedRoomId(null)
       setParams(
         (prev) => {
           const p = new URLSearchParams({ level: 'city' })

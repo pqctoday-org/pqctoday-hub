@@ -3,8 +3,9 @@
 // and reacting live to the Protected / Quantum / AI mode switch.
 import { useMemo, useState } from 'react'
 import { ChevronRight, Eye, PenLine, Search, ShieldCheck, X } from 'lucide-react'
-import { Chip, ChoiceChips, EmptyState, FacetPill, TagChip } from '@/components/grammar'
+import { Chip, ChoiceChips, FacetPill, TagChip } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from '../cityBuildings'
 import { placePicture } from '../cityPlaces'
@@ -112,9 +113,8 @@ export function MobileWorldPlaces({
 
       {filtered.length === 0 ? (
         <EmptyState
-          reason="filtered"
           title="No places match your active filters"
-          note="Clear the search query or switch back to All places."
+          description="Clear the search query or switch back to All places."
           action={{
             label: 'Reset filters',
             onClick: () => {

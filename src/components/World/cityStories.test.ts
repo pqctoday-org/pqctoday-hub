@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { isPersonaId } from '@/data/personaIds'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -191,7 +192,7 @@ describe('city stories', () => {
       const fixStep = s.steps.find((x) => x.phase === 'fix')
       expect(fixStep, `${s.id} missing fix step`).toBeDefined()
       expect(s.steps.indexOf(fixStep!), s.id).toBe(s.steps.length - 1)
-      expect(fixStep?.role, s.id).toBeTruthy()
+      expect(isPersonaId(fixStep?.role), `${s.id}: ${fixStep?.role}`).toBe(true)
       expect(fixStep?.lesson, `${s.id} missing lesson on fix step`).toBeTruthy()
       expect(learnLink(fixStep!.lesson!), `${s.id} ${fixStep!.lesson}`).toBeTruthy()
     }
