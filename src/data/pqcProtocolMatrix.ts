@@ -2766,9 +2766,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           hybridKem: 'full',
           pureSig: 'full',
           hybridSig: 'partial',
-          hybridSigNote:
-            'Composite ML-DSA certificates (RFC 10073) authenticate real IKEv2 exchanges here. How IKEv2 uses them is still a working-group draft, and this workshop does not claim to follow that draft in full.',
         },
+        hybridSigNote:
+          'Composite ML-DSA certificates (RFC 10073) authenticate real IKEv2 exchanges here. How IKEv2 uses them is still a working-group draft, and this workshop does not claim to follow that draft in full.',
       },
     ],
     liveDeployments: [

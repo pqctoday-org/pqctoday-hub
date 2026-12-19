@@ -556,7 +556,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
   {
     id: 'vpn-sim',
     description:
-      'Real IKEv2 handshakes between two strongSwan peers in WASM, with PKCS#11 crypto in softhsmv3. Compare classical, hybrid and pure ML-KEM key exchange, authenticate with a pre-shared key or with ML-DSA, SLH-DSA, composite or RSA certificates, and add a post-quantum pre-shared key or a rekey.',
+      'Run real classical and post-quantum IKEv2 handshakes between two strongSwan peers in WASM, with PKCS#11 crypto in softhsmv3. Compare classical, hybrid and pure ML-KEM key exchange, authenticate with a pre-shared key or with ML-DSA, SLH-DSA, composite or RSA certificates, and add a post-quantum pre-shared key or a rekey.',
     algorithms: [
       'IKEv2',
       'ML-KEM-768',

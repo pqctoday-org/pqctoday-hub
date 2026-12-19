@@ -400,15 +400,18 @@
       "pt_id": "PT-009",
       "version": "1.0.7",
       "name": "PQC VPN Simulator",
-      "description": "Full IKEv2 handshake in WASM with PKCS#11 crypto routed through softhsmv3. Inspect live C_* calls, ECDH key exchange, and PSK authentication between initiator and responder.",
+      "description": "Run real classical and post-quantum IKEv2 handshakes between two strongSwan peers in WASM, with PKCS#11 crypto in softhsmv3. Compare classical, hybrid and pure ML-KEM key exchange, authenticate with a pre-shared key or with ML-DSA, SLH-DSA, composite or RSA certificates, and add a post-quantum pre-shared key or a rekey.",
       "category": "Protocol Simulations",
       "algorithms": [
         "IKEv2",
         "ML-KEM-768",
         "ML-DSA-65",
         "SLH-DSA",
+        "Composite ML-DSA",
+        "RSA",
         "ECDH",
         "AES-256-CBC",
+        "AES-256-GCM",
         "HMAC-SHA2-256",
         "PKCS#11"
       ],
@@ -423,6 +426,12 @@
         "ecdh",
         "wasm",
         "charon",
+        "ppk",
+        "rfc 8784",
+        "rekey",
+        "composite",
+        "slh-dsa",
+        "cnsa",
         "strongswan",
         "pqc",
         "hybrid",
@@ -432,7 +441,7 @@
       "requires": ["sab", "threads", "chromium"],
       "recommendedPersonas": ["developer", "architect", "ops", "researcher"],
       "intro": {
-        "whatYouWillDo": "Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2.",
+        "whatYouWillDo": "Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2. Optionally add an RFC 8784 post-quantum pre-shared key, rekey the running tunnel, or switch to the CNSA 2.0 algorithms.",
         "workedExample": "Select Hybrid with ML-KEM-768 and press Run IKEv2 exchange: the charon log tags IKE_SA_INIT, IKE_INTERMEDIATE and IKE_AUTH lines, the status turns to Tunnel Established, and Tunnel Statistics report Total Bytes, Round Trips and Quantum-Safe: KEX ✓."
       },
       "hasOutput": true,
@@ -4211,7 +4220,7 @@
     {
       "path": "/playground/vpn-sim",
       "title": "PQC VPN Simulator — PQC Crypto Lab | PQC Today",
-      "description": "Full IKEv2 handshake in WASM with PKCS#11 crypto routed through softhsmv3. Inspect live C_* calls, ECDH key exchange, and PSK authentication between…",
+      "description": "Run real classical and post-quantum IKEv2 handshakes between two strongSwan peers in WASM, with PKCS#11 crypto in softhsmv3.",
       "kind": "browser-tool",
       "index": true,
       "sourceGlobs": [
