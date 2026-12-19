@@ -295,6 +295,26 @@ const IT_SUBJECT_LEAD =
 const INTENT_PIVOT_CUE_RX =
   /\b(?:workshop|workshops|hands-on|handson|lab|labs|practice|try|demo|demos|playground|quiz|quizzes|test\s+my\s+knowledge|deadlines?|timelines?|when|vendors?|products?|hsm|hsms|support|learn|lessons?|modules?|reading|read|go\s+deeper|mandatory|requirements?|enforces?|enforcement|compliance|compare|alternatives?)\b/i
 const ALLOWED_PIVOT_ACRONYMS = new Set(['HSM', 'HSMS'])
+/**
+ * Words that may sit beside the cue word of an intent pivot without adding a topic of their own ("a quiz", "more
+ * lessons", "run a lab"). Any other word is a new topic ("learn about lattices"), so the question stands alone.
+ */
+const PIVOT_FILLER = new Set([
+  'a',
+  'an',
+  'the',
+  'any',
+  'some',
+  'my',
+  'more',
+  'please',
+  'me',
+  'it',
+  'run',
+  'options',
+  'on',
+  'of',
+])
 
 const COMPARE_REF = '(?:it|this(?:\\s+one)?|that(?:\\s+one)?)'
 const COMPARISON_FOLLOWUP_PATTERNS: readonly RegExp[] = [
@@ -585,6 +605,13 @@ function resolveIntentPivotFollowUp(
   if (STANDALONE_LEAD.test(cleaned) && !isAllowedLead) return null
   if (!INTENT_PIVOT_CUE_RX.test(cleaned)) return null
   if (hasNewNamedEntity(cleaned)) return null
+  const leftover = cleaned
+    .toLowerCase()
+    .replace(EXISTENTIAL_PIVOT_LEAD, ' ')
+    .replace(new RegExp(INTENT_PIVOT_CUE_RX.source, 'gi'), ' ')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w && !PIVOT_FILLER.has(w))
+  if (leftover.length) return null
 
   const stripped = cleanTrail(cleaned.replace(STRIP_PIVOT_FILLER, ''))
   if (!stripped) return null
@@ -723,6 +750,29 @@ export function resolveFollowUp(
   const modifier = cleanTrail(question.replace(STRIP_CONNECTOR, ''))
   if (!root || !modifier) {
     return { effectiveQuestion: question, carriedSubject: null, rootSubject: baseRoot }
+  }
+
+  // Jurisdiction / regional-mandate pivot ("And in the EU?", "What about in Germany / the UK / Japan?")
+  // after a country/agency-specific compliance framework question ("When is the CNSA 2.0 deadline?"):
+  // replace the prior country's mandate with PQC compliance deadlines/requirements in the new jurisdiction
+  // instead of producing an oxymoron like "When is the CNSA 2.0 deadline in the EU".
+  const regionPivotMatch =
+    /^(?:in|for|across)\s+((?:the\s+)?(?:eu|europe|european\s+union|uk|united\s+kingdom|us|usa|united\s+states|germany|france|japan|south\s+korea|korea|india|canada|australia|singapore|china|federal\s+agencies))$/i.exec(
+      modifier
+    )
+  const REGIONAL_MANDATE_IN_ROOT_RX =
+    /\b(?:the\s+)?(?:cnsa(?:\s*2(?:\.0)?)?|omb\s+m-\d+-\d+|nist\s+ir\s*8547|bsi|anssi|ncsc|kpqc|cryptrec|oscca|asd)\b/i
+  if (regionPivotMatch?.[1] && REGIONAL_MANDATE_IN_ROOT_RX.test(root)) {
+    const targetRegion = regionPivotMatch[1].trim()
+    const asksDeadline = /\b(?:when|deadlines?|timelines?|dates?|by\s+when|schedule)\b/i.test(root)
+    const pivoted = asksDeadline
+      ? `What are the PQC migration deadlines and roadmap in ${targetRegion}?`
+      : `What are the PQC compliance requirements in ${targetRegion}?`
+    return {
+      effectiveQuestion: pivoted,
+      carriedSubject: targetRegion,
+      rootSubject: pivoted,
+    }
   }
 
   // Entity-substitution pivot on chained attribute turns:

@@ -143,6 +143,7 @@ async function buildInstantState(): Promise<InstantIndexState> {
     library: 'Library',
     'ai-references': 'AI Reference',
     'quantum-references': 'Quantum Reference',
+    'migrate-documents': 'Product Page',
   }
 
   const generatedEntityChunks: RAGChunk[] = (

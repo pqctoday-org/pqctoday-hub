@@ -2,7 +2,7 @@
 //
 // openssh.ts — softhsmv3-driven SSH handshake engine.
 //
-// Replaces the old Web Worker / SharedArrayBuffer approach with direct calls
+// Replaces the old Web Worker / shared-memory approach with direct calls
 // to softhsmv3 PKCS#11 helpers.  All key material is generated inside the
 // token; private key bytes never leave the HSM boundary.
 
@@ -127,7 +127,7 @@ export interface SshWirePacket {
  *   - mlkem768nistp256-sha256
  *   - mlkem1024nistp384-sha384
  *
- * Pure ML-KEM (draft-harrison-sshm-mlkem-03, an individual Internet-Draft; the
+ * Pure ML-KEM (draft-harrison-sshm-mlkem-04, an individual Internet-Draft; the
  * CNSA 2.0 SSH profile requires mlkem1024-sha384):
  *   - mlkem512-sha256
  *   - mlkem768-sha256
@@ -242,7 +242,7 @@ export const SSH_KEX_OPTIONS: ReadonlyArray<{
     id: 'mlkem512-sha256',
     label: 'mlkem512-sha256 (pure ML-KEM)',
     family: 'pure',
-    spec: 'draft-harrison-sshm-mlkem-03',
+    spec: 'draft-harrison-sshm-mlkem-04',
     clientShareBytes: 800,
     serverShareBytes: 768,
   },
@@ -250,7 +250,7 @@ export const SSH_KEX_OPTIONS: ReadonlyArray<{
     id: 'mlkem768-sha256',
     label: 'mlkem768-sha256 (pure ML-KEM)',
     family: 'pure',
-    spec: 'draft-harrison-sshm-mlkem-03',
+    spec: 'draft-harrison-sshm-mlkem-04',
     clientShareBytes: 1184,
     serverShareBytes: 1088,
   },
@@ -258,11 +258,30 @@ export const SSH_KEX_OPTIONS: ReadonlyArray<{
     id: 'mlkem1024-sha384',
     label: 'mlkem1024-sha384 (pure ML-KEM)',
     family: 'pure',
-    spec: 'draft-harrison-sshm-mlkem-03',
+    spec: 'draft-harrison-sshm-mlkem-04',
     clientShareBytes: 1568,
     serverShareBytes: 1568,
   },
 ]
+
+/**
+ * The checks draft-harrison-sshm-mlkem-04 requires of the server on C_INIT: the length of the
+ * negotiated ML-KEM variant, then the encapsulation key check of FIPS 203 section 7.2 (every
+ * 12-bit coefficient ahead of the 32-byte seed is below q = 3329). Returns what is wrong, or null.
+ */
+export function mlkemClientShareProblem(share: Uint8Array, expectedBytes: number): string | null {
+  if (share.length !== expectedBytes) {
+    return `C_INIT is ${share.length} B, expected ${expectedBytes} B`
+  }
+  for (let i = 0; i + 2 < share.length - 32; i += 3) {
+    const first = share[i] | ((share[i + 1] & 0x0f) << 8)
+    const second = (share[i + 1] >> 4) | (share[i + 2] << 4)
+    if (first >= 3329 || second >= 3329) {
+      return 'C_INIT fails the FIPS 203 encapsulation key check'
+    }
+  }
+  return null
+}
 
 /**
  * The CNSA 2.0 profile for SSH (draft-becker-cnsa2-ssh-profile-08, an
@@ -787,6 +806,15 @@ async function runPqc(
   // Client init share = ML-KEM pub (+ classical pub if hybrid)
   const clientInitShare = clientEcRaw ? concat(clientKemPub, clientEcRaw) : clientKemPub
   const kex_share_bytes = clientInitShare.length
+
+  // Server: for ML-KEM alone, check the client's key before using it (draft-harrison-sshm-mlkem-04)
+  if (kex.isPurePqc) {
+    const problem = mlkemClientShareProblem(
+      clientInitShare,
+      SSH_KEX_OPTIONS.find((o) => o.id === config.kex)!.clientShareBytes
+    )
+    if (problem) throw new Error(`SSH_DISCONNECT_KEY_EXCHANGE_FAILED: ${problem}`)
+  }
 
   // Server: encapsulate to client's ML-KEM public key
   const { ciphertextBytes: kemCt, secretHandle: kemSSHandle } = hsm_encapsulate(

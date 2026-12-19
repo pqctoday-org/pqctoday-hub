@@ -24,21 +24,24 @@ interface Props {
   algorithm: SSHKexAlgorithm
 }
 
-/** Map the data-layer algorithm id to the engine mode. This step's engine runs
- *  two modes on the token; it has no sntrup761, so that method shows its
+/** Map the data-layer algorithm id to what the engine runs. This step's engine runs
+ *  X25519 and every ML-KEM method on the token; it has no sntrup761, so that method shows its
  *  specification sizes here and runs in the Playground's real OpenSSH program. */
-function algoToMode(algo: SSHKexAlgorithm): 'classical' | 'pqc' | 'spec-only' {
+function algoToMode(
+  algo: SSHKexAlgorithm
+): 'classical' | 'pqc' | 'spec-only' | Exclude<SSHKexAlgorithm, 'sntrup761x25519-sha512'> {
   if (algo === 'curve25519-sha256') return 'classical'
   if (algo === 'mlkem768x25519-sha256') return 'pqc'
-  return 'spec-only'
+  if (algo === 'sntrup761x25519-sha512') return 'spec-only'
+  return algo
 }
 
-/** Share names as each spec writes them: RFC 8731 uses Q_C / Q_S, RFC 10042
- *  (the ML-KEM hybrids) uses C_INIT / S_REPLY. */
-function shareLabels(mode: 'classical' | 'pqc'): { client: string; server: string } {
-  return mode === 'pqc'
-    ? { client: 'Client share (C_INIT)', server: 'Server share (S_REPLY)' }
-    : { client: 'Client share (Q_C)', server: 'Server share (Q_S)' }
+/** Share names as each spec writes them: RFC 8731 uses Q_C / Q_S; RFC 10042 and
+ *  the ML-KEM-only draft use C_INIT / S_REPLY. */
+function shareLabels(classical: boolean): { client: string; server: string } {
+  return classical
+    ? { client: 'Client share (Q_C)', server: 'Server share (Q_S)' }
+    : { client: 'Client share (C_INIT)', server: 'Server share (S_REPLY)' }
 }
 
 function CompareCell({
@@ -117,7 +120,9 @@ function RunnerInner({ algorithm }: Props) {
       if (generation !== runGeneration.current) return
       sshEngine.bindHsm({ module: moduleRef.current, hSession: hSessionRef.current })
       setPhase('running')
-      const r = await sshEngine.runHandshake(mode)
+      const r = await sshEngine.runHandshake(
+        mode === 'classical' || mode === 'pqc' ? mode : { kex: mode, hostKey: 'ssh-mldsa-65' }
+      )
       if (generation !== runGeneration.current) return
       // The engine reports a failed handshake in the result, not by throwing.
       if (!r.connection_ok && !r.operation_checks)
@@ -152,10 +157,8 @@ function RunnerInner({ algorithm }: Props) {
           The byte sizes shown above come from{' '}
           <span className="font-mono text-foreground">{sizes.id}</span>&apos;s spec (RFC 9941). This
           step&apos;s token sample has no sntrup761 KEM, so it cannot run the method here. The PQC
-          SSH Simulator in the Playground runs it in the real OpenSSH 10.6p2 program. Pick{' '}
-          <span className="font-mono text-foreground">curve25519-sha256</span> or{' '}
-          <span className="font-mono text-foreground">mlkem768x25519-sha256</span> above to run a
-          token-operation sample.
+          SSH Simulator in the Playground runs it in the real OpenSSH 10.6p2 program. Pick any other
+          method above to run a token-operation sample.
         </p>
         <Link
           to="/playground/pqc-ssh-sim"
@@ -168,7 +171,7 @@ function RunnerInner({ algorithm }: Props) {
   }
 
   const isRunning = phase === 'initializing' || phase === 'running'
-  const labels = shareLabels(mode)
+  const labels = shareLabels(mode === 'classical')
   const runLabel =
     phase === 'initializing'
       ? 'Initializing softhsmv3…'

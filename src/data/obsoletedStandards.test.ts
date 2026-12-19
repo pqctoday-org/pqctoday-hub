@@ -48,6 +48,7 @@ import Papa from 'papaparse'
 import { citationIndexFromRows, resolveCitation, withMovedDocuments } from './libraryCitation'
 import { AI_DOCUMENTS } from './aiReferencesData'
 import { QUANTUM_DOCUMENTS } from './quantumReferencesData'
+import { PRODUCT_DOCUMENTS } from './productDocumentsData'
 
 const MODULES = join(process.cwd(), 'src/components/PKILearning/modules')
 /** Status text meaning "do not cite this as current". Substring, case-insensitive. */
@@ -216,8 +217,10 @@ describe('modules that declare a superseded standard must say so', () => {
     // renders that successor); only a retired row whose chain does not reach an
     // active row is stale here. The SUPERSEDED TEXT branch below (an ACTIVE row whose
     // document_status says obsoleted/expired/withdrawn/superseded) is unchanged.
-    // A document moved to the AI or Quantum references stays citable there (owner, 9 Dec 2026).
-    const moved = new Set([...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS].map((d) => d.referenceId))
+    // A document moved to the AI or Quantum references, or to Migrate, stays citable there.
+    const moved = new Set(
+      [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS, ...PRODUCT_DOCUMENTS].map((d) => d.referenceId)
+    )
     const citation = citationIndexFromRows(
       withMovedDocuments(
         rows.map((r) => ({

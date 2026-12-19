@@ -42,12 +42,12 @@ export const SANDBOX_SCENARIOS: SandboxScenario[] = [
     title: 'SSH PQC Authentication + KEX',
     emoji: '💻',
     useCase:
-      "Full post-quantum SSH session: host and client auth keys (ML-DSA-65) held in softhsmv3 via PKCS#11 v3.2, combined with RFC 10042 hybrid ML-KEM key exchange (mlkem768x25519-sha256). Every auth signature traverses C_Sign on the HSM token; the ephemeral ML-KEM KEX runs in-process inside OpenSSH. Run the signature matrix to compare that HSM-backed pure ML-DSA-65 against OpenSSH 10.5's own software-only composite ML-DSA-44+Ed25519 side by side — same handshake, different key custody.",
+      "Full post-quantum SSH session: host and client auth keys (ML-DSA-65) held in softhsmv3 via PKCS#11 v3.2, combined with RFC 10042 hybrid ML-KEM key exchange (mlkem768x25519-sha256). Every auth signature traverses C_Sign on the HSM token; the ephemeral ML-KEM KEX runs in-process inside OpenSSH. Run the signature matrix to compare that HSM-backed pure ML-DSA-65 against OpenSSH 10.6's own software-only composite ML-DSA-44+Ed25519 side by side — same handshake, different key custody.",
     algorithms: [
       'ML-DSA-65',
       'SLH-DSA-SHA2-128s',
       'ML-KEM hybrid KEX',
-      'OpenSSH 10.5',
+      'OpenSSH 10.6',
       'PKCS#11 v3.2',
       'ML-DSA-44+Ed25519 (upstream)',
     ],

@@ -5,6 +5,7 @@ import { compareDatasets, type ItemStatus } from '../utils/dataComparison'
 import { loadLatestCSV, splitSemicolon } from './csvUtils'
 import { AI_DOCUMENTS } from './aiReferencesData'
 import { QUANTUM_DOCUMENTS } from './quantumReferencesData'
+import { PRODUCT_DOCUMENTS } from './productDocumentsData'
 import { parseEmphasisPersonas, type EmphasisPersona } from './emphasisPersonas'
 import { parseResearchTopics } from './researchTopics'
 import { resolveLifecycleLabel, type LifecycleLabel } from '../utils/libraryLifecycle'
@@ -728,7 +729,9 @@ if (import.meta.env.VITE_MOCK_DATA === 'true') {
   )
   // A document moved to the AI or Quantum references keeps its id there (owner, 9 Dec 2026).
   const movedIds = new Set(
-    [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS].map((doc) => doc.referenceId.trim())
+    [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS, ...PRODUCT_DOCUMENTS].map((doc) =>
+      doc.referenceId.trim()
+    )
   )
   citationIndex = citationIndexFromRows(withMovedDocuments(citationResult.data, movedIds))
   citableIds = citableReferenceIds(citationIndex)
@@ -888,7 +891,7 @@ let _movedItemsById: Map<string, LibraryItem> | null = null
 function movedItemsById(): Map<string, LibraryItem> {
   if (_movedItemsById) return _movedItemsById
   _movedItemsById = new Map()
-  for (const doc of [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS]) {
+  for (const doc of [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS, ...PRODUCT_DOCUMENTS]) {
     const item = transformLibraryRow({
       reference_id: doc.referenceId,
       document_title: doc.title,
@@ -897,7 +900,7 @@ function movedItemsById(): Map<string, LibraryItem> {
       last_update_date: doc.date,
       document_status: '',
       short_description: doc.summary,
-      document_type: doc.kind,
+      document_type: ('documentType' in doc && doc.documentType) || doc.kind,
       applicable_industries: '',
       authors_or_organization: doc.publisher,
       local_file: doc.localFile,

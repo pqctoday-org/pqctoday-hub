@@ -77,7 +77,7 @@ const ROLES: RoleData[] = [
       mechanism: 'CKM_ML_DSA (0x1d) + CKM_ML_DSA_KEY_PAIR_GEN (0x1c)',
       note: 'PKCS#11 v3.2 post-quantum mechanisms',
     },
-    why: 'The PKCS#11 token enforces a strict key boundary — private key bytes are never exposed to the SSH process. This is required for FIPS 140-3 and Common Criteria compliance.',
+    why: 'The PKCS#11 token enforces a strict key boundary — private key bytes are never exposed to the SSH process. Keeping keys inside a token is one way to limit what a compromised SSH server can leak; it does not by itself give FIPS 140-3 or Common Criteria certification.',
   },
 ]
 
@@ -87,8 +87,8 @@ const PHASES = [
   { label: 'TCP', note: 'Connection established', msgNum: null },
   { label: 'Version', note: 'SSH-2.0 banner exchange', msgNum: null },
   { label: 'KEXINIT', note: 'Algorithm negotiation', msgNum: 20 },
-  { label: 'KEX_ECDH_INIT', note: 'Client sends KEM/DH share', msgNum: 30 },
-  { label: 'KEX_ECDH_REPLY', note: 'Server sends reply + host sig', msgNum: 31 },
+  { label: 'KEX init', note: 'Client sends KEM/DH share', msgNum: 30 },
+  { label: 'KEX reply', note: 'Server sends reply + host sig', msgNum: 31 },
   { label: 'NEWKEYS', note: 'Switch to derived keys', msgNum: 21 },
   { label: 'SERVICE_REQUEST', note: 'Request ssh-userauth', msgNum: 5 },
   { label: 'USERAUTH_REQUEST', note: 'Client auth + signature', msgNum: 50 },
@@ -247,8 +247,10 @@ export function SshLearnSection() {
           </div>
           <p className="type-small text-muted-foreground mt-3 italic">
             RFC 4253 message numbers shown in monospace (50 and 52 are RFC 4252 numbers). Messages
-            30 and 31 carry the hybrid ML-KEM-768 + X25519 shares in PQC mode; RFC 10042 names them
-            KEX_HYBRID_INIT and KEX_HYBRID_REPLY for the ML-KEM hybrids.
+            30 and 31 carry the key shares, and their names depend on the method: KEX_ECDH_INIT and
+            KEX_ECDH_REPLY for the classical and NTRU Prime methods, KEX_HYBRID_INIT and
+            KEX_HYBRID_REPLY for the ML-KEM hybrids (RFC 10042), and KEX_KEM_INIT and KEX_KEM_REPLY
+            for ML-KEM alone (Internet-Draft).
           </p>
         </div>
       </LearnPanel>
@@ -332,6 +334,8 @@ export function SshLearnSection() {
             <span className="font-mono text-foreground">known_hosts</span>. The SSH CA signs host
             certificates; clients trust the CA key rather than individual host keys. This approach
             pairs well with HSM-backed CA keys to ensure the root authority is hardware-protected.
+            Both the certified key and the CA key need a post-quantum algorithm; OpenSSH 10.6p2
+            accepts <span className="font-mono">ssh-mldsa44-ed25519</span> for both.
           </p>
         </div>
       </LearnPanel>
@@ -354,7 +358,19 @@ export function SshLearnSection() {
             Stock OpenSSH 9.9 added the hybrid key exchange{' '}
             <span className="font-mono">mlkem768x25519-sha256</span>, and OpenSSH 10.0 made it the
             default (RFC 10042). That key-exchange support does not add the experimental
-            post-quantum host or user signatures shown here.
+            post-quantum host or user signatures shown here. For signatures, stock OpenSSH 10.6 has
+            one post-quantum key type, the hybrid{' '}
+            <span className="font-mono">ssh-mldsa44-ed25519</span>; create one with{' '}
+            <span className="font-mono">ssh-keygen -t mldsa44-ed25519</span> (
+            <a
+              href="https://www.openssh.org/txt/release-10.6"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              OpenSSH 10.6 release notes
+            </a>
+            ). For key exchange, see
             <a
               href="https://www.openssh.org/pq.html"
               target="_blank"

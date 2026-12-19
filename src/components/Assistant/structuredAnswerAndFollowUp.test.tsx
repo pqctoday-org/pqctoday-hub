@@ -104,6 +104,25 @@ describe('Track 4: structured comparison & steps rendering, copy, and persistenc
     expect(screen.getByTestId('assistant-comparison-stacked')).toBeTruthy()
   })
 
+  it('names the first column of a list table by its own heading, and copies it the same way', () => {
+    const list: AssistantDirect = {
+      ...SAMPLE_COMPARISON_DIRECT,
+      comparison: {
+        labelHeader: 'Product',
+        columns: ['PQC support, as recorded'],
+        rows: [{ label: 'Example product', cells: [{ value: 'Yes (ML-KEM)' }] }],
+      },
+    }
+    render(
+      <MemoryRouter>
+        <DirectAnswerBlock direct={list} />
+      </MemoryRouter>
+    )
+    expect(screen.getByRole('columnheader', { name: 'Product' })).toBeTruthy()
+    expect(screen.queryByRole('columnheader', { name: 'Attribute' })).toBeNull()
+    expect(formatDirectAnswerForCopy(list)).toContain('| Product | PQC support, as recorded |')
+  })
+
   it('renders numbered steps and separate checks with Hub links and formats both for copy', () => {
     render(
       <MemoryRouter>

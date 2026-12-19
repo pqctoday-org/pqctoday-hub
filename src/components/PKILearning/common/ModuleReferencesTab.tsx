@@ -297,7 +297,7 @@ export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
           <RelatedPanel title="Cited in this module" items={citedRows} onOpen={open} />
           <p className="mt-2 type-small text-muted-foreground">
             The documents this module&apos;s claims are drawn from. Each opens its entry in the
-            Library, the AI references or the Quantum references.
+            Library, the AI references, the Quantum references or Migrate.
           </p>
         </section>
       )}

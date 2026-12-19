@@ -608,7 +608,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1001,
+      "line": 1027,
       "field": "publicKeyBytes",
       "encoding": "raw-modulus",
       "value": 256,
@@ -619,7 +619,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1002,
+      "line": 1028,
       "field": "privateKeyBytes",
       "encoding": "pkcs1-der-sizing-example",
       "scope": "Illustrative key storage size. ASN.1 DER length varies with the particular RSA key.",
@@ -631,7 +631,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1010,
+      "line": 1036,
       "field": "publicKeyBytes",
       "encoding": "sec1-uncompressed",
       "value": 65,
@@ -642,7 +642,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1011,
+      "line": 1037,
       "field": "privateKeyBytes",
       "encoding": "raw-scalar",
       "value": 32,
@@ -653,7 +653,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1019,
+      "line": 1045,
       "field": "publicKeyBytes",
       "value": 1184,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -665,7 +665,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1020,
+      "line": 1046,
       "field": "privateKeyBytes",
       "value": 2400,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -677,7 +677,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1028,
+      "line": 1054,
       "field": "publicKeyBytes",
       "value": 1952,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -689,7 +689,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1029,
+      "line": 1055,
       "field": "privateKeyBytes",
       "value": 4032,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -701,7 +701,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1037,
+      "line": 1063,
       "field": "publicKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -711,7 +711,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1038,
+      "line": 1064,
       "field": "privateKeyBytes",
       "value": 64,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -721,7 +721,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1046,
+      "line": 1072,
       "field": "publicKeyBytes",
       "value": 56,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -731,7 +731,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1047,
+      "line": 1073,
       "field": "privateKeyBytes",
       "value": 64,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -3040,7 +3040,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
-      "line": 76,
+      "line": 143,
       "field": "publicKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -3050,7 +3050,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
-      "line": 88,
+      "line": 155,
       "field": "publicKeyBytes",
       "value": 1190,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -3060,7 +3060,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
-      "line": 99,
+      "line": 166,
       "field": "publicKeyBytes",
       "value": 1216,
       "units": "bytes (field-name claim; encoding scope requires review)",

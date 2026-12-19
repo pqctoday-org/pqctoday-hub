@@ -426,7 +426,7 @@ describe('FIPS landscape — Hub data contract', () => {
       const claim = FIPS_FRESHNESS_CLAIMS.find(
         (c) => c.id === 'cert-module-pqc-level3-certificates'
       )
-      expect(claim?.claim).toContain('#5282, #5450, #5497, #5503')
+      expect(claim?.claim).toContain('#5282, #5450, #5497, #5503, #5567, #5588')
       expect(claim?.claim).not.toMatch(/712|in total/)
     })
   })
@@ -476,6 +476,26 @@ describe('FIPS level planner', () => {
     click('Check my plan')
     expect(screen.getByText(/published CMVP algorithm transition/)).toBeInTheDocument()
     expect(screen.getByText(/queue position, not evidence/)).toBeInTheDocument()
+  })
+
+  it('requires tenant-partition inside the hardware boundary for a multi-tenant cloud HSM', () => {
+    wrap(<FipsLevelPlanner config={{ scenario: 'cloud-partition' }} />)
+    click('Appliance hardware')
+    click('Firmware')
+    click('Crypto library')
+    click(/No separate level/)
+    click(/Entropy source is inside the module boundary/)
+    click(/CAVP algorithm validations/)
+    click(/Self-tests for each PQC algorithm/)
+    click(/module’s ESV evidence/)
+    click(/UPDT if each of the five change ratios/)
+    click(/operated in the approved mode described in its Security Policy/)
+    click('Check my plan')
+    expect(screen.getByText(/Tenant partition is missing/)).toBeInTheDocument()
+
+    click('Tenant partition')
+    click('Check my plan')
+    expect(screen.getByText(/5 of 5 decisions defensible for/)).toBeInTheDocument()
   })
 
   it('accepts Level 2 for a host library only with stated assumptions', () => {

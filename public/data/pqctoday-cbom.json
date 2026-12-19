@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:7529ecca-ae0a-4056-bca5-5fa342b4455b",
+  "serialNumber": "urn:uuid:e3767a5a-20c3-4754-b4bd-8fb611ad6701",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-11T00:00:00.000Z",
+    "timestamp": "2026-12-19T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",
@@ -394,7 +394,6 @@
       "name": "Bouncy Castle C# .NET",
       "version": "2.7.0",
       "purl": "pkg:nuget/BouncyCastle.Cryptography",
-      "cpe": "cpe:2.3:a:bouncycastle:bc-csharp:-:*:*:*:*:*:*:*",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
@@ -446,7 +445,7 @@
       "name": "Bouncy Castle Java",
       "version": "1.86",
       "purl": "pkg:maven/org.bouncycastle/bcprov-jdk18on",
-      "cpe": "cpe:2.3:a:bouncycastle:bc-java:-:*:*:*:*:*:*:*",
+      "cpe": "cpe:2.3:a:bouncycastle:legion-of-the-bouncy-castle-java-crytography-api:1.36:*:*:*:*:*:*:*",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
@@ -550,9 +549,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "b8665420dd847d8f",
+      "bom-ref": "03741eb8fb8e281b",
       "name": "OpenSSL",
-      "version": "4.0.0",
+      "version": "4.1.1",
       "purl": "pkg:github/openssl/openssl",
       "cpe": "cpe:2.3:a:openssl:openssl:-:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -1120,7 +1119,6 @@
       "name": "liboqs-rust (oqs crate)",
       "version": "0.11.0",
       "purl": "pkg:cargo/oqs",
-      "cpe": "cpe:2.3:a:openquantumsafe:liboqs:-:*:*:*:*:*:*:*",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
@@ -2357,9 +2355,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "246930985f515fbd",
+      "bom-ref": "9ea4c574b8cd90fc",
       "name": "rustls",
-      "version": "0.23.40",
+      "version": "0.23.49",
       "purl": "pkg:github/rustls/rustls",
       "cpe": "cpe:2.3:a:rustls_project:rustls:0.1.0:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -2517,19 +2515,19 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "344a4833728b3a84",
+      "bom-ref": "51db2466bcb5a4f0",
       "name": "strongSwan",
-      "version": "6.1.0",
+      "version": "6.2.0",
       "purl": "pkg:github/strongswan/strongswan",
       "cpe": "cpe:2.3:a:strongswan:strongswan:2.1.2:*:*:*:*:*:*:*",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
-          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
           "primitive": "other"
         }
       },
-      "description": "strongSwan 6.0.0+ supports ML-KEM-512/768/1024 (FIPS 203; proposal keywords mlkem512/mlkem768/mlkem1024) as IKEv2 key exchanges via the botan (3.6.0+), wolfssl (5.7.4+), openssl (AWS-LC 1.37.0+; OpenSSL 3.5+ since 6.0.2) and ml plugins, combinable with classic (EC)DH via multiple key exchanges (RFC 9370 keX_ proposals over RFC 9242 IKE_INTERMEDIATE). First-party release notes through 6.0.7 document no ML-DSA or other PQC signature authentication; IKEv2 authentication remains PSK/RSA/ECDSA.",
+      "description": "strongSwan 6.0.0+ supports ML-KEM-512/768/1024 (FIPS 203; proposal keywords mlkem512/mlkem768/mlkem1024) as IKEv2 key exchanges via the botan (3.6.0+), wolfssl (5.7.4+), openssl (AWS-LC 1.37.0+; OpenSSL 3.5+ since 6.0.2) and ml plugins, combinable with classic (EC)DH via multiple key exchanges (RFC 9370 keX_ proposals over RFC 9242 IKE_INTERMEDIATE). strongSwan 6.2.0 adds ML-DSA (FIPS 204) in X.509 certificates and IKEv2 authentication through the botan, ml, openssl and wolfssl plugins, and composite keys and signatures in the style of RFC 10073 through the compsigs plugin. Its release notes do not list SLH-DSA.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -2620,9 +2618,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "0b2aeba5c2915600",
+      "bom-ref": "9a08b13ca21d8ced",
       "name": "OpenSSH",
-      "version": "10.6p1",
+      "version": "10.6p2",
       "purl": "pkg:github/openssh/openssh-portable",
       "cpe": "cpe:2.3:a:openbsd:openssh:-:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -2726,9 +2724,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "a0fae9c332212fbb",
+      "bom-ref": "d892119a13a58c8e",
       "name": "liboqs",
-      "version": "0.16.0",
+      "version": "0.17.0",
       "purl": "pkg:github/open-quantum-safe/liboqs",
       "cpe": "cpe:2.3:a:openquantumsafe:liboqs:0.10.1:-:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -3394,6 +3392,7 @@
       "bom-ref": "dce9841441c7b2ce",
       "name": "Cloudflare CIRCL",
       "version": "v1.6.5",
+      "purl": "pkg:github/cloudflare/circl",
       "cpe": "cpe:2.3:a:cloudflare:circl:1.3.3:*:*:*:*:go:*:*",
       "manufacturer": {
         "name": "Cloudflare Inc."
@@ -3581,8 +3580,8 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "ddd467734f723e05",
-      "name": "Keyfactor AgileSec Analytics",
+      "bom-ref": "6d998669158a0b2b",
+      "name": "Keyfactor AgileSec",
       "version": "2026 Release (SaaS available)",
       "cryptoProperties": {
         "assetType": "related-crypto-material"
@@ -3591,7 +3590,7 @@
       "externalReferences": [
         {
           "type": "website",
-          "url": "https://www.keyfactor.com/products/agilesec-analytics/"
+          "url": "https://www.keyfactor.com/products/cryptographic-discovery-inventory/"
         }
       ],
       "properties": [
@@ -3609,7 +3608,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "Yes (Trusted)"
+          "value": "No FIPS 140 module validation stated; FedRAMP Moderate authorization (August 2025) is not a FIPS 140 validation"
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -8037,6 +8036,59 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "2c012d96e44ab211",
+      "name": "Libreswan",
+      "version": "5.4.2",
+      "purl": "pkg:github/libreswan/libreswan",
+      "cpe": "cpe:2.3:a:libreswan:libreswan:3.5:*:*:*:*:*:*:*",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Libreswan 5.4 (August 13, 2026) added ML-KEM-768 in the IKE_SA_INIT and IKE_INTERMEDIATE exchanges. Use 5.4.2 or later: 5.4 and 5.4.1 let a connection skip the IKE_INTERMEDIATE round and fall back to a classical exchange (CVE-2026-115846, fixed in 5.4.2 on Nov 16, 2026). Postquantum Preshared Key (PPK) support dates from v3.23 (January 25, 2018), and PPK in the INTERMEDIATE exchange from v5.2 (Feb 26, 2025).",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/libreswan/libreswan"
+        },
+        {
+          "type": "website",
+          "url": "https://libreswan.org/man/ipsec.conf.5.html"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "libreswan"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "VPN and IPsec Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No (FIPS mode via NSS/OpenSSL)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "60"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "0f87c19bc8c16561",
       "name": "hash-sigs",
       "purl": "pkg:github/cisco/hash-sigs",
@@ -8368,6 +8420,58 @@
         {
           "name": "pqctoday:confidence_score",
           "value": "75"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "2dd02d22df2ca02f",
+      "name": "TianoCore EDK2 (UEFI Firmware)",
+      "version": "edk2-stable202611",
+      "purl": "pkg:github/tianocore/edk2",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "TianoCore EDK2 CryptoPkg added ML-DSA support to BaseCryptLib in July 2026 (commit \"CryptoPkg/BaseCryptLib: Add ML-DSA Support\"), with ML-DSA-87 among the variants it names; it first shipped in stable tag edk2-stable202608 and is also in edk2-stable202611. This is a crypto-library API; the source does not state that UEFI Secure Boot image verification uses ML-DSA.",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/tianocore/edk2"
+        },
+        {
+          "type": "website",
+          "url": "https://www.tianocore.org"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "tianocore-edk2-uefi-firmware"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Secure Boot and Firmware Security"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "60"
         }
       ]
     },
@@ -10256,9 +10360,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "edcba35a42d4c90b",
+      "bom-ref": "b5cbcc612702f679",
       "name": "OpenVPN",
-      "version": "2.7.8",
+      "version": "2.7.10",
       "purl": "pkg:github/OpenVPN/openvpn",
       "cpe": "cpe:2.3:a:openvpn:openvpn:-:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -26794,7 +26898,6 @@
       "name": "CIRCL",
       "version": "1.6.x",
       "purl": "pkg:github/cloudflare/circl",
-      "cpe": "cpe:2.3:a:cloudflare:circl:1.3.3:*:*:*:*:go:*:*",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
@@ -27183,9 +27286,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "7fb6ab45a68f3eff",
+      "bom-ref": "6c8001984c4b3f2c",
       "name": "OpenSSL 3.5.0",
-      "version": "3.5.0",
+      "version": "3.5.10",
       "purl": "pkg:github/openssl/openssl",
       "cpe": "cpe:2.3:a:openssl:openssl:3.5.0:-:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -32078,7 +32181,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "No"
+          "value": "Yes (FIPS 140-3 L1 CMVP #5609, #5618 — ML-KEM, ML-DSA, SLH-DSA)"
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -37651,11 +37754,11 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
-          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
           "primitive": "other"
         }
       },
-      "description": "strongSwan 6.0.7 patched by pqctoday-hsm (strongswan-pqc.patch, strongswan-pqc-supplement.patch, strongswan-pqc-slhdsa.patch, plus a PKCS#11 plugin patch) to add post-quantum IKEv2 AUTHENTICATION on top of upstream's ML-KEM key exchange. The patches introduce KEY_ML_DSA_44/65/87 and SIGN_ML_DSA_44/65/87 to libstrongswan's key-type and signature-scheme enums, the id-ml-dsa-* OIDs, and proposal keywords (mldsa65 / ike:mldsa65); private keys stay in a softhsmv3 PKCS#11 v3.2 token and are never exported. UPSTREAM strongSwan does NOT ship this -- those enum values do not exist in 6.0.7 and its first-party release notes document ML-KEM key exchange only, with IKEv2 authentication remaining PSK/RSA/ECDSA. See the separate `strongswan` row for the upstream product; this row is the fork.",
+      "description": "strongSwan patched by pqctoday-hsm. Since December 2026 the plugin folder is based on strongSwan 6.2.0, whose own pkcs11 plugin already ships ML-DSA; on top of it the fork adds ML-KEM key exchange through the token (C_EncapsulateKey and C_DecapsulateKey), SLH-DSA-SHA2 (128s/192s/256s), Ed448 and Ed25519 signatures, and a token login for the browser build. Private keys stay in a softhsmv3 PKCS#11 v3.2 token and are never exported. The older sandbox flow still builds on strongSwan 6.0.7 with the legacy patch set, which added ML-DSA and SLH-DSA IKEv2 authentication before upstream had ML-DSA. See the separate `strongswan` row for the upstream product; this row is the fork.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -40238,8 +40341,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "7bfde1570c57d298",
+      "bom-ref": "836eb6f772ea2e81",
       "name": "D2L Brightspace",
+      "version": "LTI 1.3 (integration standard; Brightspace product version not stated)",
       "manufacturer": {
         "name": "D2L Corporation"
       },
@@ -41043,8 +41147,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "ee248d477bea1ac3",
+      "bom-ref": "ea979be79f620c1b",
       "name": "SyngularID Múltipla",
+      "version": "1.1",
       "manufacturer": {
         "name": "AC SyngularID Múltipla"
       },
@@ -41089,6 +41194,7 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material"
       },
+      "description": "The document states post-quantum ciphers (PQC) and hybrid PQC will be added as soon as the CA/Browser Forum standardizes PQC parameters for the Web PKI. No specific algorithms are named and no current PQC support is stated.",
       "externalReferences": [],
       "properties": [
         {
@@ -41727,8 +41833,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "8ce1e56c267c7a8e",
+      "bom-ref": "c638b64a7d3fd706",
       "name": "Safeweb RFB",
+      "version": "7.1",
       "manufacturer": {
         "name": "Safeweb AC Repository"
       },
@@ -41751,7 +41858,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "false"
+          "value": "FIPS 140-2 level 3 cryptographic module for key generation (v2 certification chains); INMETRO-certified module"
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -43194,6 +43301,992 @@
         {
           "name": "pqctoday:fips_validated",
           "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "1d4a76382039ce76",
+      "name": "PCert",
+      "manufacturer": {
+        "name": "Data-Warehouse GmbH"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://pcert.com"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "PCert"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Discovery Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "38b2e7a8c38c4bb4",
+      "name": "DataKrypto FHEnom for AI",
+      "manufacturer": {
+        "name": "DataKrypto"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Page claims FHEnom for AI's encryption is \"quantum-resistant by mathematical design\" with no NIST retrofit required and labels Tier 4 \"QUANTUM SAFE\". No PQC algorithms (ML-KEM, ML-DSA, etc.) are named; marketing page only.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "DataKrypto-FHEnom-for-AI"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "AI/ML Security Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 Validated (no further details stated)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ed2694bf222bab1c",
+      "name": "ACS ACOSJ-P",
+      "manufacturer": {
+        "name": "Advanced Card Systems Ltd."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "ACS-ACOSJ-P"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Smart Cards & Secure Elements"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "c5483a84e0c08be9",
+      "name": "BAE Systems RAD750",
+      "manufacturer": {
+        "name": "BAE Systems plc"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "BAE-Systems-RAD750"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "e634deef07a64216",
+      "name": "cert-manager",
+      "manufacturer": {
+        "name": "Cloud Native Computing Foundation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "cert-manager"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Certificate Lifecycle Management"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "6a6320e3d748d944",
+      "name": "x509-certificate-exporter",
+      "manufacturer": {
+        "name": "Enix"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "x509-certificate-exporter"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Certificate Lifecycle Management"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "e5559850b493393e",
+      "name": "Frontgrade Gaisler GR740",
+      "version": "Silicon revision 1 (flight silicon)",
+      "manufacturer": {
+        "name": "Frontgrade Gaisler AB"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Frontgrade-Gaisler-GR740"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "110af63603c53cb8",
+      "name": "fhe.rs",
+      "manufacturer": {
+        "name": "fhe.rs project"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "fhe-rs"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "3c6c85ac5d4e9863",
+      "name": "Cloudflare 1.1.1.1 DNS Resolver",
+      "manufacturer": {
+        "name": "Cloudflare Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "1.1.1.1 now validates DNSSEC signatures made with ML-DSA-44 (DNSSEC algorithm number 18). When the authenticated DS RRset contains a post-quantum algorithm record, it requires at least one valid ML-DSA-44 path and does not fall back to conventional signatures. Authoritative signing and registrar DS support are the next planned steps.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Cloudflare-1-1-1-1-DNS-Resolver"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "DNS Security"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "56193df1c326ca4a",
+      "name": "Azure Integrated HSM",
+      "manufacturer": {
+        "name": "Microsoft Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Azure-Integrated-HSM"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cloud Hardware Security Module (HSM)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ac2567ebe98170a3",
+      "name": "NVIDIA BlueField DPU",
+      "version": "BlueField-4",
+      "manufacturer": {
+        "name": "Nvidia Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "NVIDIA-BlueField-DPU"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "3f358eaf7e01a492",
+      "name": "Marvell OCTEON 10 DPU",
+      "manufacturer": {
+        "name": "Marvell Technology Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Marvell-OCTEON-10-DPU"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "003bf7a8e798f972",
+      "name": "AMD Pensando PenTrust Security Module",
+      "manufacturer": {
+        "name": "Advanced Micro Devices Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "AMD-Pensando-PenTrust-Security-Module"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "6d2b14ef3c53c2fb",
+      "name": "Azure Boost",
+      "manufacturer": {
+        "name": "Microsoft Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Azure-Boost"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "713319232f62ae13",
+      "name": "IBM Offline Signing Orchestrator",
+      "manufacturer": {
+        "name": "IBM Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "IBM-Offline-Signing-Orchestrator"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Asset Custody"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "f64275e7b904e0d2",
+      "name": "Turnkey",
+      "manufacturer": {
+        "name": "Turnkey Global, Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Turnkey"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Asset Custody"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "439879d231c53de0",
+      "name": "Coinbase Developer Platform Wallets",
+      "manufacturer": {
+        "name": "Coinbase Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Coinbase-Developer-Platform-Wallets"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Asset Custody"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "3c75efadbd53071a",
+      "name": "GitHub Secret Protection",
+      "manufacturer": {
+        "name": "GitHub Inc. (Microsoft)"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "GitHub-Secret-Protection"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Supply Chain & DevSecOps"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "6ef23a06f0e1f336",
+      "name": "Tenderly",
+      "manufacturer": {
+        "name": "Tenderly, Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Tenderly"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Blockchain & DLT Protocols"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "83f77dcf0249c656",
+      "name": "ETHFALCON",
+      "manufacturer": {
+        "name": "ZKNox"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "Falcon",
+          "primitive": "hash"
+        }
+      },
+      "description": "Implements Falcon-512 (NIST round 3 compliant), ETHFALCON (keccak instead of SHAKE) and EPERVIER (Falcon with recovery) as Solidity verifiers, with Python and C signers. Experimental branch adds Falcon-1024. Tested against 100 NIST KATs. Marked experimental, not audited, not for production.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "ETHFALCON"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Blockchain & DLT Protocols"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "9106c5660cd07e2a",
+      "name": "ETHDILITHIUM",
+      "manufacturer": {
+        "name": "ZKNox"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Implements two DILITHIUM versions: the NIST-standardized ML-DSA (44/65/87) and ETHDilithium, tuned for the EVM with a cheaper hash function. Solidity verifier plus Python signer; verified on Sepolia testnet. Experimental, unaudited; \"DO NOT USE IN PRODUCTION\".",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "ETHDILITHIUM"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Blockchain & DLT Protocols"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "8e9723d1a5d87706",
+      "name": "AWS Nitro Enclaves",
+      "manufacturer": {
+        "name": "Amazon Web Services Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "AWS-Nitro-Enclaves"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Confidential Computing"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "2d8e5e08671dbc55",
+      "name": "NXP MIFARE DESFire EV3",
+      "version": "Hardware/IC software release A1.A05 (MIFARE DESFire software 3.0); Security Target Lite Rev. 2.4",
+      "manufacturer": {
+        "name": "NXP Semiconductors N.V."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "NXP-MIFARE-DESFire-EV3"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Smart Cards & Secure Elements"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "606e40925749f685",
+      "name": "Deno",
+      "version": "2.9",
+      "manufacturer": {
+        "name": "Deno Land Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Deno"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Application Servers"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "c9f2db5308ea6d7a",
+      "name": "Bun",
+      "manufacturer": {
+        "name": "Anthropic"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Bun v1.4.0 adds NIST PQC algorithms to crypto.subtle: ML-DSA (FIPS 204) sign/verify at 44/65/87 and ML-KEM (FIPS 203) at 768/1024 via encapsulateBits/Key and decapsulateBits/Key. node:crypto supports ml-dsa-44/65/87 and ml-kem-768/1024 keygen, sign/verify and key import. ML-KEM-512 and SLH-DSA are not yet available.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Bun"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Application Servers"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
         },
         {
           "name": "pqctoday:algorithm_source",

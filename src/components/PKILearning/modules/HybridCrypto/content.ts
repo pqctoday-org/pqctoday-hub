@@ -10,9 +10,9 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'hybrid-crypto',
-  version: '1.4.0',
-  lastReviewed: '2026-12-18',
-  lastEdited: '2026-12-18',
+  version: '1.4.1',
+  lastReviewed: '2026-12-19',
+  lastEdited: '2026-12-19',
 
   standards: [
     getStandard('FIPS 203'),
@@ -154,6 +154,7 @@ export const content: ModuleContent = {
     getStandard('AWS-PQ-Readiness-Confidentiality'),
     getStandard('BoringSSL-xwing-h'),
     getStandard('AWS-LC-v5-12-0-Release'),
+    getStandard('rustls-0-23-49-Release'),
     getStandard('rustls-0-23-46-Release'),
     getStandard('rustls-0-23-27-Release'),
     getStandard('NSS-3-132-Release-Notes'),

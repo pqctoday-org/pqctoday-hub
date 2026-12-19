@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { productDocumentLink } from './productDocumentsData'
 import type { SearchChunk } from '@/services/search/SearchIndex'
 
 /**
@@ -64,6 +65,15 @@ export function chunkToRoute(chunk: SearchChunk): string {
     case 'quantum-references': {
       const ref = (metadata?.referenceId as string | undefined) ?? ''
       return ref ? `/quantum?id=${encodeURIComponent(`QT:${ref}`)}` : '/quantum'
+    }
+
+    // A product or vendor page opens its Migrate record.
+    case 'migrate-documents': {
+      const product = (metadata?.productId as string | undefined) ?? ''
+      const vendor = (metadata?.vendorId as string | undefined) ?? ''
+      return product || vendor
+        ? productDocumentLink({ productId: product, vendorId: vendor })
+        : '/migrate'
     }
 
     // The Events list (2026-12-11): a section of the Timeline page, opened at the edition.
@@ -291,6 +301,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   'governance-maturity': 'Governance Maturity',
   'ai-references': 'AI References',
   'quantum-references': 'Quantum References',
+  'migrate-documents': 'Product Pages',
   events: 'Events',
   patents: 'Patents',
   personas: 'Personas',

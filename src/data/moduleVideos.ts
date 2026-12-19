@@ -105,6 +105,171 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
       { startSeconds: 887, title: 'Digests, symmetric KCVs, attestation and governance' },
     ],
   },
+  'quantum-threats': {
+    youtubeId: 'dD2Hl3_11TQ',
+    title: "Quantum Threats Explained: Shor's Algorithm, Grover's Limit & HNDL Timelines",
+    summary:
+      "Shor's and Grover's algorithms, logical qubit estimates, Harvest Now Decrypt Later vs Forge Later timelines, and risk prioritization.",
+    durationSeconds: 1110,
+    chapters: [
+      { startSeconds: 0, title: 'Qubits, interference, and the AI boundary' },
+      { startSeconds: 116, title: "Shor's period-finding versus Grover's serial search" },
+      { startSeconds: 270, title: 'CRQC forecasts versus regulatory deadlines' },
+      { startSeconds: 416, title: 'Harvest Now, Decrypt Later versus Forge Later' },
+      { startSeconds: 506, title: 'Step 1 · Security degradation and curve-specific qubits' },
+      {
+        startSeconds: 660,
+        title: 'Steps 2 & 3 · Vulnerability Matrix, KATs, and Key Size Analyzer',
+      },
+      { startSeconds: 777, title: 'Steps 4 & 5 · HNDL Mosca deadlines and HNFL rotation' },
+      { startSeconds: 879, title: 'Step 6 · CRQC progress evidence across modalities' },
+      { startSeconds: 958, title: 'Step 7 · RSA-2048 qubits versus runtime and action plan' },
+    ],
+  },
+  'pqc-101': {
+    youtubeId: 'XZ7b_K7zZis',
+    title: 'Post-Quantum Cryptography 101: Why Public-Key Encryption Is Changing',
+    summary:
+      'How quantum computers threaten RSA and ECC, how NIST FIPS 203-205 replace them, 2026 migration deadlines, and the first six actions.',
+    durationSeconds: 1490,
+    chapters: [
+      { startSeconds: 0, title: "Why PQC? Shor's algorithm, HNDL and signature forgery" },
+      { startSeconds: 208, title: 'The building blocks: symmetric, hashes, signatures and KEMs' },
+      {
+        startSeconds: 388,
+        title: "What's changing: NIST FIPS 203, 204, 205 and the three families",
+      },
+      { startSeconds: 625, title: 'Why the pace changed in 2026: mandates and the AI boundary' },
+      { startSeconds: 768, title: 'The global timeline, sector urgency and interim hardening' },
+      { startSeconds: 919, title: 'Workshop Step 1 · Is my data exposed?' },
+      { startSeconds: 1005, title: 'Workshop Step 2 · Which locks break?' },
+      { startSeconds: 1095, title: 'Workshop Step 3 · See the replacement work' },
+      { startSeconds: 1205, title: 'Workshop Step 4 · Which deadline applies to me?' },
+      {
+        startSeconds: 1335,
+        title: 'Workshop Step 5 · The first six actions and real-world scenarios',
+      },
+    ],
+  },
+  'hybrid-crypto': {
+    youtubeId: 'JJSIkjT7sVI',
+    title: 'Hybrid & Composite Cryptography: Combining Classical and Post-Quantum Security',
+    summary:
+      'Hybrid KEMs (RFC 10024), HPKE and PKCS#11 APIs, composite X.509 signatures (RFC 10073), FIPS 140-3 rules, and DER certificate inspection.',
+    durationSeconds: 1410,
+    chapters: [
+      { startSeconds: 0, title: 'Why hybrid, its risks, and who mandates it' },
+      {
+        startSeconds: 161,
+        title: 'Step 1 · Key sizes, bandwidth, and FIPS 203 implicit rejection',
+      },
+      { startSeconds: 342, title: 'Step 2 · Combiners, RFC 10024 order, and FIPS 140-3 IG D.S' },
+      { startSeconds: 547, title: 'Step 3 · HPKE, draft-06, and PKCS#11 v3.2 vs v3.3 HSM custody' },
+      { startSeconds: 747, title: 'Step 4 · Hybrid signature spectrums and non-separability' },
+      {
+        startSeconds: 888,
+        title: 'Steps 5 & 6 · Hybrid CAs, RFC 10073 composite, and legacy-compatible certs',
+      },
+      {
+        startSeconds: 1019,
+        title: 'Step 6 · KEM certificates, TLS independence, and historical Chameleon',
+      },
+      { startSeconds: 1144, title: 'Learn · HSM composite signing and protocol design principles' },
+      {
+        startSeconds: 1266,
+        title: 'Step 7 · Inspect & Compare, IETF DER vectors, and OpenSSL limits',
+      },
+    ],
+  },
+  'tls-basics': {
+    youtubeId: 'UrwRtb_ODn4',
+    title: 'TLS 1.3 & Post-Quantum Networking: Hybrid Handshakes, Sizes & Downgrade Defense',
+    summary:
+      'TLS 1.3 handshake anatomy (RFC 9846), X25519MLKEM768 key exchange, post-quantum certificate chain budgets, and downgrade protections.',
+    durationSeconds: 1270,
+    chapters: [
+      { startSeconds: 0, title: 'Why TLS 1.3 Is Your First Post-Quantum Upgrade' },
+      { startSeconds: 130, title: 'Inside the 1-RTT Handshake and Key-Share Buffers' },
+      { startSeconds: 257, title: 'Three Axes — Key Exchange, Authentication, and AEAD Suites' },
+      { startSeconds: 389, title: 'The HKDF Key Schedule and HelloRetryRequest' },
+      { startSeconds: 506, title: 'TCP initcwnd, Merkle Tree Certificates, and ECH Limits' },
+      { startSeconds: 685, title: 'Steps 1 & 2 · Simulate and Configure TLS Parameters' },
+      { startSeconds: 830, title: 'Step 3 · Cipher Suite Comparison Across Runs' },
+      { startSeconds: 910, title: 'Step 4 · Captured CertificateVerify Check in SoftHSM3' },
+      { startSeconds: 1029, title: 'Step 5 · Quantum Downgrade Attacks, PQ Lock, and Continuity' },
+      { startSeconds: 1169, title: 'Server Configs, Probing Live Endpoints, and Next Steps' },
+    ],
+  },
+  'arch-quantum-impact': {
+    youtubeId: 'mjJsdUGXbTA',
+    title: 'Architecture & Quantum Impact: Blast Radius, Strangler Fig & Trust Hardware',
+    summary:
+      'Enterprise PQC blast radius across KMS, HSMs, TLS, PKI, tokens, and storage, Strangler Fig migration patterns, and root-of-trust selection.',
+    durationSeconds: 1370,
+    chapters: [
+      { startSeconds: 0, title: 'Why twenty-year architecture outlives algorithms' },
+      { startSeconds: 160, title: 'HSM maturity tiers and KMS envelope re-encryption' },
+      { startSeconds: 365, title: 'Measured TLS, VPN and UDP bytes — zero fake latencies' },
+      { startSeconds: 504, title: 'PKI hierarchies, published RFCs, code signing and tokens' },
+      { startSeconds: 656, title: 'Workshop Steps 1 to 3 · Impact cards, skills and action plan' },
+      { startSeconds: 751, title: 'Workshop Step 4 · Nine-item exposure checklist vs real ADRs' },
+      { startSeconds: 820, title: 'Flagship Step 5 · Strangler Fig gateway, mesh and PKCS#11' },
+      {
+        startSeconds: 978,
+        title: 'Flagship Step 6 (Part A) · Roots of trust: TPM, Caliptra and Tessera',
+      },
+      {
+        startSeconds: 1132,
+        title: 'Flagship Step 6 (Part B) · HSMs, TEEs, DPUs and how they combine',
+      },
+      { startSeconds: 1289, title: 'Exercises and decisions to verify with your own tools' },
+    ],
+  },
+  'homomorphic-encryption': {
+    youtubeId: 'HkyRBh3lwDQ',
+    title: 'Homomorphic Encryption & HSM Key Custody: BFV, CKKS, TFHE & Oracle Defenses',
+    summary:
+      'Computing on encrypted data with BFV, BGV, CKKS, and TFHE, HSM seed custody and streamed evaluation keys, and CKKS noise-flooding controls.',
+    durationSeconds: 1310,
+    chapters: [
+      { startSeconds: 0, title: 'Encrypting data in use: mathematics vs enclaves' },
+      { startSeconds: 185, title: 'Leveled vs bootstrapped FHE: BFV, BGV, CKKS and TFHE' },
+      { startSeconds: 344, title: 'Step 1 · Noise budget, scaling and data-oblivious circuits' },
+      { startSeconds: 513, title: 'Standards, compliance claims, libraries and transciphering' },
+      { startSeconds: 688, title: 'Advanced custody · 32-byte HSM seed and streamed keys' },
+      { startSeconds: 854, title: 'The Li–Micciancio CKKS oracle attack and noise flooding' },
+      { startSeconds: 999, title: '31.5 MB key-switching rotation and threshold custody limits' },
+      { startSeconds: 1148, title: '32,768-slot credit-scoring benchmark and Hub action plan' },
+    ],
+  },
+  'pqc-hw-acceleration': {
+    youtubeId: '_s83LyArv8Q',
+    title: 'PQC Hardware Acceleration: CPU SIMD, FPGA, GPU Batching & Silicon Roots of Trust',
+    summary:
+      'NTT and Keccak bottlenecks, measured CPU, FPGA, and GPU post-quantum benchmarks, side-channel masking costs, and offload bottlenecks.',
+    durationSeconds: 1690,
+    chapters: [
+      { startSeconds: 0, title: 'Where post-quantum signature time actually goes' },
+      { startSeconds: 136, title: 'Step 1 · Seven acceleration models and CPU ISA asymmetry' },
+      { startSeconds: 279, title: 'Step 2 · Five primitives hardware actually speeds up' },
+      { startSeconds: 439, title: 'Arm core generations, AMD64 dispatch and software fixes' },
+      {
+        startSeconds: 573,
+        title: 'Step 3A · Seven-platform CPU and PKCS#11 v3.3 hybrid benchmark',
+      },
+      {
+        startSeconds: 718,
+        title: 'Step 3B · KV260 28.4x SLH-DSA FPGA vs AWS-LC NEON overtaking ML-DSA',
+      },
+      { startSeconds: 862, title: 'Step 4 · FPGA Limits Lab and multi-algorithm crypto agility' },
+      {
+        startSeconds: 1078,
+        title: 'Step 5 · Bus break-even, shared-engine p99 and GPU batch crossover',
+      },
+      { startSeconds: 1266, title: 'ASICs, Caliptra Adams Bridge and side-channel masking costs' },
+      { startSeconds: 1516, title: 'i.MX95 NPU desk study, 23-bit limb math and buyer checklist' },
+    ],
+  },
 }
 
 /** Look up a module's companion video entry, or `undefined` when the module has no video yet. */

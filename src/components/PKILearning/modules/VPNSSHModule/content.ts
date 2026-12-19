@@ -8,9 +8,9 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'vpn-ssh-pqc',
-  version: '1.0.1',
-  lastReviewed: '2026-12-18',
-  lastEdited: '2026-12-18',
+  version: '1.1.0',
+  lastReviewed: '2026-12-19',
+  lastEdited: '2026-12-19',
 
   // Expanded from a single line 2026-08-23. The one-line form is why the five
   // declarations below first landed in algorithms[] — an applier that looked for the
@@ -47,6 +47,8 @@ export const content: ModuleContent = {
     getStandard('RFC 9867'),
     getStandard('draft-ietf-ipsecme-ikev2-downgrade-prevention'),
     getStandard('RFC-7427'),
+    // Cited by the CNSA 2.0 section and the workshop's CNSA 2.0 option
+    getStandard('draft-guthrie-cnsa2-ipsec-profile-06'),
     getStandard('draft-ietf-ipsecme-pq-hybrid-auth'),
     // Cited by the Rosenpass section (Classic McEliece under review).
     getStandard('BSI-Hinweise-zu-aktuellen-Entwicklungen-um-Classic-McEliece'),
@@ -66,10 +68,19 @@ export const content: ModuleContent = {
     getStandard('OpenSSH-10.1-Release-Notes'), // client warnings for non-PQ key exchange
     getStandard('OpenSSH-10.4-Release-Notes'), // experimental ML-DSA44+Ed25519, off by default
     getStandard('OpenSSH-10.6-Release-Notes'), // ssh-mldsa44-ed25519 enabled
-    getStandard('OpenSSH-10.6p2-Release-Notes'), // allowed as CA signature algorithm
+    getStandard('OpenSSH-10.6p2-Release-Notes'), // allowed as CA signature algorithm; musl without PAM security fix
+    // Cited by "Who Ships Post-Quantum SSH Today"
+    getStandard('MD-0001'), // PuTTY change log
+    getStandard('MD-0002'), // WinSCP key exchange methods
+    getStandard('MD-0003'), // WinSCP version history
+    getStandard('MD-0004'), // GitHub SSH key exchange
+    getStandard('MD-0005'), // AWS Transfer Family security policies
+    getStandard('draft-liu-sshm-kem-userauth-00'), // early draft: KEM-based user sign-in
     getStandard('strongSwan-6-2-0-Release'), // ML-DSA and composite signatures in IKEv2
     getStandard('Libreswan-5-4-Release'), // ML-KEM-768 additional key exchange.
     getStandard('Rosenpass-0-2-3-Release'), // Rosenpass message sizes and primitives.
+    getStandard('ANSSI-PQC-SSH-Transition-v2'), // ANSSI-FT-116, advice on the SSHv2 transition
+    getStandard('X-509v3-ML-DSA-Certificates-for-the-Secure-Shell-SSH-Protoco'), // draft-rpe-ssh-x509-mldsa
   ],
 
   algorithms: [

@@ -2,26 +2,59 @@
 /**
  * Data-driven PQC City & World Infrastructure Globe reader.
  *
- * Answers questions about PQC City's 44 stories, 24 buildings, and 36 control rooms
- * (`src/components/World/*`) and the World Globe's 61 infrastructure layers, 72 routes,
- * and 652 sites (`src/data/worldSourcesData.ts`), returning grounded summaries and
+ * Answers questions about PQC City's stories, buildings and control rooms
+ * (`src/components/World/*`) and the World Globe's infrastructure layers, routes
+ * and sites (`src/data/worldSourcesData.ts`), returning grounded summaries and
  * deep-links (`/world?level=city&...`, `/world?level=globe&...`) without materializing
  * World places as site-wide `knowledge-core.json` records (World places stay on their
  * page only).
  */
-import { CITY_BUILDINGS, type CityBuilding } from '@/components/World/cityBuildings'
-import { CITY_ROOMS, type CityRoom } from '@/components/World/cityRooms'
-import { CITY_STORIES, STORY_KIND_LABEL, type CityStory } from '@/components/World/cityStories'
-import { vendors } from '@/data/vendorData'
-import {
-  evidenceState,
-  worldLayers,
-  worldRoutes,
-  worldSites,
-  type WorldLayer,
-  type WorldRoute,
-  type WorldSite,
-} from '@/data/worldSourcesData'
+import type { CityBuilding } from '@/components/World/cityBuildings'
+import type { CityRoom } from '@/components/World/cityRooms'
+import type { CityStory, StoryKind } from '@/components/World/cityStories'
+import type { WorldLayer, WorldRoute, WorldSite } from '@/data/worldSourcesData'
+import { ROUTE_ID_RE, SITE_ID_RE, WORLD_OR_CITY_CUE_RE } from './worldGate'
+
+/**
+ * The World and City records this reader answers from. They are not part of the Assistant worker's own file: the page
+ * loads them (`worldCityData.ts`) only when a question needs them and hands them to the worker as plain data.
+ */
+export interface WorldCityData {
+  buildings: CityBuilding[]
+  rooms: Record<string, CityRoom>
+  stories: CityStory[]
+  storyKindLabel: Record<StoryKind, string>
+  layers: WorldLayer[]
+  routes: WorldRoute[]
+  sites: WorldSite[]
+  /** Vendor id to display name, for the sites a vendor runs. */
+  vendorNames: Array<[string, string]>
+  /** Evidence state of each site and route id ('verified', 'place confirmed' or 'unverified'). */
+  evidence: Record<string, string>
+}
+
+interface Derived {
+  data: WorldCityData
+  vendorNameById: Map<string, string>
+  layerById: Map<string, WorldLayer>
+  roomToBuilding: Map<string, CityBuilding>
+}
+const derivedCache = new WeakMap<WorldCityData, Derived>()
+function derive(data: WorldCityData): Derived {
+  let d = derivedCache.get(data)
+  if (!d) {
+    const roomToBuilding = new Map<string, CityBuilding>()
+    for (const b of data.buildings) for (const r of b.rooms) if (!roomToBuilding.has(r)) roomToBuilding.set(r, b)
+    d = {
+      data,
+      vendorNameById: new Map(data.vendorNames),
+      layerById: new Map(data.layers.map((l) => [l.layerId, l])),
+      roomToBuilding,
+    }
+    derivedCache.set(data, d)
+  }
+  return d
+}
 
 /** The building a story belongs to (same rule as the City tour, kept here so
  *  the Assistant worker does not pull in the City tour's threat data). */
@@ -41,12 +74,6 @@ export interface WorldCityHit {
   rowExtract: string
 }
 
-const SITE_ID_RE = /\b(WS-\d{4})\b/i
-const ROUTE_ID_RE = /\b(WR-\d{3})\b/i
-
-const WORLD_OR_CITY_CUE_RE =
-  /\b(?:pqc\s+city|3d\s+city|world\s+city|city\s+view|city\s+stor(?:y|ies)|city\s+building|city\s+tour|control\s+room|world\s+globe|infrastructure\s+globe|on\s+the\s+globe|in\s+the\s+city|world\s+map|world\s+layer|world\s+site|world\s+route|submarine\s+cables?|undersea\s+cables?|ixps?|internet\s+exchange\s+points?)\b/i
-
 const STOP = new Set([
   'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'city', 'do', 'does', 'for', 'from',
   'globe', 'how', 'in', 'into', 'is', 'it', 'layer', 'layers', 'map', 'of', 'on', 'open', 'or',
@@ -58,33 +85,17 @@ function tokenize(text: string): string[] {
   return (text.toLowerCase().match(/[a-z0-9]{2,}/g) ?? []).filter((t) => !STOP.has(t))
 }
 
-const vendorNameById = new Map<string, string>(
-  vendors.map((v) => [v.vendorId, v.vendorDisplayName || v.vendorName])
-)
-
-const layerById = new Map<string, WorldLayer>(worldLayers.map((l) => [l.layerId, l]))
-
-const roomToBuilding = (() => {
-  const m = new Map<string, CityBuilding>()
-  for (const b of CITY_BUILDINGS) {
-    for (const r of b.rooms) {
-      if (!m.has(r)) m.set(r, b)
-    }
-  }
-  return m
-})()
-
 function ensurePeriod(text: string): string {
   const t = text.replace(/\s+/g, ' ').trim()
   if (!t) return ''
   return /[.!?]$/.test(t) ? t : `${t}.`
 }
 
-function formatSiteHit(site: WorldSite, coreIds: ReadonlySet<string>): WorldCityHit {
-  const layerLabel = layerById.get(site.layer)?.label ?? site.layer
+function formatSiteHit(d: Derived, site: WorldSite, coreIds: ReadonlySet<string>): WorldCityHit {
+  const layerLabel = d.layerById.get(site.layer)?.label ?? site.layer
   const operator =
-    (site.vendorId ? vendorNameById.get(site.vendorId) : '') || site.operator || 'Listed operator'
-  const ev = evidenceState(site.siteId)
+    (site.vendorId ? d.vendorNameById.get(site.vendorId) : '') || site.operator || 'Listed operator'
+  const ev = (d.data.evidence[site.siteId] ?? 'unverified')
   const scopeNote = site.illustrative
     ? 'Illustrative marker on the World Globe.'
     : `Evidence status: ${ev}.`
@@ -106,9 +117,9 @@ function formatSiteHit(site: WorldSite, coreIds: ReadonlySet<string>): WorldCity
   }
 }
 
-function formatRouteHit(route: WorldRoute): WorldCityHit {
-  const layerLabel = layerById.get(route.layer)?.label ?? route.layer
-  const ev = evidenceState(route.routeId)
+function formatRouteHit(d: Derived, route: WorldRoute): WorldCityHit {
+  const layerLabel = d.layerById.get(route.layer)?.label ?? route.layer
+  const ev = (d.data.evidence[route.routeId] ?? 'unverified')
   const scopeNote = route.illustrative
     ? 'Illustrative schematic corridor on the World Globe.'
     : `Evidence status: ${ev}.`
@@ -124,9 +135,9 @@ function formatRouteHit(route: WorldRoute): WorldCityHit {
   }
 }
 
-function formatLayerHit(layer: WorldLayer): WorldCityHit {
-  const siteCount = worldSites.filter((s) => s.layer === layer.layerId).length
-  const routeCount = worldRoutes.filter((r) => r.layer === layer.layerId).length
+function formatLayerHit(d: Derived, layer: WorldLayer): WorldCityHit {
+  const siteCount = d.data.sites.filter((s) => s.layer === layer.layerId).length
+  const routeCount = d.data.routes.filter((r) => r.layer === layer.layerId).length
   const counts = [
     siteCount ? `${siteCount} tracked site${siteCount === 1 ? '' : 's'}` : '',
     routeCount ? `${routeCount} corridor${routeCount === 1 ? '' : 's'}` : '',
@@ -144,10 +155,10 @@ function formatLayerHit(layer: WorldLayer): WorldCityHit {
   }
 }
 
-function formatStoryHit(story: CityStory, coreIds: ReadonlySet<string>): WorldCityHit {
-  const bldgId = storyBuilding(story, CITY_BUILDINGS)
-  const bldg = CITY_BUILDINGS.find((b) => b.id === bldgId)
-  const kindLabel = STORY_KIND_LABEL[story.kind]
+function formatStoryHit(d: Derived, story: CityStory, coreIds: ReadonlySet<string>): WorldCityHit {
+  const bldgId = storyBuilding(story, d.data.buildings)
+  const bldg = d.data.buildings.find((b) => b.id === bldgId)
+  const kindLabel = d.data.storyKindLabel[story.kind]
   const fixStep = story.steps.find((s) => s.phase === 'fix')
   const breachStep = story.steps.find((s) => s.phase === 'breach')
   const params = new URLSearchParams({ level: 'city' })
@@ -183,8 +194,8 @@ function formatStoryHit(story: CityStory, coreIds: ReadonlySet<string>): WorldCi
   }
 }
 
-function formatRoomHit(roomId: string, room: CityRoom): WorldCityHit {
-  const bldg = roomToBuilding.get(roomId)
+function formatRoomHit(d: Derived, roomId: string, room: CityRoom): WorldCityHit {
+  const bldg = d.roomToBuilding.get(roomId)
   const params = new URLSearchParams({ level: 'city' })
   if (bldg) params.set('building', bldg.id)
   params.set('room', roomId)
@@ -210,9 +221,9 @@ function formatRoomHit(roomId: string, room: CityRoom): WorldCityHit {
   }
 }
 
-function formatBuildingHit(b: CityBuilding): WorldCityHit {
-  const stories = CITY_STORIES.filter((s) => storyBuilding(s, CITY_BUILDINGS) === b.id)
-  const rooms = b.rooms.map((rid) => CITY_ROOMS[rid]?.title).filter(Boolean)
+function formatBuildingHit(d: Derived, b: CityBuilding): WorldCityHit {
+  const stories = d.data.stories.filter((s) => storyBuilding(s, d.data.buildings) === b.id)
+  const rooms = b.rooms.map((rid) => d.data.rooms[rid]?.title).filter(Boolean)
   const parts = [
     `PQC City "${b.name}" building holds ${b.useCaseIds.length} Industry Landscape use case${b.useCaseIds.length === 1 ? '' : 's'}`,
   ]
@@ -239,8 +250,10 @@ function formatBuildingHit(b: CityBuilding): WorldCityHit {
 
 export function queryWorldAndCity(
   question: string,
-  coreIds: ReadonlySet<string>
+  coreIds: ReadonlySet<string>,
+  data: WorldCityData
 ): WorldCityHit | null {
+  const d = derive(data)
   const q = String(question ?? '').trim()
   if (!q) return null
 
@@ -248,34 +261,34 @@ export function queryWorldAndCity(
   const siteMatch = SITE_ID_RE.exec(q)
   if (siteMatch) {
     const idUp = siteMatch[1].toUpperCase()
-    const site = worldSites.find((s) => s.siteId.toUpperCase() === idUp)
-    if (site) return formatSiteHit(site, coreIds)
+    const site = d.data.sites.find((s) => s.siteId.toUpperCase() === idUp)
+    if (site) return formatSiteHit(d, site, coreIds)
   }
   const routeMatch = ROUTE_ID_RE.exec(q)
   if (routeMatch) {
     const idUp = routeMatch[1].toUpperCase()
-    const route = worldRoutes.find((r) => r.routeId.toUpperCase() === idUp)
-    if (route) return formatRouteHit(route)
+    const route = d.data.routes.find((r) => r.routeId.toUpperCase() === idUp)
+    if (route) return formatRouteHit(d, route)
   }
 
   const qLow = q.toLowerCase()
 
   // 2. Exact City story title, room title, or World site legacyId match
-  for (const story of CITY_STORIES) {
+  for (const story of d.data.stories) {
     const stLow = story.title.toLowerCase()
     if (stLow.length >= 12 && qLow.includes(stLow)) {
-      return formatStoryHit(story, coreIds)
+      return formatStoryHit(d, story, coreIds)
     }
   }
-  for (const [roomId, room] of Object.entries(CITY_ROOMS)) {
+  for (const [roomId, room] of Object.entries(d.data.rooms)) {
     const rtLow = room.title.toLowerCase()
     if ((rtLow.length >= 14 && qLow.includes(rtLow)) || qLow.includes(roomId.toLowerCase())) {
-      return formatRoomHit(roomId, room)
+      return formatRoomHit(d, roomId, room)
     }
   }
-  for (const site of worldSites) {
+  for (const site of d.data.sites) {
     if (site.legacyId && site.legacyId.length >= 10 && qLow.includes(site.legacyId.toLowerCase())) {
-      return formatSiteHit(site, coreIds)
+      return formatSiteHit(d, site, coreIds)
     }
   }
 
@@ -299,9 +312,9 @@ export function queryWorldAndCity(
   }
 
   if (!wantsGlobe || wantsCity) {
-    for (const story of CITY_STORIES) {
-      const bldgId = storyBuilding(story, CITY_BUILDINGS)
-      const bldgName = CITY_BUILDINGS.find((b) => b.id === bldgId)?.name ?? ''
+    for (const story of d.data.stories) {
+      const bldgId = storyBuilding(story, d.data.buildings)
+      const bldgName = d.data.buildings.find((b) => b.id === bldgId)?.name ?? ''
       const hay = [
         story.id.replace(/_/g, ' '),
         story.title,
@@ -319,11 +332,11 @@ export function queryWorldAndCity(
         else if (hay.includes(t)) s += 1.5
       }
       if (/\bstor(?:y|ies)\b/i.test(q)) s += 1.5
-      if (s >= 3) consider(s, () => formatStoryHit(story, coreIds))
+      if (s >= 3) consider(s, () => formatStoryHit(d, story, coreIds))
     }
 
-    for (const [roomId, room] of Object.entries(CITY_ROOMS)) {
-      const bldg = roomToBuilding.get(roomId)
+    for (const [roomId, room] of Object.entries(d.data.rooms)) {
+      const bldg = d.roomToBuilding.get(roomId)
       const hay = [
         roomId.replace(/-/g, ' '),
         room.title,
@@ -340,10 +353,10 @@ export function queryWorldAndCity(
         else if (hay.includes(t)) s += 1.2
       }
       if (/\broom\b/i.test(q)) s += 2
-      if (s >= 3) consider(s, () => formatRoomHit(roomId, room))
+      if (s >= 3) consider(s, () => formatRoomHit(d, roomId, room))
     }
 
-    for (const b of CITY_BUILDINGS) {
+    for (const b of d.data.buildings) {
       const hay = `${b.id.replace(/-/g, ' ')} ${b.name} ${b.useCaseIds.join(' ')}`.toLowerCase()
       let s = 0
       if (qLow.includes(b.name.toLowerCase())) s += 6
@@ -352,12 +365,12 @@ export function queryWorldAndCity(
         else if (hay.includes(t)) s += 1.2
       }
       if (/\bbuilding\b/i.test(q)) s += 1.5
-      if (s >= 3) consider(s, () => formatBuildingHit(b))
+      if (s >= 3) consider(s, () => formatBuildingHit(d, b))
     }
   }
 
   if (!wantsCity || wantsGlobe) {
-    for (const layer of worldLayers) {
+    for (const layer of d.data.layers) {
       const hay = `${layer.layerId.replace(/-/g, ' ')} ${layer.label} ${layer.category}`.toLowerCase()
       let s = 0
       if (qLow.includes(layer.label.toLowerCase())) s += 6
@@ -365,10 +378,10 @@ export function queryWorldAndCity(
         if (layer.label.toLowerCase().includes(t)) s += 3
         else if (hay.includes(t)) s += 1.5
       }
-      if (s >= 3) consider(s, () => formatLayerHit(layer))
+      if (s >= 3) consider(s, () => formatLayerHit(d, layer))
     }
 
-    for (const route of worldRoutes) {
+    for (const route of d.data.routes) {
       const hay = `${route.legacyId.replace(/-/g, ' ')} ${route.name} ${route.claim}`.toLowerCase()
       let s = 0
       if (qLow.includes(route.name.toLowerCase())) s += 6
@@ -376,19 +389,19 @@ export function queryWorldAndCity(
         if (route.name.toLowerCase().includes(t)) s += 2.5
         else if (hay.includes(t)) s += 1.2
       }
-      if (s >= 4) consider(s, () => formatRouteHit(route))
+      if (s >= 4) consider(s, () => formatRouteHit(d, route))
     }
 
-    for (const site of worldSites) {
+    for (const site of d.data.sites) {
       const op =
-        (site.vendorId ? vendorNameById.get(site.vendorId) : '') || site.operator || ''
+        (site.vendorId ? d.vendorNameById.get(site.vendorId) : '') || site.operator || ''
       const hay = `${op} ${site.place} ${site.country} ${site.layer} ${site.claim}`.toLowerCase()
       let s = 0
       for (const t of qToks) {
         if (op.toLowerCase().includes(t) || site.place.toLowerCase().includes(t)) s += 2.5
         else if (hay.includes(t)) s += 1.0
       }
-      if (s >= 4.5) consider(s, () => formatSiteHit(site, coreIds))
+      if (s >= 4.5) consider(s, () => formatSiteHit(d, site, coreIds))
     }
   }
 

@@ -13,7 +13,7 @@ const EXERCISES: { prompt: string; selfCheck: string; step: number; cta: string 
     prompt:
       'Your org already runs Qualys, a CSPM, and an SBOM pipeline. Which discovery layers are still blind, and what is the minimal net-new scan?',
     selfCheck:
-      'Qualys covers external/host TLS scanning, CSPM covers cloud KMS/config metadata, and SBOM lists software packages — leaving source-code cryptographic calls, internal east-west TLS/SSH/IKEv2 traffic, and HSM/PKI key stores uncovered. A minimal net-new scan targets source/binary crypto discovery plus internal certificate/key-store inventory rather than duplicating external port scans.',
+      'External vulnerability scans cover reachable TLS listeners, CSPM covers cloud KMS/config metadata, and SBOM lists declared package dependencies — leaving source-code cryptographic calls, statically bundled container binaries, internal east-west listeners (unless internal scanner appliances are deployed), and HSM key stores uncovered. A minimal net-new addition targets source and binary crypto discovery plus HSM/KMS key-store queries rather than duplicating existing network scans.',
     step: 0,
     cta: 'Map your coverage',
   },
@@ -35,9 +35,9 @@ const EXERCISES: { prompt: string; selfCheck: string; step: number; cta: string 
   },
   {
     prompt:
-      'The same ECDSA key appears in an HSM, a certificate, source code and a network scan under four different assigned ids. What shared content-derived fingerprint and normalization metadata are required to correlate them to one logical key?',
+      'The same ECDSA public key appears in an HSM, two X.509 certificates (initial and renewed), and an active TLS handshake under different local labels. What shared content-derived fingerprint and normalization metadata are required to correlate them — and what does a match still leave unproven?',
     selfCheck:
-      'Correlation requires a canonical public-key fingerprint (such as a SHA-256 hash over the SubjectPublicKeyInfo DER encoding) plus normalized algorithm/curve identifiers and provenance metadata (key role, host/service, timestamp). Assigned tool IDs alone cannot prove two records refer to the same key.',
+      'Correlation requires recomputing a canonical public-key fingerprint (such as SHA-256 over normalized SubjectPublicKeyInfo DER bytes) from each source that exports the public key, alongside normalized algorithm/curve identifiers and source provenance. A canonical SPKI match shows the records share the same public key, while private-key copy count, hardware residency and control at a given endpoint still require attestation or a live signature challenge.',
     step: 3,
     cta: 'Correlate the key',
   },

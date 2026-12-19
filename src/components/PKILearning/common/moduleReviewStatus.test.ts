@@ -83,11 +83,9 @@ describe('ownerReviewStatusText', () => {
 })
 
 describe('the actual certification introduction', () => {
-  it('qualifies the historical review using the actual module edit date without changing its record', () => {
+  it('shows the recorded sign-off, and qualifies it only when the content changed after it', () => {
     const historicalReview = MODULE_LAST_REVIEWED['crypto-product-certification']
     const edited = MODULE_LAST_EDITED['crypto-product-certification']
-    expect(historicalReview).toBe('2026-11-01')
-    expect(edited > historicalReview).toBe(true)
     const view = renderToStaticMarkup(
       createElement(
         MemoryRouter,
@@ -99,11 +97,13 @@ describe('the actual certification introduction', () => {
         })
       )
     )
-    expect(view).toContain(`Owner review recorded on ${longDate(historicalReview)}.`)
-    expect(view).toContain(`Content updated ${longDate(edited)} since that review`)
-    expect(view).toContain('these changes are not covered by that recorded review')
+    expect(view).toContain(ownerReviewStatusText(historicalReview, edited))
     expect(view).toContain(NOT_LAB_REVIEWED)
-    expect(view).not.toContain('Reviewed and signed off by the PQC Today owner')
+    const changedSince = edited > historicalReview
+    expect(view.includes('these changes are not covered by that recorded review')).toBe(
+      changedSince
+    )
+    expect(view.includes('Reviewed and signed off by the PQC Today owner')).toBe(!changedSince)
     expect(MODULE_LAST_REVIEWED['crypto-product-certification']).toBe(historicalReview)
   })
 })

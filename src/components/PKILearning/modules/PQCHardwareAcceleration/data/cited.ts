@@ -61,7 +61,7 @@ export const SOURCES: Record<string, CitedSource> = {
   },
   dilithiumAvx2: {
     id: 'dilithiumAvx2',
-    label: 'Ducas et al. — CRYSTALS-Dilithium, TCHES 2018 (AVX2 results)',
+    label: 'Ducas et al. — CRYSTALS-Dilithium, ePrint version (AVX2 results)',
     url: 'https://eprint.iacr.org/2017/633.pdf',
   },
   sphincsAvx2: {
@@ -303,7 +303,7 @@ export const ISA_MATRIX: IsaRow[] = [
 
 export const CITED_FACTS = {
   dilithiumAvx2:
-    'Reference C vs AVX2: the NTT-based polynomial multiplication is about 4.5× faster (Haswell), and a whole signature about 3.4× faster on Skylake (1,157,783 vs 344,174 median cycles).',
+    'Reference C vs AVX2: the NTT-based polynomial multiplication is about 4.5× faster (Haswell), and a whole signature about 3.4× faster on Skylake (1,157,783 vs 344,174 median cycles, the paper’s “medium” parameter set, which predates ML-DSA).',
   sphincsAvx2:
     'The SPHINCS+ AVX2 code computes 8 SHA-256 or 4 Keccak (SHAKE) hashes in parallel, filling the vector register with independent tree nodes.',
   keccakArm:
@@ -311,7 +311,7 @@ export const CITED_FACTS = {
   adamsBridge:
     'The Adams Bridge accelerator in Caliptra (ML-DSA from 2.0, ML-KEM added in 2.1) has a hardware NTT, a Keccak (SHAKE128/256) core, samplers and side-channel masking — and its documentation says it supports the ML-DSA-87 and ML-KEM-1024 parameter sets only.',
   tesseraAccelerator:
-    'Tessera’s accelerator comes from an open hardware design, with no silicon or product in the sources read: its hardware repository’s parameter package says the core implements every ML-DSA and ML-KEM parameter set, selected at run time (ML-DSA-44/65/87 and ML-KEM-512/768/1024), where Adams Bridge’s documentation lists ML-DSA-87 and ML-KEM-1024 only. The package uses Adams Bridge’s abr naming and the repository does not say how the two relate; reading them as separate designs is our inference, so do not read them as the same engine. The Tessera Chip Requirements say Tessera “MUST have a Caliptra 2.2 subsystem root of trust”, while the Adams Bridge figures on this page come from the Caliptra 2.1 documentation; Microsoft’s 13 October 2026 post said Caliptra 2.2, “scheduled for release in December”, would add “a smaller, fully masked Adams Bridge post-quantum cryptography accelerator”; the CHIPS Alliance released Caliptra RTL v2.2.0 on 15 December 2026, and its release notes list “Adams Bridge v3.0.0 with ML-DSA 87, ML-KEM 1024”.',
+    'Tessera’s accelerator comes from an open hardware design, with no silicon or product in the sources read: its hardware repository’s parameter package says the core implements every ML-DSA and ML-KEM parameter set, selected at run time (ML-DSA-44/65/87 and ML-KEM-512/768/1024), where Adams Bridge’s documentation lists ML-DSA-87 and ML-KEM-1024 only. The package uses Adams Bridge’s abr naming and the repository does not say how the two relate; reading them as separate designs is our inference, so do not read them as the same engine. The Tessera Chip Requirements say Tessera “MUST have a Caliptra 2.2 subsystem root of trust”, while the Adams Bridge figures on this page come from the Caliptra 2.1 documentation; Microsoft’s 13 October 2026 post said Caliptra 2.2, “scheduled for release in December”, would add “a smaller, fully masked Adams Bridge post-quantum cryptography accelerator”; the CHIPS Alliance released Caliptra RTL v2.2.0 on 15 December 2026, and its release notes list “Update Adams-Bridge submodule to v3.0.0”.',
   openTitan:
     'OpenTitan (Earl Grey) verifies boot images with ECDSA-P256 plus SLH-DSA-SHA2-128s running on its SHA-256/HMAC block; its separate KMAC block implements SHA-3, SHAKE and cSHAKE with masking.',
   cupqc:

@@ -68,9 +68,9 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
             <GitBranch size={20} className="text-primary mb-2" />
             <h3 className="type-block-title">PQ ciphersuites</h3>
             <p className="text-sm text-muted-foreground mt-1">
-              <span className="text-foreground">draft-ietf-mls-pq-ciphersuites-07</span> (1 November
-              2026) proposes eleven hybrid and pure ML-KEM cipher suites. The first eight retain
-              traditional signatures. Their post-quantum confidentiality claim covers passive
+              <span className="text-foreground">draft-ietf-mls-pq-ciphersuites-08</span> (18
+              November 2026) proposes eleven hybrid and pure ML-KEM cipher suites. The first eight
+              retain traditional signatures. Their post-quantum confidentiality claim covers passive
               attackers.
             </p>
           </div>

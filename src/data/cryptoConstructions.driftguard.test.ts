@@ -337,7 +337,7 @@ describe('construction layer driftguards', () => {
    */
   const STANDARD_PROOF_NOT_CITED: Record<string, string> = {
     'draft-ietf-mls-pq-ciphersuites:MLS-PQ-Combiner':
-      'draft-ietf-mls-pq-ciphersuites-07 supports the ML-KEM cipher-suite half of the combiner instantiation. The combiner itself is specified in draft-ietf-mls-combiner, which has its own standards row.',
+      'draft-ietf-mls-pq-ciphersuites-08 supports the ML-KEM cipher-suite half of the combiner instantiation. The combiner itself is specified in draft-ietf-mls-combiner, which has its own standards row.',
     'NIST-SP-800-227:ECDH-KA':
       'NIST SP 800-227 is the proof for ECDH-KA’s successor (key encapsulation, used in hybrids); it specifies KEMs, not elliptic-curve key agreement, so its standards row is right to list only the KEM-side constructions.',
   }

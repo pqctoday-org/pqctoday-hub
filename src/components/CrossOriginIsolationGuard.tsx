@@ -2,7 +2,12 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router'
 import { isNativeApp } from '@/embed/platform'
-import { COI_RELOAD_KEY, isolationNavigationAction } from '@/utils/crossOriginIsolation'
+import {
+  clearVideoDropKeys,
+  COI_RELOAD_KEY,
+  isolationNavigationAction,
+  routeEmbedsCrossOriginVideo,
+} from '@/utils/crossOriginIsolation'
 
 function readTried(): boolean {
   try {
@@ -33,6 +38,25 @@ export function CrossOriginIsolationGuard({
   useEffect(() => {
     // The native (Capacitor) shell registers no service worker to isolate it.
     if (isNativeApp()) return
+    const onVideoLesson = routeEmbedsCrossOriginVideo(location.pathname)
+    // Chrome also hands the tool page the lesson's own flag back, which would
+    // keep the lesson's next visit isolated and its player blocked.
+    if (!onVideoLesson) clearVideoDropKeys()
+    // Once a document successfully reaches cross-origin isolation, reset the
+    // loop-guard flag so a later visit to an unisolated Learn video route can
+    // still re-isolate when navigating back into /playground or /simulation.
+    // A video lesson is loaded without isolation on purpose, and Chrome hands
+    // that new document the flag's old value back, so reset it there too: being
+    // unisolated on that route does not mean an attempt failed. This cannot loop,
+    // because a video route never asks for isolation itself.
+    if (window.crossOriginIsolated === true || onVideoLesson) {
+      try {
+        sessionStorage.removeItem(COI_RELOAD_KEY)
+      } catch {
+        // storage blocked: ignore
+      }
+      return
+    }
     const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined
     const action = isolationNavigationAction({
       pathname: location.pathname,

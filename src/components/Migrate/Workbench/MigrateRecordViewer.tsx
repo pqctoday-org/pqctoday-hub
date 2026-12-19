@@ -24,6 +24,8 @@ import {
 } from '@/components/grammar'
 import { VendorRoadmapPanel } from '../VendorRoadmapPanel'
 import { ProductDetail } from './ProductDetail'
+import { ProductDocumentsList } from './ProductDocumentsList'
+import { documentsForProduct, documentsForVendor } from '@/data/productDocumentsData'
 import { productViewerRecord, vendorViewerRecord } from './migrateViewerRecords'
 import { WorldLinkPill } from '@/components/World/WorldLinkPill'
 import { hasWorldProduct, hasWorldVendor } from '@/components/World/worldCoverage'
@@ -60,6 +62,7 @@ function recordFor(
             </div>
           )}
           <ProductDetail product={product} />
+          <ProductDocumentsList documents={documentsForProduct(product.productId)} />
         </div>
       ),
     })
@@ -68,9 +71,10 @@ function recordFor(
   const analyses = enrichmentByVendorId.get(tag) ?? []
   const website = vendorMap.get(tag)?.website
   const vendorInWorld = hasWorldVendor(tag)
+  const vendorDocuments = documentsForVendor(tag)
   return vendorViewerRecord(tag, {
     detail:
-      roadmaps.length > 0 || analyses.length > 0 || vendorInWorld ? (
+      roadmaps.length > 0 || analyses.length > 0 || vendorInWorld || vendorDocuments.length > 0 ? (
         <div className="flex flex-col gap-4">
           {vendorInWorld && (
             <div>
@@ -96,6 +100,7 @@ function recordFor(
           ) : (
             <EmptyState thing="roadmaps" reason="not-recorded" />
           )}
+          <ProductDocumentsList documents={vendorDocuments} />
         </div>
       ) : (
         <EmptyState thing="roadmaps" reason="not-recorded" />

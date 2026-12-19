@@ -103,14 +103,14 @@ ssh -v admin@server.example.com 2>&1 | grep "host key algorithm"
 ssh -v admin@server.example.com 2>&1 | grep "host key algorithm"
 # debug1: host key algorithm: ssh-ed25519
 
-# PuTTY 0.82+ (PQC host key support — check release notes):
-# (Use PuTTYgen to verify ML-DSA key type is recognized)
+# PuTTY 0.83+ (ML-KEM key exchange; its documentation names no ML-DSA host key,
+# so it falls back to ed25519)
 
 # Test with explicit host key algorithm preference:
 ssh -o "HostKeyAlgorithms=ssh-mldsa65,ssh-ed25519" admin@server.example.com`,
     output: `# Connection summary:
 # PQC hybrid KEX: mlkem768x25519-sha256 (standard since OpenSSH 9.9, DEFAULT since 10.0)
-# or legacy: sntrup761x25519-sha512@openssh.com (OpenSSH 8.5+, default in 9.0-9.8)
+# or legacy: sntrup761x25519-sha512@openssh.com (OpenSSH 8.5+, default in 9.0-9.9)
 # Host auth: ssh-mldsa65 (illustrative) or ssh-ed25519 (fallback)`,
     warning:
       'ssh-mldsa65 is shorthand for a key type named in an Internet-Draft, not a standard. OpenSSH 10.6 (6 October 2026) enables the composite ssh-mldsa44-ed25519 algorithm; check each client against its own release notes before relying on any ML-DSA host key type.',
@@ -119,8 +119,14 @@ ssh -o "HostKeyAlgorithms=ssh-mldsa65,ssh-ed25519" admin@server.example.com`,
 
 const SSH_CLIENT_COMPAT = [
   {
-    client: 'OpenSSH 10.0+ (ML-KEM default; composite ssh-mldsa44-ed25519 from 10.6)',
-    mlDsaHostKey: 'planned',
+    client: 'OpenSSH 10.6+ (composite ssh-mldsa44-ed25519 only)',
+    mlDsaHostKey: 'partial',
+    mlKemKex: 'yes',
+    status: 'stable',
+  },
+  {
+    client: 'OpenSSH 10.0-10.5 (ML-KEM default)',
+    mlDsaHostKey: 'no',
     mlKemKex: 'yes',
     status: 'stable',
   },
@@ -131,8 +137,8 @@ const SSH_CLIENT_COMPAT = [
     status: 'stable',
   },
   { client: 'OpenSSH 8.5-8.9', mlDsaHostKey: 'no', mlKemKex: 'no', status: 'outdated' },
-  { client: 'PuTTY 0.82+', mlDsaHostKey: 'planned', mlKemKex: 'no', status: 'planning' },
-  { client: 'WinSCP 6.x', mlDsaHostKey: 'no', mlKemKex: 'no', status: 'not-planned' },
+  { client: 'PuTTY 0.83+', mlDsaHostKey: 'no', mlKemKex: 'yes', status: 'stable' },
+  { client: 'WinSCP 6.4.2+', mlDsaHostKey: 'no', mlKemKex: 'yes', status: 'stable' },
   { client: 'FileZilla 3.x', mlDsaHostKey: 'no', mlKemKex: 'no', status: 'not-planned' },
   { client: 'Paramiko (Python) 3.x', mlDsaHostKey: 'no', mlKemKex: 'planned', status: 'planning' },
   { client: 'SSH.NET (C#) 2024+', mlDsaHostKey: 'no', mlKemKex: 'no', status: 'not-planned' },
@@ -225,8 +231,8 @@ export const SSHHostKeyMigrator: React.FC = () => {
             <strong className="text-foreground">Draft status:</strong> The Internet-Draft{' '}
             <span className="font-mono text-primary">draft-sfluhrer-ssh-mldsa-08</span> names the
             key types ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87. The SSHM working group draft{' '}
-            <span className="font-mono text-primary">draft-ietf-sshm-composite-sigs-00</span> (21
-            August 2026, Intended Status: Standards Track) specifies the composite types
+            <span className="font-mono text-primary">draft-ietf-sshm-composite-sigs-01</span> (17
+            November 2026, Intended Status: Standards Track) specifies the composite types
             ssh-mldsa44-ed25519 and ssh-mldsa87-p384, and OpenSSH 10.6 enables ssh-mldsa44-ed25519.
             Another Internet-Draft, draft-sun-ssh-composite-sigs-03, describes further composite
             types such as ssh-mldsa65-es256. An Internet-Draft is a work in progress, not a

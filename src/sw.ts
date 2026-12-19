@@ -8,7 +8,7 @@ import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategi
 import { ExpirationPlugin } from 'workbox-expiration'
 import { isContentHashedWasm, WASM_NETWORK_TIMEOUT_SECONDS } from './utils/wasmCacheRule'
 import { isStandaloneDoc as isStandaloneDocPath } from './utils/standaloneDocs'
-import { routeNeedsCrossOriginIsolation } from './utils/crossOriginIsolation'
+import { routeEmbedsCrossOriginVideo } from './utils/crossOriginIsolation'
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>
@@ -87,18 +87,19 @@ const flagCache = new CacheFirst({
 })
 
 // ── Cross-Origin Isolation ─────────────────────────────────────────────────
-// Inject COEP:credentialless + COOP:same-origin on subresources and on document
-// navigations for routes that use SharedArrayBuffer (COI_ROUTE_PREFIXES) so that
-// window.crossOriginIsolated === true where threaded WASM runs, while non-SAB
-// pages (such as Learn modules embedding youtube-nocookie.com videos) can mount
-// third-party iframes across Chrome, Safari, and Firefox without COEP blocking.
+// Inject COEP:credentialless + COOP:same-origin on every response EXCEPT
+// document navigations to Learn lessons that embed a youtube-nocookie.com video
+// (`routeEmbedsCrossOriginVideo`), so `window.crossOriginIsolated === true`
+// across the app while video lessons can mount third-party YouTube iframes in
+// Chrome, Firefox, and Safari without COEP blocking.
 // For embed paths, COOP must be unsafe-none to allow postMessage with parent frames.
 function withCOIHeaders(response: Response, url?: URL, isDocumentNavigation = false): Response {
   if (!response || response.status === 0) return response
   const headers = new Headers(response.headers)
 
   const isEmbed = url?.pathname.startsWith('/embed/')
-  if (!isDocumentNavigation || (url && routeNeedsCrossOriginIsolation(url.pathname))) {
+  const omitCoep = isDocumentNavigation && !!url && routeEmbedsCrossOriginVideo(url.pathname)
+  if (!omitCoep) {
     headers.set('Cross-Origin-Embedder-Policy', 'credentialless')
   }
   headers.set('Cross-Origin-Opener-Policy', isEmbed ? 'unsafe-none' : 'same-origin')

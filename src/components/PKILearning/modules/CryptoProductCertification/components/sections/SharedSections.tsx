@@ -130,14 +130,15 @@ export const PqcImpact = () => (
     </div>
     <p>
       The Implementation Guidance items named above are from the current FIPS 140-3 IG (
-      <SourceLink source={SHARED_SOURCES.ig} />, last updated 19 August 2026). For an HSM the
+      <SourceLink source={SHARED_SOURCES.ig} />, last updated 3 December 2026). For an HSM the
       hardware list is often the harder half: side-channel and fault analysis for lattice arithmetic
       is new work for most labs and most vendors, and the evidence for it cannot be copied from the
       RSA era.
     </p>
 
     <H3>
-      Where each scheme stands on PQC <AsOf label={`as of ${PQC_POSITIONS_AS_OF}`} />
+      Where each scheme stands on PQC{' '}
+      <AsOf label={`baseline ${PQC_POSITIONS_AS_OF}; FIPS & ACM v3 rows December 2026`} />
     </H3>
     <p>
       Keep two columns apart: what applies <strong>today</strong>, and what is only a{' '}
@@ -184,12 +185,16 @@ export const PqcImpact = () => (
       applicable ECCG ACM v3 (<SourceLink source={SHARED_SOURCES.acm3} />) already names the PQC
       mechanisms and parameter sets (its hybrid rules are in the table below). Do not turn that
       guidance into a blanket legal requirement; check the applicable scheme rules, PP and Security
-      Target. Second, <strong>FIPS 140-3 certificates with PQC already exist</strong>: four active
-      Level 3 HSM certificates approve ML-KEM and ML-DSA, so “no validated PQC module exists” is
-      false (
+      Target. Second, <strong>FIPS 140-3 certificates with PQC already exist</strong>: six active
+      Level 3 HSM certificates (#5282, #5450, #5497, #5503, #5567 and #5588, checked 13 December
+      2026) approve ML-KEM and ML-DSA, so “no validated PQC module exists” is false (
       <SourceLink source={SHARED_SOURCES.cmvpValidated} />
-      ). Third, <strong>PCI names no PQC algorithm or date</strong> in its standards: the listing
-      notation says only that PQC support exists (
+      ). However, vendor cloud documentation and CMVP records still diverge — for example AWS KMS
+      documents ML-DSA on Level 3 HSMs while #4884 lists classical algorithms only, AWS CloudHSM
+      cites classical-only #4703 alongside Marvell’s PQC-approved #5588, and Google Cloud KMS runs
+      PQC in software only while citing Historical FIPS 140-2 #4399 for Cloud HSM. Third,{' '}
+      <strong>PCI names no PQC algorithm or date</strong> in its standards: the listing notation
+      says only that PQC support exists (
       <SourceLink source={SHARED_SOURCES.ptsListing} />
       ), and the public PCI DSS v4.0.1 announcement states no PQC algorithm, parameter set or
       deadline for the standard (
@@ -202,19 +207,22 @@ export const PqcImpact = () => (
 
     <Callout tone="warning" title="One thing that is not true yet">
       <p>
-        Executive Order 14412 has <strong>not</strong> changed the CMVP: §6(b) gives NIST 180 days
-        to revise the program’s processes, which falls around 19 December 2026 (
+        Executive Order 14412 has <strong>not</strong> replaced FIPS 140-3 or its submission rules:
+        §6(b) gave NIST 180 days from 22 June 2026 (to 19 December 2026) to revise CMVP processes to
+        accelerate validations (
         <SourceLink source={SHARED_SOURCES.eo14412} label="EO 14412" />
-        ). The standard itself is unchanged: NIST's CMVP page lists FIPS 140-3 as published in March
-        2019, and the order concerns the validation process, which it directs NIST to speed up.
+        ), and as of 19 December 2026 NIST has published no separate process overhaul beyond
+        Management Manual v2.8 (20 November 2026). The standard itself remains FIPS 140-3 (March
+        2019).
       </p>
     </Callout>
 
     <H3>Hybrid or standalone: what each scheme expects</H3>
     <p>
       A “hybrid” combines a post-quantum algorithm with a classical one, so the result stays secure
-      as long as either one holds. The schemes do not agree on whether you must use one (as of{' '}
-      {PQC_POSITIONS_AS_OF}):
+      as long as either one holds. The schemes do not agree on whether you must use one (baseline
+      checked {PQC_POSITIONS_AS_OF}; FIPS 140-3 and EUCC ACM v3 rows carry their December 2026
+      source dates):
     </p>
     <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[720px] text-left text-xs">
@@ -375,16 +383,18 @@ const HYBRID_SCOPE_ROWS: readonly { part: ReactNode; paper: ReactNode; tested: R
     part: 'Key combiner',
     paper: (
       <>
-        SP 800-56C key derivation (“KDA HKDF” counts), or an SP 800-133 §6.3 method. The SP 800-133
-        method “cannot combine shared secrets that are NOT already keys (e.g., cannot operate on the
-        Z value computed via SP 800-56A or SP 800-56B methods) nor can it incorporate non-approved
-        schemes”, so a non-approved classical half such as X25519 needs the SP 800-56C route.
+        SP 800-56C key derivation (“KDA HKDF” counts, and TLS 1.3 KDF CVL may be used in the TLS 1.3
+        protocol context per IG 2.4.B), or an SP 800-133 §6.3 method. The SP 800-133 method “cannot
+        combine shared secrets that are NOT already keys (e.g., cannot operate on the Z value
+        computed via SP 800-56A or SP 800-56B methods) nor can it incorporate non-approved schemes”,
+        so a non-approved classical half such as X25519 needs the SP 800-56C route.
       </>
     ),
     tested: (
       <>
-        Algorithm test vectors for the KDF (“KDA HKDF” for HKDF); for SP 800-133, HMAC testing if
-        HMAC is used for key extraction, plus a key-generation claim that is not CAVP-testable
+        SP 800-56C KDF (KDA) testing or TLS 1.3 KDF (CVL) testing in TLS 1.3; for SP 800-133, HMAC
+        testing if HMAC is used for key extraction, plus a key-generation claim that is not
+        CAVP-testable
       </>
     ),
   },
@@ -479,10 +489,12 @@ export const HybridScope = () => (
         also be used on its own.) <ModuleAnalysisNote>(Module analysis.)</ModuleAnalysisNote>
       </li>
       <li>
-        <strong className="text-foreground">A named hybrid is not automatic.</strong> The IG says
-        the TLS 1.3 hybrid sets “may meet” Scenario 2 and that the X-Wing hybrid KEM “cannot yet
-        meet” it; it adds that the specifications “may still be in draft form and thus subject to
-        change”. Check the date of the guidance you rely on.
+        <strong className="text-foreground">A named hybrid is not automatic.</strong> In its 20
+        November 2026 update, IG D.S Additional Comment 8 says the TLS 1.3 hybrid key exchange in
+        RFC 10024 “may meet” Scenario 2 using the TLS 1.3 KDF CVL combiner, whereas the X-Wing
+        hybrid KEM “cannot yet meet” it (pending SP 800-133 approval for SHAKE seed expansion); it
+        notes that specifications “may still be in draft form and thus subject to change”. Check the
+        date of the guidance you rely on.
       </li>
       <li>
         <strong className="text-foreground">There is no end-to-end hybrid test yet.</strong> The IG
@@ -675,9 +687,9 @@ export const AgilityLatency = () => (
       ))}
     </div>
     <p className="text-xs text-muted-foreground">
-      Route definitions: CMVP Management Manual v2.7 (9 April 2026) §7.1; CCDB-015 v3.1 (29 February
-      2024); CIR (EU) 2025/2462. <AsOf /> Link to the live documents rather than memorising the
-      tables — they change.
+      Route definitions: CMVP Management Manual v2.8 (20 November 2026) §7.1; CCDB-015 v3.1 (29
+      February 2024) and CIR (EU) 2025/2462 (checked 24 September 2026). Link to the live documents
+      rather than memorising the tables — they change.
     </p>
 
     <H3>What “keeping the certificate valid” means, by scheme</H3>
@@ -831,10 +843,11 @@ export const NewPlatform = () => (
       software or firmware module can run with or without a PAA, “the accelerated algorithms shall
       be tested in both software/firmware only execution and PAA execution”, and the same holds for
       a PAI. The chip’s part number or version, family and microarchitecture go in the submission,
-      and the accelerator must be a “known” one: the IG’s list (19 August 2026) names accelerators
-      for AES and SHA sub-functions on Intel, AMD, Arm and IBM Power processors, for AES, DES and
-      SHA sub-functions on Oracle SPARC, and IBM’s CPACF, a full implementation of AES (ECB, CBC),
-      TDES, SHA-1 and SHA-2. It names no accelerator for ML-KEM, ML-DSA or SLH-DSA.{' '}
+      and the accelerator must be a “known” one: the IG’s list (IG 2.3.C, last modified 19 August
+      2026 in the 3 December 2026 IG) names accelerators for AES and SHA sub-functions on Intel,
+      AMD, Arm and IBM Power processors, for AES, DES and SHA sub-functions on Oracle SPARC, and
+      IBM’s CPACF, a full implementation of AES (ECB, CBC), TDES, SHA-1 and SHA-2. It names no
+      accelerator for ML-KEM, ML-DSA or SLH-DSA.{' '}
       <ModuleAnalysisNote>(Module analysis from reading the list.)</ModuleAnalysisNote> New ones are
       added by asking the CMVP, with evidence the lab has verified. The testing can be done on the
       same environment, or without the accelerator on one environment and with it on another
@@ -1115,8 +1128,8 @@ export const TransitionDeadlines = () => {
         <strong>SP 1800-40 does not let vendors self-certify</strong>: its Volume B draft
         demonstrates an accredited lab making a first submission to the CMVP (
         <SourceLink source={SHARED_SOURCES.sp180040b} />
-        ). <strong>Executive Order 14412 has not already changed the CMVP</strong>; its process
-        revision is due around 19 December 2026. And{' '}
+        ). <strong>Executive Order 14412 has not bypassed CMVP routes</strong>; its 180-day mark
+        arrived on 19 December 2026 with no public overhaul replacing Management Manual v2.8. And{' '}
         <strong>a deadline is never certification evidence</strong> — neither is a
         Modules-in-Process entry, nor a PCI PQC flag.
       </p>
@@ -1144,9 +1157,10 @@ export const TransitionDeadlines = () => {
             </li>
           ))}
         <li>
-          <strong>Executive Order 14412 (≈ 19 December 2026):</strong> the CMVP process may get
-          faster, but its content is unknown. Plan on today’s Management Manual; treat any speed-up
-          as upside.
+          <strong>Executive Order 14412 (19 December 2026 180-day mark):</strong> §6(b) directed
+          NIST to revise CMVP processes to accelerate validations, with no public overhaul announced
+          as of 19 December 2026. Plan on Management Manual v2.8; treat any future speed-up as
+          upside.
         </li>
         <li>
           <strong>PTS HSM v4.x requirements approval, June 2027 (listing table):</strong> the
@@ -1194,9 +1208,9 @@ export const ChangeRoutesDetail = () => (
 
     <H3>FIPS 140-3 / CMVP — the routes that matter for PQC</H3>
     <p>
-      The Management Manual v2.7 (<SourceLink source={SHARED_SOURCES.cmvpManual} />, 9 April 2026,
-      §7.1) defines the submission scenarios; the full table is in <em>CMVP submission routes</em>{' '}
-      in the{' '}
+      The Management Manual v2.8 (<SourceLink source={SHARED_SOURCES.cmvpManual} />, 20 November
+      2026, §7.1) defines the submission scenarios; the full table is in{' '}
+      <em>CMVP submission routes</em> in the{' '}
       <Link
         to="/learn/fips-140-3-certification"
         className="text-primary underline-offset-2 hover:underline"

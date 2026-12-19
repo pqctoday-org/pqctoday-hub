@@ -219,6 +219,17 @@ describe('the move changed nothing a page shows', () => {
   // row), one recorded update each.
   const REVISED_IN_4250 = ['hybrid-crypto', 'standards-bodies', 'vpn-ssh-pqc']
 
+  // Lessons whose text changed in 4.251.0, one recorded update each.
+  const REVISED_IN_4251 = [
+    'cbom',
+    'crypto-product-certification',
+    'fips-140-3-certification',
+    'hsm-pqc',
+    'mls-group-messaging',
+    'os-pqc',
+    'vpn-ssh-pqc',
+  ]
+
   // Lessons whose source citations and wording were corrected against their sources in 4.250.0.
   const CORRECTED_IN_4250 = [
     'cert-quantum-impact',
@@ -399,6 +410,7 @@ describe('the move changed nothing a page shows', () => {
       for (const id of REVISED_IN_4236) expected[id] += 1
       for (const id of REVISED_IN_4239) expected[id] += 1
       for (const id of REVISED_IN_4250) expected[id] += 1
+      for (const id of REVISED_IN_4251) expected[id] += 1
       for (const id of CITATIONS_CORRECTED_IN_4250) expected[id] += 1
       for (const id of CORRECTED_IN_4250) expected[id] += 1
       for (const id of RECORDED_IN_4250) expected[id] += 1

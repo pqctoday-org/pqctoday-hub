@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { isPersonaId } from '@/data/personaIds'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
@@ -281,6 +281,25 @@ describe('city stories', () => {
       const q = openingStep(s, 'quantum')
       if (s.kind === 'quantum') expect(s.steps[q].phase).toBe('breach')
       else expect(q).toBe(0)
+    }
+  })
+
+  it('tell the broadcast story from the CI Plus record, with five pictures of the right size', () => {
+    const s = CITY_STORIES.find((x) => x.id === 'broadcast_ca')
+    expect(s?.useCaseId).toBe('media-broadcast')
+    expect(s?.steps.map((x) => x.phase)).toEqual(['normal', 'breach', 'attacker', 'impact', 'fix'])
+    // The record holds the RSA signature detail; the text claims nothing the record does not state.
+    expect(s?.recordId).toBe('CI-Plus-Spec-v1.3.2')
+    expect(libraryData.some((r) => r.referenceId === s?.recordId)).toBe(true)
+    expect(JSON.stringify(s)).not.toMatch(/entitlement|forged|EMM|clon/i)
+    for (const step of s?.steps ?? []) {
+      const file = join(process.cwd(), 'public/images/world/stories', step.image ?? 'missing')
+      expect(statSync(file).size, step.image).toBeLessThanOrEqual(150_000)
+      const b = readFileSync(file)
+      // WebP header: width and height of a lossy picture, 960 by 640.
+      expect(b.subarray(0, 4).toString(), step.image).toBe('RIFF')
+      expect(b.readUInt16LE(26) & 0x3fff, step.image).toBe(960)
+      expect(b.readUInt16LE(28) & 0x3fff, step.image).toBe(640)
     }
   })
 })

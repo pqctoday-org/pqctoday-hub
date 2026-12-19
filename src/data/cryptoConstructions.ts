@@ -433,7 +433,7 @@ export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
       {
         algorithms: ['ML-KEM'],
         status: 'draft',
-        proofRefs: ['draft-ietf-mls-combiner-02', 'draft-ietf-mls-pq-ciphersuites-07'],
+        proofRefs: ['draft-ietf-mls-combiner-02', 'draft-ietf-mls-pq-ciphersuites-08'],
         note: 'The classical half is the traditional MLS session with its own cipher suite; the post-quantum session uses an ML-KEM cipher suite.',
       },
     ],

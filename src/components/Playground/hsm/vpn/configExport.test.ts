@@ -43,6 +43,8 @@ const baseCfg: VpnConfigExport = {
   serverClassAlg: 'RSA-2048',
   clientPsk: 'client-psk-secret',
   serverPsk: 'server-psk-secret',
+  initiatorProposal: 'aes256-sha256-ecp256-ke1_mlkem768',
+  responderProposal: 'aes256-sha256-ecp256-ke1_mlkem768',
   strongswanConfInit: '# strongswan.conf (initiator)',
   strongswanConfResp: '# strongswan.conf (responder)',
   ipsecConfInit: '# ipsec.conf (initiator)',
@@ -144,11 +146,11 @@ describe('exportVpnConfigBundle', () => {
   })
 
   it('README reflects the selected configuration', async () => {
-    await exportVpnConfigBundle(baseCfg)
+    await exportVpnConfigBundle({ ...baseCfg, authMode: 'dual' })
     const readme = zipState.files.get('README.md') ?? ''
     expect(readme).toContain('`hybrid`')
-    expect(readme).toContain('`psk`')
-    expect(readme).toContain('ML-DSA-65')
+    expect(readme).toContain('`dual`')
+    expect(readme).toContain('Initiator signature: ML-DSA-65')
     expect(readme).toContain('MTU: 1500')
   })
 
@@ -158,5 +160,72 @@ describe('exportVpnConfigBundle', () => {
     expect(saveAsMock).toHaveBeenCalledTimes(1)
     const [, filename] = saveAsMock.mock.calls[0]
     expect(filename).toMatch(/^pqc-vpn-config-pure-pqc-psk-.*\.zip$/)
+  })
+
+  const file = (path: string) => zipState.files.get(path) ?? ''
+
+  it('PSK mode claims no signature and needs only the ML-KEM release', async () => {
+    await exportVpnConfigBundle(baseCfg)
+    const readme = file('README.md')
+    expect(readme).not.toMatch(/Initiator signature|Private keys are not in this bundle/)
+    expect(readme).toContain('no signature is made in this mode')
+    expect(readme).toContain('Install strongSwan 6.0.0 or later')
+  })
+
+  it.each([
+    ['ML-DSA', '65', 'strongSwan 6.2.0 or later'],
+    ['COMPOSITE', 'mldsa65+ecdsa256', 'strongSwan 6.2.0 or later'],
+    ['SLH-DSA', '128', 'a stock 6.2.0 is not expected to load these certificates'],
+  ])('certificate mode with %s names the release it needs', async (alg, size, text) => {
+    await exportVpnConfigBundle({
+      ...baseCfg,
+      authMode: 'dual',
+      clientAlg: alg,
+      clientSize: size,
+      serverAlg: alg,
+      serverSize: size,
+    })
+    expect(file('README.md')).toContain(text)
+  })
+
+  it('composite README does not point at a token key', async () => {
+    const composite = { alg: 'COMPOSITE', size: 'mldsa65+ecdsa256' }
+    await exportVpnConfigBundle({
+      ...baseCfg,
+      authMode: 'dual',
+      clientAlg: composite.alg,
+      clientSize: composite.size,
+      serverAlg: composite.alg,
+      serverSize: composite.size,
+    })
+    expect(file('README.md')).toContain('not in a PKCS#11 token')
+    expect(file('README.md')).not.toContain('CKA_ID')
+  })
+
+  it('swanctl.conf carries the PPK on the peers that hold one, and the initiator rekey', async () => {
+    await exportVpnConfigBundle({
+      ...baseCfg,
+      ppk: { id: 'ppk-7', initiatorSecret: 'a"b', responderSecret: '', required: true },
+      rekey: { ikeSecs: 8, childSecs: 5 },
+    })
+    const init = file('initiator/swanctl.conf')
+    expect(init).toContain('proposals = aes256-sha256-ecp256-ke1_mlkem768')
+    expect(init).toContain('ppk_id = "ppk-7"')
+    expect(init).toContain('ppk_required = yes')
+    expect(init).toContain('secret = "a\\"b"')
+    expect(init).toContain('rekey_time = 8s')
+    expect(init).toContain('rekey_time = 5s')
+    const resp = file('responder/swanctl.conf')
+    expect(resp).not.toMatch(/ppk|rekey_time/)
+    expect(file('README.md')).toContain('id `ppk-7`, required, held by initiator')
+    expect(file('README.md')).toContain('CHILD_SA after 5 s, IKE_SA after 8 s')
+  })
+
+  it('writes balanced swanctl braces in both auth modes', async () => {
+    for (const authMode of ['psk', 'dual'] as const) {
+      await exportVpnConfigBundle({ ...baseCfg, authMode })
+      const conf = file('responder/swanctl.conf')
+      expect(conf.split('{').length).toBe(conf.split('}').length)
+    }
   })
 })

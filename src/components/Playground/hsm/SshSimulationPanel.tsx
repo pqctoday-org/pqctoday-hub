@@ -28,7 +28,6 @@ import { useToolSession } from '../toolFrame/toolSession'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 
-import { ChromiumGateBanner, useChromiumGate } from '@/components/shared/ChromiumGateBanner'
 import { SshComparisonPanel } from './SshComparisonPanel'
 import { SshLearnSection } from './SshLearnSection'
 import {
@@ -46,6 +45,7 @@ import {
   mapRealEventsToResult,
   mapPkcs11Event,
   buildSshConfigArtifacts,
+  buildStockSshConfig,
   canBuildNativeSshRecipe,
   isRealCombo,
   REAL_KEX_IDS,
@@ -53,6 +53,7 @@ import {
   REAL_ONLY_KEX_OPTIONS,
   REAL_ONLY_HOSTKEY_OPTIONS,
   REAL_CLASSICAL,
+  PINNED_SANDBOX_SSH,
 } from '@/wasm/openssh-real'
 import type { Pkcs11LogEntry } from '@/wasm/softhsm'
 import { useHsmContext } from './HsmContext'
@@ -264,7 +265,6 @@ export function SshSimulationPanel() {
     setErrorMsg(undefined)
   }, [])
 
-  const browserSupport = useChromiumGate()
   const isRunning =
     phase === 'initializing' || phase === 'running-classical' || phase === 'running-pqc'
   // True when the chosen PQC combo is the one the genuine OpenSSH binary runs.
@@ -272,6 +272,19 @@ export function SshSimulationPanel() {
   // A choice only the real binary runs, paired with one only the model runs: nothing can run it.
   const pairingUnavailable =
     !realSelected && (!isModeledKex(pqcKex) || !isModeledHostKey(pqcHostKey))
+
+  // The post-quantum half of the chosen hybrid, and the RFC that defines the method.
+  const hybridPqPart = pqcKex.startsWith('sntrup761')
+    ? {
+        name: 'Streamlined NTRU Prime',
+        rfc: 'RFC 9941',
+        href: 'https://www.rfc-editor.org/rfc/rfc9941.html',
+      }
+    : {
+        name: 'ML-KEM',
+        rfc: 'RFC 10042',
+        href: 'https://www.rfc-editor.org/rfc/rfc10042.html',
+      }
 
   const runLabel =
     phase === 'initializing'
@@ -281,6 +294,9 @@ export function SshSimulationPanel() {
         : phase === 'running-pqc'
           ? 'Running PQC sample…'
           : 'Run comparison'
+
+  const retainedResult = pqcResult ?? classicalResult
+  const stockConfig = retainedResult ? buildStockSshConfig(retainedResult) : null
 
   const allWirePackets = [
     ...(classicalResult?.wire_packets ?? []),
@@ -313,9 +329,6 @@ export function SshSimulationPanel() {
       {/* Learn section */}
       <SshLearnSection />
 
-      {/* Browser gate */}
-      <ChromiumGateBanner feature="PQC SSH handshake" />
-
       {/* PQC algorithm selectors: more than five options each, so each is a select; every option keeps its own real/model marker. */}
       <div className="glass-panel p-3 space-y-3">
         <div className="space-y-1.5">
@@ -336,10 +349,11 @@ export function SshSimulationPanel() {
           />
           <p className="type-small text-muted-foreground">
             Every name is the one in the IANA SSH registry. Hybrid (RFC 10042) = classical ECDH with
-            ML-KEM; pure (draft-harrison-sshm-mlkem, an Internet-Draft) = ML-KEM only. Stock OpenSSH
-            implements mlkem768x25519-sha256 and sntrup761x25519-sha512 (RFC 9941, Streamlined NTRU
-            Prime with X25519) of these, so those two run in the real OpenSSH program and the others
-            are modeled.
+            ML-KEM; pure (draft-harrison-sshm-mlkem, an Internet-Draft) = ML-KEM only. OpenSSH
+            10.6p2 implements three of these, and they run in the real OpenSSH program:
+            mlkem768x25519-sha256 and sntrup761x25519-sha512 (RFC 9941, Streamlined NTRU Prime with
+            X25519), both on by default, and mlkem768nistp256-sha256, which an administrator has to
+            switch on. The others are modeled.
           </p>
           <RoleButton
             disabled={isRunning}
@@ -418,7 +432,8 @@ export function SshSimulationPanel() {
           ) : (
             <>
               <strong className="text-foreground">Modeled in TypeScript.</strong> The real OpenSSH
-              binary runs <span className="font-mono">mlkem768x25519-sha256</span> or{' '}
+              binary runs <span className="font-mono">mlkem768x25519-sha256</span>,{' '}
+              <span className="font-mono">mlkem768nistp256-sha256</span> or{' '}
               <span className="font-mono">sntrup761x25519-sha512</span> paired with any ML-DSA host
               key, any of the 8 SLH-DSA host keys offered here, the hybrid{' '}
               <span className="font-mono">ssh-mldsa44-ed25519</span> key or the classical{' '}
@@ -463,21 +478,17 @@ export function SshSimulationPanel() {
       </div>
 
       {/* Controls */}
-      <GateReason when={!browserSupport.supported} className="mt-0">
-        The handshakes need a Chromium-based browser (Chrome, Edge or Brave) for the live softhsmv3
-        session.
-      </GateReason>
       <GateReason when={pairingUnavailable} className="mt-0">
         {pqcKex} with {pqcHostKey} cannot run here. sntrup761x25519-sha512, ssh-mldsa44-ed25519 and
-        ecdsa-sha2-nistp256 run only in the real OpenSSH program. Choose mlkem768x25519-sha256 or
-        sntrup761x25519-sha512 as the key exchange, with ssh-mldsa44-ed25519, ecdsa-sha2-nistp256 or
-        an ML-DSA or SLH-DSA host key.
+        ecdsa-sha2-nistp256 run only in the real OpenSSH program. Choose mlkem768x25519-sha256,
+        mlkem768nistp256-sha256 or sntrup761x25519-sha512 as the key exchange, with
+        ssh-mldsa44-ed25519, ecdsa-sha2-nistp256 or an ML-DSA or SLH-DSA host key.
       </GateReason>
       <div className="flex items-center gap-2 flex-wrap">
         <RoleButton
           emphasis="primary"
           onClick={runHandshakes}
-          disabled={isRunning || !browserSupport.supported || pairingUnavailable}
+          disabled={isRunning || pairingUnavailable}
           aria-label="Run SSH comparison"
           aria-busy={isRunning}
         >
@@ -524,21 +535,21 @@ export function SshSimulationPanel() {
             <p className="font-medium text-foreground">Why hybrid? Defense in depth.</p>
             <p className="text-muted-foreground text-xs">
               <strong className="text-foreground">{pqcKex}</strong> combines a classical ECDH
-              exchange with ML-KEM in a single key exchange. Both algorithms must be broken for the
-              session key to be compromised.
+              exchange with {hybridPqPart.name} in a single key exchange. Both algorithms must be
+              broken for the session key to be compromised.
             </p>
             <p className="text-muted-foreground text-xs">
-              The classical leg protects against classical adversaries today. The ML-KEM leg
-              protects against &quot;harvest now, decrypt later&quot; (HNDL) attacks by quantum
-              computers.
+              The classical leg protects against classical adversaries today. The{' '}
+              {hybridPqPart.name} leg protects against &quot;harvest now, decrypt later&quot; (HNDL)
+              attacks by quantum computers.
             </p>
             <a
-              href="https://www.rfc-editor.org/rfc/rfc10042.html"
+              href={hybridPqPart.href}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-primary underline hover:text-primary/80 flex items-center gap-0.5 w-fit"
             >
-              RFC 10042 (Informational) <ExternalLink size={9} />
+              {hybridPqPart.rfc} (Informational) <ExternalLink size={9} />
             </a>
           </div>
         </div>
@@ -629,16 +640,32 @@ export function SshSimulationPanel() {
 
         <TabsContent value="config">
           <div className="glass-panel p-3 space-y-3">
-            <p className="type-small text-muted-foreground">
-              Pinned native Linux Sandbox OpenSSH10.5p1 recipe for the retained REAL profile. The
-              WASM driver does not parse these files. The native example uses fresh sample token
-              identities and verifies the pinned host public key; it does not export the WASM
-              private keys.
-            </p>
+            {stockConfig ? (
+              <p className="type-small text-muted-foreground">
+                Configuration for an unmodified OpenSSH 10.6p2, which implements this pairing. The
+                browser run does not read these files. Keys here are ordinary files, not token keys,
+                and the keys of the browser run are not exported.
+              </p>
+            ) : (
+              <p className="type-small text-muted-foreground">
+                Pinned native Linux Sandbox OpenSSH {PINNED_SANDBOX_SSH.version} recipe for the
+                retained REAL profile. The WASM driver does not parse these files. The native
+                example uses fresh sample token identities and verifies the pinned host public key;
+                it does not export the WASM private keys.
+              </p>
+            )}
             {!pqcResult && !classicalResult ? (
               <p className="text-xs text-muted-foreground italic">
                 Run the comparison to generate the configuration.
               </p>
+            ) : stockConfig ? (
+              <ConfigBlocks
+                blocks={[
+                  ['Commands', stockConfig.commands],
+                  ['/etc/ssh/sshd_config', stockConfig.sshdConfig],
+                  ['~/.ssh/config', stockConfig.sshConfig],
+                ]}
+              />
             ) : !canBuildNativeSshRecipe((pqcResult ?? classicalResult)!) ? (
               <p className="text-xs text-muted-foreground">
                 This retained model or incomplete run has no pinned native recipe. Select an
@@ -654,18 +681,7 @@ export function SshSimulationPanel() {
                   ['ssh_config', a.sshConfig],
                   ['Public identity files', a.authorizedKeys],
                 ]
-                return (
-                  <div className="space-y-3">
-                    {blocks.map(([title, text]) => (
-                      <div key={title}>
-                        <div className="type-eyebrow text-muted-foreground mb-1">{title}</div>
-                        <pre className="bg-muted/40 rounded p-2 type-code font-mono overflow-x-auto whitespace-pre-wrap">
-                          {text}
-                        </pre>
-                      </div>
-                    ))}
-                  </div>
-                )
+                return <ConfigBlocks blocks={blocks} />
               })()
             )}
           </div>
@@ -676,6 +692,21 @@ export function SshSimulationPanel() {
         Keys are generated for sample use. Start over clears run results; reset the sample token
         separately to remove keys generated by modeled runs.
       </p>
+    </div>
+  )
+}
+
+function ConfigBlocks({ blocks }: { blocks: ReadonlyArray<readonly [string, string]> }) {
+  return (
+    <div className="space-y-3">
+      {blocks.map(([title, text]) => (
+        <div key={title}>
+          <div className="type-eyebrow text-muted-foreground mb-1">{title}</div>
+          <pre className="bg-muted/40 rounded p-2 type-code font-mono overflow-x-auto whitespace-pre-wrap">
+            {text}
+          </pre>
+        </div>
+      ))}
     </div>
   )
 }

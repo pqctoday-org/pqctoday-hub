@@ -822,13 +822,14 @@ export const CcLifecycle = () => (
         December 2027.
       </p>
       <p>
-        <strong>Under EUCC:</strong> The EUCC cryptography guidelines say evaluators should verify
-        that protection profiles and products preferably rely on the agreed cryptographic mechanisms
-        in the ECCG ACM (ACM v3), which lists post-quantum mechanisms; the ACM is a guideline rather
-        than a legal list. CIR 2025/2462 defines minor and major changes, and the certification body
-        decides which applies. An EUCC carve-out keeps older protection profiles (CC 3.1 revisions
-        1–4) usable where eIDAS, Decision 2016/650 or the tachograph rules require them, with no end
-        date (see the EUCC path).
+        <strong>Under EUCC:</strong> ENISA’s EUCC cryptography guideline of May 2025, written for
+        ACM v2 and now archived, says evaluators should verify that protection profiles and products
+        “preferably rely on agreed cryptographic mechanisms”. The version that applies today, ECCG
+        ACM v3, lists post-quantum mechanisms; the ACM is a guideline rather than a legal list. CIR
+        2025/2462 defines minor and major changes, and the certification body decides which applies.
+        An EUCC carve-out keeps older protection profiles (CC 3.1 revisions 1–4) usable where eIDAS,
+        Decision 2016/650 or the tachograph rules require them, with no end date (see the EUCC
+        path).
       </p>
     </Callout>
 

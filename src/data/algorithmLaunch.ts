@@ -114,14 +114,13 @@ add('X-Wing', 'api-security-jwt', {
   evidenceTarget: 'xwing-kat-and-hpke9-example',
 })
 add('HPKE-PQ', 'hybrid-encrypt', { suite: 'MLKEM768-X25519', operation: 'hpke', backend: 'rust' })
-add('mlkem768x25519-sha256', 'pqc-ssh-sim', {
-  parameter: 'mlkem768x25519-sha256',
-  operation: 'ssh-handshake',
-})
-add('mlkem768nistp256-sha256', 'pqc-ssh-sim', {
-  parameter: 'mlkem768nistp256-sha256',
-  operation: 'ssh-handshake',
-})
+for (const kex of [
+  'mlkem768x25519-sha256',
+  'mlkem768nistp256-sha256',
+  'mlkem1024nistp384-sha384',
+  'sntrup761x25519-sha512',
+])
+  add(kex, 'pqc-ssh-sim', { parameter: kex, operation: 'ssh-handshake' })
 
 export function getAlgorithmLaunch(name: string): AlgorithmLaunch | undefined {
   return launches.get(canonicalAlgorithmName(name))

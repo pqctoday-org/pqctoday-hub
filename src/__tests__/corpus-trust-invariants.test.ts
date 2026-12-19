@@ -821,6 +821,7 @@ describe('corpus trust invariants — PROV chain (C4)', () => {
       'timeline',
       'threats',
       'products',
+      'migrate-documents',
       'vendor-roadmaps',
     ])
     const failures: string[] = []

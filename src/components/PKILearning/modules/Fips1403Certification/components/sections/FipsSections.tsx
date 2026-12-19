@@ -30,6 +30,7 @@ import { fetchComplianceMeta } from '@/components/Compliance/complianceDataLoade
 import type { ComplianceRecord } from '@/components/Compliance/types'
 import { ModuleAnalysisNote } from '@/components/PKILearning/common/ModuleAnalysisNote'
 import {
+  CMVP_GUIDANCE_AS_OF_LABEL,
   CMVP_MIP_LIST_URL,
   CMVP_ROUTES,
   CMVP_SEARCH_URL,
@@ -37,6 +38,7 @@ import {
   IG_TOPICS,
   MIP_STATES,
   MISTAGGED_LEVEL3_CERTS,
+  PQC_LEVEL3_COHORT_AS_OF_LABEL,
   SECURITY_POLICY_PROFILES,
   SP_LEVEL_ROWS,
   VERIFIED_PQC_LEVEL3_CERTS,
@@ -118,9 +120,9 @@ const CertLink = ({ cert }: { cert: string }) => (
   </span>
 )
 
-const AsOf = () => (
+const AsOf = ({ label = FIPS_AS_OF_LABEL }: { label?: string }) => (
   <TagChip className="inline-flex items-center gap-1 border border-border bg-muted/50 px-2 py-0.5 text-muted-foreground">
-    <CalendarClock size={11} aria-hidden="true" /> as of {FIPS_AS_OF_LABEL}
+    <CalendarClock size={11} aria-hidden="true" /> as of {label}
   </TagChip>
 )
 
@@ -204,12 +206,12 @@ const DOCUMENT_STACK: readonly { doc: ReactNode; job: string; current: string }[
   {
     doc: <Cite std={IG}>Implementation Guidance (IG)</Cite>,
     job: 'How the CMVP interprets the requirements, section by section.',
-    current: 'Last update 19 August 2026',
+    current: 'Last update 3 December 2026',
   },
   {
     doc: <Cite std={MGMT_MANUAL}>Management Manual</Cite>,
     job: 'How the programme runs: labs, submissions, queue states, revalidation routes.',
-    current: 'v2.7, 9 April 2026',
+    current: 'v2.8, 20 November 2026',
   },
 ]
 
@@ -223,7 +225,7 @@ const CERT_ANATOMY: readonly { field: string; value: string; means: string }[] =
     field: 'Status / Sunset Date',
     value: 'Active · 18 Aug 2031',
     means:
-      'Validations expire. Full validations get five years, interim ones two (Manual §7.1.15).',
+      'Validations expire. Full validations get five years, interim ones two (Manual §7.1.16).',
   },
   {
     field: 'Overall Level',
@@ -280,7 +282,7 @@ export const FipsWhatItIs = () => (
       together. FIPS 140-3 §3.1 says: “When referring to ISO/IEC 19790:2012(E) and ISO/IEC
       24759:2017(E), the latest edition of the referenced document (including any amendments)
       applies.” The CMVP’s <Cite std={CMVP_STANDARDS_PAGE}>FIPS 140-3 Standards page</Cite> still
-      lists only the 19790:2012 and 24759:2017 editions, and the August 2026{' '}
+      lists only the 19790:2012 and 24759:2017 editions, and the December 2026{' '}
       <Cite std={IG}>IG</Cite> still cites 19790:2012 throughout. Yet one IG note (IG 4.4.B) says
       the IG “is consistent with ISO/IEC 19790:2025”. The sources cited here contain no CMVP
       statement that adopts the 2025 editions or sets a transition date (checked 23 October 2026),
@@ -318,8 +320,8 @@ export const FipsWhatItIs = () => (
       </table>
     </div>
     <p className="text-xs text-muted-foreground">
-      Versions <AsOf />. The Manual and IG change several times a year; open the live documents
-      before relying on a section number.
+      Versions <AsOf label={CMVP_GUIDANCE_AS_OF_LABEL} />. The Manual and IG change several times a
+      year; open the live documents before relying on a section number.
     </p>
 
     <SubHeading>Who does what</SubHeading>
@@ -363,7 +365,7 @@ export const FipsWhatItIs = () => (
 
     <SubHeading>Read a certificate, field by field</SubHeading>
     <p>
-      The <Ext href={cmvpCertificateUrl('5497')}>certificate page for #5497</Ext> — one of the four
+      The <Ext href={cmvpCertificateUrl('5497')}>certificate page for #5497</Ext> — one of the six
       Level 3 HSMs whose certificates approve ML-KEM and ML-DSA — reads like this <AsOf />:
     </p>
     <dl className="grid gap-2 sm:grid-cols-2">
@@ -613,7 +615,7 @@ export const FipsLevels = () => (
         Level 2 for sub-chip hybrid validations.”
       </li>
       <li>
-        <Cite std={MGMT_MANUAL}>Manual</Cite> §7.1.15: raising any section’s level, or changing the
+        <Cite std={MGMT_MANUAL}>Manual</Cite> §7.1.16: raising any section’s level, or changing the
         embodiment, makes it a <strong>new module</strong> that needs a Full Submission. Lowering a
         level is security-relevant: it may go through an Update (UPDT) with full testing of the
         sections lowered or affected.
@@ -960,7 +962,7 @@ const LIFECYCLE_STEPS: readonly { title: string; body: ReactNode }[] = [
 export const FipsLifecycle = () => (
   <Body>
     <p>
-      The <Cite std={MGMT_MANUAL}>Management Manual</Cite> (v2.7, 9 April 2026) describes the
+      The <Cite std={MGMT_MANUAL}>Management Manual</Cite> (v2.8, 20 November 2026) describes the
       process. Seven steps, from the vendor’s first decision to the day the certificate expires:
     </p>
     <ol className="space-y-2">
@@ -1289,8 +1291,9 @@ const VerifiedCertTable = ({ hub }: { hub: HubState }) => {
       <div className="relative overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-xs">
           <caption className="mb-2 text-left text-xs text-muted-foreground">
-            PQC approvals verified on each certificate page, {FIPS_AS_OF_LABEL}. Level, status,
-            sunset and embodiment come from the Hub’s certificate-page data when it carries them.
+            PQC approvals verified on each certificate record, {PQC_LEVEL3_COHORT_AS_OF_LABEL}.
+            Level, status, sunset and embodiment come from the Hub’s certificate-page data when it
+            carries them.
           </caption>
           <thead>
             <tr className="border-b border-border text-muted-foreground">
@@ -1539,7 +1542,7 @@ const ValidatedToday = () => {
         {hub.kind === 'ready' && day
           ? `NIST’s Active FIPS 140-3 list held ${hub.activeCount} certificates on ${day}. `
           : ''}
-        Four Level 3 HSM certificates approve both ML-KEM and ML-DSA:
+        Six Level 3 HSM certificates approve both ML-KEM and ML-DSA:
       </p>
       <VerifiedCertTable hub={hub} />
     </>
@@ -1550,9 +1553,11 @@ export const FipsLandscape = () => (
   <Body>
     <p>
       Four questions, kept apart: what applies today, what is validated today, what is only in
-      process or in transition, and what is still a draft. Everything in this section is <AsOf />,
-      except the certificate count, which is read from the site’s own CMVP data — re-check before
-      you quote it. Items elsewhere in the lesson that were read later give their own dates.
+      process or in transition, and what is still a draft. Everything in this section is{' '}
+      <AsOf label={CMVP_GUIDANCE_AS_OF_LABEL} /> (with the six-certificate Level 3 cohort checked 13
+      December 2026), except the certificate count, which is read from the site’s own CMVP data —
+      re-check before you quote it. Items elsewhere in the lesson that were read later give their
+      own dates.
     </p>
 
     <SubHeading>1 · Applicable today</SubHeading>
@@ -1562,8 +1567,8 @@ export const FipsLandscape = () => (
         NIST draft revises it.
       </li>
       <li>
-        <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.7 (9 April 2026) and{' '}
-        <Cite std={IG}>Implementation Guidance</Cite> last updated 19 August 2026 — programme
+        <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.8 (20 November 2026) and{' '}
+        <Cite std={IG}>Implementation Guidance</Cite> last updated 3 December 2026 — programme
         guidance and interpretation, not a new standard.
       </li>
     </ul>
@@ -1659,8 +1664,9 @@ export const FipsLandscape = () => (
         (signed 22 June 2026): “Within 180 days of the date of this order, the Secretary of
         Commerce, through the Director of NIST, shall, to the extent appropriate and consistent with
         applicable law, revise the processes used by the Cryptographic Module Validation Program to
-        accelerate validations of cryptographic modules.” That points to about 19 December 2026.
-        What the revision will contain is not public; don’t speculate about it.
+        accelerate validations of cryptographic modules.” That 180-day mark arrived on 19 December
+        2026, with no separate public CMVP overhaul issued yet beyond Management Manual v2.8 (20
+        November 2026); don’t speculate about unreleased changes.
       </p>
       <p>
         <strong>
@@ -1677,8 +1683,9 @@ export const FipsLandscape = () => (
         <ClaimRow ok={false}>“EO 14412 has already changed the CMVP.”</ClaimRow>
         <ClaimRow ok={false}>“SP 1800-40 lets vendors submit directly or self-certify.”</ClaimRow>
         <ClaimRow ok>
-          “The standard and Level 3 are unchanged; the validation process is under a presidential
-          order to speed up, and the revision is due around 19 December 2026.”
+          “The standard and Level 3 are unchanged; EO 14412 §6(b) set a 180-day mark (19 December
+          2026) to accelerate CMVP processes, and submissions still follow the published Management
+          Manual until NIST announces revised rules.”
         </ClaimRow>
       </ul>
     </div>
@@ -1692,14 +1699,14 @@ export const FipsRouteTable = () => (
   <Body>
     <p>
       Every change to a validated module goes through one of the submission scenarios in{' '}
-      <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.7 §7.1. This table summarises them{' '}
-      <AsOf />. It is a reading aid: open the live Manual before you plan a submission, because the
-      routes are revised often.
+      <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.8 §7.1. This table summarises them (as of
+      20 November 2026). It is a reading aid: open the live Manual before you plan a submission,
+      because the routes are revised often.
     </p>
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] text-left text-xs">
         <caption className="sr-only">
-          CMVP submission scenarios, Management Manual v2.7 §7.1
+          CMVP submission scenarios, Management Manual v2.8 §7.1
         </caption>
         <thead>
           <tr className="border-b border-border text-muted-foreground">
@@ -1773,7 +1780,7 @@ export const FipsRouteTable = () => (
       <li>
         Raising a section’s level or changing the embodiment makes it a new module (FS); lowering a
         level is security-relevant and may be an UPDT with full testing of the sections lowered or
-        affected (§7.1.15).
+        affected (§7.1.16).
       </li>
       <li>
         Routes combine only as the Manual allows. A rebrand of a ported sub-chip, for example, is

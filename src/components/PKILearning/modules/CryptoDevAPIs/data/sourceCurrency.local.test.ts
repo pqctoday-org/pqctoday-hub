@@ -41,7 +41,10 @@ describe('Crypto Developer APIs support labels reflect platform API scope', () =
       'Oracle-Java-SE-Latest-Releases',
       'BouncyCastle-Java-1-87-Release',
     ])
-    expect(getStandard('BouncyCastle-Java-1-87-Release').deepLink).toContain('/library?ref=')
+    // a product's release page is on the product's Migrate entry, not in the Library
+    expect(getStandard('BouncyCastle-Java-1-87-Release').deepLink).toBe(
+      '/migrate?product=bouncy-castle-java'
+    )
     expect(
       PQC_SUPPORT_MATRIX.find((x) => x.apiId === 'bouncy-castle' && x.algorithmId === 'mceliece')
     ).toMatchObject({ status: 'deprecated' })

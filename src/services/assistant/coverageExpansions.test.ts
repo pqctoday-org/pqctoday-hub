@@ -14,8 +14,12 @@ import { queryWorldAndCity } from './engine/worldCityReader'
 import { answerOnThisThread, forgetThisThread } from './engineHost'
 import { resolveFollowUp } from './followUp'
 import { stubKnowledgeFetch } from './testSupport'
+import { buildWorldCityData } from './worldCityData'
 
 const ROOT = process.cwd()
+/** The resource groups of an answer; none when the knowledge files did not load. */
+const groupsOf = (a: Awaited<ReturnType<typeof answerOnThisThread>>) =>
+  'groups' in a ? a.groups : []
 const core = JSON.parse(
   readFileSync(join(ROOT, 'public/data/knowledge-core.json'), 'utf8')
 ) as KnowledgeCore
@@ -45,23 +49,24 @@ afterEach(() => {
 })
 
 describe('PQC City & World Globe reader (worldCityReader)', () => {
+  const worldData = buildWorldCityData()
   it('reaches every PQC City story, building, and room with valid /world deep-links', () => {
     expect(CITY_STORIES.length).toBeGreaterThanOrEqual(43)
     for (const story of CITY_STORIES) {
-      const hit = queryWorldAndCity(`Show the PQC City story "${story.title}"`, coreIds)
+      const hit = queryWorldAndCity(`Show the PQC City story "${story.title}"`, coreIds, worldData)
       expect(hit, story.id).not.toBeNull()
       expect(validateDeepLink(hit!.deepLink), hit!.deepLink).toBeNull()
       expect(hit!.value.toLowerCase()).toContain('illustrative')
     }
 
     for (const b of CITY_BUILDINGS) {
-      const hit = queryWorldAndCity(`Open the ${b.name} building in PQC City`, coreIds)
+      const hit = queryWorldAndCity(`Open the ${b.name} building in PQC City`, coreIds, worldData)
       expect(hit, b.id).not.toBeNull()
       expect(validateDeepLink(hit!.deepLink), hit!.deepLink).toBeNull()
     }
 
     for (const [roomId, room] of Object.entries(CITY_ROOMS)) {
-      const hit = queryWorldAndCity(`PQC City control room ${room.title}`, coreIds)
+      const hit = queryWorldAndCity(`PQC City control room ${room.title}`, coreIds, worldData)
       expect(hit, roomId).not.toBeNull()
       expect(validateDeepLink(hit!.deepLink), hit!.deepLink).toBeNull()
     }
@@ -72,12 +77,20 @@ describe('PQC City & World Globe reader (worldCityReader)', () => {
     expect(worldSites.length).toBeGreaterThanOrEqual(650)
     expect(worldRoutes.length).toBeGreaterThanOrEqual(70)
 
-    const layerHit = queryWorldAndCity(`Show "${worldLayers[0].label}" on the World Globe`, coreIds)
+    const layerHit = queryWorldAndCity(
+      `Show "${worldLayers[0].label}" on the World Globe`,
+      coreIds,
+      worldData
+    )
     expect(layerHit).not.toBeNull()
     expect(validateDeepLink(layerHit!.deepLink)).toBeNull()
     expect(layerHit!.deepLink).toContain('level=globe')
 
-    const siteHit = queryWorldAndCity(`What is World Globe site ${worldSites[0].siteId}?`, coreIds)
+    const siteHit = queryWorldAndCity(
+      `What is World Globe site ${worldSites[0].siteId}?`,
+      coreIds,
+      worldData
+    )
     expect(siteHit).not.toBeNull()
     expect(validateDeepLink(siteHit!.deepLink)).toBeNull()
     expect(siteHit!.deepLink).toBe(
@@ -86,7 +99,8 @@ describe('PQC City & World Globe reader (worldCityReader)', () => {
 
     const routeHit = queryWorldAndCity(
       `Tell me about World route ${worldRoutes[0].routeId}`,
-      coreIds
+      coreIds,
+      worldData
     )
     expect(routeHit).not.toBeNull()
     expect(validateDeepLink(routeHit!.deepLink)).toBeNull()
@@ -231,6 +245,90 @@ describe('End-to-end Assistant accuracy, dual transitions, patents, and follow-u
     expect(r3.carriedSubject).not.toBeNull()
     expect(r3.effectiveQuestion).toContain('ML-DSA-65')
     expect(r3.effectiveQuestion).not.toContain('ML-KEM-768')
+
+    // Jurisdiction pivot ("And in the EU?" after a US CNSA 2.0 deadline turn)
+    const r4 = resolveFollowUp('And in the EU?', {
+      question: 'When is the CNSA 2.0 deadline?',
+      rootSubject: 'When is the CNSA 2.0 deadline',
+      entity: 'CNSA 2.0',
+    })
+    expect(r4.effectiveQuestion).toMatch(/EU/i)
+    expect(r4.effectiveQuestion).not.toMatch(/CNSA/i)
+  })
+
+  it('treats How-does scheme questions and NIST SP 800-90B ESV definitions as explanations, while answering MIP vendor lists directly', async () => {
+    expect(
+      isDefinitionQuestion(
+        'How does EUCC / Common Criteria certification handle post-quantum and hybrid cryptography?'
+      )
+    ).toBe(true)
+    expect(
+      isDefinitionQuestion(
+        'What is NIST SP 800-90B ESV entropy validation and how does it relate to PQC?'
+      )
+    ).toBe(true)
+    expect(
+      isDefinitionQuestion('How are ML-KEM and ML-DSA validated under NIST ACVP and FIPS 140-3?')
+    ).toBe(true)
+
+    stubKnowledgeFetch({ alsoServe: ['/data/fips-in-process.json', '/data/compliance-data.json'] })
+    const mipVendors = await queryCertsAndMip(
+      'Which vendors currently have FIPS 140-3 modules in process (MIP or IUT list) on the Hub?',
+      coreIds
+    )
+    expect(mipVendors).not.toBeNull()
+    expect(mipVendors!.field).toBe('cmvp_mip_summary')
+    expect(mipVendors!.value).toMatch(/Vendors with the most active MIP entries/i)
+  })
+
+  it('counts the modules in process however the question words it, and names no unrelated certificate', async () => {
+    stubKnowledgeFetch({ alsoServe: ['/data/fips-in-process.json', '/data/compliance-data.json'] })
+    for (const q of [
+      'How many modules are in process at CMVP?',
+      'How many modules are currently in process at NIST?',
+    ]) {
+      expect((await queryCertsAndMip(q, coreIds))?.field, q).toBe('cmvp_mip_summary')
+    }
+  })
+
+  it('puts the page the question asks for first, also when the group already listed it lower down', async () => {
+    stubKnowledgeFetch()
+    const a = await answerOnThisThread('Where can I search PQC patents?')
+    const pages = groupsOf(a).find((g) => g.name === 'Data pages')
+    expect(pages?.rows[0]?.link).toBe('/patents?tab=search')
+    // no link is shown twice, in the rows or behind "more"
+    const links = [...(pages?.rows ?? []), ...(pages?.more ?? [])].map((r) => r.link)
+    expect(new Set(links).size).toBe(links.length)
+  })
+
+  it('finds the known-answer test page, and still declines questions that are not about cryptography', async () => {
+    stubKnowledgeFetch()
+    for (const q of [
+      'Where can I run known-answer tests?',
+      'Where can I run known answer tests?',
+      'Where can I see KATs?',
+    ]) {
+      const links = groupsOf(await answerOnThisThread(q)).flatMap((g) => g.rows.map((r) => r.link))
+      expect(links, q).toContain('/algorithms?tab=validation')
+    }
+    expect((await answerOnThisThread('Where can I buy running shoes?')).state).toBe('not-held')
+  })
+
+  it('keeps priority navigation deep-links in top-3 visible rows (Patent Search, OpenSSL Studio, Learn tabs)', async () => {
+    stubKnowledgeFetch()
+    const patSearch = await answerOnThisThread(
+      'Where can I search post-quantum cryptography patents by assignee, inventor, or algorithm on the Hub?'
+    )
+    const patLinks = groupsOf(patSearch).flatMap((g) => g.rows.map((r) => r.link))
+    expect(patLinks.some((l) => l === '/patents?tab=search' || l === '/patents')).toBe(true)
+
+    const osslTry = await answerOnThisThread('Where can I try OpenSSL?')
+    const toolRows = groupsOf(osslTry).find((g) => g.name === 'Tools')?.rows ?? []
+    expect(toolRows[0]?.tag).toBe('TOOL:openssl-studio')
+
+    const learnMyWork = await answerOnThisThread('Where is the My Work tab on the Learn page?')
+    const learnLinks = groupsOf(learnMyWork).flatMap((g) => g.rows.map((r) => r.link))
+    expect(learnLinks).toContain('/learn?tab=my-work')
   })
 })
 

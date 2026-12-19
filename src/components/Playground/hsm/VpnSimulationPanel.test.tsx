@@ -4,7 +4,7 @@
 // so assertions stay resilient: stable testids and data-driven text only —
 // no exact DOM-structure expectations.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 
 // Mock HsmContext — same pattern as SshSimulationPanel.test.tsx, plus the
@@ -21,6 +21,9 @@ vi.mock('./HsmContext', () => ({
     hsmKeys: [],
     clearHsmKeys: vi.fn(),
     removeHsmKey: vi.fn(),
+    registerKey: vi.fn(),
+    forgetSession: vi.fn(),
+    forgetSlot: vi.fn(),
   }),
   HsmProvider: ({ children }: { children: React.ReactNode }) => children,
 }))
@@ -91,7 +94,15 @@ vi.mock('@/components/shared/ChromiumGateBanner', () => ({
   useChromiumGate: () => ({ supported: true }),
 }))
 
-import { VpnSimulationPanel } from './VpnSimulationPanel'
+const { sessions } = vi.hoisted(() => ({ sessions: [] as Array<Record<string, unknown>> }))
+vi.mock('./vpn/sessionStore', () => ({
+  newSessionId: () => `vpn-${sessions.length}-abcdefgh`,
+  saveSession: vi.fn(async (r: Record<string, unknown>) => void sessions.unshift(r)),
+  listSessions: vi.fn(async () => [...sessions]),
+}))
+
+import { VPN_STANDARDS, VpnSimulationPanel } from './VpnSimulationPanel'
+import { libraryData } from '@/data/libraryData'
 
 function renderPanel() {
   return render(
@@ -149,5 +160,54 @@ describe('VpnSimulationPanel', () => {
       .map((b) => b.textContent ?? '')
       .join('\n')
     expect(buttonText).toMatch(/pure[\s-]?pqc/i)
+  })
+
+  it.each([
+    ['slh-dsa', 'SLH-DSA-SHA2-128s'],
+    ['composite', 'Composite ML-DSA-65 + ECDSA P-256'],
+  ] as const)('a saved %s session loads with the same keys and options', async (preset, label) => {
+    sessions.length = 0
+    const view = render(
+      <MemoryRouter>
+        <VpnSimulationPanel initialMode="hybrid" initialPreset={preset} />
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByTestId('vpn-ppk-enable'))
+    fireEvent.change(screen.getByTestId('vpn-ppk-id'), { target: { value: 'saved-ppk' } })
+    fireEvent.click(screen.getByTestId('vpn-rekey-enable'))
+    fireEvent.click(screen.getByRole('tab', { name: 'Config' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Save session' }))
+    await waitFor(() => expect(sessions).toHaveLength(1))
+    expect(sessions[0]).toMatchObject({ clientVariant: label, rekeySecs: 5 })
+    view.unmount()
+
+    render(
+      <MemoryRouter>
+        <VpnSimulationPanel />
+      </MemoryRouter>
+    )
+    expect(screen.getByTestId('vpn-ppk-enable')).not.toBeChecked()
+    fireEvent.click(screen.getByRole('tab', { name: 'Config' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'History' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Load' }))
+    await waitFor(() => expect(screen.getByTestId('vpn-ppk-enable')).toBeChecked())
+    expect(screen.getByTestId('vpn-ppk-id')).toHaveValue('saved-ppk')
+    expect(screen.getByTestId('vpn-rekey-enable')).toBeChecked()
+    expect(screen.getAllByText(label).length).toBeGreaterThan(1)
+  })
+
+  it('the CNSA 2.0 choice sets every algorithm and goes away when the mode changes', () => {
+    renderPanel()
+    fireEvent.click(screen.getByTestId('vpn-cnsa-preset'))
+    const checks = screen.getByTestId('vpn-cnsa-checks')
+    expect(checks.querySelectorAll('[data-state="match"]')).toHaveLength(6)
+    expect(checks.querySelectorAll('[data-state="differs"]')).toHaveLength(0)
+    fireEvent.click(screen.getByTestId('vpn-kem-size-768'))
+    expect(screen.queryByTestId('vpn-cnsa-checks')).toBeNull()
+  })
+
+  it('every Related Standards link names an active Library entry', () => {
+    const ids = new Set(libraryData.map((r) => r.referenceId))
+    expect(VPN_STANDARDS.filter((s) => !ids.has(s.ref))).toEqual([])
   })
 })

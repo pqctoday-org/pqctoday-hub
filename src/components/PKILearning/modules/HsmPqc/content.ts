@@ -14,9 +14,9 @@ import { citedStandards } from '../trustHardwareCitations'
 
 export const content: ModuleContent = {
   moduleId: 'hsm-pqc',
-  version: '1.0.3',
+  version: '1.0.4',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-19',
 
   standards: [
     getStandard('FIPS 203'),

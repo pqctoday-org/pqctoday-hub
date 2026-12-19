@@ -6,11 +6,11 @@
  * the one step question, and the version-sensitive claims surfaced to
  * src/data/contentFreshness.ts.
  *
- * Every fact here was read on 24 September 2026 from a primary document
- * (CMVP certificate pages, public Security Policies, the FIPS 140-3
- * Management Manual v2.7, the FIPS 140-3 IG of 19 August 2026, EO 14412,
- * SP 1800-40B IPD) or comes from plan r2, except an item that carries its own
- * later date (the algorithm records below, the 23 October 2026 ISO check).
+ * Baseline Security Policy facts were read on 24 September 2026 from primary
+ * documents, with the CMVP Management Manual v2.8 (20 November 2026), FIPS
+ * 140-3 IG (3 December 2026), Level 3 PQC certificate cohort (13 December
+ * 2026) and EO 14412 status (19 December 2026) carrying their own December
+ * 2026 check dates alongside the algorithm records (23–24 October 2026).
  * No ISO/IEC 19790 / 24759 text is reproduced: per-area levels come from the
  * published Security Policies' own "Security Levels" tables (SP 800-140B format).
  *
@@ -22,9 +22,17 @@ import type { FreshnessClaim } from '@/data/contentFreshness'
 import type { AnchorComponentId } from '@/components/PKILearning/modules/CryptoProductCertification/data/anchorScenario'
 import type { ExerciseItem } from '@/components/PKILearning/modules/CryptoProductCertification/data/types'
 
-/** The day the FIPS-path facts below were read against their sources (a later-read item gives its own date). */
+/** The day the baseline FIPS-path Security Policies below were read against their sources (later-read items carry their own dates). */
 export const FIPS_AS_OF = '2026-09-24'
 export const FIPS_AS_OF_LABEL = '24 September 2026'
+
+/** Retrieval date of the Hub's verified Level 3 PQC HSM certificate cohort (`compliance-data.json`). */
+export const PQC_LEVEL3_COHORT_AS_OF = '2026-12-13'
+export const PQC_LEVEL3_COHORT_AS_OF_LABEL = '13 December 2026'
+
+/** Date the live CMVP Management Manual v2.8, FIPS 140-3 IG (3 December 2026) and EO 14412 status were rechecked. */
+export const CMVP_GUIDANCE_AS_OF = '2026-12-19'
+export const CMVP_GUIDANCE_AS_OF_LABEL = '19 December 2026'
 
 const CMVP_CERT_URL =
   'https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/'
@@ -80,7 +88,7 @@ export interface SecurityPolicyProfile {
 
 /**
  * Four published Security Policies, read 24 September 2026. #5497 and #5450
- * are two of the four Level 3 HSMs whose certificates approve ML-KEM and
+ * are two of the six Level 3 HSMs whose certificates approve ML-KEM and
  * ML-DSA; #5314 is a Level 1 software library; #5281 is a Level 1 HARDWARE
  * module (the counter-example to "Level 1 = software-only").
  */
@@ -131,7 +139,7 @@ export const SECURITY_POLICY_PROFILES: readonly SecurityPolicyProfile[] = [
   },
 ]
 
-// ── The four verified PQC Level 3 certificates ──────────────────────────────
+// ── The six verified PQC Level 3 certificates ───────────────────────────────
 
 export interface VerifiedPqcCertificate {
   cert: string
@@ -142,10 +150,10 @@ export interface VerifiedPqcCertificate {
 }
 
 /**
- * Verified 24 September 2026 on each CMVP certificate page: Active, overall
- * Level 3, and ML-KEM + ML-DSA in "Approved Algorithms". Level, status and
- * sunset are NOT typed here — the landscape section reads them from the Hub's
- * CMVP certificate-page fields (cmvpDetails.ts) with a link-out fallback.
+ * Verified as of 13 December 2026 against CMVP certificate records: Active,
+ * overall Level 3, and ML-KEM + ML-DSA in "Approved Algorithms". Level, status
+ * and sunset are NOT typed here — the landscape section reads them from the
+ * Hub's CMVP certificate-page fields (cmvpDetails.ts) with a link-out fallback.
  */
 export const VERIFIED_PQC_LEVEL3_CERTS: readonly VerifiedPqcCertificate[] = [
   {
@@ -172,6 +180,18 @@ export const VERIFIED_PQC_LEVEL3_CERTS: readonly VerifiedPqcCertificate[] = [
     module: 'Sansec HSM Cryptographic Module',
     pqcApproved: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
   },
+  {
+    cert: '5567',
+    vendor: 'Beijing JN TASS Technology Co., Ltd.',
+    module: 'TASS Crypto Engine',
+    pqcApproved: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'LMS'],
+  },
+  {
+    cert: '5588',
+    vendor: 'Marvell Semiconductor, Inc.',
+    module: 'LS2 HSM Family module',
+    pqcApproved: ['ML-KEM', 'ML-DSA'],
+  },
 ]
 
 /** Level 3 HSM certificates that aggregated data has tagged as PQC but whose pages say otherwise. */
@@ -183,6 +203,11 @@ export const MISTAGGED_LEVEL3_CERTS: readonly { cert: string; module: string; re
       reality: 'approves LMS only — no ML-KEM or ML-DSA',
     },
     { cert: '5502', module: 'Marvell LS2 HSM Family', reality: 'approves no PQC algorithm' },
+    {
+      cert: '5555',
+      module: 'Fortanix DSM Appliance',
+      reality: 'approves LMS only — no ML-KEM or ML-DSA',
+    },
   ]
 
 // ── IG sections that matter to agile / PQC designs ──────────────────────────
@@ -190,7 +215,7 @@ export const MISTAGGED_LEVEL3_CERTS: readonly { cert: string; module: string; re
 export interface IgTopic {
   section: string
   title: string
-  /** "Last Modified Date" as printed in the IG of 19 August 2026 */
+  /** "Last Modified Date" as printed in the IG of 3 December 2026 */
   lastModified: string
   why: string
 }
@@ -199,20 +224,20 @@ export const IG_TOPICS: readonly IgTopic[] = [
   {
     section: '1.B',
     title: 'Clarifications on the definition and requirements of hybrid modules',
-    lastModified: '19 August 2026 (new)',
+    lastModified: '19 August 2026',
     why: 'A "hybrid module" is a module TYPE — software or firmware plus a disjoint hardware component. It is not about hybrid PQC key exchange.',
   },
   {
     section: '2.3.B',
     title: 'Sub-chip cryptographic subsystems',
-    lastModified: '27 February 2026',
+    lastModified: '3 December 2026',
     why: 'How a crypto block inside a larger chip is validated, and ported (the PTSC route).',
   },
   {
     section: '2.3.C',
     title: 'Processor algorithm accelerators (PAA) and processor algorithm implementation (PAI)',
     lastModified: '19 August 2026',
-    why: 'When CPU instructions that speed up an algorithm count toward the module — relevant as PQC acceleration arrives.',
+    why: 'When CPU instructions that speed up an algorithm count toward the module — the known list still names no PQC accelerator.',
   },
   {
     section: '7.A',
@@ -223,8 +248,8 @@ export const IG_TOPICS: readonly IgTopic[] = [
   {
     section: '10.3.A',
     title: 'Cryptographic algorithm self-test requirements',
-    lastModified: '19 August 2026',
-    why: 'Names the self-tests ML-KEM, ML-DSA and SLH-DSA need, including a note on key pairs regenerated from stored seeds.',
+    lastModified: '20 November 2026',
+    why: 'Names the self-tests ML-KEM, ML-DSA and SLH-DSA need, including the stored-seed PCT rule and General Note 5.',
   },
   {
     section: 'D.K',
@@ -235,8 +260,8 @@ export const IG_TOPICS: readonly IgTopic[] = [
   {
     section: 'D.S',
     title: 'Key encapsulation mechanisms',
-    lastModified: '9 April 2026',
-    why: 'Scenario 1 is approved ML-KEM; Scenario 2 is a hybrid scheme (ML-KEM plus another KEM) with conditions the module must enforce.',
+    lastModified: '20 November 2026',
+    why: 'Scenario 1 is approved ML-KEM; Scenario 2 is a hybrid scheme (including RFC 10024 TLS 1.3 KDF CVL under Comment 8a; X-Wing still excluded under Comment 8b) with conditions the module must enforce.',
   },
 ]
 
@@ -310,7 +335,7 @@ export interface CmvpRoute {
   onMip: boolean
 }
 
-/** From the Manual's §7.1.14 summary table and the §7.1.x texts; read 24 September 2026. */
+/** From the Manual's §7.1.15 summary table and the §7.1.x texts (Management Manual v2.8, 20 November 2026). */
 export const CMVP_ROUTES: readonly CmvpRoute[] = [
   {
     code: 'FS',
@@ -442,6 +467,16 @@ export const CMVP_ROUTES: readonly CmvpRoute[] = [
     sunset: 'Unchanged',
     onMip: false,
   },
+  {
+    code: 'EDIT',
+    name: 'Minor Administrative Correction',
+    section: '7.1.14',
+    when: 'Minor administrative or typographical corrections to a validation record or Security Policy that do not overlap VUP or affect module design, configuration or compliance.',
+    certificate: 'Updated',
+    codeChanges: 'No',
+    sunset: 'Unchanged',
+    onMip: false,
+  },
 ]
 
 // ── Workshop A6: Level and boundary planner ─────────────────────────────────
@@ -480,7 +515,7 @@ export const LEVEL_OPTIONS: readonly { id: LevelChoice; label: string }[] = [
 ]
 
 const RAISE_LATER =
-  'Choosing low and raising later is not free either: Manual §7.1.15 treats raising any section’s level, or changing the embodiment, as a new module (Full Submission).'
+  'Choosing low and raising later is not free either: Manual §7.1.16 treats raising any section’s level, or changing the embodiment, as a new module (Full Submission).'
 
 export const PLANNER_SCENARIOS: readonly PlannerScenario[] = [
   {
@@ -495,12 +530,12 @@ export const PLANNER_SCENARIOS: readonly PlannerScenario[] = [
     conditionalLevels: ['2'],
     levelFeedback: {
       '1':
-        'Under-specified for this threat: people who can touch the box are part of the threat model, so the physical-security area matters. All four HSM certificates verified to approve ML-KEM and ML-DSA (24 September 2026) are overall Level 3. ' +
+        'Under-specified for this threat: people who can touch the box are part of the threat model, so the physical-security area matters. All six HSM certificates verified to approve ML-KEM and ML-DSA (13 December 2026) are overall Level 3. ' +
         RAISE_LATER,
       '2':
         'Defensible only with stated assumptions: establish the applicable requirement-area targets and show that the physical-security and authentication requirements answer the threat model. Current Level 3 HSM certificates are market examples, not the rule. ' +
         RAISE_LATER,
-      '3': 'Defensible for this teaching threat model: physical access is credible and the buyer asks for an HSM module certificate. The four current PQC HSM certificates are supporting market examples, not normative proof that every HSM must target Level 3. Note the PCI nuance: this does not give PTS HSM approval.',
+      '3': 'Defensible for this teaching threat model: physical access is credible and the buyer asks for an HSM module certificate. The six current PQC HSM certificates are supporting market examples, not normative proof that every HSM must target Level 3. Note the PCI nuance: this does not give PTS HSM approval.',
       '4': 'Over-specified: nothing in this threat model calls for more than Level 3, and a higher target adds design and test cost without answering a question the buyers asked. Keep Level 4 for a stated physical-attack case.',
       inherit:
         'Not available here: this appliance IS the HSM module. Something has to be validated, and its level is a design decision.',
@@ -528,9 +563,9 @@ export const PLANNER_SCENARIOS: readonly PlannerScenario[] = [
     title: 'Multi-tenant cloud service (tenant partition)',
     situation:
       'The same HSMs run in Orrin’s data centres. An EU trust service provider rents a tenant partition and asks: “What FIPS level is my partition?”',
-    requiredIn: ['appliance-hardware', 'firmware', 'crypto-library'],
+    requiredIn: ['appliance-hardware', 'firmware', 'crypto-library', 'tenant-partition'],
     requiredOut: ['client-sdk'],
-    widening: ['network-service', 'tenant-partition'],
+    widening: ['network-service'],
     fittingLevels: ['inherit'],
     levelFeedback: {
       '1': 'The partition is not a separate module to level: it is a service running inside the validated HSM. Answer with the HSM’s certificate.',
@@ -600,8 +635,8 @@ export const PLANNER_SCENARIOS: readonly PlannerScenario[] = [
     situation:
       'A customer keeps an Orrin N7 appliance offline as a root-key HSM at a remote, unattended site. Physical attack on the device is an explicit part of their threat model.',
     requiredIn: ['appliance-hardware', 'firmware', 'crypto-library'],
-    requiredOut: ['client-sdk', 'tenant-partition'],
-    widening: ['network-service'],
+    requiredOut: ['client-sdk'],
+    widening: ['network-service', 'tenant-partition'],
     fittingLevels: ['4'],
     conditionalLevels: ['3'],
     levelFeedback: {
@@ -672,10 +707,12 @@ export const BOUNDARY_NOTES: Readonly<
       'Allowed, but every network-stack change becomes a change to the validated module. QASM’s certificate covers the HSM, not the appliance’s Linux computer.',
   },
   'tenant-partition': {
-    missing: 'Not required.',
-    wronglyIn: 'Tenant partitions live in the HSM firmware and have no place in this boundary.',
+    missing:
+      'In a multi-tenant cloud HSM, partitioning is enforced by security-relevant firmware inside the hardware enclosure (ISO/IEC 19790 §7.2). Excluding it leaves tenant role and SSP separation outside the validated boundary — and a partition never gets a FIPS level of its own.',
+    wronglyIn:
+      'Tenant partitions live in HSM firmware inside an appliance enclosure, not inside a host software library.',
     widened:
-      'A partition is a logical feature of the HSM firmware. Inside or outside does not move the physical boundary — describe it under roles and services in the Security Policy.',
+      'Partitioning is implemented by firmware inside the hardware enclosure (ISO/IEC 19790 §7.2) and described under §7.4 roles/services and §7.9 SSP access in the Security Policy. If a single-tenant appliance firmware build omits partitioning, omit it; if compiled into the firmware image, it stays inside the hardware boundary.',
   },
 }
 
@@ -1533,27 +1570,27 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
   {
     id: 'cert-module-cmvp-manual-v2-7',
     claim:
-      'CMVP FIPS 140-3 Management Manual is v2.7 (9 April 2026): MIP state names and the §7.1 submission routes',
+      'CMVP FIPS 140-3 Management Manual is v2.8 (20 November 2026): MIP state names and the §7.1 submission routes (including §7.1.14 EDIT, §7.1.15 summary table and §7.1.16 additional comments)',
     source: DATA_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: CMVP_GUIDANCE_AS_OF,
     recheck:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/cmvp-fips-140-3-management-manual',
   },
   {
     id: 'cert-module-fips-140-3-ig-2026-08-19',
     claim:
-      'FIPS 140-3 Implementation Guidance last updated 19 August 2026 (IG 1.B, 2.3.B, 2.3.C, 7.A, 10.3.A, D.K, D.S dates)',
+      'FIPS 140-3 Implementation Guidance last updated 3 December 2026 (IG 1.B, 2.3.B, 2.3.C, 7.A, 10.3.A, D.K, D.S dates)',
     source: DATA_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: CMVP_GUIDANCE_AS_OF,
     recheck:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/fips-140-3-ig-announcements',
   },
   {
     id: 'cert-module-pqc-level3-certificates',
     claim:
-      'Four Active FIPS 140-3 Level 3 certificates approve ML-KEM and ML-DSA (#5282, #5450, #5497, #5503); #5300 approves LMS only, #5502 no PQC',
+      'Six Active FIPS 140-3 Level 3 certificates approve ML-KEM and ML-DSA (#5282, #5450, #5497, #5503, #5567, #5588); #5300 and #5555 approve LMS only, #5502 no PQC',
     source: DATA_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: PQC_LEVEL3_COHORT_AS_OF,
     recheck: CMVP_SEARCH_URL,
   },
   {
@@ -1574,9 +1611,9 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
   {
     id: 'cert-module-eo-14412-cmvp-revision',
     claim:
-      'EO 14412 §6(b) orders a CMVP process revision within 180 days of 22 June 2026 (≈ 19 December 2026); not yet issued',
+      'EO 14412 §6(b) ordered a CMVP process revision within 180 days of 22 June 2026 (19 December 2026); no separate public CMVP overhaul announced as of 19 December 2026',
     source: SECTIONS_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: CMVP_GUIDANCE_AS_OF,
     recheck: 'https://www.federalregister.gov/d/2026-12909',
   },
   {

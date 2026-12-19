@@ -11,11 +11,13 @@
  * renders a zero-cookie click-to-play facade before mounting `youtube-nocookie.com`, paired with
  * keyboard-accessible chapter jump controls and a direct Workshop handoff.
  */
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ExternalLink, Play } from 'lucide-react'
 import { useInRouterContext, useLocation, useNavigate } from 'react-router'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { isNativeApp } from '@/embed/platform'
+import { COI_VIDEO_DROP_KEY } from '@/utils/crossOriginIsolation'
 import {
   CardGrid,
   ChoiceChips,
@@ -77,7 +79,11 @@ export interface ModuleVisualTabProps {
   diagram?: ReactNode
   /** Optional callback from ModuleShell to jump straight to the module's Workshop tab. */
   onOpenWorkshop?: () => void
+  /** Injectable full-page navigation for dropping COEP before YouTube playback (for tests). */
+  navigateTo?: (url: string) => void
 }
+
+const defaultFullPageNavigate = (url: string) => window.location.assign(url)
 
 interface InternalVisualTabProps extends ModuleVisualTabProps {
   urlRequestsVideo: boolean
@@ -113,6 +119,7 @@ function ModuleVisualTabBody({
   moduleId,
   diagram,
   onOpenWorkshop,
+  navigateTo = defaultFullPageNavigate,
   urlRequestsVideo,
   onClearVideoUrlParam,
 }: InternalVisualTabProps) {
@@ -144,6 +151,31 @@ function ModuleVisualTabBody({
 
   const activePosterVariant: PosterVariant =
     activeView === 'video' ? defaultPosterVariant : activeView
+  const showingVideo = activeView === 'video' && Boolean(video)
+
+  // If the reader arrived via client-side SPA navigation from an isolated page
+  // (e.g. /playground or /learn under COEP), do a one-time full load of the
+  // video deep-link so the document drops COEP before mounting youtube-nocookie
+  // across Safari, Firefox, and Chrome.
+  useEffect(() => {
+    if (!showingVideo || typeof window === 'undefined' || isNativeApp()) return
+    const dropKey = `${COI_VIDEO_DROP_KEY}:${moduleId}`
+    if (window.crossOriginIsolated === true) {
+      try {
+        if (sessionStorage.getItem(dropKey)) return
+        sessionStorage.setItem(dropKey, '1')
+      } catch {
+        return
+      }
+      navigateTo(`/learn/${encodeURIComponent(moduleId)}?tab=visual&view=video`)
+      return
+    }
+    try {
+      sessionStorage.removeItem(dropKey)
+    } catch {
+      // storage blocked: ignore
+    }
+  }, [showingVideo, moduleId, navigateTo])
 
   const [open, setOpen] = useState(false)
   // A picture that does not load is left out: the explainer stays, the figure does not show broken.
@@ -227,7 +259,6 @@ function ModuleVisualTabBody({
         figureShown ? 'grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]' : ''
       }
     >
-      {diagram && <div className="mt-6">{diagram}</div>}
       {figureShown && (
         <figure className="m-0 self-start rounded-lg border border-border bg-muted/30 p-2 sm:p-3">
           {switcher}
@@ -417,8 +448,6 @@ function ModuleVisualTabBody({
       <ProvenanceLine reviewed draftedByAi dateless />
     </div>
   ) : null
-
-  const showingVideo = activeView === 'video' && Boolean(video)
 
   return (
     <>

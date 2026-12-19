@@ -93,10 +93,6 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
       coverage: 'teaches',
       reason: 'Certificate/signature context only; not a selectable TLS identity.',
     },
-    'pqc-ssh-sim:SLH-DSA': {
-      coverage: 'teaches',
-      reason: 'Host-key comparison context; not a selectable SSH operation.',
-    },
     'pki-enrollment:SLH-DSA': {
       coverage: 'teaches',
       reason:

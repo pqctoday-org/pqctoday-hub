@@ -50,19 +50,19 @@ vi.mock('@/wasm/openssh', () => ({
       id: 'mlkem512-sha256',
       label: 'mlkem512-sha256 (pure ML-KEM)',
       family: 'pure',
-      spec: 'draft-harrison-sshm-mlkem-03',
+      spec: 'draft-harrison-sshm-mlkem-04',
     },
     {
       id: 'mlkem768-sha256',
       label: 'mlkem768-sha256 (pure ML-KEM)',
       family: 'pure',
-      spec: 'draft-harrison-sshm-mlkem-03',
+      spec: 'draft-harrison-sshm-mlkem-04',
     },
     {
       id: 'mlkem1024-sha384',
       label: 'mlkem1024-sha384 (pure ML-KEM)',
       family: 'pure',
-      spec: 'draft-harrison-sshm-mlkem-03',
+      spec: 'draft-harrison-sshm-mlkem-04',
     },
   ],
   SSH_KEX_LEGACY_IDS: { 'mlkem768-curve25519-sha256': 'mlkem768x25519-sha256' },
@@ -84,12 +84,6 @@ vi.mock('@/wasm/openssh', () => ({
     { id: 'ssh-slh-dsa-shake-256s', label: 'ssh-slh-dsa-shake-256s (PQC)' },
     { id: 'ssh-slh-dsa-shake-256f', label: 'ssh-slh-dsa-shake-256f (PQC)' },
   ],
-}))
-
-// Mock ChromiumGateBanner
-vi.mock('@/components/shared/ChromiumGateBanner', () => ({
-  ChromiumGateBanner: () => null,
-  useChromiumGate: () => ({ supported: true }),
 }))
 
 import { SshSimulationPanel } from './SshSimulationPanel'
@@ -138,6 +132,24 @@ describe('SshSimulationPanel', () => {
     renderPanel()
     fireEvent.click(screen.getByRole('button', { name: /start over/i }))
     expect(sshEngine.terminate).toHaveBeenCalled()
+  })
+
+  it.each([
+    ['Firefox', 'Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0'],
+    [
+      'Safari',
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
+    ],
+    [
+      'iPhone',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+    ],
+  ])('can be run in %s, with no browser warning', (_name, userAgent) => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
+    renderPanel()
+    expect(screen.getByRole('button', { name: 'Run SSH comparison' })).toBeEnabled()
+    expect(screen.queryByText(/Chromium/i)).not.toBeInTheDocument()
+    ua.mockRestore()
   })
 
   it('links to the learn module', () => {

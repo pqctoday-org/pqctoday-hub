@@ -12,4 +12,4 @@ A listing on the Modules In Process list (voluntary, and not every module in rev
 
 ### What's Happening
 
-All FIPS 140-2 certificates moved to the CMVP Historical list in September 2026 (still usable for existing systems, but not recommended for new federal procurements). Meanwhile, US Executive Order 14412 directs the Secretary of Commerce, through NIST's Director, to revise CMVP processes within 180 days (around 19 December 2026) to accelerate validations of cryptographic modules.
+All FIPS 140-2 certificates moved to the CMVP Historical list in September 2026 (still usable for existing systems, but not recommended for new federal procurements), and six active FIPS 140-3 Level 3 HSM certificates now approve ML-KEM and ML-DSA (#5282, #5450, #5497, #5503, #5567 and #5588). Meanwhile, US Executive Order 14412 §6(b) directed NIST to revise CMVP processes within 180 days of 22 June 2026 (19 December 2026) to accelerate module validations; as of 19 December 2026 submissions continue under CMVP Management Manual v2.8 (20 November 2026) and the 3 December 2026 Implementation Guidance.

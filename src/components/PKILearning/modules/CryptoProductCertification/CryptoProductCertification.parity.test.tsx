@@ -88,13 +88,11 @@ describe('CryptoProductCertification render parity', () => {
     expect(notes).toHaveLength(1)
     expect(notes[0]).toHaveTextContent(PRACTITIONER_DISCLAIMER)
     expect(notes[0].parentElement?.firstElementChild).toBe(notes[0])
-    // Preserve the historical owner review while qualifying later content changes.
-    // The notice must not present the earlier review as approval of the changed content.
-    expect(notes[0]).toHaveTextContent('Owner review recorded on 1 November 2026.')
+    // The owner signed off the current content, so no "content updated since" qualifier shows.
     expect(notes[0]).toHaveTextContent(
-      'Content updated 18 December 2026 since that review; these changes are not covered by that recorded review.'
+      'Reviewed and signed off by the PQC Today owner on 19 December 2026.'
     )
-    expect(notes[0]).not.toHaveTextContent('Reviewed and signed off by the PQC Today owner')
+    expect(notes[0]).not.toHaveTextContent('not covered by that recorded review')
     expect(notes[0]).toHaveTextContent(NOT_LAB_REVIEWED)
   })
 

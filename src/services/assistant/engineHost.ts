@@ -36,7 +36,8 @@ import { homeLessonOf, recordLinkOf } from './recordLinks'
 import type { Reading } from './engine/engine'
 import { hasCertOrMipCue, queryCertsAndMip } from './engine/certMipReader'
 import { hasCveCue, queryCves } from './engine/cveReader'
-import { queryWorldAndCity } from './engine/worldCityReader'
+import { queryProductList } from './engine/productListReader'
+import { queryWorldAndCity, type WorldCityData } from './engine/worldCityReader'
 
 /**
  * Loads the knowledge files and the engine and answers on the thread it runs on: the page's own thread where Web Workers
@@ -75,6 +76,12 @@ interface Loaded {
 }
 
 let loading: Promise<Loaded> | null = null
+
+/** The PQC City and World Globe records: given by the page when a question can need them, never loaded here. */
+let worldCityData: WorldCityData | null = null
+export function setWorldCityData(data: WorldCityData | null): void {
+  worldCityData = data
+}
 
 const YES_NO_VALUE = /^(?:yes|no|true|false)$/i
 const YES_NO_QUESTION =
@@ -307,7 +314,8 @@ function withSources(
   groups: AssistantGroup[],
   rows: AssistantRow[],
   namedTagSet: ReadonlySet<string> = new Set(),
-  allowKats = false
+  allowKats = false,
+  priorityLinks: ReadonlySet<string> = new Set()
 ): AssistantGroup[] {
   if (!rows.length) return groups
   const names = [...new Set([...groups.map((g) => g.name), ...rows.map((r) => r.group)])]
@@ -315,25 +323,33 @@ function withSources(
     const g = groups.find((x) => x.name === name)
     const shown = g?.rows ?? []
     const links = new Set(shown.map((r) => r.link))
-    const add = rows.filter((r) => r.group === name && !links.has(r.link)).slice(0, CHECKS)
-    const added = new Set(add.map((r) => r.link))
+    const inGroup = rows.filter((r) => r.group === name)
+    // the page the question asks for comes first, also when the group already lists it further down
+    const priority = inGroup.filter((r) => priorityLinks.has(r.link)).slice(0, SHOWN)
+    const add = inGroup
+      .filter((r) => !links.has(r.link) && !priorityLinks.has(r.link))
+      .slice(0, CHECKS)
     const keepNamedCount =
       shown.length >= SHOWN &&
       (shown.every((r) => namedTagSet.has(r.tag)) ||
         shown.some((r) => r.type === 'patent' || r.tag.startsWith('PAT:')))
         ? SHOWN
         : 2
+    const combined = priority.length
+      ? [...priority, ...shown, ...add]
+      : [...shown.slice(0, keepNamedCount), ...add, ...shown.slice(keepNamedCount)]
+    const seen = new Set<string>()
+    const unique = [...combined, ...(g?.more ?? [])].filter((r) => {
+      if (seen.has(r.link)) return false
+      seen.add(r.link)
+      return true
+    })
+    const top = Math.min(SHOWN, new Set(combined.map((r) => r.link)).size)
     return {
       name,
-      rows: [...shown.slice(0, keepNamedCount), ...add, ...shown.slice(keepNamedCount)].slice(
-        0,
-        SHOWN
-      ),
-      more: [
-        ...[...shown.slice(0, keepNamedCount), ...add, ...shown.slice(keepNamedCount)].slice(SHOWN),
-        ...(g?.more ?? []),
-      ].filter((r) => !added.has(r.link)),
-      ...(g?.late && !add.length ? { late: true as const } : {}),
+      rows: unique.slice(0, top),
+      more: unique.slice(top),
+      ...(g?.late && !add.length && !priority.length ? { late: true as const } : {}),
     }
   })
   const order = ASSISTANT_GROUPS as readonly string[]
@@ -341,6 +357,34 @@ function withSources(
     merged.sort((x, y) => order.indexOf(x.name) - order.indexOf(y.name)),
     new Set(),
     allowKats
+  )
+}
+/**
+ * Puts a list's products first in their group: the link to the whole filtered list, then the products, the first few as rows
+ * and the rest behind "more", ahead of the rows the group already had.
+ */
+function withListedProducts(
+  groups: AssistantGroup[],
+  listed: AssistantRow[],
+  allLink: string
+): AssistantGroup[] {
+  if (!listed.length) return groups
+  const name = listed[0].group
+  const have = groups.find((g) => g.name === name)
+  const existing = have ? [...have.rows, ...have.more] : []
+  const all = existing.find((r) => r.link === allLink)
+  const listedLinks = new Set(listed.map((r) => r.link))
+  const rest = existing.filter((r) => r !== all && !listedLinks.has(r.link))
+  const ordered = [...(all ? [all] : []), ...listed, ...rest]
+  const merged: AssistantGroup = {
+    ...(have ?? { name, rows: [], more: [] }),
+    name,
+    rows: ordered.slice(0, SHOWN),
+    more: ordered.slice(SHOWN),
+  }
+  const order = ASSISTANT_GROUPS as readonly string[]
+  return [...groups.filter((g) => g !== have), merged].sort(
+    (x, y) => order.indexOf(x.name) - order.indexOf(y.name)
   )
 }
 /** Asks for lessons, people, news or the site itself are answered by the rows; only a known way of asking adds an answer. */
@@ -371,6 +415,9 @@ function related(list: Raw[] | undefined) {
     goLink: assistantGoLink(String(x.tag)),
   }))
 }
+
+/** A US patent number ("US10019235", "US 10,019,235"): answered from the patent record, or said to be not held. */
+const PATENT_NUMBER_RE = /\bUS\s*(?:\d{1,3}(?:,\d{3}){2}|\d{7,11})\b/i
 
 const REVISION_TAG_RE = /^(?:PAGE:revisions$|PAGE:changelog$|CHG:)/
 
@@ -426,8 +473,11 @@ export async function answerOnThisThread(
     (isQuestionPhrase || ['section', 'step', 'exercise'].includes(nameCardType ?? ''))
   const keepDirectNameCard = Boolean(intent === 'name' && raw.nameCard && !suppressNameCard)
 
-  // Specialised Hub dataset readers (PQC City / World Globe, lazy 2,820-cert + 498-MIP/IUT register, lazy 1,371-CVE snapshot)
-  const worldHit = !keepDirectNameCard ? queryWorldAndCity(question, loaded.coreIdSet) : null
+  // Specialised Hub dataset readers (PQC City / World Globe, lazy certification and MIP/IUT register, lazy CVE snapshot)
+  const worldHit =
+    !keepDirectNameCard && worldCityData
+      ? queryWorldAndCity(question, loaded.coreIdSet, worldCityData)
+      : null
   const cveHit =
     !keepDirectNameCard && !worldHit && hasCveCue(question)
       ? await queryCves(question, loaded.coreIdSet, namedTags)
@@ -441,18 +491,27 @@ export async function answerOnThisThread(
     !keepDirectNameCard && !worldHit && !cveHit && !certRelation && hasCertOrMipCue(question)
       ? await queryCertsAndMip(question, loaded.coreIdSet)
       : null
-  const specialHit = worldHit ?? cveHit ?? certMipHit
+  // "Which cryptographic libraries support PQC?": a list read from the Migrate catalogue's own records
+  const productListHit =
+    !keepDirectNameCard && !worldHit && !cveHit && !certMipHit
+      ? queryProductList(question, loaded.core, loaded.coreIdSet)
+      : null
+  const specialHit = worldHit ?? cveHit ?? certMipHit ?? productListHit
 
   const REVISION_QUERY_RE =
     /\b(?:what\s+changed\s+in|changelog|release\s+notes?|version\s+4\.\d+|v?4\.\d{3})\b/i
   const CRYPTO_QUERY_RE =
-    /\b(?:pqc|post-quantum|quantum|ml-kem|ml-dsa|slh-dsa|fn-dsa|kyber|dilithium|sphincs|falcon|hqc|mceliece|sike|frodo|bike|lms|xmss|sntrup\w*|mlkem\w*|rsa|ecc|ecdsa|ecdh|ed25519|x25519|diffie-hellman|aes|sha-\d+|sha3|tls|ssh|openssh|ipsec|ikev2|wireguard|jwt|x\.?509|pki|certificates?|signatures?|ciphertexts?|encrypt\w*|decrypt\w*|cryptograph\w*|cbom|hsms?|tpm|kms|fips|cnsa|nist|anssi|bsi|dora|nis2|clienthello|middlebox\w*|mtu|lattice\w*|lwe|mlwe|qkd|qrng|shor|grover|hndl|hashes|hashing|esv|eucc|cspn|cmvp|mip|iut|cve-\d{4}-\d+)\b/i
+    /\b(?:known[- ]answer|kats?|acvp|pqc|post-quantum|quantum|ml-kem|ml-dsa|slh-dsa|fn-dsa|kyber|dilithium|sphincs|falcon|hqc|mceliece|sike|frodo|bike|lms|xmss|sntrup\w*|mlkem\w*|rsa|ecc|ecdsa|ecdh|ed25519|x25519|diffie-hellman|aes|sha-\d+|sha3|tls|ssh|openssh|ipsec|ikev2|wireguard|jwt|x\.?509|pki|certificates?|signatures?|ciphertexts?|encrypt\w*|decrypt\w*|cryptograph\w*|cbom|hsms?|tpm|kms|fips|cnsa|nist|anssi|bsi|dora|nis2|clienthello|middlebox\w*|mtu|lattice\w*|lwe|mlwe|qkd|qrng|shor|grover|hndl|hashes|hashing|esv|eucc|cspn|cmvp|mip|iut|cve-\d{4}-\d+)\b/i
   // Decline non-crypto out-of-scope or Hub-revision-log questions whenever the core engine and specialised readers returned zero matches!
   if (
     !had.length &&
     !specialHit &&
     (REVISION_QUERY_RE.test(question) ||
-      !(CRYPTO_QUERY_RE.test(question) || loaded.hub.known(question)))
+      !(
+        CRYPTO_QUERY_RE.test(question) ||
+        PATENT_NUMBER_RE.test(question) ||
+        loaded.hub.known(question)
+      ))
   ) {
     return {
       state: 'not-held',
@@ -489,9 +548,10 @@ export async function answerOnThisThread(
     asksToolOrWhereToTry ||
     (/\bdo(?:es)?\b.*\bdo\s*\?*$/i.test(question) &&
       namedTags.some((t) => ['tool', 'toolitem', 'playground'].includes(loaded.typeOf(t) ?? '')))
+  const exactFaqHit = !specialHit ? loaded.hub.exactFaq(question) : null
   const suppressDirect =
     (intent === 'name' && !suppressNameCard) ||
-    (aboutTool && !specialHit) ||
+    (aboutTool && !specialHit && !exactFaqHit) ||
     asksRoleOrLessonList ||
     asksFutureBreakByYear ||
     (intent === 'broad' && !isQuestionPhrase && !specialHit)
@@ -501,10 +561,13 @@ export async function answerOnThisThread(
         id: specialHit.id,
         field: specialHit.field,
         value: specialHit.value,
+        ...(productListHit && specialHit === productListHit
+          ? { comparison: productListHit.comparison }
+          : {}),
       }
     : suppressDirect
       ? null
-      : loaded.hub.answer(question, scope)
+      : (exactFaqHit ?? loaded.hub.answer(question, scope))
   // a question the Hub does not cover gets no resources of its own, unless it is a known gap with a reading list or answered by HubAnswers
   const checks =
     (intent === 'name' && !suppressNameCard) ||
@@ -525,6 +588,7 @@ export async function answerOnThisThread(
     const rawRow = loaded.rowOf(c.id, clip(c.extract))
     return rawRow ? [toRow(rawRow, loaded)] : []
   })
+  const priorityLinks = new Set<string>()
   if (specialHit) {
     const baseRaw =
       loaded.rowOf(specialHit.id, clip(specialHit.rowExtract)) ??
@@ -536,11 +600,14 @@ export async function answerOnThisThread(
         link: specialHit.deepLink,
         extract: clip(specialHit.rowExtract),
       }
+      priorityLinks.add(specialRow.link)
       checkRows.unshift(specialRow)
     }
   }
   // Surface interactive workbenches and explicit page/module `?tab=` deep-links on "Where can I..." navigation queries
-  const asksWhereNav = /^\s*where\s+(?:is|are|can|do|should)\b/i.test(question)
+  const asksWhereNav =
+    /^\s*where\s+(?:is|are|can|do|should)\b/i.test(question) ||
+    /\b(?:which\s+tab|open\s+the\s+.*\btab)\b/i.test(question)
   if ((asksToolOrWhereToTry || asksWhereNav) && !specialHit) {
     const qLow = question.toLowerCase()
     const workbenchCandidates: string[] = []
@@ -576,9 +643,17 @@ export async function answerOnThisThread(
     }
     if (
       (asksWhereNav || asksToolOrWhereToTry) &&
-      /\b(?:kat|known[- ]answer\s+tests?)\b/.test(qLow)
+      /\b(?:kats?|known[- ]answer\s+tests?|acvp\s+validation|algorithm\s+validation|algorithms?\b.*\bvalidation\b)\b/.test(
+        qLow
+      )
     ) {
       workbenchCandidates.push('PAGE:algorithms-validation')
+    }
+    if (
+      (asksWhereNav || asksToolOrWhereToTry) &&
+      /\bprotocols?\b.*\bsupport\b.*\b(?:pqc|post-quantum)\b/.test(qLow)
+    ) {
+      workbenchCandidates.push('PAGE:algorithms-protocols')
     }
     if (
       (asksWhereNav || asksToolOrWhereToTry) &&
@@ -596,6 +671,41 @@ export async function answerOnThisThread(
     }
     if (/\bmigration\s+(?:consulting|advisory)\s+services?\b/.test(qLow)) {
       workbenchCandidates.push('PAGE:migrate-migration-services')
+    }
+    if (
+      asksWhereNav &&
+      /\b(?:learn(?:ing)?(?:\s+(?:page|center|catalog|catalogue|modules?))?|all\s+modules)\b/.test(
+        qLow
+      )
+    ) {
+      const learnTab: { slug: string; label: string } | null = /\bmy[- ]work\b/.test(qLow)
+        ? { slug: 'my-work', label: 'My work' }
+        : /\bupdates?\b/.test(qLow)
+          ? { slug: 'updates', label: 'Updates' }
+          : /\b(?:browse|all\s+modules)\b/.test(qLow)
+            ? { slug: 'browse', label: 'All modules' }
+            : /\brole[- ]map\b/.test(qLow)
+              ? { slug: 'role-map', label: 'Role map' }
+              : /\b(?:your\s+path|my\s+(?:pqc\s+)?learning\s+path|path\s+tab|learning\s+path\s+tab)\b/.test(
+                    qLow
+                  )
+                ? { slug: 'path', label: 'Your path' }
+                : null
+      if (learnTab) {
+        const learnRec = loaded.core.records.find((r) => r.id === 'PAGE:learn')
+        const rawLearn = learnRec
+          ? loaded.rowOf('PAGE:learn', clip(learnRec.extract ?? learnRec.label))
+          : null
+        if (learnRec && rawLearn) {
+          const link = `/learn?tab=${learnTab.slug}`
+          priorityLinks.add(link)
+          checkRows.unshift({
+            ...toRow(rawLearn, loaded),
+            title: `${learnRec.label} — ${learnTab.label}`,
+            link,
+          })
+        }
+      }
     }
     const moduleTabWanted = /\btools\s+(?:and|&)\s+products\s+tab\b/.test(qLow)
       ? 'tools-products'
@@ -620,10 +730,12 @@ export async function answerOnThisThread(
             : moduleTabWanted === 'references'
               ? 'References'
               : 'Hands-on Workshop'
+        const modTabLink = `${basePath}?tab=${moduleTabWanted}`
+        priorityLinks.add(modTabLink)
         checkRows.unshift({
           ...toRow(rawMod, loaded),
           title: `${modRec.label} — ${tabLabel}`,
-          link: `${basePath}?tab=${moduleTabWanted}`,
+          link: modTabLink,
         })
       }
     }
@@ -631,9 +743,20 @@ export async function answerOnThisThread(
       const wid = workbenchCandidates[i]
       const rec = loaded.core.records.find((r) => r.id === wid)
       const rawW = rec ? loaded.rowOf(wid, clip(rec.extract ?? rec.label)) : null
-      if (rawW) checkRows.unshift(toRow(rawW, loaded))
+      if (rawW) {
+        const rowW = toRow(rawW, loaded)
+        priorityLinks.add(rowW.link)
+        checkRows.unshift(rowW)
+      }
     }
   }
+  // a list's products: each linked to its own place on the Migrate page, the first few shown and the rest behind "more"
+  const listedRows: AssistantRow[] = productListHit
+    ? productListHit.moreRows.flatMap((m) => {
+        const rawRow = loaded.rowOf(m.id, clip(m.extract))
+        return rawRow ? [toRow(rawRow, loaded)] : []
+      })
+    : []
   const base = {
     question,
     intent,
@@ -641,7 +764,11 @@ export async function answerOnThisThread(
     persona,
     answerText: String(raw.answerText),
     note: String(raw.note),
-    groups: withSources(had, checkRows, new Set(namedTags), allowKats),
+    groups: withListedProducts(
+      withSources(had, checkRows, new Set(namedTags), allowKats, priorityLinks),
+      listedRows,
+      productListHit?.deepLink ?? ''
+    ),
     ...(namedTags.length ? { namedTags } : {}),
   }
 

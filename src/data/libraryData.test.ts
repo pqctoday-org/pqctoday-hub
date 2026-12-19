@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   libraryData,
+  resolveCitedLibraryItem,
   computeCitationCounts,
   attachPriorRevisions,
   attachSuccessionLinks,
@@ -435,10 +436,7 @@ describe('libraryData', () => {
     expect(pqshield?.shortDescription).toContain('vendor guidance')
     expect(pqshield?.shortDescription).toContain('not as an independent risk assessment')
 
-    const cryptonext = libraryData.find(
-      (item) => item.referenceId === 'QuantumZeitgeist-CryptoNext-NIST-Cert-2026'
-    )
-    expect(cryptonext?.manualCategory).toBe('Industry & Research')
+    const cryptonext = resolveCitedLibraryItem('QuantumZeitgeist-CryptoNext-NIST-Cert-2026')
     expect(cryptonext?.shortDescription).toContain('not the same as')
     expect(cryptonext?.shortDescription).toContain('FIPS 140 cryptographic-module validation')
     expect(cryptonext?.documentTitle).not.toContain('Full NIST Quantum-Safe Certification')
@@ -452,9 +450,7 @@ describe('libraryData', () => {
     expect(acs?.shortDescription).toContain('their own PQC-readiness programmes')
     expect(acs?.shortDescription).toContain('not an industry-wide regulatory deadline')
 
-    const samsung = libraryData.find(
-      (item) => item.referenceId === 'Samsung-Thales-ML-KEM-eSE-2026'
-    )
+    const samsung = resolveCitedLibraryItem('Samsung-Thales-ML-KEM-eSE-2026')
     expect(samsung?.documentType).toBe('Article')
     expect(samsung?.accessType).not.toBe('blocked')
     expect(samsung?.shortDescription).toContain('does not identify ML-KEM')
@@ -497,9 +493,7 @@ describe('libraryData', () => {
   })
 
   it('keeps demonstrations, product pages, and educational posts within their evidence', () => {
-    const safe = libraryData.find(
-      (item) => item.referenceId === 'Safe-Wallet-Safe-sol-multisig-signature-verification'
-    )
+    const safe = resolveCitedLibraryItem('Safe-Wallet-Safe-sol-multisig-signature-verification')
     expect(safe?.shortDescription).toContain('does not document secp256r1')
     expect(safe?.shortDescription).toContain('not a PQC mechanism')
 
@@ -517,13 +511,11 @@ describe('libraryData', () => {
     expect(pci?.shortDescription).toContain('does not recommend migration from TDES to AES')
     expect(pci?.manualCategory).toBe('Compliance & Certification')
 
-    const securosys = libraryData.find(
-      (item) => item.referenceId === 'Securosys-Primus-HSM-CyberVault-PQC-ready'
-    )
+    const securosys = resolveCitedLibraryItem('Securosys-Primus-HSM-CyberVault-PQC-ready')
     expect(securosys?.shortDescription).toContain('A6129, A6130 and A6131')
     expect(securosys?.shortDescription).toContain('not by themselves FIPS 140 module validation')
 
-    const acos = libraryData.find((item) => item.referenceId === 'ACS-ACOSJ-P-PBOC-3.0-DC-EC-Card')
+    const acos = resolveCitedLibraryItem('ACS-ACOSJ-P-PBOC-3.0-DC-EC-Card')
     expect(acos?.shortDescription).toContain('does not show that PBOC 3.0 requires SM2')
     expect(acos?.shortDescription).toContain('which algorithm was exercised')
   })

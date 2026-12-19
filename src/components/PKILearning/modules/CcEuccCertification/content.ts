@@ -25,11 +25,11 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'cc-eucc-certification',
-  lastReviewed: '2026-11-01',
-  // lastReviewed is the owner's sign-off of 1 November 2026 (moduleReviewHonesty.test.ts); the
+  lastReviewed: '2026-12-19',
+  // lastReviewed is the owner's sign-off of 19 December 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
-  version: '1.0.0',
-  lastEdited: '2026-12-18',
+  version: '1.0.1',
+  lastEdited: '2026-12-19',
 
   standards: [
     // ── FIPS 140-3 / CMVP (Path A) ──
@@ -129,7 +129,7 @@ export const content: ModuleContent = {
     overview:
       'Common Criteria, EUCC & eIDAS Certification examines product evaluation criteria and European/international certification schemes across three focused paths: Common Criteria (ISO/IEC 15408 / CC:2022) evaluation criteria and regional CCRA schemes (including NIAP cPPs and Policy #33), the EUCC cybersecurity certification scheme under Commission Implementing Regulation (EU) 2024/482, and eIDAS conformity chains for Qualified Signature/Seal Creation Devices (QSCDs) and trust services.',
     keyConcepts:
-      'Common Criteria defines evaluation criteria (Security Targets, Protection Profiles, SFRs such as FCS_CKM and FCS_COP, and EAL plus named augmentations like AVA_VAN.5 — "EAL4+" alone is meaningless without its augmentations). EUCC applies CC:2022 under EU law with substantial and high assurance levels, five-year maximum validity, CIR 2025/2462 minor/major change rules, and ECCG Agreed Cryptographic Mechanisms (ACM v2 and v3 (published 3 December 2026), recommending classical hybridization for lattice-based ML-KEM and ML-DSA while permitting standalone hash-based signatures). Under US NIAP, cPPs such as Dedicated Security Component v2.1 and Technical Decisions TD1010/TD1011 offer PQC algorithms alongside CNSA 1.0 choices while Policy #33 requires CNSA 2.0 compliance for PCL intake from 1 January 2028. eIDAS remains a separate legal framework distinguishing HSM component certificates from complete QSCD certification and qualified trust-service status.',
+      'Common Criteria defines evaluation criteria (Security Targets, Protection Profiles, SFRs such as FCS_CKM and FCS_COP, and EAL plus named augmentations like AVA_VAN.5 — "EAL4+" alone is meaningless without its augmentations). EUCC applies CC:2022 under EU law with substantial and high assurance levels, five-year maximum validity, CIR 2025/2462 minor/major change rules, and ECCG Agreed Cryptographic Mechanisms (ACM v2 and v3 (published 3 December 2026), recommending classical hybridization for lattice-based ML-KEM and ML-DSA while permitting standalone hash-based signatures). Under US NIAP, cPPs such as Dedicated Security Component v2.1 and Technical Decisions TD1010/TD1011 offer PQC algorithms alongside CNSA 1.0 choices while under Policy #33 products that do not meet CNSA 2.0 for every cryptographic function are not accepted into NIAP evaluation from 1 January 2028 and not posted to the Product Compliant List from 1 January 2029. eIDAS remains a separate legal framework distinguishing HSM component certificates from complete QSCD certification and qualified trust-service status.',
     workshopSummary:
       'The workshop provides two evidence-reading exercises: Decode the certificate claim walks through real Common Criteria and EUCC certificate records and Security Target excerpts (including global vs. sub-TSF EAL claims and exact evaluated PQC/LMS parameter sets) to separate supported claims from overclaims; Regulation-to-certificate trace maps remote and card-held qualified signing scenarios from eIDAS articles down to designated assessment bodies, Protection Profiles (such as EN 419 221-5 and BSI-CC-PP-0084), and certificate scope.',
     relatedStandards:

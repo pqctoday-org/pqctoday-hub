@@ -34,9 +34,9 @@ const QUANTUM_LINK_RE = /^\/quantum\?id=QT(?:%3A|:)/i
 const QUANTUM_FINDINGS_CUE_RE =
   /\b(?:understanding\s+quantum\s+technologies|quantum\s+error\s+correction|qec|logical\s+qubits?|surface\s+codes?|ldpc|cat\s+qubits?|bosonic|neutral[- ]atoms?|trapped[- ]ions?|superconducting\s+qubits?|photonic\s+quantum|topological\s+qubits?|majorana|quantum\s+annealing|d-wave|quantum\s+key\s+distribution|qkd|qrng|quantum\s+random|quantum\s+networks?|quantum\s+repeaters?|quantum\s+library|magic[- ]state|fault[- ]tolerant\s+quantum|decoherence|gate\s+fidelity)\b/i
 
-/** Questions owned by HubAnswers' dedicated RSA-2048 qubit-range and Q-Day forecast readers, or simple "What is <code/term>?" definitions. */
+/** Questions owned by HubAnswers' dedicated RSA-2048 qubit-range, Q-Day forecast, QKD-vs-PQC policy, or simple "What is <code/term>?" readers. */
 const DEFER_TO_HUB_TABLES_RE =
-  /^\s*(?:how\s+many\s+(?:physical\s+|logical\s+)?qubits?\b.*\bbreak\b|when\s+(?:will|is|are|could|might)\b.*\b(?:break|q-?day|crqc)\b|(?:what\s+is|define)\s+(?:qkd|qrng|etsi\s+gs\s+qkd\s+\d+|quantum\s+key\s+distribution|quantum\s+random\s+number\s+generator)\s*\?*$)/i
+  /^\s*(?:how\s+many\s+(?:physical\s+|logical\s+)?qubits?\b.*\bbreak\b|when\s+(?:will|is|are|could|might)\b.*\b(?:break|q-?day|crqc)\b|(?:what\s+is|define)\s+(?:qkd|qrng|etsi\s+gs\s+qkd\s+\d+|quantum\s+key\s+distribution|quantum\s+random\s+number\s+generator)\s*\?*$|should\s+(?:we|i|an?\s+organi[sz]ations?)\s+(?:deploy|use|adopt)\s+(?:quantum\s+key\s+distribution|qkd)\b.*\b(?:instead\s+of|over|replace)\b)/i
 
 const LEARNING_NAV_RE =
   /^\s*(?:where\s+can\s+i\s+(?:learn|try|test|run|read)|which\s+(?:lesson|module|tool)|what\s+(?:lesson|module)|what\s+do(?:es)?\b.*\bdo\s*\?*$)/i
@@ -223,11 +223,25 @@ function scoreQtFinding(question: string, qTokens: string[], f: ParsedQuantumFin
   const MODALITY_RE =
     /\b(neutral[- ]atoms?|superconducting|trapped[- ]ions?|photonic|bosonic|cat\s+qubits?|topological|majorana|annealing|d-wave)\b/gi
   const askedModalities = [...new Set((qLow.match(MODALITY_RE) ?? []).map((m) => m.replace(/s$/, '')))]
-  if (
-    askedModalities.length > 0 &&
-    !askedModalities.some((m) => haystack.includes(m) || haystack.includes(m.replace(/-/g, ' ')))
-  ) {
-    return 0
+  if (askedModalities.length > 0) {
+    const matchedModalities = askedModalities.filter(
+      (m) => haystack.includes(m) || haystack.includes(m.replace(/-/g, ' '))
+    )
+    if (!matchedModalities.length) return 0
+    score += (matchedModalities.length - 1) * 2.0
+  }
+
+  // Prefer experimental hardware demonstrations over theoretical attack-resource estimates when the user asks for demonstrations/experiments without naming an attacked cipher
+  const asksHardwareDemo = /\b(?:demonstrations?|experiments?|experimental|processors?|hardware)\b/i.test(question)
+  const asksCipherAttack = /\b(?:rsa|ecc|ecdsa|secp256k1|ed25519|bitcoin|cryptocurrenc|shor|break|attack)\b/i.test(question)
+  if (asksHardwareDemo && !asksCipherAttack) {
+    const evKey = f.evidenceKind.trim().toLowerCase()
+    if (evKey === 'experiment' || evKey === 'independent-test' || evKey === 'developer-report') {
+      score += 2.5
+    }
+    if (/\b(?:attacks?\s+on|cryptocurrenc|block\s+times|secp256k1)\b/i.test(f.title)) {
+      score -= 3.5
+    }
   }
 
   if (specificQ.length > 0 && specificHits === 0) return 0

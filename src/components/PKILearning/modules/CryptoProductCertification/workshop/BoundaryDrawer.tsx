@@ -175,11 +175,12 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
         <h4 id="boundary-findings" className="type-block-title">
           Findings — {lensMeta?.label}
         </h4>
-        {findings.length === 0 ? (
+        {!findings.some((f) => f.severity === 'error' || f.severity === 'warning') && (
           <Callout tone="success" title="A coherent boundary">
             <p>Nothing in this boundary contradicts how the scheme defines its object.</p>
           </Callout>
-        ) : (
+        )}
+        {findings.length > 0 && (
           <ul className="divide-y divide-border">
             {findings.map((f) => {
               const s = SEVERITY.get(f.severity)

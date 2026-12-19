@@ -27,7 +27,8 @@ export function chunkToResource(chunk: RAGChunk): ResourceRef | null {
     // under it (trustScoreData scores the two lists' rows as library documents).
     case 'library':
     case 'ai-references':
-    case 'quantum-references': {
+    case 'quantum-references':
+    case 'migrate-documents': {
       const id = metaString(chunk, 'referenceId') ?? chunk.title
       return { resourceType: 'library', resourceId: id }
     }

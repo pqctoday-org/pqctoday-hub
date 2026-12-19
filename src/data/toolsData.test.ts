@@ -366,6 +366,9 @@ const PATCHED_4250 = [
   'api-security-jwt',
 ]
 
+// Simulators changed in release 4.251.0 (AES-256-GCM tunnel, OpenSSH 10.6p2), one patch revision each.
+const PATCHED_4251 = ['vpn-sim', 'pqc-ssh-sim']
+
 // Sandbox scenarios whose text was reworded on purpose in release 4.229.0 (owner-approved): the JWT
 // scenario states its sizes in KiB and says it compares the token size against the header limits.
 const REWORDED_4229 = ['api-security-jwt']
@@ -450,6 +453,10 @@ describe('the move changed nothing a page shows', () => {
           const [major, minor, patch] = tool.version.split('.').map(Number)
           tool.version = `${major}.${minor}.${patch + 1}`
         }
+        if (PATCHED_4251.includes(tool.id)) {
+          const [major, minor, patch] = tool.version.split('.').map(Number)
+          tool.version = `${major}.${minor}.${patch + 1}`
+        }
         // 12 Dec 2026 (Playground audit W1): sandbox scenarios now populate moduleLink from
         // their tools_*.csv module column instead of an empty string.
         if (tool.id.startsWith(SANDBOX_TOOL_PREFIX)) {
@@ -467,6 +474,12 @@ describe('the move changed nothing a page shows', () => {
           if (rec?.module) tool.moduleLink = `/learn/${rec.module}`
         }
         if (tool.id === 'sbx-hsm-perf-bench') tool.category = 'HSM / PKCS#11'
+        // 4.251.0: the Sandbox runs OpenSSH 10.6p2, so its SSH scenario names 10.6 instead of 10.5.
+        if (tool.id === 'sbx-ssh') {
+          const lists = tool as unknown as { algorithms: string[]; keywords: string[] }
+          lists.algorithms = lists.algorithms.map((a) => a.replace('OpenSSH 10.5', 'OpenSSH 10.6'))
+          lists.keywords = lists.keywords.map((k) => k.replace('openssh 10.5', 'openssh 10.6'))
+        }
       }
     }
     if (key === 'businessTools') {
@@ -541,6 +554,26 @@ describe('the move changed nothing a page shows', () => {
           if (rec?.module) tool.moduleLink = `/learn/${rec.module}`
         }
         if (tool.id === 'sbx-hsm-perf-bench') tool.category = 'HSM / PKCS#11'
+        // Dec 2026: the SSH simulator lists the NTRU Prime and hybrid-key choices it offers, and
+        // no longer asks for shared memory, which its OpenSSH build never used.
+        if (tool.id === 'pqc-ssh-sim') {
+          const ssh = tool as unknown as {
+            algorithms: string[]
+            requires: string[]
+            intro: { whatYouWillDo: string }
+          }
+          ssh.algorithms.splice(
+            ssh.algorithms.indexOf('PKCS#11'),
+            0,
+            'SLH-DSA-SHA2-128s',
+            'ssh-mldsa44-ed25519',
+            'sntrup761x25519-sha512'
+          )
+          // 19 Dec 2026: the SSH tool runs in Firefox and Safari as well, so it declares nothing.
+          ssh.requires = []
+          ssh.intro.whatYouWillDo =
+            'Pick a PQC KEX (an ML-KEM or NTRU Prime hybrid, or ML-KEM alone) and a host key (ML-DSA, SLH-DSA, the hybrid ssh-mldsa44-ed25519 of OpenSSH 10.6, or a classical key), or use the CNSA 2.0 profile button. Press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.'
+        }
       }
     }
     if (key === 'businessTools') {

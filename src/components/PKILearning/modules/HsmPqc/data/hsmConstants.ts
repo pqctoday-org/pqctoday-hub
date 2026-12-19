@@ -828,6 +828,32 @@ export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5503',
     note: 'Hardware module.',
   },
+  {
+    vendorId: 'tass',
+    vendorName: 'Beijing JN TASS Crypto Engine',
+    certType: 'FIPS 140-3',
+    certId: '5567',
+    algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'LMS'],
+    status: 'Active',
+    date: '2026-11-04',
+    level: 'Level 3',
+    certLink:
+      'https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5567',
+    note: 'Hardware module (Beijing JN TASS Technology Co., Ltd.; sunset date 3 Nov 2031). The approved-algorithm list includes ML-KEM, ML-DSA, SLH-DSA and LMS.',
+  },
+  {
+    vendorId: 'fortanix',
+    vendorName: 'Fortanix DSM Appliance',
+    certType: 'FIPS 140-3',
+    certId: '5555',
+    algorithms: ['LMS'],
+    status: 'Active',
+    date: '2026-10-19',
+    level: 'Level 3',
+    certLink:
+      'https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5555',
+    note: 'Hardware module (Fortanix, Inc.; sunset date 18 Oct 2031). LMS is the only PQC algorithm in the approved list — no ML-KEM or ML-DSA.',
+  },
 ]
 
 export const SIDE_CHANNEL_VECTORS: SideChannelVector[] = [

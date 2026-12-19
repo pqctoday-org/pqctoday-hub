@@ -264,6 +264,7 @@ export class UnifiedSearchService {
       library: 1,
       'ai-references': 1,
       'quantum-references': 1,
+      'migrate-documents': 3,
       events: 1,
       glossary: 1,
       compliance: 1,

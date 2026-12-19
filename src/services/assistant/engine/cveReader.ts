@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * On-demand reader for the 1,371 tracked CVEs in `/data/cve-snapshot.json`,
+ * On-demand reader for the tracked CVEs in `/data/cve-snapshot.json`,
  * cross-referenced to Hub products through `cpeXrefs` (`@/data/cpeXrefData`).
  *
  * Loaded lazily ONLY when a question mentions a `CVE-YYYY-NNNN` identifier or asks
@@ -34,7 +34,12 @@ export interface CveHit {
 }
 
 const CVE_ID_RE = /\b(CVE-\d{4}-\d{4,7})\b/i
-const CVE_CUE_RE = /\b(?:CVE-\d{4}-\d{4,7}|cves?|cvss|nvd\s+snapshot|vulnerability\s+watch|tracked\s+vulnerabilit(?:y|ies))\b/i
+const CVE_CUE_RE = /\b(?:CVE-\d{4}-\d{4,7}|cves?|nvd\s+snapshot|vulnerability\s+watch|tracked\s+vulnerabilit(?:y|ies))\b/i
+/**
+ * A question that asks how to do something, why, or for an explanation is about the idea, not about which CVEs a product
+ * has ("How do I use OpenSSL to check a CVE?", "Explain CVE numbering"), so a product named in it is not a request for its list.
+ */
+const NOT_A_LIST_ASK_RE = /^\s*(?:how\s+(?:do|does|did|can|could|should|would|to|is|are)\b|why\b|explain\b|define\b)/i
 
 interface IndexedCves {
   byId: Map<string, { rec: RawCveRecord; products: Array<{ productId: string; name: string }> }>
@@ -139,8 +144,9 @@ export async function queryCves(
     const pub = rec.published ? ` Published: ${rec.published}.` : ''
     const prodNames = products.map((p) => p.name).slice(0, 4)
     const prodLine = prodNames.length ? ` Mapped Hub product(s): ${prodNames.join(', ')}.` : ''
-    const summary = rec.summary.replace(/\s+/g, ' ').trim()
-    const value = `${rec.cveId}${sev ? ` (${sev})` : ''}: ${summary}${pub}${prodLine} Scope note: NVD CPE mapping reflects published product advisories and must be verified against your deployed version and build flags.`
+    // a record may come without a summary: the answer then has the identifier, the score and the mapped products only
+    const summary = String(rec.summary ?? '').replace(/\s+/g, ' ').trim()
+    const value = `${rec.cveId}${sev ? ` (${sev})` : ''}${summary ? `: ${summary}` : '.'}${pub}${prodLine} Scope note: NVD CPE mapping reflects published product advisories and must be verified against your deployed version and build flags.`
     const primaryProd = products.find((p) => coreIds.has(`PRD:${p.productId}`))
     const backingId = primaryProd ? `PRD:${primaryProd.productId}` : fallbackId
     const deepLink =
@@ -158,6 +164,7 @@ export async function queryCves(
   }
 
   // 2. Product-scoped CVE lookup (when a `PRD:*` tag was named alongside "CVEs" / "vulnerabilities")
+  if (NOT_A_LIST_ASK_RE.test(question)) return null
   for (const tag of namedTags) {
     if (!tag.startsWith('PRD:')) continue
     const pid = tag.slice(4)

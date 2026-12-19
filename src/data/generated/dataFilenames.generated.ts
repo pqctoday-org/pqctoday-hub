@@ -26,15 +26,15 @@ export interface GeneratedDataFilenames {
 }
 
 export const DATA_FILENAMES: GeneratedDataFilenames = {
-  library: 'library_12182026_r15.csv',
+  library: 'library_12192026_r24.csv',
   timeline: 'timeline_12132026_r3.csv',
-  migrate: 'pqc_product_catalog_12182026_r12.csv',
+  migrate: 'pqc_product_catalog_12192026_r38.csv',
   threats: 'quantum_threats_hsm_industries_12132026_r5.csv',
   leaders: 'leaders_12132026_r9.csv',
   compliance: 'compliance_12132026.csv',
   algorithms: 'algorithms_transitions_11252026.csv',
-  authoritativeSources: 'pqc_authoritative_sources_reference_12182026.csv',
-  certificationXref: 'migrate_certification_xref_12182026.csv',
+  authoritativeSources: 'pqc_authoritative_sources_reference_12192026_r17.csv',
+  certificationXref: 'migrate_certification_xref_12192026.csv',
   hsmCapabilityXref: 'migrate_hsm_capability_xref_10312026_r1.csv',
-  quiz: 'pqcquiz_12182026_r6.csv',
+  quiz: 'pqcquiz_12192026.csv',
 }

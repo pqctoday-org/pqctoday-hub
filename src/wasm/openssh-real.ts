@@ -10,7 +10,7 @@
 //
 // The bundle is self-contained (embeds softhsm, single-process loopback), so the
 // bridge is far simpler than StrongSwanEngine: one worker, one run, an event
-// stream over postMessage. No SharedArrayBuffer, no RPC.
+// stream over postMessage. No shared memory, no RPC.
 
 import { sshKexMessageNames } from './sshKexNames'
 
@@ -185,9 +185,14 @@ export function mapPkcs11Event(
 // The default real post-quantum KEX: OpenSSH's wire name, which is also the
 // model's id.
 export const REAL_KEX_ID = 'mlkem768x25519-sha256'
-// Every post-quantum KEX the OpenSSH 10.6p2 binary negotiates for real: its two
-// hybrid methods (RFC 10042 ML-KEM-768 + X25519, RFC 9941 sntrup761 + X25519).
-export const REAL_KEX_IDS: ReadonlySet<string> = new Set([REAL_KEX_ID, 'sntrup761x25519-sha512'])
+// Every post-quantum KEX offered here that the OpenSSH 10.6p2 binary negotiates for
+// real: RFC 10042 ML-KEM-768 with X25519 or P-256, and RFC 9941 sntrup761 + X25519.
+// OpenSSH implements the P-256 hybrid but leaves it out of its default list.
+export const REAL_KEX_IDS: ReadonlySet<string> = new Set([
+  REAL_KEX_ID,
+  'mlkem768nistp256-sha256',
+  'sntrup761x25519-sha512',
+])
 /** KEX choices only the real binary can run (the modeled engine has no sntrup761). */
 export const REAL_ONLY_KEX_OPTIONS = [
   {
@@ -279,6 +284,7 @@ const HOST_PUBKEY_BYTES: Record<string, number> = {
 // KEX init/reply share sizes by KEX algorithm.
 const KEX_SHARES: Record<string, [number, number]> = {
   'mlkem768x25519-sha256': [1184 + 32, 1088 + 32], // ML-KEM-768 pk/ct + X25519
+  'mlkem768nistp256-sha256': [1184 + 65, 1088 + 65], // ML-KEM-768 pk/ct + P-256 point
   'sntrup761x25519-sha512': [1158 + 32, 1039 + 32], // sntrup761 pk/ct + X25519 (RFC 9941)
   'curve25519-sha256': [32, 32],
   'ecdh-sha2-nistp256': [65, 65],
@@ -454,10 +460,102 @@ export function canBuildNativeSshRecipe(r: import('./openssh').SshHandshakeResul
   )
 }
 
-/** Pinned Linux Sandbox OpenSSH10.5p1 + existing softhsmv3 PKCS#11 agent example.
+export interface StockSshConfig {
+  commands: string
+  sshdConfig: string
+  sshConfig: string
+}
+
+/** Configuration for an unmodified OpenSSH 10.6p2, for the runs whose key exchange and
+ * host key that release implements itself. Standalone ML-DSA and SLH-DSA keys exist only
+ * in this site's build, so they return null. The commands and both files were run against
+ * a stock 10.6p2 build (2026-12-19). Keys are ordinary files, not token keys. */
+export function buildStockSshConfig(
+  r: import('./openssh').SshHandshakeResult
+): StockSshConfig | null {
+  const key = new Map([
+    ['ssh-mldsa44-ed25519', { type: 'mldsa44-ed25519', file: 'mldsa44_ed25519' }],
+    ['ecdsa-sha2-nistp256', { type: 'ecdsa -b 256', file: 'ecdsa' }],
+  ]).get(r.host_key_algorithm)
+  if (
+    !key ||
+    !r.connection_ok ||
+    r.token_module !== 'softhsmv3 (WASM, embedded — real OpenSSH)' ||
+    !(REAL_KEX_IDS.has(r.kex_algorithm) || r.kex_algorithm === REAL_CLASSICAL.kex)
+  )
+    return null
+  const kex = r.kex_algorithm
+  const alg = r.host_key_algorithm
+  return {
+    commands: [
+      '# Check that this OpenSSH offers both names',
+      `ssh -Q kex | grep -x ${kex}`,
+      `ssh -Q key-plain | grep -x ${alg}`,
+      '# On the server: create the host key if it does not exist yet',
+      `sudo ssh-keygen -t ${key.type} -N '' -f /etc/ssh/ssh_host_${key.file}_key`,
+      '# On the client: create the user key, then add its .pub line to authorized_keys',
+      `ssh-keygen -t ${key.type} -f ~/.ssh/id_${key.file}`,
+      '# Check the server file before restarting sshd',
+      'sudo sshd -t',
+    ].join('\n'),
+    sshdConfig: [
+      '# Restricts the server to this one pairing. Test beside your current service first.',
+      `HostKey /etc/ssh/ssh_host_${key.file}_key`,
+      `KexAlgorithms ${kex}`,
+      `HostKeyAlgorithms ${alg}`,
+      `PubkeyAcceptedAlgorithms ${alg}`,
+    ].join('\n'),
+    sshConfig: [
+      'Host server.example.com',
+      `  KexAlgorithms ${kex}`,
+      `  HostKeyAlgorithms ${alg}`,
+      `  PubkeyAcceptedAlgorithms ${alg}`,
+      `  IdentityFile ~/.ssh/id_${key.file}`,
+    ].join('\n'),
+  }
+}
+
+/** The Sandbox build the native recipe is pinned to. The published network image has one build per
+ * architecture, and their files differ, so each has its own SHA-256 list, read from the two halves
+ * of the published image. Moving the recipe to a new image changes only these values. */
+export const PINNED_SANDBOX_SSH = {
+  version: '10.6p2',
+  sha256: {
+    arm64: {
+      '/usr/local/ssh/bin/ssh': '095065fdc0fb0712dc6d9bf3cb0206fa103093f0e878cc352ddbdc2d314387cd',
+      '/usr/local/ssh/sbin/sshd':
+        '3dba380cf24ed0c41ac361d0804795c4cd8f19818e06b08f3208abc941b6217a',
+      '/usr/local/ssh/bin/ssh-agent':
+        'a1f84ead549c616a8e385eda93e2b693fd101248fdc9a8095f964a0103fc7220',
+      '/usr/local/ssh/bin/ssh-add':
+        'd49e344b00788732c790d2d3019f3fd0581f16a93bf9100171f6eb919e7c6204',
+      '/usr/local/lib/softhsm/libsofthsmv3.so':
+        'b03e9648f7789716ba9f73dd15e3aad5e9d5f2dbf4661b83629681800edc8540',
+    },
+    amd64: {
+      '/usr/local/ssh/bin/ssh': 'd73dd2cb5eeb59ad4416ef2a7866942aac68fb46236e8a62844cd2493f2f95c0',
+      '/usr/local/ssh/sbin/sshd':
+        'a1886155d9fc9f64df9a3e57ca67fcad05dbe195a16c2353e4d6deb5f0935f40',
+      '/usr/local/ssh/bin/ssh-agent':
+        '68f3ec7a3b1d07efea8c30f5ed1fd9165b2aca23a7176282ab1834151d30470d',
+      '/usr/local/ssh/bin/ssh-add':
+        '99d7403765212657bfc093bbf558c9e5bfb484d0ce5cd7b9e1cf580ee9c897ea',
+      '/usr/local/lib/softhsm/libsofthsmv3.so':
+        'a5ed481ca7d7090093c6d8561fe53eaab07953b10b891ba0457eb1401bcc5247',
+    },
+  },
+} as const
+
+/** The list as `sha256sum -c` reads it: one "<hash>  <path>" line per file. */
+const sha256Lines = (files: Readonly<Record<string, string>>): string =>
+  Object.entries(files)
+    .map(([path, hash]) => `${hash}  ${path}`)
+    .join('\n')
+
+/** Pinned Linux Sandbox OpenSSH (PINNED_SANDBOX_SSH) + existing softhsmv3 PKCS#11 agent example.
  * The WASM driver does not parse these files; this native recipe is checked
  * separately. It uses fresh sample token identities, never the WASM private keys.
- * HostKeyAgent/public-sidecar contract: upstream V_10_5_P1 sshd_config.5. */
+ * HostKeyAgent/public-sidecar contract: upstream V_10_6_P2 sshd_config.5. */
 export function buildSshConfigArtifacts(
   r: import('./openssh').SshHandshakeResult
 ): SshConfigArtifacts {
@@ -469,7 +567,7 @@ export function buildSshConfigArtifacts(
   if (!hostFile) throw new Error('Unsupported native host-key identity')
   const work = '/root/pqc-ssh-example'
   const sshdConfig = [
-    '# Pinned example: PQCToday Sandbox patched OpenSSH10.5p1, Linux disposable container.',
+    `# Pinned example: PQCToday Sandbox patched OpenSSH ${PINNED_SANDBOX_SSH.version}, Linux disposable container.`,
     '# Public .pub sidecar selects the exact token host key; no private key file exists.',
     'Port 2222',
     'ListenAddress 127.0.0.1',
@@ -523,9 +621,14 @@ export function buildSshConfigArtifacts(
     'SSHD=/usr/local/ssh/sbin/sshd',
     'MODULE=/usr/local/lib/softhsm/libsofthsmv3.so',
     `WORK=${work}`,
-    '"$BIN/ssh" -V 2>&1 | grep -q "^OpenSSH_10[.]5p1,"',
-    '# Exact retained test build; verify these binaries before using the recipe.',
-    "printf '%s\\n' 'ab0160d0475f89846c0c047a90813c6416b91c2ad3e5de2609e5e936849f9bf1  /usr/local/ssh/bin/ssh' 'f46cdf1c3b93bc999cfe77327c944772e503f9f2ef84aa0eddeeb266df91a207  /usr/local/ssh/sbin/sshd' 'a0ae2698ead23a705275d5010dec75aab7281afd2aed6fe09269e1c4cfa0aeeb  /usr/local/ssh/bin/ssh-agent' '41b0ba1f9696e4ca3f842e28701de06747614945689760d3112acba93ad0570d  /usr/local/ssh/bin/ssh-add' '858d398f8d159487b1acc403ead8e395246b48139ba1e3ec1bbcf1b453e9a284  /usr/local/lib/softhsm/libsofthsmv3.so' | sha256sum -c -",
+    `"$BIN/ssh" -V 2>&1 | grep -q "^OpenSSH_${PINNED_SANDBOX_SSH.version.replace('.', '[.]')},"`,
+    '# Exact published build; verify these files before using the recipe. Each architecture has its own list.',
+    'case "$(uname -m)" in',
+    `  aarch64|arm64) SUMS='${sha256Lines(PINNED_SANDBOX_SSH.sha256.arm64)}' ;;`,
+    `  x86_64|amd64) SUMS='${sha256Lines(PINNED_SANDBOX_SSH.sha256.amd64)}' ;;`,
+    '  *) echo "No published Sandbox image for $(uname -m): this recipe runs on arm64 and amd64 only." >&2; exit 1 ;;',
+    'esac',
+    'printf \'%s\\n\' "$SUMS" | sha256sum -c -',
     'mkdir -p "$WORK" /var/empty',
     'chmod 700 "$WORK"',
     'chmod 755 /var/empty',

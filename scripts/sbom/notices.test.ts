@@ -168,7 +168,7 @@ describe('licence notices — the committed data is complete', () => {
     const s = files['licenses/engines/strongswan.txt']
     expect(s).toContain('GNU GENERAL PUBLIC LICENSE')
     expect(s).toContain('GPL-2.0-or-later')
-    expect(s).toContain('defcff88307405343ddefb10822c54ca6b36a208')
+    expect(s).toContain('babee40eeb7c06708c17c7a58ece498b06aea788')
     expect(s).toContain('strongswan-6.2.0.tar.bz2')
   })
 

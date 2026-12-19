@@ -73,6 +73,14 @@ export interface HubAnswer {
   score?: number
 }
 
+/**
+ * The least score at which a reviewed question the visitor did not quote exactly is shown as the answer. Measured over the
+ * Hub's FAQ questions, the fixed regression and held-out questions and 40 product and library questions (322 in all): from
+ * 0.74 to 0.80 it keeps every answer; 0.70 adds a generic FIPS 140-3 answer to a question about products; 0.80 and above
+ * loses the FIPS 140-3 and ML-KEM answer.
+ */
+const FAQ_MIN_SCORE = 0.74
+
 const isActive = (r: KnowledgeRecord) =>
   (r.status ?? 'active') === 'active' && r.active !== false && !r.paid
 const list = (v: string | string[] | undefined): string[] =>
@@ -262,6 +270,28 @@ export class HubAnswers {
   }
 
   // ---------------------------------------------------------------- the question
+  /** Verbatim or near-verbatim match to a `/faq` question (for `/faq` "Ask Assistant" buttons). */
+  exactFaq(question: string): HubAnswer | null {
+    const q = this.read(question)
+    if (!q) return null
+    const siteHit = this.siteFaqAnswer(q)
+    if (siteHit && (siteHit.score ?? 0) >= 0.95) return siteHit
+    const sq = squash(question).toLowerCase()
+    for (const f of this.faq) {
+      if (squash(f.question).toLowerCase() === sq) {
+        return {
+          value: lead(substance(f.answer), 700),
+          field: 'faq',
+          id: 'PAGE:faq',
+          reader: 'faq',
+          exact: true,
+          score: 1,
+        }
+      }
+    }
+    return null
+  }
+
   /** Is this close to a known way of asking? */
   known(question: string): boolean {
     const near = this.nearestNeed(question)
@@ -337,7 +367,7 @@ export class HubAnswers {
       (this.onlyAbout(q) ? this.replacement(q) : null) ??
       this.vulnerability(q) ??
       this.definition(q) ??
-      (match?.reader === 'faq' && match.score! >= 0.74 ? match : null) ??
+      (match?.reader === 'faq' && match.score! >= FAQ_MIN_SCORE ? match : null) ??
       this.finishedStandards(q) ??
       (match?.reader === 'qa' &&
       match.score! >= 0.84 &&
@@ -730,11 +760,25 @@ export class HubAnswers {
    * the queried patent number is absent/inactive so unrelated license FAQs never hijack it.
    */
   private specificPatentAnswer(question: string): HubAnswer | null | undefined {
-    const m = /\bUS\s*(\d{7,11})\b/i.exec(question) ?? /\bpatent\s+(?:number\s+|#)?(\d{7,11})\b/i.exec(question)
+    const NUMBER = '(\\d{1,3}(?:,\\d{3}){2}|\\d{7,11})'
+    const m =
+      new RegExp(`\\bUS\\s*${NUMBER}\\b`, 'i').exec(question) ??
+      new RegExp(`\\bpatent\\s+(?:number\\s+|#)?${NUMBER}\\b`, 'i').exec(question)
     if (!m?.[1]) return undefined
-    const digits = m[1]
+    const digits = m[1].replace(/,/g, '')
     const rec = this.byId.get(`PAT:${digits}`) ?? this.byId.get(`PAT:US${digits}`)
-    if (!rec) return null
+    if (!rec) {
+      // Not held (or no longer active): say so and point to the Patents page, never answer from an unrelated reader
+      const page = ['PAGE:patents-search', 'PAGE:patents'].find((id) => this.byId.has(id))
+      return page
+        ? {
+            value: `The Hub holds no active record for patent US${digits}. Its Patents page lists the post-quantum patents it does track, searchable by number, assignee or inventor.`,
+            field: 'patent_not_held',
+            id: page,
+            reader: 'definition',
+          }
+        : null
+    }
     const fullLines = this.full(rec.id)
       .split(/\r?\n/)
       .filter((l) => l.trim() && !FIELD_LINE.test(l))

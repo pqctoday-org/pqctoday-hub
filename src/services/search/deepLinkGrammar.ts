@@ -365,10 +365,10 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
   // Learn
   {
     path: exact('/learn'),
-    // `view` = journey (Your journey) or nice (the workforce view); `role` = a persona id or a NICE work-role
-    // id, which opens Role map on that role's computed path without changing the learner's own role.
-    // `new=1` (with mode=journey) opens Your journey on the new-objective form.
-    queryKeys: ['track', 'persona', 'mode', 'stage', 'area', 'view', 'role', 'new'],
+    // `tab` selects one of LEARN_TABS (path, role-map, browse, my-work, updates); `view` = journey or nice;
+    // `role` = a persona id or a NICE work-role id, which opens Role map on that role's computed path without
+    // changing the learner's own role. `new=1` (with mode=journey) opens Your journey on the new-objective form.
+    queryKeys: ['tab', 'track', 'persona', 'mode', 'stage', 'area', 'view', 'role', 'new'],
     description: 'Learn catalog',
   },
   {
@@ -379,8 +379,9 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
   {
     path: new RegExp(`^/learn/${SLUG}$`),
     // `section` opens a Learn section (LearnSection reads it); `sv` is the version of a reordered step list;
-    // `exercise` targets a specific scenario on the Exercises tab (ModuleShell reads it).
-    queryKeys: ['tab', 'step', 'category', 'diveDeeper', 'section', 'sv', 'exercise'],
+    // `exercise` targets a specific scenario on the Exercises tab (ModuleShell reads it);
+    // `view` opens the Visual tab's companion Video view (`?tab=visual&view=video`, ModuleVisualTab reads it).
+    queryKeys: ['tab', 'step', 'category', 'diveDeeper', 'section', 'sv', 'exercise', 'view'],
     description: 'Learning module',
   },
 

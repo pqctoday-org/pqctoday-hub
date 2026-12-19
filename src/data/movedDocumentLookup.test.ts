@@ -16,8 +16,8 @@ const moved = [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS].filter((d) => d.origin ===
 const listed = new Set(libraryData.map((d) => d.referenceId))
 
 describe('documents moved out of the Library', () => {
-  it('are the 82 the move retired', () => {
-    expect(moved).toHaveLength(82)
+  it('are the 93 the moves retired', () => {
+    expect(moved).toHaveLength(93)
   })
 
   it.each(moved.map((d) => [d.referenceId, d.title]))('%s resolves', (id, title) => {

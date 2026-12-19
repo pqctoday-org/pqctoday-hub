@@ -126,13 +126,24 @@ describe('Visual tab', () => {
     expect(screen.getByRole('dialog', { name: 'Infographic full view' })).toBeInTheDocument()
   })
 
+  it('draws the extra diagram once, below the poster and the explainer', () => {
+    render(
+      <MemoryRouter>
+        <ModuleVisualTab moduleId="crypto-agility" diagram={<p>Extra diagram</p>} />
+      </MemoryRouter>
+    )
+    const diagram = screen.getByText('Extra diagram')
+    const explainer = screen.getByTestId('visual-explainer')
+    expect(explainer.compareDocumentPosition(diagram)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
   it('says there is no visual summary for a lesson without one', () => {
     view('no-such-lesson-for-visual')
     expect(screen.getByText('No visual summary yet.')).toBeInTheDocument()
   })
 
   it('omits the Video option for modules that are not in MODULE_VIDEOS', () => {
-    view('pqc-101')
+    view('qkd')
     expect(screen.queryByTestId('visual-video-option')).toBeNull()
     expect(screen.queryByRole('radio', { name: /^Video/ })).toBeNull()
   })
@@ -197,5 +208,35 @@ describe('Visual tab', () => {
     // Parity tests sometimes render ModuleVisualTab without a Router wrapper
     render(<ModuleVisualTab moduleId="merkle-tree-certs" />)
     expect(screen.getByRole('radio', { name: /Video \(14:30\)/ })).toBeInTheDocument()
+  })
+
+  it('drops cross-origin isolation once via full navigation when selecting Video inside an isolated document', async () => {
+    sessionStorage.clear()
+    Object.defineProperty(window, 'crossOriginIsolated', { value: true, configurable: true })
+    const navigateTo = vi.fn()
+    try {
+      const user = userEvent.setup()
+      render(
+        <MemoryRouter initialEntries={['/learn/pki-workshop?tab=visual']}>
+          <ModuleVisualTab moduleId="pki-workshop" navigateTo={navigateTo} />
+        </MemoryRouter>
+      )
+      expect(navigateTo).not.toHaveBeenCalled()
+
+      await user.click(screen.getByRole('radio', { name: /Video \(16:50\)/ }))
+      expect(navigateTo).toHaveBeenCalledTimes(1)
+      expect(navigateTo).toHaveBeenCalledWith('/learn/pki-workshop?tab=visual&view=video')
+
+      // Loop guard: if a host still serves COEP after reload, do not reload a second time
+      render(
+        <MemoryRouter initialEntries={['/learn/pki-workshop?tab=visual&view=video']}>
+          <ModuleVisualTab moduleId="pki-workshop" navigateTo={navigateTo} />
+        </MemoryRouter>
+      )
+      expect(navigateTo).toHaveBeenCalledTimes(1)
+    } finally {
+      delete (window as { crossOriginIsolated?: boolean }).crossOriginIsolated
+      sessionStorage.clear()
+    }
   })
 })

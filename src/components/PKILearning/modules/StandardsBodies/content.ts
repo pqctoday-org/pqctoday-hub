@@ -14,7 +14,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'standards-bodies',
   version: '1.0.3',
-  lastReviewed: '2026-10-28',
+  lastReviewed: '2026-12-19',
   lastEdited: '2026-12-18',
 
   standards: [

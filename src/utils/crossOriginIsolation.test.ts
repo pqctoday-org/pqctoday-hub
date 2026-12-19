@@ -9,9 +9,42 @@ import {
   coiInlineGuardScript,
   injectCoiGuard,
   isolationNavigationAction,
+  routeEmbedsCrossOriginVideo,
   routeNeedsCrossOriginIsolation,
   type IsolationEnv,
 } from './crossOriginIsolation'
+
+describe('routeEmbedsCrossOriginVideo', () => {
+  it('is true only for Learn module routes registered in MODULE_VIDEOS', () => {
+    for (const p of [
+      '/learn/pki-workshop',
+      '/learn/pki-workshop/',
+      '/learn/merkle-tree-certs',
+      '/learn/cbom',
+      '/learn/pqc-101',
+      '/learn/quantum-threats',
+      '/learn/hybrid-crypto',
+      '/learn/tls-basics',
+      '/learn/arch-quantum-impact',
+      '/learn/homomorphic-encryption',
+      '/learn/pqc-hw-acceleration',
+    ]) {
+      expect({ p, embeds: routeEmbedsCrossOriginVideo(p) }).toEqual({ p, embeds: true })
+    }
+    for (const p of [
+      '/',
+      '/learn',
+      '/learn/qkd',
+      '/learn/entropy-randomness',
+      '/learn/5g-security',
+      '/learn/vpn-ssh-pqc',
+      '/playground',
+      '/embed/learn/pki-workshop',
+    ]) {
+      expect({ p, embeds: routeEmbedsCrossOriginVideo(p) }).toEqual({ p, embeds: false })
+    }
+  })
+})
 
 describe('routeNeedsCrossOriginIsolation', () => {
   it('is true only for the SharedArrayBuffer routes', () => {
@@ -34,6 +67,8 @@ describe('routeNeedsCrossOriginIsolation', () => {
       '/learn',
       '/learn/pqc-101',
       '/playgroundx',
+      '/playground/pqc-ssh-sim',
+      '/playground/pqc-ssh-sim/',
       '/embed/learn/5g-security',
     ])
       expect({ p, needs: routeNeedsCrossOriginIsolation(p) }).toEqual({ p, needs: false })
@@ -127,6 +162,18 @@ describe('index.html inline guard (generated from this module)', () => {
     })
     expect(reload).toHaveBeenCalledTimes(1)
     expect(storage.get(COI_RELOAD_KEY)).toBe('1')
+  })
+
+  it('never reloads the SSH simulator, which needs no isolation and would lose a started run', () => {
+    for (const controller of [true, false]) {
+      const { reload, listeners, storage } = runInlineGuard({
+        pathname: '/playground/pqc-ssh-sim',
+        controller,
+      })
+      expect(reload).not.toHaveBeenCalled()
+      expect(listeners.controllerchange).toBeUndefined()
+      expect(storage.has(COI_RELOAD_KEY)).toBe(false)
+    }
   })
 
   it('waits for the worker to take control, then reloads', () => {

@@ -1,8 +1,8 @@
 Third-party notices for the strongswan engine bundle
 ============================================================
 
-Built from https://github.com/pqctoday-org/pqctoday-hsm at commit defcff88307405343ddefb10822c54ca6b36a208
-(source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208).
+Built from https://github.com/pqctoday-org/pqctoday-hsm at commit babee40eeb7c06708c17c7a58ece498b06aea788
+(source: https://github.com/pqctoday-org/pqctoday-hsm/tree/babee40eeb7c06708c17c7a58ece498b06aea788).
 Code written by PQC Today, LLC is under the licence in that repository.
 This file lists the third-party code compiled into the bundle, its
 licence and where its full licence text is (LICENSES/ next to this file).
@@ -16,7 +16,7 @@ strongSwan
   Copyright: The strongSwan authors and secunet Security Networks AG, see the headers of the source files
   Source:    https://download.strongswan.org/strongswan-6.2.0.tar.bz2 (SHA-256 d67e527b9d5c4293e5f018e58736e2617f51a2c1761665ca1b6ff34cf3a0421c)
   Changes:   PQC Today, LLC patches: strongswan-6.2.0-pqc.patch, strongswan-6.2.0-wasm.patch, the strongswan-pkcs11/ plugin and strongswan-wasm-shims/, applied by scripts/build-strongswan-wasm.sh
-  Source:    Complete corresponding source: the strongSwan 6.2.0 tarball above plus https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208 (patches, plugin, shims and build script). It stays available there, and on request from PQC Today, LLC, for at least three years after this bundle is published.
+  Source:    Complete corresponding source: the strongSwan 6.2.0 tarball above plus https://github.com/pqctoday-org/pqctoday-hsm/tree/babee40eeb7c06708c17c7a58ece498b06aea788 (patches, plugin, shims and build script). It stays available there, and on request from PQC Today, LLC, for at least three years after this bundle is published.
   Text:      LICENSES/strongswan/COPYING
   Text:      LICENSES/strongswan/LICENSE
   Text:      LICENSES/strongswan/NOTICE
@@ -31,7 +31,7 @@ SoftHSMv3, the PQC Today fork of SoftHSM2
   Copyright: Copyright (c) 2024-2026 PQC Today, LLC
   Source:    https://github.com/softhsm/SoftHSMv2 (upstream); this repository (fork)
   Changes:   OpenSSL 3 EVP-only backend, PKCS#11 v3.2, ML-KEM, ML-DSA, SLH-DSA, HSS/LMS, XMSS; the SoftHSM2 files keep BSD-2-Clause, the files written by PQC Today, LLC are AGPL-3.0-only; see COPYRIGHT.md and CHANGELOG.md
-  Source:    Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208. It stays available there, and on request from PQC Today, LLC (pqctoday@proton.me), for at least three years after this bundle is published.
+  Source:    Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/babee40eeb7c06708c17c7a58ece498b06aea788. It stays available there, and on request from PQC Today, LLC (pqctoday@proton.me), for at least three years after this bundle is published.
   Text:      LICENSES/softhsmv3/AGPL-3.0-only.txt
   Text:      LICENSES/softhsmv3/BSD-2-Clause.txt
 

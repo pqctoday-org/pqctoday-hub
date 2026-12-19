@@ -159,6 +159,8 @@ export interface AssistantComparisonRow {
 
 /** Structured side-by-side comparison (columns = compared records, rows = attributes). */
 export interface AssistantComparison {
+  /** The heading of the first column (the row labels); "Attribute" when absent. */
+  labelHeader?: string
   columns: string[]
   rows: AssistantComparisonRow[]
 }
