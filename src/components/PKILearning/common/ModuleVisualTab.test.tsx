@@ -143,7 +143,7 @@ describe('Visual tab', () => {
   })
 
   it('omits the Video option for modules that are not in MODULE_VIDEOS', () => {
-    view('pqc-101')
+    view('qkd')
     expect(screen.queryByTestId('visual-video-option')).toBeNull()
     expect(screen.queryByRole('radio', { name: /^Video/ })).toBeNull()
   })
