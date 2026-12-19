@@ -49,14 +49,14 @@ export interface CertMipHit {
 }
 
 const CERT_OR_MIP_CUE_RE =
-  /\b(?:CERT:[A-Za-z0-9._-]+|esv|eucc|cspn|cmvp|modules?\s+in\s+process|\bmip\s+(?:list|queue|status|modules?)\b|implementation\s+under\s+test|\biut\s+(?:list|queue|status|modules?)\b|in[- ]process\s+fips|anssi[- ](?:cspn|cc)[-A-Za-z0-9/._]+|bsi[- ]dsz[-A-Za-z0-9/._]+|eucc[-A-Za-z0-9/._]+|(?:acvp|esv|fips\s*140(?:-3)?|common\s+criteria|cspn|eucc)\s*#?[A-Za-z0-9-]{2,}|\b[AE]\d{4,5}\b|\bcertificate\s+#?[A-Za-z0-9/-]{3,})\b/i
+  /\b(?:CERT:[A-Za-z0-9._-]+|esv|eucc|cspn|cmvp|modules?\s+(?:(?:are|is)\s+)?(?:currently\s+|now\s+)?in\s+process|\bmip\s+(?:list|queue|status|modules?)\b|implementation\s+under\s+test|\biut\s+(?:list|queue|status|modules?)\b|in[- ]process\s+fips|anssi[- ](?:cspn|cc)[-A-Za-z0-9/._]+|bsi[- ]dsz[-A-Za-z0-9/._]+|eucc[-A-Za-z0-9/._]+|(?:acvp|esv|fips\s*140(?:-3)?|common\s+criteria|cspn|eucc)\s*#?[A-Za-z0-9-]{2,}|\b[AE]\d{4,5}\b|\bcertificate\s+#?[A-Za-z0-9/-]{3,})\b/i
 
 /** "What is FIPS 140-3?", "Explain the CMVP", "How does EUCC handle PQC?": the scheme itself, not its register. */
 const DEFINITION_RE =
   /^\s*(?:what\s+(?:is|are|does)\b|what's\b|define\b|explain\b|describe\b|meaning\s+of\b|tell\s+me\s+about\b|how\s+(?:is|are|does|do)\b|why\s+(?:is|are|does|do)\b)/i
 /** Cues that still ask about the register: a count, a list, a named queue or a certificate number. */
 const REGISTER_CUE_RE =
-  /\b(?:how\s+many|count|number\s+of|list|which|show|CERT:|modules?\s+in\s+process|implementation\s+under\s+test|status)\b|#|\d{3,}/i
+  /\b(?:how\s+many|count|number\s+of|list|which|show|CERT:|modules?\s+(?:(?:are|is)\s+)?(?:currently\s+|now\s+)?in\s+process|implementation\s+under\s+test|status)\b|#|\d{3,}/i
 
 /** Certified Products record-type tab (`?rtab=`) for each scheme name in compliance-data.json. */
 const SCHEME_RTAB: Record<string, string> = {
@@ -79,7 +79,7 @@ export function isDefinitionQuestion(question: string): boolean {
 }
 
 const MIP_CUE_RE =
-  /\b(?:modules?\s+in\s+process|\bmip\b|implementation\s+under\s+test|\biut\b|in[- ]process\s+fips|cmvp\s+queue|awaiting\s+fips)\b/i
+  /\b(?:modules?\s+(?:(?:are|is)\s+)?(?:currently\s+|now\s+)?in\s+process|\bmip\b|implementation\s+under\s+test|\biut\b|in[- ]process\s+fips|cmvp\s+queue|awaiting\s+fips)\b/i
 
 let certsPromise: Promise<RawComplianceCert[] | null> | null = null
 let fipPromise: Promise<FipsInProcessPayload | null> | null = null
@@ -189,12 +189,12 @@ function formatMipHit(
 }
 
 const STOP = new Set([
-  'a', 'about', 'active', 'an', 'and', 'are', 'by', 'can', 'cert', 'certificate', 'certificates',
+  'a', 'about', 'active', 'an', 'and', 'any', 'are', 'at', 'be', 'by', 'can', 'cert', 'certificate', 'certificates',
   'certification', 'certified', 'cmvp', 'companies', 'company', 'count', 'currently', 'do', 'does',
   'entries', 'entry', 'find', 'fips', 'for', 'from', 'has', 'have', 'held', 'hold', 'holds', 'how',
   'hub', 'in', 'is', 'list', 'many', 'me', 'module', 'modules', 'much', 'nist', 'now', 'number',
   'of', 'on', 'or', 'organization', 'organizations', 'process', 'product', 'products', 'queue',
-  'records', 'see', 'show', 'status', 'tell', 'test', 'the', 'there', 'today', 'total', 'tracked',
+  'records', 'see', 'show', 'status', 'tell', 'test', 'the', 'there', 'to', 'today', 'total', 'tracked',
   'under', 'validated', 'validation', 'vendor', 'vendors', 'what', 'where', 'which', 'who',
 ])
 

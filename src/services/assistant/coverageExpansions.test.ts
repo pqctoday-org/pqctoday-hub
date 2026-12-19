@@ -17,6 +17,9 @@ import { stubKnowledgeFetch } from './testSupport'
 import { buildWorldCityData } from './worldCityData'
 
 const ROOT = process.cwd()
+/** The resource groups of an answer; none when the knowledge files did not load. */
+const groupsOf = (a: Awaited<ReturnType<typeof answerOnThisThread>>) =>
+  'groups' in a ? a.groups : []
 const core = JSON.parse(
   readFileSync(join(ROOT, 'public/data/knowledge-core.json'), 'utf8')
 ) as KnowledgeCore
@@ -278,20 +281,40 @@ describe('End-to-end Assistant accuracy, dual transitions, patents, and follow-u
     expect(mipVendors!.value).toMatch(/Vendors with the most active MIP entries/i)
   })
 
+  it('counts the modules in process however the question words it, and names no unrelated certificate', async () => {
+    stubKnowledgeFetch({ alsoServe: ['/data/fips-in-process.json', '/data/compliance-data.json'] })
+    for (const q of [
+      'How many modules are in process at CMVP?',
+      'How many modules are currently in process at NIST?',
+    ]) {
+      expect((await queryCertsAndMip(q, coreIds))?.field, q).toBe('cmvp_mip_summary')
+    }
+  })
+
+  it('puts the page the question asks for first, also when the group already listed it lower down', async () => {
+    stubKnowledgeFetch()
+    const a = await answerOnThisThread('Where can I search PQC patents?')
+    const pages = groupsOf(a).find((g) => g.name === 'Data pages')
+    expect(pages?.rows[0]?.link).toBe('/patents?tab=search')
+    // no link is shown twice, in the rows or behind "more"
+    const links = [...(pages?.rows ?? []), ...(pages?.more ?? [])].map((r) => r.link)
+    expect(new Set(links).size).toBe(links.length)
+  })
+
   it('keeps priority navigation deep-links in top-3 visible rows (Patent Search, OpenSSL Studio, Learn tabs)', async () => {
     stubKnowledgeFetch()
     const patSearch = await answerOnThisThread(
       'Where can I search post-quantum cryptography patents by assignee, inventor, or algorithm on the Hub?'
     )
-    const patLinks = patSearch.groups.flatMap((g) => g.rows.map((r) => r.link))
+    const patLinks = groupsOf(patSearch).flatMap((g) => g.rows.map((r) => r.link))
     expect(patLinks.some((l) => l === '/patents?tab=search' || l === '/patents')).toBe(true)
 
     const osslTry = await answerOnThisThread('Where can I try OpenSSL?')
-    const toolRows = osslTry.groups.find((g) => g.name === 'Tools')?.rows ?? []
+    const toolRows = groupsOf(osslTry).find((g) => g.name === 'Tools')?.rows ?? []
     expect(toolRows[0]?.tag).toBe('TOOL:openssl-studio')
 
     const learnMyWork = await answerOnThisThread('Where is the My Work tab on the Learn page?')
-    const learnLinks = learnMyWork.groups.flatMap((g) => g.rows.map((r) => r.link))
+    const learnLinks = groupsOf(learnMyWork).flatMap((g) => g.rows.map((r) => r.link))
     expect(learnLinks).toContain('/learn?tab=my-work')
   })
 })

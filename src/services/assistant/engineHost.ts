@@ -323,27 +323,33 @@ function withSources(
     const g = groups.find((x) => x.name === name)
     const shown = g?.rows ?? []
     const links = new Set(shown.map((r) => r.link))
-    const matching = rows.filter((r) => r.group === name && !links.has(r.link))
-    const prioAdd = matching.filter((r) => priorityLinks.has(r.link)).slice(0, SHOWN)
-    const regAdd = matching
-      .filter((r) => !priorityLinks.has(r.link))
-      .slice(0, prioAdd.length ? 0 : CHECKS)
-    const add = [...prioAdd, ...regAdd]
-    const added = new Set(add.map((r) => r.link))
+    const inGroup = rows.filter((r) => r.group === name)
+    // the page the question asks for comes first, also when the group already lists it further down
+    const priority = inGroup.filter((r) => priorityLinks.has(r.link)).slice(0, SHOWN)
+    const add = inGroup
+      .filter((r) => !links.has(r.link) && !priorityLinks.has(r.link))
+      .slice(0, CHECKS)
     const keepNamedCount =
       shown.length >= SHOWN &&
       (shown.every((r) => namedTagSet.has(r.tag)) ||
         shown.some((r) => r.type === 'patent' || r.tag.startsWith('PAT:')))
         ? SHOWN
         : 2
-    const combined = prioAdd.length
-      ? [...prioAdd, ...shown]
-      : [...shown.slice(0, keepNamedCount), ...regAdd, ...shown.slice(keepNamedCount)]
+    const combined = priority.length
+      ? [...priority, ...shown, ...add]
+      : [...shown.slice(0, keepNamedCount), ...add, ...shown.slice(keepNamedCount)]
+    const seen = new Set<string>()
+    const unique = [...combined, ...(g?.more ?? [])].filter((r) => {
+      if (seen.has(r.link)) return false
+      seen.add(r.link)
+      return true
+    })
+    const top = Math.min(SHOWN, new Set(combined.map((r) => r.link)).size)
     return {
       name,
-      rows: combined.slice(0, SHOWN),
-      more: [...combined.slice(SHOWN), ...(g?.more ?? [])].filter((r) => !added.has(r.link)),
-      ...(g?.late && !add.length ? { late: true as const } : {}),
+      rows: unique.slice(0, top),
+      more: unique.slice(top),
+      ...(g?.late && !add.length && !priority.length ? { late: true as const } : {}),
     }
   })
   const order = ASSISTANT_GROUPS as readonly string[]
@@ -673,17 +679,17 @@ export async function answerOnThisThread(
       )
     ) {
       const learnTab: { slug: string; label: string } | null = /\bmy[- ]work\b/.test(qLow)
-        ? { slug: 'my-work', label: 'My Work' }
+        ? { slug: 'my-work', label: 'My work' }
         : /\bupdates?\b/.test(qLow)
           ? { slug: 'updates', label: 'Updates' }
           : /\b(?:browse|all\s+modules)\b/.test(qLow)
-            ? { slug: 'browse', label: 'All Modules' }
+            ? { slug: 'browse', label: 'All modules' }
             : /\brole[- ]map\b/.test(qLow)
-              ? { slug: 'role-map', label: 'Role Map' }
+              ? { slug: 'role-map', label: 'Role map' }
               : /\b(?:your\s+path|my\s+(?:pqc\s+)?learning\s+path|path\s+tab|learning\s+path\s+tab)\b/.test(
                     qLow
                   )
-                ? { slug: 'path', label: 'Your Path' }
+                ? { slug: 'path', label: 'Your path' }
                 : null
       if (learnTab) {
         const learnRec = loaded.core.records.find((r) => r.id === 'PAGE:learn')

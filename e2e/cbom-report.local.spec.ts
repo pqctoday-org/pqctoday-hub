@@ -124,7 +124,9 @@ test.describe('CBOM Report section', () => {
     // Populated-state markers — not the empty-state CTA text.
     await expect(content.getByText('Quantum-safety split')).toBeVisible()
     await expect(content.getByText('Component coverage')).toBeVisible()
-    await expect(content.getByText('Algorithms in this CBOM')).toBeVisible()
+    await expect(
+      content.getByRole('heading', { name: 'Algorithms in this CBOM', level: 4 })
+    ).toBeVisible()
     await expect(
       content.getByText(/haven.t saved one to your Command Center yet/i)
     ).not.toBeVisible()
