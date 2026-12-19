@@ -242,6 +242,57 @@ describe('End-to-end Assistant accuracy, dual transitions, patents, and follow-u
     expect(r3.carriedSubject).not.toBeNull()
     expect(r3.effectiveQuestion).toContain('ML-DSA-65')
     expect(r3.effectiveQuestion).not.toContain('ML-KEM-768')
+
+    // Jurisdiction pivot ("And in the EU?" after a US CNSA 2.0 deadline turn)
+    const r4 = resolveFollowUp('And in the EU?', {
+      question: 'When is the CNSA 2.0 deadline?',
+      rootSubject: 'When is the CNSA 2.0 deadline',
+      entity: 'CNSA 2.0',
+    })
+    expect(r4.effectiveQuestion).toMatch(/EU/i)
+    expect(r4.effectiveQuestion).not.toMatch(/CNSA/i)
+  })
+
+  it('treats How-does scheme questions and NIST SP 800-90B ESV definitions as explanations, while answering MIP vendor lists directly', async () => {
+    expect(
+      isDefinitionQuestion(
+        'How does EUCC / Common Criteria certification handle post-quantum and hybrid cryptography?'
+      )
+    ).toBe(true)
+    expect(
+      isDefinitionQuestion(
+        'What is NIST SP 800-90B ESV entropy validation and how does it relate to PQC?'
+      )
+    ).toBe(true)
+    expect(
+      isDefinitionQuestion('How are ML-KEM and ML-DSA validated under NIST ACVP and FIPS 140-3?')
+    ).toBe(true)
+
+    stubKnowledgeFetch({ alsoServe: ['/data/fips-in-process.json', '/data/compliance-data.json'] })
+    const mipVendors = await queryCertsAndMip(
+      'Which vendors currently have FIPS 140-3 modules in process (MIP or IUT list) on the Hub?',
+      coreIds
+    )
+    expect(mipVendors).not.toBeNull()
+    expect(mipVendors!.field).toBe('cmvp_mip_summary')
+    expect(mipVendors!.value).toMatch(/Vendors with the most active MIP entries/i)
+  })
+
+  it('keeps priority navigation deep-links in top-3 visible rows (Patent Search, OpenSSL Studio, Learn tabs)', async () => {
+    stubKnowledgeFetch()
+    const patSearch = await answerOnThisThread(
+      'Where can I search post-quantum cryptography patents by assignee, inventor, or algorithm on the Hub?'
+    )
+    const patLinks = patSearch.groups.flatMap((g) => g.rows.map((r) => r.link))
+    expect(patLinks.some((l) => l === '/patents?tab=search' || l === '/patents')).toBe(true)
+
+    const osslTry = await answerOnThisThread('Where can I try OpenSSL?')
+    const toolRows = osslTry.groups.find((g) => g.name === 'Tools')?.rows ?? []
+    expect(toolRows[0]?.tag).toBe('TOOL:openssl-studio')
+
+    const learnMyWork = await answerOnThisThread('Where is the My Work tab on the Learn page?')
+    const learnLinks = learnMyWork.groups.flatMap((g) => g.rows.map((r) => r.link))
+    expect(learnLinks).toContain('/learn?tab=my-work')
   })
 })
 
