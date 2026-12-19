@@ -119,8 +119,9 @@ function ModuleVisualTabBody({
   const experienceLevel = usePersonaStore((s) => s.experienceLevel)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const curious = experienceLevel === 'curious' || selectedPersona === 'curious'
+  const defaultVariant: PosterVariant = 'plain-language'
   const hasDualPoster = hasNonTechInfographic(moduleId)
-  const defaultPosterVariant: PosterVariant = hasDualPoster ? 'plain-language' : 'technical'
+  const defaultPosterVariant: PosterVariant = hasDualPoster ? defaultVariant : 'technical'
   const video = getModuleVideo(moduleId)
 
   const [override, setOverride] = useState<{ moduleId: string; view: VisualViewMode } | null>(null)
