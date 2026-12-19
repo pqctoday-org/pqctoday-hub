@@ -35758,13 +35758,14 @@
       "sizeBytes": 392098,
       "content_type": "text/html",
       "url": "https://www.nvidia.com/en-us/networking/products/data-processing-unit/",
-      "sha256": "5d976e8d3454794d03a31ad892bd741f855afc38ed0f05b06df7bacbdb5b5b3a",
+      "sha256": "6315bdb1b88ddf8ce99e6c1e65f0951134b30dd2b73077aa7c15b7199f422d93",
       "artefact": "SOURCE",
       "unified": "converted",
-      "admittedAt": "2026-12-19T13:09:18.887365+00:00",
+      "admittedAt": "2026-12-19T14:39:14.183057+00:00",
       "admittedBy": "evidence admission",
       "identity": "SKIPPED",
-      "tier": "curl_cffi:chrome124"
+      "tier": "curl_cffi:chrome124",
+      "superseded_file": "_superseded-12192026/migrate-proofs/NVIDIA-BlueField-DPU-02e2c428.html"
     },
     {
       "product_id": "Turnkey",
@@ -35788,13 +35789,14 @@
       "sizeBytes": 689414,
       "content_type": "text/html",
       "url": "https://blog.cloudflare.com/post-quantum-dnssec-1111/",
-      "sha256": "9b5d9a9d4c6a85e8eb9d205a2185525866fe37ac3e537d1dce3a544c5571f978",
+      "sha256": "c7db3a3b338dce405e23e4ff7965d7dd5bc3c7d192e649e09552449950e36870",
       "artefact": "SOURCE",
       "unified": "converted",
-      "admittedAt": "2026-12-19T13:09:18.906315+00:00",
+      "admittedAt": "2026-12-19T14:39:14.197895+00:00",
       "admittedBy": "evidence admission",
       "identity": "SKIPPED",
-      "tier": "curl_cffi:chrome124"
+      "tier": "curl_cffi:chrome124",
+      "superseded_file": "_superseded-12192026/migrate-proofs/Cloudflare-1-1-1-1-DNS-Resolver-ed3eedaf.html"
     },
     {
       "product_id": "ETHFALCON",
@@ -35863,13 +35865,14 @@
       "sizeBytes": 181027,
       "content_type": "text/html",
       "url": "https://deno.com/blog/v2.9",
-      "sha256": "82318a422e52ae87b999b9a2a823d0f7ce619b73953834e598c991cbbe6d1d74",
+      "sha256": "88074ab85c192912171904ac7dfb8fc9c02461414c3eebb4db9575bf40e2fd1e",
       "artefact": "SOURCE",
       "unified": "converted",
-      "admittedAt": "2026-12-19T13:09:21.451186+00:00",
+      "admittedAt": "2026-12-19T14:39:16.092583+00:00",
       "admittedBy": "evidence admission",
       "identity": "SKIPPED",
-      "tier": "curl_cffi:chrome124"
+      "tier": "curl_cffi:chrome124",
+      "superseded_file": "_superseded-12192026/migrate-proofs/Deno-c2c2a901.html"
     },
     {
       "product_id": "IBM-Offline-Signing-Orchestrator",
@@ -35995,16 +35998,17 @@
       "product_id": "Lattice-Estimator",
       "refId": "Lattice-Estimator",
       "file": "Lattice-Estimator-c8380e18.html",
-      "sizeBytes": 317961,
+      "sizeBytes": 317962,
       "content_type": "text/html",
       "url": "https://github.com/malb/lattice-estimator",
-      "sha256": "32023baa89e9787f88c40d32a9983f83b0dd6b292eddc1d57eb96c6ccd55bfcf",
+      "sha256": "9474efa464087388581ce2440cbd36a59d161d48c3d49f3317d0df75e9ee5d7e",
       "artefact": "SOURCE",
       "unified": "converted",
-      "admittedAt": "2026-12-19T13:56:05.938543+00:00",
+      "admittedAt": "2026-12-19T14:39:16.314640+00:00",
       "admittedBy": "evidence admission",
       "identity": "SKIPPED",
-      "tier": "curl_cffi:chrome124"
+      "tier": "curl_cffi:chrome124",
+      "superseded_file": "_superseded-12192026/migrate-proofs/Lattice-Estimator-c8380e18.html"
     },
     {
       "product_id": "FPLLL",
@@ -36013,13 +36017,14 @@
       "sizeBytes": 390668,
       "content_type": "text/html",
       "url": "https://github.com/fplll/fplll",
-      "sha256": "cc55ce2ce5ef7c5001814740c6a3a738c581fa6dc3d60116888cac236f39dec9",
+      "sha256": "e9255b258c81c637fcb63641b3a9fa12e2e86b056e8cceb0bd4f973378d9a015",
       "artefact": "SOURCE",
       "unified": "converted",
-      "admittedAt": "2026-12-19T13:56:05.945404+00:00",
+      "admittedAt": "2026-12-19T14:39:16.329602+00:00",
       "admittedBy": "evidence admission",
       "identity": "SKIPPED",
-      "tier": "curl_cffi:chrome124"
+      "tier": "curl_cffi:chrome124",
+      "superseded_file": "_superseded-12192026/migrate-proofs/FPLLL-e5e0ebee.html"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."

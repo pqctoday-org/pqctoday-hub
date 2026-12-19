@@ -1,0 +1,51 @@
+[
+  {
+    "platform_name": "cert-manager",
+    "category": "Certificate Lifecycle Management",
+    "product_name": "cert-manager",
+    "product_brief": "Kubernetes certificate lifecycle management tool with issuers (SelfSigned, CA, Vault, CyberArk, ACME), exposing Prometheus metrics from its components.",
+    "pqc_support": "Unknown",
+    "pqc_capability_description": "Unknown",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "Unknown",
+    "key_management_model": "Dynamic metrics TLS mode creates a CA in a named Secret and uses it to sign metrics endpoint certificates, with automatic rotation; static certificates may be supplied and are reloaded on change for zero-downtime rotation.",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Kubernetes-based, with separate controller, webhook, cainjector (plus acmesolver, startupapicheck) components deployed as Pods; installable via Helm or regular manifests.",
+    "infrastructure_layer": "Security Stack",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Kubernetes (Helm or kubectl manifests); cloud DNS providers listed include AzureDNS, Cloudflare, DigitalOcean, Google CloudDNS, Route53",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Navigation lists \"Running End-to-End Tests\" and \"OSS-Fuzz Tests\" sections, but no details are given.",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Navigation lists upgrade guides between releases (e.g., \"Upgrade 1.21 to 1.22\"); no detail beyond that in the text.",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {},
+    "withheld_no_excerpt": [
+      "PQC Capability Description",
+      "Latest Version"
+    ],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-19"
+    }
+  }
+]
