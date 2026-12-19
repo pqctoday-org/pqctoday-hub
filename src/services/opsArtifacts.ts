@@ -395,7 +395,7 @@ export function vpnSimRunMarkdown(r: VpnSimRunInputs): string {
 export const VPN_SIM_EXECUTION_NOTES: string[] = [
   'Real: two strongSwan charon builds compiled to WebAssembly, exchanging real IKEv2 messages between browser workers.',
   'Real: RFC 7383 fragmentation and reassembly when it is on.',
-  'Real in certificate mode: ML-DSA signing through PKCS #11 on SoftHSM (a software token in the browser, not a hardware or validated HSM).',
+  'Real in certificate mode: signatures. ML-DSA, SLH-DSA and RSA keys sign through PKCS #11 on SoftHSM (a software token in the browser, not a hardware or validated HSM); composite keys are held by the VPN daemon instead.',
   'Simulated: the kernel is a stub, so no ESP data-plane traffic is carried.',
   'Simulated: step-by-step progress is driven by matching log lines.',
 ]

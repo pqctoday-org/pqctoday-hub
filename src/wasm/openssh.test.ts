@@ -231,7 +231,7 @@ describe('SshEngine', () => {
     it('pure ML-KEM refuses a client key of the wrong length or out of range, before encapsulating', async () => {
       const good = new Uint8Array(1184).fill(0x02)
       expect(mlkemClientShareProblem(good, 1184)).toBeNull()
-      expect(mlkemClientShareProblem(good.slice(1), 1184)).toMatch(/1183 bytes, expected 1184/)
+      expect(mlkemClientShareProblem(good.slice(1), 1184)).toMatch(/1183 B, expected 1184 B/)
       // 3329 (0xd01) is the first value that is not below q; 3328 (0xd00) is the last that is.
       const atQ = good.slice()
       atQ.set([0x01, 0x0d])

@@ -556,14 +556,17 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
   {
     id: 'vpn-sim',
     description:
-      'Full IKEv2 handshake in WASM with PKCS#11 crypto routed through softhsmv3. Inspect live C_* calls, ECDH key exchange, and PSK authentication between initiator and responder.',
+      'Run real classical and post-quantum IKEv2 handshakes between two strongSwan peers in WASM, with PKCS#11 crypto in softhsmv3. Compare classical, hybrid and pure ML-KEM key exchange, authenticate with a pre-shared key or with ML-DSA, SLH-DSA, composite or RSA certificates, and add a post-quantum pre-shared key or a rekey.',
     algorithms: [
       'IKEv2',
       'ML-KEM-768',
       'ML-DSA-65',
       'SLH-DSA',
+      'Composite ML-DSA',
+      'RSA',
       'ECDH',
       'AES-256-CBC',
+      'AES-256-GCM',
       'HMAC-SHA2-256',
       'PKCS#11',
     ],
@@ -579,6 +582,12 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'ecdh',
       'wasm',
       'charon',
+      'ppk',
+      'rfc 8784',
+      'rekey',
+      'composite',
+      'slh-dsa',
+      'cnsa',
       'strongswan',
       'pqc',
       'hybrid',
@@ -587,7 +596,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: ['sab', 'threads', 'chromium'],
     intro: {
       whatYouWillDo:
-        'Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2.',
+        'Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2. Optionally add an RFC 8784 post-quantum pre-shared key, rekey the running tunnel, or switch to the CNSA 2.0 algorithms.',
       workedExample:
         'Select Hybrid with ML-KEM-768 and press Run IKEv2 exchange: the charon log tags IKE_SA_INIT, IKE_INTERMEDIATE and IKE_AUTH lines, the status turns to Tunnel Established, and Tunnel Statistics report Total Bytes, Round Trips and Quantum-Safe: KEX ✓.',
     },

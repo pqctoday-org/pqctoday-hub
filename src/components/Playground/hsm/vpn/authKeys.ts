@@ -35,3 +35,32 @@ export function authKeyLabel(alg: string, size: string, classAlg: string): strin
   if (alg === 'SLH-DSA') return `SLH-DSA-SHA2-${size}s`
   return `ML-DSA-${size}`
 }
+
+/** The three selectors that stand for one peer's authentication key. */
+export interface AuthKeyChoice {
+  alg: 'RSA' | 'ML-DSA' | 'SLH-DSA' | 'COMPOSITE'
+  /** ML-DSA or SLH-DSA parameter set, or the composite id. */
+  size?: string
+  /** RSA choice, e.g. "RSA-3072". */
+  classAlg?: string
+}
+
+/** Reads a name made by authKeyLabel back into the selectors; null when it is not one of ours. */
+export function parseAuthKeyLabel(label: string): AuthKeyChoice | null {
+  const mldsa = /^ML-DSA-(44|65|87)$/.exec(label)
+  if (mldsa) return { alg: 'ML-DSA', size: mldsa[1] }
+  const slh = /^SLH-DSA-SHA2-(128|192|256)s$/.exec(label)
+  if (slh) return { alg: 'SLH-DSA', size: slh[1] }
+  const composite = COMPOSITE_VARIANTS.find((v) => label === `Composite ${v.label}`)
+  if (composite) return { alg: 'COMPOSITE', size: composite.id }
+  if (/^RSA-(2048|3072|4096)$/.test(label)) return { alg: 'RSA', classAlg: label }
+  return null
+}
+
+/**
+ * Does this authentication method resist a quantum computer? A shared secret does when it has
+ * enough entropy; ML-DSA and SLH-DSA do; a composite does because its ML-DSA half does.
+ */
+export function isQuantumSafeAuth(method: string): boolean {
+  return method === 'PSK' || /^(ML-DSA|SLH-DSA|Composite ML-DSA)-/.test(method)
+}
