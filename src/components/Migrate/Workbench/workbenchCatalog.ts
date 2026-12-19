@@ -7,6 +7,7 @@
 
 import { softwareData, vendorMap, retiredProductSuccessors } from '@/data/migrateData'
 import { classifyProductDomain, DOMAINS, type DomainId } from '@/data/migrationAssets'
+import { documentsForVendor } from '@/data/productDocumentsData'
 import { roadmapByVendorId } from '@/data/vendorRoadmapData'
 import { enrichmentByVendorId } from '@/data/vendorRoadmapEnrichmentData'
 import type { SoftwareItem } from '@/types/MigrateTypes'
@@ -632,7 +633,7 @@ export function resolveMigrateLink(get: (key: string) => string | null): Migrate
     const vendorId = resolveVendorRef(vendor)
     if (!vendorId) {
       notices.push(`No vendor matching “${vendor}” is in the catalog.`)
-    } else if (!vendorHasRoadmapCard(vendorId)) {
+    } else if (!vendorHasRoadmapCard(vendorId) && documentsForVendor(vendorId).length === 0) {
       notices.push(`${roadmapVendorName(vendorId)} has no published PQC roadmap yet.`)
     } else {
       out.vendorId = vendorId

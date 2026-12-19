@@ -4,6 +4,7 @@
  * page hangs off a product or vendor the site shows, and a citation written before the move resolves.
  */
 import { describe, expect, it } from 'vitest'
+import { resolveMigrateLink } from '@/components/Migrate/Workbench/workbenchCatalog'
 import { AI_DOCUMENTS } from './aiReferencesData'
 import { findLibraryItemByRef, libraryData, resolveCitedLibraryItem } from './libraryData'
 import type { LibraryItem } from './libraryData'
@@ -69,6 +70,17 @@ describe('citations follow the move to Migrate', () => {
     expect(getStandard(id).deepLink).toBe(productDocumentLink(d))
     expect(findLibraryItemByRef(id)).toMatchObject({ referenceId: id, documentTitle: d.title })
     expect(resolveCitedLibraryItem(id)?.referenceId).toBe(id)
+  })
+
+  it('the link of a page about a vendor opens that vendor, with or without a roadmap', () => {
+    expect(
+      missing((d) => {
+        if (d.productId) return false
+        const query = new URLSearchParams(productDocumentLink(d).split('?')[1])
+        const opened = resolveMigrateLink((k) => query.get(k))
+        return opened.vendorId !== d.vendorId || opened.notice !== null
+      })
+    ).toEqual([])
   })
 
   it('a page stays a reference of the lessons it names', () => {
