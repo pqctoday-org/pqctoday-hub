@@ -315,7 +315,7 @@ export function LibraryViewRedesign({
     [params, setParams]
   )
 
-  // A document that moved to the AI or Quantum list keeps its id: a Library link to it opens it on
+  // A document that moved to the AI list, the Quantum list or Migrate keeps its id: a Library link to it opens it on
   // its own page.
   const navigate = useNavigate()
   const movedTo = detailRef ? findCollectionReference(detailRef)?.pageLink : undefined

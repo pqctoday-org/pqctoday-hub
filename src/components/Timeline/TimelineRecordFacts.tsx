@@ -94,7 +94,7 @@ export function TimelineDocumentLinks({
   if (library.length === 0) return null
   return (
     <div className="space-y-2 text-xs" data-testid="timeline-document-links">
-      {[undefined, 'ai', 'quantum'].map((collection) => {
+      {[undefined, 'ai', 'quantum', 'migrate'].map((collection) => {
         const refs = library.filter((ref) => ref.collection === collection)
         if (refs.length === 0) return null
         return (

@@ -83,7 +83,7 @@ export function LeaderKeyResources({
           </a>
         </div>
       )}
-      {[undefined, 'ai' as const, 'quantum' as const].map((collection) => {
+      {[undefined, 'ai' as const, 'quantum' as const, 'migrate' as const].map((collection) => {
         const group = refs.filter((ref) => findCollectionReference(ref)?.collection === collection)
         if (group.length === 0) return null
         const name = collection ? COLLECTION_LABEL[collection] : 'Library'

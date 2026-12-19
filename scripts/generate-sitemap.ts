@@ -51,7 +51,11 @@ const ROUTE_SOURCES: Record<string, string[]> = {
   '/playground': ['src/components/Playground', 'src/data/playground_content_*'],
   '/openssl': ['src/components/OpenSSLStudio', 'src/data/openssl_docs_map.csv'],
   '/compliance': ['src/components/Compliance', 'src/data/compliance_*'],
-  '/migrate': ['src/components/Migrate', 'src/data/pqc_product_catalog_*'],
+  '/migrate': [
+    'src/components/Migrate',
+    'src/data/pqc_product_catalog_*',
+    'src/data/product_documents_*',
+  ],
   '/business': ['src/components/BusinessCenter', 'src/data/business_tools_content_*'],
   '/business/tools': ['src/components/BusinessCenter', 'src/data/business_tools_content_*'],
   '/assess': ['src/components/Assess', 'src/data/pqcassessment_*'],

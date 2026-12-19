@@ -9,8 +9,8 @@
  * of hardcoding identifiers, titles, or deep links.
  *
  * Data sourced from: src/data/library_*.csv (reference_id, document_title, document_status).
- * A document that moved to the AI list or the Quantum list keeps its id and resolves from that
- * list, with its deep link on that list's page.
+ * A document that moved to the AI list, the Quantum list or Migrate keeps its id and resolves from
+ * there, with its deep link on that page.
  */
 import { LIBRARY_CSV_SNAPSHOTS } from './generated/librarySnapshots.generated'
 import { loadLatestCSV } from './csvUtils'
@@ -78,7 +78,7 @@ for (const rec of libraryRecords) {
   const moved = findCollectionReference(rec.id)
   STANDARDS_MAP.set(rec.id, moved ? fromCollection(moved) : rec)
 }
-// A document added to the AI or Quantum list directly has no Library row at all.
+// A document added to another collection directly has no Library row at all.
 for (const ref of allCollectionReferences()) {
   if (!STANDARDS_MAP.has(ref.id)) STANDARDS_MAP.set(ref.id, fromCollection(ref))
 }

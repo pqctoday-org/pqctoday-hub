@@ -64,6 +64,7 @@ const vendorsFile = latestCsv('vendors')
 const libraryFile = latestCsv('library')
 const aiDocsFile = latestCsv('ai_documents')
 const quantumDocsFile = latestCsv('quantum_documents')
+const productDocsFile = latestCsv('product_documents')
 
 /**
  * Compact tuple format: [source, id, title, acronym, link]
@@ -163,7 +164,26 @@ for (const r of parseCsv(quantumDocsFile)) {
   )
 }
 
-// 6. Library documents (library; skip any already emitted as AI or Quantum docs)
+// 6. Product and vendor pages (migrate-documents): each opens its Migrate record
+for (const r of parseCsv(productDocsFile)) {
+  if (!isActive(r)) continue
+  const refId = clean(r.reference_id)
+  const title = clean(r.document_title) || refId
+  if (!refId || !title) continue
+  specialLibraryIds.add(refId)
+  const product = clean(r.product_id)
+  add(
+    'migrate-documents',
+    `migrate-documents-${refId}`,
+    title,
+    refId,
+    product
+      ? `/migrate?product=${encodeURIComponent(product)}`
+      : `/migrate?tab=roadmaps&vendor=${encodeURIComponent(clean(r.vendor_id))}`
+  )
+}
+
+// 7. Library documents (library; skip any already emitted above)
 for (const r of parseCsv(libraryFile)) {
   if (!isActive(r)) continue
   const refId = clean(r.reference_id)
