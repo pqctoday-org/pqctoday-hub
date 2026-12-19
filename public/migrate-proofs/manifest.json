@@ -35960,6 +35960,36 @@
       "admittedBy": "evidence admission",
       "identity": "SKIPPED",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "rustls",
+      "refId": "rustls",
+      "file": "rustls-05a5eea7.html",
+      "sizeBytes": 161477,
+      "content_type": "text/html",
+      "url": "https://github.com/rustls/rustls/releases/tag/v%2F0.23.49",
+      "sha256": "035bc23b8f6f60a84b971c825d230b791de1cf2ef665e592c042b30da7c71400",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-19T13:51:55.702097+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "rustls",
+      "refId": "rustls",
+      "file": "rustls-05a5eea7-1b97356a.html",
+      "sizeBytes": 161477,
+      "content_type": "text/html",
+      "url": "https://github.com/rustls/rustls/releases/tag/v%2F0.23.49",
+      "sha256": "1b97356a13db9dff777ec7f15385f03084f05c160d289c2016fa8df1e68b24f9",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-19T13:51:56.378767+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
