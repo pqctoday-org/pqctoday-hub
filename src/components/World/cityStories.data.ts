@@ -2110,10 +2110,10 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     useCaseId: 'media-broadcast',
     recordId: 'CI-Plus-Spec-v1.3.2',
     cause:
-      'A future quantum computer recovers an RSA private key behind CI Plus certificates, letting pirates sign certificates and revocation lists that modules accept.',
+      "A future quantum computer recovers the RSA private key of a receiver brand's certificate, letting pirates sign device certificates that modules accept.",
     gain: {
       actor: 'Broadcast pirate',
-      gain: 'Their own receivers pass as genuine, so a module hands them protected programmes and revocation cannot single them out.',
+      gain: 'Their own receivers pass as genuine, so a module hands them protected programmes until their IDs are found and revoked.',
     },
     steps: [
       {
@@ -2136,8 +2136,8 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       },
       {
         phase: 'impact',
-        title: 'The operator cannot shut the pirate receivers out',
-        text: 'A module shuts out a compromised receiver by checking its Host ID against a revocation list. A pirate receiver with a new ID is on no list, so the module sets up the protected link with it and hands it the programme.',
+        title: 'The pirate receiver is on no revocation list',
+        text: 'A module checks each Host ID against a revocation list. A pirate receiver with a new ID is not listed, so it gets the programme. The operator can revoke the whole brand instead, but that also cuts off every genuine receiver of that brand.',
         image: 'broadcast_ca-impact.webp',
       },
       {
