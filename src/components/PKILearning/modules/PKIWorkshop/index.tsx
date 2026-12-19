@@ -378,7 +378,7 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
               label: OPTIONAL_STEP_IDS.has(p.id) ? `${p.title} (optional reference)` : p.title,
             }))}
             skippedSteps={skipped}
-            onStepClick={handlePartChange}
+            onStepClick={setCurrentStep}
           />
 
           <ArtifactSummaryStrip />

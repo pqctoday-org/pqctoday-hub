@@ -45,6 +45,10 @@ describe('PKIWorkshop custom stepper', () => {
 
     // Jumping directly to optional Step 8 while required Steps 1–6 are incomplete keeps Finish disabled with hint
     fireEvent.click(step8Chip)
+    // a jump is not work done: no step is recorded
+    expect(useModuleStore.getState().modules['pki-workshop']?.completedSteps ?? []).not.toContain(
+      'csr'
+    )
     expect(screen.getByRole('button', { name: /Finish/i })).toBeDisabled()
     expect(
       screen.getByText(/Complete the six core workshop steps \(Steps 1–6\) to finish/i)
