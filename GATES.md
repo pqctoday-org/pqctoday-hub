@@ -125,6 +125,13 @@ to 2026-09-29.
    **release** (anything that deploys app changes), `npm run gate:release-local`
    (`test:local`, ~19 min) also passed on the exact head, run once, just before
    asking for the merge yes.
+   `test:local` runs only the `*.local.test.*` files, none of GitHub's. Before the
+   **first push of a release that combines several branches**, also run
+   `npm run gate:first-push`: GitHub's unit suite, both leak checks, the build, the
+   full browser suite and the `local-sw` browser tests, which no GitHub job runs. It
+   is about 25 minutes on the release Mac, and each failure it finds saves a push
+   and a 45-minute browser run on GitHub. `npm run build` rewrites the OSCAL, CBOM and
+   sitemap files: restore them with `git restore` afterwards.
 2. `pr-check`, `pr-test (1)`, `pr-test (2)` and `pr-test (3)` are green and the branch is up
    to date with `main` (`gh pr update-branch <n>` or merge `origin/main`; the
    checks re-run on the new head).
