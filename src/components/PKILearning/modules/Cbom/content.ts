@@ -72,7 +72,7 @@ export const content: ModuleContent = {
     {
       label: 'CISA guidance on minimum CBOM elements due (19 March 2027, EO +270 days)',
       year: 2027,
-      source: 'EO 14412 (22 Jun 2026) & OMB M-26-15 (24 Jun 2026)',
+      source: 'EO 14412 (22 Jun 2026), Section 5(d)',
     },
     {
       label: 'Classical PKC deprecated (RSA/ECC)',

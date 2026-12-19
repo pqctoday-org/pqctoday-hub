@@ -101,11 +101,12 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           inventories are being created and maintained&rdquo; and naming CBOM as a recommended
           format. It is guidance to Member States rather than a direct obligation on you — but it is
           what national rules will be built from. In the US, <strong>Executive Order 14412</strong>{' '}
-          (22 Jun 2026) and <strong>OMB M-26-15</strong> (24 Jun 2026) set the parallel federal
-          civilian track: CISA must publish guidance on{' '}
-          <strong>minimum CBOM elements by 19 March 2027</strong> (EO +270 days), feeding agency and
-          covered-contractor inventories ahead of the 31 December 2030 key-establishment and 31
-          December 2031 digital-signature deadlines.
+          (22 Jun 2026) directs CISA, with NIST, to publish guidance on the{' '}
+          <strong>minimum elements of a CBOM</strong> within 270 days, by 19 March 2027, and{' '}
+          <strong>OMB M-26-15</strong> (24 Jun 2026) says federal civilian agencies&apos; inventory
+          data should populate a central CBOM. The order&apos;s own migration deadlines for
+          high-value and high-impact federal systems are 31 December 2030 for key establishment and
+          31 December 2031 for digital signatures.
         </p>
       </Section>
 
