@@ -333,8 +333,8 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
   },
   {
     // World: the Globe and the City. `level` picks the view, `building`/`room` open a City place,
-    // `usecase`/`threat`/`module`/`tool`/`product`/`ref`/`protocol`/`mechanism` resolve to a City
-    // building, `mode` is Protected/Quantum/AI, `sites`/`country`/`site`/`vendor`/`layer` target
+    // `usecase`/`threat`/`module`/`tool`/`product`/`ref`/`protocol`/`mechanism`/`industry` resolve to
+    // a City building, `mode` is Protected/Quantum/AI, `sites`/`country`/`site`/`vendor`/`layer` target
     // the Globe, and `role` opens a PQC Today tower role.
     path: exact('/world'),
     queryKeys: [
@@ -349,6 +349,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'ref',
       'protocol',
       'mechanism',
+      'industry',
       'mode',
       'focus',
       'sites',

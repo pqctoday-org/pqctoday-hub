@@ -271,6 +271,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'ref',
     'protocol',
     'mechanism',
+    'industry',
     'mode',
     'focus',
     'sites',
@@ -431,6 +432,8 @@ const READ_BUT_NOT_EMITTED: Record<string, readonly string[]> = {
   '/threats': ['threat'],
   // Legacy aliases of ?ind= / ?country= (canonical forms are in the grammar).
   '/compliance': ['industry', 'sector', 'geo'],
+  // Alternative spelling of ?usecase=, which every Hub link uses.
+  '/world': ['useCase'],
 }
 
 const URL_READ =
