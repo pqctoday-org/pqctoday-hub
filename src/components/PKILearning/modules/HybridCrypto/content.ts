@@ -11,7 +11,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'hybrid-crypto',
   version: '1.4.1',
-  lastReviewed: '2026-12-18',
+  lastReviewed: '2026-12-19',
   lastEdited: '2026-12-19',
 
   standards: [
