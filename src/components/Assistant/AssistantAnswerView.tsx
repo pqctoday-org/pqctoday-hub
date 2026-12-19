@@ -65,7 +65,7 @@ export function formatDirectAnswerForCopy(direct: AssistantDirect): string {
     direct.comparison.columns.length > 0 &&
     direct.comparison.rows.length > 0
   ) {
-    const header = `| Attribute | ${direct.comparison.columns.join(' | ')} |`
+    const header = `| ${direct.comparison.labelHeader ?? 'Attribute'} | ${direct.comparison.columns.join(' | ')} |`
     const sep = `| --- | ${direct.comparison.columns.map(() => '---').join(' | ')} |`
     const rows = direct.comparison.rows.map(
       (r) => `| ${r.label} | ${r.cells.map((c) => c.value).join(' | ')} |`
@@ -112,7 +112,7 @@ function ComparisonBlock({
             <thead>
               <tr className="border-b border-border bg-muted/50">
                 <th scope="col" className="px-2 py-1.5 font-semibold text-muted-foreground">
-                  Attribute
+                  {comparison.labelHeader ?? 'Attribute'}
                 </th>
                 {comparison.columns.map((col) => (
                   <th key={col} scope="col" className="px-2 py-1.5 font-semibold text-heading">
