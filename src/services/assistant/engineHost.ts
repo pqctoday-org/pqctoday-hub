@@ -314,7 +314,8 @@ function withSources(
   groups: AssistantGroup[],
   rows: AssistantRow[],
   namedTagSet: ReadonlySet<string> = new Set(),
-  allowKats = false
+  allowKats = false,
+  priorityLinks: ReadonlySet<string> = new Set()
 ): AssistantGroup[] {
   if (!rows.length) return groups
   const names = [...new Set([...groups.map((g) => g.name), ...rows.map((r) => r.group)])]
@@ -322,7 +323,12 @@ function withSources(
     const g = groups.find((x) => x.name === name)
     const shown = g?.rows ?? []
     const links = new Set(shown.map((r) => r.link))
-    const add = rows.filter((r) => r.group === name && !links.has(r.link)).slice(0, CHECKS)
+    const matching = rows.filter((r) => r.group === name && !links.has(r.link))
+    const prioAdd = matching.filter((r) => priorityLinks.has(r.link)).slice(0, SHOWN)
+    const regAdd = matching
+      .filter((r) => !priorityLinks.has(r.link))
+      .slice(0, prioAdd.length ? 0 : CHECKS)
+    const add = [...prioAdd, ...regAdd]
     const added = new Set(add.map((r) => r.link))
     const keepNamedCount =
       shown.length >= SHOWN &&
@@ -330,16 +336,13 @@ function withSources(
         shown.some((r) => r.type === 'patent' || r.tag.startsWith('PAT:')))
         ? SHOWN
         : 2
+    const combined = prioAdd.length
+      ? [...prioAdd, ...shown]
+      : [...shown.slice(0, keepNamedCount), ...regAdd, ...shown.slice(keepNamedCount)]
     return {
       name,
-      rows: [...shown.slice(0, keepNamedCount), ...add, ...shown.slice(keepNamedCount)].slice(
-        0,
-        SHOWN
-      ),
-      more: [
-        ...[...shown.slice(0, keepNamedCount), ...add, ...shown.slice(keepNamedCount)].slice(SHOWN),
-        ...(g?.more ?? []),
-      ].filter((r) => !added.has(r.link)),
+      rows: combined.slice(0, SHOWN),
+      more: [...combined.slice(SHOWN), ...(g?.more ?? [])].filter((r) => !added.has(r.link)),
       ...(g?.late && !add.length ? { late: true as const } : {}),
     }
   })
@@ -539,9 +542,10 @@ export async function answerOnThisThread(
     asksToolOrWhereToTry ||
     (/\bdo(?:es)?\b.*\bdo\s*\?*$/i.test(question) &&
       namedTags.some((t) => ['tool', 'toolitem', 'playground'].includes(loaded.typeOf(t) ?? '')))
+  const exactFaqHit = !specialHit ? loaded.hub.exactFaq(question) : null
   const suppressDirect =
     (intent === 'name' && !suppressNameCard) ||
-    (aboutTool && !specialHit) ||
+    (aboutTool && !specialHit && !exactFaqHit) ||
     asksRoleOrLessonList ||
     asksFutureBreakByYear ||
     (intent === 'broad' && !isQuestionPhrase && !specialHit)
@@ -557,7 +561,7 @@ export async function answerOnThisThread(
       }
     : suppressDirect
       ? null
-      : loaded.hub.answer(question, scope)
+      : (exactFaqHit ?? loaded.hub.answer(question, scope))
   // a question the Hub does not cover gets no resources of its own, unless it is a known gap with a reading list or answered by HubAnswers
   const checks =
     (intent === 'name' && !suppressNameCard) ||
@@ -578,6 +582,7 @@ export async function answerOnThisThread(
     const rawRow = loaded.rowOf(c.id, clip(c.extract))
     return rawRow ? [toRow(rawRow, loaded)] : []
   })
+  const priorityLinks = new Set<string>()
   if (specialHit) {
     const baseRaw =
       loaded.rowOf(specialHit.id, clip(specialHit.rowExtract)) ??
@@ -589,11 +594,14 @@ export async function answerOnThisThread(
         link: specialHit.deepLink,
         extract: clip(specialHit.rowExtract),
       }
+      priorityLinks.add(specialRow.link)
       checkRows.unshift(specialRow)
     }
   }
   // Surface interactive workbenches and explicit page/module `?tab=` deep-links on "Where can I..." navigation queries
-  const asksWhereNav = /^\s*where\s+(?:is|are|can|do|should)\b/i.test(question)
+  const asksWhereNav =
+    /^\s*where\s+(?:is|are|can|do|should)\b/i.test(question) ||
+    /\b(?:which\s+tab|open\s+the\s+.*\btab)\b/i.test(question)
   if ((asksToolOrWhereToTry || asksWhereNav) && !specialHit) {
     const qLow = question.toLowerCase()
     const workbenchCandidates: string[] = []
@@ -629,9 +637,17 @@ export async function answerOnThisThread(
     }
     if (
       (asksWhereNav || asksToolOrWhereToTry) &&
-      /\b(?:kat|known[- ]answer\s+tests?)\b/.test(qLow)
+      /\b(?:kat|known[- ]answer\s+tests?|acvp\s+validation|algorithm\s+validation|algorithms?\b.*\bvalidation\b)\b/.test(
+        qLow
+      )
     ) {
       workbenchCandidates.push('PAGE:algorithms-validation')
+    }
+    if (
+      (asksWhereNav || asksToolOrWhereToTry) &&
+      /\bprotocols?\b.*\bsupport\b.*\b(?:pqc|post-quantum)\b/.test(qLow)
+    ) {
+      workbenchCandidates.push('PAGE:algorithms-protocols')
     }
     if (
       (asksWhereNav || asksToolOrWhereToTry) &&
@@ -649,6 +665,41 @@ export async function answerOnThisThread(
     }
     if (/\bmigration\s+(?:consulting|advisory)\s+services?\b/.test(qLow)) {
       workbenchCandidates.push('PAGE:migrate-migration-services')
+    }
+    if (
+      asksWhereNav &&
+      /\b(?:learn(?:ing)?(?:\s+(?:page|center|catalog|catalogue|modules?))?|all\s+modules)\b/.test(
+        qLow
+      )
+    ) {
+      const learnTab: { slug: string; label: string } | null = /\bmy[- ]work\b/.test(qLow)
+        ? { slug: 'my-work', label: 'My Work' }
+        : /\bupdates?\b/.test(qLow)
+          ? { slug: 'updates', label: 'Updates' }
+          : /\b(?:browse|all\s+modules)\b/.test(qLow)
+            ? { slug: 'browse', label: 'All Modules' }
+            : /\brole[- ]map\b/.test(qLow)
+              ? { slug: 'role-map', label: 'Role Map' }
+              : /\b(?:your\s+path|my\s+(?:pqc\s+)?learning\s+path|path\s+tab|learning\s+path\s+tab)\b/.test(
+                    qLow
+                  )
+                ? { slug: 'path', label: 'Your Path' }
+                : null
+      if (learnTab) {
+        const learnRec = loaded.core.records.find((r) => r.id === 'PAGE:learn')
+        const rawLearn = learnRec
+          ? loaded.rowOf('PAGE:learn', clip(learnRec.extract ?? learnRec.label))
+          : null
+        if (learnRec && rawLearn) {
+          const link = `/learn?tab=${learnTab.slug}`
+          priorityLinks.add(link)
+          checkRows.unshift({
+            ...toRow(rawLearn, loaded),
+            title: `${learnRec.label} — ${learnTab.label}`,
+            link,
+          })
+        }
+      }
     }
     const moduleTabWanted = /\btools\s+(?:and|&)\s+products\s+tab\b/.test(qLow)
       ? 'tools-products'
@@ -673,10 +724,12 @@ export async function answerOnThisThread(
             : moduleTabWanted === 'references'
               ? 'References'
               : 'Hands-on Workshop'
+        const modTabLink = `${basePath}?tab=${moduleTabWanted}`
+        priorityLinks.add(modTabLink)
         checkRows.unshift({
           ...toRow(rawMod, loaded),
           title: `${modRec.label} — ${tabLabel}`,
-          link: `${basePath}?tab=${moduleTabWanted}`,
+          link: modTabLink,
         })
       }
     }
@@ -684,7 +737,11 @@ export async function answerOnThisThread(
       const wid = workbenchCandidates[i]
       const rec = loaded.core.records.find((r) => r.id === wid)
       const rawW = rec ? loaded.rowOf(wid, clip(rec.extract ?? rec.label)) : null
-      if (rawW) checkRows.unshift(toRow(rawW, loaded))
+      if (rawW) {
+        const rowW = toRow(rawW, loaded)
+        priorityLinks.add(rowW.link)
+        checkRows.unshift(rowW)
+      }
     }
   }
   // a list's products: each linked to its own place on the Migrate page, the first few shown and the rest behind "more"
@@ -702,7 +759,7 @@ export async function answerOnThisThread(
     answerText: String(raw.answerText),
     note: String(raw.note),
     groups: withListedProducts(
-      withSources(had, checkRows, new Set(namedTags), allowKats),
+      withSources(had, checkRows, new Set(namedTags), allowKats, priorityLinks),
       listedRows,
       productListHit?.deepLink ?? ''
     ),

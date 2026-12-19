@@ -402,6 +402,21 @@ export function answerFromAiFindings(
 
   if (!scored.length) return null
 
+  // If the question specifically asks about CBOM generation or cryptographic inventory discovery, require the AI finding itself to address CBOM / cryptographic inventory (otherwise yield to Hub CBOM tools & lessons).
+  const asksCbomDiscovery = /\b(?:cboms?|cryptographic\s+bill\s+of\s+materials|cryptographic\s+(?:discovery|inventory))\b/i.test(
+    question
+  )
+  if (
+    asksCbomDiscovery &&
+    !scored.some((x) =>
+      /\b(?:cbom|bill\s+of\s+materials|cryptographic\s+(?:discovery|inventory))\b/i.test(
+        `${x.finding.title} ${x.finding.shown} ${x.finding.result}`
+      )
+    )
+  ) {
+    return null
+  }
+
   // Pick up to 3 findings from distinct documents so differing findings are shown side by side rather than merged.
   const selected: ParsedAiFinding[] = []
   const seenDocs = new Set<string>()

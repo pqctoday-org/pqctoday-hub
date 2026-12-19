@@ -51,9 +51,9 @@ export interface CertMipHit {
 const CERT_OR_MIP_CUE_RE =
   /\b(?:CERT:[A-Za-z0-9._-]+|esv|eucc|cspn|cmvp|modules?\s+in\s+process|\bmip\s+(?:list|queue|status|modules?)\b|implementation\s+under\s+test|\biut\s+(?:list|queue|status|modules?)\b|in[- ]process\s+fips|anssi[- ](?:cspn|cc)[-A-Za-z0-9/._]+|bsi[- ]dsz[-A-Za-z0-9/._]+|eucc[-A-Za-z0-9/._]+|(?:acvp|esv|fips\s*140(?:-3)?|common\s+criteria|cspn|eucc)\s*#?[A-Za-z0-9-]{2,}|\b[AE]\d{4,5}\b|\bcertificate\s+#?[A-Za-z0-9/-]{3,})\b/i
 
-/** "What is FIPS 140-3?", "Explain the CMVP", "define EUCC": the scheme itself, not its register. */
+/** "What is FIPS 140-3?", "Explain the CMVP", "How does EUCC handle PQC?": the scheme itself, not its register. */
 const DEFINITION_RE =
-  /^\s*(?:what\s+(?:is|are|does)\b|what's\b|define\b|explain\b|describe\b|meaning\s+of\b|tell\s+me\s+about\b)/i
+  /^\s*(?:what\s+(?:is|are|does)\b|what's\b|define\b|explain\b|describe\b|meaning\s+of\b|tell\s+me\s+about\b|how\s+(?:is|are|does|do)\b|why\s+(?:is|are|does|do)\b)/i
 /** Cues that still ask about the register: a count, a list, a named queue or a certificate number. */
 const REGISTER_CUE_RE =
   /\b(?:how\s+many|count|number\s+of|list|which|show|CERT:|modules?\s+in\s+process|implementation\s+under\s+test|status)\b|#|\d{3,}/i
@@ -70,8 +70,11 @@ const SCHEME_RTAB: Record<string, string> = {
 
 export function isDefinitionQuestion(question: string): boolean {
   if (!DEFINITION_RE.test(question)) return false
-  // A scheme's own number ("FIPS 140-3", "ISO/IEC 19790") is not a certificate number.
-  const withoutSchemeNumbers = question.replace(/\b(?:fips\s*140(?:-\d)?|iso(?:\/iec)?\s*\d+(?::\d{4})?)/gi, ' ')
+  // A scheme's or standard's own number ("FIPS 140-3", "FIPS 203", "NIST SP 800-90B", "ISO/IEC 19790") is not a certificate number.
+  const withoutSchemeNumbers = question.replace(
+    /\b(?:fips\s*(?:140(?:-\d)?|180(?:-\d)?|186(?:-\d)?|197|198(?:-\d)?|20[23456])|(?:nist\s+)?sp\s*\d{3}(?:-\d+[a-z]?)?|iso(?:\/iec)?\s*\d+(?:-\d+)?(?::\d{4})?|rfc\s*\d{3,5})\b/gi,
+    ' '
+  )
   return !REGISTER_CUE_RE.test(withoutSchemeNumbers)
 }
 
@@ -186,12 +189,13 @@ function formatMipHit(
 }
 
 const STOP = new Set([
-  'a', 'about', 'an', 'and', 'are', 'by', 'can', 'cert', 'certificate', 'certificates',
-  'certification', 'certified', 'cmvp', 'count', 'do', 'does', 'find', 'fips', 'for', 'from',
-  'has', 'have', 'held', 'hold', 'holds', 'how', 'hub', 'in', 'is', 'list', 'many', 'me',
-  'module', 'modules', 'much', 'nist', 'number', 'of', 'on', 'or', 'process', 'product',
-  'products', 'queue', 'records', 'see', 'show', 'status', 'tell', 'test', 'the', 'there',
-  'total', 'tracked', 'under', 'validated', 'validation', 'what', 'where', 'which', 'who',
+  'a', 'about', 'active', 'an', 'and', 'are', 'by', 'can', 'cert', 'certificate', 'certificates',
+  'certification', 'certified', 'cmvp', 'companies', 'company', 'count', 'currently', 'do', 'does',
+  'entries', 'entry', 'find', 'fips', 'for', 'from', 'has', 'have', 'held', 'hold', 'holds', 'how',
+  'hub', 'in', 'is', 'list', 'many', 'me', 'module', 'modules', 'much', 'nist', 'now', 'number',
+  'of', 'on', 'or', 'organization', 'organizations', 'process', 'product', 'products', 'queue',
+  'records', 'see', 'show', 'status', 'tell', 'test', 'the', 'there', 'today', 'total', 'tracked',
+  'under', 'validated', 'validation', 'vendor', 'vendors', 'what', 'where', 'which', 'who',
 ])
 
 function tokenize(text: string): string[] {
@@ -215,11 +219,27 @@ export async function queryCertsAndMip(
       const iut = fip.iut ?? []
       const qToks = tokenize(q).filter((t) => !['mip', 'iut', '140'].includes(t))
       if (!qToks.length) {
-        const activeMip = mip.filter((m) => !m.leftListOn).length
+        const activeMipEntries = mip.filter((m) => !m.leftListOn)
+        const activeMip = activeMipEntries.length
         const backingId = coreIds.has('PAGE:compliance-certified-products')
           ? 'PAGE:compliance-certified-products'
           : 'PAGE:compliance'
-        const value = `The Hub tracks ${mip.length} NIST CMVP Modules in Process (${activeMip} currently active) and ${iut.length} Implementation Under Test (IUT) entries on Compliance → Certified Products. Limitation: MIP and IUT entries are in-progress evaluations, not completed FIPS 140-3 validations.`
+        let vendorNote = ''
+        if (/\b(?:vendors?|companies|organizations?|who|which)\b/i.test(q)) {
+          const byVendor = new Map<string, number>()
+          for (const entry of activeMipEntries) {
+            const v = entry.vendor.trim()
+            if (v) byVendor.set(v, (byVendor.get(v) ?? 0) + 1)
+          }
+          const topVendors = [...byVendor.entries()]
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+            .slice(0, 6)
+            .map(([v, n]) => `${v} (${n})`)
+          if (topVendors.length) {
+            vendorNote = ` Vendors with the most active MIP entries include ${topVendors.join(', ')}.`
+          }
+        }
+        const value = `The Hub tracks ${mip.length} NIST CMVP Modules in Process (${activeMip} currently active) and ${iut.length} Implementation Under Test (IUT) entries on Compliance → Certified Products.${vendorNote} Limitation: MIP and IUT entries are in-progress evaluations, not completed FIPS 140-3 validations.`
         return {
           id: backingId,
           field: 'cmvp_mip_summary',

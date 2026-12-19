@@ -270,6 +270,28 @@ export class HubAnswers {
   }
 
   // ---------------------------------------------------------------- the question
+  /** Verbatim or near-verbatim match to a `/faq` question (for `/faq` "Ask Assistant" buttons). */
+  exactFaq(question: string): HubAnswer | null {
+    const q = this.read(question)
+    if (!q) return null
+    const siteHit = this.siteFaqAnswer(q)
+    if (siteHit && (siteHit.score ?? 0) >= 0.95) return siteHit
+    const sq = squash(question).toLowerCase()
+    for (const f of this.faq) {
+      if (squash(f.question).toLowerCase() === sq) {
+        return {
+          value: lead(substance(f.answer), 700),
+          field: 'faq',
+          id: 'PAGE:faq',
+          reader: 'faq',
+          exact: true,
+          score: 1,
+        }
+      }
+    }
+    return null
+  }
+
   /** Is this close to a known way of asking? */
   known(question: string): boolean {
     const near = this.nearestNeed(question)
