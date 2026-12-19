@@ -58,6 +58,20 @@ export const COI_RELOAD_KEY = 'coi-reload'
  *  on Learn video routes when dropping isolation for a YouTube embed. */
 export const COI_VIDEO_DROP_KEY = 'coi-video-drop'
 
+/** Forget which video lessons already dropped isolation, so the next visit can
+ *  drop it again. Called away from the video lessons only: there the keys are
+ *  what stops a reload loop. */
+export function clearVideoDropKeys(): void {
+  try {
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const key = sessionStorage.key(i)
+      if (key?.startsWith(`${COI_VIDEO_DROP_KEY}:`)) sessionStorage.removeItem(key)
+    }
+  } catch {
+    // storage blocked: ignore
+  }
+}
+
 export function routeNeedsCrossOriginIsolation(pathname: string): boolean {
   const p = pathname.replace(/\/+$/, '') || '/'
   if (COI_EXEMPT_ROUTES.includes(p)) return false

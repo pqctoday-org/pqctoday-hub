@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { render, act } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router'
 import { CrossOriginIsolationGuard } from './CrossOriginIsolationGuard'
-import { COI_RELOAD_KEY } from '@/utils/crossOriginIsolation'
+import { COI_RELOAD_KEY, COI_VIDEO_DROP_KEY } from '@/utils/crossOriginIsolation'
 
 let navigateRef: ReturnType<typeof useNavigate> | null = null
 function NavigateProbe() {
@@ -72,5 +72,26 @@ describe('CrossOriginIsolationGuard (in-app navigation into an isolation route)'
     renderAt('/playground', navigateTo)
     expect(navigateTo).not.toHaveBeenCalled()
     expect(sessionStorage.getItem(COI_RELOAD_KEY)).toBeNull()
+  })
+
+  it('resets COI_RELOAD_KEY on an unisolated video lesson, so the next tool page isolates again', () => {
+    sessionStorage.setItem(COI_RELOAD_KEY, '1')
+    stubBrowser({ isolated: false, controller: true })
+    const navigateTo = vi.fn()
+    renderAt('/learn/cbom?tab=visual&view=video', navigateTo)
+    expect(navigateTo).not.toHaveBeenCalled()
+    expect(sessionStorage.getItem(COI_RELOAD_KEY)).toBeNull()
+    act(() => navigateRef?.('/playground/vpn-sim'))
+    expect(navigateTo).toHaveBeenCalledExactlyOnceWith('/playground/vpn-sim')
+  })
+
+  it('forgets the lesson flag on other pages only, so a second video visit can play too', () => {
+    const key = `${COI_VIDEO_DROP_KEY}:cbom`
+    sessionStorage.setItem(key, '1')
+    stubBrowser({ isolated: true, controller: true })
+    renderAt('/learn/cbom?tab=visual&view=video', vi.fn())
+    expect(sessionStorage.getItem(key)).toBe('1')
+    act(() => navigateRef?.('/playground/vpn-sim'))
+    expect(sessionStorage.getItem(key)).toBeNull()
   })
 })
