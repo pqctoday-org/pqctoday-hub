@@ -79,6 +79,12 @@ const imageCache = new CacheFirst({
   plugins: [new ExpirationPlugin({ maxEntries: 150, maxAgeSeconds: 30 * 24 * 60 * 60 })],
 })
 
+// Country flags (71 small SVGs) are saved when a page first shows one, not at install.
+const flagCache = new CacheFirst({
+  cacheName: 'flag-cache',
+  plugins: [new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: 30 * 24 * 60 * 60 })],
+})
+
 // ── Cross-Origin Isolation ─────────────────────────────────────────────────
 // Inject COEP:credentialless + COOP:same-origin on every response so that
 // window.crossOriginIsolated === true, enabling SharedArrayBuffer in Chrome/Edge.
@@ -195,6 +201,9 @@ self.addEventListener('fetch', (event) => {
         // were already returned above).
         if (/\.(png|jpe?g|gif|webp|avif)$/i.test(url.pathname)) {
           return withCOIHeaders(await imageCache.handle({ event, request }), url)
+        }
+        if (/^\/flags\/[a-z]+\.svg$/.test(url.pathname)) {
+          return withCOIHeaders(await flagCache.handle({ event, request }), url)
         }
       }
 
