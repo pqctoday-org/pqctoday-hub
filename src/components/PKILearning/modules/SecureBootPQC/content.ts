@@ -15,7 +15,7 @@ import { citedStandards } from '../trustHardwareCitations'
 export const content: ModuleContent = {
   moduleId: 'secure-boot-pqc',
   version: '1.1.1',
-  lastReviewed: '2026-10-27',
+  lastReviewed: '2026-12-19',
   lastEdited: '2026-12-19',
 
   // DECLARED 2026-08-22. This module renders <LibRef> links — clickable, reader-facing

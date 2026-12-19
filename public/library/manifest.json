@@ -31898,6 +31898,21 @@
       "unified": "converted",
       "admittedAt": "2026-12-19T08:13:59.948829+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "draft-ietf-sidrops-pqc-rpki-00",
+      "title": "Post-Quantum Signature Experiments and Migration Considerations for the Resource Public Key Infrastructure (RPKI)",
+      "url": "https://datatracker.ietf.org/doc/html/draft-ietf-sidrops-pqc-rpki-00",
+      "status": "downloaded",
+      "filename": "draft-ietf-sidrops-pqc-rpki-00.html",
+      "sizeBytes": 192027,
+      "contentType": "text/html",
+      "sha256": "40925198c978267cc55cd3a17bf00031262ff6e00abd7546562c7e71446f1871",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-19T08:31:48.068455+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
