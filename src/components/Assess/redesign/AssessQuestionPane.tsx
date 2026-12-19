@@ -154,7 +154,6 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
               )}
             </>
           }
-          stickyActions
           actions={
             meta.freelyOptional ? (
               <RoleButton emphasis="quiet" onClick={() => flow.next()}>

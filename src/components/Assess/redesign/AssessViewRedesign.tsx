@@ -463,7 +463,7 @@ export const AssessViewRedesign: React.FC<{
       editorialQuestion={compactHeader ? undefined : 'Where should we start?'}
       decision={compactHeader ? undefined : PILOT_ASSESS.decision}
       takeaway={compactHeader ? undefined : PILOT_ASSESS.takeaway}
-      count={{ value: TRACK_INFO.comprehensive.count, unit: 'questions' }}
+      count={{ value: TRACK_INFO[effectiveAssessmentMode].count, unit: 'questions' }}
       titleClassName="page-title"
       forYou={compactHeader ? undefined : forYou}
     />
