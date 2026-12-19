@@ -244,9 +244,9 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             (1 December 2026, would update RFC 9329) runs IKE over TCP while ESP stays on UDP or IP,
             so a large ML-KEM key can go in IKE_SA_INIT without UDP fragmentation.{' '}
             <code className="text-xs bg-muted px-1 rounded">draft-ietf-ipsecme-big-payload-00</code>{' '}
-            (18 October 2026) lifts the 64 KB limit on one IKEv2 payload. That matters for Classic
-            McEliece public keys, which exceed 100 KB. ML-KEM does not need it, and the larger
-            payloads are not allowed in IKE_SA_INIT.
+            (18 October 2026) lifts the 64 KiB limit on one IKEv2 payload. That matters for Classic
+            McEliece public keys, which are larger than that. ML-KEM does not need it, and the
+            larger payloads are not allowed in IKE_SA_INIT.
           </p>
         </div>
       </section>

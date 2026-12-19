@@ -98,7 +98,7 @@ is the same value, which is how the pkcs11 plugin finds the private key:
     large
       ? `
 Post-quantum certificates and signatures make IKE_AUTH large. strongSwan rejects
-messages over \`charon.max_packet\` (10000 bytes by default); its 6.2.0 release
+messages over \`charon.max_packet\` (10,000 B by default); its 6.2.0 release
 notes say that can be too small for ML-DSA and used 12000 in their tests. SLH-DSA
 needs far more.
 `

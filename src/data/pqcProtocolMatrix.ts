@@ -2611,7 +2611,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         id: 'draft-ietf-ipsecme-big-payload-00',
         title:
-          'draft-ietf-ipsecme-big-payload-00 — IKEv2 payloads larger than 64 KB (IPSECME WG document)',
+          'draft-ietf-ipsecme-big-payload-00 — IKEv2 payloads larger than 64 KiB (IPSECME WG document)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-big-payload/',
         date: '2026-10-18',
       },
