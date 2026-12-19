@@ -50,6 +50,9 @@ The VPN and SSH workshops and their lesson are brought up to the December 2026 s
 - **Four homomorphic encryption vendors and five libraries in Migrate** [view:/migrate] [view:/learn/homomorphic-encryption] [persona:architect] [persona:developer] [persona:researcher]: Zama, Tune Insight, DataKrypto and OpenFHE are listed with their libraries, current versions and licences, each marked as homomorphic encryption rather than a post-quantum standard. The homomorphic encryption lesson gains a Tools & Products tab that lists them.
 - **The Assistant answers about much more of the site** [view:/compliance] [view:/world] [view:/patents] [view:/faq] [persona:curious] [persona:developer] [persona:architect] [persona:grc] [persona:cert-engineer] [persona:researcher]: it now answers questions about certified products, including FIPS 140-3 modules still in process or under test (marked as not yet validated), tracked vulnerabilities, reviewed quantum computing findings, PQC City and the World Globe, individual patents and the FAQ, each with a link to the page or tab that holds the answer. Follow-up questions such as "And ML-DSA-65?" keep the subject of the conversation.
 - **A Tokens & APIs group in the Playground** [view:/playground] [persona:developer] [persona:architect]: the JWT and API token tools now sit in their own group.
+- **A rebuilt City on the World page** [view:/world] [persona:architect] [persona:executive] [persona:grc] [persona:ops] [persona:curious]: the City now runs from downtown along a river to the Gulf, with bridges, a container port and a coastal launch site. Every building and link you knew is still there.
+- **More City stories, each with what protects it** [view:/world] [persona:architect] [persona:executive] [persona:grc] [persona:ops] [persona:curious]: new picture stories show insurance claims recorded today and read years later, and forged movement orders reaching a train. The smart-meter, payment-card and smart-home stories now end with their protection step drawn.
+- **Open the World from your own work** [view:/world] [view:/report] [view:/business] [view:/openssl] [persona:executive] [persona:architect] [persona:ops]: your report, the Business Center and OpenSSL Studio link to the matching place on the World page, and the Assistant can be asked about the service you are looking at.
 
 ### Changed
 
@@ -61,6 +64,9 @@ The VPN and SSH workshops and their lesson are brought up to the December 2026 s
 - **The JWT composite signature exercise follows the current JOSE draft** [view:/learn/api-security-jwt] [view:/playground] [persona:developer] [persona:researcher]: the composite algorithm is now ML-DSA-44 with Ed25519 as defined in the -07 revision of the JOSE composite signatures draft, checked against the draft's own published examples; the Ed448 combination the draft dropped is removed.
 - **Tools sit in the lessons they belong to** [view:/learn/hsm-pqc] [view:/playground] [persona:ops] [persona:architect]: the HSM capacity planner now opens from the HSM lesson, and the CBOM lesson links to its business tool.
 - **Learn workshops mark steps complete only when the work is done** [view:/learn] [persona:curious] [persona:developer]: for example, the TLS comparison step completes after two real simulator runs, and the PKI workshop's Start over keeps keyboard focus on its confirm and cancel buttons.
+- **The Globe starts simpler and covers more** [view:/world] [persona:architect] [persona:executive] [persona:grc] [persona:ops] [persona:curious]: it opens with 18 starter layers and one button for all of them, and has a drawer for 68 countries and regions, including the European Union and worldwide bodies.
+- **City services say what is at stake** [view:/world] [persona:architect] [persona:executive] [persona:grc] [persona:ops] [persona:curious]: each service shows whether it is a service, long-lived records, hardware and identity, or policy, and whether recorded data or forged signatures are the concern.
+- **World on a phone shows whole pictures** [view:/world] [persona:architect] [persona:executive] [persona:grc] [persona:ops] [persona:curious]: drawings are no longer cropped and open full size, and the phone view gains the Globe's routes and country picker.
 
 ### Fixed
 
@@ -71,6 +77,7 @@ The VPN and SSH workshops and their lesson are brought up to the December 2026 s
 - **Host key names in the SSH workshop now state where they come from** [view:/playground] [persona:developer] [persona:researcher]: ML-DSA names are the registered ones; the SLH-DSA names come from an expired draft and are marked as unofficial, on every run.
 - **Nearly 190 statements corrected across the Learn lessons** [view:/learn] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: each lesson's facts were checked against the documents it cites, and every statement that disagreed with its source was corrected. Examples: wrong section numbers and dates in the custody lessons, FIPS 140-3 self-tests described as pre-operational when they are conditional, NIST IR 8547's "deprecated after 2030" wording, the selection criteria and attack history in the PQC candidates lesson, and the IRTF (not IETF) origin of RFC 9591. Statements we could not check against a source were left unchanged.
 - **A quiz answer on harvest-now-decrypt-later exposure states the measure correctly** [view:/learn/quiz] [persona:executive] [persona:grc]: the correct answer now names data lifetime plus migration time against the arrival of a quantum computer.
+- **The Assistant answers about one certificate or product directly** [view:/compliance] [view:/migrate] [persona:cert-engineer] [persona:architect]: asking what one certificate covers, who holds it, or about one named product no longer returns the register's summary or a list of its category.
 
 ### Data
 
@@ -80,6 +87,7 @@ The VPN and SSH workshops and their lesson are brought up to the December 2026 s
 - **Library: three more sources** [view:/library] [persona:researcher] [persona:grc] [persona:architect]: OMB memorandum M-26-05, the Korean KpqC notice of April 2026, and the Caliptra RTL 2.2.0 release, each cited from the lessons that use it.
 - **Migrate catalogue: licences and lesson links corrected** [view:/migrate] [persona:architect] [persona:developer]: OpenFHE, TFHE-rs and Lattigo show their licences (TFHE-rs is free only for non-commercial use), and two products lost lesson links their lessons never discussed.
 - **Lessons list the standards and tools they actually use** [view:/learn] [persona:curious] [persona:developer]: the standards and algorithm tags of 12 lessons now match what each lesson cites, two lesson descriptions were updated, and six lessons name their matching Playground tool.
+- **Globe sites re-checked against their sources** [view:/world] [persona:architect] [persona:executive] [persona:grc] [persona:ops] [persona:curious]: 17 site descriptions were tightened to what their source says, and 651 sites and 72 routes now show on the Globe.
 
 ## [4.249.0] - 2026-12-18
 
