@@ -13,6 +13,7 @@ import { citedStandards } from '../trustHardwareCitations'
 
 export const content: ModuleContent = {
   moduleId: 'pqc-hw-acceleration',
+  lastReviewed: '2026-12-19',
   version: '1.1.2',
   // No lastReviewed yet — this new module's claims have not been independently
   // reviewed via record_module_review.py (moduleReviewHonesty.test.ts).
