@@ -25,8 +25,8 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'cc-eucc-certification',
-  lastReviewed: '2026-11-01',
-  // lastReviewed is the owner's sign-off of 1 November 2026 (moduleReviewHonesty.test.ts); the
+  lastReviewed: '2026-12-19',
+  // lastReviewed is the owner's sign-off of 19 December 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
   version: '1.0.1',
   lastEdited: '2026-12-19',
