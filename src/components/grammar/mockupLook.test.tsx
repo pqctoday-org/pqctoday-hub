@@ -85,7 +85,7 @@ describe('shared parts, mockup look', () => {
         facets={[{ slug: 'rfc', label: 'RFC' }]}
         value={null}
         onFacetChange={() => {}}
-        // eslint-disable-next-line no-restricted-syntax -- a stand-in control for the slot
+
         extra={<Button type="button">New & updated</Button>}
       />
     )
@@ -205,7 +205,7 @@ describe('shared parts, mockup look', () => {
     expect(rule).toMatch(/font-size:\s*19px/)
     expect(rule).toMatch(/line-height:\s*1\.15/)
     expect(rule).toMatch(/font-weight:\s*700/)
-    expect(rule).toMatch(/color:\s*hsl\(var\(--heading\)\)/)
+    expect(rule).toMatch(/color:\s*hsl\(var\(--foreground\)\)/)
     expect(css).toMatch(/min-width:\s*768px\)\s*\{\s*\.type-stat\s*\{\s*font-size:\s*26px/)
   })
 

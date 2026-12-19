@@ -513,7 +513,7 @@ export const ChangelogView = () => {
                     href={s.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[24px] items-center rounded-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                    className="inline-flex min-h-[24px] items-center rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                     aria-label={s.name}
                   >
                     <Chip family="category" word={s.name} />
@@ -652,7 +652,7 @@ export const ChangelogView = () => {
           <select
             value={release}
             onChange={(event) => setFilterParam('release', event.target.value)}
-            className="min-h-touch w-full rounded-lg border border-border bg-card px-3 type-body focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            className="min-h-touch w-full rounded-[6px] border border-border bg-card px-3 type-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
             <option value="">All releases</option>
             {release && !ALL_CHANGELOG_VERSIONS.some((entry) => entry.version === release) && (
@@ -808,7 +808,7 @@ export const ChangelogView = () => {
                                       {vi > 0 && <span aria-hidden="true">·</span>}
                                       <Link
                                         to={viewPath}
-                                        className="text-primary underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                                        className="text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                                       >
                                         {pageWords(viewPath)}
                                       </Link>

@@ -38,7 +38,7 @@ export function FeaturedRow({ title, cards, onOpen, hideTitle, className }: Feat
       aria-label={title}
       data-featured-row
       className={cn(
-        'rounded-3xl border-2 border-highlight-border bg-highlight p-3.5 shadow-[0_6px_0_hsl(var(--edge))]',
+        'rounded-[6px] border border-highlight-border bg-highlight p-3.5 shadow-none',
         className
       )}
     >
@@ -55,7 +55,7 @@ export function FeaturedRow({ title, cards, onOpen, hideTitle, className }: Feat
               data-featured-tag={c.tag}
               aria-label={`${verbLabel('open')} ${c.title}`}
               onClick={() => onOpen(c.tag)}
-              className="flex h-full min-h-touch w-full min-w-0 flex-col items-start gap-1.5 rounded-2xl border border-border bg-card p-3 text-left hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+              className="flex h-full min-h-touch w-full min-w-0 flex-col items-start gap-1.5 rounded-[6px] border border-border bg-card p-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             >
               <span className="flex w-full min-w-0 items-start gap-1.5">
                 {c.id && (

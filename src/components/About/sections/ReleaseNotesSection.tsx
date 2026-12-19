@@ -33,7 +33,7 @@ export function ReleaseNotesSection() {
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto w-full sm:w-auto">
           <Link
             to="/changelog"
-            className="flex flex-1 sm:flex-none justify-center items-center gap-1.5 md:gap-2 px-3 md:px-4 py-2 rounded-full text-primary-foreground font-bold text-xs md:text-sm transition-all duration-200 bg-primary border-2 border-ink hover:bg-primary/90"
+            className="flex flex-1 sm:flex-none justify-center items-center gap-1.5 md:gap-2 px-3 md:px-4 py-2 rounded-[6px] text-primary-foreground font-semibold text-xs md:text-sm transition-all duration-200 bg-primary border border-primary hover:bg-primary-hover"
           >
             View
             <span className="hidden sm:inline"> Changelog</span>

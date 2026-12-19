@@ -163,7 +163,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Command palette"
-          className="relative w-[640px] max-w-full overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-lg"
+          className="relative w-[640px] max-w-full overflow-hidden rounded-[6px] border border-border bg-card shadow-lg"
         >
           {/* Search row */}
           <div className="flex items-center gap-2.5 border-b border-border px-4">

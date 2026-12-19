@@ -56,7 +56,7 @@ const DEFAULT_COPY = {
 }
 
 const choiceClass = (primary: boolean) =>
-  `flex h-auto min-h-[76px] w-full items-center justify-start gap-3.5 whitespace-normal rounded-2xl border-2 px-4 py-3 text-left no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
+  `flex h-auto min-h-[76px] w-full items-center justify-start gap-3.5 whitespace-normal rounded-[6px] border px-4 py-3 text-left no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ${
     primary
       ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
       : 'border-border bg-card text-foreground hover:bg-muted hover:text-foreground'

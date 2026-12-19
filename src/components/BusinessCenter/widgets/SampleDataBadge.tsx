@@ -31,7 +31,7 @@ export function SampleDataBadge({
       rel="noopener noreferrer"
       title={tooltip}
       aria-label={`${label}: ${tooltip}`}
-      className="inline-flex rounded-full align-middle focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      className="inline-flex rounded-[4px] align-middle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
     >
       <Chip family="origin" word="Sample" />
     </a>

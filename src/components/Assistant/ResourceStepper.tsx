@@ -240,7 +240,7 @@ export function ResourceStepper({
       >
         <div
           ref={scrollRef}
-          className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pt-2 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring focus-visible:outline-solid"
+          className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pt-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring focus-visible:outline-solid"
         >
           <div className="flex flex-wrap items-center gap-1.5">
             <Chip>{row.kind}</Chip>
@@ -286,7 +286,7 @@ export function ResourceStepper({
               rel="noopener noreferrer"
               aria-label={actionLabel}
               data-row-action=""
-              className="inline-flex min-h-[36px] items-center justify-center rounded-full border-2 border-ink bg-primary px-3 text-sm font-bold text-primary-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+              className="inline-flex min-h-[36px] items-center justify-center rounded-[6px] border border-primary bg-primary px-3 text-sm font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             >
               {row.action}
             </a>

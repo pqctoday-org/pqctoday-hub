@@ -316,7 +316,7 @@ function isHttpsUrl(url: string): boolean {
 }
 
 const SOURCE_LINE = 'min-w-0 flex-1 truncate text-xs font-semibold'
-const SOURCE_LINK = `${SOURCE_LINE} py-1 text-primary-legible underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid`
+const SOURCE_LINK = `${SOURCE_LINE} py-1 text-primary-legible underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid`
 
 /**
  * "From: <kind>: <title> (<tag>)" or "Closest: ..." on one line; the whole line is its title.

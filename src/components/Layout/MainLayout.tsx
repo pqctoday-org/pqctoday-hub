@@ -910,7 +910,7 @@ export const MainLayout = () => {
         <div className="p-3 border-b border-border/40">
           <Link
             to="/"
-            className="w-full flex flex-col items-start px-2 py-1 rounded-md hover:bg-muted/50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            className="w-full flex flex-col items-start px-2 py-1 rounded-[6px] hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             aria-label="PQC Today home"
           >
             <span className="flex items-center gap-2">
@@ -1208,7 +1208,7 @@ export const MainLayout = () => {
               {/* Mobile brand — links home. Desktop copy lives in the rail above. */}
               <Link
                 to="/"
-                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-touch min-w-touch rounded-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-touch min-w-touch rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                 aria-label="PQC Today home"
               >
                 <BrandLogo variant="emblem" size={28} decorative />
@@ -1782,7 +1782,7 @@ export const MainLayout = () => {
                         <DataSourceLine
                           name={pageDataSource.name}
                           updated={pageDataSource.updated}
-                          className="mt-8 rounded-sm max-md:px-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                          className="mt-8 rounded-[4px] max-md:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                         />
                       )}
                     </div>

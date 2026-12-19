@@ -44,7 +44,7 @@ export function SimPhoneDialog({
         aria-labelledby={titleId}
         data-testid={testId}
         className={`flex flex-col bg-background text-left text-foreground ${
-          full ? 'h-full' : 'max-h-[85dvh] rounded-t-2xl border-t-2 border-ink'
+          full ? 'h-full' : 'max-h-[85dvh] rounded-t-[6px] border-t border-border'
         }`}
       >
         <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 pb-1 pt-[calc(0.25rem+env(safe-area-inset-top,0px))]">

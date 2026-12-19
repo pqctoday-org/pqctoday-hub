@@ -88,7 +88,7 @@ export function Chip(props: ChipProps) {
       data-chip-tone={spec.tone}
       title={title}
       className={cn(
-        'type-chip inline-flex items-center gap-1 rounded-[6px] border-[1.5px] px-2.5 py-1 whitespace-nowrap',
+        'type-chip inline-flex items-center gap-1 rounded-[4px] border px-2 py-0.5 whitespace-nowrap',
         TONE_CLASS[spec.tone],
         BORDER_CLASS[spec.border ?? 'solid'],
         className

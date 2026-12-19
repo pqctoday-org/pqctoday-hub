@@ -280,8 +280,9 @@ export function DataTable<T>({
         className={cn(
           'border-t border-border',
           onOpen &&
-            'cursor-pointer hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring focus-visible:outline-solid',
-          (rowMarked?.(r) || openTag === tag) && 'bg-highlight'
+            'cursor-pointer hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring focus-visible:outline-solid',
+          (rowMarked?.(r) || openTag === tag) &&
+            'bg-highlight shadow-[inset_3px_0_0_hsl(var(--highlight-border))]'
         )}
       >
         {select && (
@@ -305,7 +306,7 @@ export function DataTable<T>({
                     aria-label={childLabel(r, open, kids.length)}
                     onClick={toggleOnClick(tag)}
                     onKeyDown={(e) => e.stopPropagation()}
-                    className="mt-0.5 inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center rounded-full border border-border text-[10px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                    className="mt-0.5 inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center rounded-[4px] border border-border text-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                   >
                     <span aria-hidden="true">{open ? '▾' : '▸'}</span>
                   </button>
@@ -390,7 +391,7 @@ export function DataTable<T>({
           <thead className="sticky top-0 bg-muted">
             <tr>
               {select && (
-                <th scope="col" className="w-10 border-b-2 border-ink px-3 py-2">
+                <th scope="col" className="w-10 border-b border-border px-3 py-2">
                   <span className="sr-only">{select.header ?? 'Select for comparison'}</span>
                 </th>
               )}
@@ -407,7 +408,7 @@ export function DataTable<T>({
                       : undefined
                   }
                   className={cn(
-                    'type-eyebrow border-b-2 border-ink px-3 py-2 text-left',
+                    'type-eyebrow border-b border-border px-3 py-2 text-left',
                     c.className
                   )}
                 >
@@ -587,7 +588,7 @@ export interface StatTilesProps extends BlockBase {
 
 /** The whole tile as a control (a filtering button or a link to another page). */
 const tileControlClass =
-  'flex min-h-touch w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left max-md:px-2 max-md:py-1.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight'
+  'flex min-h-touch w-full flex-col items-start gap-0 rounded-[6px] border border-border bg-card px-3.5 py-2.5 text-left max-md:px-2 max-md:py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight'
 
 /** 4 across (or `columns`); on a phone one row of 4 (3 across when more), number and label only. */
 const TILE_COLUMNS = {
@@ -691,7 +692,7 @@ export function StatTiles({
               ) : (
                 <div
                   title={t.title}
-                  className="flex w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 max-md:px-2 max-md:py-1.5"
+                  className="flex w-full flex-col items-start gap-0 rounded-[6px] border border-border bg-card px-3.5 py-2.5 max-md:px-2 max-md:py-1.5"
                 >
                   {inner}
                 </div>
@@ -794,7 +795,7 @@ function BarLabel({
       aria-label={label}
       onClick={() => onSelect(label)}
       className={cn(
-        'rounded-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        'rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         className
       )}
     >
@@ -833,11 +834,11 @@ export function ChartPanel({
           {own && <div className={cn(bars && 'max-md:hidden')}>{children}</div>}
           {columns && bars && (
             <div
-              className="overflow-x-auto rounded-2xl border-2 border-ink bg-card px-4 pb-3 pt-4 max-md:hidden"
+              className="overflow-x-auto rounded-[6px] border border-border bg-card px-4 pb-3 pt-4 max-md:hidden"
               data-chart-columns
             >
               <ul
-                className="flex min-w-[480px] items-end gap-2 border-b-2 border-ink"
+                className="flex min-w-[480px] items-end gap-2 border-b border-border"
                 aria-label="Values"
               >
                 {bars.map((b) => (
@@ -1196,7 +1197,7 @@ export function AccordionGroup({
                 {...it.rowAttrs}
                 onClick={() => setOpenId(open ? null : it.id)}
                 className={cn(
-                  'flex min-h-touch w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold transition-colors hover:bg-muted-strong/60 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent',
+                  'flex min-h-touch w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-semibold transition-colors hover:bg-muted-strong/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent',
                   it.actions && 'pl-1.5',
                   open && 'bg-highlight'
                 )}
@@ -1563,7 +1564,7 @@ export function WizardOptions({
       {options.map((o) => (
         <label
           key={o.value}
-          className="flex min-h-touch cursor-pointer items-start gap-3 rounded-[20px] border-2 border-border bg-card px-3.5 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
+          className="flex min-h-touch cursor-pointer items-start gap-3 rounded-[6px] border border-border bg-card px-3.5 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
         >
           <input
             ref={o.inputRef}
@@ -1574,9 +1575,9 @@ export function WizardOptions({
             aria-describedby={o.describedBy}
             onChange={() => (multiple ? onToggle?.(o.value) : onChange(o.value))}
             className={cn(
-              'mt-0.5 size-[18px] shrink-0 appearance-none border-2 border-ink bg-card',
-              multiple ? 'rounded-md' : 'rounded-full',
-              'checked:border-ink checked:bg-highlight-border checked:shadow-[inset_0_0_0_3px_var(--color-card)]'
+              'mt-0.5 size-[18px] shrink-0 appearance-none border border-border bg-card',
+              multiple ? 'rounded-[4px]' : 'rounded-full',
+              'checked:border-highlight-border checked:bg-highlight-border checked:shadow-[inset_0_0_0_3px_var(--color-card)]'
             )}
           />
           <span className="flex min-w-0 flex-col gap-0.5">
@@ -1695,7 +1696,7 @@ export function WizardStep({
               role="region"
               aria-label={question}
               data-wizard-scroll=""
-              className="max-h-[calc(100dvh-11rem)] min-h-32 overflow-y-auto overscroll-contain rounded-2xl p-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+              className="max-h-[calc(100dvh-11rem)] min-h-32 overflow-y-auto overscroll-contain rounded-[6px] p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             >
               {body}
             </div>
@@ -1831,7 +1832,7 @@ export function ContentsNav({
     else groups.push({ name, items: [s] })
   }
   const card = (
-    <div className="rounded-3xl border-2 border-ink bg-card p-3">
+    <div className="rounded-[6px] border border-border bg-card p-3">
       <p className="type-eyebrow px-3 pb-1.5 pt-1">Contents</p>
       <div className="flex flex-col gap-2">
         {groups.map((g) => (
@@ -1860,7 +1861,7 @@ export function ContentsNav({
   return (
     <nav aria-label={label} className="md:sticky md:top-4 md:self-start">
       <details className="md:hidden" open={startOpen}>
-        <summary className="flex min-h-touch cursor-pointer list-none items-center rounded-full border-2 border-ink bg-card px-4 type-button [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-touch cursor-pointer list-none items-center rounded-[6px] border border-border bg-card px-4 type-button [&::-webkit-details-marker]:hidden">
           Contents
         </summary>
         <div className="pt-2">{card}</div>
@@ -1938,7 +1939,7 @@ export function ProseBlock({ sections, wide, contentsOpenOnPhone, ...frame }: Pr
       aria-labelledby={s.hideHeading ? undefined : `${s.id}-h`}
       aria-label={s.hideHeading ? s.heading : undefined}
       tabIndex={-1}
-      className="mb-6 scroll-mt-20 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      className="mb-6 scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       {...s.dataAttrs}
     >
       {!s.hideHeading && (
@@ -2143,15 +2144,15 @@ export function StepStrip({
             </>
           )
           const cls = cn(
-            'flex items-center gap-1.5 border-2 px-3',
+            'flex items-center gap-1.5 border px-3',
             vertical
-              ? 'min-h-touch w-full rounded-2xl py-1.5'
-              : 'min-h-[30px] rounded-full py-0.5 max-md:min-h-touch',
+              ? 'min-h-touch w-full rounded-[6px] py-1.5'
+              : 'min-h-[30px] rounded-[6px] py-0.5 max-md:min-h-touch',
             current
               ? 'border-highlight-border bg-highlight'
               : done
                 ? 'border-chip-ok-border bg-card text-chip-ok-fg'
-                : 'border-ink bg-card',
+                : 'border-border bg-card',
             skipped && !current && 'border-dashed'
           )
           const dataAttrs = Object.fromEntries(

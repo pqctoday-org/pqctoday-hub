@@ -40,7 +40,7 @@ export function DrawerToggleButton({
       onClick={() => toggle(tab)}
       className={cn(
         // The open drawer's button is the Storybook highlight (fill, ink outline), so it can be found when the bar shows icons only.
-        'flex items-center gap-1 px-2 py-1.5 h-auto rounded-lg border-2 border-transparent text-xs text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-colors aria-pressed:border-ink aria-pressed:bg-highlight aria-pressed:text-heading aria-pressed:hover:bg-highlight aria-pressed:hover:text-heading',
+        'flex items-center gap-1 px-2 py-1.5 h-auto rounded-[6px] border border-transparent text-xs text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-colors aria-pressed:border-highlight-border aria-pressed:bg-highlight aria-pressed:text-heading aria-pressed:hover:bg-highlight aria-pressed:hover:text-heading',
         iconOnly && 'min-h-10 min-w-10 justify-center'
       )}
       aria-label={label}

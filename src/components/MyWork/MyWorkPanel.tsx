@@ -171,7 +171,7 @@ export function MyWorkPanel({
     failed && failed.key === key ? (
       <div
         role="alert"
-        className="mt-2 rounded-2xl border-2 border-ink bg-caution px-4 py-3 text-sm text-caution-foreground"
+        className="mt-2 rounded-[6px] border border-border bg-caution px-4 py-3 text-sm text-caution-foreground"
       >
         <p className="flex items-center gap-2 font-bold">
           <AlertTriangle size={16} aria-hidden="true" />
@@ -281,7 +281,7 @@ export function MyWorkPanel({
               {/* eslint-disable-next-line no-restricted-syntax -- FilterDropdown opens a portal menu; this short inline choice is better as the native control */}
               <select
                 id={`${uid}-file-${o.id}`}
-                className="min-h-touch rounded-full border-2 border-ink bg-card px-3 text-sm text-card-foreground"
+                className="min-h-touch rounded-[6px] border border-border bg-card px-3 text-sm text-card-foreground"
                 value={
                   o.objectiveId && objectives.some((x) => x.id === o.objectiveId)
                     ? o.objectiveId
@@ -413,7 +413,7 @@ export function MyWorkPanel({
       {storage !== 'ok' && (
         <div
           role="alert"
-          className="mt-3 rounded-2xl border-2 border-ink bg-caution px-4 py-3 text-sm text-caution-foreground"
+          className="mt-3 rounded-[6px] border border-border bg-caution px-4 py-3 text-sm text-caution-foreground"
         >
           <p className="font-bold">Your work cannot be saved right now</p>
           <p className="mt-1">

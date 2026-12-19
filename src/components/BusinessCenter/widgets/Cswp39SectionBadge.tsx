@@ -74,7 +74,7 @@ export function Cswp39SectionBadge({ sectionRef, subSection }: Cswp39SectionBadg
             setOpen((o) => !o)
           }
         }}
-        className="inline-flex shrink-0 cursor-help rounded-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+        className="inline-flex shrink-0 cursor-help rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       >
         <Chip family="category" word={sectionRef} />
       </span>

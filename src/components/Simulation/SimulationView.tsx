@@ -3895,7 +3895,7 @@ export function SimulationView() {
                 <div
                   role="menu"
                   aria-label="Choose simulation seat"
-                  className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border-2 border-ink bg-card p-1.5 text-left text-foreground shadow-lg"
+                  className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-[6px] border border-border bg-card p-1.5 text-left text-foreground shadow-md"
                 >
                   {SEATS.map((s) => {
                     const ownedNames = LIFECYCLE.filter((p) =>
@@ -3947,7 +3947,7 @@ export function SimulationView() {
                 <div
                   role="menu"
                   aria-label="Choose simulation difficulty"
-                  className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border-2 border-ink bg-card p-1.5 text-left text-foreground shadow-lg"
+                  className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-[6px] border border-border bg-card p-1.5 text-left text-foreground shadow-md"
                 >
                   {DIFF_ORDER.map((d) => {
                     const active = d === difficulty

@@ -381,7 +381,7 @@ export function AssistantConversation() {
         )}
 
         {failedQuestion && (
-          <div role="alert" className="space-y-2 rounded-2xl border-2 border-ink bg-card p-3">
+          <div role="alert" className="space-y-2 rounded-[6px] border border-border bg-card p-3">
             <p className="text-sm font-bold text-foreground">{COPY.failData}</p>
             <p className="text-xs text-muted-foreground">{COPY.failDataKept}</p>
             <StoryButton onClick={() => void retry(getContext())}>{COPY.tryAgain}</StoryButton>

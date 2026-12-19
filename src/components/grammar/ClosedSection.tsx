@@ -115,7 +115,7 @@ export function ClosedSection({
       data-closed-section={id}
       data-ladder-level={ladderLevel}
       data-open={open ? 'true' : 'false'}
-      className={cn('scroll-mt-20 rounded-2xl border-2 border-ink bg-card', className)}
+      className={cn('scroll-mt-20 rounded-[6px] border border-border bg-card', className)}
     >
       <Heading className="m-0">
         {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
@@ -126,7 +126,7 @@ export function ClosedSection({
           aria-controls={panelId}
           onClick={toggle}
           className={cn(
-            'flex min-h-touch w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left transition-colors hover:bg-muted-strong/60 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
+            'flex min-h-touch w-full items-center gap-3 rounded-[6px] px-4 py-2.5 text-left transition-colors hover:bg-muted-strong/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
             open && 'rounded-b-none bg-highlight'
           )}
         >

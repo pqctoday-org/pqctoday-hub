@@ -200,7 +200,7 @@ export function CommentBox({
     failure && (failure.id ?? undefined) === forId ? (
       <div
         role="alert"
-        className="mt-3 rounded-2xl border-2 border-ink bg-caution px-4 py-3 text-caution-foreground"
+        className="mt-3 rounded-[6px] border border-border bg-caution px-4 py-3 text-caution-foreground"
       >
         <p className="flex items-center gap-2 text-sm font-bold">
           <AlertTriangle size={16} aria-hidden="true" />

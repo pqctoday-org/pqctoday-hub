@@ -78,7 +78,7 @@ export function ResourceTabBar({
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
                 'group relative inline-flex min-h-[36px] items-center justify-center gap-1 rounded-xl text-xs font-bold text-card-foreground',
-                'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                 compact ? 'min-w-[34px] gap-0.5 px-1' : 'min-w-[40px] px-2',
                 isSelected
                   ? 'border-2 border-highlight-border bg-highlight text-heading'
@@ -90,7 +90,7 @@ export function ResourceTabBar({
               <span
                 aria-hidden="true"
                 className={cn(
-                  'pointer-events-none absolute bottom-full z-20 mb-1 whitespace-nowrap rounded-lg border-2 border-ink bg-card px-2 py-1 text-xs font-bold text-card-foreground opacity-0 transition-opacity group-focus-visible:opacity-100',
+                  'pointer-events-none absolute bottom-full z-20 mb-1 whitespace-nowrap rounded-[6px] border border-border bg-card px-2 py-1 text-xs font-semibold text-card-foreground opacity-0 transition-opacity group-focus-visible:opacity-100',
                   // A phone has no hover; the name still shows on keyboard focus.
                   compact ? '' : 'group-hover:opacity-100',
                   edge

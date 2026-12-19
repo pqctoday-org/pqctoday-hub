@@ -13,7 +13,7 @@ export function AssistantDock() {
   const open = useRightPanelStore((s) => s.open)
   return (
     <div
-      className="fixed inset-x-0 z-mobile-dock border-t-2 border-ink bg-card px-3 py-1"
+      className="fixed inset-x-0 z-mobile-dock border-t border-border bg-card px-3 py-1"
       style={{ bottom: 'var(--mobile-nav-height)' }}
     >
       <StoryButton

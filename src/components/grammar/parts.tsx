@@ -187,7 +187,7 @@ export function PageHeader({
         </nav>
       )}
       {mark && <div className="mb-1">{mark}</div>}
-      {eyebrow && <p className={cn('type-eyebrow text-heading -mb-1', phoneHidden)}>{eyebrow}</p>}
+      {eyebrow && <p className={cn('type-eyebrow -mb-0.5', phoneHidden)}>{eyebrow}</p>}
       {count || titleAside ? (
         <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
@@ -201,7 +201,7 @@ export function PageHeader({
               data-count
               data-chip-count
               title={count.title}
-              className="type-chip mb-1 shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-2.5 py-0.5 bg-chip-info-bg text-chip-info-fg border-chip-info-border"
+              className="type-chip mb-1 shrink-0 whitespace-nowrap rounded-[6px] border px-2.5 py-1 bg-chip-info-bg text-chip-info-fg border-chip-info-border/40"
             >
               {count.value.toLocaleString('en-GB')} {count.unit}
             </span>
@@ -221,7 +221,7 @@ export function PageHeader({
       {takeaway && (
         <p
           data-page-part="takeaway"
-          className="type-body border-l-[3px] border-heading pl-3 text-foreground"
+          className="type-body border-l-2 border-primary pl-3 text-muted-foreground"
         >
           {typeof takeaway === 'string' ? renderInlineCode(takeaway) : takeaway}
         </p>
@@ -364,7 +364,7 @@ export function PageTabBar({
         role="tablist"
         aria-label={label}
         data-page-part="C"
-        className="flex gap-0.5 overflow-x-auto border-b border-border"
+        className="flex gap-5 overflow-x-auto border-b border-border"
       >
         {visible.map((t, i) => {
           const selected = t.slug === value
@@ -389,12 +389,10 @@ export function PageTabBar({
               }}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                // The board's tab: 13 px, 800, 39 px high (44 px on a phone); the chosen tab is ink text
-                // over a 3 px violet underline, the others are the secondary text colour.
-                'min-h-[39px] shrink-0 whitespace-nowrap px-2.5 sm:px-4 py-2 font-sans text-[13px] font-extrabold leading-tight max-md:min-h-touch border-b-[3px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                'min-h-[40px] shrink-0 whitespace-nowrap px-0.5 py-2.5 font-sans text-[14px] leading-tight transition-colors duration-120 max-md:min-h-touch border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                 selected
-                  ? 'border-highlight-border text-foreground'
-                  : 'border-transparent text-fg2 hover:text-foreground'
+                  ? 'border-highlight-border font-bold text-foreground'
+                  : 'border-transparent font-medium text-muted-foreground hover:text-foreground'
               )}
             >
               {t.label}
@@ -514,7 +512,7 @@ export function LensBar({
         ) : null
       )}
       {!groupNotMapped && notMapped.length > 0 && (
-        <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-dashed border-ink px-3 py-1 type-chip text-foreground">
+        <span className="inline-flex items-center gap-2 rounded-[4px] border border-dashed border-border px-3 py-1 type-chip text-foreground">
           Not mapped:{' '}
           {notMapped
             .map(
@@ -527,7 +525,7 @@ export function LensBar({
       {groupNotMapped && notMapped.length > 0 && (
         <span
           data-lens-not-mapped
-          className="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-ink px-3 py-1 type-small font-bold"
+          className="inline-flex items-center gap-2 rounded-[4px] border border-dashed border-border px-3 py-1 type-small font-semibold"
         >
           Not mapped: {notMapped.map((d) => d.dimension).join(', ')}
         </span>
@@ -722,7 +720,7 @@ export function FilterRow({
             {...search.dataAttrs}
             className={cn(
               search.placeholder ? 'w-[220px]' : 'w-[160px]',
-              'min-h-[32px] max-md:min-h-touch max-md:w-full max-md:text-base rounded-full border-2 border-ink bg-card pl-8 pr-3 type-small font-semibold'
+              'min-h-[32px] max-md:min-h-touch max-md:w-full max-md:text-base rounded-[6px] border border-border bg-card pl-8 pr-3 type-small font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
             )}
           />
         </div>
@@ -880,10 +878,10 @@ export function RecordRow({
         className={cn(
           'flex min-h-touch cursor-pointer items-center gap-2.5 px-3 py-2',
           !!progress?.length && 'max-sm:flex-wrap',
-          selected && !own && 'border-2',
+          selected && !own && 'border-l-[3px] border-l-highlight-border',
           own && 'min-w-0 flex-1 border-0 bg-transparent',
           (leading || trailing) && 'min-w-0 flex-1',
-          'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
           className
         )}
       >
@@ -1015,7 +1013,7 @@ export function RecordRow({
               aria-label={`${expanded ? 'Hide' : 'Show'} details of ${title}`}
               onClick={() => setExpanded((v) => !v)}
               data-row-expand
-              className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full text-primary-legible hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch max-md:min-w-touch"
+              className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-[4px] text-primary-legible hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch max-md:min-w-touch"
             >
               <ChevronRight
                 size={16}

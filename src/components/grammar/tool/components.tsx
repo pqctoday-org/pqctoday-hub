@@ -162,7 +162,7 @@ export function NextCards({ cards, className }: { cards: NextCard[]; className?:
   const inRouter = useInRouterContext()
   if (cards.length === 0) return null
   const cardClass =
-    'flex h-full min-h-touch flex-col gap-0.5 rounded-xl border border-border bg-card px-3 py-2 hover:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+    'flex h-full min-h-touch flex-col gap-0.5 rounded-[6px] border border-border bg-card px-3 py-2 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
   return (
     <ul
       data-slot-part="next-cards"

@@ -21,7 +21,7 @@ describe('notice band', () => {
     render(<NoticeLine notA="legal advice" onMore={vi.fn()} />)
     const band = document.querySelector('[data-fixed-line="notice"]') as HTMLElement
     expect(band).toHaveTextContent('ⓘ')
-    expect(band.firstElementChild).toHaveClass('border-2', 'border-ink', 'rounded-[22px]')
+    expect(band.firstElementChild).toHaveClass('border', 'border-border', 'rounded-[6px]')
     expect(screen.getByText(/educational — not legal advice\./)).toBeInTheDocument()
   })
 
@@ -62,10 +62,10 @@ describe('segmented control and switch (Playground-Tools board)', () => {
       />
     )
     const group = screen.getByRole('radiogroup', { name: 'View' })
-    expect(group).toHaveClass('overflow-hidden', 'border-ink', 'rounded-xl')
+    expect(group).toHaveClass('overflow-hidden', 'border-border', 'rounded-[6px]')
     const a = screen.getByRole('radio', { name: 'Heatmap' })
     expect(a).toHaveAttribute('aria-checked', 'true')
-    expect(a.className).toContain('shadow-[inset_0_-3px_0_hsl(var(--highlight-border))]')
+    expect(a.className).toContain('bg-primary')
     fireEvent.keyDown(a, { key: 'ArrowRight' })
     expect(onChange).toHaveBeenCalledWith('b')
   })
@@ -146,8 +146,11 @@ describe('accordion and tab bar', () => {
       />
     )
     const on = screen.getByRole('tab', { name: 'One' })
-    expect(on).toHaveClass('border-highlight-border', 'text-foreground', 'min-h-[39px]')
-    expect(screen.getByRole('tab', { name: 'Two' })).toHaveClass('border-transparent', 'text-fg2')
+    expect(on).toHaveClass('border-highlight-border', 'text-foreground', 'min-h-[40px]')
+    expect(screen.getByRole('tab', { name: 'Two' })).toHaveClass(
+      'border-transparent',
+      'text-muted-foreground'
+    )
   })
 })
 
@@ -233,7 +236,7 @@ describe('record viewer, sticker card', () => {
       </MemoryRouter>
     )
     const card = document.querySelector('[data-record-viewer]') as HTMLElement
-    expect(card).toHaveClass('border-2', 'border-ink', 'md:rounded-3xl')
+    expect(card).toHaveClass('border', 'border-border', 'md:rounded-[6px]')
     const actions = document.querySelector('[data-slot="V9"]') as HTMLElement
     const names = within(actions)
       .getAllByRole('button')

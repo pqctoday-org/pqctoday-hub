@@ -12,8 +12,8 @@ describe('FramePanel', () => {
     )
     const group = screen.getByRole('group', { name: 'Command' })
     expect(group).toHaveTextContent('inside')
-    expect(group.className).toContain('border-ink')
-    expect(group.className).toContain('rounded-3xl')
+    expect(group.className).toContain('border-border')
+    expect(group.className).toContain('rounded-[6px]')
   })
 })
 

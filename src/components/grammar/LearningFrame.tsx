@@ -77,7 +77,7 @@ export function LearningFrame(props: LearningFrameProps) {
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
-          className="type-small inline-flex w-fit items-center gap-1 font-bold text-primary-legible underline underline-offset-2 hover:text-heading max-md:min-h-touch focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          className="type-small inline-flex w-fit items-center gap-1 font-semibold text-primary-legible underline underline-offset-2 hover:text-heading max-md:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
         >
           {label} <span aria-hidden="true">{open ? '▾' : '▸'}</span>
         </button>

@@ -509,7 +509,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
       {priorSelection && (
         <div
           data-notice
-          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-ink bg-card px-3 py-2 type-small"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-card px-3 py-2 type-small"
         >
           <span>Viewing a shared product selection.</span>
           <RoleButton dense emphasis="secondary" onClick={undoSharedSelection}>

@@ -48,6 +48,7 @@ export function hexToChannels(hex) {
 const FONT = {
   display: 'var(--font-display)',
   sans: 'var(--font-sans)',
+  editorial: 'var(--font-editorial)',
   mono: 'ui-monospace, SFMono-Regular, Menlo, monospace',
 }
 
@@ -81,6 +82,7 @@ export function buildCss(spec) {
     .map(([name, s]) => {
       const common = [
         `font-family: ${FONT[s.font]};`,
+        s.italic ? 'font-style: italic;' : '',
         `font-weight: ${s.weight};`,
         `line-height: ${s.lineHeight};`,
         s.color ? `color: hsl(var(--${s.color}));` : '',

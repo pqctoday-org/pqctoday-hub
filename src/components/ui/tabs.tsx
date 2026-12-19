@@ -200,8 +200,8 @@ const TabsList = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
             onKeyDown?.(e)
           }}
           className={cn(
-            'inline-flex h-10 items-center rounded-full border-2 border-ink bg-card p-1 text-muted-foreground overflow-x-auto no-scrollbar w-full',
-            isOverflowing ? 'justify-start' : 'justify-center',
+            'inline-flex min-h-[40px] items-center gap-5 border-b border-border bg-transparent px-0 text-muted-foreground overflow-x-auto no-scrollbar w-full',
+            isOverflowing ? 'justify-start' : 'justify-start',
             className
           )}
           {...props}
@@ -209,7 +209,7 @@ const TabsList = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
         {/* Left-edge scroll hint — mobile only, fades in once scrolled right of 0 */}
         <div
           className={cn(
-            'pointer-events-none absolute left-0 top-0 flex h-10 w-8 items-center justify-start border-2 border-ink bg-card pl-1.5 rounded-l-full transition-opacity duration-200 sm:hidden',
+            'pointer-events-none absolute left-0 top-0 flex h-10 w-8 items-center justify-start bg-gradient-to-r from-background via-background/85 to-transparent pl-1 transition-opacity duration-150 sm:hidden',
             showLeftFade ? 'opacity-100' : 'opacity-0'
           )}
           aria-hidden="true"
@@ -219,7 +219,7 @@ const TabsList = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
         {/* Right-edge scroll hint — mobile only, fades out when scrolled to end */}
         <div
           className={cn(
-            'pointer-events-none absolute right-0 top-0 flex h-10 w-8 items-center justify-end border-2 border-ink bg-card pr-1.5 rounded-r-full transition-opacity duration-200 sm:hidden',
+            'pointer-events-none absolute right-0 top-0 flex h-10 w-8 items-center justify-end bg-gradient-to-l from-background via-background/85 to-transparent pr-1 transition-opacity duration-150 sm:hidden',
             showFade ? 'opacity-100' : 'opacity-0'
           )}
           aria-hidden="true"
@@ -267,7 +267,7 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
             : undefined
         }
         className={cn(
-          `inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 text-sm font-bold transition-colors disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-highlight data-[state=active]:text-heading data-[state=active]:shadow-[inset_0_0_0_2px_hsl(var(--highlight-border))] min-h-touch md:min-h-0 ${focusRing}`,
+          `inline-flex items-center justify-center whitespace-nowrap shrink-0 border-b-2 border-transparent px-1 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-120 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-highlight-border data-[state=active]:font-bold data-[state=active]:text-foreground min-h-touch md:min-h-[40px] ${focusRing}`,
           className
         )}
         data-state={isActive ? 'active' : 'inactive'}

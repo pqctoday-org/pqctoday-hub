@@ -96,6 +96,8 @@
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 1.1;
+    color: hsl(var(--foreground));
+    letter-spacing: -0.02em;
     font-size: 28px;
   }
   @media (min-width: 768px) {
@@ -103,11 +105,38 @@
       font-size: 44px;
     }
   }
+  .type-editorial {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.22;
+    color: hsl(var(--foreground));
+    font-size: 24px;
+  }
+  @media (min-width: 768px) {
+    .type-editorial {
+      font-size: 32px;
+    }
+  }
+  .type-editorial-hero {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.12;
+    color: hsl(var(--foreground));
+    font-size: 36px;
+  }
+  @media (min-width: 768px) {
+    .type-editorial-hero {
+      font-size: 56px;
+    }
+  }
   .type-section-title {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
-    color: hsl(var(--heading));
+    color: hsl(var(--foreground));
+    letter-spacing: -0.01em;
     font-size: 18px;
   }
   @media (min-width: 768px) {
@@ -119,7 +148,7 @@
     font-family: var(--font-display);
     font-weight: 600;
     line-height: 1.3;
-    color: hsl(var(--heading));
+    color: hsl(var(--foreground));
     font-size: 15px;
   }
   @media (min-width: 768px) {
@@ -129,9 +158,9 @@
   }
   .type-eyebrow {
     font-family: var(--font-sans);
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.3;
-    color: hsl(var(--heading));
+    color: hsl(var(--muted-foreground));
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-size: 11px;
@@ -155,7 +184,7 @@
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 1.15;
-    color: hsl(var(--heading));
+    color: hsl(var(--foreground));
     font-variant-numeric: tabular-nums;
     font-size: 19px;
   }
@@ -168,7 +197,7 @@
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 1.1;
-    color: hsl(var(--heading));
+    color: hsl(var(--foreground));
     font-variant-numeric: tabular-nums;
     font-size: 30px;
   }
@@ -179,14 +208,14 @@
   }
   .type-button {
     font-family: var(--font-sans);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.2;
     font-size: 14px;
   }
 
   .type-chip {
     font-family: var(--font-sans);
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.2;
     font-size: 11px;
   }

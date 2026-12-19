@@ -10,14 +10,14 @@ describe('RoleButton', () => {
     render(<RoleButton>Open</RoleButton>)
     const b = screen.getByRole('button', { name: 'Open' })
     expect(b).toHaveAttribute('type', 'button')
-    expect(b.className).toContain('border-ink')
+    expect(b.className).toContain('border-border')
     expect(b.className).toContain('bg-card')
   })
 
   it.each([
     ['primary', 'bg-primary'],
     ['secondary', 'bg-card'],
-    ['quiet', 'underline'],
+    ['quiet', 'border-transparent'],
   ] as const)('%s role looks like itself', (emphasis, token) => {
     render(<RoleButton emphasis={emphasis}>x</RoleButton>)
     expect(screen.getByRole('button').className).toContain(token)

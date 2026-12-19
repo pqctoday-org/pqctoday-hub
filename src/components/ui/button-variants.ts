@@ -3,54 +3,41 @@ import { cva } from 'class-variance-authority'
 import { focusRing } from '../storybook/variants'
 
 export const buttonVariants = cva(
-  `inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 ${focusRing}`,
+  `inline-flex items-center justify-center whitespace-nowrap text-sm font-semibold transition-colors duration-120 disabled:pointer-events-none disabled:opacity-50 ${focusRing}`,
   {
     variants: {
       variant: {
-        // Storybook Blue: pill buttons with an ink outline. The primary carries the flat
-        // offset edge; the others do not. Phone height is at least 44px.
+        // Interference v4.0: 6 px structural corners, 1 px borders, solid teal primary, no offset shadows.
         default:
-          'rounded-full font-bold border-2 border-ink bg-primary text-primary-foreground shadow-[0_4px_0_hsl(var(--edge))] hover:bg-primary-hover active:translate-y-[3px] active:shadow-none max-md:min-h-touch [&.h-auto]:rounded-[22px] [&.h-auto]:whitespace-normal',
+          'rounded-[6px] font-semibold border border-primary bg-primary text-primary-foreground shadow-none hover:bg-primary-hover max-md:min-h-touch [&.h-auto]:rounded-[6px] [&.h-auto]:whitespace-normal',
         destructive:
-          'rounded-full font-bold border-2 border-ink bg-destructive text-destructive-foreground hover:bg-destructive/90 max-md:min-h-touch [&.h-auto]:rounded-[22px] [&.h-auto]:whitespace-normal',
+          'rounded-[6px] font-semibold border border-destructive bg-destructive text-destructive-foreground shadow-none hover:bg-destructive/90 max-md:min-h-touch [&.h-auto]:rounded-[6px] [&.h-auto]:whitespace-normal',
         outline:
-          'rounded-full font-bold border-2 border-ink bg-card text-card-foreground hover:bg-muted-strong max-md:min-h-touch [&.h-auto]:rounded-[22px] [&.h-auto]:whitespace-normal',
-        // a11y (WS9, 2026-08-02): this paired `bg-secondary` with `text-foreground`
-        // — near-white on light lavender in dark mode, 2.63:1, well under the
-        // 4.5:1 WCAG AA floor. Secondary buttons now take the chip fill, whose
-        // paired foreground token is measured against it.
+          'rounded-[6px] font-semibold border border-border bg-card text-card-foreground shadow-none hover:bg-muted max-md:min-h-touch [&.h-auto]:rounded-[6px] [&.h-auto]:whitespace-normal',
         secondary:
-          'rounded-full font-bold border-2 border-ink bg-chip text-chip-foreground hover:bg-chip/90 max-md:min-h-touch [&.h-auto]:rounded-[22px] [&.h-auto]:whitespace-normal',
-        // UX grammar roles (handoff 2.2). Secondary is `outline` above. These two are used with
-        // size `role` or `dense`: 44 px (36 px dense), labels wrap, one primary per area.
+          'rounded-[6px] font-semibold border border-border bg-chip text-chip-foreground shadow-none hover:bg-chip/90 max-md:min-h-touch [&.h-auto]:rounded-[6px] [&.h-auto]:whitespace-normal',
+        // UX grammar roles: primary (solid teal), secondary (`outline` above), quiet (text action).
         primary:
-          'rounded-full font-bold border-2 border-ink bg-primary text-primary-foreground shadow-[0_4px_0_hsl(var(--edge))] hover:bg-primary-hover active:translate-y-[3px] active:shadow-none',
+          'rounded-[6px] font-semibold border border-primary bg-primary text-primary-foreground shadow-none hover:bg-primary-hover',
         quiet:
-          'rounded-full font-bold border-2 border-transparent bg-transparent text-primary-legible underline underline-offset-4 hover:text-heading',
-        ghost: 'rounded-lg hover:bg-muted/20 hover:text-foreground',
-        link: 'rounded-lg text-primary underline-offset-4 hover:underline',
-        // Kept as a name for the many call sites that ask for the call-to-action look;
-        // it is the primary button (no gradient).
+          'rounded-[6px] font-medium border border-transparent bg-transparent text-primary-legible hover:bg-muted hover:text-foreground',
+        ghost: 'rounded-[6px] hover:bg-muted hover:text-foreground',
+        link: 'rounded-[4px] text-primary-legible underline-offset-4 hover:underline',
         gradient:
-          'rounded-full font-bold border-2 border-ink bg-primary text-primary-foreground shadow-[0_4px_0_hsl(var(--edge))] hover:bg-primary-hover active:translate-y-[3px] active:shadow-none max-md:min-h-touch [&.h-auto]:rounded-[22px] [&.h-auto]:whitespace-normal',
+          'rounded-[6px] font-semibold border border-primary bg-primary text-primary-foreground shadow-none hover:bg-primary-hover max-md:min-h-touch [&.h-auto]:rounded-[6px] [&.h-auto]:whitespace-normal',
       },
       size: {
         default: 'h-10 px-4 py-2',
-        sm: 'h-10 px-3',
-        lg: 'h-touch px-8',
+        sm: 'h-9 px-3',
+        lg: 'h-touch px-6',
         icon: 'h-touch w-touch touch-manipulation',
-        // UX grammar sizes: the label wraps and the button grows, never clips.
-        role: 'h-auto min-h-touch px-5 py-2 whitespace-normal text-center',
-        // 36 px from 768 px; 44 px on a phone, like every control there (quiet included).
-        dense: 'h-auto min-h-[36px] max-md:min-h-touch px-3.5 py-1.5 whitespace-normal text-center',
-        tile: 'h-auto min-h-[88px] w-full px-4 py-3 flex-col items-start justify-start text-left whitespace-normal gap-1 rounded-2xl!',
+        role: 'h-auto min-h-touch px-4 py-2 whitespace-normal text-center',
+        dense: 'h-auto min-h-[36px] max-md:min-h-touch px-3 py-1.5 whitespace-normal text-center',
+        tile: 'h-auto min-h-[76px] w-full px-4 py-3 flex-col items-start justify-start text-left whitespace-normal gap-1 rounded-[6px]!',
       },
     },
-    // The phone minimum height is 44px for the pill variants, so an icon-size button grows
-    // to 44px on both sides and stays round, instead of becoming an oval.
     compoundVariants: [
-      // The board's quiet button is text with 6 px of padding; the height stays 44 / 36.
-      { variant: 'quiet', size: ['role', 'dense'], className: 'px-1.5' },
+      { variant: 'quiet', size: ['role', 'dense'], className: 'px-2' },
       {
         variant: ['default', 'destructive', 'outline', 'secondary', 'gradient'],
         size: 'icon',
