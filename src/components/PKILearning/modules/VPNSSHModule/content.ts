@@ -69,6 +69,13 @@ export const content: ModuleContent = {
     getStandard('OpenSSH-10.4-Release-Notes'), // experimental ML-DSA44+Ed25519, off by default
     getStandard('OpenSSH-10.6-Release-Notes'), // ssh-mldsa44-ed25519 enabled
     getStandard('OpenSSH-10.6p2-Release-Notes'), // allowed as CA signature algorithm
+    // Cited by "Who Ships Post-Quantum SSH Today"
+    getStandard('MD-0001'), // PuTTY change log
+    getStandard('MD-0002'), // WinSCP key exchange methods
+    getStandard('MD-0003'), // WinSCP version history
+    getStandard('MD-0004'), // GitHub SSH key exchange
+    getStandard('MD-0005'), // AWS Transfer Family security policies
+    getStandard('draft-liu-sshm-kem-userauth-00'), // early draft: KEM-based user sign-in
     getStandard('strongSwan-6-2-0-Release'), // ML-DSA and composite signatures in IKEv2
     getStandard('Libreswan-5-4-Release'), // ML-KEM-768 additional key exchange.
     getStandard('Rosenpass-0-2-3-Release'), // Rosenpass message sizes and primitives.
