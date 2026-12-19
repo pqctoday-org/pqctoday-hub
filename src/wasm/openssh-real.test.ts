@@ -6,6 +6,7 @@ import {
   buildSshConfigArtifacts,
   buildStockSshConfig,
   canBuildNativeSshRecipe,
+  PINNED_SANDBOX_SSH,
   isRealCombo,
   REAL_CLASSICAL,
   REAL_PQC,
@@ -144,6 +145,33 @@ describe('openssh-real mapping', () => {
     expect(output.setupScript).toContain('test "$host_fp" != "$client_fp"')
     expect(output.setupScript).not.toContain('ssh-keygen -t')
     expect(output.authorizedKeys).not.toContain('AAAA')
+  })
+
+  it('checks the Sandbox files against a complete list for each published architecture', () => {
+    const files = [
+      '/usr/local/lib/softhsm/libsofthsmv3.so',
+      '/usr/local/ssh/bin/ssh',
+      '/usr/local/ssh/bin/ssh-add',
+      '/usr/local/ssh/bin/ssh-agent',
+      '/usr/local/ssh/sbin/sshd',
+    ]
+    const { arm64, amd64 } = PINNED_SANDBOX_SSH.sha256
+    for (const list of [arm64, amd64]) {
+      expect(Object.keys(list).sort()).toEqual(files)
+      for (const hash of Object.values(list)) expect(hash).toMatch(/^[0-9a-f]{64}$/)
+    }
+    // Two builds: no file of one architecture has the other's hash.
+    expect(new Set([...Object.values(arm64), ...Object.values(amd64)]).size).toBe(10)
+
+    const { setupScript } = buildSshConfigArtifacts(mapRealEventsToResult(pqcEvents, 0, 200))
+    const arm = setupScript.slice(
+      setupScript.indexOf('aarch64|arm64)'),
+      setupScript.indexOf('x86_64|amd64)')
+    )
+    const amd = setupScript.slice(setupScript.indexOf('x86_64|amd64)'), setupScript.indexOf('esac'))
+    for (const [path, hash] of Object.entries(arm64)) expect(arm).toContain(`${hash}  ${path}`)
+    for (const [path, hash] of Object.entries(amd64)) expect(amd).toContain(`${hash}  ${path}`)
+    expect(setupScript).toMatch(/\*\) echo "No published Sandbox image for .*exit 1 ;;/)
   })
 
   it('knows the real combos', () => {
