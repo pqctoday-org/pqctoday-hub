@@ -2104,6 +2104,53 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     ],
   },
   {
+    id: 'broadcast_ca',
+    title: "Pirate receivers pass a module's certificate check",
+    kind: 'quantum',
+    useCaseId: 'media-broadcast',
+    recordId: 'CI-Plus-Spec-v1.3.2',
+    cause:
+      'A future quantum computer recovers an RSA private key behind CI Plus certificates, letting pirates sign certificates and revocation lists that modules accept.',
+    gain: {
+      actor: 'Broadcast pirate',
+      gain: 'Their own receivers pass as genuine, so a module hands them protected programmes and revocation cannot single them out.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: "A module and a receiver check each other's certificates",
+        text: "Before a conditional-access module passes a programme to a receiver, the two exchange certificates and each verifies the other's signature. The certificates carry RSA signatures made with 2048-bit keys.",
+        image: 'broadcast_ca-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'A certificate signed with the recovered key passes the check',
+        text: "Each device certificate is signed with the private key of its brand's certificate. A certificate signed with a recovered RSA key passes the same signature check as a genuine one.",
+        image: 'broadcast_ca-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'Pirates sign a certificate for a receiver of their own',
+        text: 'With the recovered key, pirates sign a device certificate carrying a new Host ID for a receiver they built. The module checks the signature and accepts it as a genuine receiver.',
+        image: 'broadcast_ca-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'The operator cannot shut the pirate receivers out',
+        text: 'A module shuts out a compromised receiver by checking its Host ID against a revocation list. A pirate receiver with a new ID is on no list, so the module sets up the protected link with it and hands it the programme.',
+        image: 'broadcast_ca-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: "CI Plus has no method to replace root, brand or device certificates, so a move to post-quantum signatures such as ML-DSA (FIPS 204) means a new certificate chain on new receivers. The operator's own certificate, received by broadcast, can be updated easily.",
+        role: 'architect',
+        lesson: 'media-drm-pqc',
+        image: 'broadcast_ca-fix.webp',
+      },
+    ],
+  },
+  {
     id: 'insurance_claims',
     title: 'Recorded policyholder claims are opened years later',
     kind: 'quantum',
