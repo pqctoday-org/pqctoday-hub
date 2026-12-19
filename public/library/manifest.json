@@ -31948,6 +31948,36 @@
       "unified": "converted",
       "admittedAt": "2026-12-19T08:42:11.366440+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "PuTTY-Change-Log",
+      "title": "PuTTY Change Log",
+      "url": "https://www.chiark.greenend.org.uk/~sgtatham/putty/changes.html",
+      "status": "downloaded",
+      "filename": "PuTTY-Change-Log.html",
+      "sizeBytes": 77818,
+      "contentType": "text/html",
+      "sha256": "2bb3a7892474ebc7bc4ecffa6aaec06245ba89b77f2a9252e8f15b982b1a9651",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-19T12:25:13.432230+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "draft-liu-sshm-kem-userauth-00",
+      "title": "KEM-based User Authentication for SSH",
+      "url": "https://datatracker.ietf.org/doc/draft-liu-sshm-kem-userauth/",
+      "status": "downloaded",
+      "filename": "draft-liu-sshm-kem-userauth-00.html",
+      "sizeBytes": 86846,
+      "contentType": "text/html",
+      "sha256": "74602cc9c2c488391240e944979306c34b3543e44269b1539c42375762556560",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-19T12:25:33.978164+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
