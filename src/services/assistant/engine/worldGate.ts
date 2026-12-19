@@ -128,6 +128,7 @@ export const EXACT_NAMES: readonly string[] = [
   'persona-ops',
   'persona-researcher',
   'pipeline operations assurance',
+  "pirate receivers pass a module's certificate check",
   'policy and claims operations',
   'rail traffic operations',
   'recorded policyholder claims are opened years later',
