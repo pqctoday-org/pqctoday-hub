@@ -43,6 +43,9 @@ import { WORKSHOP_TOOLS, type ToolRuntimeRequirement } from './workshopRegistry'
 
 const SRC = path.join(process.cwd(), 'src')
 const REGISTRY = path.join(SRC, 'components/Playground/workshopRegistry.tsx')
+/** Decides which routes reload for cross-origin isolation (the lesson video tab imports it). Its
+ *  comments explain SharedArrayBuffer; it does not use it. */
+const ISOLATION_ROUTES = path.join(SRC, 'utils/crossOriginIsolation.ts')
 
 /** Requirements this scan can actually see in source. */
 const DERIVABLE: ToolRuntimeRequirement[] = ['sab', 'threads', 'chromium']
@@ -105,7 +108,8 @@ function derive(entry: string): Set<ToolRuntimeRequirement> {
       // Following that cycle would make one tool inherit the requirements of
       // every other lazily registered tool, even though those modules are not
       // part of its runtime component tree.
-      if (resolved && resolved !== REGISTRY && !seen.has(resolved)) queue.push(resolved)
+      if (resolved === REGISTRY || resolved === ISOLATION_ROUTES) continue
+      if (resolved && !seen.has(resolved)) queue.push(resolved)
     }
   }
   // A pthread engine cannot work without SharedArrayBuffer.

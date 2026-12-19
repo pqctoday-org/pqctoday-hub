@@ -366,6 +366,9 @@ const PATCHED_4250 = [
   'api-security-jwt',
 ]
 
+// Simulators changed in release 4.251.0 (AES-256-GCM tunnel, OpenSSH 10.6p2), one patch revision each.
+const PATCHED_4251 = ['vpn-sim', 'pqc-ssh-sim']
+
 // Sandbox scenarios whose text was reworded on purpose in release 4.229.0 (owner-approved): the JWT
 // scenario states its sizes in KiB and says it compares the token size against the header limits.
 const REWORDED_4229 = ['api-security-jwt']
@@ -447,6 +450,10 @@ describe('the move changed nothing a page shows', () => {
         // 18 Dec 2026: the HSM capacity tool's home lesson is the HSM lesson.
         if (tool.id === 'hsm-capacity') tool.moduleLink = '/learn/hsm-pqc'
         if (PATCHED_4250.includes(tool.id)) {
+          const [major, minor, patch] = tool.version.split('.').map(Number)
+          tool.version = `${major}.${minor}.${patch + 1}`
+        }
+        if (PATCHED_4251.includes(tool.id)) {
           const [major, minor, patch] = tool.version.split('.').map(Number)
           tool.version = `${major}.${minor}.${patch + 1}`
         }

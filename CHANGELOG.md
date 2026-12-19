@@ -52,7 +52,7 @@ The VPN workshop's IPsec tunnel now uses AES-256-GCM and can run the CNSA 2.0 al
 - **One more key exchange runs in the real OpenSSH program** [view:/playground] [persona:developer] [persona:ops] [persona:researcher]: mlkem768nistp256-sha256 is now a real run, and pairings that OpenSSH 10.6 supports come with a server and client configuration.
 - **The vendor table covers more VPN products** [view:/learn/vpn-ssh-pqc] [view:/algorithms] [persona:ops] [persona:architect] [persona:executive]: Cisco IOS XE, Fortinet FortiOS and Check Point have their own rows, and Juniper is described as using a pre-shared key, not ML-KEM.
 - **A stronger sample pre-shared key** [view:/playground] [persona:developer] [persona:ops]: the VPN workshop now starts with a random 256-bit value and has a button for a new one.
-- **The downloadable SSH setup script accepts the Intel/AMD Sandbox image as well as the ARM one** [view:/playground] [persona:developer] [persona:ops].
+- **The downloadable SSH setup script runs OpenSSH 10.6p2 in the Sandbox** [view:/playground] [persona:developer] [persona:ops]: it matches the version in the workshop, and works in the Intel/AMD Sandbox image as well as the ARM one. If you have an older Sandbox image, pull the current one first: the script stops when the programs differ from the ones it expects.
 
 ### Fixed
 
