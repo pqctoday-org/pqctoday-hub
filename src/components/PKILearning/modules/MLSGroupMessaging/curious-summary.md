@@ -10,7 +10,7 @@ solves this. Instead of a chain of pairwise locks, MLS arranges members
 as leaves of a binary tree. Each branch holds a secret known only to the members below it. When you add a friend, or rotate a key, only the nodes on your path up the tree change, so the work grows with the logarithm of the group size — O(log N) — instead of with the group size.
 
 The next chapter is post-quantum: ML-KEM and ML-DSA suites are in IETF
-at draft -07 (November 2026), and the IESG has been asked to publish them.
+at draft -08 (November 2026), and the IESG is reviewing them before publication.
 
 This module covers:
 
@@ -36,4 +36,4 @@ Group security in MLS is conditional rather than automatic. TreeKEM gives large 
 
 ### What's Happening
 
-Alongside the eleven ML-KEM suites awaiting IESG publication as of November 2026, the MLS extensions draft stands at version -11, while the hybrid combiner draft expired in October 2026 pending working group chair review. Even so, many enterprise messaging vendors are watching the combiner approach because it lets them deploy RFC 9420 today and add post-quantum sessions later without re-keying. On the implementation side, OpenMLS has not yet registered the post-quantum cipher suites, and the sample PKCS#11 provider still needs to wire in ML-KEM and ML-DSA mechanisms.
+Alongside the eleven ML-KEM suites in IESG review as of December 2026, the MLS extensions draft stands at version -11, while the hybrid combiner draft expired in October 2026 pending working group chair review. Even so, many enterprise messaging vendors are watching the combiner approach because it lets them deploy RFC 9420 today and add post-quantum sessions later without re-keying. On the implementation side, OpenMLS has not yet registered the post-quantum cipher suites, and the sample PKCS#11 provider still needs to wire in ML-KEM and ML-DSA mechanisms.

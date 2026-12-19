@@ -207,6 +207,7 @@ const MATRIX: MatrixRow[] = [
     kemApi: NOT_OFFERED,
     sigApi: NOT_OFFERED,
     sources: [
+      { label: '0.23.49', refId: 'rustls-0-23-49-Release' },
       { label: '0.23.46', refId: 'rustls-0-23-46-Release' },
       { label: '0.23.27', refId: 'rustls-0-23-27-Release' },
     ],

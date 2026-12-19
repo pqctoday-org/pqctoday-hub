@@ -2890,11 +2890,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-ietf-mls-pq-ciphersuites-07',
-        title:
-          'draft-ietf-mls-pq-ciphersuites-07 — PQ Cipher Suites for MLS (Publication Requested to the IESG)',
+        id: 'draft-ietf-mls-pq-ciphersuites-08',
+        title: 'draft-ietf-mls-pq-ciphersuites-08 — PQ Cipher Suites for MLS (IESG review)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-        date: '2026-11-01',
+        date: '2026-11-18',
       },
       {
         id: 'draft-ietf-mls-combiner-02',
@@ -2918,14 +2917,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'ietf-last-call',
         stageNote:
-          "Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-19), and the document now awaits the responsible AD's go-ahead. Single draft covers all 4 cases",
+          'Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-18). IESG evaluation began on 2026-12-07 and was deferred to the 2027-01-07 telechat. Single draft covers all 4 cases',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-mls-pq-ciphersuites',
             title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-01',
+            publishedOn: '2026-11-18',
           },
         ],
       },
@@ -2933,7 +2932,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'ietf-last-call',
         stageNote:
-          "Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-19), and the document now awaits the responsible AD's go-ahead; same draft as Pure KEM",
+          'Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-18). IESG evaluation began on 2026-12-07 and was deferred to the 2027-01-07 telechat; same draft as Pure KEM',
         note: 'Combiner seeds PQ guarantees into the traditional ciphersuite via the exporter secret.',
         refs: [
           {
@@ -2941,7 +2940,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-mls-pq-ciphersuites',
             title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-01',
+            publishedOn: '2026-11-18',
           },
         ],
       },
@@ -2949,7 +2948,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'ietf-last-call',
         stageNote:
-          "Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-19), and the document now awaits the responsible AD's go-ahead; same draft as Pure KEM",
+          'Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-18). IESG evaluation began on 2026-12-07 and was deferred to the 2027-01-07 telechat; same draft as Pure KEM',
         note: 'Cipher suites bundle ML-DSA with the PQ KEM as a paired choice.',
         refs: [
           {
@@ -2957,7 +2956,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-mls-pq-ciphersuites',
             title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-01',
+            publishedOn: '2026-11-18',
           },
         ],
       },
@@ -2965,7 +2964,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'ietf-last-call',
         stageNote:
-          "Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-19), and the document now awaits the responsible AD's go-ahead; same draft as Pure KEM",
+          'Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-18). IESG evaluation began on 2026-12-07 and was deferred to the 2027-01-07 telechat; same draft as Pure KEM',
         note: 'Hybrid sig path is via session combination; cert-layer composite-sigs lives in the X.509 row.',
         refs: [
           {
@@ -2973,7 +2972,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-mls-pq-ciphersuites',
             title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-01',
+            publishedOn: '2026-11-18',
           },
           {
             kind: 'rfc',
@@ -3005,7 +3004,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     liveDeployments: [],
     noDeploymentReason:
-      'No product ships PQ-MLS (RFC 9420 + draft-ietf-mls-pq-ciphersuites) today — the draft has completed working-group review and publication was requested from the IESG on 2026-10-19; the current revision is draft-07 (2026-11-01), but it is not yet an RFC. Apple iMessage PQ3 and Signal’s PQXDH are genuine production PQ messaging deployments, but they are proprietary ratchet protocols, NOT MLS — see the Signal (PQXDH) row for that deployment; iMessage PQ3 has no dedicated row since it is Apple-internal and unpublished as a formal spec.',
+      'No product ships PQ-MLS (RFC 9420 + draft-ietf-mls-pq-ciphersuites) today — the draft has completed working-group review and publication was requested from the IESG on 2026-10-19; the current revision is draft-08 (2026-11-18), which is in IESG evaluation and not yet an RFC. Apple iMessage PQ3 and Signal’s PQXDH are genuine production PQ messaging deployments, but they are proprietary ratchet protocols, NOT MLS — see the Signal (PQXDH) row for that deployment; iMessage PQ3 has no dedicated row since it is Apple-internal and unpublished as a formal spec.',
     sources: [
       {
         label: 'IETF MLS working group documents',

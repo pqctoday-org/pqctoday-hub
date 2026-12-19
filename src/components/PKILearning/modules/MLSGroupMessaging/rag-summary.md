@@ -2,7 +2,7 @@
 
 Module: `mls-group-messaging` (LM-054). Covers RFC 9420 Messaging Layer
 Security, TreeKEM ratcheting, HPKE-based path-update encryption, and the
-PQ ciphersuite drafts (`draft-ietf-mls-pq-ciphersuites-07`,
+PQ ciphersuite drafts (`draft-ietf-mls-pq-ciphersuites-08`,
 `draft-ietf-mls-combiner-02`, `draft-ietf-mls-extensions-11`).
 
 Architecture lab: `pqctoday-hsm/openmls-provider/` — a Rust crate that
@@ -33,7 +33,7 @@ resistance, isolation from the host and assurance evidence separately.
 
 - RFC 9420 — MLS base protocol
 - RFC 9180 — HPKE (used inside MLS for path updates)
-- draft-ietf-mls-pq-ciphersuites-07 — ML-KEM + ML-DSA ciphersuites (IESG state Publication Requested since 19 October 2026)
+- draft-ietf-mls-pq-ciphersuites-08 — ML-KEM + ML-DSA ciphersuites (18 November 2026; IESG review, deferred to the 7 January 2027 telechat)
 - draft-ietf-mls-combiner-02 — classical + PQ hybrid combiner
 - draft-ietf-mls-extensions-11 — MLS extensions framework (working-group draft)
 

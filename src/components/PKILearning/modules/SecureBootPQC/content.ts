@@ -85,6 +85,8 @@ export const content: ModuleContent = {
     getStandard('TCG-TPM-V185-Part0'),
     getStandard('TCG-TPM-V185-Part2'),
     getStandard('FIDO-FDO-v1.1-PS'),
+    getStandard('FIDO-FDO-v2.0-PS'),
+    getStandard('IEEE-P802.1AReg-ML-DSA'),
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('secure-boot-pqc'),
   ],

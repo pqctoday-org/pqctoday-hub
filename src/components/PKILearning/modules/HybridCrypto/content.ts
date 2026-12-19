@@ -154,6 +154,7 @@ export const content: ModuleContent = {
     getStandard('AWS-PQ-Readiness-Confidentiality'),
     getStandard('BoringSSL-xwing-h'),
     getStandard('AWS-LC-v5-12-0-Release'),
+    getStandard('rustls-0-23-49-Release'),
     getStandard('rustls-0-23-46-Release'),
     getStandard('rustls-0-23-27-Release'),
     getStandard('NSS-3-132-Release-Notes'),
