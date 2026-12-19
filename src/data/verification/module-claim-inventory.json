@@ -3040,7 +3040,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
-      "line": 76,
+      "line": 143,
       "field": "publicKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -3050,7 +3050,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
-      "line": 88,
+      "line": 155,
       "field": "publicKeyBytes",
       "value": 1190,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -3060,7 +3060,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
-      "line": 99,
+      "line": 166,
       "field": "publicKeyBytes",
       "value": 1216,
       "units": "bytes (field-name claim; encoding scope requires review)",

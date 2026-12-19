@@ -10,7 +10,7 @@
 //
 // The bundle is self-contained (embeds softhsm, single-process loopback), so the
 // bridge is far simpler than StrongSwanEngine: one worker, one run, an event
-// stream over postMessage. No SharedArrayBuffer, no RPC.
+// stream over postMessage. No shared memory, no RPC.
 
 import { sshKexMessageNames } from './sshKexNames'
 
@@ -185,9 +185,14 @@ export function mapPkcs11Event(
 // The default real post-quantum KEX: OpenSSH's wire name, which is also the
 // model's id.
 export const REAL_KEX_ID = 'mlkem768x25519-sha256'
-// Every post-quantum KEX the OpenSSH 10.6p2 binary negotiates for real: its two
-// hybrid methods (RFC 10042 ML-KEM-768 + X25519, RFC 9941 sntrup761 + X25519).
-export const REAL_KEX_IDS: ReadonlySet<string> = new Set([REAL_KEX_ID, 'sntrup761x25519-sha512'])
+// Every post-quantum KEX offered here that the OpenSSH 10.6p2 binary negotiates for
+// real: RFC 10042 ML-KEM-768 with X25519 or P-256, and RFC 9941 sntrup761 + X25519.
+// OpenSSH implements the P-256 hybrid but leaves it out of its default list.
+export const REAL_KEX_IDS: ReadonlySet<string> = new Set([
+  REAL_KEX_ID,
+  'mlkem768nistp256-sha256',
+  'sntrup761x25519-sha512',
+])
 /** KEX choices only the real binary can run (the modeled engine has no sntrup761). */
 export const REAL_ONLY_KEX_OPTIONS = [
   {
@@ -279,6 +284,7 @@ const HOST_PUBKEY_BYTES: Record<string, number> = {
 // KEX init/reply share sizes by KEX algorithm.
 const KEX_SHARES: Record<string, [number, number]> = {
   'mlkem768x25519-sha256': [1184 + 32, 1088 + 32], // ML-KEM-768 pk/ct + X25519
+  'mlkem768nistp256-sha256': [1184 + 65, 1088 + 65], // ML-KEM-768 pk/ct + P-256 point
   'sntrup761x25519-sha512': [1158 + 32, 1039 + 32], // sntrup761 pk/ct + X25519 (RFC 9941)
   'curve25519-sha256': [32, 32],
   'ecdh-sha2-nistp256': [65, 65],
@@ -452,6 +458,61 @@ export function canBuildNativeSshRecipe(r: import('./openssh').SshHandshakeResul
         r.host_key_algorithm !== 'ssh-mldsa44-ed25519' &&
         !isClassicalHostKey(r.host_key_algorithm)))
   )
+}
+
+export interface StockSshConfig {
+  commands: string
+  sshdConfig: string
+  sshConfig: string
+}
+
+/** Configuration for an unmodified OpenSSH 10.6p2, for the runs whose key exchange and
+ * host key that release implements itself. Standalone ML-DSA and SLH-DSA keys exist only
+ * in this site's build, so they return null. The commands and both files were run against
+ * a stock 10.6p2 build (2026-12-19). Keys are ordinary files, not token keys. */
+export function buildStockSshConfig(
+  r: import('./openssh').SshHandshakeResult
+): StockSshConfig | null {
+  const key = new Map([
+    ['ssh-mldsa44-ed25519', { type: 'mldsa44-ed25519', file: 'mldsa44_ed25519' }],
+    ['ecdsa-sha2-nistp256', { type: 'ecdsa -b 256', file: 'ecdsa' }],
+  ]).get(r.host_key_algorithm)
+  if (
+    !key ||
+    !r.connection_ok ||
+    r.token_module !== 'softhsmv3 (WASM, embedded — real OpenSSH)' ||
+    !(REAL_KEX_IDS.has(r.kex_algorithm) || r.kex_algorithm === REAL_CLASSICAL.kex)
+  )
+    return null
+  const kex = r.kex_algorithm
+  const alg = r.host_key_algorithm
+  return {
+    commands: [
+      '# Check that this OpenSSH offers both names',
+      `ssh -Q kex | grep -x ${kex}`,
+      `ssh -Q key-plain | grep -x ${alg}`,
+      '# On the server: create the host key if it does not exist yet',
+      `sudo ssh-keygen -t ${key.type} -N '' -f /etc/ssh/ssh_host_${key.file}_key`,
+      '# On the client: create the user key, then add its .pub line to authorized_keys',
+      `ssh-keygen -t ${key.type} -f ~/.ssh/id_${key.file}`,
+      '# Check the server file before restarting sshd',
+      'sudo sshd -t',
+    ].join('\n'),
+    sshdConfig: [
+      '# Restricts the server to this one pairing. Test beside your current service first.',
+      `HostKey /etc/ssh/ssh_host_${key.file}_key`,
+      `KexAlgorithms ${kex}`,
+      `HostKeyAlgorithms ${alg}`,
+      `PubkeyAcceptedAlgorithms ${alg}`,
+    ].join('\n'),
+    sshConfig: [
+      'Host server.example.com',
+      `  KexAlgorithms ${kex}`,
+      `  HostKeyAlgorithms ${alg}`,
+      `  PubkeyAcceptedAlgorithms ${alg}`,
+      `  IdentityFile ~/.ssh/id_${key.file}`,
+    ].join('\n'),
+  }
 }
 
 /** Pinned Linux Sandbox OpenSSH10.5p1 + existing softhsmv3 PKCS#11 agent example.

@@ -4,6 +4,7 @@ import {
   mapRealEventsToResult,
   mapPkcs11Event,
   buildSshConfigArtifacts,
+  buildStockSshConfig,
   canBuildNativeSshRecipe,
   isRealCombo,
   REAL_CLASSICAL,
@@ -147,7 +148,7 @@ describe('openssh-real mapping', () => {
 
   it('knows the real combos', () => {
     expect(isRealCombo(REAL_PQC.kex, 'ssh-mldsa-65')).toBe(true)
-    expect(isRealCombo('mlkem768nistp256-sha256', 'ssh-mldsa-65')).toBe(false)
+    expect(isRealCombo('mlkem1024nistp384-sha384', 'ssh-mldsa-65')).toBe(false)
     expect(REAL_CLASSICAL.hostalg).toBe('ecdsa-sha2-nistp256')
   })
 
@@ -160,7 +161,7 @@ describe('openssh-real mapping', () => {
     expect(isRealCombo('mlkem768x25519-sha256', 'ssh-mldsa-87')).toBe(true)
     // Still gated on the real KEX — an unsupported KEX stays modeled even
     // with a real-capable host key.
-    expect(isRealCombo('mlkem768nistp256-sha256', 'ssh-mldsa-44')).toBe(false)
+    expect(isRealCombo('mlkem1024nistp384-sha384', 'ssh-mldsa-44')).toBe(false)
   })
 
   // 2026-08-31: SLH-DSA UI wiring. All 8 real SLH-DSA parameter sets
@@ -177,7 +178,7 @@ describe('openssh-real mapping', () => {
     expect(isRealCombo('mlkem768x25519-sha256', 'ssh-slh-dsa-shake-256s')).toBe(true)
     expect(isRealCombo('mlkem768x25519-sha256', 'ssh-slh-dsa-shake-256f')).toBe(true)
     // Still gated on the real KEX, same as ML-DSA.
-    expect(isRealCombo('mlkem768nistp256-sha256', 'ssh-slh-dsa-sha2-128s')).toBe(false)
+    expect(isRealCombo('mlkem1024nistp384-sha384', 'ssh-slh-dsa-sha2-128s')).toBe(false)
     // 192-bit SLH-DSA has no standalone SSH wire name (draft-josefsson-ssh-sphincs-02)
     // and isn't a member of SshHostKeyAlg at all, so there's nothing to assert here —
     // TypeScript itself refuses a call with an invalid id.
@@ -186,6 +187,8 @@ describe('openssh-real mapping', () => {
   // OpenSSH 10.6p2 build: the second real hybrid KEX and the hybrid host key.
   it('treats sntrup761x25519-sha512 and ssh-mldsa44-ed25519 as real choices', () => {
     expect(isRealCombo('sntrup761x25519-sha512', 'ssh-mldsa-65')).toBe(true)
+    expect(isRealCombo('mlkem768nistp256-sha256', 'ssh-mldsa-65')).toBe(true)
+    expect(isRealCombo('mlkem768nistp256-sha256', 'ssh-mldsa44-ed25519')).toBe(true)
     expect(isRealCombo('sntrup761x25519-sha512', 'ssh-mldsa44-ed25519')).toBe(true)
     expect(isRealCombo('mlkem768x25519-sha256', 'ssh-mldsa44-ed25519')).toBe(true)
     expect(isRealCombo('sntrup761x25519-sha512', 'ecdsa-sha2-nistp256')).toBe(true)
@@ -222,6 +225,33 @@ describe('openssh-real mapping', () => {
     // RFC 9941 keeps the ECDH message names.
     expect(r.wire_packets.map((p) => p.msgType)).toContain('SSH_MSG_KEX_ECDH_INIT')
     expect(canBuildNativeSshRecipe(r)).toBe(false)
+  })
+
+  it('gives a stock OpenSSH 10.6 configuration only for pairings that release implements', () => {
+    const real = mapRealEventsToResult(pqcEvents, 0, 200)
+    const hybridKey = {
+      ...real,
+      host_key_algorithm: 'ssh-mldsa44-ed25519',
+      client_auth_algorithm: 'ssh-mldsa44-ed25519',
+    }
+    for (const kex of [
+      'mlkem768x25519-sha256',
+      'mlkem768nistp256-sha256',
+      'sntrup761x25519-sha512',
+    ]) {
+      const c = buildStockSshConfig({ ...hybridKey, kex_algorithm: kex })
+      expect(c?.sshdConfig).toContain(`KexAlgorithms ${kex}`)
+      expect(c?.sshdConfig).toContain('HostKeyAlgorithms ssh-mldsa44-ed25519')
+      expect(c?.sshConfig).toContain('IdentityFile ~/.ssh/id_mldsa44_ed25519')
+      expect(c?.commands).toContain('ssh-keygen -t mldsa44-ed25519')
+    }
+    // Standalone ML-DSA keys, modeled runs, failed runs and unimplemented methods get none.
+    expect(buildStockSshConfig(real)).toBeNull()
+    expect(buildStockSshConfig({ ...hybridKey, token_module: 'softhsmv3 (WASM)' })).toBeNull()
+    expect(buildStockSshConfig({ ...hybridKey, connection_ok: false })).toBeNull()
+    expect(
+      buildStockSshConfig({ ...hybridKey, kex_algorithm: 'mlkem1024nistp384-sha384' })
+    ).toBeNull()
   })
 
   it('marks a post-quantum key exchange with a classical host key as not quantum-safe', () => {

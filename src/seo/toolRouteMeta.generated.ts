@@ -1270,7 +1270,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/vpn-sim',
     title: 'PQC VPN Simulator — PQC Crypto Lab | PQC Today',
     description:
-      'Full IKEv2 handshake in WASM with PKCS#11 crypto routed through softhsmv3. Inspect live C_* calls, ECDH key exchange, and PSK authentication between…',
+      'Run real classical and post-quantum IKEv2 handshakes between two strongSwan peers in WASM, with PKCS#11 crypto in softhsmv3.',
     kind: 'browser-tool',
     index: true,
     sourceGlobs: [

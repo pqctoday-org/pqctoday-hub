@@ -13,6 +13,8 @@ import {
   AlertTriangle,
   KeyRound,
   ShieldAlert,
+  RefreshCw,
+  ListChecks,
 } from 'lucide-react'
 import { RoleButton } from '@/components/grammar'
 import { formatBytes } from '@/lib/format'
@@ -231,8 +233,20 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             resource-exhaustion attacks. The draft further warns that an on-path attacker with a
             quantum computer could steer peers onto a classical-only group unless local policy
             forbids one. None of this makes the draft a dead end. It sits in the RFC Editor queue,
-            and several firewall vendors already ship hybrid ML-KEM IKEv2. Only pure-PQC IKEv2 at
-            the higher security levels over plain UDP remains an open engineering problem.
+            and several firewall vendors already ship hybrid ML-KEM IKEv2.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Pure ML-KEM at the higher sizes over plain UDP is still not settled. Two working group
+            drafts deal with large post-quantum IKEv2 payloads.{' '}
+            <code className="text-xs bg-muted px-1 rounded">
+              draft-ietf-ipsecme-ikev2-reliable-transport-09
+            </code>{' '}
+            (1 December 2026, would update RFC 9329) runs IKE over TCP while ESP stays on UDP or IP,
+            so a large ML-KEM key can go in IKE_SA_INIT without UDP fragmentation.{' '}
+            <code className="text-xs bg-muted px-1 rounded">draft-ietf-ipsecme-big-payload-00</code>{' '}
+            (18 October 2026) lifts the 64 KiB limit on one IKEv2 payload. That matters for Classic
+            McEliece public keys, which are larger than that. ML-KEM does not need it, and the
+            larger payloads are not allowed in IKE_SA_INIT.
           </p>
         </div>
       </section>
@@ -313,7 +327,36 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
         </div>
       </section>
 
-      {/* Section 2d: Downgrade prevention (draft-ietf-ipsecme-ikev2-downgrade-prevention-08) */}
+      {/* Section 2d: Rekeying (RFC 7296 §1.3, RFC 9370 §2.2.4, draft-ietf-ipsecme-ikev2-mlkem-09) */}
+      <section data-section-id="ikev2-rekey" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <RefreshCw size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Rekeying: The Exchange After the Handshake</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            The <strong>CREATE_CHILD_SA</strong> exchange creates new Child SAs, rekeys existing
+            Child SAs and rekeys the IKE SA. Rekeying means creating a new SA and deleting the old
+            one. A Child SA rekey may leave out the KE payload. Its new keys then come from the
+            existing SK_d and fresh nonces, so no fresh key exchange is added.
+          </p>
+          <p>
+            When additional key exchanges are negotiated (RFC 9370), they run in{' '}
+            <strong>IKE_FOLLOWUP_KE</strong> exchanges that follow CREATE_CHILD_SA. This is where a
+            hybrid rekey carries ML-KEM. The new SA exists only after those exchanges finish, and
+            its keys mix in the additional shared secrets.
+          </p>
+          <p>
+            Peers can also start with a classical IKE SA and then rekey it with ML-KEM. The ML-KEM
+            draft notes that this protects what is encrypted after the rekey. It does not protect
+            what was already sent on the first SA, including peer identities and traffic selectors.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 2e: Downgrade prevention (draft-ietf-ipsecme-ikev2-downgrade-prevention-08) */}
       <section
         data-section-id="ikev2-downgrade-prevention"
         className="glass-panel p-6 scroll-mt-20"
@@ -353,7 +396,70 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
         </div>
       </section>
 
-      {/* Section 2e: Who ships hybrid IKEv2 */}
+      {/* Section 2f: CNSA 2.0 profile (draft-guthrie-cnsa2-ipsec-profile-06) */}
+      <section data-section-id="ikev2-cnsa2" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-secondary/10">
+            <ListChecks size={24} className="text-secondary" />
+          </div>
+          <h2 className="type-section-title">The CNSA 2.0 Profile for IPsec</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            <code className="text-xs bg-muted px-1 rounded">
+              draft-guthrie-cnsa2-ipsec-profile-06
+            </code>{' '}
+            (8 December 2026) describes how US National Security Systems should use IPsec with CNSA
+            2.0 algorithms. It is an Independent Submission, not an IETF standard, and would
+            obsolete RFC 9206 if approved. It keeps a classical exchange in IKE_SA_INIT because
+            ML-KEM-1024 there would exceed the typical path MTU, and because that stays compatible
+            with CNSA 1.0 equipment. ML-KEM-1024 then runs in IKE_INTERMEDIATE, where IKEv2
+            fragmentation works.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-2 font-bold text-foreground">Part of the exchange</th>
+                  <th className="p-2 font-bold text-foreground">What the draft requires</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                {[
+                  [
+                    'IKE encryption',
+                    'AES-256-GCM with a 16-byte tag; no separate integrity algorithm',
+                  ],
+                  ['IKE PRF', 'HMAC-SHA2-384 or HMAC-SHA2-512'],
+                  ['IKE_SA_INIT key exchange', 'ECP-384, MODP-3072 or MODP-4096'],
+                  ['IKE_INTERMEDIATE key exchange', 'ML-KEM-1024'],
+                  ['Authentication', 'ML-DSA-87 signatures with X.509 certificates'],
+                  [
+                    'ESP encryption',
+                    'AES-256-GCM with a 16-byte tag; no separate integrity algorithm',
+                  ],
+                ].map(([part, rule]) => (
+                  <tr key={part} className="border-b border-border/50 last:border-b-0">
+                    <td className="p-2">{part}</td>
+                    <td className="p-2">{rule}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            A pre-shared key is optional; where a PPK is used, the draft prefers RFC 9867 over RFC
+            8784 because it enters the key schedule earlier. An IKE SA rekey must include a KE
+            payload, and that payload uses ML-KEM-1024 itself. The draft says the suite does not fit
+            every use case, so other data owners should make their own risk assessment. Step 1 can
+            run the IKE algorithms and ML-DSA-87 certificates. Two parts differ from the draft
+            there: ESP is fixed to AES-256-CBC with HMAC-SHA-256, and a rekey uses a classical
+            exchange followed by ML-KEM.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 2g: Who ships hybrid IKEv2 */}
       <section data-section-id="ikev2-who-ships" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
@@ -388,16 +494,43 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="p-2">Libreswan</td>
-                  <td className="p-2">ML-KEM-768 as an RFC 9370 additional key exchange</td>
-                  <td className="p-2">5.4</td>
+                  <td className="p-2">
+                    ML-KEM-768 as an RFC 9370 additional key exchange. Use 5.4.2 or later: in 5.4
+                    and 5.4.1 a connection could skip the ML-KEM round and fall back to a classical
+                    exchange (CVE-2026-115846)
+                  </td>
+                  <td className="p-2">5.4; fixed in 5.4.2, November 2026</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="p-2">Cloudflare IPsec</td>
                   <td className="p-2">
                     Hybrid ML-KEM IKEv2 with third-party devices, documented for Cisco 8000 Series
-                    Secure Routers (after version 26.1.1) and Fortinet FortiOS (7.6.6 and later)
+                    Secure Routers (IOS XE 26.1.1) and Fortinet FortiOS (7.6.6 and later)
                   </td>
                   <td className="p-2">April 2026</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Cisco IOS XE (8000 Series Secure Routers)</td>
+                  <td className="p-2">
+                    Hybrid ML-KEM IKEv2; Cloudflare tested it against its own service in May 2026
+                  </td>
+                  <td className="p-2">26.1.1, the release tested</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Fortinet FortiOS</td>
+                  <td className="p-2">
+                    RFC 9370 additional key exchanges with ML-KEM-512, 768 or 1024. It also offers
+                    BIKE, HQC and FrodoKEM, which are not FIPS 203 algorithms
+                  </td>
+                  <td className="p-2">7.6.1</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">Check Point Quantum</td>
+                  <td className="p-2">
+                    Quantum Safe Key Exchange for IKEv2. Earlier R82 builds use Kyber; ML-KEM came
+                    with Jumbo Hotfix Take 41
+                  </td>
+                  <td className="p-2">R82; Take 41 for ML-KEM</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="p-2">Palo Alto Networks PAN-OS</td>
@@ -418,6 +551,10 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               </tbody>
             </table>
           </div>
+          <p className="text-xs text-muted-foreground">
+            Juniper Junos OS takes the other route: its quantum-safe IPsec mixes a post-quantum
+            pre-shared key (RFC 8784) into IKEv2 and does not use ML-KEM.
+          </p>
         </div>
       </section>
 
@@ -539,12 +676,14 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               identical wire encoding. RFC 10042 (August 2026) defines three ML-KEM hybrids:{' '}
               <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code>,{' '}
               <code className="text-xs bg-muted px-1 rounded">mlkem768nistp256-sha256</code>, and{' '}
-              <code className="text-xs bg-muted px-1 rounded">mlkem1024nistp384-sha384</code>. Among
-              these four methods, only{' '}
-              <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code> (with
-              its <code className="text-xs bg-muted px-1 rounded">@openssh.com</code> alias) and{' '}
-              <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> appear in
-              the OpenSSH release notes through 10.6p2.
+              <code className="text-xs bg-muted px-1 rounded">mlkem1024nistp384-sha384</code>.
+              OpenSSH 10.6p2 implements three of these four methods. It offers{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> and{' '}
+              <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code> by
+              default, and an administrator can switch on{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem768nistp256-sha256</code>. It
+              does not implement{' '}
+              <code className="text-xs bg-muted px-1 rounded">mlkem1024nistp384-sha384</code>.
             </p>
           </div>
           <div>
@@ -621,6 +760,154 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
         </div>
       </section>
 
+      {/* Section 3b: Who ships post-quantum SSH, and what else a migration touches */}
+      <section data-section-id="ssh-who-ships" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Terminal size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Who Ships Post-Quantum SSH Today</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            OpenSSH is not the only choice. These are examples with public documentation, not a
+            complete list, and they do not all support the same methods.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-2 font-bold text-foreground">Product</th>
+                  <th className="p-2 font-bold text-foreground">What it ships</th>
+                  <th className="p-2 font-bold text-foreground">Since</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr className="border-b border-border/50">
+                  <td className="p-2">OpenSSH</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> and{' '}
+                    <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code> by
+                    default,{' '}
+                    <code className="text-xs bg-muted px-1 rounded">mlkem768nistp256-sha256</code>{' '}
+                    when switched on, and one hybrid signature key,{' '}
+                    <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>
+                  </td>
+                  <td className="p-2">
+                    9.0 (NTRU Prime by default); 10.0, April 2025 (ML-KEM by default); 10.6, October
+                    2026 (hybrid key)
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">PuTTY</td>
+                  <td className="p-2">
+                    NTRU Prime with Curve25519, and ML-KEM hybrids with Curve25519, NIST P-256 or
+                    NIST P-384
+                  </td>
+                  <td className="p-2">0.78 (NTRU Prime); 0.83, February 2025 (ML-KEM)</td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">WinSCP</td>
+                  <td className="p-2">
+                    The same hybrids, from PuTTY&apos;s SSH code, on which it is built
+                  </td>
+                  <td className="p-2">
+                    6.0 beta, February 2023 (NTRU Prime); 6.4.2 beta, January 2025 (ML-KEM)
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="p-2">GitHub</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code>{' '}
+                    for Git over SSH on GitHub.com and GitHub Enterprise Cloud, except in the United
+                    States data residency region, which allows only FIPS-approved cryptography
+                  </td>
+                  <td className="p-2">September 2025</td>
+                </tr>
+                <tr>
+                  <td className="p-2">AWS Transfer Family (SFTP)</td>
+                  <td className="p-2">
+                    The three RFC 10042 hybrids, through the security policies{' '}
+                    <code className="text-xs bg-muted px-1 rounded">
+                      TransferSecurityPolicy-2025-03
+                    </code>{' '}
+                    and{' '}
+                    <code className="text-xs bg-muted px-1 rounded">
+                      TransferSecurityPolicy-FIPS-2025-03
+                    </code>
+                  </td>
+                  <td className="p-2">2025</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            SSH uses the first method on the client&apos;s list that the server also supports. If
+            the two ends share no post-quantum method, the connection falls back to a classical one
+            when both still allow it.
+          </p>
+          <div>
+            <h3 className="type-block-title mb-1">SSH certificates</h3>
+            <p className="text-xs text-muted-foreground">
+              OpenSSH can replace one-by-one trust in keys with certificates. A certificate
+              authority (CA) key signs host and user keys, and clients and servers trust the CA key
+              instead. <code className="text-xs bg-muted px-1 rounded">ssh-keygen -s</code> signs a
+              key, and <code className="text-xs bg-muted px-1 rounded">-h</code> makes it a host
+              certificate. These certificates use OpenSSH&apos;s own format, not X.509.
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">
+              A certificate holds both the certified public key and the CA&apos;s signature, so two
+              algorithms have to migrate. A classical CA signature leaves sign-in open to forgery by
+              an attacker with a quantum computer, even when the certified key is post-quantum.
+              OpenSSH 10.6p2 accepts{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code> for both.
+              The option{' '}
+              <code className="text-xs bg-muted px-1 rounded">CASignatureAlgorithms</code> controls
+              which CA signatures it accepts.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Registered names are not standards</h3>
+            <p className="text-xs text-muted-foreground">
+              IANA&apos;s SSH registry lists{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-44</code>,{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-65</code>,{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-87</code>,{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code> and{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa87-p384</code>, and all five
+              entries still point to Internet-Drafts. Registration fixes the spelling. It does not
+              make the draft a standard or mean that a product supports the name.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Advice from ANSSI</h3>
+            <p className="text-xs text-muted-foreground">
+              ANSSI, the French cybersecurity agency, published technical note ANSSI-FT-116 on the
+              post-quantum transition of SSHv2 on 2 February 2026. It is advice, not regulation. It
+              recommends hybrid methods for both key exchange and signatures, and it treats key
+              exchange as the more urgent half because recorded traffic can be decrypted later.
+              SSHv2 has no pre-shared key option, so the pre-shared keys (PPKs) described above for
+              IKEv2 are not an alternative here. The note says no official standard exists yet.
+              Since then RFC 9941 and RFC 10042 have been published for key exchange, as
+              Informational RFCs; hybrid signatures for SSH are still Internet-Drafts.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Early drafts to watch</h3>
+            <p className="text-xs text-muted-foreground">
+              <code className="text-xs bg-muted px-1 rounded">draft-liu-sshm-kem-userauth-00</code>{' '}
+              (26 October 2026) proposes user sign-in without a signature: the server encapsulates a
+              fresh secret to the user&apos;s ML-KEM key, and the client proves it could recover the
+              secret. Host authentication does not change.{' '}
+              <code className="text-xs bg-muted px-1 rounded">draft-rpe-ssh-x509-mldsa-01</code>{' '}
+              (July 2026) describes X.509 certificates with ML-DSA keys in SSH, for sites that use
+              X.509 rather than OpenSSH certificates. Both are individual Internet-Drafts, and the
+              OpenSSH release notes through 10.6p2 mention neither.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Section 4: WireGuard PQC */}
       <section data-section-id="wireguard" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
@@ -681,11 +968,39 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             resistance. The PSK is rotated periodically. WireGuard&apos;s classical security holds
             even if Rosenpass is compromised; the post-quantum protection does not.
           </p>
+          <p className="text-xs text-muted-foreground">
+            VPN providers use the same slot without Rosenpass. Mullvad&apos;s app runs its own
+            exchange inside the tunnel and has used it by default on all desktop platforms since
+            version 2025.2 (January 2025). It moved from Kyber to ML-KEM in 2024.9-beta1 (December
+            2024) and from Classic McEliece to HQC in 2025.7 (June 2025).
+          </p>
           <p className="text-xs text-muted-foreground mt-2">
             Classic McEliece is under review. In a notice dated 29 September 2026 the German BSI
             advised against it in new developments while reporting no practical attack, and liboqs
             0.17.0 (9 December 2026) turns it off by default ahead of removing it in 0.18.0. A
             deployment that relies on Rosenpass should follow how the project responds.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 4b: OpenVPN */}
+      <section data-section-id="openvpn" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Lock size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">OpenVPN &amp; PQC</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            OpenVPN sets up its keys with TLS, so it gains post-quantum key exchange from its TLS
+            library and needs no change to its own protocol. The OpenVPN 2.7 manual names{' '}
+            <code className="text-xs bg-muted px-1 rounded">X25519MLKEM768</code> as one of the
+            newer hybrid key agreements it can use.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Which groups are available depends on the TLS library on both ends, so check the library
+            version as well as the OpenVPN version.
           </p>
         </div>
       </section>
@@ -816,12 +1131,13 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>{' '}
                 (1312+32-byte key, 2420+64-byte signature) and{' '}
                 <code className="text-xs bg-muted px-1 rounded">ssh-mldsa87-p384</code>. OpenSSH
-                10.4 (2026-07-06) added experimental{' '}
-                <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code> off by
-                default. OpenSSH 10.6 (2026-10-06) enabled it under its final name, requiring
-                experimental keys to be regenerated. OpenSSH 10.6p2 (2026-11-05) allowed it for CA
-                signatures. The OpenSSH release notes through 10.6p2 list no standalone ML-DSA keys
-                and no SLH-DSA keys.
+                10.4 (2026-07-06) added this key type as an experiment, off by default and named
+                with an <code className="text-xs bg-muted px-1 rounded">@openssh.com</code> suffix.
+                OpenSSH 10.6 (2026-10-06) enabled it under its final name,{' '}
+                <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>, and keys
+                made for the experiment must be regenerated. OpenSSH 10.6p2 (2026-11-05) allowed it
+                for CA signatures. The OpenSSH release notes through 10.6p2 list no standalone
+                ML-DSA keys and no SLH-DSA keys.
               </p>
             </div>
           </div>

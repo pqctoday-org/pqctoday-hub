@@ -12,6 +12,7 @@ import {
   type IKEv2Mode,
   type IKEv2ExchangeData,
 } from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+import { isQuantumSafeAuth } from './vpn/authKeys'
 
 interface Props {
   /** Highlights the card matching the simulator's currently selected KE mode. */
@@ -50,9 +51,16 @@ const SPEC_CITATIONS = [
     label: 'draft-ietf-ipsecme-ikev2-pqc-auth',
     href: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/',
   },
+  { label: 'RFC 7427 (Digital Signature method)', href: 'https://www.rfc-editor.org/rfc/rfc7427' },
+  {
+    label: 'draft-ietf-ipsecme-pq-hybrid-auth',
+    href: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/',
+  },
+  { label: 'RFC 10073 (Composite ML-DSA)', href: 'https://www.rfc-editor.org/rfc/rfc10073' },
   { label: 'RFC 9881 (ML-DSA in X.509)', href: 'https://www.rfc-editor.org/rfc/rfc9881' },
   { label: 'FIPS 203 (ML-KEM)', href: 'https://doi.org/10.6028/NIST.FIPS.203' },
   { label: 'FIPS 204 (ML-DSA)', href: 'https://doi.org/10.6028/NIST.FIPS.204' },
+  { label: 'FIPS 205 (SLH-DSA)', href: 'https://doi.org/10.6028/NIST.FIPS.205' },
   {
     label: 'PKCS#11 v3.2 (OASIS)',
     href: 'https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html',
@@ -195,9 +203,10 @@ function ModeCard({ mode, selected }: { mode: IKEv2Mode; selected: boolean }) {
           <p className="type-small text-muted-foreground leading-relaxed">
             Authentication and key establishment are separate choices. PSK authentication relies on
             a securely shared secret with sufficient entropy; RSA signatures are vulnerable to a
-            cryptographically relevant quantum computer, while ML-DSA is a post-quantum signature
-            option. Authentication alone does not establish post-quantum confidentiality. Ordinary
-            IKEv2 PSK authentication is not the additional key-mixing extension in RFC 8784.
+            cryptographically relevant quantum computer, while ML-DSA and SLH-DSA are post-quantum
+            signatures and a composite joins ML-DSA with a classical one. Authentication alone does
+            not establish post-quantum confidentiality. Ordinary IKEv2 PSK authentication is not the
+            additional key-mixing extension in RFC 8784.
           </p>
         </div>
       </div>
@@ -229,9 +238,9 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
         </h4>
         <p className="type-small text-muted-foreground leading-relaxed">
           Certificate authentication adds the peer certificate plus the AUTH signature to the
-          encrypted IKE_AUTH payload. ML-DSA pushes IKE_AUTH well past the 1,500 B Ethernet MTU (RFC
-          894) — this is the message that most needs RFC 7383 fragmentation (IKE_SA_INIT cannot
-          fragment at all).
+          encrypted IKE_AUTH payload. ML-DSA, composite and above all SLH-DSA push IKE_AUTH well
+          past the 1,500 B Ethernet MTU (RFC 894) — this is the message that most needs RFC 7383
+          fragmentation (IKE_SA_INIT cannot fragment at all).
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
@@ -250,7 +259,7 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
             </thead>
             <tbody>
               {authEntries.map(([method, bytes]) => {
-                const isMlDsa = method.startsWith('ML-DSA')
+                const safe = isQuantumSafeAuth(method)
                 const isPsk = method === 'PSK'
                 return (
                   <tr key={method} className="border-b border-border/20">
@@ -262,19 +271,23 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
                         bytes={bytes}
                         max={maxAuth}
                         className={
-                          isMlDsa
-                            ? 'bg-primary/80'
-                            : isPsk
-                              ? 'bg-muted-foreground/50'
+                          isPsk
+                            ? 'bg-muted-foreground/50'
+                            : safe
+                              ? 'bg-primary/80'
                               : 'bg-destructive/60'
                         }
                       />
                     </td>
                     <td className="py-1.5">
-                      {isMlDsa || isPsk ? (
-                        <span className="text-status-success">✓</span>
+                      {safe ? (
+                        <span className="text-status-success" role="img" aria-label="Yes">
+                          ✓
+                        </span>
                       ) : (
-                        <span className="text-status-error">✗</span>
+                        <span className="text-status-error" role="img" aria-label="No">
+                          ✗
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -287,9 +300,11 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
           ML-KEM key exchange uses IANA-assigned IKEv2 KE Methods 35/36/37 (ML-KEM-512/768/1024);
           ML-DSA authentication needs no new number: it uses the existing Digital Signature method
           of RFC 7427, as set out in draft-ietf-ipsecme-ikev2-pqc-auth (in the RFC Editor queue).
-          ML-DSA X.509 certificate OIDs are standardised in RFC 9881. PSK authentication is
-          symmetric and therefore quantum-resistant, provided the key is distributed securely and
-          has sufficient entropy.
+          The same draft covers SLH-DSA. ML-DSA X.509 certificate OIDs are standardised in RFC 9881.
+          A composite ML-DSA signature stays quantum-safe as long as its ML-DSA half holds; the
+          certificate format is RFC 10073, and its use in IKEv2 is an early working-group draft
+          (draft-ietf-ipsecme-pq-hybrid-auth). PSK authentication is symmetric and therefore
+          quantum-resistant, provided the key is distributed securely and has sufficient entropy.
         </p>
       </div>
 

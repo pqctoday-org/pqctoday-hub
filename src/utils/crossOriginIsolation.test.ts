@@ -34,6 +34,8 @@ describe('routeNeedsCrossOriginIsolation', () => {
       '/learn',
       '/learn/pqc-101',
       '/playgroundx',
+      '/playground/pqc-ssh-sim',
+      '/playground/pqc-ssh-sim/',
       '/embed/learn/5g-security',
     ])
       expect({ p, needs: routeNeedsCrossOriginIsolation(p) }).toEqual({ p, needs: false })
@@ -127,6 +129,18 @@ describe('index.html inline guard (generated from this module)', () => {
     })
     expect(reload).toHaveBeenCalledTimes(1)
     expect(storage.get(COI_RELOAD_KEY)).toBe('1')
+  })
+
+  it('never reloads the SSH simulator, which needs no isolation and would lose a started run', () => {
+    for (const controller of [true, false]) {
+      const { reload, listeners, storage } = runInlineGuard({
+        pathname: '/playground/pqc-ssh-sim',
+        controller,
+      })
+      expect(reload).not.toHaveBeenCalled()
+      expect(listeners.controllerchange).toBeUndefined()
+      expect(storage.has(COI_RELOAD_KEY)).toBe(false)
+    }
   })
 
   it('waits for the worker to take control, then reloads', () => {

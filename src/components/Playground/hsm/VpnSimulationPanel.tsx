@@ -28,7 +28,22 @@ import { VpnWireVisualization } from './VpnWireVisualization'
 import { VpnPacketInspector } from './VpnPacketInspector'
 import { VpnScorecard } from './VpnScorecard'
 import { VpnRunProof } from './vpn/VpnRunProof'
-import { authKeyLabel, compositeVariant, COMPOSITE_VARIANTS, SIGNATURE_BYTES } from './vpn/authKeys'
+import {
+  authKeyLabel,
+  compositeVariant,
+  COMPOSITE_VARIANTS,
+  parseAuthKeyLabel,
+  SIGNATURE_BYTES,
+} from './vpn/authKeys'
+import {
+  ESP_PROPOSAL,
+  classicalGroupLabel,
+  cnsaChecks,
+  ikeProposal,
+  type IkeSuite,
+} from './vpn/ikeSuite'
+import { randomPpk } from './vpn/ppk'
+import { VPN_PRESETS, type VpnPreset } from './vpn/presets'
 import { VpnLearnSection } from './VpnLearnSection'
 import { VpnComparisonPanel } from './VpnComparisonPanel'
 import { GlossaryAutoWrap } from '@/components/PKILearning/common/GlossaryAutoWrap'
@@ -94,6 +109,8 @@ import { formatDateTime } from '@/lib/format'
 
 export interface VpnSimulationPanelProps {
   initialMode?: IKEv2Mode
+  /** Opens the panel with one exercise's options already chosen. */
+  initialPreset?: VpnPreset
 }
 
 // ML-KEM parameter-set axis (FIPS 203), orthogonal to IKEv2Mode's classical/
@@ -591,7 +608,37 @@ const IKE_PHASE_CLASS: Record<IkePhase, string> = {
 const IKEV2_MODE_IDS = ['classical', 'hybrid', 'pure-pqc'] as const satisfies readonly IKEv2Mode[]
 const LENS_IDS = ['form', 'config'] as const
 
-export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialMode }) => {
+/** Library entries for what this workshop runs; `ref` is the Library reference id. */
+export const VPN_STANDARDS = [
+  { ref: 'IETF RFC 7296', label: 'RFC 7296 (IKEv2)' },
+  { ref: 'RFC-9242', label: 'RFC 9242 (IKE_INTERMEDIATE)' },
+  { ref: 'RFC 9370', label: 'RFC 9370 (Multiple KE)' },
+  { ref: 'RFC-7383', label: 'RFC 7383 (Fragmentation)' },
+  { ref: 'RFC-7427', label: 'RFC 7427 (Digital Signature method)' },
+  { ref: 'RFC 8784', label: 'RFC 8784 (PPK)' },
+  { ref: 'RFC 9867', label: 'RFC 9867 (PPK in IKE_INTERMEDIATE)' },
+  { ref: 'draft-ietf-ipsecme-ikev2-mlkem-09', label: 'draft-ietf-ipsecme-ikev2-mlkem' },
+  { ref: 'draft-ietf-ipsecme-ikev2-pqc-auth-12', label: 'draft-ietf-ipsecme-ikev2-pqc-auth' },
+  { ref: 'draft-ietf-ipsecme-pq-hybrid-auth', label: 'draft-ietf-ipsecme-pq-hybrid-auth' },
+  {
+    ref: 'draft-ietf-ipsecme-ikev2-downgrade-prevention',
+    label: 'draft-ietf-ipsecme-ikev2-downgrade-prevention',
+  },
+  { ref: 'draft-guthrie-cnsa2-ipsec-profile-06', label: 'draft-guthrie-cnsa2-ipsec-profile' },
+  { ref: 'FIPS 203', label: 'FIPS 203 (ML-KEM)' },
+  { ref: 'FIPS 204', label: 'FIPS 204 (ML-DSA)' },
+  { ref: 'FIPS 205', label: 'FIPS 205 (SLH-DSA)' },
+  { ref: 'RFC 9881', label: 'RFC 9881 (ML-DSA in X.509)' },
+  {
+    ref: 'RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra',
+    label: 'RFC 10073 (composite ML-DSA in X.509)',
+  },
+]
+
+export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
+  initialMode,
+  initialPreset,
+}) => {
   const {
     moduleRef,
     hSessionRef,
@@ -640,6 +687,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   React.useEffect(() => {
     kemSizeRef.current = kemSize
   }, [kemSize])
+  // The algorithms around ML-KEM: the workshop default, or the CNSA 2.0 profile's.
+  const [ikeSuite, setIkeSuite] = useState<IkeSuite>('default')
   const [currentStep, setCurrentStep] = useState(0)
   const [showInstructions, setShowInstructions] = useState(true)
   const [mtu, setMtu] = useState<number>(1500)
@@ -696,17 +745,12 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   // ML-KEM-512/1024 verification used, just driven by UI state instead of a
   // raw URL param. Classical mode has no KEM, so no override applies.
   const buildKemOverrideProposal = useCallback(
-    (mode: IKEv2Mode, size: KemSize): string | undefined => {
-      if (mode === 'classical') return undefined
-      // Hybrid follows draft-ietf-ipsecme-ikev2-mlkem Appendix A: classical
-      // ECP-256 in IKE_SA_INIT, ML-KEM as Additional KE 1 in the encrypted
-      // IKE_INTERMEDIATE, where RFC 7383 fragmentation applies. Verified live
-      // in this WASM build for ML-KEM-512/768/1024 on 2026-09-29.
-      return mode === 'hybrid'
-        ? `aes256-sha256-ecp256-ke1_mlkem${size}`
-        : `aes256-sha256-mlkem${size}`
-    },
-    []
+    (mode: IKEv2Mode, size: KemSize): string | undefined =>
+      // Hybrid follows draft-ietf-ipsecme-ikev2-mlkem Appendix A: the classical
+      // group in IKE_SA_INIT, ML-KEM as Additional KE 1 in the encrypted
+      // IKE_INTERMEDIATE, where RFC 7383 fragmentation applies.
+      mode === 'classical' ? undefined : ikeProposal(mode, size, ikeSuite),
+    [ikeSuite]
   )
   // Effective override for the CURRENT selection — the raw URL param (if any)
   // wins for e2e flexibility; otherwise the real selector drives it.
@@ -767,8 +811,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   // RFC 8784 post-quantum pre-shared key (off by default). Empty value = that peer has no PPK.
   const [ppkEnabled, setPpkEnabled] = useState(false)
   const [ppkId, setPpkId] = useState('pqc-ppk-1')
-  const [clientPpk, setClientPpk] = useState('pq-secret-0123456789abcdef')
-  const [serverPpk, setServerPpk] = useState('pq-secret-0123456789abcdef')
+  const [initialPpk] = useState(randomPpk)
+  const [clientPpk, setClientPpk] = useState(initialPpk)
+  const [serverPpk, setServerPpk] = useState(initialPpk)
   const [ppkRequired, setPpkRequired] = useState(false)
   // Composite run: give the responder a certificate for the initiator that is NOT the one the
   // initiator signs with, to see the refusal.
@@ -983,9 +1028,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       // display-only (see the "Raw Config" tab note below), but must match the
       // real negotiated size so it's not misleading; the real value is driven
       // by kemOverrideProposal/WASM_IKE_PROPOSAL, not by this string.
-      let modeIke = `aes256-sha256-mlkem${kemSizeArg}!`
-      if (mode === 'classical') modeIke = 'aes256-sha256-ecp256!'
-      if (mode === 'hybrid') modeIke = `aes256-sha256-ecp256-ke1_mlkem${kemSizeArg}!`
+      const modeIke = `${ikeProposal(mode, kemSizeArg, ikeSuite)}!`
       const left = role === 'initiator' ? '192.168.0.1' : '192.168.0.2'
       const right = role === 'initiator' ? '192.168.0.2' : '192.168.0.1'
       const auto = role === 'initiator' ? 'start' : 'route'
@@ -1010,9 +1053,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         auth === 'psk'
           ? `  leftauth=psk\n  right=${right}\n  rightauth=psk`
           : `  leftauth=pubkey\n${leftAuthStr}\n${idLines}  right=${right}\n  rightauth=pubkey\n${rightAuthStr}`
-      return `config setup\n  strictcrlpolicy=no\nconn %default\n  ikelifetime=60m\n  keylife=20m\n  rekeymargin=3m\n  keyingtries=1\nconn host-host\n  left=${left}\n  leftsubnet=${left}/32\n${authLines}\n  rightsubnet=${right}/32\n  type=tunnel\n  ike=${modeIke}\n  esp=aes256gcm16!\n  auto=${auto}\n  fragmentation=${frag ? 'yes' : 'no'}`
+      return `config setup\n  strictcrlpolicy=no\nconn %default\n  ikelifetime=60m\n  keylife=20m\n  rekeymargin=3m\n  keyingtries=1\nconn host-host\n  left=${left}\n  leftsubnet=${left}/32\n${authLines}\n  rightsubnet=${right}/32\n  type=tunnel\n  ike=${modeIke}\n  esp=${ESP_PROPOSAL}!\n  auto=${auto}\n  fragmentation=${frag ? 'yes' : 'no'}`
     },
-    [clientAlg, serverAlg]
+    [clientAlg, serverAlg, ikeSuite]
   )
 
   const [activeInitConfig, setActiveInitConfig] = useState(() => buildCharonConf('psk', 1500))
@@ -2471,10 +2514,13 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     }
   }, [moduleRef, hSessionRef, addHsmLog, addHsmKey])
 
-  const exchange = useMemo(() => buildIkeV2Exchange(selectedMode, kemSize), [selectedMode, kemSize])
+  const exchange = useMemo(
+    () => buildIkeV2Exchange(selectedMode, kemSize, ikeSuite === 'cnsa2' ? 384 : 256),
+    [selectedMode, kemSize, ikeSuite]
+  )
   const modeConfig = IKE_V2_MODES.find((m) => m.id === selectedMode)
   // Describe the requested selector proposal, qualifying arbitrary raw overrides.
-  const keAlgorithmLabel = vpnExchangeLabel(selectedMode, kemSize, vpnKemProposalOverride)
+  const keAlgorithmLabel = vpnExchangeLabel(selectedMode, kemSize, vpnKemProposalOverride, ikeSuite)
 
   // Displayed auth algorithm per side. PSK carries no CERT payload; cert
   // ("dual") mode is dominated by the certificate + AUTH signature bytes.
@@ -2599,6 +2645,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     serverClassAlg,
     mtu,
     allowFragmentation,
+    ikeSuite,
   ].join('|')
   const [establishedWith, setEstablishedWith] = useState<string | null>(null)
   useEffect(() => {
@@ -3638,6 +3685,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       setSsLogs([])
       setRunSnapshot(null)
       setSelectedMode(mode)
+      setIkeSuite('default')
       setCurrentStep(0)
       setCharonFailed(false)
       // Reset VPN slot state so the next Start Daemon initializes fresh slots for the new mode.
@@ -3664,6 +3712,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       setSsLogs([])
       setRunSnapshot(null)
       setKemSize(size)
+      setIkeSuite('default')
       setCurrentStep(0)
       setCharonFailed(false)
       vpnRpcInitRef.current = false
@@ -3677,6 +3726,48 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     },
     [vpnRpcInitRef, vpnSlotsRef, forgetSession, hSessionRef, serverSessionRef]
   )
+
+  // The CNSA 2.0 profile draft's algorithms: hybrid with P-384 then ML-KEM-1024, AES-256-GCM and
+  // SHA-384 for IKE, ML-DSA-87 certificates on both peers.
+  const applyCnsaProfile = useCallback(() => {
+    handleModeChange('hybrid')
+    setKemSize(1024)
+    setResponderKemSize(null)
+    setAuthMode('dual')
+    setClientAlg('ML-DSA')
+    setClientSize('87')
+    setServerAlg('ML-DSA')
+    setServerSize('87')
+    setAllowFragmentation(true)
+    setIkeSuite('cnsa2')
+  }, [handleModeChange])
+
+  // An exercise (or ?vpnPreset=) opens the panel with its options chosen. Runs once.
+  const presetRef = React.useRef<VpnPreset | undefined>(
+    VPN_PRESETS.find((id) => id === new URLSearchParams(window.location.search).get('vpnPreset')) ??
+      initialPreset
+  )
+  React.useEffect(() => {
+    const preset = presetRef.current
+    presetRef.current = undefined
+    if (!preset) return
+    const bothPeers = (alg: string, size: string) => {
+      setAuthMode('dual')
+      setClientAlg(alg)
+      setClientSize(size)
+      setServerAlg(alg)
+      setServerSize(size)
+    }
+    if (preset === 'ml-dsa') bothPeers('ML-DSA', '65')
+    if (preset === 'slh-dsa') bothPeers('SLH-DSA', '128')
+    if (preset === 'composite') bothPeers('COMPOSITE', COMPOSITE_VARIANTS[0].id)
+    if (preset === 'ppk') {
+      setPpkEnabled(true)
+      setPpkRequired(true)
+    }
+    if (preset === 'rekey') setRekeyEnabled(true)
+    if (preset === 'cnsa2') applyCnsaProfile()
+  }, [applyCnsaProfile])
 
   // E2E autostart: click Start Daemon automatically when ?vpnAutostart=1
   React.useEffect(() => {
@@ -3751,21 +3842,32 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
               REAL
             </span>
-            RSA-3072 + ML-DSA-{'{44,65,87}'} keygen &amp; self-signed X.509 on the HSM; SKID/CKA_ID
-            wired for PKCS#11 lookup.
+            RSA-2048/3072/4096, ML-DSA-44/65/87 and SLH-DSA-SHA2-128s/192s/256s key generation and
+            self-signed X.509 on the HSM; SKID/CKA_ID wired for PKCS#11 lookup. Composite ML-DSA
+            keys and certificates are made inside the VPN daemon instead, because strongSwan 6.2.0
+            cannot use composite keys from a token.
           </div>
           <div>
             <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
               REAL
             </span>
-            Charon library: proposal parser (ML-KEM transforms 35/36/37), cert loader (RFC 9881
-            ML-DSA OIDs) — proven by every real negotiation this panel runs below.
+            Charon (strongSwan 6.2.0): proposal parser (ML-KEM transforms 35/36/37) and certificate
+            loader (RFC 9881 ML-DSA OIDs, RFC 10073 composites). SLH-DSA certificates use support
+            added in this build; the strongSwan 6.2.0 release notes do not list SLH-DSA.
           </div>
           <div>
             <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
               REAL
             </span>
-            Cross-worker ML-KEM-768 round-trip (Alice/Bob workers share a real 32 B secret). OpenSSL{' '}
+            Options: the RFC 8784 post-quantum pre-shared key and the timed rekey (CREATE_CHILD_SA,
+            with IKE_FOLLOWUP_KE in hybrid mode) run in the daemons; the proof panel quotes their
+            own log lines.
+          </div>
+          <div>
+            <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
+              REAL
+            </span>
+            Cross-worker ML-KEM round-trip (Alice/Bob workers share a real 32 B secret). OpenSSL{' '}
             <code>x509 -text</code> cert inspector.
           </div>
           <div>
@@ -3803,8 +3905,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               REAL
             </span>
             {authMode === 'dual'
-              ? 'IKE_AUTH: charon uses AUTH_CLASS_PUBKEY; C_SignInit/C_Sign run inside each daemon, in its statically-linked softhsmv3 token.'
-              : 'IKE_AUTH: charon authenticates both peers with the pre-shared key (AUTH_CLASS_PSK). No signature is made in this mode; choose Certificate to sign with ML-DSA on the soft token.'}
+              ? compositeRun
+                ? 'IKE_AUTH: charon uses AUTH_CLASS_PUBKEY and signs with a composite key held in the daemon itself. The PKCS#11 token does not hold that key, so there is no C_Sign call for it.'
+                : 'IKE_AUTH: charon uses AUTH_CLASS_PUBKEY; C_SignInit/C_Sign run inside each daemon, in its statically-linked softhsmv3 token.'
+              : 'IKE_AUTH: charon authenticates both peers with the pre-shared key (AUTH_CLASS_PSK). No signature is made in this mode; choose Certificate to sign with ML-DSA, SLH-DSA, composite ML-DSA or RSA.'}
           </div>
           <div className="md:col-span-2 mt-1 pt-1 border-t border-border type-small">
             <strong className="text-foreground">Roadmap:</strong> remaining work is the ESP data
@@ -3930,12 +4034,76 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
                     }`}
                   >
-                    {mode.label}
+                    {selectedMode === mode.id
+                      ? mode.label.replace('ECP-256', classicalGroupLabel(ikeSuite))
+                      : mode.label}
                   </Button>
                 ))}
               </div>
               {modeConfig && (
-                <p className="type-small text-muted-foreground">{modeConfig.description}</p>
+                <p className="type-small text-muted-foreground">
+                  {modeConfig.description.replaceAll('ECP-256', classicalGroupLabel(ikeSuite))}
+                </p>
+              )}
+
+              <div className="type-eyebrow font-bold pt-2 text-muted-foreground">
+                CNSA 2.0 profile
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="ghost"
+                  data-testid="vpn-cnsa-preset"
+                  aria-pressed={ikeSuite === 'cnsa2'}
+                  onClick={() =>
+                    ikeSuite === 'cnsa2' ? handleModeChange('hybrid') : applyCnsaProfile()
+                  }
+                  className={`max-md:min-h-touch px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border ${
+                    ikeSuite === 'cnsa2'
+                      ? 'bg-primary/20 border-primary/50 text-primary'
+                      : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
+                  }`}
+                >
+                  {ikeSuite === 'cnsa2'
+                    ? 'Back to the workshop default'
+                    : 'Use the CNSA 2.0 algorithms'}
+                </Button>
+              </div>
+              {ikeSuite === 'cnsa2' ? (
+                <div data-testid="vpn-cnsa-checks" className="space-y-1 type-small">
+                  <ul className="space-y-0.5">
+                    {cnsaChecks({
+                      mode: selectedMode,
+                      size: kemSize,
+                      suite: ikeSuite,
+                      initiatorAuth: initiatorAuthAlg,
+                      responderAuth: responderAuthAlg,
+                    }).map((c) => (
+                      <li key={c.label} data-state={c.ok ? 'match' : 'differs'}>
+                        <span className={c.ok ? 'text-status-success' : 'text-status-warning'}>
+                          {c.ok ? '✓ matches' : '✗ differs'}
+                        </span>{' '}
+                        <span className="text-foreground">{c.label}</span>
+                        <span className="text-muted-foreground">: {c.requirement}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-muted-foreground">
+                    These are the algorithm choices of <em>draft-guthrie-cnsa2-ipsec-profile-06</em>{' '}
+                    (8 December 2026), an Independent Submission for US National Security Systems,
+                    not an IETF standard. Matching them is not compliance: the draft also sets
+                    certificate and message rules this workshop does not check, and the
+                    workshop&apos;s certificates are self-signed.
+                    {rekeyEnabled &&
+                      ' The optional rekey also differs: the draft puts ML-KEM-1024 in the CREATE_CHILD_SA key exchange itself, while this build repeats P-384 there and adds ML-KEM-1024 in IKE_FOLLOWUP_KE.'}
+                  </p>
+                </div>
+              ) : (
+                <p className="type-small text-muted-foreground">
+                  Sets hybrid mode with P-384 then ML-KEM-1024, AES-256-GCM with SHA-384 for IKE,
+                  and ML-DSA-87 certificates on both peers. Without it, IKE runs with ECP-256,
+                  AES-256-CBC and SHA-256. The IPsec (ESP) algorithms stay AES-256-CBC with
+                  HMAC-SHA-256 either way.
+                </p>
               )}
 
               <div
@@ -4033,10 +4201,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               </div>
               <p className="type-small text-muted-foreground mt-1">
                 PQC key exchange payloads are 3–24× larger than classical DH (ML-KEM-{kemSize}
-                encapsulation key: {KEM_PUBKEY_BYTES[kemSize].toLocaleString()} B vs. ECP-256: 64
-                B), often exceeding UDP MTU. RFC 7383 splits oversized SK-carrying IKE messages into
-                fragments reassembled before processing — IKE_SA_INIT itself can never be
-                fragmented.
+                encapsulation key: {KEM_PUBKEY_BYTES[kemSize].toLocaleString()} B vs.{' '}
+                {classicalGroupLabel(ikeSuite)}: {ikeSuite === 'cnsa2' ? 96 : 64} B), often
+                exceeding UDP MTU. RFC 7383 splits oversized SK-carrying IKE messages into fragments
+                reassembled before processing — IKE_SA_INIT itself can never be fragmented.
               </p>
             </div>
           </div>
@@ -4100,8 +4268,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
           <div className="mt-4 flex items-center justify-between gap-3 p-3 border border-border rounded-lg bg-muted/30">
             <div className="text-xs text-muted-foreground">
-              Download the current configuration as a .zip bundle (strongswan.conf, ipsec.conf,
-              ipsec.secrets or certs) — ready to lift into a real strongSwan deployment.
+              Download the current configuration as a .zip bundle: a swanctl.conf with every option
+              chosen here, strongswan.conf, the legacy ipsec.conf, and the pre-shared keys or sample
+              certificates. A study aid for a lab host, not for production: the keys are not secret,
+              and the certificates&apos; private keys stay in the browser.
             </div>
             <Button
               variant="outline"
@@ -4121,6 +4291,14 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   serverClassAlg,
                   clientPsk,
                   serverPsk,
+                  initiatorProposal:
+                    kemOverrideProposal ?? ikeProposal(selectedMode, kemSize, ikeSuite),
+                  responderProposal:
+                    responderKemOverride ??
+                    kemOverrideProposal ??
+                    ikeProposal(selectedMode, kemSize, ikeSuite),
+                  ppk: ppkOptions,
+                  rekey: rekeyOptions,
                   strongswanConfInit: activeInitConfig,
                   strongswanConfResp: activeRespConfig,
                   ipsecConfInit: activeInitIpsec,
@@ -4232,6 +4410,16 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       ipsecConfResp: activeRespIpsec,
                       clientPsk,
                       serverPsk,
+                      ikeSuite,
+                      ppk: ppkEnabled
+                        ? {
+                            id: ppkId,
+                            clientSecret: clientPpk,
+                            serverSecret: serverPpk,
+                            required: ppkRequired,
+                          }
+                        : undefined,
+                      rekeySecs: rekeyEnabled ? rekeySecs : undefined,
                       initiatorCertPem: certData?.initCert,
                       responderCertPem: certData?.respCert,
                       initiatorCkaId: certData?.initCkaId,
@@ -5174,7 +5362,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 selectedMode,
                 kemSize,
                 kemSecrets.responder?.hex ?? '…',
-                vpnKemProposalOverride
+                vpnKemProposalOverride,
+                ikeSuite
               )}
             </pre>
             <p className="type-small text-muted-foreground">
@@ -5335,37 +5524,39 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     className="w-3 h-3 accent-primary"
                   />
                   <span className="text-xs text-muted-foreground">
-                    PSK distribution via QKD / quantum-safe methods
+                    Where a quantum-safe pre-shared key can come from
                     <span className="ml-1 type-small">(informational — not simulated)</span>
                   </span>
                 </label>
                 {showQkdNote && (
                   <div className="type-small text-muted-foreground space-y-1 p-2 bg-muted/20 rounded border border-border">
-                    <p className="font-semibold text-foreground">Quantum-Safe PSK Distribution</p>
-                    <p>
-                      <span className="font-medium">QKD (Quantum Key Distribution)</span> — uses
-                      quantum optics (BB84, E91) to distribute symmetric key material over a
-                      dedicated optical channel. Eavesdropping disturbs the quantum state and is
-                      detectable. Requires dedicated QKD hardware and fibre links between peers; not
-                      suitable for internet-scale deployment.
+                    <p className="font-semibold text-foreground">
+                      Getting a post-quantum pre-shared key (PPK) to both peers
                     </p>
                     <p>
-                      <span className="font-medium">QRNG-seeded PSK</span> — a Quantum Random Number
-                      Generator (e.g. ID Quantique, QuintessenceLabs) produces entropy from a
-                      physical quantum source. The resulting key material is distributed out-of-band
-                      (courier, secure channel) and is computationally indistinguishable from QKD
-                      output to an adversary without the channel.
+                      This is about the RFC 8784 PPK in the options below, which is mixed into the
+                      IPsec keys. The ordinary PSK only proves who the peers are, so distributing it
+                      in a quantum-safe way does not protect recorded traffic. RFC 8784 leaves the
+                      distribution of the PPK outside IKEv2.
                     </p>
                     <p>
-                      <span className="font-medium">PQC-wrapped PSK (hybrid)</span> — the PSK is
-                      encapsulated under a post-quantum KEM (e.g. ML-KEM-768, HQC) over a standard
-                      IP network. Combines quantum-resistant confidentiality with scalable
-                      deployment. Governed by ETSI GS QKD 014 and NIST SP 800-227.
+                      <span className="font-medium">Out of band</span> — generate at least 256 bits
+                      with a good random number generator and carry the value to both gateways
+                      through a channel you already trust. A quantum random number generator is one
+                      possible entropy source; it does not solve the delivery.
                     </p>
-                    <p className="text-muted-foreground">
-                      NIST SP 800-227 (KEM recommendations) and ETSI GS QKD 014 cover these
-                      distribution models. In this simulation the PSK is entered manually — in
-                      production, inject it from your QKD appliance or PQC-wrapped key transport.
+                    <p>
+                      <span className="font-medium">QKD (Quantum Key Distribution)</span> —
+                      dedicated optical hardware gives both sites the same key material, and
+                      eavesdropping on the link is detectable. A gateway can fetch those keys over
+                      ETSI GS QKD 014, a REST interface for key delivery. It needs QKD equipment and
+                      a suitable link between the sites.
+                    </p>
+                    <p>
+                      <span className="font-medium">Wrapped with a post-quantum KEM</span> — send
+                      the PPK over an ordinary network protected by a key from ML-KEM. NIST SP
+                      800-227 gives recommendations for using KEMs; ETSI GS QKD 014 does not cover
+                      this case.
                     </p>
                   </div>
                 )}
@@ -5458,6 +5649,25 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                           Require the PPK: each peer refuses an IKE_SA that does not use it
                         </span>
                       </label>
+                      <div className="md:col-span-3 flex flex-wrap items-center gap-2">
+                        <Button
+                          variant="outline"
+                          className="text-xs"
+                          data-testid="vpn-ppk-random"
+                          onClick={() => {
+                            const value = randomPpk()
+                            setClientPpk(value)
+                            setServerPpk(value)
+                          }}
+                        >
+                          New random value for both peers
+                        </Button>
+                        <span className="type-small text-muted-foreground">
+                          The starting value is 256 random bits made in your browser. RFC 8784 calls
+                          at least 256 bits of entropy the strongest practice; a phrase you type has
+                          far less.
+                        </span>
+                      </div>
                       <p className="type-small text-muted-foreground md:col-span-3">
                         Leave a value empty to give that peer no PPK. With “require” chosen, a peer
                         without a value is refused: the peer that does hold the PPK insists on it.
@@ -5951,62 +6161,17 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           <BookOpen size={16} /> Related Standards
         </h2>
         <div className="flex flex-wrap gap-2 text-xs">
-          <Link
-            to="/library?ref=IETF%20RFC%207296"
-            className="text-primary hover:underline font-medium"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            RFC 7296 (IKEv2) →
-          </Link>
-          <Link
-            to="/library?ref=RFC%209370"
-            className="text-primary hover:underline font-medium"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            RFC 9370 (Multiple KE) →
-          </Link>
-          <Link
-            to="/library?ref=RFC-9242"
-            className="text-primary hover:underline font-medium"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            RFC 9242 (IKE_INTERMEDIATE) →
-          </Link>
-          <Link
-            to="/library?ref=draft-ietf-ipsecme-ikev2-mlkem-09"
-            className="text-primary hover:underline font-medium"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            draft-ietf-ipsecme-ikev2-mlkem →
-          </Link>
-          <Link
-            to="/library?ref=draft-ietf-ipsecme-ikev2-pqc-auth-12"
-            className="text-primary hover:underline font-medium"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            draft-ietf-ipsecme-ikev2-pqc-auth →
-          </Link>
-          <Link
-            to="/library?ref=FIPS%20203"
-            className="text-primary hover:underline font-medium"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            FIPS 203 (ML-KEM) →
-          </Link>
-          <Link
-            to="/library?ref=FIPS%20204"
-            className="text-primary hover:underline font-medium"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            FIPS 204 (ML-DSA) →
-          </Link>
+          {VPN_STANDARDS.map((std) => (
+            <Link
+              key={std.ref}
+              to={`/library?ref=${encodeURIComponent(std.ref)}`}
+              className="text-primary hover:underline font-medium"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {std.label} →
+            </Link>
+          ))}
         </div>
       </div>
 
@@ -6067,10 +6232,14 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       const all = await listSessions()
                       const rec = all.find((s) => s.id === row.id)
                       if (!rec) return
+                      // A loaded session starts from a clean slate: daemons still running, and
+                      // keys they hold, belong to the previous settings.
+                      handleReset()
                       setSelectedMode(rec.mode)
                       setAuthMode(rec.authMode)
                       setKemSize(rec.initiatorKemSize ?? 768)
                       setResponderKemSize(rec.responderKemSize ?? null)
+                      setIkeSuite(rec.ikeSuite ?? 'default')
                       setMtu(rec.mtu)
                       setAllowFragmentation(rec.allowFragmentation)
                       setActiveInitConfig(rec.strongswanConfInit)
@@ -6079,6 +6248,17 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       setActiveRespIpsec(rec.ipsecConfResp)
                       setClientPsk(rec.clientPsk)
                       setServerPsk(rec.serverPsk)
+                      setPpkEnabled(!!rec.ppk)
+                      setPpkRequired(!!rec.ppk?.required)
+                      if (rec.ppk) {
+                        setPpkId(rec.ppk.id)
+                        setClientPpk(rec.ppk.clientSecret)
+                        setServerPpk(rec.ppk.serverSecret)
+                      }
+                      setRekeyEnabled(rec.rekeySecs != null)
+                      if (rec.rekeySecs != null) setRekeySecs(rec.rekeySecs)
+                      setCompositeWrongCert(false)
+                      setCompositeWrongRespCert(false)
                       if (rec.initiatorCertPem && rec.responderCertPem) {
                         setCertData({
                           initCert: rec.initiatorCertPem,
@@ -6087,19 +6267,17 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                           respCkaId: rec.responderCkaId,
                         })
                       }
-                      if (rec.clientVariant.startsWith('ML-DSA-')) {
-                        setClientAlg('ML-DSA')
-                        setClientSize(rec.clientVariant.replace('ML-DSA-', ''))
-                      } else {
-                        setClientAlg('RSA')
-                        setClientClassAlg(rec.clientVariant)
+                      const client = parseAuthKeyLabel(rec.clientVariant)
+                      if (client) {
+                        setClientAlg(client.alg)
+                        if (client.size) setClientSize(client.size)
+                        if (client.classAlg) setClientClassAlg(client.classAlg)
                       }
-                      if (rec.serverVariant.startsWith('ML-DSA-')) {
-                        setServerAlg('ML-DSA')
-                        setServerSize(rec.serverVariant.replace('ML-DSA-', ''))
-                      } else {
-                        setServerAlg('RSA')
-                        setServerClassAlg(rec.serverVariant)
+                      const server = parseAuthKeyLabel(rec.serverVariant)
+                      if (server) {
+                        setServerAlg(server.alg)
+                        if (server.size) setServerSize(server.size)
+                        if (server.classAlg) setServerClassAlg(server.classAlg)
                       }
                       setSessionHistoryOpen(false)
                       setSavedSessionBanner(`Loaded session ${row.id.slice(-8)}`)

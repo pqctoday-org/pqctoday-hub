@@ -8,7 +8,7 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'vpn-ssh-pqc',
-  version: '1.0.2',
+  version: '1.1.0',
   lastReviewed: '2026-12-19',
   lastEdited: '2026-12-19',
 
@@ -47,6 +47,8 @@ export const content: ModuleContent = {
     getStandard('RFC 9867'),
     getStandard('draft-ietf-ipsecme-ikev2-downgrade-prevention'),
     getStandard('RFC-7427'),
+    // Cited by the CNSA 2.0 section and the workshop's CNSA 2.0 option
+    getStandard('draft-guthrie-cnsa2-ipsec-profile-06'),
     getStandard('draft-ietf-ipsecme-pq-hybrid-auth'),
     // Cited by the Rosenpass section (Classic McEliece under review).
     getStandard('BSI-Hinweise-zu-aktuellen-Entwicklungen-um-Classic-McEliece'),
@@ -70,6 +72,8 @@ export const content: ModuleContent = {
     getStandard('strongSwan-6-2-0-Release'), // ML-DSA and composite signatures in IKEv2
     getStandard('Libreswan-5-4-Release'), // ML-KEM-768 additional key exchange.
     getStandard('Rosenpass-0-2-3-Release'), // Rosenpass message sizes and primitives.
+    getStandard('ANSSI-PQC-SSH-Transition-v2'), // ANSSI-FT-116, advice on the SSHv2 transition
+    getStandard('X-509v3-ML-DSA-Certificates-for-the-Secure-Shell-SSH-Protoco'), // draft-rpe-ssh-x509-mldsa
   ],
 
   algorithms: [

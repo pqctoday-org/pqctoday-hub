@@ -556,14 +556,17 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
   {
     id: 'vpn-sim',
     description:
-      'Full IKEv2 handshake in WASM with PKCS#11 crypto routed through softhsmv3. Inspect live C_* calls, ECDH key exchange, and PSK authentication between initiator and responder.',
+      'Run real classical and post-quantum IKEv2 handshakes between two strongSwan peers in WASM, with PKCS#11 crypto in softhsmv3. Compare classical, hybrid and pure ML-KEM key exchange, authenticate with a pre-shared key or with ML-DSA, SLH-DSA, composite or RSA certificates, and add a post-quantum pre-shared key or a rekey.',
     algorithms: [
       'IKEv2',
       'ML-KEM-768',
       'ML-DSA-65',
       'SLH-DSA',
+      'Composite ML-DSA',
+      'RSA',
       'ECDH',
       'AES-256-CBC',
+      'AES-256-GCM',
       'HMAC-SHA2-256',
       'PKCS#11',
     ],
@@ -579,6 +582,12 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'ecdh',
       'wasm',
       'charon',
+      'ppk',
+      'rfc 8784',
+      'rekey',
+      'composite',
+      'slh-dsa',
+      'cnsa',
       'strongswan',
       'pqc',
       'hybrid',
@@ -587,7 +596,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: ['sab', 'threads', 'chromium'],
     intro: {
       whatYouWillDo:
-        'Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2.',
+        'Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2. Optionally add an RFC 8784 post-quantum pre-shared key, rekey the running tunnel, or switch to the CNSA 2.0 algorithms.',
       workedExample:
         'Select Hybrid with ML-KEM-768 and press Run IKEv2 exchange: the charon log tags IKE_SA_INIT, IKE_INTERMEDIATE and IKE_AUTH lines, the status turns to Tunnel Established, and Tunnel Statistics report Total Bytes, Round Trips and Quantum-Safe: KEX ✓.',
     },
@@ -599,7 +608,16 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     id: 'pqc-ssh-sim',
     description:
       'Compare byte sizes and timings from bundled modified OpenSSH handshake samples and modeled token-operation traces. Experimental PQC authentication requires matching peer and build support.',
-    algorithms: ['ML-KEM-768', 'X25519', 'ML-DSA-65', 'ssh-mldsa-65', 'PKCS#11'],
+    algorithms: [
+      'ML-KEM-768',
+      'X25519',
+      'ML-DSA-65',
+      'ssh-mldsa-65',
+      'SLH-DSA-SHA2-128s',
+      'ssh-mldsa44-ed25519',
+      'sntrup761x25519-sha512',
+      'PKCS#11',
+    ],
     icon: Terminal,
     moduleLink: '/learn/vpn-ssh-pqc',
     keywords: [
@@ -617,10 +635,10 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'mldsa65',
       'userauth',
     ],
-    requires: ['sab', 'threads', 'chromium'],
+    requires: ['chromium'],
     intro: {
       whatYouWillDo:
-        'Pick a PQC KEX (hybrid or pure ML-KEM) and an ML-DSA or SLH-DSA host key, press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.',
+        'Pick a PQC KEX (an ML-KEM or NTRU Prime hybrid, or ML-KEM alone) and a host key (ML-DSA, SLH-DSA, the hybrid ssh-mldsa44-ed25519 of OpenSSH 10.6, or a classical key), or use the CNSA 2.0 profile button. Press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.',
       workedExample:
         'With the default mlkem768x25519-sha256 + ssh-mldsa-65 a real OpenSSH handshake runs: the log reports host and user C_Sign sizes and auth time, and the comparison bars show host pubkey, signature and KEX share bytes.',
     },

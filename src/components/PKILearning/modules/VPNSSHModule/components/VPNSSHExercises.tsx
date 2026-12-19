@@ -4,12 +4,15 @@ import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import type { IKEv2Mode } from '../data/ikev2Constants'
 import type { SSHKexAlgorithm } from '../data/sshConstants'
+import type { VpnPreset } from '@/components/Playground/hsm/vpn/presets'
 import { TagChip, RoleButton } from '@/components/grammar'
 import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface SimulationConfig {
   step: number
   ikev2Mode?: IKEv2Mode
+  /** Options of the IKEv2 workshop this exercise opens with. */
+  vpnPreset?: VpnPreset
   sshKex?: SSHKexAlgorithm
 }
 
@@ -72,12 +75,12 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       id: 'ikev2-mldsa-cert',
       title: '4. ML-DSA Certificate Authentication in IKE_AUTH',
       description:
-        'Under Authentication choose Certificate (pubkey), keep ML-DSA on both peers, click Generate Certs, then Run IKEv2 exchange. The key exchange is hybrid; this exercise is about who signs.',
+        'Certificate authentication with ML-DSA-65 is already chosen for both peers. Click Generate Certs, then Run IKEv2 exchange. The key exchange is hybrid; this exercise is about who signs.',
       badge: 'Auth',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
         'Both certificates are made on the soft token, and each peer signs IKE_AUTH with ML-DSA through PKCS#11 (C_Sign). An ML-DSA-65 certificate carries a 1,952 B public key and a 3,309 B signature (FIPS 204), so IKE_AUTH grows to several kilobytes and becomes the message RFC 7383 has to fragment. Switch one peer to RSA and the panel warns that authentication is no longer fully quantum-safe.',
-      config: { step: 0, ikev2Mode: 'hybrid' },
+      config: { step: 0, ikev2Mode: 'hybrid', vpnPreset: 'ml-dsa' },
     },
     {
       id: 'ikev2-proposal-mismatch',
@@ -91,8 +94,63 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       config: { step: 0, ikev2Mode: 'hybrid' },
     },
     {
+      id: 'ikev2-ppk',
+      title: '6. A Post-Quantum Pre-Shared Key (RFC 8784)',
+      description:
+        'The key exchange here is classical ECP-256, and a required PPK is switched on with a random 256-bit value on both peers. Press Run IKEv2 exchange and read the proof panel. Then reset, change the server value and run it again.',
+      badge: 'PPK',
+      badgeColor: 'bg-primary/20 text-primary border-primary/50',
+      observe:
+        'Both daemons log USE_PPK in IKE_SA_INIT, PPK_ID (the log\'s short name for the PPK_IDENTITY notify) in IKE_AUTH, and "using PPK for PPK_ID". The IPsec keys now depend on the PPK, so they hold even though ECP-256 does not resist a quantum computer. The first IKE SA is not covered: peer identities and traffic selectors are only as safe as ECP-256. With two different values the responder cannot verify the AUTH payload and refuses.',
+      config: { step: 0, ikev2Mode: 'classical', vpnPreset: 'ppk' },
+    },
+    {
+      id: 'ikev2-slhdsa-cert',
+      title: '7. SLH-DSA Certificates: the Price of Hash-Based Signatures',
+      description:
+        'Certificate authentication with SLH-DSA-SHA2-128s is already chosen for both peers. Click Generate Certs, run the exchange, then compare IKE_AUTH with exercise 4.',
+      badge: 'Auth',
+      badgeColor: 'bg-warning/20 text-warning border-warning/50',
+      observe:
+        'One SLH-DSA-SHA2-128s signature is 7,856 B (FIPS 205), against 3,309 B for ML-DSA-65, and each peer sends two of them: one in its certificate and one in AUTH. IKE_AUTH splits into many fragments. What you gain is a signature that rests only on hash functions. The strongSwan 6.2.0 release notes do not list SLH-DSA, so this run uses support added to the workshop build.',
+      config: { step: 0, ikev2Mode: 'hybrid', vpnPreset: 'slh-dsa' },
+    },
+    {
+      id: 'ikev2-composite-cert',
+      title: '8. Composite Certificates: ML-DSA and ECDSA Together',
+      description:
+        'Both peers are set to composite ML-DSA-65 + ECDSA P-256. Generate the certificates and run the exchange. Then reset, tick "Give the responder a different certificate for the initiator" and repeat.',
+      badge: 'Auth',
+      badgeColor: 'bg-warning/20 text-warning border-warning/50',
+      observe:
+        'Each daemon reports the peer authenticated with MLDSA65_ECDSA_P256. A composite signature is accepted only if both halves verify, so forging it means breaking both algorithms. With the wrong certificate the exchange is refused. The certificate format is RFC 10073; using it in IKEv2 is still a working group draft (draft-ietf-ipsecme-pq-hybrid-auth).',
+      config: { step: 0, ikev2Mode: 'hybrid', vpnPreset: 'composite' },
+    },
+    {
+      id: 'ikev2-rekey',
+      title: '9. Rekey a Running Hybrid Tunnel',
+      description:
+        'The timed rekey is switched on. Run the exchange, wait about ten seconds after the tunnel comes up, and read the proof panel.',
+      badge: 'Rekey',
+      badgeColor: 'bg-success/20 text-success border-success/50',
+      observe:
+        'The IPsec SA is rekeyed first: new SPIs, but no key exchange payload, so its new keys still come from the same SK_d. Then the IKE SA is rekeyed with CREATE_CHILD_SA carrying ECP-256 and IKE_FOLLOWUP_KE carrying ML-KEM, which repeats the hybrid exchange. Run it again in classical mode and the follow-up round disappears.',
+      config: { step: 0, ikev2Mode: 'hybrid', vpnPreset: 'rekey' },
+    },
+    {
+      id: 'ikev2-cnsa2',
+      title: '10. The CNSA 2.0 Algorithm Set',
+      description:
+        'The CNSA 2.0 algorithms for IKE are already chosen: P-384 then ML-KEM-1024, AES-256-GCM, SHA-384 and ML-DSA-87 certificates. Generate the certificates and run the exchange. Then change the ML-KEM size to 768 and watch the checklist.',
+      badge: 'CNSA 2.0',
+      badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
+      observe:
+        'The charon log shows the selected proposal AES_GCM_16_256/PRF_HMAC_SHA2_384/ECP_384/KE1_ML_KEM_1024. P-384 is allowed in IKE_SA_INIT because ML-KEM-1024 there would exceed a typical path MTU. One line of the checklist always differs: this build negotiates AES-256-CBC with HMAC-SHA-256 for ESP, where the profile requires AES-256-GCM. Matching the algorithms is not compliance: the profile also has certificate and message rules that this workshop does not check.',
+      config: { step: 0, ikev2Mode: 'hybrid', vpnPreset: 'cnsa2' },
+    },
+    {
       id: 'ssh-classical',
-      title: '6. SSH Key Exchange (curve25519-sha256)',
+      title: '11. SSH Key Exchange (curve25519-sha256)',
       description:
         'Observe the classical SSH key exchange using X25519. Step through SSH_MSG_KEXINIT negotiation, KEX_ECDH_INIT, and KEX_ECDH_REPLY messages. Note the compact 32 B public keys.',
       badge: 'SSH',
@@ -103,7 +161,7 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
     },
     {
       id: 'ssh-mlkem',
-      title: '7. SSH with ML-KEM-768 Hybrid (OpenSSH 9.9+ / Default 10.0)',
+      title: '12. SSH with ML-KEM-768 Hybrid (OpenSSH 9.9+ / Default 10.0)',
       description:
         'Switch to mlkem768x25519-sha256, the ML-KEM-768 + X25519 hybrid KEX added in OpenSSH 9.9 (and made the default in OpenSSH 10.0). Compare the message sizes with the classical X25519 exchange.',
       badge: 'PQC',
@@ -114,7 +172,7 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
     },
     {
       id: 'ssh-host-key',
-      title: '8. Compare host key sizes in SSH key exchange',
+      title: '13. Compare host key sizes in SSH key exchange',
       description:
         "Select ssh-ed25519, then switch to ssh-mldsa44-ed25519 and ssh-mldsa-87 in the simulator. Inspect the server's key exchange reply message and the public key user authentication step, noting the public key and signature byte counts for each key type.",
       badge: 'Auth',
@@ -125,7 +183,7 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
     },
     {
       id: 'protocol-compare',
-      title: '9. Cross-Protocol Size Comparison',
+      title: '14. Cross-Protocol Size Comparison',
       description:
         'View the comprehensive comparison table across IKEv2, SSH, WireGuard, and TLS 1.3. Filter by protocol and mode to understand the relative impact of PQC on each protocol.',
       badge: 'Compare',

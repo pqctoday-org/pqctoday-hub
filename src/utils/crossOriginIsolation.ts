@@ -16,16 +16,19 @@
  *
  * WHAT NEEDS IT (checked 2026-09-23 by grepping for SharedArrayBuffer,
  * crossOriginIsolated and Atomics, and the WASM bundles in public/wasm):
- *   - strongSwan VPN simulation (strongswan_worker.js, wasm/strongswan) and the
- *     OpenSSH simulation (openssh_worker.js): /playground (vpn-sim,
- *     pqc-ssh-sim, /playground/hsm), and the VPN/SSH Learn module, which
- *     embeds the VPN panel.
+ *   - strongSwan VPN simulation (strongswan_worker.js, wasm/strongswan):
+ *     /playground (vpn-sim, /playground/hsm), and the VPN/SSH Learn module,
+ *     which embeds the VPN panel.
  *   - Workshop tools declaring `requires: ['sab']` in workshopRegistry
- *     (vpn-sim, pqc-ssh-sim, suci-flow, tpm-playground): /playground/<id>, and
+ *     (vpn-sim, suci-flow, tpm-playground): /playground/<id>, and
  *     the 5G Learn module, which embeds suci-flow.
  *   - The Python runtime's watchdog (services/python/pyRuntime, Atomics on a
  *     SharedArrayBuffer): /playground dev workbenches and /dev-gate.
  *   - /simulation, which embeds workshop tools and Learn modules.
+ * The OpenSSH simulation (openssh_worker.js) does not use SharedArrayBuffer:
+ * both its real and its modeled runs finish in a page that is not isolated
+ * (checked 2026-12-19). Its tool page is exempt, because the reload threw away
+ * a run started in the first seconds of a first visit.
  * OpenSSL, liboqs and softhsm WASM do not use SharedArrayBuffer, so e.g.
  * /openssl and /algorithms work without isolation and do not reload.
  * A drift-guard test (crossOriginIsolation.driftguard.test.ts) fails if a
@@ -41,6 +44,9 @@ export const COI_ROUTE_PREFIXES: readonly string[] = [
   '/learn/vpn-ssh-pqc',
 ]
 
+/** Exact routes under those prefixes that do not need it, so they never reload. */
+export const COI_EXEMPT_ROUTES: readonly string[] = ['/playground/pqc-ssh-sim']
+
 /** sessionStorage key: set once an isolation reload/navigation has been tried
  *  this session, so a browser that never becomes isolated cannot loop. The
  *  prerender script also sets it to keep captures reload-free. */
@@ -48,6 +54,7 @@ export const COI_RELOAD_KEY = 'coi-reload'
 
 export function routeNeedsCrossOriginIsolation(pathname: string): boolean {
   const p = pathname.replace(/\/+$/, '') || '/'
+  if (COI_EXEMPT_ROUTES.includes(p)) return false
   return COI_ROUTE_PREFIXES.some((x) => p === x || p.startsWith(`${x}/`))
 }
 
@@ -93,7 +100,8 @@ export function coiInlineGuardScript(): string {
   if (window.__HUB_RESETTING__) return;
   var prefixes = ${JSON.stringify(COI_ROUTE_PREFIXES)};
   var p = location.pathname.replace(/\\/+$/, '') || '/';
-  var needs = prefixes.some(function (x) { return p === x || p.indexOf(x + '/') === 0; });
+  var exempt = ${JSON.stringify(COI_EXEMPT_ROUTES)};
+  var needs = exempt.indexOf(p) < 0 && prefixes.some(function (x) { return p === x || p.indexOf(x + '/') === 0; });
   if (!needs || window.crossOriginIsolated !== false) return;
   if (!navigator.serviceWorker || sessionStorage.getItem(${JSON.stringify(COI_RELOAD_KEY)})) return;
   sessionStorage.setItem(${JSON.stringify(COI_RELOAD_KEY)}, '1');

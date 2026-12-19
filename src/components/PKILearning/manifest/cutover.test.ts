@@ -498,16 +498,22 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       // Release 4.229.0 (the Learn reader): every heading sits inside a section, new sections carry their
       // own id, and a section is named by its first heading. These are the whole lists for those lessons.
       ...readerSections4229,
-      // Three sourced IKEv2 sections added after that release, placed after the ML-KEM sections.
+      // Sections added after that release: sourced IKEv2 sections after the ML-KEM ones, one on SSH, and an OpenVPN section after WireGuard.
       'vpn-ssh-pqc': readerSections4229['vpn-ssh-pqc'].flatMap((s) =>
         s.id === 'pure-ml-kem-ikev2'
           ? [
               s,
               { id: 'ikev2-ppk', label: 'Post-Quantum Pre-Shared Keys (PPK)' },
+              { id: 'ikev2-rekey', label: 'Rekeying: The Exchange After the Handshake' },
               { id: 'ikev2-downgrade-prevention', label: 'Downgrade Prevention' },
+              { id: 'ikev2-cnsa2', label: 'The CNSA 2.0 Profile for IPsec' },
               { id: 'ikev2-who-ships', label: 'Who Ships Hybrid IKEv2 Today' },
             ]
-          : [s]
+          : s.id === 'ssh'
+            ? [s, { id: 'ssh-who-ships', label: 'Who Ships Post-Quantum SSH Today' }]
+            : s.id === 'wireguard'
+              ? [s, { id: 'openvpn', label: 'OpenVPN & PQC' }]
+              : [s]
       ),
       'pqc-governance': readerSections4229['pqc-governance'].map((s) =>
         s.id === 'kpi' ? { ...s, optional: true } : s
