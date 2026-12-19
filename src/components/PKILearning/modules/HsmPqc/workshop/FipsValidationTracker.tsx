@@ -125,9 +125,9 @@ export const FipsValidationTracker: React.FC = () => {
               cryptographic module against FIPS 140-3. Its certificate lists the approved algorithms
               the module uses, normally each backed by an algorithm certificate. As of{' '}
               {FIPS_VALIDATIONS_AS_OF},{' '}
-              <strong>several Level 3 HSM certificates list ML-KEM and ML-DSA as approved</strong>{' '}
-              (for example #5282, #5450, #5497, #5503, #5588). Many others list no PQC algorithm, so
-              read the approved-algorithm list and exact firmware version of the certificate.
+              <strong>six Level 3 HSM certificates list ML-KEM and ML-DSA as approved</strong>{' '}
+              (#5282, #5450, #5497, #5503, #5567, #5588). Many others list no PQC algorithm, so read
+              the approved-algorithm list and exact firmware version of the certificate.
             </p>
             <p>
               <strong className="text-foreground">CAVP</strong> validates individual algorithm

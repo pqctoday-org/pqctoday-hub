@@ -1358,14 +1358,15 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 3. Self-tests inside the module (FIPS 140-3 IG 10.3.A)
               </h4>
               <p className="text-xs text-muted-foreground">
-                IG 10.3.A (last modified 19 August 2026) sets when the self-tests run and what they
-                must cover. Timing, and what happens outside the approved mode:
+                IG 10.3.A (last modified 20 November 2026 in the 3 December 2026 IG) sets when the
+                self-tests run and what they must cover. Timing, and what happens outside the
+                approved mode:
               </p>
-              <LabQuote source="IG 10.3.A, p. 103">
+              <LabQuote source="IG 10.3.A, p. 107">
                 The requirements of this IG apply prior to the first operational use of the
                 cryptographic algorithm.
               </LabQuote>
-              <LabQuote source="IG 10.3.A, General Notes, p. 115">
+              <LabQuote source="IG 10.3.A, General Notes, p. 119">
                 GeneralNote8: For all algorithms that require a CAST (e.g., approved algorithms,
                 allowed algorithms with a claim of security as permitted by an IG, and legacy
                 algorithms per IG C.M), a CAST shall be performed prior to first time algorithm
@@ -1376,11 +1377,11 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 So firmware that runs ML-KEM or ML-DSA in a non-approved mode need not carry the
                 CASTs that a validated approved mode needs. For ML-KEM:
               </p>
-              <LabQuote source="IG 10.3.A, item 14, p. 110">
+              <LabQuote source="IG 10.3.A, item 14, p. 114">
                 if the module implements ML-KEM encapsulation, the module shall have a CAST for the
                 ML-KEM encapsulation mechanism.
               </LabQuote>
-              <LabQuote source="IG 10.3.A, item 14, Note21, p. 111">
+              <LabQuote source="IG 10.3.A, item 14, Note21, p. 115">
                 The ML-KEM decapsulation CASTs shall cover both the implicit rejection and (unnamed)
                 non-rejection paths.
               </LabQuote>
@@ -1388,13 +1389,13 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 For ML-DSA signing, the CAST may use either variant from the hedged-signing section
                 above:
               </p>
-              <LabQuote source="IG 10.3.A, item 15, p. 111">
+              <LabQuote source="IG 10.3.A, item 15, p. 115">
                 if the module implements digital signature generation, the module shall have an
                 ML-DSA digital signature generation CAST for either the &lsquo;hedged&rsquo; or
                 &lsquo;deterministic&rsquo; algorithm (per FIPS 204 Section 5.2).
               </LabQuote>
               <p className="text-xs text-muted-foreground">For LMS:</p>
-              <LabQuote source="IG 10.3.A, item 5, p. 106">
+              <LabQuote source="IG 10.3.A, item 5, p. 110">
                 If the module implements LMS signature generation then it shall also implement key
                 generation and shall have CASTs for both LMS signature generation and key
                 generation.
@@ -1402,12 +1403,12 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               <p className="text-xs text-muted-foreground">
                 A key pair the HSM generates is also tested once, by a PCT, which is not a CAST:
               </p>
-              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 115">
+              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 119">
                 Though not a CAST, a pairwise consistency test (PCT) shall be conducted for every
                 generated public and private key pair for the applicable approved algorithm (per
                 ISO/IEC 19790:2012 Section 7.10.3.3).
               </LabQuote>
-              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 116">
+              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 120">
                 For key pairs generated for use with approved KEMs in FIPS 203, the PCT (described
                 by the tester in TE10.35.01) shall consist of applying the encapsulation key ek to
                 encapsulate a shared secret K leading to ciphertext c, and then applying
@@ -1418,17 +1419,17 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 An HSM that stores a seed and rebuilds the key pair from it later is covered by a
                 separate sentence:
               </p>
-              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 116">
+              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 120">
                 For key pairs generated from stored seeds per FIPS 203 (section 3.3) or FIPS 204
                 (section 3.6.3), a PCT is only required to be performed on the key pair prior to the
                 first exportation of the seed or key pair or prior to the first operational use of
                 the key pair after the seed has been generated within the module.
               </LabQuote>
               <p className="text-xs text-muted-foreground">
-                For an approved ML-KEM, IG D.S (last modified 9 April 2026) ties the algorithm
+                For an approved ML-KEM, IG D.S (last modified 20 November 2026) ties the algorithm
                 certificate to the module checks:
               </p>
-              <LabQuote source="IG D.S, CAVP testing, Scenario 1, p. 225">
+              <LabQuote source="IG D.S, CAVP testing, Scenario 1, p. 229">
                 ML-KEM shall be CAVP tested via &lsquo;ML-KEM EncapDecap&rsquo; for all implemented
                 parameter sets (ML-KEM-1024, ML-KEM-512, ML-KEM-768) and functions (Decapsulation,
                 Encapsulation). The module shall implement the encapsulation and decapsulation key
@@ -1441,12 +1442,12 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 4. Adding PQC to a validated HSM: which submission?
               </h4>
               <p className="text-xs text-muted-foreground">
-                The FIPS 140-3 CMVP Management Manual (version 2.7, 9 April 2026) decides how a
-                changed module is submitted. It lists twelve submission scenarios (section 7.1),
-                among them the full submission (FS) and several revalidation routes. The starting
-                point:
+                The FIPS 140-3 CMVP Management Manual (version 2.8, 20 November 2026) decides how a
+                changed module is submitted. It lists thirteen submission scenarios (section 7.1,
+                adding Minor Administrative Correction, EDIT, at 7.1.14), among them the full
+                submission (FS) and several revalidation routes. The starting point:
               </p>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1, p. 50">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1, p. 50">
                 An updated version of a previously validated cryptographic module can be considered
                 for a revalidation rather than a full validation depending on the extent of the
                 modifications from the previously validated version of the module.
@@ -1454,7 +1455,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               <p className="text-xs text-muted-foreground">
                 If no revalidation scenario fits, the module is treated as new:
               </p>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1.2, p. 52">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1.2, p. 52">
                 If modifications are made to hardware, software, or firmware components that do not
                 meet any of the below revalidation criteria, then the cryptographic module shall be
                 considered a new module and shall undergo a full validation testing by a CSTL and
@@ -1465,28 +1466,28 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 for algorithms that became CAVP-testable after validation, and Common
                 Vulnerabilities and Exposures (CVE) is for security fixes:
               </p>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1.6, p. 55">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1.6, p. 55">
                 Code or configuration changes are not permitted under this revalidation scenario.
               </LabQuote>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1.11, p. 60">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1.11, p. 60">
                 Changes shall not introduce new features or cryptography
               </LabQuote>
               <p className="text-xs text-muted-foreground">
                 The scenario that allows security-relevant changes is Update (UPDT), up to a limit:
               </p>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1.10, pp. 58-59">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1.10, pp. 58-59">
                 An updated cryptographic module can be considered in this scenario if less than a
                 30% of security changes were made to the module. Security changes include impacts
                 to: approved / allowed security functions/algorithms, SSPs, approved security
                 services, self-tests, and security states within the FSM. None of these, assessed
                 individually, can exceed 30% of changes.
               </LabQuote>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1.10, p. 59">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1.10, p. 59">
                 The CMVP upon review, may determine that the changes are &gt;30% and shall be
                 submitted as an FS.
               </LabQuote>
               <p className="text-xs text-muted-foreground">
-                The Manual&apos;s summary table (section 7.1.14, p. 65) gives UPDT a new certificate
+                The Manual&apos;s summary table (section 7.1.15, p. 66) gives UPDT a new certificate
                 and a new sunset date, requires the latest guidance, and requires CAVP testing and,
                 where IG 9.3.A applies, entropy source validation (ESV) testing (not sourced in the
                 Library). Adding ML-KEM, ML-DSA or SLH-DSA changes the approved algorithms, the

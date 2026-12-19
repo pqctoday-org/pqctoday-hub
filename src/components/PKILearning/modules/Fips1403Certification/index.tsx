@@ -22,7 +22,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Boundary, target level, entropy architecture, evidence, CMVP route and procurement claim for adding ML-KEM and ML-DSA to the fictional Orrin N7 HSM across four deployments, scored for fit and not for height, followed by a check of whether a fictional software-module record covers a different deployment.',
       limits:
-        'The product, the module record and the rubric are fixed teaching content, and the verdicts are planning classifications, not CMVP determinations. The basis is the CMVP Management Manual v2.7 and the FIPS 140-3 Implementation Guidance of 19 August 2026, as of 24 September 2026.',
+        'The product, the module record and the rubric are fixed teaching content, and the verdicts are planning classifications, not CMVP determinations. The basis is the CMVP Management Manual v2.8 (20 November 2026) and the FIPS 140-3 Implementation Guidance of 3 December 2026.',
       withYourTools:
         "For a module you plan to rely on, open its entry in the CMVP validated modules search, then compare the tested operational environments and the Security Policy's boundary description with your actual deployment.",
     },

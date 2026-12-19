@@ -285,7 +285,7 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
       }
     }
     lines.push(
-      `Basis: CMVP Management Manual v2.7 and FIPS 140-3 IG of 19 August 2026, as of ${FIPS_AS_OF_LABEL}.`,
+      `Basis: CMVP Management Manual v2.8 (20 November 2026) and FIPS 140-3 IG of 3 December 2026 (baseline read ${FIPS_AS_OF_LABEL}; cohort and guidance rechecked December 2026).`,
       'Practitioner orientation — not laboratory training.'
     )
     return lines.join('\n')

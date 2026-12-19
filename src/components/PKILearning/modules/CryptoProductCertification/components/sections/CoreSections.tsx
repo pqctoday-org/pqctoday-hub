@@ -469,15 +469,59 @@ export const ScopeBeforeLevel = () => {
 
       <Callout tone="warning" title="The multi-tenant cloud trap">
         <p>
-          “Our cloud HSM service is FIPS 140-3 Level 3 validated” is almost always too broad. What
-          can be validated is the <em>module</em> the service runs on. The service wrapper, the SDK,
-          tenant onboarding and the provider’s front end are outside it. A truthful claim reads:{' '}
-          <em>
-            “uses {ANCHOR_SCENARIO.name} module firmware {baseline?.firmware}, validated under
-            certificate #…, in approved mode”
-          </em>{' '}
-          — and the customer then checks that its tenant partition runs that firmware in that mode.
+          “Our cloud HSM service is FIPS 140-3 Level 3 validated” is almost always too broad: only
+          the <em>cryptographic module</em> inside the service can be validated, while the cloud
+          control plane, client SDK, tenant onboarding and front-end servers sit outside it.
+          Separate four distinct cloud deployment models before reading any certificate:
         </p>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5">
+          <li>
+            <strong>1a. Single-tenant Cloud HSM cluster or instance</strong> (such as{' '}
+            <em>AWS CloudHSM</em>, <em>Azure Cloud HSM</em> — Microsoft’s successor to retiring{' '}
+            <em>Azure Dedicated HSM</em>, supported through 31 July 2028 — or{' '}
+            <em>Google Cloud single-tenant HSM</em>): the customer controls a single-tenant HSM
+            cluster or customer-specific security domain (confirm in writing whether the underlying
+            physical HSM hardware is unshared, because “single-tenant” alone does not prove
+            dedicated physical hardware). <strong>Record check:</strong> <em>AWS CloudHSM</em> pages
+            conflict on ML-DSA in FIPS mode while citing Marvell LS2 certificate #4703
+            (classical-only; ML-DSA and ML-KEM marked non-compliant) — ask AWS in writing whether
+            your cluster runs Marvell’s separate PQC-approved #5588 firmware (16 November 2026) or
+            #4703 firmware.
+          </li>
+          <li>
+            <strong>1b. Single-tenant security domain on shared HSM hardware</strong> (such as{' '}
+            <em>Azure Managed HSM</em>): each customer gets a dedicated security domain running on
+            physical HSM hardware shared across Managed HSM instances (no PQC key types documented
+            yet).
+          </li>
+          <li>
+            <strong>2. Partitioned multi-tenant HSM-as-a-service</strong> (the{' '}
+            <em>{ANCHOR_SCENARIO.name}</em> cloud teaching model, where <code>network-service</code>{' '}
+            terminates outer TLS on front-end servers; real-world examples include{' '}
+            <em>Thales Luna Cloud HSM</em>): tenants share physical HSMs via firmware partitions.
+            Check the module’s active certificate and firmware (for example{' '}
+            <em>
+              “uses {ANCHOR_SCENARIO.name} module firmware {baseline?.firmware}, validated under
+              certificate #…, in approved mode”
+            </em>
+            ), whether the service adds a{' '}
+            <strong>second partition-terminated encrypted channel</strong> inside outer front-end
+            TLS (a buyer capability check, not a FIPS requirement, and outside the FIPS boundary
+            unless the Security Policy includes it), and who holds module-level master officer
+            authority.
+          </li>
+          <li>
+            <strong>3. Multi-tenant Cloud KMS backed by an HSM fleet</strong> (such as{' '}
+            <em>AWS KMS</em>, <em>Google Cloud KMS</em>, or <em>Azure Key Vault Premium</em>):
+            customers hold no HSM partition or PKCS#11 session; tenant isolation lives in cloud IAM
+            and the KMS control plane outside the HSM boundary. <strong>Record check:</strong>{' '}
+            <em>AWS KMS</em> documents ML-DSA keys and signing in FIPS 140-3 Level 3 HSMs while CMVP
+            #4884 lists classical algorithms only (AWS-LC #5314 for ML-KEM and #5595 / #5596 for
+            ML-KEM and ML-DSA are separate Level 1 software modules); <em>Google Cloud KMS</em>{' '}
+            offers PQC at the software protection level only while citing Historical FIPS 140-2
+            Level 3 (#4399) for Cloud HSM classical keys.
+          </li>
+        </ul>
       </Callout>
 
       <H3>Versions are part of the scope</H3>

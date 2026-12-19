@@ -222,6 +222,22 @@ describe('BoundaryDrawer step (RTL)', () => {
       />
     )
     expect(screen.getByText(/Says nothing about:/).parentElement).toHaveTextContent(/Client SDK/)
+    expect(screen.getByText('A coherent boundary')).toBeInTheDocument()
+  })
+
+  it('keeps the coherent-boundary banner on cloud FIPS while explaining partition scope limits', () => {
+    renderStep(
+      <BoundaryDrawer
+        config={{
+          lens: 'fips',
+          deployment: 'cloud',
+          inside: ['appliance-hardware', 'firmware', 'crypto-library', 'tenant-partition'],
+        }}
+      />
+    )
+    expect(screen.getByText('A coherent boundary')).toBeInTheDocument()
+    expect(screen.getByText(/has no FIPS level of its own/)).toBeInTheDocument()
+    expect(screen.getByText(/CN_DELETE_PARTITION/)).toBeInTheDocument()
   })
 })
 

@@ -1112,9 +1112,9 @@ export const CAPSTONE_BOUNDARY_DECISIONS: readonly WorkedBoundaryDecision[] = [
     lens: 'fips',
     component: 'tenant-partition',
     selected: true,
-    why: 'Inside: partition enforcement is implemented by the firmware; an omitted isolation function must not be claimed validated.',
+    why: 'Inside: security-relevant firmware inside the hardware enclosure enforces partition roles and SSP access rules (ISO/IEC 19790 §7.2, §7.4, §7.9); a partition gets no separate FIPS grade, and organizational custody or partition-scoped erasure must still be checked in the Security Policy.',
     contrary:
-      'Excluding tenant-partition enforcement removes the sample isolation function from scope; tenant isolation cannot then be inferred from the record.',
+      'Excluding tenant-partition enforcement removes security-relevant firmware inside the enclosure from scope unless justified as an excluded component; tenant separation cannot then be inferred from the record.',
   },
   {
     cell: 'boundaries.cc[client-sdk]',

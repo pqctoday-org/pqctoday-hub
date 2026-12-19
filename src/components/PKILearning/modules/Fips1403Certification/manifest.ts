@@ -34,7 +34,7 @@ const manifest: ModuleManifest = {
     { id: 'fips-acvp-bridge', label: 'Algorithm validation is not the certificate' },
     { id: 'fips-automation', label: 'Automating validation: algorithms, entropy, then the module' },
     { id: 'fips-landscape', label: 'Today’s landscape and the 2026 horizon' },
-    { id: 'fips-route-table', label: 'CMVP submission routes (Manual v2.7)', optional: true },
+    { id: 'fips-route-table', label: 'CMVP submission routes (Manual v2.8)', optional: true },
   ],
   workshopSteps: [
     { id: 'fips-level-planner', label: 'Level and boundary planner' },

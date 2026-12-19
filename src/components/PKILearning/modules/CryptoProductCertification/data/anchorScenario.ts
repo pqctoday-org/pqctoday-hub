@@ -95,9 +95,10 @@ export const ANCHOR_COMPONENT_DETAILS: Record<AnchorComponentId, AnchorComponent
   'network-service': {
     id: 'network-service',
     summary:
-      'The TLS API front end, request router and cluster manager that accept client connections and pass them to an HSM.',
+      'The outer TLS API front end, request router and cluster manager that terminate client connections and forward commands to an HSM.',
     appliance: 'The appliance’s management processor, outside the tamper-responsive enclosure',
-    cloud: 'The provider’s front-end servers, outside every HSM',
+    cloud:
+      'The provider’s front-end servers, outside every HSM (where outer client TLS terminates unless a separate partition-terminated channel is added)',
   },
   'appliance-hardware': {
     id: 'appliance-hardware',
@@ -123,9 +124,9 @@ export const ANCHOR_COMPONENT_DETAILS: Record<AnchorComponentId, AnchorComponent
   'tenant-partition': {
     id: 'tenant-partition',
     summary:
-      'A logical partition that gives each tenant its own keys, roles and audit log, enforced by the firmware.',
+      'A logical partition that gives each tenant its own keys, roles and audit log, enforced by firmware inside the HSM enclosure (with no FIPS level of its own).',
     appliance: 'Optional (one customer, several partitions)',
-    cloud: 'One or more per cloud tenant',
+    cloud: 'One or more per cloud tenant on shared HSM hardware',
   },
 }
 

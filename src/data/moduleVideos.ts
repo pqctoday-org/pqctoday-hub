@@ -200,28 +200,6 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
       { startSeconds: 1169, title: 'Server Configs, Probing Live Endpoints, and Next Steps' },
     ],
   },
-  'crypto-product-certification': {
-    youtubeId: 'p1nk7puOHeg',
-    title: 'Product Certification Fundamentals: FIPS 140-3, Common Criteria, EUCC & PCI',
-    summary:
-      'Comparing FIPS 140-3, Common Criteria, EUCC, and PCI PTS HSM boundaries, CAVP pre-checks, PQC migration rules, and evidence packages.',
-    durationSeconds: 1270,
-    chapters: [
-      { startSeconds: 0, title: 'Four schemes, four different questions' },
-      { startSeconds: 162, title: 'Step 1 · Which scheme answers the question?' },
-      { startSeconds: 316, title: 'Scope before level and reading real records' },
-      { startSeconds: 435, title: 'Step 2 · Draw the certification boundary' },
-      { startSeconds: 533, title: 'Vectors, parameter coverage, entropy and side channels' },
-      { startSeconds: 690, title: 'Hybrid versus standalone across FIPS, EUCC and NIAP' },
-      { startSeconds: 837, title: 'Optional Step 4 · PQC change analyzer and platform moves' },
-      { startSeconds: 961, title: 'Deadlines, scheme clocks and the two-lane release train' },
-      {
-        startSeconds: 1110,
-        title: 'Optional Step 5 · Evidence exchange and who stands behind a claim',
-      },
-      { startSeconds: 1184, title: 'Step 3 · One product, four markets and ongoing watch' },
-    ],
-  },
   'arch-quantum-impact': {
     youtubeId: 'mjJsdUGXbTA',
     title: 'Architecture & Quantum Impact: Blast Radius, Strangler Fig & Trust Hardware',

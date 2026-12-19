@@ -411,9 +411,9 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
   {
     id: 'cert-shared-cmvp-routes-manual-v2-7',
     claim:
-      'Crypto Product Certification: CMVP revalidation route conditions (ALG, UPDT 30% per category, CVE, TRNS, INTU) quoted from Management Manual v2.7 (9 April 2026)',
+      'Crypto Product Certification: CMVP revalidation route conditions (ALG, UPDT 30% per category, CVE, TRNS, INTU) checked against Management Manual v2.8 (20 November 2026)',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-19',
     recheck:
       'https://csrc.nist.gov/csrc/media/Projects/cryptographic-module-validation-program/documents/fips%20140-3/FIPS-140-3-CMVP%20Management%20Manual.pdf',
   },

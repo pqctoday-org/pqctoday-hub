@@ -90,17 +90,21 @@ export interface HybridPositionRow {
   sources: StandardRef[]
 }
 
-/** Date both the scheme-position table and the hybrid table were last checked against their sources. */
+/** Baseline date the scheme-position and hybrid tables were checked against their sources (later-updated FIPS and EUCC ACM v3 rows carry their own December 2026 dates). */
 export const PQC_POSITIONS_AS_OF = '22 October 2026'
+
+/** Retrieval date of the Hub's verified CMVP Level 3 PQC HSM cohort (`compliance-data.json`). */
+export const PQC_LEVEL3_COHORT_AS_OF = '13 December 2026'
 
 export const HYBRID_POSITIONS: HybridPositionRow[] = [
   {
     scheme: 'FIPS 140-3 (US)',
     keyEstablishment:
-      'ML-KEM alone is approved. A hybrid is allowed only under conditions: an approved key combiner, and a fixed list of combinations the module enforces (for example X25519MLKEM768), not arbitrary pairings.',
+      'ML-KEM alone is approved. A hybrid is allowed only under conditions: an approved key combiner (an SP 800-56C KDF such as HKDF, TLS 1.3 KDF CVL in the TLS 1.3 protocol context per IG 2.4.B, or SP 800-133 §6.3 for approved-only keys), and a fixed list of combinations the module enforces (for example X25519MLKEM768 under RFC 10024), not arbitrary pairings.',
     signatures:
       'ML-DSA and SLH-DSA are approved on their own. The Implementation Guidance has no hybrid-signature scenario.',
-    sourceNote: 'IG D.S, Scenarios 1 and 2 (IG last updated 19 August 2026)',
+    sourceNote:
+      'IG D.S, Scenarios 1 and 2 (last modified 20 November 2026; IG updated 3 December 2026)',
     sources: [SHARED_SOURCES.ig],
   },
   {
@@ -175,7 +179,7 @@ export const PQC_SOFTWARE_CHANGES: ImpactItem[] = [
   },
   {
     change: 'Updated power-up and conditional self-tests, pairwise-consistency behaviour',
-    why: 'FIPS 140-3 Implementation Guidance 10.3.A covers PQC self-tests, including a 19 August 2026 note on stored seeds.',
+    why: 'FIPS 140-3 Implementation Guidance 10.3.A (last modified 20 November 2026) covers PQC self-tests, including the stored-seed PCT rule introduced on 19 August 2026.',
   },
   {
     change: 'New entropy and random-bit consumption patterns',
@@ -230,7 +234,7 @@ export const PQC_HARDWARE_CHANGES: ImpactItem[] = [
   },
   {
     change: 'Physical boundary and composition evidence when PQC runs in a coprocessor or FPGA',
-    why: 'FIPS 140-3 IG 2.3.B allows multiple disjoint sub-chip cryptographic subsystems on one certificate only when Management Manual §7.8 is met (27 February 2026).',
+    why: 'FIPS 140-3 IG 2.3.B (last modified 3 December 2026) allows multiple disjoint sub-chip cryptographic subsystems on one certificate only when Management Manual §7.8 is met.',
   },
   {
     change: 'Performance and availability under HSM transaction loads',
@@ -250,8 +254,7 @@ export interface SchemePqcRow {
 export const PQC_SCHEME_TABLE: SchemePqcRow[] = [
   {
     scheme: 'FIPS 140-3',
-    current:
-      'FIPS 203, 204 and 205 are approved. The Implementation Guidance covers PQC self-tests (10.3.A), KEMs and hybrid KEMs (D.S) and hybrid modules (1.B). Four active Level 3 certificates approve ML-KEM and ML-DSA: #5282, #5450, #5497 and #5503 (checked on the CMVP certificate pages).',
+    current: `FIPS 203, 204 and 205 are approved. The Implementation Guidance (updated 3 December 2026) covers PQC self-tests (10.3.A), KEMs and hybrid KEMs (D.S, updated 20 November 2026) and hybrid modules (1.B). Six active Level 3 certificates approve ML-KEM and ML-DSA as of ${PQC_LEVEL3_COHORT_AS_OF}: #5282, #5450, #5497, #5503, #5567 and #5588 (checked against CMVP certificate records).`,
     currentSources: [
       SHARED_SOURCES.fips203,
       SHARED_SOURCES.fips204,
@@ -259,7 +262,7 @@ export const PQC_SCHEME_TABLE: SchemePqcRow[] = [
       SHARED_SOURCES.cmvpValidated,
     ],
     planning:
-      'Executive Order 14412 §6(b) directs NIST to revise the CMVP’s processes within 180 days (≈ 19 December 2026); what the revision will contain is unknown. SP 1800-40B, an Initial Public Draft, demonstrates automated first submissions.',
+      'Executive Order 14412 §6(b) directed NIST to revise the CMVP’s processes within 180 days of 22 June 2026 (19 December 2026); as of 19 December 2026 no public CMVP process overhaul has been issued beyond Management Manual v2.8 (20 November 2026). SP 1800-40B, an Initial Public Draft, demonstrates automated first submissions.',
     planningSources: [SHARED_SOURCES.eo14412, SHARED_SOURCES.sp180040b],
   },
   {
@@ -557,9 +560,9 @@ export const SCHEME_CLOCKS: SchemeClock[] = [
   {
     id: 'eo-14412-cmvp',
     scheme: 'FIPS 140-3 / CMVP',
-    when: '≈ 19 December 2026',
+    when: '19 December 2026 (180-day mark)',
     isoDate: '2026-12-19',
-    what: 'Executive Order 14412 §6(b): “Within 180 days … revise the processes used by the Cryptographic Module Validation Program to accelerate validations of cryptographic modules.” A directive with a due date — it has not changed the CMVP yet, and its content is unknown.',
+    what: 'Executive Order 14412 §6(b) (signed 22 June 2026): “Within 180 days … revise the processes used by the Cryptographic Module Validation Program to accelerate validations of cryptographic modules.” The 180-day mark arrived on 19 December 2026 with no public CMVP process overhaul announced yet — plan against Management Manual v2.8 until NIST publishes revised procedures.',
     sources: [SHARED_SOURCES.eo14412],
   },
   {
@@ -793,7 +796,7 @@ export const CHANGE_CASES: ChangeCase[] = [
       'Combining mechanisms is a new service with its own guidance — and under EUCC the applicable ACM v3 asks for lattice mechanisms to be combined with a classical one.',
     fips: {
       affected:
-        'Hybrid-KEM guidance (IG D.S Scenario 2, 9 April 2026); services; the Security Policy.',
+        'Hybrid-KEM guidance (IG D.S Scenario 2, last modified 20 November 2026); services; the Security Policy.',
       candidates: 'UPDT or FS.',
     },
     cc: {
@@ -816,7 +819,7 @@ export const CHANGE_CASES: ChangeCase[] = [
       'A change to how a sensitive parameter is represented and protected. Under the CMVP it is security-relevant but narrow. Under Common Criteria and EUCC it may be treated as a cryptographic-implementation change, which ENISA’s continuity scenarios class as major.',
     fips: {
       affected:
-        'SSP definitions, storage and zeroisation; self-tests (IG 10.3.A includes a 19 August 2026 note on stored seeds).',
+        'SSP definitions, storage and zeroisation; self-tests (IG 10.3.A, last modified 20 November 2026, includes the stored-seed PCT rule).',
       candidates: 'UPDT is the natural candidate; SSPs are one of the five categories.',
     },
     cc: {

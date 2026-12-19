@@ -57,6 +57,7 @@ export const content: ModuleContent = {
 
     // ── Common Criteria / CCRA (Path B) ──
     getStandard('CCMC-2023-04-001-CC2022-Transition-Policy'),
+    getStandard('CCMC-011-CCRA-EUCC-Coexistence'),
     getStandard('CCDB-014-Assurance-Continuity-v3-1'),
     getStandard('COMMON-CRITERIA'), // also the term key above the scheme table (Security Target, Protection Profile)
     getStandard('CC-2022-PART2'),
@@ -74,7 +75,9 @@ export const content: ModuleContent = {
     getStandard('ENISA-EUCC-Assurance-Continuity-Change-Scenarios'), // new-platform section
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('eIDAS-2-Regulation'),
+    getStandard('CIR-EU-2025-1567-Remote-QSCD-Management'),
     getStandard('ANSSI-CC-PP-2016-05-EN-419221-5'),
+    getStandard('ANSSI-CC-PP-2018-02-EN-419241-2'),
     getStandard('BSI-CC-PP-0084-V2-2026'),
 
     // ── PCI (Path D; public documents only, plan r2 D4) ──
