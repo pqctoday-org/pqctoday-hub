@@ -733,7 +733,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 <Link to="/learn/mls-group-messaging" className="text-primary underline">
                   MLS Group Messaging
                 </Link>{' '}
-                module). Its post-quantum cipher suites (draft-ietf-mls-pq-ciphersuites-07) have
+                module). Its post-quantum cipher suites (draft-ietf-mls-pq-ciphersuites-08) have
                 been sent to the IESG with a request for publication.
               </li>
               <li>

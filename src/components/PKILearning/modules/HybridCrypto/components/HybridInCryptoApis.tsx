@@ -114,14 +114,15 @@ const MATRIX: MatrixRow[] = [
     ],
   },
   {
-    name: 'Bouncy Castle Java 1.86',
+    name: 'Bouncy Castle Java 1.87',
     pure: 'ML-KEM, ML-DSA, SLH-DSA and more',
     tls: 'All three groups in the BCJSSE default list',
-    kemApi: 'Composite ML-KEM (experimental); X-Wing in the lightweight API',
+    kemApi:
+      'Composite ML-KEM and X-Wing in the BC provider, both from Internet-Drafts (KEM services on Java 21 and later)',
     sigApi: 'Composite ML-DSA (18 combinations)',
     sources: [
       { label: 'release notes', refId: 'BouncyCastle-Java-Release-Notes' },
-      { label: '1.86', refId: 'BouncyCastle-Java-1-86-Release' },
+      { label: '1.87', refId: 'BouncyCastle-Java-1-87-Release' },
       { label: 'specifications', refId: 'BouncyCastle-Java-Specifications' },
     ],
   },
@@ -129,8 +130,8 @@ const MATRIX: MatrixRow[] = [
     name: 'Windows CNG and SChannel (Windows 11 24H2/25H2, Server 2025)',
     pure: 'ML-KEM, ML-DSA (GA November 2025)',
     tls: 'All three groups, not enabled by default',
-    kemApi: 'Composite-ML-KEM (GA July 2026)',
-    sigApi: 'Composite-ML-DSA, four ECDSA sets (GA July 2026)',
+    kemApi: 'Composite-ML-KEM (available since July 2026)',
+    sigApi: 'Composite-ML-DSA, four ECDSA sets (available since July 2026)',
     sources: [
       { label: 'PQC APIs GA', refId: 'Microsoft-PQC-APIs-GA-2025' },
       { label: 'composites', refId: 'Microsoft-Windows-PQ-Composite-Features-2026' },
@@ -202,7 +203,7 @@ const MATRIX: MatrixRow[] = [
   {
     name: 'rustls 0.23 (aws-lc-rs provider)',
     pure: 'ML-KEM groups; ML-DSA certificates',
-    tls: 'X25519MLKEM768 preferred by default; SecP256r1MLKEM768 opt-in',
+    tls: 'X25519MLKEM768 preferred by default; SecP256r1MLKEM768 and, since 0.23.49, SecP384r1MLKEM1024 opt-in',
     kemApi: NOT_OFFERED,
     sigApi: NOT_OFFERED,
     sources: [
@@ -233,7 +234,7 @@ const MATRIX: MatrixRow[] = [
   {
     name: 'liboqs 0.17 / oqs-provider 0.12',
     pure: 'ML-KEM, ML-DSA, SLH-DSA and more',
-    tls: 'Hybrid groups offered; on OpenSSL 3.5+ OpenSSL’s own are used',
+    tls: 'Hybrid groups offered; on OpenSSL 3.5+ OpenSSL’s own are used. Supports OpenSSL 4.0.3 or lower',
     kemApi: NOT_OFFERED,
     sigApi:
       'Its own hybrid signature algorithms (classical prefix, such as p256_); the experimental composite integration was removed',
@@ -373,7 +374,7 @@ export const HybridInCryptoApis: React.FC = () => (
       <div className="space-y-2">
         <h3 className="type-block-title flex items-center gap-2">
           <Table2 size={16} className="text-primary" />
-          Which libraries and APIs offer what (1 November 2026)
+          Which libraries and APIs offer what (19 December 2026)
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-xs" data-testid="crypto-api-matrix">
@@ -411,7 +412,7 @@ export const HybridInCryptoApis: React.FC = () => (
         </div>
         <p className="type-small text-muted-foreground italic">
           &ldquo;Not offered&rdquo; means the project&apos;s release notes and documentation list no
-          such algorithm as of 1 November 2026. The TLS groups are those of RFC 10024:
+          such algorithm as of 19 December 2026. The TLS groups are those of RFC 10024:
           X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024. The Migrate catalog shows the
           same information per product.
         </p>
