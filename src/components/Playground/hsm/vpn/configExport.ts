@@ -122,7 +122,7 @@ Exported from the pqctoday-hub PKCS#11 VPN simulator.
 - IKE mode: \`${cfg.mode}\`
 - IKE proposal (initiator): \`${cfg.initiatorProposal}\`
 - IKE proposal (responder): \`${cfg.responderProposal}\`
-- IPsec (ESP) proposal: \`${ESP_PROPOSAL}\`${cfg.initiatorProposal.startsWith('aes256gcm16') ? ' (the CNSA 2.0 profile draft requires `aes256gcm16`)' : ''}
+- IPsec (ESP) proposal: \`${ESP_PROPOSAL}\`
 - Auth mode: \`${cfg.authMode}\`
 ${authLines(cfg)}
 ${ppkLine(cfg)}

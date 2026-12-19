@@ -4101,8 +4101,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
                 <p className="type-small text-muted-foreground">
                   Sets hybrid mode with P-384 then ML-KEM-1024, AES-256-GCM with SHA-384 for IKE,
                   and ML-DSA-87 certificates on both peers. Without it, IKE runs with ECP-256,
-                  AES-256-CBC and SHA-256. The IPsec (ESP) algorithms stay AES-256-CBC with
-                  HMAC-SHA-256 either way.
+                  AES-256-CBC and SHA-256. The IPsec (ESP) algorithm is AES-256-GCM either way.
                 </p>
               )}
 

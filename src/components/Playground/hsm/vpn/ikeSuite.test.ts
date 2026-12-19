@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { cnsaChecks, ikeProposal } from './ikeSuite'
+import { cnsaChecks, ESP_PROPOSAL, ikeProposal } from './ikeSuite'
 import { randomPpk } from './ppk'
 
 describe('ikeProposal', () => {
@@ -22,20 +22,16 @@ describe('cnsaChecks', () => {
     initiatorAuth: 'ML-DSA-87',
     responderAuth: 'ML-DSA-87',
   }
-  const ESP = 'IPsec (ESP) encryption'
-  it('every choice matches for the full set, except ESP, which the engine fixes', () => {
-    expect(
-      cnsaChecks(full)
-        .filter((c) => !c.ok)
-        .map((c) => c.label)
-    ).toEqual([ESP])
+  it('every choice matches for the full set, ESP included', () => {
+    expect(ESP_PROPOSAL).toBe('aes256gcm16')
+    expect(cnsaChecks(full).filter((c) => !c.ok)).toEqual([])
   })
   it('flags authentication when one peer uses anything else', () => {
     const failed = cnsaChecks({ ...full, responderAuth: 'PSK' }).filter((c) => !c.ok)
-    expect(failed.map((c) => c.label)).toEqual(['Authentication, both peers', ESP])
+    expect(failed.map((c) => c.label)).toEqual(['Authentication, both peers'])
   })
   it('the workshop default does not pass as CNSA', () => {
-    expect(cnsaChecks({ ...full, suite: 'default' }).filter((c) => !c.ok)).toHaveLength(4)
+    expect(cnsaChecks({ ...full, suite: 'default' }).filter((c) => !c.ok)).toHaveLength(3)
   })
 })
 

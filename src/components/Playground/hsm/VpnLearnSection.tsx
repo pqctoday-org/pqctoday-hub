@@ -385,8 +385,8 @@ export function VpnLearnSection() {
               </li>
               <li>
                 The CNSA 2.0 IKE algorithms (P-384 with ML-KEM-1024, AES-256-GCM, SHA-384,
-                ML-DSA-87) negotiated by the same daemons. The IPsec (ESP) algorithms are fixed in
-                this build to AES-256-CBC with HMAC-SHA-256.
+                ML-DSA-87) negotiated by the same daemons. The IPsec (ESP) algorithm is AES-256-GCM
+                in every run.
               </li>
               <li>
                 Charon library code: proposal parser (ML-KEM transforms — IANA KE Methods 35/36/37)

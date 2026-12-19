@@ -145,7 +145,7 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       badge: 'CNSA 2.0',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'The charon log shows the selected proposal AES_GCM_16_256/PRF_HMAC_SHA2_384/ECP_384/KE1_ML_KEM_1024. P-384 is allowed in IKE_SA_INIT because ML-KEM-1024 there would exceed a typical path MTU. One line of the checklist always differs: this build negotiates AES-256-CBC with HMAC-SHA-256 for ESP, where the profile requires AES-256-GCM. Matching the algorithms is not compliance: the profile also has certificate and message rules that this workshop does not check.',
+        'The charon log shows the selected proposal AES_GCM_16_256/PRF_HMAC_SHA2_384/ECP_384/KE1_ML_KEM_1024. P-384 is allowed in IKE_SA_INIT because ML-KEM-1024 there would exceed a typical path MTU. The IPsec tunnel (ESP) line of the log shows AES_GCM_16_256, the cipher the profile requires, and every line of the checklist matches. Matching the algorithms is not compliance: the profile also has certificate and message rules that this workshop does not check.',
       config: { step: 0, ikev2Mode: 'hybrid', vpnPreset: 'cnsa2' },
     },
     {
