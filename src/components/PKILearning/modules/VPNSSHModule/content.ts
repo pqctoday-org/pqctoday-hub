@@ -8,9 +8,9 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'vpn-ssh-pqc',
-  version: '1.0.1',
+  version: '1.0.2',
   lastReviewed: '2026-12-18',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-19',
 
   // Expanded from a single line 2026-08-23. The one-line form is why the five
   // declarations below first landed in algorithms[] — an applier that looked for the

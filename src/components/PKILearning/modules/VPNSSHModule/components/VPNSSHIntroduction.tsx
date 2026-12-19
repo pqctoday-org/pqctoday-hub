@@ -395,7 +395,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                   <td className="p-2">Cloudflare IPsec</td>
                   <td className="p-2">
                     Hybrid ML-KEM IKEv2 with third-party devices, documented for Cisco 8000 Series
-                    Secure Routers (release 26.1.1) and Fortinet FortiOS (7.6.6 and later)
+                    Secure Routers (after version 26.1.1) and Fortinet FortiOS (7.6.6 and later)
                   </td>
                   <td className="p-2">April 2026</td>
                 </tr>
@@ -410,8 +410,8 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 <tr>
                   <td className="p-2">Cisco Secure Firewall</td>
                   <td className="p-2">
-                    Hybrid IKEv2 multiple key exchanges on ASA; ML-KEM is on the roadmap, not yet
-                    shipped
+                    Hybrid IKEv2 multiple key exchanges (RFC 9370) on ASA; Cisco&apos;s April 2026
+                    roadmap targets ML-KEM for ASA 9.25 and FTD 10.5 in late 2026
                   </td>
                   <td className="p-2">ASA 9.19</td>
                 </tr>
@@ -577,8 +577,8 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             <h3 className="type-block-title mb-1">ML-KEM alone and the CNSA 2.0 profile</h3>
             <p className="text-xs text-muted-foreground">
               The individual Internet-Draft{' '}
-              <code className="text-xs bg-muted px-1 rounded">draft-harrison-sshm-mlkem-03</code>{' '}
-              (22 November 2026) defines standalone ML-KEM methods:{' '}
+              <code className="text-xs bg-muted px-1 rounded">draft-harrison-sshm-mlkem-04</code>{' '}
+              (18 December 2026) defines standalone ML-KEM methods:{' '}
               <code className="text-xs bg-muted px-1 rounded">mlkem512-sha256</code>,{' '}
               <code className="text-xs bg-muted px-1 rounded">mlkem768-sha256</code>, and{' '}
               <code className="text-xs bg-muted px-1 rounded">mlkem1024-sha384</code>. They use{' '}
