@@ -21,13 +21,21 @@ describe('routeEmbedsCrossOriginVideo', () => {
       '/learn/pki-workshop/',
       '/learn/merkle-tree-certs',
       '/learn/cbom',
+      '/learn/pqc-101',
+      '/learn/quantum-threats',
+      '/learn/hybrid-crypto',
+      '/learn/tls-basics',
+      '/learn/crypto-product-certification',
+      '/learn/arch-quantum-impact',
+      '/learn/homomorphic-encryption',
+      '/learn/pqc-hw-acceleration',
     ]) {
       expect({ p, embeds: routeEmbedsCrossOriginVideo(p) }).toEqual({ p, embeds: true })
     }
     for (const p of [
       '/',
       '/learn',
-      '/learn/pqc-101',
+      '/learn/qkd',
       '/learn/entropy-randomness',
       '/learn/5g-security',
       '/learn/vpn-ssh-pqc',

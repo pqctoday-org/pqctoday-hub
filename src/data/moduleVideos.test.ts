@@ -61,14 +61,23 @@ describe('moduleVideos registry', () => {
     }
   })
 
-  it('includes the initial PKI, Merkle Tree, and CBOM videos and returns undefined for modules without one', () => {
+  it('includes the mapped Learn videos and returns undefined for modules without one', () => {
     expect(getModuleVideo('pki-workshop')?.youtubeId).toBe('UUzxr4EoMpc')
     expect(getModuleVideo('cbom')?.youtubeId).toBe('5ymCizIrWBY')
     expect(getModuleVideo('merkle-tree-certs')?.youtubeId).toBe('NGETAbMRHiw')
+    expect(getModuleVideo('pqc-101')?.youtubeId).toBe('XZ7b_K7zZis')
+    expect(getModuleVideo('quantum-threats')?.youtubeId).toBe('dD2Hl3_11TQ')
+    expect(getModuleVideo('hybrid-crypto')?.youtubeId).toBe('JJSIkjT7sVI')
+    expect(getModuleVideo('tls-basics')?.youtubeId).toBe('UrwRtb_ODn4')
+    expect(getModuleVideo('crypto-product-certification')?.youtubeId).toBe('p1nk7puOHeg')
+    expect(getModuleVideo('arch-quantum-impact')?.youtubeId).toBe('mjJsdUGXbTA')
+    expect(getModuleVideo('homomorphic-encryption')?.youtubeId).toBe('HkyRBh3lwDQ')
+    expect(getModuleVideo('pqc-hw-acceleration')?.youtubeId).toBe('_s83LyArv8Q')
 
     expect(hasModuleVideo('pki-workshop')).toBe(true)
-    expect(hasModuleVideo('pqc-101')).toBe(false)
-    expect(getModuleVideo('pqc-101')).toBeUndefined()
+    expect(hasModuleVideo('pqc-101')).toBe(true)
+    expect(hasModuleVideo('qkd')).toBe(false)
+    expect(getModuleVideo('qkd')).toBeUndefined()
     expect(getModuleVideo('__proto__')).toBeUndefined()
     expect(PQCTODAY_YOUTUBE_CHANNEL_URL).toBe(
       'https://www.youtube.com/channel/UCw30ncUMFzwEYYbPJNGk4sw'
