@@ -301,6 +301,19 @@ describe('End-to-end Assistant accuracy, dual transitions, patents, and follow-u
     expect(new Set(links).size).toBe(links.length)
   })
 
+  it('finds the known-answer test page, and still declines questions that are not about cryptography', async () => {
+    stubKnowledgeFetch()
+    for (const q of [
+      'Where can I run known-answer tests?',
+      'Where can I run known answer tests?',
+      'Where can I see KATs?',
+    ]) {
+      const links = groupsOf(await answerOnThisThread(q)).flatMap((g) => g.rows.map((r) => r.link))
+      expect(links, q).toContain('/algorithms?tab=validation')
+    }
+    expect((await answerOnThisThread('Where can I buy running shoes?')).state).toBe('not-held')
+  })
+
   it('keeps priority navigation deep-links in top-3 visible rows (Patent Search, OpenSSL Studio, Learn tabs)', async () => {
     stubKnowledgeFetch()
     const patSearch = await answerOnThisThread(
