@@ -2266,6 +2266,40 @@
       "unified": "converted",
       "admittedAt": "2026-12-13T04:53:02.122065+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "vendorId": "VND-595",
+      "refId": "VND-595",
+      "label": "Circle Internet Financial, LLC",
+      "file": "vendor-roadmaps/VND-595_Circle_Internet_Financial_LLC_6778953_fs1_hubspotusercontent_na1_net_h.pdf",
+      "filename": "VND-595_Circle_Internet_Financial_LLC_6778953_fs1_hubspotusercontent_na1_net_h.pdf",
+      "url": "https://6778953.fs1.hubspotusercontent-na1.net/hubfs/6778953/PDFs/quantum_paper.pdf",
+      "status": "downloaded",
+      "sizeBytes": 606561,
+      "contentType": "application/pdf",
+      "sha256": "71711289e2742e2a1f89b96090b5b208502aeeab7fa649707630690f8e401fa5",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-19T13:55:13.147613+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "vendorId": "VND-027",
+      "refId": "VND-027",
+      "label": "Microsoft Corporation",
+      "file": "vendor-roadmaps/VND-027_Microsoft_Corporation_www_microsoft_com_en_us_security_blog_20.html",
+      "filename": "VND-027_Microsoft_Corporation_www_microsoft_com_en_us_security_blog_20.html",
+      "url": "https://www.microsoft.com/en-us/security/blog/2025/08/20/quantum-safe-security-progress-towards-next-generation-cryptography/",
+      "status": "downloaded",
+      "sizeBytes": 288168,
+      "contentType": "text/html",
+      "sha256": "d66df9b0a794fdf0648fc24440895c4a207c7e3e30c3a1bf6121eca135b691d0",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-19T13:55:16.603982+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [

@@ -35990,6 +35990,36 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "Lattice-Estimator",
+      "refId": "Lattice-Estimator",
+      "file": "Lattice-Estimator-c8380e18.html",
+      "sizeBytes": 317961,
+      "content_type": "text/html",
+      "url": "https://github.com/malb/lattice-estimator",
+      "sha256": "32023baa89e9787f88c40d32a9983f83b0dd6b292eddc1d57eb96c6ccd55bfcf",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-19T13:56:05.938543+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "SKIPPED",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "FPLLL",
+      "refId": "FPLLL",
+      "file": "FPLLL-e5e0ebee.html",
+      "sizeBytes": 390668,
+      "content_type": "text/html",
+      "url": "https://github.com/fplll/fplll",
+      "sha256": "cc55ce2ce5ef7c5001814740c6a3a738c581fa6dc3d60116888cac236f39dec9",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-19T13:56:05.945404+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "SKIPPED",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
