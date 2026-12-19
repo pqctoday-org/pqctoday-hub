@@ -126,7 +126,9 @@ test('an Industry Landscape use case opens its City building', async ({ page }) 
   const card = page.locator('[data-use-case="aero-cpdlc"]')
   await expect(card).toBeVisible({ timeout: 60_000 })
   await card.getByRole('link', { name: 'See it in the World' }).click()
-  await expect(page).toHaveURL(/\/world\?level=city&building=airport$/, { timeout: 60_000 })
+  await expect(page).toHaveURL(/\/world\?level=city&building=airport&usecase=aero-cpdlc$/, {
+    timeout: 60_000,
+  })
 })
 
 test('a Threats record opens the City building that tells its story', async ({ page }) => {
@@ -134,9 +136,12 @@ test('a Threats record opens the City building that tells its story', async ({ p
   const link = page.getByTestId('threat-world-link')
   await expect(link).toBeVisible({ timeout: 60_000 })
   await link.click()
-  await expect(page).toHaveURL(/\/world\?level=city&building=telecom-mast-exchange&mode=quantum$/, {
-    timeout: 60_000,
-  })
+  await expect(page).toHaveURL(
+    /\/world\?level=city&building=telecom-mast-exchange&threat=TELCO-001&mode=quantum$/,
+    {
+      timeout: 60_000,
+    }
+  )
   // The Quantum view lists the building's threat records, this one among them.
   await expect(page.locator('a[href="/threats?open=TELCO-001"]').first()).toBeVisible()
 })

@@ -70,6 +70,7 @@ The VPN and SSH workshops and their lesson are brought up to the December 2026 s
 
 ### Fixed
 
+- **The Globe's Layers button can be clicked on a computer** [view:/world] [persona:architect] [persona:executive] [persona:grc] [persona:ops] [persona:curious]: the Globe and City switch covered it, so the list of layers could not be opened. Layers now sits below the switch, with the button that shows every layer under it.
 - **RSA and mixed RSA with ML-DSA certificate handshakes complete in the VPN workshop** [view:/playground] [persona:developer] [persona:ops] [persona:architect]: these modes stopped at "no private key found"; each daemon now gets its key and certificate in its own token, and the chosen RSA key size is the one used.
 - **Corrected statements about signatures and "harvest now, decrypt later" in the SSH workshop** [view:/playground] [persona:architect] [persona:grc] [persona:curious]: recorded traffic threatens key exchange, not signatures; the text now says a quantum attacker must be present during the connection to forge a host or user signature.
 - **The certificate exercise in the hybrid cryptography lesson verifies again on OpenSSL 4.1.1** [view:/learn/hybrid-crypto] [persona:developer] [persona:cert-engineer]: OpenSSL 4 no longer adds key identifiers to a self-signed certificate by default, so the exercise now asks for them and its chain check passes.
