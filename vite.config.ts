@@ -12,7 +12,7 @@ import topLevelAwait from 'vite-plugin-top-level-await'
 import { VitePWA } from 'vite-plugin-pwa'
 
 import tailwindcss from '@tailwindcss/vite'
-import { injectCoiGuard } from './src/utils/crossOriginIsolation'
+import { injectCoiGuard, routeNeedsCrossOriginIsolation } from './src/utils/crossOriginIsolation'
 import { injectBootRecovery } from './src/utils/bootRecovery'
 
 /** Full git commit of the checkout being built, else GITHUB_SHA, else '' (unknown). */
@@ -253,6 +253,45 @@ function coiGuardHtml(): Plugin {
 }
 
 /**
+ * Serves Cross-Origin-Embedder-Policy: require-corp on subresources and on
+ * document navigations for routes that use SharedArrayBuffer
+ * (COI_ROUTE_PREFIXES), leaving non-SAB HTML routes (such as Learn modules with
+ * youtube-nocookie.com video embeds) free to mount cross-origin iframes in
+ * Safari, Firefox, and Chrome during dev and preview.
+ */
+function coiRouteHeaders(): Plugin {
+  const applyCoep = (
+    req: { url?: string; headers?: Record<string, string | string[] | undefined> },
+    res: import('node:http').ServerResponse
+  ) => {
+    const pathname = (req.url ?? '/').split(/[?#]/)[0] || '/'
+    const dest = req.headers?.['sec-fetch-dest']
+    const accept = String(req.headers?.accept ?? '')
+    const isDocumentNavigation =
+      dest === 'document' ||
+      (!dest && accept.includes('text/html') && !/\.[a-z0-9]+$/i.test(pathname))
+    if (!isDocumentNavigation || routeNeedsCrossOriginIsolation(pathname)) {
+      res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp')
+    }
+  }
+  return {
+    name: 'coi-route-headers',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        applyCoep(req, res)
+        next()
+      })
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        applyCoep(req, res)
+        next()
+      })
+    },
+  }
+}
+
+/**
  * Injects the boot recovery script (reset of saved files, boot check) into
  * index.html, generated from src/utils/bootRecovery.ts.
  */
@@ -287,6 +326,7 @@ export default defineConfig({
       commit: buildCommit(),
     }),
     coiGuardHtml(),
+    coiRouteHeaders(),
     bootRecoveryHtml(),
     buildTimestampPlugin(),
     precacheShellAllowlist(),
@@ -601,19 +641,18 @@ export default defineConfig({
       },
     },
     headers: {
-      // require-corp is required for Webkit/Safari. credentialless is ignored and breaks SAB.
-      'Cross-Origin-Embedder-Policy': 'require-corp',
+      // COEP:require-corp is applied per-route by coiRouteHeaders() above so SAB routes
+      // stay isolated (including WebKit/Safari) while non-SAB Learn routes can embed YouTube.
       'Cross-Origin-Opener-Policy': 'same-origin',
       'Content-Security-Policy':
-        "default-src 'self'; frame-ancestors *; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' blob: https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:4000 ws://localhost:5175 http://localhost:8080 https://csrc.nist.gov https://cyber.gouv.fr https://www.bsi.bund.de https://www.commoncriteriaportal.org https://*.google-analytics.com https://*.analytics.google.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://*.huggingface.co https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob: https://flagcdn.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https://accounts.google.com http://localhost:4000",
+        "default-src 'self'; frame-ancestors *; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' blob: https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:4000 ws://localhost:5175 http://localhost:8080 https://csrc.nist.gov https://cyber.gouv.fr https://www.bsi.bund.de https://www.commoncriteriaportal.org https://*.google-analytics.com https://*.analytics.google.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://*.huggingface.co https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob: https://flagcdn.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https://accounts.google.com https://www.youtube-nocookie.com http://localhost:4000",
     },
   },
   preview: {
     headers: {
-      'Cross-Origin-Embedder-Policy': 'require-corp',
       'Cross-Origin-Opener-Policy': 'same-origin',
       'Content-Security-Policy':
-        "default-src 'self'; frame-ancestors *; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' blob: https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:4000 ws://localhost:5175 http://localhost:8080 https://csrc.nist.gov https://cyber.gouv.fr https://www.bsi.bund.de https://www.commoncriteriaportal.org https://*.google-analytics.com https://*.analytics.google.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://*.huggingface.co https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob: https://flagcdn.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https://accounts.google.com http://localhost:4000",
+        "default-src 'self'; frame-ancestors *; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' blob: https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:4000 ws://localhost:5175 http://localhost:8080 https://csrc.nist.gov https://cyber.gouv.fr https://www.bsi.bund.de https://www.commoncriteriaportal.org https://*.google-analytics.com https://*.analytics.google.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://*.huggingface.co https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob: https://flagcdn.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https://accounts.google.com https://www.youtube-nocookie.com http://localhost:4000",
     },
   },
   test: {

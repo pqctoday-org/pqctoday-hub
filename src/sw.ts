@@ -8,6 +8,7 @@ import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategi
 import { ExpirationPlugin } from 'workbox-expiration'
 import { isContentHashedWasm, WASM_NETWORK_TIMEOUT_SECONDS } from './utils/wasmCacheRule'
 import { isStandaloneDoc as isStandaloneDocPath } from './utils/standaloneDocs'
+import { routeNeedsCrossOriginIsolation } from './utils/crossOriginIsolation'
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>
@@ -86,16 +87,20 @@ const flagCache = new CacheFirst({
 })
 
 // ── Cross-Origin Isolation ─────────────────────────────────────────────────
-// Inject COEP:credentialless + COOP:same-origin on every response so that
-// window.crossOriginIsolated === true, enabling SharedArrayBuffer in Chrome/Edge.
+// Inject COEP:credentialless + COOP:same-origin on subresources and on document
+// navigations for routes that use SharedArrayBuffer (COI_ROUTE_PREFIXES) so that
+// window.crossOriginIsolated === true where threaded WASM runs, while non-SAB
+// pages (such as Learn modules embedding youtube-nocookie.com videos) can mount
+// third-party iframes across Chrome, Safari, and Firefox without COEP blocking.
 // For embed paths, COOP must be unsafe-none to allow postMessage with parent frames.
-function withCOIHeaders(response: Response, url?: URL): Response {
+function withCOIHeaders(response: Response, url?: URL, isDocumentNavigation = false): Response {
   if (!response || response.status === 0) return response
   const headers = new Headers(response.headers)
 
   const isEmbed = url?.pathname.startsWith('/embed/')
-
-  headers.set('Cross-Origin-Embedder-Policy', 'credentialless')
+  if (!isDocumentNavigation || (url && routeNeedsCrossOriginIsolation(url.pathname))) {
+    headers.set('Cross-Origin-Embedder-Policy', 'credentialless')
+  }
   headers.set('Cross-Origin-Opener-Policy', isEmbed ? 'unsafe-none' : 'same-origin')
 
   return new Response(response.body, {
@@ -176,9 +181,9 @@ self.addEventListener('fetch', (event) => {
       // caches below, so a page that loads still works offline.
       if (request.mode === 'navigate' && !isStandaloneDoc) {
         const fresh = await fetchFreshShell()
-        if (fresh) return withCOIHeaders(fresh, url)
+        if (fresh) return withCOIHeaders(fresh, url, true)
         const cached = await precache.matchPrecache('/index.html')
-        if (cached) return withCOIHeaders(cached, url)
+        if (cached) return withCOIHeaders(cached, url, true)
       }
 
       // Precached static assets (boot JS, CSS, fonts, icons, prerendered HTML)
@@ -213,7 +218,7 @@ self.addEventListener('fetch', (event) => {
       } catch {
         if (request.mode === 'navigate' && !isStandaloneDoc) {
           const fallback = await precache.matchPrecache('/index.html')
-          if (fallback) return withCOIHeaders(fallback, url)
+          if (fallback) return withCOIHeaders(fallback, url, true)
         }
         // A proof document that is not cached is genuinely unavailable offline.
         // Handing back the app shell would dress that up as a working page.
