@@ -603,7 +603,7 @@ export const TLSBasicsModule: React.FC = () => {
               Open the downgrade attack scenario
             </RoleButton>
           </p>
-          <ModuleVisualTab moduleId={MODULE_ID} onOpenWorkshop={() => api.goToWorkshop()} />
+          <ModuleVisualTab moduleId={MODULE_ID} />
         </div>
       )}
       exercises={(api) => (
