@@ -68,7 +68,7 @@ export type ToolDifficulty = 'beginner' | 'intermediate' | 'advanced'
  *
  * `'chromium'` is not a capability but an engine gate, and it belongs here for
  * the same reason: `utils/browserDetect.ts` + `ChromiumGateBanner` already
- * disable live crypto on Safari and Firefox for the strongSwan/SSH paths. Left
+ * disable live crypto on Safari and Firefox for the strongSwan path. Left
  * out, a desktop Safari user would be told "Runs here" and then meet a gate.
  *
  * Every value is derived from the tool's own component tree, not assumed —
@@ -635,7 +635,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'mldsa65',
       'userauth',
     ],
-    requires: ['chromium'],
+    requires: [],
     intro: {
       whatYouWillDo:
         'Pick a PQC KEX (an ML-KEM or NTRU Prime hybrid, or ML-KEM alone) and a host key (ML-DSA, SLH-DSA, the hybrid ssh-mldsa44-ed25519 of OpenSSH 10.6, or a classical key), or use the CNSA 2.0 profile button. Press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.',

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * ChromiumGateBanner — shown above the VPN / SSH simulator panels when
+ * ChromiumGateBanner — shown above the VPN simulator panel when
  * the user's browser isn't recognized as Chromium. Chromium-family
  * visitors see nothing (null render).
  *

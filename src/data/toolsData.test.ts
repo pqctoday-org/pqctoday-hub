@@ -556,7 +556,8 @@ describe('the move changed nothing a page shows', () => {
             'ssh-mldsa44-ed25519',
             'sntrup761x25519-sha512'
           )
-          ssh.requires = ['chromium']
+          // 19 Dec 2026: the SSH tool runs in Firefox and Safari as well, so it declares nothing.
+          ssh.requires = []
           ssh.intro.whatYouWillDo =
             'Pick a PQC KEX (an ML-KEM or NTRU Prime hybrid, or ML-KEM alone) and a host key (ML-DSA, SLH-DSA, the hybrid ssh-mldsa44-ed25519 of OpenSSH 10.6, or a classical key), or use the CNSA 2.0 profile button. Press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.'
         }

@@ -28,7 +28,6 @@ import { useToolSession } from '../toolFrame/toolSession'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 
-import { ChromiumGateBanner, useChromiumGate } from '@/components/shared/ChromiumGateBanner'
 import { SshComparisonPanel } from './SshComparisonPanel'
 import { SshLearnSection } from './SshLearnSection'
 import {
@@ -265,7 +264,6 @@ export function SshSimulationPanel() {
     setErrorMsg(undefined)
   }, [])
 
-  const browserSupport = useChromiumGate()
   const isRunning =
     phase === 'initializing' || phase === 'running-classical' || phase === 'running-pqc'
   // True when the chosen PQC combo is the one the genuine OpenSSH binary runs.
@@ -329,9 +327,6 @@ export function SshSimulationPanel() {
 
       {/* Learn section */}
       <SshLearnSection />
-
-      {/* Browser gate */}
-      <ChromiumGateBanner feature="PQC SSH handshake" />
 
       {/* PQC algorithm selectors: more than five options each, so each is a select; every option keeps its own real/model marker. */}
       <div className="glass-panel p-3 space-y-3">
@@ -482,10 +477,6 @@ export function SshSimulationPanel() {
       </div>
 
       {/* Controls */}
-      <GateReason when={!browserSupport.supported} className="mt-0">
-        The handshakes need a Chromium-based browser (Chrome, Edge or Brave) for the live softhsmv3
-        session.
-      </GateReason>
       <GateReason when={pairingUnavailable} className="mt-0">
         {pqcKex} with {pqcHostKey} cannot run here. sntrup761x25519-sha512, ssh-mldsa44-ed25519 and
         ecdsa-sha2-nistp256 run only in the real OpenSSH program. Choose mlkem768x25519-sha256,
@@ -496,7 +487,7 @@ export function SshSimulationPanel() {
         <RoleButton
           emphasis="primary"
           onClick={runHandshakes}
-          disabled={isRunning || !browserSupport.supported || pairingUnavailable}
+          disabled={isRunning || pairingUnavailable}
           aria-label="Run SSH comparison"
           aria-busy={isRunning}
         >

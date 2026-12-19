@@ -86,12 +86,6 @@ vi.mock('@/wasm/openssh', () => ({
   ],
 }))
 
-// Mock ChromiumGateBanner
-vi.mock('@/components/shared/ChromiumGateBanner', () => ({
-  ChromiumGateBanner: () => null,
-  useChromiumGate: () => ({ supported: true }),
-}))
-
 import { SshSimulationPanel } from './SshSimulationPanel'
 import { sshEngine } from '@/wasm/openssh'
 
@@ -138,6 +132,24 @@ describe('SshSimulationPanel', () => {
     renderPanel()
     fireEvent.click(screen.getByRole('button', { name: /start over/i }))
     expect(sshEngine.terminate).toHaveBeenCalled()
+  })
+
+  it.each([
+    ['Firefox', 'Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0'],
+    [
+      'Safari',
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
+    ],
+    [
+      'iPhone',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+    ],
+  ])('can be run in %s, with no browser warning', (_name, userAgent) => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
+    renderPanel()
+    expect(screen.getByRole('button', { name: 'Run SSH comparison' })).toBeEnabled()
+    expect(screen.queryByText(/Chromium/i)).not.toBeInTheDocument()
+    ua.mockRestore()
   })
 
   it('links to the learn module', () => {

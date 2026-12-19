@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Runtime browser detection for the VPN / SSH simulators.
+ * Runtime browser detection for the VPN simulator. (The SSH simulator has no such gate: its
+ * single-threaded OpenSSH worker runs in Firefox and WebKit too.)
  *
  * The strongSwan WASM + cross-Worker KEM handshake + SharedArrayBuffer (sab-optional)
  * workers were all engineered and tested on Chromium (Chrome, Edge,
