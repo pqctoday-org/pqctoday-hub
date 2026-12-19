@@ -4,7 +4,7 @@
  * a part the summary lacks left out, and the picture dialog (focus trapped, Escape closes, focus
  * returns to the control that opened it).
  */
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
@@ -140,5 +140,73 @@ describe('Visual tab', () => {
   it('says there is no visual summary for a lesson without one', () => {
     view('no-such-lesson-for-visual')
     expect(screen.getByText('No visual summary yet.')).toBeInTheDocument()
+  })
+
+  it('omits the Video option for modules that are not in MODULE_VIDEOS', () => {
+    view('pqc-101')
+    expect(screen.queryByTestId('visual-video-option')).toBeNull()
+    expect(screen.queryByRole('radio', { name: /^Video/ })).toBeNull()
+  })
+
+  it('shows a zero-cookie facade first, mounts youtube-nocookie on Play, and jumps chapters for mapped modules', async () => {
+    const user = userEvent.setup()
+    const onOpenWorkshop = vi.fn()
+    render(
+      <MemoryRouter>
+        <ModuleVisualTab moduleId="pki-workshop" onOpenWorkshop={onOpenWorkshop} />
+      </MemoryRouter>
+    )
+
+    const videoRadio = screen.getByRole('radio', { name: /Video \(16:50\)/ })
+    await user.click(videoRadio)
+
+    expect(screen.getByTestId('module-video-view')).toBeInTheDocument()
+    // Zero iframe mounted before user clicks Play or a chapter
+    expect(screen.queryByTestId('module-video-iframe')).toBeNull()
+
+    await user.click(screen.getByTestId('module-video-play'))
+    const iframe = screen.getByTestId('module-video-iframe')
+    expect(iframe).toHaveAttribute(
+      'src',
+      'https://www.youtube-nocookie.com/embed/UUzxr4EoMpc?rel=0&autoplay=1'
+    )
+    expect(iframe).toHaveAttribute('title', 'Digital Certificates: Why Should We Trust Them?')
+
+    // Clicking chapter index 3 (180s) updates both the iframe start offset and YouTube watch URL
+    await user.click(screen.getByTestId('module-video-chapter-3'))
+    expect(screen.getByTestId('module-video-iframe')).toHaveAttribute(
+      'src',
+      'https://www.youtube-nocookie.com/embed/UUzxr4EoMpc?rel=0&autoplay=1&start=180'
+    )
+    expect(
+      screen.getByRole('link', {
+        name: 'Open Digital Certificates: Why Should We Trust Them? on YouTube',
+      })
+    ).toHaveAttribute('href', 'https://youtu.be/UUzxr4EoMpc?t=180')
+
+    await user.click(screen.getByRole('button', { name: 'Try in Workshop' }))
+    expect(onOpenWorkshop).toHaveBeenCalledTimes(1)
+
+    // Switching back to Plain-Language unmounts the iframe cleanly
+    await user.click(screen.getByRole('radio', { name: 'Plain-Language' }))
+    expect(screen.queryByTestId('module-video-iframe')).toBeNull()
+  })
+
+  it('opens directly on the Video facade when deep-linked with ?view=video and also works outside a Router', () => {
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/learn/cbom?tab=visual&view=video']}>
+        <ModuleVisualTab moduleId="cbom" />
+      </MemoryRouter>
+    )
+    expect(screen.getByTestId('module-video-view')).toBeInTheDocument()
+    expect(screen.queryByTestId('module-video-iframe')).toBeNull()
+    expect(
+      screen.getByText('Cryptography Bill of Materials: Finding Every Key and Algorithm')
+    ).toBeInTheDocument()
+    unmount()
+
+    // Parity tests sometimes render ModuleVisualTab without a Router wrapper
+    render(<ModuleVisualTab moduleId="merkle-tree-certs" />)
+    expect(screen.getByRole('radio', { name: /Video \(14:30\)/ })).toBeInTheDocument()
   })
 })

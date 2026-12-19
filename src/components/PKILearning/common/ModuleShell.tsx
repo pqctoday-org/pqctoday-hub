@@ -1046,7 +1046,14 @@ export const ModuleShell = ({
                   (visual !== undefined ? (
                     resolve(visual)
                   ) : (
-                    <ModuleVisualTab moduleId={manifest.id} />
+                    <ModuleVisualTab
+                      moduleId={manifest.id}
+                      onOpenWorkshop={
+                        present.has('workshop') && (!isMobileShell || workshopOnPhone)
+                          ? () => slotApi.goToWorkshop()
+                          : undefined
+                      }
+                    />
                   ))}
                 {shownTab === 'workshop' &&
                   (isMobileShell && !workshopOnPhone ? (
