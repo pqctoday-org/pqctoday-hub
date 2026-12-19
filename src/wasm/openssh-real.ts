@@ -517,24 +517,31 @@ export function buildStockSshConfig(
 
 /** The Sandbox build the native recipe is pinned to. The published network image has one build per
  * architecture, and their files differ, so each has its own SHA-256 list, read from the two halves
- * of the published image. Moving the recipe to a new image changes only these values.
- * DO NOT RELEASE with PLACEHOLDER values: the unit test fails until all ten are real hashes. */
+ * of the published image. Moving the recipe to a new image changes only these values. */
 export const PINNED_SANDBOX_SSH = {
   version: '10.6p2',
   sha256: {
     arm64: {
-      '/usr/local/ssh/bin/ssh': 'PLACEHOLDER-arm64-ssh',
-      '/usr/local/ssh/sbin/sshd': 'PLACEHOLDER-arm64-sshd',
-      '/usr/local/ssh/bin/ssh-agent': 'PLACEHOLDER-arm64-ssh-agent',
-      '/usr/local/ssh/bin/ssh-add': 'PLACEHOLDER-arm64-ssh-add',
-      '/usr/local/lib/softhsm/libsofthsmv3.so': 'PLACEHOLDER-arm64-libsofthsmv3.so',
+      '/usr/local/ssh/bin/ssh': '095065fdc0fb0712dc6d9bf3cb0206fa103093f0e878cc352ddbdc2d314387cd',
+      '/usr/local/ssh/sbin/sshd':
+        '3dba380cf24ed0c41ac361d0804795c4cd8f19818e06b08f3208abc941b6217a',
+      '/usr/local/ssh/bin/ssh-agent':
+        'a1f84ead549c616a8e385eda93e2b693fd101248fdc9a8095f964a0103fc7220',
+      '/usr/local/ssh/bin/ssh-add':
+        'd49e344b00788732c790d2d3019f3fd0581f16a93bf9100171f6eb919e7c6204',
+      '/usr/local/lib/softhsm/libsofthsmv3.so':
+        'b03e9648f7789716ba9f73dd15e3aad5e9d5f2dbf4661b83629681800edc8540',
     },
     amd64: {
-      '/usr/local/ssh/bin/ssh': 'PLACEHOLDER-amd64-ssh',
-      '/usr/local/ssh/sbin/sshd': 'PLACEHOLDER-amd64-sshd',
-      '/usr/local/ssh/bin/ssh-agent': 'PLACEHOLDER-amd64-ssh-agent',
-      '/usr/local/ssh/bin/ssh-add': 'PLACEHOLDER-amd64-ssh-add',
-      '/usr/local/lib/softhsm/libsofthsmv3.so': 'PLACEHOLDER-amd64-libsofthsmv3.so',
+      '/usr/local/ssh/bin/ssh': 'd73dd2cb5eeb59ad4416ef2a7866942aac68fb46236e8a62844cd2493f2f95c0',
+      '/usr/local/ssh/sbin/sshd':
+        'a1886155d9fc9f64df9a3e57ca67fcad05dbe195a16c2353e4d6deb5f0935f40',
+      '/usr/local/ssh/bin/ssh-agent':
+        '68f3ec7a3b1d07efea8c30f5ed1fd9165b2aca23a7176282ab1834151d30470d',
+      '/usr/local/ssh/bin/ssh-add':
+        '99d7403765212657bfc093bbf558c9e5bfb484d0ce5cd7b9e1cf580ee9c897ea',
+      '/usr/local/lib/softhsm/libsofthsmv3.so':
+        'a5ed481ca7d7090093c6d8561fe53eaab07953b10b891ba0457eb1401bcc5247',
     },
   },
 } as const
