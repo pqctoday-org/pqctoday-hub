@@ -2,8 +2,8 @@
 //
 // ssh-pqc-simulator.spec.ts — E2E tests for the PQC SSH Simulator playground tool.
 //
-// Static UI tests are browser-agnostic.
-// Live handshake tests require Chromium (SharedArrayBuffer + COOP/COEP).
+// Every test here is browser-agnostic: the handshakes need neither SharedArrayBuffer nor WASM
+// threads, and run in Chromium, Firefox and WebKit.
 
 import { test, expect, type Page } from '@playwright/test'
 
@@ -35,7 +35,7 @@ test.describe('PQC SSH Simulator', () => {
     ).toBeVisible({ timeout: 15_000 })
   })
 
-  // ── Static UI tests (browser-agnostic) ────────────────────────────────────
+  // ── Static UI tests ────────────────────────────────────
 
   test('renders the tool title', async ({ page }) => {
     await expect(page.getByText('PQC SSH Simulator').first()).toBeVisible()
@@ -140,11 +140,9 @@ test.describe('PQC SSH Simulator', () => {
     await expect(page.getByText('PQC SSH Simulator').first()).toBeVisible()
   })
 
-  // ── Live handshake tests — real softhsmv3 crypto, Chromium only ───────────
+  // ── Live handshake tests — real softhsmv3 crypto ───────────
 
   test.describe('Live handshake', () => {
-    test.skip(({ browserName }) => browserName !== 'chromium', 'Requires Chromium')
-
     test('full run completes and produces wire packets', async ({ page }) => {
       await runComparison(page)
       await page.getByRole('tab', { name: /wire packets/i }).click()

@@ -33,10 +33,6 @@ vi.mock('./HsmContext', () => ({
     clearHsmKeys: vi.fn(),
   }),
 }))
-vi.mock('@/components/shared/ChromiumGateBanner', () => ({
-  useChromiumGate: () => ({ supported: true }),
-  ChromiumGateBanner: () => null,
-}))
 vi.mock('./SshLearnSection', () => ({ SshLearnSection: () => null }))
 vi.mock('@/components/shared/Pkcs11LogPanel', () => ({ Pkcs11LogPanel: () => null }))
 vi.mock('@/components/shared/HsmKeyInspector', () => ({ HsmKeyInspector: () => null }))
