@@ -101,21 +101,26 @@ function spdx(a: (typeof SAMPLE_INVENTORY)[number]) {
     '@context': 'https://spdx.org/rdf/3.0.1/spdx-context.jsonld',
     type: 'software_Package',
     spdxId: `https://example.com/spdx/${a.id}`,
+    creationInfo: '_:creationInfo-sample-1',
     name: a.name,
-    // SPDX 3.0.1 has no cryptographic object model — the algorithm, key,
-    // fingerprint and quantum status have no home; at best a free-text comment.
+    // Released SPDX 3.0.1 has no standardized cryptographic object model —
+    // without a shared crypto schema, fields fall back to comments or custom extensions.
     comment: `crypto (unstructured): ${a.currentAlgorithm}`,
     software_primaryPurpose: 'other',
   }
 }
 
 const MATRIX: { feature: string; cdx: boolean; spdx: boolean }[] = [
-  { feature: 'Dedicated cryptographic object model', cdx: true, spdx: false },
+  { feature: 'Standardized cryptographic object model (released spec)', cdx: true, spdx: false },
   { feature: 'Algorithm + parameter set + quantum level', cdx: true, spdx: false },
   { feature: 'Certificate / key / protocol asset types', cdx: true, spdx: false },
-  { feature: 'Standardized (ECMA-424 / ISO 5962)', cdx: true, spdx: true },
+  {
+    feature: 'Standardized BOM baseline (ECMA-424 / ISO 5962:2021 for SPDX 2.2.1)',
+    cdx: true,
+    spdx: true,
+  },
   { feature: 'Native vulnerability / VEX linkage', cdx: true, spdx: true },
-  { feature: 'License-compliance depth', cdx: false, spdx: true },
+  { feature: 'Dedicated license-compliance profile depth', cdx: false, spdx: true },
 ]
 
 export function FormatChooser() {

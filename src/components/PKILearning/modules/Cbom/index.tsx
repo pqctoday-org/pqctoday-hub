@@ -67,7 +67,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         "It covers only the sample's asymmetric keys. A fingerprint match is strong evidence, not proof; symmetric keys have no public half to fingerprint.",
       withYourTools:
-        'For one key in your estate, compute the SPKI SHA-256 fingerprint (for example with openssl pkey -pubin -outform DER | openssl dgst -sha256) from each place it appears, and check that they match.',
+        'For one key in your estate, compute the SPKI SHA-256 fingerprint (for example from a certificate with openssl x509 -in cert.pem -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256) from each place its public key is exported, and check that they match.',
     },
   },
 ]
