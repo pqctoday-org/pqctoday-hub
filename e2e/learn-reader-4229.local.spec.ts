@@ -2,7 +2,7 @@
 /**
  * The Learn reader (release 4.229.0, UX grammar handoff v2.1 section 6.1; owner decisions D2 and D4).
  *
- * - Exit gate: no heading sits outside a section on the 39 essential lessons, nor on the other lessons.
+ * - Exit gate: no heading sits outside a section on the 40 essential lessons, nor on the other lessons.
  * - D2: no section is taller than 1,800 px at 1440 x 900, or it shows its subsections as steps and every
  *   step fits. Every lesson is checked; the lessons that are not among the 39 and still hold a tall
  *   section are listed in `TALL_OUTSIDE_THE_39` so the list can only shrink.
@@ -66,7 +66,8 @@ const LESSON_IDS = readdirSync(MODULES_DIR)
 const TALL_OUTSIDE_THE_39: Record<string, string[]> = {}
 
 async function openLesson(page: Page, slug: string, query = '') {
-  await page.goto(`/learn/${slug}${query}`)
+  // A lesson opens on its Visual tab; the reader is the Learn tab.
+  await page.goto(`/learn/${slug}${query || '?tab=learn'}`)
   await expect(page.locator('[data-learn-reader]').first()).toBeAttached({ timeout: 60_000 })
   await page.waitForTimeout(1200)
 }
@@ -119,10 +120,11 @@ async function stepHeights(page: Page, id: string): Promise<number[]> {
 test.use({ viewport: DESKTOP, serviceWorkers: 'block' })
 test.describe.configure({ mode: 'parallel' })
 
-test.describe('the 39 essential lessons: no heading outside a section', () => {
+test.describe('the 40 essential lessons: no heading outside a section', () => {
   test('the list of essential lessons is read from the knowledge file', () => {
-    // caa371e11 (6 Dec) made ai-crypto-attacks essential: 38 became 39.
-    expect(ESSENTIAL.length).toBe(39)
+    // caa371e11 (6 Dec) made ai-crypto-attacks essential: 38 became 39. The VPN and SSH lessons were
+    // one lesson until 20 Dec: 39 became 40.
+    expect(ESSENTIAL.length).toBe(40)
   })
   for (const slug of ESSENTIAL) {
     test(`${slug}`, async ({ page }) => {
@@ -205,9 +207,6 @@ const TAKEAWAY_KEYS = [
   ),
 ].map((m) => ({ lm: m[1], section: m[2] }))
 
-/** Lessons that draw one section at a time, so only the section in view can show its takeaway. */
-const ONE_AT_A_TIME = ['pqc-101']
-
 test.describe('approved takeaways: each shows once, at the end of its own section', () => {
   const lessonByLm = new Map(lessonRecords.map((r) => [r.id, slugOf(r)]))
   const lms = [...new Set(TAKEAWAY_KEYS.map((k) => k.lm))]
@@ -226,15 +225,6 @@ test.describe('approved takeaways: each shows once, at the end of its own sectio
         page.locator(
           `[data-section-id="${section}"] [data-slot="takeaway"], section[id="${section}"] [data-slot="takeaway"]`
         )
-      // pqc-101 draws one section at a time: a link to a section opens it.
-      if (ONE_AT_A_TIME.includes(slug)) {
-        for (const section of sections) {
-          await openLesson(page, slug, `?section=${section}`)
-          await expect(slotOf(section), `takeaway of ${section}`).toHaveCount(1)
-          await expect(page.locator('[data-slot="takeaway"]')).toHaveCount(1)
-        }
-        return
-      }
       await openLesson(page, slug)
       for (const section of sections) {
         await expect(slotOf(section), `takeaway of ${section}`).toHaveCount(1)

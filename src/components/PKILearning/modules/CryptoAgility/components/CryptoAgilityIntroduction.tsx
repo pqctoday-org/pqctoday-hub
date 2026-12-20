@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import React from 'react'
 import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -305,7 +306,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
 
       <SourcedSectionPanel section={SYSTEMS_ENGINEERING_SECTION} />
 
-      <section className="glass-panel p-5 space-y-2">
+      <ReaderSection sectionId="end-of-module" kind="end">
         <h2 className="type-block-title">Practice Crypto Agility in the Hub</h2>
         <p className="text-xs text-muted-foreground">
           Explore policy-driven key and algorithm abstraction in the Playground and Business Center,
@@ -334,7 +335,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             Crypto CBOM Builder
           </Link>
         </div>
-      </section>
+      </ReaderSection>
 
       {/* CTA */}
       <div className="text-center">

@@ -886,8 +886,13 @@ export const MainLayout = () => {
       .split('-')
       .filter(Boolean)
       .map((w) =>
-        /^(pqc|tls|ssh|kms|hsm|pki|jwt|api|oid|cbom|kmip|tpm|5g|iot)$/i.test(w)
-          ? w.toUpperCase()
+        /^(pqc|tls|ssh|vpn|kms|hsm|pki|jwt|api|apis|oid|cbom|kmip|tpm|5g|iot|ot|ai|cc|eucc|pci|acvp|dnssec|rpki|slh|dsa|mpc|fhe|tee|hw|emv|it|kem|aws|cnsa|qkd|rng)$/i.test(
+          w
+        )
+          ? w
+              .toUpperCase()
+              .replace(/^IOT$/, 'IoT')
+              .replace(/^APIS$/, 'APIs')
           : w.charAt(0).toUpperCase() + w.slice(1)
       )
       .join(' ')

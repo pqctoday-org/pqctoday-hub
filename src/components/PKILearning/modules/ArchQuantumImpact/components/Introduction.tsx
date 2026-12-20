@@ -3,6 +3,7 @@ import React from 'react'
 import { Link } from 'react-router'
 import { RoleIntroduction } from '../../../common/roleGuide'
 import { ARCH_GUIDE_DATA } from '../data'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { SYSTEM_DESIGN_STANDARDS_SECTION } from '../data/systemDesignStandardsSection'
 
@@ -14,7 +15,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => (
   <>
     <RoleIntroduction data={ARCH_GUIDE_DATA} onNavigateToWorkshop={onNavigateToWorkshop} />
     <SourcedSectionPanel section={SYSTEM_DESIGN_STANDARDS_SECTION} />
-    <section className="glass-panel p-6 space-y-2 mt-6">
+    <ReaderSection sectionId="hub-tools" kind="end" className="mt-6">
       <h2 className="type-block-title">Architect Design &amp; Migration Tools</h2>
       <p className="text-xs text-muted-foreground">
         Model architecture boundaries, protocol negotiation, and refactor scope with sample inputs
@@ -46,6 +47,6 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => (
           Crypto API Refactor Audit
         </Link>
       </div>
-    </section>
+    </ReaderSection>
   </>
 )

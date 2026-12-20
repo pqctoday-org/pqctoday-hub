@@ -205,11 +205,8 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
       </section>
 
       {/* Section 2B: Business Services vs. Protected Assets & Educational Checklists */}
-      <section className="glass-panel p-6">
-        <div
-          data-section-id="service-checklists"
-          className="flex items-center gap-3 mb-4 scroll-mt-20"
-        >
+      <section data-section-id="service-checklists" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <ClipboardList size={24} className="text-primary" />
           </div>
