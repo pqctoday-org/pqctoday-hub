@@ -181,4 +181,24 @@ describe('PatentsViewRedesign', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Title' }))
     expect(q().get('sort')).toBe('title')
   })
+
+  it('shows dynamic filing-year coverage beside the chart title and filters undated records on ?year=undated', () => {
+    renderView('/patents')
+    const datedCount = patentsData.filter(
+      (p) => isPqcPatent(p) && Number.isInteger(p.filingYear) && p.filingYear > 0
+    ).length
+    expect(
+      screen.getByText(
+        new RegExp(
+          `${datedCount.toLocaleString('en-GB')} of ${pqcCount.toLocaleString('en-GB')} dated`
+        )
+      )
+    ).toBeInTheDocument()
+  })
+
+  it('supports ?year=undated on Explore with a clear active filter pill', () => {
+    renderView('/patents?year=undated')
+    expect(screen.getByRole('tab', { name: /^Explore/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('button', { name: /Without filing year/ })).toBeInTheDocument()
+  })
 })

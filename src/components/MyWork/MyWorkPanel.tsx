@@ -17,6 +17,9 @@ import { useMyWorkStore, type SavedAnswerRecord } from '@/store/useMyWorkStore'
 import { FAILURE_WORDS, probeStorage, type StorageFailureReason } from '@/store/deviceLocalJson'
 import { useHistoryStore } from '@/store/useHistoryStore'
 import { useModuleStore } from '@/store/useModuleStore'
+import { useAssessmentStore } from '@/store/useAssessmentStore'
+import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
+import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import {
   ALL_OBJECTIVES,
   NOT_FILED,
@@ -93,6 +96,26 @@ export function MyWorkPanel({
   const removeReference = useMyWorkStore((s) => s.removeReference)
   const events = useHistoryStore((s) => s.events)
   const docs = useModuleStore((s) => s.artifacts.executiveDocuments)
+  const modules = useModuleStore((s) => s.modules)
+  const assessmentStatus = useAssessmentStore((s) => s.assessmentStatus)
+  const lastResult = useAssessmentStore((s) => s.lastResult)
+  const migratePlan = useMigrateSelectionStore((s) => s.plan)
+  const migrateChoice = useMigrateSelectionStore((s) => s.choice)
+  const workspaceSummary = useMemo(() => {
+    const entries = Object.entries(modules).filter(([id]) => Boolean(MODULE_CATALOG[id]))
+    const completed = entries.filter(([, m]) => m?.status === 'completed').length
+    const inProgress = entries.filter(([, m]) => m?.status === 'in-progress').length
+    const plannedProducts = Object.values(migrateChoice).reduce(
+      (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
+      0
+    )
+    return {
+      completed,
+      inProgress,
+      plannedAreas: migratePlan.length,
+      plannedProducts,
+    }
+  }, [modules, migratePlan, migrateChoice])
   const threads = useAssistantSessionStore((s) => s.threads)
   const activeThreadId = useAssistantSessionStore((s) => s.activeThreadId)
   const activeThread = threads.find((t) => t.id === activeThreadId) ?? threads[0]
@@ -402,6 +425,68 @@ export function MyWorkPanel({
         <StoryButton variant="quiet" onClick={exportAll} disabled={shown.length === 0}>
           <Download size={15} aria-hidden="true" /> Export as Markdown ↓
         </StoryButton>
+      </div>
+
+      <div
+        data-testid="my-work-workspace-strip"
+        className="grid grid-cols-1 gap-3 border-b border-border py-3.5 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <div className="flex flex-col justify-between gap-1 border-border sm:border-r sm:pr-3">
+          <Eyebrow>Learning</Eyebrow>
+          <p className="text-sm font-semibold text-foreground">
+            {workspaceSummary.completed} completed · {workspaceSummary.inProgress} in progress
+          </p>
+          <StoryButton
+            variant="quiet"
+            onClick={() => open('/learn')}
+            className="h-auto justify-start px-0 py-0.5 text-xs text-primary-legible hover:bg-transparent hover:underline"
+          >
+            Open Learn →
+          </StoryButton>
+        </div>
+        <div className="flex flex-col justify-between gap-1 border-border lg:border-r lg:pr-3">
+          <Eyebrow>Risk assessment</Eyebrow>
+          <p className="text-sm font-semibold text-foreground">
+            {assessmentStatus === 'complete' && lastResult
+              ? `Assessed (${lastResult.riskScore}/100)`
+              : assessmentStatus === 'in-progress'
+                ? 'In progress'
+                : 'Not assessed'}
+          </p>
+          <StoryButton
+            variant="quiet"
+            onClick={() => open(assessmentStatus === 'complete' ? '/report' : '/assess')}
+            className="h-auto justify-start px-0 py-0.5 text-xs text-primary-legible hover:bg-transparent hover:underline"
+          >
+            {assessmentStatus === 'complete' ? 'Open Report →' : 'Start Assessment →'}
+          </StoryButton>
+        </div>
+        <div className="flex flex-col justify-between gap-1 border-border sm:border-r sm:pr-3">
+          <Eyebrow>Migration plan</Eyebrow>
+          <p className="text-sm font-semibold text-foreground">
+            {workspaceSummary.plannedAreas} {workspaceSummary.plannedAreas === 1 ? 'area' : 'areas'}{' '}
+            · {workspaceSummary.plannedProducts}{' '}
+            {workspaceSummary.plannedProducts === 1 ? 'product' : 'products'}
+          </p>
+          <StoryButton
+            variant="quiet"
+            onClick={() => open('/migrate?tab=plan-sequence')}
+            className="h-auto justify-start px-0 py-0.5 text-xs text-primary-legible hover:bg-transparent hover:underline"
+          >
+            Open Migration Plan →
+          </StoryButton>
+        </div>
+        <div className="flex flex-col justify-between gap-1">
+          <Eyebrow>Command Center</Eyebrow>
+          <p className="text-sm font-semibold text-foreground">Programme sequencing &amp; zones</p>
+          <StoryButton
+            variant="quiet"
+            onClick={() => open('/business')}
+            className="h-auto justify-start px-0 py-0.5 text-xs text-primary-legible hover:bg-transparent hover:underline"
+          >
+            Open Command Center →
+          </StoryButton>
+        </div>
       </div>
 
       {(primaryObjective || latestTurn) && (

@@ -95,7 +95,12 @@ export function AssistantResizeHandle({ label }: AssistantResizeHandleProps) {
       onPointerCancel={endDrag}
       onKeyDown={onKeyDown}
       onDoubleClick={reset}
-      className="absolute inset-y-0 left-0 z-10 w-2 cursor-col-resize touch-none bg-transparent transition-colors hover:bg-highlight-border/40 focus-visible:bg-highlight-border focus-visible:outline-none"
-    />
+      className="group absolute inset-y-0 left-0 z-10 flex w-2.5 cursor-col-resize touch-none items-center justify-center bg-transparent transition-colors hover:bg-highlight-border/30 focus-visible:bg-highlight-border focus-visible:outline-none"
+    >
+      <span
+        aria-hidden="true"
+        className="h-10 w-1 rounded-full bg-border transition-colors group-hover:bg-primary/60 group-focus-visible:bg-primary"
+      />
+    </div>
   )
 }

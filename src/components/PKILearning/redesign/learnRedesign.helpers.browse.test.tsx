@@ -85,9 +85,9 @@ function driveDesktop(s: Scenario) {
   if (s.track) clickButton(new RegExp(`^${s.track}\\d+$`))
   if (s.savedOnly) fireEvent.click(screen.getByRole('button', { name: /^Saved/ }))
   if (s.status) {
-    // The status tiles are the status filter: "6 completed See the list ›".
-    const label = BROWSE_STATUS_ITEMS.find((i) => i.id === s.status)!.label.toLowerCase()
-    clickButton(new RegExp(`^\\d+${label}See the list`))
+    // Status facets sit directly in the left Status column (detailed stat tiles fold below).
+    const label = BROWSE_STATUS_ITEMS.find((i) => i.id === s.status)!.label
+    clickButton(new RegExp(`^${label}\\d+$`, 'i'))
   }
   if (s.sort) {
     fireEvent.click(screen.getByRole('button', { name: /Sort/ }))

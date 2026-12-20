@@ -1,11 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { ChevronsLeft, ChevronsRight, PanelBottom, PanelRight, Plus, X } from 'lucide-react'
+import {
+  ChevronsLeft,
+  ChevronsRight,
+  Maximize2,
+  Minimize2,
+  PanelBottom,
+  PanelRight,
+  Plus,
+  X,
+} from 'lucide-react'
 import { Button } from '../ui/button'
 import { ObjectiveHeaderSlot } from '../Assistant/ObjectiveHeaderSlot'
 import { COPY } from '../Assistant/copy'
 import { useAssistantWidth } from '../Assistant/useAssistantLayout'
 import { useAssistantSessionStore } from '@/store/useAssistantSessionStore'
+import { useShellChromeStore } from '@/store/useShellChromeStore'
 import { cn } from '@/lib/utils'
 import type { RightPanelTab } from '@/types/HistoryTypes'
 
@@ -70,6 +80,7 @@ function ThreadAndDockBar({
   const activeThreadId = useAssistantSessionStore((s) => s.activeThreadId)
   const switchThread = useAssistantSessionStore((s) => s.switchThread)
   const startThread = useAssistantSessionStore((s) => s.startThread)
+  const focusMode = useShellChromeStore((s) => s.focusMode)
   const [menuOpen, setMenuOpen] = React.useState(false)
   const activeThread = threads.find((t) => t.id === activeThreadId) ?? threads[0]
 
@@ -131,30 +142,57 @@ function ThreadAndDockBar({
         </button>
       </div>
 
-      {onToggleDock && dockPosition && (
-        // eslint-disable-next-line no-restricted-syntax -- compact 28px side/bottom dock toggle
-        <button
-          type="button"
-          onClick={onToggleDock}
-          aria-label={
-            dockPosition === 'bottom' ? 'Dock Assistant to side' : 'Dock Assistant to bottom'
-          }
-          title={dockPosition === 'bottom' ? 'Dock Assistant to side' : 'Dock Assistant to bottom'}
-          className="inline-flex h-7 items-center gap-1 rounded-[4px] px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-        >
-          {dockPosition === 'bottom' ? (
-            <>
-              <PanelRight size={13} aria-hidden="true" />
-              <span>Side</span>
-            </>
-          ) : (
-            <>
-              <PanelBottom size={13} aria-hidden="true" />
-              <span>Bottom</span>
-            </>
-          )}
-        </button>
-      )}
+      <div className="flex items-center gap-1">
+        {dockPosition && (
+          // eslint-disable-next-line no-restricted-syntax -- compact 28px focus mode toggle
+          <button
+            type="button"
+            onClick={() => useShellChromeStore.getState().toggleFocusMode()}
+            aria-pressed={focusMode}
+            aria-label={focusMode ? 'Exit focus mode' : 'Enter focus mode'}
+            title={focusMode ? 'Exit focus mode' : 'Enter focus mode'}
+            className={cn(
+              'inline-flex h-7 items-center gap-1 rounded-[4px] px-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+              focusMode
+                ? 'bg-primary/15 text-primary-legible'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            )}
+          >
+            {focusMode ? (
+              <Minimize2 size={13} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={13} aria-hidden="true" />
+            )}
+            <span>Focus</span>
+          </button>
+        )}
+        {onToggleDock && dockPosition && (
+          // eslint-disable-next-line no-restricted-syntax -- compact 28px side/bottom dock toggle
+          <button
+            type="button"
+            onClick={onToggleDock}
+            aria-label={
+              dockPosition === 'bottom' ? 'Dock Assistant to side' : 'Dock Assistant to bottom'
+            }
+            title={
+              dockPosition === 'bottom' ? 'Dock Assistant to side' : 'Dock Assistant to bottom'
+            }
+            className="inline-flex h-7 items-center gap-1 rounded-[4px] px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            {dockPosition === 'bottom' ? (
+              <>
+                <PanelRight size={13} aria-hidden="true" />
+                <span>Side</span>
+              </>
+            ) : (
+              <>
+                <PanelBottom size={13} aria-hidden="true" />
+                <span>Bottom</span>
+              </>
+            )}
+          </button>
+        )}
+      </div>
     </div>
   )
 }

@@ -61,6 +61,33 @@ export interface ResponseCardProps {
   onOpenLink?: (link: string, title: string) => void
 }
 
+function findTargetOnCurrentPage(link: { link: string; title: string } | null): HTMLElement | null {
+  if (!link || typeof document === 'undefined' || typeof window === 'undefined') return null
+  const main = document.getElementById('main-content')
+  if (!main) return null
+  try {
+    const parsed = new URL(link.link, window.location.origin)
+    if (parsed.pathname === window.location.pathname) {
+      const sectionId = parsed.searchParams.get('section') || parsed.hash.replace(/^#/, '')
+      if (sectionId) {
+        const byData = main.querySelector<HTMLElement>(
+          `[data-section-id="${CSS.escape(sectionId)}"], #${CSS.escape(sectionId)}`
+        )
+        if (byData) return byData
+      }
+    }
+  } catch {
+    // ignore malformed relative link
+  }
+  const needle = link.title.trim().toLowerCase()
+  if (needle.length >= 4) {
+    const headings = Array.from(main.querySelectorAll<HTMLElement>('h1, h2, h3'))
+    const matched = headings.find((h) => (h.textContent ?? '').trim().toLowerCase() === needle)
+    if (matched) return matched
+  }
+  return null
+}
+
 /** The short link of the record the answer was drawn from, when the answer has one. */
 function sourceLinkOf(answer: RenderableAnswer): { link: string; title: string } | null {
   if (answer.state === 'name' && answer.nameCard) {
@@ -100,6 +127,25 @@ export function ResponseCard({
   const panelId = `${id}-panel`
   const tabId = (key: string) => `${id}-tab-${key}`
   const [archiveFailed, setArchiveFailed] = useState(false)
+  const [highlightState, setHighlightState] = useState<{
+    el: HTMLElement
+    priorScrollTop: number
+    scrollHost: Element | null
+  } | null>(null)
+
+  useEffect(
+    () => () => {
+      if (highlightState?.el) {
+        highlightState.el.classList.remove(
+          'ring-2',
+          'ring-primary',
+          'ring-offset-2',
+          'rounded-[6px]'
+        )
+      }
+    },
+    [highlightState]
+  )
   const modules = useModuleStore((s) => s.modules)
   const practicedAt = useExerciseProgressStore((s) => s.practicedAt)
   const completedModules = useMemo(
@@ -372,6 +418,50 @@ export function ResponseCard({
                     className="min-h-[36px] shrink-0 px-1.5 text-xs"
                   />
                 )}
+                {(() => {
+                  const pageTarget = highlightState?.el ?? findTargetOnCurrentPage(link)
+                  if (!pageTarget) return null
+                  return highlightState ? (
+                    <StoryButton
+                      variant="quiet"
+                      onClick={() => {
+                        highlightState.el.classList.remove(
+                          'ring-2',
+                          'ring-primary',
+                          'ring-offset-2',
+                          'rounded-[6px]'
+                        )
+                        if (highlightState.scrollHost) {
+                          highlightState.scrollHost.scrollTop = highlightState.priorScrollTop
+                        }
+                        setHighlightState(null)
+                      }}
+                      className="min-h-[36px] shrink-0 px-1.5 text-xs font-semibold text-primary-legible"
+                    >
+                      Exit highlight
+                    </StoryButton>
+                  ) : (
+                    <StoryButton
+                      variant="quiet"
+                      onClick={() => {
+                        const scrollHost =
+                          document.getElementById('main-content')?.parentElement ?? null
+                        const priorScrollTop = scrollHost?.scrollTop ?? window.scrollY
+                        pageTarget.classList.add(
+                          'ring-2',
+                          'ring-primary',
+                          'ring-offset-2',
+                          'rounded-[6px]'
+                        )
+                        pageTarget.scrollIntoView({ behavior: 'auto', block: 'center' })
+                        setHighlightState({ el: pageTarget, priorScrollTop, scrollHost })
+                      }}
+                      className="min-h-[36px] shrink-0 px-1.5 text-xs text-primary-legible"
+                    >
+                      Highlight on page
+                    </StoryButton>
+                  )
+                })()}
               </div>
             </div>
           )}

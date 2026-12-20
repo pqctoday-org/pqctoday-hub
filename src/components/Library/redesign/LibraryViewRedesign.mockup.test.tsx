@@ -32,6 +32,7 @@ const renderAt = (search = '', props: { blockStatus?: object } = {}) =>
 const params = () => new URLSearchParams(screen.getByTestId('loc').textContent ?? '')
 
 beforeEach(() => {
+  localStorage.clear()
   usePersonaStore.getState().setPersona(null)
   mockPhone.on = false
 })

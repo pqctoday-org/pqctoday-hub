@@ -122,22 +122,42 @@ export const RightPanel: React.FC = () => {
   // A drawer without a focus lock still returns focus: to the top bar button of the view that was
   // showing (so Escape on Glossary lands on Glossary), else to what opened it.
   // Captured while rendering, before the drawer's own content moves focus into its input.
-  const [opener] = useState<Element | null>(() =>
+  // Restore prior Focus Mode and keyboard focus whenever the drawer closes (`isOpen: true -> false`),
+  // as well as on unmount.
+  const openerRef = useRef<Element | null>(
     typeof document === 'undefined' ? null : document.activeElement
   )
+  const preOpenFocusModeRef = useRef<boolean>(focusMode)
+  const wasOpenRef = useRef<boolean>(isOpen)
   const tabRef = useRef(activeTab)
   useEffect(() => {
     tabRef.current = activeTab
   }, [activeTab])
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      openerRef.current = typeof document === 'undefined' ? null : document.activeElement
+      preOpenFocusModeRef.current = useShellChromeStore.getState().focusMode
+    } else if (!isOpen && wasOpenRef.current) {
+      if (useShellChromeStore.getState().focusMode !== preOpenFocusModeRef.current) {
+        useShellChromeStore.getState().setFocusMode(preOpenFocusModeRef.current)
+      }
+      const button = document.querySelector<HTMLElement>(`[data-drawer-toggle="${tabRef.current}"]`)
+      const target = button?.isConnected ? button : openerRef.current
+      if (target instanceof HTMLElement && target.isConnected && target !== document.body) {
+        target.focus()
+      }
+    }
+    wasOpenRef.current = isOpen
+  }, [isOpen])
   useEffect(
     () => () => {
       const button = document.querySelector<HTMLElement>(`[data-drawer-toggle="${tabRef.current}"]`)
-      const target = button?.isConnected ? button : opener
+      const target = button?.isConnected ? button : openerRef.current
       if (target instanceof HTMLElement && target.isConnected && target !== document.body) {
         target.focus()
       }
     },
-    [opener]
+    []
   )
 
   // A region beside the page for docked Assistant; a non-modal dialog for top-bar overlay tabs
