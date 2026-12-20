@@ -31,7 +31,7 @@ first time (don't ship dev-speak and reformat later):
 
 ## [4.253.0] - 2026-12-21
 
-Migrate shows which products support Merkle Tree Certificates and gives nine products a FIPS 140 status checked against NIST's lists.
+Migrate shows which products support Merkle Tree Certificates and gives ten products a FIPS 140 status checked against NIST's lists, and pages take less room.
 
 ### Added
 
@@ -49,7 +49,7 @@ Migrate shows which products support Merkle Tree Certificates and gives nine pro
 
 ### Fixed
 
-- **FIPS 140 status of nine products** [view:/migrate] [persona:grc] [persona:architect] [persona:ops]: Cisco ISE, IBM Db2, IBM MQ, Palo Alto Prisma SASE, Windows Server 2025, FortiOS, iOS 26 and macOS 26, Futurex CryptoHub and ExpressVPN Lightway now say what NIST lists, with the certificate numbers where there are some.
+- **FIPS 140 status of ten products** [view:/migrate] [persona:grc] [persona:architect] [persona:ops]: Cisco ISE, IBM Db2, IBM MQ, Palo Alto Prisma SASE, Windows Server 2025, FortiOS, iOS 26 and macOS 26, Futurex CryptoHub, Futurex Vectera Plus and ExpressVPN Lightway now say what NIST lists, with the certificate numbers where there are some. Futurex CryptoHub and Vectera Plus also link to Futurex's own pages instead of another vendor's certificate and a page that no longer exists.
 - **Search engines find the old VPN and SSH address again** [view:/learn/vpn-pqc] [persona:ops]: the address of the former combined lesson now answers with the VPN lesson instead of "not found".
 - **The CBOM scanner counts its layers correctly** [view:/learn/crypto-agility] [persona:architect]: the text now says nine layers, as the screen shows.
 
