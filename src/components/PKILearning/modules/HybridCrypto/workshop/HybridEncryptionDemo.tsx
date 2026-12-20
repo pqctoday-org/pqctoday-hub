@@ -549,18 +549,14 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
   return (
     <div className="flex flex-col h-full relative">
       {/* Top control */}
-      <div className="flex items-center justify-between px-6 py-3 border-b border-border bg-muted/10 mb-6 rounded-t-xl">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-border bg-muted/10 mb-3 rounded-t-[6px]">
         <LiveHSMToggle hsm={hsm} operations={HYBRID_LIVE_OPERATIONS} />
       </div>
 
-      {/* Section header */}
-      <div className="px-6 mb-4">
-        <h2 className="type-section-title">Hybrid Key Establishment (X25519 + ML-KEM-768)</h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Live PKCS#11 demo: X25519 ECDH + ML-KEM-768 encapsulation + HKDF-SHA-256 over the
-          concatenated secrets (ML-KEM first, as RFC 10024 §4.3 orders X25519MLKEM768). Both secrets
-          contribute to the 32 B hybrid session key, which stays secret as long as either component
-          is unbroken, given an approved combiner form such as concatenation into an HKDF (
+      {/* Compact section lead */}
+      <div className="px-4 mb-3">
+        <p className="type-small max-w-[70ch] text-muted-foreground">
+          X25519 ECDH + ML-KEM-768 encapsulation + HKDF-SHA-256 (ML-KEM first per RFC 10024 §4.3;{' '}
           <Link to="/library?ref=FIPS%20203" className="text-primary underline">
             FIPS 203
           </Link>
@@ -573,7 +569,7 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
       </div>
 
       {/* Step executor */}
-      <div className="px-6 space-y-4">
+      <div className="px-4 space-y-3">
         <WorkshopSchematicView
           testId="hybrid-kem-schematic-view"
           label="Hybrid KEM workshop view"
