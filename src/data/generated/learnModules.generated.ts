@@ -1146,7 +1146,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
       'NIST SP 800-131A',
       'RFC 9370',
     ],
-    contentVersion: 36,
+    contentVersion: 37,
     seoTitle: 'Cryptographic Management Modernization | PQC Today',
     quizLabel: 'Crypto Management Modernization',
     niceStatementsTaught: [
@@ -2001,7 +2001,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     playgroundTool: 'entropy-test',
     taxonomyAlgorithms: ['ML-KEM'],
     taxonomyStandards: ['NIST SP 800-90B', 'NIST SP 800-131A', 'NIST SP 800-57', 'FIPS 140-3'],
-    contentVersion: 39,
+    contentVersion: 40,
     seoTitle: 'Entropy & Randomness — DRBG, QRNG & SP 800-90 | PQC Today',
     seoDescription:
       'Master entropy sources and random number generation: NIST SP 800-90 DRBGs, hardware TRNGs, quantum random number generators, and entropy testing.',
