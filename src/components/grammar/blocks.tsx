@@ -612,8 +612,8 @@ export function StatTiles({
       hideTitle={frame.hideTitle ?? true}
       skeleton={frame.skeleton ?? <BlockSkeleton rows={1} height={44} />}
     >
-      {/* Compact single-line inline metric strip: keeps filtering counts clickable while recovering ~100-150px above the fold. */}
-      <ul className="flex flex-wrap items-center gap-x-1 gap-y-1 border-y border-border py-1">
+      {/* Compact single-line inline metric strip: wraps cleanly on desktop and stays a single scrollable row on phones. */}
+      <ul className="flex flex-wrap items-center gap-x-1 gap-y-1 border-y border-border py-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:py-0.5">
         {tiles.map((t) => {
           const tooltip = [t.title, t.hint, t.action].filter(Boolean).join(' — ') || undefined
           const inner = (
@@ -642,7 +642,7 @@ export function StatTiles({
             </>
           )
           return (
-            <li key={t.id} data-stat-tile className="inline-flex items-center">
+            <li key={t.id} data-stat-tile className="inline-flex shrink-0 items-center">
               {t.href ? (
                 inRouter && /^\//.test(t.href) ? (
                   <Link

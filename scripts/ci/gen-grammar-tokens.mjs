@@ -116,6 +116,9 @@ export function buildCss(spec) {
 @theme {
   ${theme}
   ${sizes}
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
 }
 
 @layer components {

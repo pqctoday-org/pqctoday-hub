@@ -455,8 +455,8 @@ describe('URL hook', () => {
 
 describe('tool frame and tool components', () => {
   it('draws only the slots an archetype uses', () => {
-    expect(checkSlots('calculator', { T1: 'x', T9: 'y' }).unused).toEqual(['T9'])
-    expect(() => render(<ToolFrame archetype="calculator" slots={{ T1: 'x', T9: 'y' }} />)).toThrow(
+    expect(checkSlots('calculator', { T1: 'x', T3: 'y' }).unused).toEqual(['T3'])
+    expect(() => render(<ToolFrame archetype="calculator" slots={{ T1: 'x', T3: 'y' }} />)).toThrow(
       /not used by the "calculator"/
     )
     render(<ToolFrame archetype="cryptoLab" slots={{ T1: <h1>Tool</h1>, T12: <p>Export</p> }} />)

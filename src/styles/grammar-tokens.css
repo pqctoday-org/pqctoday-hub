@@ -89,6 +89,9 @@
   --color-chip-neutral-bg: hsl(var(--chip-neutral-bg));
   --color-chip-neutral-border: hsl(var(--chip-neutral-border));
   --spacing-touch: 44px;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
 }
 
 @layer components {

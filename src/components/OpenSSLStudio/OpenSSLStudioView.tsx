@@ -276,7 +276,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
         {!embedded && (
           <PageHeader
             title="OpenSSL Studio"
-            decision="Your decision: how to run ML-KEM, ML-DSA, SLH-DSA, and X.509 certificate commands with OpenSSL 3.6 before configuring production TLS or PKI."
+            decision="How to run ML-KEM, ML-DSA, SLH-DSA, and X.509 certificate commands with OpenSSL 3.6 before configuring production TLS or PKI."
             takeaway="Commands execute against real OpenSSL v4.1.1 WebAssembly in your browser — useful for syntax, key/cert sizing, and protocol checks, not FIPS-validated production signing."
             count={{ value: GLOSSARY_ENTRY_COUNT, unit: 'glossary entries' }}
             forYou={forYou}

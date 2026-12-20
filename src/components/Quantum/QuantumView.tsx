@@ -453,7 +453,7 @@ export function QuantumView() {
     <PageHeader
       title="Quantum computing and quantum cryptography"
       titleClassName="page-title"
-      decision="Your decision: how fast your PQC plan must move, given where quantum computing actually is."
+      decision="How fast your PQC plan must move, given where quantum computing actually is."
       takeaway="Progress and limits of quantum computing as a threat to today's cryptography, and of quantum technology that protects infrastructure (QKD, QRNG, quantum networks, quantum-based cryptography)."
       count={{ value: rows.length, unit: 'documents' }}
       actions={
