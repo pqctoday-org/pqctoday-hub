@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { patentExample } from './fixtures/patentExamples'
 
+const published = patentExample('published_application', 'US20260189535')
+const granted = patentExample('granted_patent', 'US12470376')
 const examples = [
   {
-    number: 'US20260189535',
-    title: 'Hybrid Cryptography Virtual Private Networks',
+    number: published.id,
+    title: published.title,
     label: /^Published application\.?$/,
     scope:
       'Check the application history to see whether it later issued, was abandoned, or remains pending.',
   },
   {
-    number: 'US12470376',
-    title: 'Cryptographic system for post-quantum cryptographic operations',
+    number: granted.id,
+    title: granted.title,
     label: /^Granted patent\.?$/,
     scope: 'Check the official record for later changes to its status.',
   },

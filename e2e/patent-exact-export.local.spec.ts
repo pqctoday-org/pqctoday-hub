@@ -2,6 +2,10 @@
 import { text } from 'node:stream/consumers'
 import Papa from 'papaparse'
 import { expect, test } from './fixtures/blockAnalytics'
+import { patentExample } from './fixtures/patentExamples'
+
+const published = patentExample('published_application', 'US20260189535')
+const granted = patentExample('granted_patent', 'US12470376')
 
 for (const width of [1280, 390]) {
   test(`formatted U.S. patent identifiers produce exact scoped exports at ${width}px`, async ({
@@ -27,8 +31,8 @@ for (const width of [1280, 390]) {
       return parsed.data
     }
     const records = [
-      ['US 2026 0189535', 'US20260189535', 'Published application'],
-      ['US 12,470,376', 'US12470376', 'Granted patent'],
+      [published.formatted, published.id, 'Published application'],
+      [granted.formatted, granted.id, 'Granted patent'],
     ] as const
 
     for (const [formatted, id, label] of records) {
