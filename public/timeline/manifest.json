@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-13",
+  "generated": "2026-12-20",
   "generatedBy": "manifest rebuild",
   "source": "timeline",
-  "csv": "timeline_12132026_r3.csv",
+  "csv": "timeline_12202026.csv",
   "note": "Keyed by refId (the row's own id) because trustScoreData and libraryDocumentWeight both look entries up by that field. Status is derived from the file on disk, not copied from a past fetch run: a 'skipped: already-exists' entry describes the FETCH, not the document.",
   "entries": [
     {
@@ -3620,5 +3620,5 @@
   ],
   "archivedEntries": [],
   "archivedNote": "Entries no active row cites — superseded captures and rows since deprecated. Kept as download history; no consumer reads this key.",
-  "rebuiltAt": "2026-12-13T17:03:14.538795+00:00"
+  "rebuiltAt": "2026-12-20T01:30:15.547868+00:00"
 }
