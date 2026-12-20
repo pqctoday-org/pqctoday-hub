@@ -91,6 +91,22 @@ vi.mock('../HsmContext', async () => {
   }
 })
 
+// These tests check only the rows matched by NEW. The HashSLH-DSA and optional-input sections of the
+// same categories make several hundred slow signatures per engine that no assertion here reads, and
+// they grow with every vector added. Their own tests run them (slhdsaAcvp nightly, optionalInput local),
+// so they are empty here.
+vi.mock('@/data/acvp/slhdsa_prehash_siggen_sha2_test.json', () => ({ default: { testGroups: [] } }))
+vi.mock('@/data/acvp/slhdsa_prehash_siggen_shake_test.json', () => ({
+  default: { testGroups: [] },
+}))
+vi.mock('@/data/acvp/slhdsa_prehash_sigver_sha2_test.json', () => ({ default: { testGroups: [] } }))
+vi.mock('@/data/acvp/slhdsa_prehash_sigver_shake_test.json', () => ({
+  default: { testGroups: [] },
+}))
+vi.mock('@/data/acvp/slhdsa_siggen_optional_input_test.json', () => ({
+  default: { testGroups: [] },
+}))
+
 const run = async (cats: CategoryId[]): Promise<TestResult[]> => {
   const { useAcvpSuite } = await import('./useAcvpSuite')
   const { result } = renderHook(() => useAcvpSuite())
