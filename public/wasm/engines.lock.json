@@ -3,7 +3,7 @@
   "producer": "pqctoday-org/pqctoday-hsm",
   "bundles": {
     "cacp-kmip": {
-      "hsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
+      "hsmCommit": "1767f444f6eb5b0ce489e7c4620103e7efe85859",
       "release": {
         "tag": "engines-9",
         "asset": "cacp-kmip-defcff88.tar.gz",
@@ -11,8 +11,8 @@
       },
       "files": {
         "public/wasm/rust-kmip/pqctoday_kmip_wasm_bg.wasm": {
-          "sha256": "5fe099dbaabfb3d07c0c312e1163c9c6c0413ba31dafe8be93a1eec97719c0ca",
-          "bytes": 6095893
+          "sha256": "b0af6829ef4ae4df8234c059e42e7870f36a3fb458a4842bf6783020c614b12c",
+          "bytes": 6076586
         },
         "src/wasm/kmip/pqctoday_kmip_wasm.d.ts": {
           "sha256": "a451e8abf7e279cde030f8e5354ac46c09984051e10435a784d6708d2c5b8eb6",
@@ -31,8 +31,8 @@
           "bytes": 79836
         },
         "src/wasm/kmip/pqctoday_kmip_wasm_bg.wasm": {
-          "sha256": "5fe099dbaabfb3d07c0c312e1163c9c6c0413ba31dafe8be93a1eec97719c0ca",
-          "bytes": 6095893
+          "sha256": "b0af6829ef4ae4df8234c059e42e7870f36a3fb458a4842bf6783020c614b12c",
+          "bytes": 6076586
         },
         "src/wasm/kmip/pqctoday_kmip_wasm_bg.wasm.d.ts": {
           "sha256": "786b7c238ae46c8f4ce2ff87e6c8a7554584bfbee58f03430df78db2c14bd7b6",

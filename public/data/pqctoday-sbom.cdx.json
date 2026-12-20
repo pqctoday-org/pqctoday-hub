@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:01b1d848-9434-549b-a20a-eea442a9a801",
+  "serialNumber": "urn:uuid:f716ae52-c398-51e3-b3e7-7fe67fc4c0b4",
   "version": 1,
   "metadata": {
     "component": {
@@ -139,13 +139,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5fe099dbaabfb3d07c0c312e1163c9c6c0413ba31dafe8be93a1eec97719c0ca"
+          "content": "b0af6829ef4ae4df8234c059e42e7870f36a3fb458a4842bf6783020c614b12c"
         }
       ],
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/defcff88307405343ddefb10822c54ca6b36a208"
+          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/1767f444f6eb5b0ce489e7c4620103e7efe85859"
         }
       ],
       "properties": [
@@ -155,7 +155,7 @@
         },
         {
           "name": "pqctoday:build",
-          "value": "built from pqctoday-org/pqctoday-hsm @ defcff88307405343ddefb10822c54ca6b36a208"
+          "value": "built from pqctoday-org/pqctoday-hsm @ 1767f444f6eb5b0ce489e7c4620103e7efe85859"
         }
       ]
     },

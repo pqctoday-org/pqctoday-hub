@@ -1,8 +1,8 @@
 Third-party notices for the cacp-kmip engine bundle
 ============================================================
 
-Built from https://github.com/pqctoday-org/pqctoday-hsm at commit defcff88307405343ddefb10822c54ca6b36a208
-(source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208).
+Built from https://github.com/pqctoday-org/pqctoday-hsm at commit 1767f444f6eb5b0ce489e7c4620103e7efe85859
+(source: https://github.com/pqctoday-org/pqctoday-hsm/tree/1767f444f6eb5b0ce489e7c4620103e7efe85859).
 Code written by PQC Today, LLC is under the licence in that repository.
 This file lists the third-party code compiled into the bundle, its
 licence and where its full licence text is (LICENSES/ next to this file).
@@ -15,7 +15,7 @@ Code written by PQC Today, LLC (Rust PKCS#11 engine, KMIP server and policy engi
   Licence:   AGPL-3.0-only
   Copyright: Copyright (c) 2024-2026 PQC Today, LLC
   Source:    this repository (see COPYRIGHT.md)
-  Source:    Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/defcff88307405343ddefb10822c54ca6b36a208. It stays available there, and on request from PQC Today, LLC (pqctoday@proton.me), for at least three years after this bundle is published.
+  Source:    Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/1767f444f6eb5b0ce489e7c4620103e7efe85859. It stays available there, and on request from PQC Today, LLC (pqctoday@proton.me), for at least three years after this bundle is published.
   Text:      LICENSES/pqctoday-rust/AGPL-3.0-only.txt
 
 Rust crates (216, from wasm/Cargo.lock, target wasm32-unknown-unknown)
