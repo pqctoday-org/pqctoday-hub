@@ -154,7 +154,7 @@ export const VpnExercises: React.FC<VpnExercisesProps> = ({
       badge: 'Compare',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        "WireGuard has the largest relative size increase due to its ultra-compact classical handshake: Rosenpass runs beside WireGuard and adds 2,464 B of its own messages to WireGuard's 240 B handshake, about 11x in all. That ratio is this workshop's arithmetic; the Rosenpass paper makes no such comparison. IKEv2 and SSH handle PQC sizes well through TCP or fragmentation support. TLS 1.3 maintains 1-RTT even with hybrid KEX.",
+        "WireGuard has the largest relative size increase due to its ultra-compact classical handshake: Rosenpass runs beside WireGuard and adds 2,464 B of its own messages to WireGuard's 240 B handshake, about 11x in all. That ratio is this workshop's arithmetic; the Rosenpass paper makes no such comparison. IKEv2 can fragment messages only after IKE_SA_INIT, which is why the ML-KEM exchange comes second. SSH runs over TCP, which splits large messages itself. TLS 1.3 maintains 1-RTT even with hybrid KEX.",
       config: { step: 1 },
     },
   ]

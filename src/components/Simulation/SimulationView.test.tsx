@@ -394,14 +394,10 @@ describe('SimulationView (Mission Control)', () => {
     }
   )
 
-  // WS-12 — the first-run guide shows on a fresh visit, is skippable, and is
-  // remembered (does not reappear once dismissed).
-  it('shows a skippable first-run guide that is remembered after dismissal', () => {
+  // The guide never opens by itself: a fresh visit shows the board.
+  it('does not open the guide by itself on a first visit', () => {
     useSimulationStore.setState({ tourSeen: false })
     renderPage()
-    expect(screen.getByRole('dialog', { name: /simulation guide/i })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /^Skip$/ }))
-    expect(useSimulationStore.getState().tourSeen).toBe(true)
     expect(screen.queryByRole('dialog', { name: /simulation guide/i })).not.toBeInTheDocument()
   })
 
@@ -755,14 +751,11 @@ describe('SimulationView — mobile-ux-layer tablet band (WS-6)', () => {
     mockUseIsMobileShell.mockReturnValue(false)
   })
 
-  it('the first-run guide is NOT suppressed in the tablet band (isMobileShell true, real board visible)', () => {
+  it('the guide does not open by itself in the tablet band either', () => {
     mockUseIsMobileShell.mockReturnValue(true)
     useSimulationStore.setState({ tourSeen: false })
     renderPage()
-    // Before the WS-6 fix this guarded on `!isMobileShell` (false here),
-    // so the tour never rendered even though the desktop board it walks
-    // through is what's actually on screen at this width.
-    expect(screen.getByRole('dialog', { name: /simulation guide/i })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: /simulation guide/i })).not.toBeInTheDocument()
   })
 })
 

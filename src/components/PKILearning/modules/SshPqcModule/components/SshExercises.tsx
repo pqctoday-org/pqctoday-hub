@@ -44,7 +44,7 @@ export const SshExercises: React.FC<SshExercisesProps> = ({
       badge: 'SSH',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'X25519 produces 32 B public keys and a 32 B shared secret. The total handshake is under 1 KB. This is the most widely deployed SSH KEX but is quantum-vulnerable.',
+        'X25519 produces 32 B public keys and a 32 B shared secret. The total handshake is under 1,000 B. This is the most widely deployed SSH KEX but is quantum-vulnerable.',
       config: { step: 0, sshKex: 'curve25519-sha256' },
     },
     {
@@ -99,7 +99,7 @@ export const SshExercises: React.FC<SshExercisesProps> = ({
       badge: 'Compare',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        "WireGuard has the largest relative size increase due to its ultra-compact classical handshake: Rosenpass runs beside WireGuard and adds 2,464 B of its own messages to WireGuard's 240 B handshake, about 11x in all. That ratio is this workshop's arithmetic; the Rosenpass paper makes no such comparison. IKEv2 and SSH handle PQC sizes well through TCP or fragmentation support. TLS 1.3 maintains 1-RTT even with hybrid KEX.",
+        'SSH runs over TCP, which splits large messages itself, so the bigger ML-KEM key shares need no change to SSH message handling. Compare the SSH rows with IKEv2, which runs over UDP and has to fragment large messages itself.',
       config: { step: 2 },
     },
   ]

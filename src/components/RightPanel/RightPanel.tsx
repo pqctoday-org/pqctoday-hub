@@ -47,6 +47,28 @@ const Spinner = (
   </div>
 )
 
+const insideDrawer = (el: Element | null) => Boolean(el?.closest('[data-assistant-dock]'))
+
+/**
+ * Puts keyboard focus back when the drawer closes: on the top bar button of the view that was
+ * showing, else on what opened it. Focus that has already gone to a place on the page (a record
+ * viewer that came back) stays there.
+ */
+function returnDrawerFocus(tab: string, opener: Element | null) {
+  const current = document.activeElement
+  if (current && current !== document.body && current !== opener && !insideDrawer(current)) return
+  const button = document.querySelector<HTMLElement>(`[data-drawer-toggle="${tab}"]`)
+  const target = button?.isConnected ? button : opener
+  if (
+    target instanceof HTMLElement &&
+    target.isConnected &&
+    target !== document.body &&
+    !insideDrawer(target)
+  ) {
+    target.focus()
+  }
+}
+
 export const RightPanel: React.FC = () => {
   const { isOpen, activeTab, close } = useRightPanelStore()
   const workshopMode = useWorkshopStore((s) => s.mode)
@@ -135,27 +157,20 @@ export const RightPanel: React.FC = () => {
   }, [activeTab])
   useEffect(() => {
     if (isOpen && !wasOpenRef.current) {
-      openerRef.current = typeof document === 'undefined' ? null : document.activeElement
+      // Focus already inside the drawer is the drawer's own input, not what opened it.
+      if (!insideDrawer(document.activeElement)) openerRef.current = document.activeElement
       preOpenFocusModeRef.current = useShellChromeStore.getState().focusMode
     } else if (!isOpen && wasOpenRef.current) {
       if (useShellChromeStore.getState().focusMode !== preOpenFocusModeRef.current) {
         useShellChromeStore.getState().setFocusMode(preOpenFocusModeRef.current)
       }
-      const button = document.querySelector<HTMLElement>(`[data-drawer-toggle="${tabRef.current}"]`)
-      const target = button?.isConnected ? button : openerRef.current
-      if (target instanceof HTMLElement && target.isConnected && target !== document.body) {
-        target.focus()
-      }
+      returnDrawerFocus(tabRef.current, openerRef.current)
     }
     wasOpenRef.current = isOpen
   }, [isOpen])
   useEffect(
     () => () => {
-      const button = document.querySelector<HTMLElement>(`[data-drawer-toggle="${tabRef.current}"]`)
-      const target = button?.isConnected ? button : openerRef.current
-      if (target instanceof HTMLElement && target.isConnected && target !== document.body) {
-        target.focus()
-      }
+      returnDrawerFocus(tabRef.current, openerRef.current)
     },
     []
   )

@@ -187,6 +187,7 @@ export const ROUTE_REGISTRY: readonly RouteSpec[] = [
   { path: '/about' },
   { path: '/assess' },
   { path: '/report' },
+  { path: '/my-work' },
   { path: '/business' },
   {
     path: '/business/tools',

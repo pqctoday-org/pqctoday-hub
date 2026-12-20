@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'vpn-pqc',
   whyThisMatters:
-    'Firewall vendors, strongSwan 6.0.0+, and Libreswan 5.4.2+ already ship hybrid ML-KEM in IKEv2 using RFC 9370. This lesson covers how IKE_INTERMEDIATE avoids unencrypted fragmentation, why pure ML-KEM-1024 hits MTU limits, and how PPKs, rekeying, WireGuard with Rosenpass, and OpenVPN work.',
+    'Firewall vendors, strongSwan 6.0.0+, and Libreswan 5.4.2+ already ship hybrid ML-KEM in IKEv2 using RFC 9370. This lesson covers how IKE_INTERMEDIATE avoids unencrypted fragmentation, and why pure ML-KEM-1024 hits MTU limits. It also covers PPKs, rekeying, WireGuard with Rosenpass, and OpenVPN.',
   learnSections: [
     { id: 'ikev2-handshake-overview', label: 'IKEv2 Handshake Overview' },
     { id: 'ikev2', label: 'ML-KEM in IKEv2' },

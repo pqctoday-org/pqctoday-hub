@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * The width the learner chose for the docked Assistant. Kept on this device only: a number of
- * pixels, nothing else. `null` means "automatic": 520 px on a wide window, 400 px on a narrower one.
+ * pixels, nothing else. `null` means "automatic": 440 px on a wide window, 380 px on a narrower one.
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'

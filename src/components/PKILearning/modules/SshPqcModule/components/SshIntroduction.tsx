@@ -434,7 +434,9 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
                     and <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code>
                     . Its default order puts the ML-KEM-1024 method ahead of the P-256 one.
                   </td>
-                  <td className="p-2">2.18.0, October 2024</td>
+                  <td className="p-2">
+                    ML-KEM since 2.18.0, October 2024; this default order in 2.25.0, December 2026
+                  </td>
                 </tr>
                 <tr className="border-b border-border/50 last:border-b-0">
                   <td className="p-2">Paramiko (Python)</td>

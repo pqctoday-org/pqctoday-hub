@@ -476,13 +476,14 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             <h3 className="type-block-title mb-1">Dates for National Security Systems</h3>
             <p className="text-xs text-muted-foreground">
               For National Security Systems, NSA&apos;s CNSA 2.0 FAQ (October 2026) sets these
-              milestones: 1 January 2027 for new acquisitions (unless noted in profiles); 31
-              December 2030 to phase out equipment and services unable to support CNSA 2.0 unless
-              granted an exception; 31 December 2031 for mandated use unless otherwise noted. On
-              IKEv2, the FAQ explains that NSA approved the IETF solution performing a smaller key
-              exchange first, then a larger encrypted one. NSA&apos;s December 2026 advisory names
-              IPsec in inventories, asks operators to remove deprecated options such as IKE groups
-              22-24, and says to configure upgraded products to use only the approved profile.
+              milestones: 1 January 2027 for new acquisitions (new deployments compliant unless
+              noted in profiles); 31 December 2030 to phase out equipment and services unable to
+              support CNSA 2.0 unless granted an exception; 31 December 2031 for mandated use unless
+              otherwise noted. On IKEv2, the FAQ explains that NSA approved the IETF solution
+              performing a smaller key exchange first, then a larger encrypted one. NSA&apos;s
+              December 2026 advisory names IPsec in inventories, lists deprecated options such as
+              IKE groups 22-24 for removal in its step on TLS services, and says to configure
+              upgraded products to use only the approved profile.
             </p>
           </div>
         </div>
@@ -534,7 +535,8 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                   <td className="p-2">Cloudflare IPsec</td>
                   <td className="p-2">
                     Hybrid ML-KEM IKEv2 with third-party devices, documented for Cisco 8000 Series
-                    Secure Routers (IOS XE 26.1.1) and Fortinet FortiOS (7.6.6 and later)
+                    Secure Routers (IOS XR 26.1.1, ML-KEM-1024) and Fortinet FortiOS (7.6.6 and
+                    later)
                   </td>
                   <td className="p-2">April 2026</td>
                 </tr>
@@ -548,7 +550,7 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                   <td className="p-2">November 2026</td>
                 </tr>
                 <tr className="border-b border-border/50">
-                  <td className="p-2">Cisco IOS XE (8000 Series Secure Routers)</td>
+                  <td className="p-2">Cisco 8000 Series Secure Routers (IOS XR)</td>
                   <td className="p-2">
                     Hybrid ML-KEM IKEv2; Cloudflare reported in April 2026 that it had tested it
                     against its own service
@@ -822,7 +824,7 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                 In strongSwan 6.2.0, ML-DSA and composite authentication use large keys and
                 signatures. You may need to raise the maximum accepted message size in{' '}
                 <code className="text-xs bg-muted px-1 rounded">charon.max_packet</code>. The
-                default is 10000 bytes.
+                default is {formatBytes(10000)}.
               </p>
             </div>
           </div>

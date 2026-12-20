@@ -9,6 +9,7 @@
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { guardedJSONStorage } from './guardedStorage'
 import type { PersonaId } from '@/data/learningPersonas'
 
 export type LearnDepth = 'plain-language' | 'technical'
@@ -30,6 +31,12 @@ export function roleDefaultLearnDepth(
   return 'plain-language'
 }
 
+/** The stored choice, or null (the role's default) for anything else. */
+function readOverride(persisted: unknown): { override: LearnDepth | null } {
+  const value = (persisted as { override?: unknown } | null)?.override
+  return { override: value === 'plain-language' || value === 'technical' ? value : null }
+}
+
 interface LearnDepthState {
   override: LearnDepth | null
   setOverride: (depth: LearnDepth) => void
@@ -46,6 +53,15 @@ export const useLearnDepthStore = create<LearnDepthState>()(
     {
       name: 'pqc-learn-depth-v1',
       version: 1,
+      storage: guardedJSONStorage(),
+      partialize: (s) => ({ override: s.override }),
+      // One shape so far: a depth or null.
+      migrate: (persisted) => readOverride(persisted),
+      // A damaged value reads as the role's default.
+      merge: (persisted, current) => ({ ...current, ...readOverride(persisted) }),
+      onRehydrateStorage: () => (_state, error) => {
+        if (error) console.error('The Learn depth could not be read from this device.', error)
+      },
     }
   )
 )

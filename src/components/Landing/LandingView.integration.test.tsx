@@ -33,6 +33,7 @@ import {
   TIMELINE_EVENT_COUNT_ESTIMATE,
   LIBRARY_COUNT_ESTIMATE,
 } from '@/data/landingCounts.generated'
+import { useShellChromeStore } from '@/store/useShellChromeStore'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { NAV_PATH_LABELS } from '../../data/personaConfig'
 import { getRailSections } from '../Layout/railNav'
@@ -133,6 +134,8 @@ describe('LandingView wired end-to-end under the real MainLayout', () => {
     // Full reset, bypassing action side effects (setPersona also touches
     // viewAccess/niceTier) — this test cares only about these two fields.
     usePersonaStore.setState({ selectedPersona: null, hasSkippedPersonalization: false })
+    // The rail starts as icons; these checks read its expanded rows.
+    useShellChromeStore.setState({ railCompact: false })
   })
 
   afterEach(() => {
