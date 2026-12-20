@@ -5,9 +5,9 @@
     "cacp-kmip": {
       "hsmCommit": "1767f444f6eb5b0ce489e7c4620103e7efe85859",
       "release": {
-        "tag": "engines-9",
-        "asset": "cacp-kmip-defcff88.tar.gz",
-        "tarballSha256": "a39d9586423a92d3a4fb0f61cec023df946cc6ce1368f6002b67eeab87e6e144"
+        "tag": "engines-11",
+        "asset": "cacp-kmip-1767f444.tar.gz",
+        "tarballSha256": "1a047b83c2e2caaaeb00de7b0557a2375b957eaa923a44263a02636f526859f7"
       },
       "files": {
         "public/wasm/rust-kmip/pqctoday_kmip_wasm_bg.wasm": {
