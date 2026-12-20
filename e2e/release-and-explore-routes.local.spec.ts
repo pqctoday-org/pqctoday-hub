@@ -56,7 +56,12 @@ for (const width of [1280, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
-    await page.getByRole('button', { name: /^Security Architect/ }).press('Enter')
+    // A role row previews the role; "Use this role" commits it.
+    await page
+      .getByRole('list', { name: 'Roles' })
+      .getByRole('button', { name: /^Security Architect/ })
+      .press('Enter')
+    await page.getByRole('button', { name: 'Use this role — Security Architect' }).press('Enter')
     await page.goto('/changelog')
     await inFilters(page, (scope) =>
       scope.getByRole('combobox', { name: 'Release', exact: true }).selectOption('4.213.0')
@@ -114,7 +119,9 @@ for (const width of [1280, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/explore')
-    await expect(page.getByRole('region', { name: 'All topics' })).toBeVisible()
+    // The topics are grouped under their own headings (Understand, …); the first group shows the page is ready.
+    await expect(page.getByRole('heading', { name: 'Explore PQC Today', level: 1 })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Understand' })).toBeVisible()
     // 4.229: the task shortcuts sit in the header's For-you line ("what this means ▸").
     const forYou = page.locator('[data-for-you]')
     const tasks = page.getByRole('navigation', { name: 'Try a specific task' })

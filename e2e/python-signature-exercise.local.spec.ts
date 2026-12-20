@@ -28,14 +28,23 @@ for (const width of [1280, 390]) {
         if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.press('Enter')
         await expect(toggle).toHaveAttribute('aria-expanded', 'true')
       }
-      if (entry === 'Developer home') {
+      // A role row previews the role; "Use this role" commits it.
+      const chooseDeveloper = async () => {
         await page.goto('/')
-        await page.getByRole('button', { name: /^Developer \/ Engineer/ }).press('Enter')
+        await page
+          .getByRole('list', { name: 'Roles' })
+          .getByRole('button', { name: /^Developer \/ Engineer/ })
+          .press('Enter')
+        await page
+          .getByRole('button', { name: 'Use this role — Developer / Engineer' })
+          .press('Enter')
+      }
+      if (entry === 'Developer home') {
+        await chooseDeveloper()
         await openBoardStep()
         await page.getByRole('link', { name: 'Run Python in your browser' }).press('Enter')
       } else if (entry === 'Developer navigation') {
-        await page.goto('/')
-        await page.getByRole('button', { name: /^Developer \/ Engineer/ }).press('Enter')
+        await chooseDeveloper()
         if (width === 390) {
           await page
             .getByRole('navigation', { name: 'Main navigation', exact: true })
@@ -47,7 +56,8 @@ for (const width of [1280, 390]) {
             .press('Enter')
         } else {
           const nav = page.getByRole('navigation', { name: 'Primary navigation' })
-          const expand = nav.getByRole('button', { name: /^Show Practice/ })
+          // The icon rail shows Practice as one button ("Open Practice"); a wide rail as "Show Practice".
+          const expand = nav.getByRole('button', { name: /^(Show|Open) Practice/ })
           if (await expand.count()) await expand.press('Enter')
           await nav.getByRole('link', { name: 'Python signature lab' }).press('Enter')
         }
