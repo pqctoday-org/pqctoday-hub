@@ -75,7 +75,7 @@ Whether either case has a positive return depends on the selected costs and assu
 
 ## Key standards
 
-CA/B Forum SC-081v3 · NIST FIPS 140-3 IG (last updated 19 Aug 2026) · FIPS 140-2 Historical transition (Sept 2026) · SP 800-140B · CMVP Validated Modules + MIP
+CA/B Forum SC-081v3 · NIST FIPS 140-3 IG (last updated 3 Dec 2026) · FIPS 140-2 Historical transition (Sept 2026) · SP 800-140B · CMVP Validated Modules + MIP
 · OMB M-23-02 · EO 14412 & OMB M-26-15 · EU PQC Roadmap v1.1 · NSA CNSA 2.0 (FAQ v2.2 for NSS) · ENISA PQC Integration Study · BSI/ANSSI joint 2025 · OWASP
 CycloneDX CBOM · RFC 8555/7030/4210 · Forrester TEI of DigiCert ONE (2025) · NIST IR 8547 (final Oct 2026) · Microsoft
 CPM (2026-04) · Keyfactor/EJBCA CPM.

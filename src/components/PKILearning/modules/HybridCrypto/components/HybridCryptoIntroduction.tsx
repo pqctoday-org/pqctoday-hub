@@ -559,9 +559,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               Everything above is about how a hybrid KEM works. Whether a FIPS 140-3 validated
               module may offer it as an <em>approved service</em> is a separate question, answered
               by CMVP Implementation Guidance (IG) D.S, Key Encapsulation Mechanisms (last modified
-              9 April 2026). The IG calls an approved ML-KEM combined with one or more non-ML-KEM
-              schemes &ldquo;Scenario 2&rdquo;. The non-ML-KEM part may be approved or non-approved
-              (the IG&apos;s examples are X25519 and X448).
+              20 November 2026). The IG calls an approved ML-KEM combined with one or more
+              non-ML-KEM schemes &ldquo;Scenario 2&rdquo;. The non-ML-KEM part may be approved or
+              non-approved (the IG&apos;s examples are X25519 and X448).
             </p>
             <div className="space-y-1">
               <p className="text-xs font-bold text-foreground">
@@ -608,18 +608,17 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             </p>
             <p className="text-xs text-muted-foreground">
               <strong className="text-foreground">Which real hybrids qualify.</strong> The IG says
-              the TLS 1.3 hybrid key exchange (the IG cites an early version of the IETF draft that
-              was later published as RFC 10024) may meet Scenario 2 with the SP 800-56C HKDF as the
-              approved combiner, if one of SecP256r1MLKEM768, X25519MLKEM768 or SecP384r1MLKEM1024
-              is used, and notes that these specifications may still be in draft form. It also says
-              the X-Wing hybrid KEM &ldquo;cannot yet meet the requirements of Scenario 2&rdquo;
-              even though it uses an SP 800-56C one-step KDF as its combiner: at a minimum, SP
-              800-133 needs an update to approve X-Wing&apos;s seed generation, because seed
-              expansion using SHAKE to generate the key pairs is not currently in SP 800-133.
-              Separately, the CAVP prerequisites page (updated 22 September 2026) lists X-Wing
-              keyGen and encapDecap tests. Both statements are published; CAVP itself says that
-              acquiring a validation for each implemented algorithm does not by itself meet the FIPS
-              140 module requirements.
+              the TLS 1.3 hybrid key exchange of RFC 10024 may meet Scenario 2 with the TLS 1.3
+              key-derivation function as the approved combiner. It names that RFC&apos;s three sets,
+              SecP256r1MLKEM768, X25519MLKEM768 and SecP384r1MLKEM1024, and allows others that meet
+              the Scenario 2 requirements. It also says the X-Wing hybrid KEM &ldquo;cannot yet meet
+              the requirements of Scenario 2&rdquo; even though it uses an SP 800-56C one-step KDF
+              as its combiner: at a minimum, SP 800-133 needs an update to approve X-Wing&apos;s
+              seed generation, because seed expansion using SHAKE to generate the key pairs is not
+              currently in SP 800-133. Separately, the CAVP prerequisites page (updated 22 September
+              2026) lists X-Wing keyGen and encapDecap tests. Both statements are published; CAVP
+              itself says that acquiring a validation for each implemented algorithm does not by
+              itself meet the FIPS 140 module requirements.
             </p>
             <Expander compact title="What the Security Policy shows, and what the lab tests">
               <div className="mt-2 space-y-3">
@@ -1156,7 +1155,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
         </div>
 
         <p data-testid="ig-signatures-note" className="text-xs text-muted-foreground">
-          IG D.S covers key encapsulation only. The IG (last updated 19 August 2026) has no section
+          IG D.S covers key encapsulation only. The IG (last updated 3 December 2026) has no section
           on composite or hybrid signatures. It does name one hybrid key-establishment scheme that
           uses ML-KEM (IG D.S, &ldquo;Hybrid scheme that uses an approved ML-KEM&rdquo;); a hybrid
           module (IG 1.B) is a different thing, about how a module is built, not about combining

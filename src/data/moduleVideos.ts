@@ -270,6 +270,28 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
       { startSeconds: 1516, title: 'i.MX95 NPU desk study, 23-bit limb math and buyer checklist' },
     ],
   },
+  'crypto-product-certification': {
+    youtubeId: 'sXFmqra79pA',
+    title: 'Product Certification Fundamentals — FIPS 140-3, EUCC, PCI & Cloud HSM PQC',
+    summary:
+      'Learn what FIPS 140-3, Common Criteria, EUCC, and PCI PTS HSM certificates actually prove — including multi-tenant cloud HSM boundaries, December 2026 CMVP records, hybrid rules, and two-lane PQC release trains.',
+    durationSeconds: 970,
+    chapters: [
+      { startSeconds: 0, title: 'Four schemes, four different questions' },
+      { startSeconds: 102, title: 'Step 1 · Which scheme answers the question?' },
+      { startSeconds: 224, title: 'Scope before level and reading real records' },
+      { startSeconds: 323, title: 'Step 2 · Boundaries, cloud HSM models and tenant partitions' },
+      { startSeconds: 449, title: 'Vectors, parameter coverage, entropy and side channels' },
+      { startSeconds: 538, title: 'Hybrid versus standalone across FIPS, EUCC and NIAP' },
+      { startSeconds: 644, title: 'Optional Step 4 · PQC change analyzer and platform moves' },
+      { startSeconds: 741, title: 'Deadlines, scheme clocks and the two-lane release train' },
+      {
+        startSeconds: 836,
+        title: 'Optional Step 5 · Evidence exchange and who stands behind a claim',
+      },
+      { startSeconds: 898, title: 'Step 3 · One product, four markets and ongoing watch' },
+    ],
+  },
 }
 
 /** Look up a module's companion video entry, or `undefined` when the module has no video yet. */

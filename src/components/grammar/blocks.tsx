@@ -61,6 +61,9 @@ export function RecordList<T>({
   ...frame
 }: RecordListProps<T>) {
   const [shown, setShown] = React.useState(initialSize ?? pageSize)
+  // The open record's row is on the page, and stays there when the viewer closes.
+  const openAt = openTag ? rows.findIndex((r) => toRow(r).tag === openTag) : -1
+  if (openAt >= shown) setShown(Math.ceil((openAt + 1) / pageSize) * pageSize)
   const visible = rows.slice(0, shown)
   const counts = new Map<string, number>()
   if (groupBy) {
@@ -237,6 +240,10 @@ export function DataTable<T>({
     (last, r, i) => (rowMarked?.(r) || expandWhen?.(r) ? i : last),
     -1
   )
+  // The open record's row is on the page too, and stays there when the viewer closes, so focus and
+  // scrolling have a row to go back to.
+  const openAt = openTag ? allRows.findIndex((r) => getTag(r) === openTag) : -1
+  if (pageSize && openAt >= shown) setShown(Math.ceil((openAt + 1) / pageSize) * pageSize)
   const visible = allRows.slice(0, Math.max(shown, lastMarked + 1))
   const phone = (role: 'title' | 'meta' | 'status') => columns.filter((c) => c.phone === role)
   const toggleRow = (tag: string) =>

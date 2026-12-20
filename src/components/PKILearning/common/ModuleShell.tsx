@@ -93,7 +93,7 @@ import {
 } from '@/components/Mobile/desktopOnlyWorkshop'
 import { MOBILE_WORKSHOP_READY } from '@/data/mobileWorkshops'
 import { ModuleCommentsMount } from '@/components/Journey/mountPoints'
-import { useJourneyOrigin } from '@/components/Journey/useJourneyNav'
+import { useArrivalState } from '@/components/Journey/arrivalState'
 
 // When a module is embedded in the Simulation, keep only Learn / Visual / Workshop.
 const HIDE_IN_SIM = new Set(['exercises', 'references', 'tools'])
@@ -646,8 +646,7 @@ export const ModuleShell = ({
   // (their path or All modules), then this lesson. Hidden in both embed contexts: neither the
   // sim panel nor an iframe embed has a Learn page to go back to.
   const showBackLink = !embedded && !iframeEmbedded
-  const origin = useJourneyOrigin()
-  const browseSearch = location.state?.learnBrowseSearch
+  const { journeyOrigin: origin, learnBrowseSearch: browseSearch } = useArrivalState()
   const browseHref =
     typeof browseSearch === 'string' && browseSearch.startsWith('?mode=browse&')
       ? `/learn${browseSearch}`

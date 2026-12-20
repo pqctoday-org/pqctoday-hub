@@ -3,8 +3,8 @@
 // Owner-approved Entropy changes of 24 October 2026 (release 4.176.0):
 // - the "Which IG says what" box in the Learn > CMVP ESV Process section, with the
 //   "last changed" date of each of the four IG sections it names (dates read from the
-//   section headers of the 19 August 2026 FIPS 140-3 IG);
-// - IG D.T is "not in the 19 August 2026 edition", never "not yet in the published" IG;
+//   section headers of the 3 December 2026 FIPS 140-3 IG);
+// - IG D.T, published 20 November 2026, is named as the SP 800-90C guidance;
 // - the XOR bullet of Combining Sources carries what IG D.O and IG D.K say for a CMVP
 //   certificate;
 // - the Implementation Guidance is a declared standard of the module.
@@ -44,7 +44,7 @@ describe('Entropy Learn tab — "Which IG says what" box', () => {
     expect(box.closest('[data-section-id="esv"]')).not.toBeNull()
     expect(within(box).getByRole('heading', { name: 'Which IG says what' })).toBeInTheDocument()
     expect(box).toHaveTextContent(
-      'Start with these four sections of the FIPS 140-3 Implementation Guidance (IG), edition of 19 August 2026.'
+      'Start with these four sections of the FIPS 140-3 Implementation Guidance (IG), edition of 3 December 2026.'
     )
     expect(box).toHaveTextContent(
       'Does my module need an entropy estimate? Which certificate caveat applies? IG 9.3.A, Entropy Caveats'
@@ -82,31 +82,31 @@ describe('Entropy Learn tab — "Which IG says what" box', () => {
     expect(within(box).getAllByRole('listitem')).toHaveLength(4)
   })
 
-  it('does not name IG D.T, which is not in the 19 August 2026 edition', () => {
+  it('names the four SP 800-90B sections only; IG D.T is about SP 800-90C', () => {
     renderIntro()
     expect(screen.getByTestId('ig-says-what')).not.toHaveTextContent('D.T')
   })
 })
 
 describe('Entropy module — IG D.T wording', () => {
-  it('Learn tab says D.T is not in the 19 August 2026 edition', () => {
+  it('Learn tab names IG D.T with its publication date', () => {
     renderIntro()
     const item = listItem('RBG constructions are a separate step')
     expect(item).toHaveTextContent(
-      'D.T is not in the 19 August 2026 edition of the Implementation Guidance.'
+      'IG D.T, Interpretation of SP 800-90C Requirements Within RBG Validations, published 20 November 2026.'
     )
     expect(item).not.toHaveTextContent('not yet in the published')
   })
 
-  it('ESV walkthrough says D.T is not in the 19 August 2026 edition', () => {
+  it('ESV walkthrough names IG D.T with its publication date', () => {
     const { container } = render(<ESVWalkthroughDemo />)
     expect(container).toHaveTextContent(
-      'D.T is not in the 19 August 2026 edition of the Implementation Guidance'
+      'IG D.T of the Implementation Guidance, published 20 November 2026'
     )
     expect(container).not.toHaveTextContent('not yet in the published')
   })
 
-  it('no module source, summary or relatedStandards still says D.T is "not yet in the published" IG', () => {
+  it('no module source, summary or relatedStandards still says D.T is missing from the IG', () => {
     for (const file of [
       'components/EntropyIntroduction.tsx',
       'workshop/ESVWalkthroughDemo.tsx',
@@ -117,14 +117,12 @@ describe('Entropy module — IG D.T wording', () => {
       'curious-summary-curious.md',
     ]) {
       const text = read(file).replace(/\s+/g, ' ')
-      expect(text, file).not.toMatch(/not yet in the published/i)
+      expect(text, file).not.toMatch(/not yet in the published|not in the 19 August/i)
     }
     const related = content.narratives?.relatedStandards ?? ''
-    expect(related).toContain('IG D.T, which is not in the 19 August 2026 edition of the IG')
-    expect(read('rag-summary.md')).toContain('D.T is not in the 19 August 2026 edition of the IG')
-    expect(read('workshop/sourceAssessment.ts')).toContain(
-      'it is not in the 19 August 2026 edition of the IG'
-    )
+    expect(related).toContain('IG D.T, published 20 November 2026')
+    expect(read('rag-summary.md')).toContain('published 20 November 2026')
+    expect(read('workshop/sourceAssessment.ts')).toContain('IG D.T, published 20 November 2026')
   })
 })
 

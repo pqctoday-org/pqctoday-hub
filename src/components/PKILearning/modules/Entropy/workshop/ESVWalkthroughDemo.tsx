@@ -385,9 +385,9 @@ export const ESVWalkthroughDemo: React.FC = () => {
           justifying SP 800-90B conformance, if applicable.
         </p>
         <p className="text-xs text-muted-foreground mb-4">
-          The same server accepts SP 800-90C random bit generator submissions (the CMVP Entropy
-          Validations page names IG D.T for them; D.T is not in the 19 August 2026 edition of the
-          Implementation Guidance), which lead to a separate{' '}
+          The same server accepts SP 800-90C random bit generator submissions (IG D.T of the
+          Implementation Guidance, published 20 November 2026, explains how the CMVP reads SP
+          800-90C for them), which lead to a separate{' '}
           <strong>Random Bit Generator Validation Certificate</strong>. Neither certificate is a
           FIPS 140-3 module certificate.
         </p>
