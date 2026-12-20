@@ -40,8 +40,8 @@ for (const width of [1280, 390]) {
     await select('Step 2: Create Root CA').click()
     await expect(step('Step 2: Create Root CA')).toHaveAttribute('aria-current', 'step')
     expect(await stored()).toEqual([fixture])
-    page.once('dialog', (dialog) => dialog.accept())
     await select('Start over').click()
+    await select('Confirm reset').click()
     await expect(step('Step 1: Generate CSR')).toHaveAttribute('aria-current', 'step')
     expect(await stored()).toEqual([fixture])
 

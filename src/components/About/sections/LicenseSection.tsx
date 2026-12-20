@@ -38,7 +38,7 @@ export function LicenseSection() {
             href="https://github.com/pqctoday-org/pqctoday-hub/blob/main/LICENSE"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary/80 transition-colors"
+            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary-hover transition-colors"
           >
             <Info size={16} />
             View Full License
@@ -47,7 +47,7 @@ export function LicenseSection() {
             href="https://github.com/pqctoday-org/pqctoday-hub"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary/80 transition-colors"
+            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary-hover transition-colors"
           >
             <ExternalLink size={16} />
             View GitHub Repository
@@ -57,7 +57,7 @@ export function LicenseSection() {
             target="_blank"
             rel="noopener noreferrer"
             data-testid="about-source-link"
-            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary/80 transition-colors"
+            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary-hover transition-colors"
           >
             <Code size={16} />
             {BUILD_COMMIT
@@ -69,14 +69,14 @@ export function LicenseSection() {
             target="_blank"
             rel="noopener noreferrer"
             data-testid="about-licenses-link"
-            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary/80 transition-colors"
+            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary-hover transition-colors"
           >
             <FileText size={16} />
             Open-source licences
           </a>
           <Link
             to="/terms"
-            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary/80 transition-colors"
+            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary-hover transition-colors"
           >
             <Scale size={16} />
             Terms of Use
@@ -85,7 +85,7 @@ export function LicenseSection() {
             href="https://github.com/sponsors/pqctoday-org"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary/80 transition-colors"
+            className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary-hover transition-colors"
           >
             <Heart size={16} />
             Support development

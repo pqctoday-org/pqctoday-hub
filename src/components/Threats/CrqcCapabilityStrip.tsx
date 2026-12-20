@@ -345,7 +345,7 @@ function ResourceEstimates({ claim }: { claim: OpenClaim | undefined }) {
         href="https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf"
         target="_blank"
         rel="noopener noreferrer"
-        className="text-primary underline underline-offset-2 hover:text-primary/80"
+        className="text-primary underline underline-offset-2 hover:text-primary-hover"
       >
         The paper
       </a>

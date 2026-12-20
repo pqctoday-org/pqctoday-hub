@@ -41,13 +41,13 @@ for (const width of [1280, 390]) {
     const component = report.components.find(
       ({ name }: { name: string }) => name === 'OpenSSL WASM (OpenSSL Studio)'
     )
-    expect(component.version).toBe('3.6.3')
+    expect(component.version).toBe('4.1.1')
     expect(component.licenses).toEqual([{ license: { id: 'Apache-2.0' } }])
     await expect(openssl).toHaveAttribute(
       'href',
-      'https://github.com/openssl/openssl/tree/openssl-3.6.3'
+      'https://github.com/openssl/openssl/tree/openssl-4.1.1'
     )
-    await expect(openssl.locator('..')).toContainText('v3.6.3')
+    await expect(openssl.locator('..')).toContainText('v4.1.1')
     await expect(openssl.locator('..')).toContainText('Apache-2.0')
     await search.fill('unlisted-crypto-component-fixture')
     await expect(page.getByText('No components match that search.')).toBeVisible()

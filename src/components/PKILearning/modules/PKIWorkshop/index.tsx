@@ -303,7 +303,9 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
   const completedSteps = useModuleStore((state) => state.modules[MODULE_ID]?.completedSteps)
   const { skipped, skip } = useSkippedSteps(completedSteps)
   const requiredParts = parts.filter((part) => !OPTIONAL_STEP_IDS.has(part.id))
-  const allRequiredStepsRecorded = requiredParts.every((part) => completedSteps?.includes(part.id))
+  // Finish records the last step itself, so it waits only for the required steps before it.
+  const stepsBeforeFinish = requiredParts.filter((part) => part !== parts[parts.length - 1])
+  const readyToFinish = stepsBeforeFinish.every((part) => completedSteps?.includes(part.id))
 
   const recordStep = (stepIndex: number) => {
     const part = ALL_PARTS.at(stepIndex)
@@ -403,9 +405,9 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
         </div>
 
         {/* Part Navigation */}
-        {currentStep === parts.length - 1 && !allRequiredStepsRecorded ? (
+        {currentStep === parts.length - 1 && !readyToFinish ? (
           <p className="text-xs text-muted-foreground text-right">
-            Complete the six core workshop steps (Steps 1–6) to finish the workshop.
+            Complete Steps 1–{stepsBeforeFinish.length} to finish the workshop.
           </p>
         ) : null}
         <WorkshopStepFooter
@@ -418,9 +420,7 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
           }}
           onNext={() => handlePartChange(Math.min(parts.length - 1, currentStep + 1))}
           onFinish={() => recordStep(currentStep)}
-          finishDisabled={
-            !allRequiredStepsRecorded || Boolean(completedSteps?.includes(currentPart.id))
-          }
+          finishDisabled={!readyToFinish || Boolean(completedSteps?.includes(currentPart.id))}
         />
       </div>
     )

@@ -1057,7 +1057,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
                   <Button
                     variant="ghost"
                     onClick={() => handleTogglePqcFilter(f)}
-                    className="hover:text-primary/70"
+                    className="hover:text-primary-hover"
                   >
                     <X size={12} />
                   </Button>

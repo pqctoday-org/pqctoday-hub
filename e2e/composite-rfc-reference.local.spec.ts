@@ -44,6 +44,11 @@ for (const width of [1280, 390]) {
       await expect(
         details.getByRole('link', { name: 'Spec / status source', exact: true })
       ).toHaveAttribute('href', source)
+      // On a phone the record's facts are folded under "Key facts".
+      const facts = details.getByRole('button', { name: /Key facts/ })
+      if (width === 390 && (await facts.getAttribute('aria-expanded')) === 'false') {
+        await facts.click()
+      }
       for (const size of profile.sizes) {
         await expect(details.getByText(size, { exact: true })).toBeVisible()
       }

@@ -48,11 +48,11 @@ for (const width of [1280, 390]) {
       await composite.getByLabel(/Composite profile/).selectOption(profile.oid)
       await closeSetup()
       await composite.getByRole('button', { name: 'Generate', exact: true }).click()
-      await expect(composite.getByText('Verified — 3/3 checks passed')).toBeVisible({
+      await expect(composite.getByText('Verified — 4/4 checks passed')).toBeVisible({
         timeout: 20_000,
       })
       await expect(
-        composite.getByText('RFC 10073 self-signature profile and both components')
+        composite.getByText('RFC 10073 CA-issued profile and both components')
       ).toBeVisible()
       await expect(
         composite.getByText(`Composite: ${profile.label}`, { exact: true })

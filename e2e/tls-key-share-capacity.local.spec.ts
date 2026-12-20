@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
 import { chooseSiteOption } from './helpers/siteDropdown'
+import { openSection } from './fixtures/learnSection'
 
 for (const width of [1280, 390]) {
   test(`published TLS share sizes drive the correct buffer decision at ${width}px`, async ({
@@ -19,6 +20,8 @@ for (const width of [1280, 390]) {
       localStorage.setItem('pqc-tour-completed', 'true')
     })
     await page.goto('/learn/tls-basics?tab=learn')
+    // The exercise sits in the handshake section, which starts closed.
+    await openSection(page, 'The TLS 1.3 Handshake')
     const exercise = page.getByRole('region', { name: 'Check the TLS key-share field capacity' })
     const status = exercise.getByRole('status', { name: 'TLS share capacity result' })
     const selector = exercise.getByRole('button', { name: 'Hybrid group' })

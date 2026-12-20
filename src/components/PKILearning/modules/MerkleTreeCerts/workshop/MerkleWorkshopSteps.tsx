@@ -150,7 +150,7 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
               Complete{' '}
               <Button
                 variant="link"
-                className="h-auto p-0 text-sm underline text-primary hover:text-primary/80 max-md:min-h-touch"
+                className="h-auto p-0 text-sm underline text-primary hover:text-primary-hover max-md:min-h-touch"
                 onClick={() => setCurrentPart(0)}
               >
                 Step 1: Build Tree
@@ -213,7 +213,7 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
             </p>
             <Link
               to="/learn/merkle-tree-certs"
-              className="text-xs text-primary underline hover:text-primary/80 w-fit"
+              className="text-xs text-primary underline hover:text-primary-hover w-fit"
             >
               Explore the theory in the Learn module →
             </Link>

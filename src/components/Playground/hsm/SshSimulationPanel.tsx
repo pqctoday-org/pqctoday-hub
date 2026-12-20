@@ -555,7 +555,7 @@ export function SshSimulationPanel({ initialPreset }: SshSimulationPanelProps = 
               href={hybridPqPart.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-primary underline hover:text-primary/80 flex items-center gap-0.5 w-fit"
+              className="text-xs text-primary underline hover:text-primary-hover flex items-center gap-0.5 w-fit"
             >
               {hybridPqPart.rfc} (Informational) <ExternalLink size={9} />
             </a>

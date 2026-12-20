@@ -1055,7 +1055,7 @@ export const SimpleGanttChart = ({
                                     }}
                                     className={`p-1 rounded transition-colors ${
                                       myCountries.includes(country.countryName)
-                                        ? 'text-primary hover:text-primary/80'
+                                        ? 'text-primary hover:text-primary-hover'
                                         : 'text-muted-foreground/40 hover:text-primary'
                                     }`}
                                     aria-label={

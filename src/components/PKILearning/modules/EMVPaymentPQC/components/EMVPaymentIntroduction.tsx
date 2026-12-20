@@ -456,7 +456,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
 
         <Link
           to="/learn/hsm-pqc?tab=workshop&step=0"
-          className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors font-medium"
+          className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary-hover transition-colors font-medium"
         >
           <ArrowRight size={12} />
           Explore Payment HSMs in the HSM & PQC Module

@@ -48,7 +48,7 @@ export const ScoreBreakdown: React.FC<ScoreBreakdownProps> = ({
                     <Link
                       to={learnPath}
                       aria-label={`Review lesson: ${label}`}
-                      className="text-xs font-medium text-primary underline underline-offset-2 hover:text-primary/80"
+                      className="text-xs font-medium text-primary underline underline-offset-2 hover:text-primary-hover"
                     >
                       Review lesson
                     </Link>

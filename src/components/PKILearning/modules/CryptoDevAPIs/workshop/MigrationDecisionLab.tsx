@@ -174,7 +174,7 @@ export const MigrationDecisionLab: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={handleReset}
-                className="ml-2 text-xs text-primary flex items-center gap-1 hover:text-primary/80 max-md:min-h-touch"
+                className="ml-2 text-xs text-primary flex items-center gap-1 hover:text-primary-hover max-md:min-h-touch"
               >
                 <RotateCcw size={12} /> Reset
               </Button>
@@ -256,7 +256,7 @@ export const MigrationDecisionLab: React.FC = () => {
                     setCustomReference(isCustomSource)
                     setActiveTab('paths')
                   }}
-                  className="mt-3 text-sm text-primary hover:text-primary/80 flex items-center gap-1 max-md:min-h-touch"
+                  className="mt-3 text-sm text-primary hover:text-primary-hover flex items-center gap-1 max-md:min-h-touch"
                 >
                   {isCustomSource ? 'View existing library reference' : 'View full migration path'}{' '}
                   <ArrowRight size={14} />

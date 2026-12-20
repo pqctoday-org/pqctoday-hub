@@ -286,7 +286,7 @@ export const TLSClientPanel: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setShowImport({ isOpen: true, type: 'cert' })}
-                          className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
+                          className="type-small text-primary hover:text-primary-hover flex items-center gap-1 font-bold max-md:min-h-touch"
                         >
                           <Import size={10} /> Import
                         </Button>
@@ -311,7 +311,7 @@ export const TLSClientPanel: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setShowImport({ isOpen: true, type: 'key' })}
-                          className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
+                          className="type-small text-primary hover:text-primary-hover flex items-center gap-1 font-bold max-md:min-h-touch"
                         >
                           <Import size={10} /> Import
                         </Button>
@@ -365,7 +365,7 @@ export const TLSClientPanel: React.FC = () => {
                             title: 'Trusted Root CA',
                           })
                         }
-                        className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
+                        className="type-small text-primary hover:text-primary-hover flex items-center gap-1 font-bold max-md:min-h-touch"
                       >
                         <Eye size={10} className="mr-1" /> Inspect
                       </Button>
@@ -373,7 +373,7 @@ export const TLSClientPanel: React.FC = () => {
                     <Button
                       variant="ghost"
                       onClick={() => setShowImport({ isOpen: true, type: 'ca' })}
-                      className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
+                      className="type-small text-primary hover:text-primary-hover flex items-center gap-1 font-bold max-md:min-h-touch"
                     >
                       <Import size={10} /> Import from Studio
                     </Button>
@@ -505,7 +505,7 @@ export const TLSClientPanel: React.FC = () => {
                     navigator.clipboard.writeText(clientConfig.rawConfig || '')
                     // Visual feedback via button text change handled inline
                   }}
-                  className="px-2 py-0.5 type-small bg-muted hover:bg-muted/80 border border-border rounded flex items-center gap-1 text-primary hover:text-primary/80 transition-colors max-md:min-h-touch"
+                  className="px-2 py-0.5 type-small bg-muted hover:bg-muted/80 border border-border rounded flex items-center gap-1 text-primary hover:text-primary-hover transition-colors max-md:min-h-touch"
                 >
                   <Copy size={10} />
                   Copy

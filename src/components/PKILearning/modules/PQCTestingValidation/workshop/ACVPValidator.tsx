@@ -255,7 +255,7 @@ export const ACVPValidator: React.FC = () => {
             href="https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline hover:text-primary/80 transition-colors"
+            className="inline-flex items-center gap-1 font-semibold text-primary hover:underline hover:text-primary-hover transition-colors"
           >
             <ExternalLink size={12} />
             View official NIST CAVP Specifications

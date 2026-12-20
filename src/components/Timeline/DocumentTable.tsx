@@ -328,7 +328,7 @@ export const DocumentTable = ({
                             className={clsx(
                               'p-1.5 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-primary',
                               rowIsEnriched
-                                ? 'text-primary hover:text-primary/80 hover:bg-primary/10'
+                                ? 'text-primary hover:text-primary-hover hover:bg-primary/10'
                                 : 'text-muted-foreground hover:text-primary hover:bg-primary/10'
                             )}
                             title={
