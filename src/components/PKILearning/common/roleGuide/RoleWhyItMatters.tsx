@@ -4,20 +4,13 @@ import React from 'react'
 import { Link } from 'react-router'
 import { AlertTriangle, Shield, Clock } from 'lucide-react'
 import type { RoleGuideData } from './types'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 
 const SEVERITY_STYLES: Record<string, string> = {
   critical: 'border-status-error/40 bg-status-error/5',
   high: 'border-status-warning/40 bg-status-warning/5',
   medium: 'border-primary/30 bg-primary/5',
   low: 'border-border bg-muted/30',
-}
-
-const SEVERITY_BADGE: Record<string, string> = {
-  critical: 'bg-status-error/15 text-status-error',
-  high: 'bg-status-warning/15 text-status-warning',
-  medium: 'bg-primary/15 text-primary',
-  low: 'bg-muted text-muted-foreground',
 }
 
 interface Props {
@@ -60,11 +53,18 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
                   <div className="space-y-1 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="type-block-title">{impact.title}</h4>
-                      <span
-                        className={`type-chip px-2 py-0.5 rounded-[6px] ${SEVERITY_BADGE[impact.severity]}`}
-                      >
-                        {impact.severity}
-                      </span>
+                      <TagChip
+                        tone={
+                          impact.severity === 'critical'
+                            ? 'critical'
+                            : impact.severity === 'high'
+                              ? 'high'
+                              : impact.severity === 'medium'
+                                ? 'medium'
+                                : 'low'
+                        }
+                        word={impact.severity}
+                      />
                     </div>
                     <p className="text-xs text-muted-foreground">{impact.description}</p>
                     <div className="flex items-center gap-1 mt-1">

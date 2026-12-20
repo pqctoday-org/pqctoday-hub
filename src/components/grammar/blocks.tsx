@@ -613,7 +613,7 @@ export function StatTiles({
       skeleton={frame.skeleton ?? <BlockSkeleton rows={1} height={44} />}
     >
       {/* Compact single-line inline metric strip: wraps cleanly on desktop and stays a single scrollable row on phones. */}
-      <ul className="flex flex-wrap items-center gap-x-1 gap-y-1 border-y border-border py-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:py-0.5">
+      <ul className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-1 gap-y-1 border-y border-border py-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:py-0.5">
         {tiles.map((t) => {
           const tooltip = [t.title, t.hint, t.action].filter(Boolean).join(' — ') || undefined
           const inner = (

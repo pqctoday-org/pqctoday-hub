@@ -8,6 +8,7 @@ import { moduleQuestion } from '@/utils/askAssistantQuestions'
 import { AskAssistantButton } from '../ui/AskAssistantButton'
 import { Button } from '../ui/button'
 import { TRACK_COLORS, MODULE_STEP_COUNTS } from './moduleData'
+import { TagChip } from '@/components/grammar'
 import type { ModuleItem } from './ModuleCard'
 
 // ---------------------------------------------------------------------------
@@ -248,36 +249,29 @@ export const ModuleTable = ({
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-foreground">{module.title}</span>
-                    {isRelevant && (
-                      <span className="type-chip font-mono text-primary border border-primary/30 rounded px-1 py-0.5">
-                        Relevant
-                      </span>
-                    )}
+                    {isRelevant && <TagChip tone="info" word="Relevant" />}
                   </div>
                 </td>
 
                 {/* Path */}
                 <td className="py-3 px-4 hidden md:table-cell">
-                  <span className={clsx('type-chip px-2 py-0.5 rounded', trackColorClass)}>
-                    {track}
-                  </span>
+                  <TagChip tone="neutral" word={track} className={trackColorClass} />
                 </td>
 
                 {/* Difficulty */}
                 <td className="py-3 px-4 hidden md:table-cell">
                   {module.difficulty ? (
-                    <span
-                      className={clsx(
-                        'type-chip capitalize px-1.5 py-0.5 rounded',
+                    <TagChip
+                      tone={
                         module.difficulty === 'beginner'
-                          ? 'bg-status-success/15 text-status-success'
+                          ? 'ok'
                           : module.difficulty === 'intermediate'
-                            ? 'bg-status-warning/15 text-status-warning'
-                            : 'bg-status-error/15 text-status-error'
-                      )}
-                    >
-                      {module.difficulty}
-                    </span>
+                            ? 'warn'
+                            : 'critical'
+                      }
+                      word={module.difficulty}
+                      className="capitalize"
+                    />
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
