@@ -36025,6 +36025,51 @@
       "identity": "SKIPPED",
       "tier": "curl_cffi:chrome124",
       "superseded_file": "_superseded-12192026/migrate-proofs/FPLLL-e5e0ebee.html"
+    },
+    {
+      "product_id": "asyncssh",
+      "refId": "asyncssh",
+      "file": "asyncssh-d2897655-3c3325ce.html",
+      "sizeBytes": 200964,
+      "content_type": "text/html",
+      "url": "https://asyncssh.readthedocs.io/en/latest/changes.html",
+      "sha256": "3c3325ceaaae676f4e77ca903c14179b3de0602ffa761679608c943cf878c37d",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "admittedAt": "2026-12-20T01:45:49.855109+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:safari184"
+    },
+    {
+      "product_id": "wolfssh",
+      "refId": "wolfssh",
+      "file": "wolfssh-95ed95ac-35971a8d.html",
+      "sizeBytes": 458147,
+      "content_type": "text/html",
+      "url": "https://github.com/wolfSSL/wolfssh/releases",
+      "sha256": "35971a8d6384e2f796e9bbfdbdc1cad597d390dd55ced816ce2b7aa42e76042b",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-20T01:45:51.963865+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "wolfssh",
+      "refId": "wolfssh",
+      "file": "wolfssh-95ed95ac-a17cebf5.html",
+      "sizeBytes": 458147,
+      "content_type": "text/html",
+      "url": "https://github.com/wolfSSL/wolfssh/releases",
+      "sha256": "a17cebf5be7085869007cf4fd0e76cf2b93d4b00f1f273d0b84d1a008f1bb98d",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-20T01:45:52.571172+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
