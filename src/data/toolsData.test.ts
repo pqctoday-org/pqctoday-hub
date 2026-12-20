@@ -448,8 +448,14 @@ describe('the move changed nothing a page shows', () => {
         if (tool.id === 'api-security-jwt' || tool.id === 'sbx-api-security-jwt')
           tool.category = 'Tokens & APIs'
         // 20 Dec 2026: the VPN/IPsec & SSH lesson became two lessons, so each simulator opens its own.
-        if (tool.id === 'vpn-sim') tool.moduleLink = '/learn/vpn-pqc'
-        if (tool.id === 'pqc-ssh-sim') tool.moduleLink = '/learn/ssh-pqc'
+        if (tool.id === 'vpn-sim') {
+          tool.moduleLink = '/learn/vpn-pqc'
+          tool.version = '1.0.11'
+        }
+        if (tool.id === 'pqc-ssh-sim') {
+          tool.moduleLink = '/learn/ssh-pqc'
+          tool.version = '1.0.10'
+        }
         // 18 Dec 2026: the HSM capacity tool's home lesson is the HSM lesson.
         if (tool.id === 'hsm-capacity') tool.moduleLink = '/learn/hsm-pqc'
         if (PATCHED_4250.includes(tool.id)) {
