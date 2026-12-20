@@ -28,6 +28,13 @@ describe('routeEmbedsCrossOriginVideo', () => {
       '/learn/arch-quantum-impact',
       '/learn/homomorphic-encryption',
       '/learn/pqc-hw-acceleration',
+      '/learn/ssh-pqc',
+      '/learn/crypto-agility',
+      '/learn/standards-bodies',
+      '/learn/ai-crypto-attacks',
+      '/learn/compliance-strategy',
+      '/learn/migration-program',
+      '/learn/hsm-pqc',
     ]) {
       expect({ p, embeds: routeEmbedsCrossOriginVideo(p) }).toEqual({ p, embeds: true })
     }

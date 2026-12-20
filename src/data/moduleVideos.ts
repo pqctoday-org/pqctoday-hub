@@ -33,6 +33,11 @@ export interface ModuleVideoEntry {
   summary?: string
   /** Optional total runtime in whole seconds (e.g. `1010` -> `'16:50'`). */
   durationSeconds?: number
+  /**
+   * The video opens on YouTube instead of playing in the page. For lessons whose
+   * workshop needs cross-origin isolation, which blocks an embedded player.
+   */
+  opensOnYouTube?: true
   /** Optional chapter markers enabling direct chapter jump controls alongside the player. */
   chapters?: readonly ModuleVideoChapter[]
 }
@@ -290,6 +295,154 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
         title: 'Optional Step 5 · Evidence exchange and who stands behind a claim',
       },
       { startSeconds: 898, title: 'Step 3 · One product, four markets and ongoing watch' },
+    ],
+  },
+  'ssh-pqc': {
+    youtubeId: 'OvwVHAJl6h8',
+    title: 'SSH & Post-Quantum Cryptography: Hybrid Key Exchange, Host Keys & Fleet Rollout',
+    summary:
+      'Learn how post-quantum SSH separates hybrid ML-KEM key exchange (RFC 10042) from OpenSSH 10.6p2 hybrid host and CA signatures, and walk through the interactive SSH PQC Workshop.',
+    durationSeconds: 970,
+    chapters: [
+      { startSeconds: 0, title: 'Why SSH migrates in two halves' },
+      { startSeconds: 91, title: 'Inside a hybrid SSH key exchange' },
+      { startSeconds: 204, title: 'RFC 9941, RFC 10042 and standalone ML-KEM' },
+      { startSeconds: 303, title: 'Authentication · host, user and CA keys' },
+      { startSeconds: 442, title: 'Why OpenSSH defaults miss the CNSA 2.0 draft' },
+      { startSeconds: 561, title: 'Who ships post-quantum SSH across the stack' },
+      { startSeconds: 703, title: 'Rolling out a fleet and finding classical stragglers' },
+      { startSeconds: 822, title: 'Try all three steps in the SSH PQC workshop' },
+    ],
+  },
+  'vpn-pqc': {
+    youtubeId: 'XOV4pbFs0EU',
+    title: 'VPN & IPsec PQC: RFC 9370, UDP MTU Fragmentation, PPKs & WireGuard',
+    summary:
+      'Learn how IKEv2 post-quantum hybrids (RFC 9370) handle UDP fragmentation and MTU limits, compare RFC 8784 PPKs and WireGuard Rosenpass, and walk through the VPN/IPsec PQC Workshop.',
+    durationSeconds: 810,
+    opensOnYouTube: true,
+    chapters: [
+      { startSeconds: 0, title: 'Control plane versus data plane in VPNs' },
+      { startSeconds: 81, title: 'How RFC 9370 adds ML-KEM to IKEv2' },
+      { startSeconds: 179, title: 'Why pure ML-KEM hits the UDP MTU wall' },
+      { startSeconds: 286, title: 'Post-quantum pre-shared keys, rekeying and downgrades' },
+      { startSeconds: 413, title: 'Authentication, CNSA 2.0 and vendor interop traps' },
+      { startSeconds: 574, title: 'WireGuard, Rosenpass and OpenVPN 2.7' },
+      { startSeconds: 672, title: 'Run the strongSwan workshop and test your gateways' },
+    ],
+  },
+  'crypto-agility': {
+    youtubeId: 'uCs9u7AFeGs',
+    title: 'Crypto Agility & Architecture Patterns: CSWP 39-upd1, CBOM & Readiness',
+    summary:
+      'Learn NIST CSWP 39-upd1 algorithm, protocol, and implementation agility patterns, separate U.S. NSS CNSA 2.0 from federal civilian EO 14412 deadlines, and walk through the Crypto Agility Workshop.',
+    durationSeconds: 950,
+    chapters: [
+      { startSeconds: 0, title: 'Why crypto agility matters now' },
+      { startSeconds: 128, title: 'Architecture patterns and engineering controls' },
+      { startSeconds: 223, title: 'Step 1 · Abstraction layer and rollout checks' },
+      { startSeconds: 377, title: 'Step 2 · CBOM scanner across the stack' },
+      { startSeconds: 510, title: 'Step 3 · Seven migration phases and two clocks' },
+      { startSeconds: 648, title: 'Real-world rollouts and measured cost' },
+      { startSeconds: 729, title: 'Step 4 · Scoring readiness across four dimensions' },
+      { startSeconds: 848, title: 'From Hub practice to production governance' },
+    ],
+  },
+  'standards-bodies': {
+    youtubeId: 'K45CoakoDvg',
+    title: 'Standards, Certification & Compliance Bodies: NIST, IETF, CMVP & EUCC',
+    summary:
+      'Separate who writes post-quantum standards (NIST, IETF, ISO/IEC, ETSI), who validates modules (CAVP, CMVP, EUCC), and who mandates compliance (CNSA 2.0, EO 14412, NIS2, DORA) across all five Workshop steps.',
+    durationSeconds: 990,
+    chapters: [
+      { startSeconds: 0, title: 'Three jobs, six body types, and why PQC buyers get burned' },
+      { startSeconds: 97, title: 'When a document binds — four questions, not who wrote it' },
+      { startSeconds: 209, title: 'Global consensus bodies and how NIST feeds the IETF' },
+      {
+        startSeconds: 371,
+        title: 'Workshop Steps 1 and 2 — Body Classifier and Organization Explorer',
+      },
+      { startSeconds: 490, title: 'Workshop Step 3 — Tracing four Standards-to-Compliance Chains' },
+      {
+        startSeconds: 624,
+        title: 'Workshop Step 4 — Regional Coverage Grid and regional timelines',
+      },
+      { startSeconds: 754, title: 'Workshop Step 5 — Scenario Challenge and buyer verification' },
+      { startSeconds: 882, title: 'Reading Compliance, Migrate, and the three module Exercises' },
+    ],
+  },
+  'ai-crypto-attacks': {
+    youtubeId: 'nLaCEn2JygA',
+    title: 'AI as an Attacker of Cryptography: Five Attack Layers & Layered Defences',
+    summary:
+      'Separate future Shor quantum breaks from near-term AI secret harvesting, library bug discovery, and deep-learning side-channel evaluation through December 2026, and walk through all five Workshop labs.',
+    durationSeconds: 970,
+    chapters: [
+      { startSeconds: 0, title: 'Two threats that now interact and the capability rubric' },
+      { startSeconds: 125, title: 'Keys in software and Workshop Step 1: Secret Hunt' },
+      { startSeconds: 273, title: 'Finding implementation and protocol flaws in crypto code' },
+      {
+        startSeconds: 374,
+        title: 'AI-enhanced side channels and December 2026 certification rules',
+      },
+      { startSeconds: 474, title: 'KMS and HSM key policies, plus Workshop Steps 2 and 3' },
+      { startSeconds: 604, title: 'Mathematical cryptanalysis and late-2026 disclosures' },
+      { startSeconds: 740, title: 'Workshop Step 4: Claim Sorter and verification boundaries' },
+      {
+        startSeconds: 834,
+        title: 'Executive verdict and Workshop Step 5: Layered Defence Planner',
+      },
+    ],
+  },
+  'compliance-strategy': {
+    youtubeId: 'KvbrKJMXtoU',
+    title: 'Compliance & Regulatory Strategy: CNSA 2.0, EO 14412 & EU Hybrid Rules',
+    summary:
+      'Compare binding post-quantum legal mandates against advisory roadmaps across 24 jurisdictions, resolve U.S. pure-PQC versus European hybrid conflicts, and walk through all four Compliance Strategy Workshop tools.',
+    durationSeconds: 930,
+    chapters: [
+      { startSeconds: 0, title: 'Binding mandates versus advisory roadmaps' },
+      { startSeconds: 101, title: 'Two U.S. clocks · CNSA 2.0 versus EO 14412' },
+      { startSeconds: 239, title: 'European hybrid rules and Compliance-First vs Risk-First' },
+      { startSeconds: 367, title: 'Global deadlines and cross-cutting dependencies' },
+      { startSeconds: 499, title: 'Workshop Step 1 · Jurisdiction Mapper' },
+      { startSeconds: 615, title: 'Workshop Step 2 · Audit Planning Topics and Scope Check' },
+      { startSeconds: 738, title: 'Workshop Step 3 · Compliance Timeline Builder' },
+      { startSeconds: 824, title: 'Workshop Step 4 · Regulatory Gap Case and next steps' },
+    ],
+  },
+  'migration-program': {
+    youtubeId: 'P2wn_yC4Nvk',
+    title: 'Migration Program Management: Two-Track Sequencing, KPIs & Canary Rollback',
+    summary:
+      'Sequence Track A confidentiality (ML-KEM) and Track B authenticity (ML-DSA/SLH-DSA) in parallel, govern KPI coverage gates and canary rollbacks, and verify legacy path retirement in the Migration Program Workshop.',
+    durationSeconds: 890,
+    chapters: [
+      { startSeconds: 0, title: 'Why PQC Migration Is a Multi-Year Program' },
+      { startSeconds: 97, title: 'Sequencing Two Parallel Tracks: KEM vs Signatures' },
+      { startSeconds: 201, title: 'Cross-Team Governance, Vendors, and Success Factors' },
+      { startSeconds: 284, title: 'Step 1 · Two-Track Roadmap Builder and Gateways' },
+      { startSeconds: 414, title: 'Step 2 · Stakeholder Comms and Escalation Triggers' },
+      { startSeconds: 500, title: 'Step 3 · KPI Tracker, Coverage Gate, and Finance Rules' },
+      { startSeconds: 620, title: 'Step 4 · Canary Rollback Gates and Playbook Checks' },
+      { startSeconds: 728, title: 'Retiring Legacy Paths, Records vs Services, and Next Steps' },
+    ],
+  },
+  'hsm-pqc': {
+    youtubeId: 'QYe0tJ9WRq8',
+    title: 'HSM & PQC Operations: PKCS#11 v3.2, CMVP Scope, Side Channels & Capacity',
+    summary:
+      'Explore OASIS PKCS#11 v3.2 PQC mechanisms in SoftHSM3, separate HSM firmware from FIPS 140-3 CMVP certificate scope, evaluate side-channel and stateful-hash rules, and size PQC fleet capacity in the HSM PQC Workshop.',
+    durationSeconds: 1090,
+    chapters: [
+      { startSeconds: 0, title: 'Physical Roots of Trust and FIPS 140-3 Levels' },
+      { startSeconds: 90, title: 'PKCS#11 v3.2 Mechanisms and Output Sizing' },
+      { startSeconds: 221, title: 'Step 1 · PKCS#11 PQC Simulator and Live SoftHSM3' },
+      { startSeconds: 354, title: 'On-Premises, Cloud HSMs and Step 2 · Vendor Comparison' },
+      { startSeconds: 554, title: 'Side Channels, Hedged Signing and Stateful Hash State' },
+      { startSeconds: 688, title: 'What the Lab Tests and Step 4 · FIPS Validation Tracker' },
+      { startSeconds: 832, title: 'Step 3 · Migration Planner and Hardware Lifecycle Policies' },
+      { startSeconds: 976, title: 'Step 5 · Capacity Calculator, Guided Exercises and Next Steps' },
     ],
   },
 }

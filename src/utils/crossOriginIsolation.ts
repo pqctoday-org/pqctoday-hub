@@ -35,7 +35,7 @@
  * Learn module starts importing one of these without being listed here.
  */
 
-import { hasModuleVideo } from '../data/moduleVideos'
+import { getModuleVideo } from '../data/moduleVideos'
 
 /** Route prefixes (exact path, or path + "/…") that need cross-origin isolation. */
 export const COI_ROUTE_PREFIXES: readonly string[] = [
@@ -87,7 +87,8 @@ export function routeNeedsCrossOriginIsolation(pathname: string): boolean {
  */
 export function routeEmbedsCrossOriginVideo(pathname: string): boolean {
   const m = /^\/learn\/([^/]+)\/?$/.exec(pathname)
-  return !!m && hasModuleVideo(m[1])
+  const video = m ? getModuleVideo(m[1]) : undefined
+  return !!video && !video.opensOnYouTube
 }
 
 export interface IsolationEnv {

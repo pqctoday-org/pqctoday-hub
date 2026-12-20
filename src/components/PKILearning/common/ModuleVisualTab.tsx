@@ -153,9 +153,10 @@ function ModuleVisualTabBody({
   const activePosterVariant: PosterVariant =
     activeView === 'video' ? defaultPosterVariant : activeView
   const showingVideo = activeView === 'video' && Boolean(video)
+  const opensOnYouTube = Boolean(video?.opensOnYouTube)
 
   useEffect(() => {
-    if (!showingVideo || typeof window === 'undefined' || isNativeApp()) return
+    if (!showingVideo || opensOnYouTube || typeof window === 'undefined' || isNativeApp()) return
     const dropKey = `${COI_VIDEO_DROP_KEY}:${moduleId}`
     if (window.crossOriginIsolated === true) {
       try {
@@ -172,7 +173,7 @@ function ModuleVisualTabBody({
     } catch {
       // storage blocked: ignore
     }
-  }, [showingVideo, moduleId, navigateTo])
+  }, [showingVideo, opensOnYouTube, moduleId, navigateTo])
 
   const viewOptions: ChoiceChipOption[] = useMemo(
     () => [
@@ -229,7 +230,7 @@ function ModuleVisualTabBody({
   const startVideoPlayback = (chapterIndex = safeChapterIndex) => {
     setVideoPlayback((prev) => ({
       moduleId,
-      playing: true,
+      playing: !opensOnYouTube,
       chapterIndex,
       nonce: (prev?.nonce ?? 0) + 1,
     }))
@@ -381,15 +382,30 @@ function ModuleVisualTabBody({
                     />
                   )}
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/70 p-4 text-center">
-                    <RoleButton
-                      emphasis="primary"
-                      data-testid="module-video-play"
-                      onClick={() => startVideoPlayback(safeChapterIndex)}
-                      aria-label={`Play ${video.title}`}
-                    >
-                      <Play className="size-4 fill-current" aria-hidden="true" />
-                      Play video
-                    </RoleButton>
+                    {opensOnYouTube ? (
+                      <a
+                        href={youtubeWatchUrl(video.youtubeId, activeStartSeconds)}
+                        data-testid="module-video-watch"
+                        aria-label={`Watch ${video.title} on YouTube (opens in a new tab)`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-touch items-center gap-2 rounded-[6px] bg-primary px-4 font-semibold text-primary-foreground"
+                      >
+                        <Play className="size-4 fill-current" aria-hidden="true" />
+                        Watch on YouTube
+                        <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <RoleButton
+                        emphasis="primary"
+                        data-testid="module-video-play"
+                        onClick={() => startVideoPlayback(safeChapterIndex)}
+                        aria-label={`Play ${video.title}`}
+                      >
+                        <Play className="size-4 fill-current" aria-hidden="true" />
+                        Play video
+                      </RoleButton>
+                    )}
                     <p className="type-small max-w-md text-foreground">{video.title}</p>
                   </div>
                 </div>
@@ -402,7 +418,9 @@ function ModuleVisualTabBody({
                       : ''}
                     {chapters.length > 0 ? ` · ${chapters.length} chapters` : ''}
                   </span>
-                  <span>No third-party requests before Play</span>
+                  <span>
+                    {opensOnYouTube ? 'Opens in a new tab' : 'No third-party requests before Play'}
+                  </span>
                 </div>
               </div>
             )}
