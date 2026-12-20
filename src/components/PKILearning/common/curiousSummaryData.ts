@@ -31,6 +31,10 @@ const curiousVariantSummaries = import.meta.glob('../modules/*/curious-summary-c
  * Only entries where dir name !== moduleId need to be listed.
  */
 const CURIOUS_INFOGRAPHIC_ALT_TEXT: Record<string, string> = {
+  'vpn-pqc':
+    'Recorded VPN traffic can be decrypted later. Key exchange and signatures become post-quantum while the tunnel data keeps AES-256-GCM: a classical exchange runs first, then ML-KEM; a pre-shared key can bridge the gap, and Rosenpass adds a post-quantum key to WireGuard. NSA dates run from 2027 to 2031.',
+  'ssh-pqc':
+    'SSH key exchange, host key and user key do different jobs and migrate separately. OpenSSH 10.0 and later use a hybrid post-quantum key exchange by default; the CNSA 2.0 draft asks for more than stock OpenSSH 10.6p2 offers. Includes a three-step server check and NSA dates from 2027 to 2031.',
   'crypto-dev-apis':
     'A fictional algorithm-plus-HSM requirement that neither of two partial-capability candidates meets; evaluate the combined operation and its evidence.',
   'pqc-testing-validation':
