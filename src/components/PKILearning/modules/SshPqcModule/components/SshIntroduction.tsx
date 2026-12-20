@@ -651,7 +651,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
           <div className="p-2 rounded-lg bg-primary/10">
             <Server size={24} className="text-primary" />
           </div>
-          <h2 className="type-section-title">Moving a Fleet of Servers</h2>
+          <h2 className="type-section-title">Moving a Fleet of SSH Servers</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
