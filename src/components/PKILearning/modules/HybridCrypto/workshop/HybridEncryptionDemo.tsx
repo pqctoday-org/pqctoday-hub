@@ -548,15 +548,11 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
 
   return (
     <div className="flex flex-col h-full relative">
-      {/* Top control */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-border bg-muted/10 mb-3 rounded-t-[6px]">
+      {/* Top control + standards reference */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-1.5 border-b border-border bg-muted/10 mb-2 rounded-t-[6px]">
         <LiveHSMToggle hsm={hsm} operations={HYBRID_LIVE_OPERATIONS} />
-      </div>
-
-      {/* Compact section lead */}
-      <div className="px-4 mb-3">
-        <p className="type-small max-w-[70ch] text-muted-foreground">
-          X25519 ECDH + ML-KEM-768 encapsulation + HKDF-SHA-256 (ML-KEM first per RFC 10024 §4.3;{' '}
+        <p className="type-small text-muted-foreground">
+          X25519 + ML-KEM-768 + HKDF-SHA256 (RFC 10024 §4.3 ·{' '}
           <Link to="/library?ref=FIPS%20203" className="text-primary underline">
             FIPS 203
           </Link>
@@ -564,12 +560,12 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
           <Link to="/library?ref=RFC%205869" className="text-primary underline">
             RFC 5869
           </Link>
-          ).
+          )
         </p>
       </div>
 
       {/* Step executor */}
-      <div className="px-4 space-y-3">
+      <div className="px-4 space-y-2">
         <WorkshopSchematicView
           testId="hybrid-kem-schematic-view"
           label="Hybrid KEM workshop view"

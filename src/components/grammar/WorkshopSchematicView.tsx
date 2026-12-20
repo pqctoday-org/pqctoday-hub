@@ -54,8 +54,8 @@ export function WorkshopSchematicView({
   const [mode, setMode] = React.useState<WorkshopViewMode>(defaultMode)
 
   return (
-    <div data-testid={testId} className={cn('flex flex-col gap-3', className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+    <div data-testid={testId} className={cn('flex flex-col gap-2', className)}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-1.5">
         <span className="type-eyebrow">View mode</span>
         <SegmentedControl
           label={label}
