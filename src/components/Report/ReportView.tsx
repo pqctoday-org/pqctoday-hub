@@ -636,44 +636,43 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
     </>
   )
 
+  const sampleStickyBar = sharedView?.sample ? (
+    <div
+      data-testid="report-sample-sticky-bar"
+      className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-2 border-y border-border bg-background/95 px-3 py-1.5 backdrop-blur-sm print:static print:bg-transparent"
+    >
+      <span className="type-small text-muted-foreground">
+        <strong className="font-semibold text-foreground">Sample report</strong> · Fictional US bank
+        — illustrative inputs only, not your assessment.
+      </span>
+      <Link
+        to="/assess"
+        onClick={() => logReportCta('start-assessment')}
+        className="type-small font-semibold text-primary hover:underline print:hidden"
+      >
+        Start your assessment →
+      </Link>
+    </div>
+  ) : null
+
   const fullReport = (
-    <div className="flex flex-col gap-4">
-      {sharedView?.sample && (
-        <div
-          data-testid="report-sample-sticky-bar"
-          className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-2 border-y border-border bg-background/95 px-3 py-1.5 backdrop-blur-sm print:static print:bg-transparent"
-        >
-          <span className="type-small text-muted-foreground">
-            <strong className="font-semibold text-foreground">Sample report</strong> · Fictional US
-            bank — illustrative inputs only, not your assessment.
-          </span>
-          <Link
-            to="/assess"
-            onClick={() => logReportCta('start-assessment')}
-            className="type-small font-semibold text-primary hover:underline print:hidden"
-          >
-            Start your assessment →
-          </Link>
-        </div>
-      )}
-      <div className="flex flex-col lg:flex-row gap-6 items-start">
-        <ReportToc
-          sections={tocSections}
-          onExpandAll={handleExpandAll}
-          onCollapseAll={handleCollapseAll}
+    <div className="flex flex-col lg:flex-row gap-6 items-start">
+      <ReportToc
+        sections={tocSections}
+        onExpandAll={handleExpandAll}
+        onCollapseAll={handleCollapseAll}
+      />
+      <div className="flex-1 min-w-0 w-full">
+        <ReportContent
+          result={result}
+          expandToken={expandToken}
+          collapseToken={collapseToken}
+          showFullReport={showFullReport}
+          onShowFullReportChange={setShowFullReport}
+          sharedView={
+            sharedView ? { persona: sharedView.persona, sample: sharedView.sample } : undefined
+          }
         />
-        <div className="flex-1 min-w-0 w-full">
-          <ReportContent
-            result={result}
-            expandToken={expandToken}
-            collapseToken={collapseToken}
-            showFullReport={showFullReport}
-            onShowFullReportChange={setShowFullReport}
-            sharedView={
-              sharedView ? { persona: sharedView.persona, sample: sharedView.sample } : undefined
-            }
-          />
-        </div>
       </div>
     </div>
   )
@@ -728,7 +727,11 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         <LearningFrame
           variant="light"
           label="What this report establishes"
-          establishes="An educational priority index, candidate algorithm transitions, and evidence-gathering prompts derived from your self-reported answers and stated defaults."
+          establishes={
+            sharedView?.sample
+              ? 'An educational priority index, candidate algorithm transitions, and evidence-gathering prompts derived from the sample profile’s illustrative inputs and stated defaults.'
+              : 'An educational priority index, candidate algorithm transitions, and evidence-gathering prompts derived from your self-reported answers and stated defaults.'
+          }
           doesNot="Scan deployed systems, verify cryptographic implementations, determine legal compliance, or substitute for an organization-specific engineering and legal review."
         />
       }
@@ -748,6 +751,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
           errorThing="the report summary"
           reportUrl={planningIssueUrl}
         >
+          {sampleStickyBar}
           <ReportSummary
             result={result}
             shared={isShared}
