@@ -425,6 +425,9 @@ export function PlaygroundToolFrame({
   if (!meta) throw new Error(`No Playground frame facts for "${routeKey}"`)
   const used = ARCHETYPE_SLOTS[meta.archetype]
   const has = (slot: ToolSlot) => used.includes(slot)
+  // The learning notes go in the side column beside a tool's controls, except on a full playground:
+  // a workbench needs its whole width, so its notes stay below it.
+  const notesBeside = has('T9') && meta.archetype !== 'fullPlayground'
 
   const panelParam = params.get('panel')
   const panelTab: 'calls' | 'keys' | null =
@@ -544,6 +547,7 @@ export function PlaygroundToolFrame({
         module={module}
         headerSaysFirst={true}
       />
+      {!notesBeside && has('T7') && <ToolRunContext toolId={toolId} />}
       {meta.archetype === 'sandboxScenario' && children}
     </div>
   )
@@ -769,7 +773,7 @@ export function PlaygroundToolFrame({
 
   const learningFrameNode = (
     <LearningFrame
-      layout={has('T9') ? 'stack' : 'grid'}
+      layout={notesBeside ? 'stack' : 'grid'}
       shows={pilotHybrid ? pilotHybrid.learningFrame.shows : capSpec.whatCheckEstablishes}
       limits={pilotHybrid ? pilotHybrid.learningFrame.limits : capSpec.sandboxLimitation}
       withYourTools={
@@ -798,7 +802,7 @@ export function PlaygroundToolFrame({
 
   // Place LearningFrame + RunContext contiguously in the right-hand side column (T9) on
   // archetypes that have T9, so limits & own-tools guidance stay right beside the workbench.
-  const sidePanelSlot = has('T9') ? (
+  const sidePanelSlot = notesBeside ? (
     <div className="flex flex-col gap-4">
       {slots.T9}
       <ToolRunContext toolId={toolId} />
@@ -811,7 +815,7 @@ export function PlaygroundToolFrame({
   const outputSlot = has('T7') ? (
     <div className="flex flex-col gap-4">
       {slots.T7}
-      {!has('T9') && learningFrameNode}
+      {!notesBeside && learningFrameNode}
       {nextActionNode}
     </div>
   ) : (
@@ -820,8 +824,8 @@ export function PlaygroundToolFrame({
   const briefSlot = !has('T7') ? (
     <div className="flex flex-col gap-4">
       {slots.T2}
-      {!has('T9') && <ToolRunContext toolId={toolId} />}
-      {!has('T9') && learningFrameNode}
+      {!notesBeside && <ToolRunContext toolId={toolId} />}
+      {!notesBeside && learningFrameNode}
       {nextActionNode}
     </div>
   ) : (
