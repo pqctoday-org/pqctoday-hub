@@ -21,7 +21,7 @@ import { NetworkTelemetryAnalyzer } from '../../modules/NetworkSecurityPQC/works
 
 const sources = import.meta.glob(
   [
-    '../../{TLSBasics,WebGatewayPQC,NetworkSecurityPQC,OpsQuantumImpact}/**/*.{ts,tsx,md,json}',
+    '../../modules/{TLSBasics,WebGatewayPQC,NetworkSecurityPQC,OpsQuantumImpact}/**/*.{ts,tsx,md,json}',
     '!**/*.test.*',
     '!**/*.kat.json',
     '!**/defaultCertificates.ts',
@@ -41,7 +41,7 @@ describe('handshake figures in the TLS, gateway, network and operations lessons'
       expect(text).toContain(n)
     }
     const mdFiles = ['TLSBasics', 'NetworkSecurityPQC'].map(
-      (m) => sources[`../../${m}/rag-summary.md`]
+      (m) => sources[`../../modules/${m}/rag-summary.md`]
     )
     for (const md of mdFiles) for (const n of ['2,233', '4,499', '16,944']) expect(md).toContain(n)
   })

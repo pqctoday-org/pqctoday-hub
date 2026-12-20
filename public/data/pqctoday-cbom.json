@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:e3767a5a-20c3-4754-b4bd-8fb611ad6701",
+  "serialNumber": "urn:uuid:914834a9-c5d8-4237-97dc-d122a26fcac1",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-19T00:00:00.000Z",
+    "timestamp": "2026-12-20T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",
@@ -2671,9 +2671,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "ce872a1cdba9aeb8",
+      "bom-ref": "c72e4ea48e8318b7",
       "name": "wolfSSH",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "purl": "pkg:github/wolfSSL/wolfssh",
       "cpe": "cpe:2.3:a:wolfssh:wolfssh:1.4.7:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -9744,9 +9744,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "2a99edd7e119235b",
+      "bom-ref": "af6f1193e724fa36",
       "name": "AsyncSSH",
-      "version": "2.23.0",
+      "version": "2.25.0",
       "purl": "pkg:github/ronf/asyncssh",
       "cpe": "cpe:2.3:a:asyncssh_project:asyncssh:0.1.0:*:*:*:*:*:*:*",
       "cryptoProperties": {
