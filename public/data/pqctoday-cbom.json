@@ -3055,7 +3055,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "Yes (Trusted)"
+          "value": "No (in process): the Windows Server 2025 modules are on NIST's Implementation Under Test list for FIPS 140-3 since 10 April 2025. The Active certificates 5404 to 5410 cover Windows 11 version 22H2 and Windows Server 2022, not Windows Server 2025."
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -3148,7 +3148,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "Yes (Trusted)"
+          "value": "No (in process): Apple's corecrypto modules for OS 26 are on NIST's Modules In Process list for FIPS 140-3 (December 2026). The Active certificates, such as 5184, cover corecrypto 18.3 and earlier."
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -3285,7 +3285,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "Yes (Trusted)"
+          "value": "No certificate yet for FortiOS 7.6, the listed version (in process: pending review at NIST since 3 December 2026). FortiOS 7.2/7.4 holds Active FIPS 140-3 Level 1 certificate 5564."
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -3518,7 +3518,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "Yes (Trusted)"
+          "value": "No CMVP certificate names Lightway or ExpressVPN. ExpressVPN says the wolfSSL library that Lightway uses was vetted against FIPS 140-2; that is not a validation of Lightway."
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -3653,7 +3653,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "Yes (Trusted)"
+          "value": "No CMVP certificate names CryptoHub, and Futurex has no Active certificate. Futurex's CryptoHub page states FIPS 140-3 Level 3, while NIST's list of modules under review shows only its GSP4000 Hardware Security Module (30 November 2026). The FIPS 140-2 certificate of the older GSP3000 (4085) is Historical."
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -12542,7 +12542,7 @@
           "algorithmFamily": "ML-DSA"
         }
       },
-      "description": "Let's Encrypt is building the software and infrastructure to issue Merkle Tree Certificates (MTCs), which use the ML-DSA post-quantum signature algorithm, and aims to make MTCs generally available in early February 2027. It recommends that ACME clients add MTC support, including ML-DSA as a supported algorithm.",
+      "description": "Let's Encrypt is building the software and infrastructure to issue Merkle Tree Certificates (MTCs), which use the ML-DSA post-quantum signature algorithm. Since December 2026 its staging environment has issued MTCs with a 6-day lifetime, for test use only and only for ML-DSA public keys. It aims to make MTCs generally available in early February 2027. It recommends that ACME clients add MTC support, including ML-DSA as a supported algorithm.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -13465,7 +13465,7 @@
           "primitive": "other"
         }
       },
-      "description": "CertCentral does not currently issue public CA certificates with PQC algorithms. DigiCert's own current documentation states: 'At the current time, CertCentral doesn't issue public CA certificates with these algorithms' (ML-DSA, SLH-DSA, ML-KEM). DigiCert's PQC-support matrix marks at least one of these algorithms for Private CA, Device Trust, Software Trust, TrustCore SDK, TrustEdge and Trust Lifecycle; Document Trust appears in the matrix with none marked, and CertCentral is not included. No CertCentral-specific PQC timeline or committed date was found in any DigiCert source. The previously-cited 'Early enterprise pilots' / 'PQC Labs adoption' / 2025-2026 language originates from DigiCert's generic, company-wide marketing guide, which never mentions CertCentral by name.",
+      "description": "On 17 December 2026 DigiCert opened an early access program for Merkle Tree Certificates (MTCs), issued through CertCentral. These certificates are for interoperability testing only and will not be valid for production use. DigiCert plans to offer production MTCs in 2027, subject to final standards, browser support and applicable trust requirements. For other public certificates, DigiCert's documentation states: 'At the current time, CertCentral doesn't issue public CA certificates with these algorithms' (ML-DSA, SLH-DSA, ML-KEM).",
       "externalReferences": [
         {
           "type": "website",
@@ -13756,7 +13756,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "Yes (Trusted)"
+          "value": "Component modules only (MQ itself is not a CMVP-validated module): on AIX, Linux and Windows, IBM MQ 10.0 uses IBM Crypto for C, FIPS 140-3 Level 1, #5486 IBM Crypto for C (Active; it replaced certificate 4755, now Historical). Not available on Linux s390x."
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -13802,7 +13802,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "Yes (Trusted)"
+          "value": "Component modules only (the Prisma SASE cloud service itself is not a CMVP-validated module): FIPS 140-3: #5480 SD-WAN Instant-On Network (ION) devices; #5500 SD-WAN Virtual ION; #5484 GlobalProtect App (all Active). No CMVP certificate names Prisma Access."
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -41196,9 +41196,14 @@
         "name": "Google Trust Services LLC"
       },
       "cryptoProperties": {
-        "assetType": "related-crypto-material"
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
       },
-      "description": "The document states post-quantum ciphers (PQC) and hybrid PQC will be added as soon as the CA/Browser Forum standardizes PQC parameters for the Web PKI. No specific algorithms are named and no current PQC support is stated.",
+      "description": "Google Trust Services is accelerating its work on Merkle Tree Certificates (MTCs) to bring post-quantum cryptography, such as ML-DSA, to TLS certificates. It plans to make an MTC test endpoint available in January 2027, with production endpoints following soon after. An earlier document states that post-quantum ciphers (PQC) and hybrid PQC will be added as soon as the CA/Browser Forum standardizes PQC parameters for the Web PKI.",
       "externalReferences": [],
       "properties": [
         {
