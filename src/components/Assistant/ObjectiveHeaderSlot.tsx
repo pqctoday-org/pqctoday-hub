@@ -21,9 +21,14 @@ function useCloseSheetOnFollow(): () => void {
   }
 }
 
+/** A text action in one of the panel's two rows: 24 px high beside a page, full touch height on a phone. */
+const ROW_ACTION =
+  'sm:min-h-6 shrink-0 px-0 text-xs text-primary-legible underline underline-offset-4 hover:bg-transparent hover:text-primary-hover'
+
 /**
  * The drawer header's objective area: "Objective", the focused objective's title, its state chip,
- * "Switch" and "Go to your current step". The objective comes from the journey
+ * "Switch" and "Go to your current step", in two short rows so the answer card below keeps its
+ * Prev/Next row in view. The objective comes from the journey
  * store (the one for the learner's current role). With none it shows "No objective yet": the drawer
  * works without an objective and never asks for one.
  */
@@ -77,10 +82,15 @@ function FocusedObjective() {
   const choices = list.filter((o) => o.id !== objective.id)
 
   return (
-    <div data-testid="objective-header-slot" className="space-y-1.5">
-      <Eyebrow as="p">Objective</Eyebrow>
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="min-w-0 truncate text-sm font-bold text-heading">
+    <div data-testid="objective-header-slot">
+      <div className="flex items-center gap-2">
+        <Eyebrow as="p" className="sr-only">
+          Objective
+        </Eyebrow>
+        <p
+          className="min-w-0 flex-1 truncate text-sm font-bold text-heading"
+          title={objectiveTitle(objective)}
+        >
           {objectiveTitle(objective)}
         </p>
         <StatusChip
@@ -89,6 +99,7 @@ function FocusedObjective() {
         />
         <StoryButton
           variant="quiet"
+          className={ROW_ACTION}
           aria-expanded={open}
           aria-controls={listId}
           onClick={() => setOpen((v) => !v)}
@@ -96,28 +107,49 @@ function FocusedObjective() {
           Switch
         </StoryButton>
       </div>
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-          <span>
-            {doneCount} of {totalRequired} steps
+      <div className="flex items-center gap-x-3 text-xs text-muted-foreground">
+        <span className="shrink-0">
+          {doneCount} of {totalRequired} steps
+        </span>
+        {nowView && now && objective.state === 'active' ? (
+          <span className="min-w-0 flex-1 truncate" title={nowView.title}>
+            Next: {nowView.title}
           </span>
-          {nowView && now && objective.state === 'active' ? (
-            <span className="min-w-0 truncate">Next: {nowView.title}</span>
-          ) : null}
-        </div>
+        ) : null}
+        {nowView && now && !here && objective.state === 'active' ? (
+          <StoryButton
+            variant="quiet"
+            className={ROW_ACTION}
+            onClick={() => {
+              followed()
+              navigate(nowView.to, { state: { journeyOrigin: 'journey' } })
+            }}
+          >
+            Go to your current step
+          </StoryButton>
+        ) : null}
+        {canMarkHere && now ? (
+          <StoryButton
+            variant="quiet"
+            className={ROW_ACTION}
+            onClick={() => markStepComplete(objective.id, now.id)}
+          >
+            Mark step done
+          </StoryButton>
+        ) : null}
+      </div>
+      <div
+        className="h-0.5 w-full overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-valuenow={doneCount}
+        aria-valuemin={0}
+        aria-valuemax={totalRequired}
+        aria-label="Objective progress"
+      >
         <div
-          className="h-1 w-full overflow-hidden rounded-full bg-muted"
-          role="progressbar"
-          aria-valuenow={doneCount}
-          aria-valuemin={0}
-          aria-valuemax={totalRequired}
-          aria-label="Objective progress"
-        >
-          <div
-            className="h-full rounded-full bg-primary transition-all"
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
+          className="h-full rounded-full bg-primary transition-all"
+          style={{ width: `${progressPct}%` }}
+        />
       </div>
       {open ? (
         <ul id={listId} aria-label="Your objectives" className="space-y-1 text-sm">
@@ -159,22 +191,6 @@ function FocusedObjective() {
             </Link>
           </li>
         </ul>
-      ) : null}
-      {nowView && now && !here && objective.state === 'active' ? (
-        <StoryButton
-          variant="quiet"
-          onClick={() => {
-            followed()
-            navigate(nowView.to, { state: { journeyOrigin: 'journey' } })
-          }}
-        >
-          Go to your current step
-        </StoryButton>
-      ) : null}
-      {canMarkHere && now ? (
-        <StoryButton variant="quiet" onClick={() => markStepComplete(objective.id, now.id)}>
-          Mark step done
-        </StoryButton>
       ) : null}
     </div>
   )

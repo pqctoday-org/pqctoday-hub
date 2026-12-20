@@ -2,6 +2,7 @@
 import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react'
 import { Archive, Trash2 } from 'lucide-react'
 import { Eyebrow, StoryButton } from '@/components/storybook'
+import { useFocusedObjective } from '@/hooks/useJourney'
 import { cn } from '@/lib/utils'
 import type { AssistantRow } from '@/services/assistant/contract'
 import { getEntityProfile, type EntityProfile } from '@/services/knowledge/knowledgeProfiles'
@@ -146,6 +147,7 @@ export function ResponseCard({
     },
     [highlightState]
   )
+  const focusedObjective = useFocusedObjective()
   const modules = useModuleStore((s) => s.modules)
   const practicedAt = useExerciseProgressStore((s) => s.practicedAt)
   const completedModules = useMemo(
@@ -341,10 +343,12 @@ export function ResponseCard({
   const link = sourceLinkOf(answer)
   const shown = p.state !== 'not-held' && !p.held
   const style = {
-    // Full height where the drawer has room for it, less on a short screen, so the whole card still fits.
+    // Full height where the drawer has room for it, less on a short screen or beside an objective, so the whole card still fits.
     '--assistant-step-h': sheet
       ? 'clamp(248px, calc(100dvh - 520px), 278px)'
-      : 'clamp(256px, calc(100dvh - 632px), 288px)',
+      : focusedObjective
+        ? 'clamp(252px, calc(100dvh - 646px), 288px)'
+        : 'clamp(256px, calc(100dvh - 632px), 288px)',
     '--assistant-header-max': `${sheet ? ASSISTANT_HEADER_MAX.phone : ASSISTANT_HEADER_MAX.desktop}px`,
   } as CSSProperties
   // The recipe header of the answer's intent, behind a switch that is off by default; an answer it cannot fill keeps the header below.
