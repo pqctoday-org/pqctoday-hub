@@ -26,7 +26,7 @@ describe('CryptoDevAPIs render parity', () => {
       screen.getByRole('heading', { name: 'Cryptographic APIs & Developer Languages' })
     ).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

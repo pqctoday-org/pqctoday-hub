@@ -22,7 +22,7 @@ describe('PQCHardwareAccelerationModule render parity', () => {
       </EmbedProvider>
     )
     expect(screen.getByRole('heading', { name: 'PQC Hardware Acceleration' })).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

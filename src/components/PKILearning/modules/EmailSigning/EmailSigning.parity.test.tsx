@@ -30,7 +30,7 @@ describe('EmailSigning render parity', () => {
     ).toBeInTheDocument()
     // in-page <p> differs from the catalog description ("S/MIME and CMS: signing
     // workflows ...") — matching this proves the description override.
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

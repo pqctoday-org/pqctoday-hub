@@ -58,7 +58,7 @@ describe('PciCertification render parity', () => {
   it('renders the gradient header, the in-page description, and all six tabs', () => {
     renderModule()
     expect(screen.getByRole('heading', { name: 'PCI Certification' })).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

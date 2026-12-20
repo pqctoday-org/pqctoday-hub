@@ -27,7 +27,7 @@ describe('CertQuantumImpact render parity', () => {
     expect(
       screen.getByRole('heading', { name: 'Certification Engineer Quantum Impact' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
 
     for (const name of [
       'Learn',

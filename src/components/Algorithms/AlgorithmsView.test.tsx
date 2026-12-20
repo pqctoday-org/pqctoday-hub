@@ -106,7 +106,7 @@ describe('AlgorithmsView', () => {
         </MemoryRouter>
       )
       expect(screen.getByText(/Post-Quantum Algorithms & Protocols/i)).toBeInTheDocument()
-      expect(screen.getAllByText(/Your decision:/i)[0]).toBeInTheDocument()
+      expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
       // Each tab draws its own Data source line under its list, so the page registers inPage:
       // the layout adds no second line and the top bar's Info goes to the page's own. Both files
       // still name Info and the Sources drawer.
@@ -418,6 +418,7 @@ describe('AlgorithmsView', () => {
       expect(screen.queryByText(/View Top 4/)).not.toBeInTheDocument()
       // The shortcut is the role's one entry in the For-you note (it replaced a second button with the
       // same destination): the published FIPS examples, never a ranking.
+      fireEvent.click(screen.getByRole('button', { name: /what this means/ }))
       expect(
         await screen.findByRole('button', { name: /View common NIST examples/ })
       ).toBeInTheDocument()

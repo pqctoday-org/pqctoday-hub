@@ -443,7 +443,7 @@ export const TLSBasicsModule: React.FC = () => {
                 {
                   plain: 'Opening greeting',
                   engineering: 'ClientHello + key_share ext',
-                  note: 'Carries ML-KEM-768 + X25519 public key (~1.2 KB)',
+                  note: 'Carries ML-KEM-768 + X25519 public key (1,216 B)',
                 },
                 {
                   plain: 'Agreed cipher & group',

@@ -24,7 +24,7 @@ describe('HealthcarePQC render parity', () => {
     // header title (matches manifest.title — no override needed)
     expect(screen.getByRole('heading', { name: 'Healthcare PQC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

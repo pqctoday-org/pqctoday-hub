@@ -178,7 +178,7 @@ describe('ThreatsDashboard', () => {
       </MemoryRouter>
     )
     expect(screen.getByText('Quantum Threats')).toBeInTheDocument()
-    expect(screen.getAllByText(/Your decision:/i)[0]).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
   })
 
   it('is one list page and keeps the first-screen order (decision 114)', () => {

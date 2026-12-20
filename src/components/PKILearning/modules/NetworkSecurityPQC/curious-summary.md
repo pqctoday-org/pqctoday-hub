@@ -1,15 +1,15 @@
-### NetworkSecurityPQC: the core shift
+### Network Security & PQC Migration: the core shift
 
 Post-quantum cryptography fundamentally alters network security operations across the entire enterprise stack. Quantum-safe signature certificates (like ML-DSA) are much larger than their classical counterparts: FIPS 204 lists a 1,952 B public key and a 3,309 B signature at ML-DSA-65, and in one IETF draft example a two-certificate ML-DSA-65 TLS chain is 11,869 B against 2,656 B for an RSA chain. Key exchanges also become heavier and more complex.
 
-### Why NetworkSecurityPQC matters now
+### Why Network Security & PQC Migration matters now
 
 Because PQC artifacts are so large, they severely stress modern firewalls and Deep Packet Inspection (DPI) appliances. Many middleboxes, including firewalls and other inspection devices, have hardcoded buffer sizes or parsing assumptions that break with PQC-sized handshakes and certificates, so each one needs testing. Furthermore, software-only DPI CPU costs increase significantly, and legacy IDS/IPS signatures cannot parse hybrid KEM codepoints.
 
-### What to remember from NetworkSecurityPQC
+### What to remember from Network Security & PQC Migration
 
 In this module's suggested order, Zero Trust Network Access (ZTNA) Identity Providers come first for migration, as a compromised IdP invalidates all access. Network teams should plan to measure added inspection latency on their own devices (this module simulates no handshake time; in the Hub's sample capture the handshake grew from 2,233 B to 16,944 B with ML-KEM-768 and ML-DSA-65) and evaluate vendor PQC roadmaps before deploying hybrid traffic across inline security boundaries.
 
-### How NetworkSecurityPQC is changing in practice
+### How Network Security & PQC Migration is changing in practice
 
 Firewall and DPI appliance vendors are releasing firmware updates to handle larger PQC certificate chains, while network teams are testing hybrid TLS deployments and recalibrating inspection baselines to accommodate the larger handshakes and added processing of quantum-safe traffic.

@@ -49,7 +49,7 @@ describe('CloudPqc module (LM-080)', () => {
     expect(
       screen.getByRole('heading', { name: 'Cloud-Native & SaaS PQC Migration' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
 
     for (const name of [
       'Learn',

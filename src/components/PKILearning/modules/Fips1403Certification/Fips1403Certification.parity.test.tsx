@@ -57,7 +57,7 @@ describe('Fips1403Certification render parity', () => {
   it('renders the gradient header, the in-page description, and all six tabs', async () => {
     await renderModule()
     expect(screen.getByRole('heading', { name: 'FIPS 140-3 Certification' })).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

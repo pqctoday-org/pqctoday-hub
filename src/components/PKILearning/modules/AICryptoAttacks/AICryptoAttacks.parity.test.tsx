@@ -67,7 +67,7 @@ describe('AICryptoAttacks module parity & workshop safety invariants', () => {
   it('loads curious-summary.md in the Visual tab', () => {
     render(<ModuleVisualTab moduleId="ai-crypto-attacks" />)
     expect(screen.queryByText('No visual summary yet')).not.toBeInTheDocument()
-    expect(screen.getAllByText('What this is about').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/: the core shift$/).length).toBeGreaterThan(0)
   })
 
   it('W1 SecretHunt uses EXAMPLE_FAKE_ placeholders only and toggles pattern scan & remediation', () => {

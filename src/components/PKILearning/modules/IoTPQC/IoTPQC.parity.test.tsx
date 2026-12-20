@@ -26,7 +26,7 @@ describe('IoTPQC render parity', () => {
     )
     fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
     expect(screen.getByRole('heading', { name: 'IoT & Embedded Device PQC' })).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

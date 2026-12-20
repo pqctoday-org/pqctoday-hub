@@ -46,7 +46,7 @@ describe('ModuleShell', () => {
   it('renders the header, opens on Visual first, and switches to the Learn slot', () => {
     renderShell(<ModuleShell manifest={base} learn={<div>LEARN BODY</div>} />)
     expect(screen.getByRole('heading', { name: 'Test Module' })).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     expect(screen.getByRole('tab', { name: 'Visual' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Learn' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))

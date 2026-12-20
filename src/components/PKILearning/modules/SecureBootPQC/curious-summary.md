@@ -1,8 +1,8 @@
-### SecureBootPQC: the core shift
+### Secure Boot & Firmware PQC: the core shift
 
 UEFI Secure Boot uses a cryptographic chain of trust (Platform Key, KEK, db) to protect the OS kernel. Currently, every link relies on quantum-vulnerable algorithms like RSA-2048 or ECDSA. The risk to a signature is forgery once a quantum computer exists, not recorded data being read later, so how soon matters depends on how long a device and its trust anchors stay in the field.
 
-### Why SecureBootPQC matters now
+### Why Secure Boot & Firmware PQC matters now
 
 Migrating to ML-DSA-65 is the standard path, but it introduces a massive size impact. ML-DSA signatures are roughly 13x larger than RSA-2048, which can strain the variable storage a platform sets aside for Secure Boot. That storage is platform-specific, and firmware reports it through QueryVariableInfo() (UEFI 2.11 section 8.2.4). TPM 2.0 Library v185 (published by the Trusted Computing Group in March 2026) adds ML-DSA and ML-KEM, but TPMs built to earlier versions lack them and shipping chips follow the specification.
 
@@ -10,10 +10,10 @@ A firmware signature has two sides that are checked differently. The device chec
 
 Two other integrity checks sit beside the signature, and they are different kinds of rule. NIST SP 800-193 is a design guideline for platform builders (protect, detect and recover firmware) and names no validation program. The FIPS 140-3 integrity test is a requirement on a cryptographic module: the module checks its own software and firmware before it is used, and the test is run by an accredited laboratory and validated by the CMVP. A TPM and Caliptra are both roots of trust that record measurements and sign reports about them, but a TPM sits on the host and reports what the platform's firmware and boot software loaded, while Caliptra is a block inside a chip that keeps its own measurements, including of the firmware loaded into it.
 
-### What to remember from SecureBootPQC
+### What to remember from Secure Boot & Firmware PQC
 
 Firmware vendors are at different stages of PQC: Insyde, Dell and HPE state that PQC firmware signing is available, AMI has announced a working implementation, and open-source EDK2 work is in progress. In the interim, organizations must prepare for a dual-signature (RSA + ML-DSA) hybrid transition and immediately audit UEFI NVRAM capacity to accommodate the larger public keys and signatures.
 
-### How SecureBootPQC is changing in practice
+### How Secure Boot & Firmware PQC is changing in practice
 
 Firmware vendors are at different stages of PQC-capable UEFI implementations, while organizations are auditing their NVRAM capacity and planning dual-signature (RSA + ML-DSA) hybrid boot chains to maintain backward compatibility during the transition.

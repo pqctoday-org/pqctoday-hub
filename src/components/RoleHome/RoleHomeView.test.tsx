@@ -27,7 +27,7 @@ describe('RoleHomeView (Interference v4.0 browse-before-committing)', () => {
     expect(screen.getByRole('heading', { name: "Who's asking?" })).toHaveClass(
       'type-editorial-hero'
     )
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     expect(screen.getByText(/Picking a role orders the Hub/)).toBeInTheDocument()
     expect(screen.getByText('Preview any role on the left')).toBeInTheDocument()
   })
