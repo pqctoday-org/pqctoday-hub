@@ -32,6 +32,8 @@ import { cn } from '@/lib/utils'
 import { applyGlossaryToChildren } from '@/utils/parseGlossary'
 import { usePersonaStore } from '../../../store/usePersonaStore'
 import { useLearnDepthStore } from '../../../store/useLearnDepthStore'
+import { firstCheckQuestionForCategory } from '@/data/quizDataLoader'
+import { resolveModuleQuizCategory } from '@/data/moduleQuizCategory'
 import {
   INFOGRAPHIC_SAMPLE_ASSUMPTIONS,
   type PosterVariant,
@@ -136,6 +138,15 @@ function ModuleVisualTabBody({
   } | null>(null)
   const [open, setOpen] = useState(false)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const [quickCheckChoice, setQuickCheckChoice] = useState<{
+    moduleId: string
+    optionId: string
+  } | null>(null)
+  const quickCheck = useMemo(
+    () => firstCheckQuestionForCategory(resolveModuleQuizCategory(moduleId)),
+    [moduleId]
+  )
+  const chosenOptionId = quickCheckChoice?.moduleId === moduleId ? quickCheckChoice.optionId : null
 
   const activeView: VisualViewMode = (() => {
     if (override && override.moduleId === moduleId) {
@@ -289,7 +300,7 @@ function ModuleVisualTabBody({
         }
       >
         {figureShown && (
-          <figure className="m-0 flex flex-col gap-3 rounded-[6px] border border-border bg-card p-2 sm:p-3">
+          <figure className="m-0 flex flex-col gap-2.5 rounded-[6px] border border-border bg-card p-2 sm:p-3">
             {/* Mouse shortcut to the Open action above; keyboard and assistive tech use that button. */}
             {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
             <img
@@ -298,7 +309,7 @@ function ModuleVisualTabBody({
               loading="lazy"
               onClick={() => setOpen(true)}
               onError={() => setFailedSrc(src)}
-              className="h-auto w-full cursor-zoom-in rounded-[4px] object-contain"
+              className="mx-auto max-h-[52dvh] w-auto max-w-full cursor-zoom-in rounded-[4px] object-contain"
             />
             {sampleNote && (
               <figcaption
@@ -334,6 +345,62 @@ function ModuleVisualTabBody({
               <Markdown>{extra.body}</Markdown>
             </section>
           ))}
+          {quickCheck && (
+            <section
+              aria-labelledby={`${moduleId}-visual-quick-check`}
+              data-testid="visual-quick-check"
+              className="py-3.5"
+            >
+              <h5
+                id={`${moduleId}-visual-quick-check`}
+                className="type-eyebrow mb-1.5 text-primary-legible"
+              >
+                Quick check
+              </h5>
+              <p className="type-small max-w-[68ch] font-semibold text-foreground">
+                {quickCheck.question}
+              </p>
+              <div
+                className="mt-2 flex flex-col gap-1.5"
+                role="group"
+                aria-label="Quick check choices"
+              >
+                {quickCheck.options.map((opt) => {
+                  const picked = chosenOptionId === opt.id
+                  const isRight = opt.id === quickCheck.correctAnswer
+                  const showState = chosenOptionId !== null
+                  return (
+                    // eslint-disable-next-line no-restricted-syntax -- interactive retrieval-practice choice row
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={picked}
+                      onClick={() => setQuickCheckChoice({ moduleId, optionId: opt.id })}
+                      className={cn(
+                        'min-h-[2.25rem] max-md:min-h-touch w-full rounded-[4px] border px-2.5 py-1.5 text-left type-small transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                        showState && isRight
+                          ? 'border-chip-ok-border bg-chip-ok-bg text-chip-ok-fg font-medium'
+                          : showState && picked && !isRight
+                            ? 'border-chip-critical-border bg-chip-critical-bg text-chip-critical-fg'
+                            : 'border-border bg-card text-foreground hover:bg-muted/60'
+                      )}
+                    >
+                      {showState && isRight ? '✓ ' : showState && picked ? '✕ ' : ''}
+                      {opt.text}
+                    </button>
+                  )
+                })}
+              </div>
+              {chosenOptionId !== null && (
+                <p
+                  className="mt-2 max-w-[68ch] border-l-2 border-primary pl-2.5 type-small text-muted-foreground"
+                  role="status"
+                >
+                  {quickCheck.explanation}
+                </p>
+              )}
+            </section>
+          )}
           <div className="pt-3">
             <ProvenanceLine reviewed draftedByAi dateless />
           </div>

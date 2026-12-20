@@ -299,7 +299,7 @@ export function NoticeLine({
           id={foldId}
           hidden={!open}
           data-notice-more
-          className="rounded-2xl border border-border bg-card p-3 text-[12.5px] leading-relaxed text-fg2"
+          className="rounded-[6px] border border-border bg-card p-3 text-[12.5px] leading-relaxed text-fg2"
         >
           {more}
         </div>
@@ -334,7 +334,7 @@ export function EmptyState({ thing, reason, action, className }: EmptyStateProps
     <div
       data-fixed-line="empty"
       className={cn(
-        'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-dashed border-border bg-card px-3 py-2.5',
+        'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[6px] border border-dashed border-border bg-card px-3 py-2.5',
         className
       )}
     >

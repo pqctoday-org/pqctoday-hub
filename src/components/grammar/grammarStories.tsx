@@ -10,6 +10,7 @@ import * as React from 'react'
 import { MemoryRouter, useInRouterContext } from 'react-router'
 import {
   AccordionGroup,
+  WorkshopSchematicView,
   CardGrid,
   ChartPanel,
   LanesChart,
@@ -1320,6 +1321,38 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
       <p className="type-body">
         <InlineCodeText text="Verify `ML-DSA-65` and `CKM_ML_KEM` support before migration." />
       </p>
+    ),
+  },
+  {
+    id: 'workshop-schematic-view',
+    covers: ['WorkshopSchematicView'],
+    render: () => (
+      <WorkshopSchematicView
+        defaultMode="schematic"
+        steps={[
+          {
+            id: 'keygen',
+            label: 'Generate keypair',
+            standard: 'FIPS 203',
+            state: 'done',
+            detail: '1,184 B public key',
+          },
+          {
+            id: 'encaps',
+            label: 'Encapsulate secret',
+            standard: 'FIPS 203',
+            state: 'current',
+            detail: '1,088 B ciphertext',
+          },
+        ]}
+        terms={[
+          {
+            plain: 'Sealed envelope',
+            engineering: 'ML-KEM ciphertext',
+            note: 'Carries encapsulated secret',
+          },
+        ]}
+      />
     ),
   },
 ]

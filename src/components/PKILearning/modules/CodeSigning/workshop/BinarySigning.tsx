@@ -19,7 +19,7 @@ import {
 } from '@/wasm/softhsm'
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { formatSessionTime } from '@/lib/format'
-import { RoleButton } from '@/components/grammar'
+import { RoleButton, WorkshopSchematicView } from '@/components/grammar'
 
 const CODE_SIGNING_KAT_SPECS: KatTestSpec[] = [
   {
@@ -370,6 +370,62 @@ export const BinarySigning: React.FC = () => {
           hashes or signatures.
         </p>
       )}
+
+      {/* Dual Plain-Language / Engineering schematic switch */}
+      <WorkshopSchematicView
+        testId="code-signing-schematic-view"
+        label="Code signing workshop view"
+        steps={[
+          {
+            id: 'select',
+            label: `Parameter Set (${selectedAlgorithm})`,
+            standard: 'FIPS 204 ML-DSA',
+            state: 'done',
+            detail: algInfo
+              ? `pk ${algInfo.keyBytes.toLocaleString()} B · sig ${algInfo.sigBytes.toLocaleString()} B`
+              : 'Select NIST security category',
+          },
+          {
+            id: 'keygen',
+            label: 'Generate Signing Keypair',
+            standard: 'CKM_ML_DSA_KEY_PAIR_GEN',
+            state: keyPair ? 'done' : 'current',
+            detail: 'Private signing key stays in signer/HSM; public key ships to verifiers',
+          },
+          {
+            id: 'sign',
+            label: 'Digest & Sign Artifact',
+            standard: 'SHA-256 + ML-DSA Sign',
+            state: signatureResult ? 'done' : keyPair ? 'current' : 'next',
+            detail: 'Detached signature binds release binary to signer identity',
+          },
+          {
+            id: 'verify',
+            label: 'Verifier Check on Target',
+            standard: 'ML-DSA Verify (FIPS 204)',
+            state:
+              signatureResult?.verified === true ? 'done' : signatureResult ? 'current' : 'next',
+            detail: 'Verifiers must accept ML-DSA before signers retire RSA/ECDSA',
+          },
+        ]}
+        terms={[
+          {
+            plain: 'Tamper-evident seal',
+            engineering: `${selectedAlgorithm} detached signature`,
+            note: 'Detects any bit flip in the release binary',
+          },
+          {
+            plain: 'Fingerprint of the file',
+            engineering: 'SHA-256 digest (32 B)',
+            note: 'Condensed input hashed before or alongside signing',
+          },
+          {
+            plain: 'Trusted verifier root',
+            engineering: 'Pinned ML-DSA public key / cert',
+            note: 'Deployed to endpoints before signer cutover',
+          },
+        ]}
+      />
 
       {/* Algorithm Selection */}
       <div className="rounded-2xl border border-border bg-card p-4">

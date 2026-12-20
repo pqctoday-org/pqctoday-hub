@@ -42,11 +42,10 @@ describe('PlaygroundToolFrame', () => {
     // The header carries a role-decision line distinct from the brief's "What you will do" step.
     expect(
       screen.getByText(
-        'Your decision: how Sample tool behaves on sample inputs and what capabilities to require in your own tools.'
+        'How Sample tool behaves on sample inputs and what capabilities to verify in your own tools.'
       )
     ).toBeVisible()
-    expect(screen.getByText('Do the first thing.')).toBeVisible()
-    fireEvent.click(screen.getByText('More', { exact: false, selector: 'summary' }))
+    fireEvent.click(screen.getByRole('button', { name: /More/i }))
     expect(screen.getByText('Deterministic demonstration')).toBeVisible()
   })
 

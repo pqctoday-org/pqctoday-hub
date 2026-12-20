@@ -121,17 +121,14 @@ describe('shared parts, mockup look', () => {
     expect(within(row).getAllByText('NIST · 13 Aug 2024')[0]).toHaveClass('line-clamp-1')
   })
 
-  it('keeps destinations visible in the optional two-column phone layout', () => {
+  it('keeps destinations accessible in the compact inline StatTiles strip', () => {
     const onSelect = vi.fn()
     const tiles = [
       { id: 'sources', label: 'Sources', value: '12', action: 'See the list', onSelect },
     ]
-    const { rerender } = render(<StatTiles title="Sources" tiles={tiles} />)
-    expect(screen.getByRole('list')).toHaveClass('grid-cols-4', 'md:grid-cols-4')
-    expect(screen.getByText('See the list')).toHaveClass('max-md:hidden')
-    rerender(<StatTiles title="Sources" tiles={tiles} phoneLayout="two-column-actions" />)
-    expect(screen.getByRole('list')).toHaveClass('grid-cols-2', 'md:grid-cols-4')
-    expect(screen.getByText('See the list')).not.toHaveClass('max-md:hidden')
+    render(<StatTiles title="Sources" tiles={tiles} />)
+    expect(screen.getByRole('list')).toHaveClass('flex', 'flex-wrap')
+    expect(screen.getByText('See the list')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Sources/ }))
     expect(onSelect).toHaveBeenCalledOnce()
   })
@@ -197,16 +194,16 @@ describe('shared parts, mockup look', () => {
     expect(screen.queryByRole('button', { name: 'Load sample' })).not.toBeInTheDocument()
   })
 
-  it('type-stat: the one number style, defined in the tokens and used by the StatTiles value', () => {
+  it('type-stat: the one number style, defined in rem tokens and used by the StatTiles value', () => {
     render(<StatTiles title="Sources" tiles={[{ id: 'a', value: '12', label: 'Alpha' }]} />)
     expect(screen.getByText('12')).toHaveClass('type-stat')
     const css = fs.readFileSync('src/styles/grammar-tokens.css', 'utf8')
     const rule = css.match(/\.type-stat \{([^}]*)\}/)?.[1] ?? ''
-    expect(rule).toMatch(/font-size:\s*19px/)
+    expect(rule).toMatch(/font-size:\s*1\.1875rem/)
     expect(rule).toMatch(/line-height:\s*1\.15/)
     expect(rule).toMatch(/font-weight:\s*700/)
     expect(rule).toMatch(/color:\s*hsl\(var\(--foreground\)\)/)
-    expect(css).toMatch(/min-width:\s*768px\)\s*\{\s*\.type-stat\s*\{\s*font-size:\s*26px/)
+    expect(css).toMatch(/min-width:\s*48em\)\s*\{\s*\.type-stat\s*\{\s*font-size:\s*1\.625rem/)
   })
 
   it('type-stat and type-hero-stat draw equal-width digits', () => {
@@ -215,6 +212,6 @@ describe('shared parts, mockup look', () => {
       const rule = css.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))?.[1] ?? ''
       expect(rule, name).toMatch(/font-variant-numeric:\s*tabular-nums/)
     }
-    expect(css).toMatch(/min-width:\s*768px\)\s*\{\s*\.type-hero-stat\s*\{\s*font-size:\s*48px/)
+    expect(css).toMatch(/min-width:\s*48em\)\s*\{\s*\.type-hero-stat\s*\{\s*font-size:\s*3rem/)
   })
 })

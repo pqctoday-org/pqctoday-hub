@@ -51,7 +51,7 @@ export function SortControl<T extends string>({ value, onChange, options }: Sort
         <div
           role="listbox"
           aria-label="Sort by"
-          className="absolute top-full right-0 mt-1 w-40 bg-popover overflow-hidden z-50 glass-panel rounded-2xl"
+          className="absolute top-full right-0 mt-1 w-40 bg-popover overflow-hidden z-50 glass-panel rounded-[6px]"
         >
           {items.map((option) => (
             <Button

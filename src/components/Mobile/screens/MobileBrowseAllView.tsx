@@ -177,7 +177,7 @@ export function MobileBrowseAllView() {
           {sheetFilterCount > 0 && <span className="sr-only"> ({sheetFilterCount} active)</span>}
         </span>
         {sheetFilterCount > 0 && (
-          <span aria-hidden="true" className="type-chip">
+          <span aria-hidden="true" className="type-small font-semibold">
             {sheetFilterCount}
           </span>
         )}

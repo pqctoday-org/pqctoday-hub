@@ -26,6 +26,7 @@ import { ReviewedBadge } from '@/components/ui/ReviewedBadge'
 import { getNiceMapping } from '@/data/niceModuleMapping'
 import { getLearnOrder } from '@/data/learnOrderData'
 import { CategoryBadge } from '@/components/ui/category-badge'
+import { TagChip } from '@/components/grammar'
 
 const CA_CHIP_COLORS: Record<string, string> = {
   'CA-CRYPTO': 'bg-primary/10 text-primary',
@@ -183,11 +184,7 @@ export const ModuleCard = ({
           >
             {isBookmarked ? <CheckSquare size={16} /> : <Square size={16} />}
           </Button>
-          {isRelevant && (
-            <span className="type-chip font-mono text-primary border border-primary/30 rounded px-1.5 py-0.5">
-              Relevant
-            </span>
-          )}
+          {isRelevant && <TagChip tone="info" word="Relevant" />}
           <span
             className={
               'px-3 py-1 rounded-full text-xs font-bold border whitespace-nowrap ' +
@@ -249,18 +246,17 @@ export const ModuleCard = ({
           <Clock size={14} className="shrink-0" />
           <span className="whitespace-nowrap">{durationDisplay}</span>
           {module.difficulty && (
-            <span
-              className={
-                'type-chip capitalize px-1.5 py-0.5 rounded shrink-0 ' +
-                (module.difficulty === 'beginner'
-                  ? 'bg-status-success/15 text-status-success'
+            <TagChip
+              tone={
+                module.difficulty === 'beginner'
+                  ? 'ok'
                   : module.difficulty === 'intermediate'
-                    ? 'bg-status-warning/15 text-status-warning'
-                    : 'bg-status-error/15 text-status-error')
+                    ? 'warn'
+                    : 'critical'
               }
-            >
-              {module.difficulty}
-            </span>
+              word={module.difficulty}
+              className="capitalize shrink-0"
+            />
           )}
           {primaryCA && (
             <span

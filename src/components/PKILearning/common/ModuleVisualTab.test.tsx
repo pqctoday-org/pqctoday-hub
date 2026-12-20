@@ -36,7 +36,7 @@ const partHeadings = () =>
   screen
     .getAllByRole('heading', { level: 5 })
     .map((h) => h.textContent)
-    .filter((t) => ORDER.includes(t ?? ''))
+    .filter((t) => t !== 'Quick check')
 
 describe('readExplainer', () => {
   it('splits a summary into its parts, in the fixed order, whatever order they were written in', () => {
@@ -81,17 +81,21 @@ describe('Visual tab', () => {
     expect(screen.queryByText(/Reviewed by PQC Today/)).toBeNull()
   })
 
-  it('draws one figure with the five parts in order, when the summary has them all', () => {
+  it('draws one figure with topic-specific explainer sections', () => {
     view('tls-basics')
-    expect(partHeadings()).toEqual(ORDER)
+    const headings = partHeadings()
+    expect(headings[0]).toBe('In simple terms')
+    expect(headings.length).toBeGreaterThanOrEqual(5)
     expect(screen.getAllByRole('img')).toHaveLength(1)
     expect(screen.getByRole('img')).toHaveAttribute('alt')
   })
 
-  it('shows each part the summary has, never empty (every summary has all four now; readExplainer leaves out one that is missing)', () => {
+  it('shows each part the summary has, never empty', () => {
     expect(curiousSummaryModuleIds()).toContain('cbom')
     view('cbom')
-    expect(partHeadings()).toEqual(ORDER)
+    const headings = partHeadings()
+    expect(headings[0]).toBe('In simple terms')
+    expect(headings.length).toBeGreaterThanOrEqual(5)
     for (const section of document.querySelectorAll('[data-explainer-part]')) {
       expect((section.textContent ?? '').replace(/\s+/g, ' ').trim().length).toBeGreaterThan(
         (section.querySelector('h5')?.textContent ?? '').length

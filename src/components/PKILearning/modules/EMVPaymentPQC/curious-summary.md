@@ -1,15 +1,15 @@
-### What This Is About
+### EMVPaymentPQC: the core shift
 
 Payments run on two halves that share cryptography, share vendors and increasingly share deadlines, but are usually migrated by different teams reading different documents. One half is cards: EMVCo reports over 15.6 billion EMV Chip cards in global circulation at the end of 2025 in its [15 July 2026 newsletter](https://www.emvco.com/news-publications/emvco-newsletter-q2-2026/). That is a global fleet total, not the RSA-dependent subset. In the RSA-based offline examples here, SDA checks issuer-signed static data, while DDA and CDA also use the card's ICC key; other profiles can use ECC. The other half moves money between institutions — Swift messaging, domestic RTGS, correspondent banking chains — plus the bank key management and sector regulation around them.
 
-### Why It Matters
+### Why EMVPaymentPQC matters now
 
 A quantum computer able to break RSA-2048 could forge EMV certificates, letting criminals create counterfeit cards that pass offline terminal checks. Point-of-sale estates face a second exposure at Key Injection Facilities, where an RSA-wrapped initial terminal key, derived inside the HSM from the Base Derivation Key, protects that terminal's transactions — compromise the wrap and that terminal's initial key and the keys derived from it are exposed, while the Base Derivation Key itself stays inside the HSM. On the banking side the threat is different: settlement traffic is long-lived and traverses parties you do not control, so harvest-now-decrypt-later exposure multiplies along a correspondent chain no single institution can migrate alone.
 
-### The Key Takeaway
+### What to remember from EMVPaymentPQC
 
 ML-DSA signatures (2,420 B) are large for constrained smart cards, and FN-DSA (Falcon) signatures are much smaller at 666 B — but in its March 2024 position statement EMVCo names no post-quantum algorithm for EMV cards, and the card-side evidence is research, such as a 2022 IDEMIA prototype that tried Falcon and Dilithium on a banking card. FIPS 206 is still in preparation, so FN-DSA is not yet deployable. Unlike government, the financial sector has no dated algorithm mandate: the pressure comes from operational-resilience regulation and from how long data stays sensitive. Plan against card replacement cycles — this module assumes roughly 3-5 years per card fleet, an estimate rather than a sourced figure — because cards issued today could still be in wallets at the end of the decade.
 
-### What's Happening
+### How EMVPaymentPQC is changing in practice
 
 Nine bodies across six jurisdictions now publish financial-sector PQC direction — BIS Project Leap, the G7 Cyber Expert Group, UK CMORG, the Europol Quantum Safe Financial Forum, FS-ISAC, MAS, DORA, the EU NIS Cooperation Group roadmap and a recommended roadmap from Nacha's Payments Innovation Alliance — and which one binds an institution depends on where it is regulated, not where it operates. EMVCo does not expect quantum computing to threaten EMV infrastructure before 2040, and says it may never; it is nevertheless considering mitigations for offline authentication and expects PQC to enter remote-payment protection in due course. Mastercard has published migration guidance and described prototype testing, Visa has published a quantum-readiness sequence for stablecoins and digital payments, and American Express publicly describes an enterprise readiness program. UnionPay and Discover have no network-specific public roadmap in this review, so their likely next steps are labelled as dependency-based inference rather than official commitments.

@@ -44,7 +44,7 @@ const TLS_HSM_OPERATIONS = [
 
 import { useSampleTrustDefaults } from './utils/useSampleTrustDefaults'
 import manifest from './manifest'
-import { Expander, RoleButton } from '@/components/grammar'
+import { Expander, RoleButton, WorkshopSchematicView } from '@/components/grammar'
 
 const MODULE_ID = 'tls-basics'
 /** The Workshop step that holds the downgrade scenario (the last one in the manifest). */
@@ -413,7 +413,51 @@ export const TLSBasicsModule: React.FC = () => {
       case 'simulate':
         return (
           <div className="space-y-6" data-workshop-step="simulate" key={`simulate-${configKey}`}>
-            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+            <WorkshopSchematicView
+              testId="tls-handshake-schematic-view"
+              label="TLS 1.3 handshake workshop view"
+              steps={[
+                {
+                  id: 'ch',
+                  label: 'ClientHello + KeyShare',
+                  standard: 'RFC 8446 · RFC 10024 (0x11EC)',
+                  state: results ? 'done' : 'current',
+                  detail: `Client offers ${clientGroupsLabel} (X25519MLKEM768 key_share = 1,216 B)`,
+                },
+                {
+                  id: 'sh',
+                  label: 'ServerHello + Encapsulation',
+                  standard: 'TLS 1.3 Key Schedule',
+                  state: results ? 'done' : 'next',
+                  detail: `Server selects shared group from ${serverGroupsLabel} and returns ciphertext`,
+                },
+                {
+                  id: 'cv',
+                  label: 'Certificate + CertificateVerify + Finished',
+                  standard: 'RFC 8446 §4.4.3 / RFC 9846',
+                  state: results?.status === 'success' ? 'done' : results ? 'current' : 'next',
+                  detail: 'Authenticates server leaf key over handshake transcript hash',
+                },
+              ]}
+              terms={[
+                {
+                  plain: 'Opening greeting',
+                  engineering: 'ClientHello + key_share ext',
+                  note: 'Carries ML-KEM-768 + X25519 public key (~1.2 KB)',
+                },
+                {
+                  plain: 'Agreed cipher & group',
+                  engineering: 'ServerHello negotiated group',
+                  note: 'Both sides derive the same TLS 1.3 traffic keys',
+                },
+                {
+                  plain: 'Server identity proof',
+                  engineering: 'CertificateVerify signature',
+                  note: 'Signs the transcript hash with ECDSA, RSA, or ML-DSA',
+                },
+              ]}
+            />
+            <div className="rounded-[6px] border border-border bg-card p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span>
                   <strong className="text-foreground">Client groups:</strong>{' '}

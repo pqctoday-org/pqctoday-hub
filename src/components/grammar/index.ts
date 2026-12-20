@@ -53,6 +53,13 @@ export {
   type SegmentedOption,
 } from './SegmentedControl'
 export {
+  WorkshopSchematicView,
+  type WorkshopSchematicViewProps,
+  type WorkshopViewMode,
+  type SchematicOperationStep,
+  type SchematicTermRow,
+} from './WorkshopSchematicView'
+export {
   ContentsRail,
   type ContentsItem as ContentsRailItem,
   type ContentsRailProps,
