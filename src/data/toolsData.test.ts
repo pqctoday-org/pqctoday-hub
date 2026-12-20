@@ -368,6 +368,7 @@ const PATCHED_4250 = [
 
 // Simulators changed in release 4.251.0 (AES-256-GCM tunnel, OpenSSH 10.6p2), one patch revision each.
 const PATCHED_4251 = ['vpn-sim', 'pqc-ssh-sim']
+const PATCHED_4252 = ['vpn-sim', 'pqc-ssh-sim']
 
 // Sandbox scenarios whose text was reworded on purpose in release 4.229.0 (owner-approved): the JWT
 // scenario states its sizes in KiB and says it compares the token size against the header limits.
@@ -450,11 +451,9 @@ describe('the move changed nothing a page shows', () => {
         // 20 Dec 2026: the VPN/IPsec & SSH lesson became two lessons, so each simulator opens its own.
         if (tool.id === 'vpn-sim') {
           tool.moduleLink = '/learn/vpn-pqc'
-          tool.version = '1.0.11'
         }
         if (tool.id === 'pqc-ssh-sim') {
           tool.moduleLink = '/learn/ssh-pqc'
-          tool.version = '1.0.10'
         }
         // 18 Dec 2026: the HSM capacity tool's home lesson is the HSM lesson.
         if (tool.id === 'hsm-capacity') tool.moduleLink = '/learn/hsm-pqc'
@@ -463,6 +462,10 @@ describe('the move changed nothing a page shows', () => {
           tool.version = `${major}.${minor}.${patch + 1}`
         }
         if (PATCHED_4251.includes(tool.id)) {
+          const [major, minor, patch] = tool.version.split('.').map(Number)
+          tool.version = `${major}.${minor}.${patch + 1}`
+        }
+        if (PATCHED_4252.includes(tool.id)) {
           const [major, minor, patch] = tool.version.split('.').map(Number)
           tool.version = `${major}.${minor}.${patch + 1}`
         }
