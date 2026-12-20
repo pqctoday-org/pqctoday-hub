@@ -56,13 +56,7 @@ describe('site sector to threat industries (pqcassessment industry rows)', () =>
       sectors.flatMap((s) => INDUSTRY_TO_THREATS_MAP[s]).filter((label) => !published.has(label))
     )
     // The Threats page already tolerates these (it filters a sector's labels to the published ones).
-    expect([...awaiting].sort()).toEqual([
-      'Aerospace / Aviation / Space',
-      'Rail / Transit',
-      'Retail & E-Commerce',
-      'Supply Chain / Logistics',
-      'Water / Wastewater',
-    ])
+    expect([...awaiting].sort()).toEqual(['Water / Wastewater'])
   })
 })
 

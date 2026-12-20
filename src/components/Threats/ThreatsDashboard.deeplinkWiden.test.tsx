@@ -166,7 +166,8 @@ describe('ThreatsDashboard ?id= deep links', () => {
   })
 
   it('scrolls to the linked row once the dialog closes', async () => {
-    const t = threatsData[0]
+    // The list is sorted by criticality and shows 25 rows at first; a row that is not shown cannot be scrolled to.
+    const t = threatsData.find((x) => x.criticality === 'Critical')!
     renderAt(`?id=${t.threatId}`)
     fireEvent.click(
       await screen.findByRole('button', { name: 'close dialog' }, { timeout: 15_000 })
