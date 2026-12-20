@@ -12,9 +12,28 @@ import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { formatBytes } from '@/lib/format'
 import { LESSON_TEXT } from '../data/lessonText'
-import { RoleButton } from '@/components/grammar'
+import { RoleButton, SegmentedControl } from '@/components/grammar'
+import { usePersonaStore } from '@/store/usePersonaStore'
+import {
+  roleDefaultLearnDepth,
+  useLearnDepthStore,
+  type LearnDepth,
+} from '@/store/useLearnDepthStore'
 
 const TEXT = LESSON_TEXT.workshop.replacement
+
+const SCHEMATIC_KEM_NOTES = [
+  'ML-KEM-768.KeyGen() → (ek: 1,184 B, dk: 2,400 B) — lattice key pair in browser memory.',
+  'ML-KEM-768.Encaps(ek) → (ct: 1,088 B, K: 32 B) — encapsulates a fresh 256-bit shared secret.',
+  'ML-KEM-768.Decaps(dk, ct) → K′ (32 B) — recovers K′ and verifies K === K′ byte-for-byte.',
+] as const
+
+const TERMINOLOGY_MAP = [
+  { plain: 'Public lock', technical: 'ek — ML-KEM-768 encapsulation key (1,184 B)' },
+  { plain: 'Sealed secret', technical: 'ct — ML-KEM-768 ciphertext (1,088 B)' },
+  { plain: 'Matching secret', technical: 'K / K′ — 32-byte shared secret' },
+  { plain: 'Tamper check', technical: 'ML-DSA-65.Verify(pk, M ⊕ 0x01, σ) → false' },
+] as const
 
 const SAMPLE_UPDATE = 'Sample update: release 1.0'
 const hex = (bytes: Uint8Array, max = 16) =>
@@ -39,6 +58,14 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
   const [kem, setKem] = useState<KemState>({})
   const [sig, setSig] = useState<SigState | null>(null)
   const [error, setError] = useState('')
+  const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  const experienceLevel = usePersonaStore((s) => s.experienceLevel)
+  const depthOverride = useLearnDepthStore((s) => s.override)
+  const setDepthOverride = useLearnDepthStore((s) => s.setOverride)
+  const resetDepthOverride = useLearnDepthStore((s) => s.resetOverride)
+  const defaultDepth = roleDefaultLearnDepth(selectedPersona, experienceLevel)
+  const activeDepth: LearnDepth = depthOverride ?? defaultDepth
+  const schematic = activeDepth === 'technical'
 
   const attempt = (work: () => void) => {
     setError('')
@@ -94,6 +121,86 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            ariaLabel="Workshop view depth"
+            value={activeDepth}
+            onChange={(v) => setDepthOverride(v as LearnDepth)}
+            options={[
+              { value: 'plain-language', label: 'Plain-Language' },
+              { value: 'technical', label: 'Engineering schematic' },
+            ]}
+          />
+          {depthOverride !== null && (
+            <RoleButton emphasis="quiet" dense onClick={resetDepthOverride}>
+              Reset to role default
+            </RoleButton>
+          )}
+        </div>
+        <span className="type-small text-muted-foreground">
+          View applies to Learn · progress and results are preserved
+        </span>
+      </div>
+
+      {schematic && (
+        <section
+          aria-label="Engineering schematic and terminology map"
+          data-testid="replacement-schematic"
+          className="rounded-xl border border-border bg-card p-4 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="type-eyebrow">FIPS 203 + FIPS 204 operation flow</span>
+            <span className="font-mono type-small text-muted-foreground">
+              ML-KEM-768 · ML-DSA-65
+            </span>
+          </div>
+          <ol className="grid gap-2 sm:grid-cols-3">
+            {[
+              {
+                op: '1. KeyGen()',
+                io: 'ek 1,184 B · dk 2,400 B',
+                done: Boolean(kem.keys),
+                current: !kem.keys,
+              },
+              {
+                op: '2. Encaps(ek)',
+                io: 'ct 1,088 B · K 32 B',
+                done: Boolean(kem.sent),
+                current: Boolean(kem.keys) && !kem.sent,
+              },
+              {
+                op: '3. Decaps(dk, ct)',
+                io: 'K′ === K (32 B)',
+                done: Boolean(kem.received),
+                current: Boolean(kem.sent) && !kem.received,
+              },
+            ].map((node) => (
+              <li
+                key={node.op}
+                className="flex flex-col gap-0.5 rounded-[6px] border border-border bg-muted/40 px-3 py-2"
+              >
+                <span className="flex items-center justify-between gap-2 font-mono text-xs font-semibold text-foreground">
+                  <span>{node.op}</span>
+                  <span className="type-small font-normal text-muted-foreground">
+                    {node.done ? '✓ Done' : node.current ? '● Current' : '○ Next'}
+                  </span>
+                </span>
+                <span className="font-mono type-small text-muted-foreground">{node.io}</span>
+              </li>
+            ))}
+          </ol>
+          <dl className="grid gap-x-4 gap-y-1 border-t border-border pt-2.5 sm:grid-cols-2">
+            {TERMINOLOGY_MAP.map((row) => (
+              <div key={row.plain} className="flex items-baseline gap-2 type-small">
+                <dt className="font-semibold text-foreground">{row.plain}:</dt>
+                <dd className="font-mono text-muted-foreground">{row.technical}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
       <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <h3 className="type-block-title">{TEXT.title}</h3>
         <p className="text-sm text-muted-foreground">{TEXT.intro}</p>
@@ -115,8 +222,10 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
               key={TEXT.kemSteps[index].label}
               className="p-3 rounded-lg bg-muted/50 border border-border space-y-2"
             >
-              {/* eslint-disable-next-line security/detect-object-injection -- index of a fixed three-item list */}
-              <p className="text-sm text-foreground">{TEXT.kemSteps[index].text}</p>
+              {}
+              <p className="text-sm text-foreground">
+                {schematic ? SCHEMATIC_KEM_NOTES[index] : TEXT.kemSteps[index].text}
+              </p>
               <RoleButton
                 emphasis={step.enabled && !step.done ? 'primary' : 'secondary'}
                 type="button"

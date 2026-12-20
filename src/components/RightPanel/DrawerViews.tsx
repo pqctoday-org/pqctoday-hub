@@ -38,7 +38,17 @@ export function GlossaryDrawerView() {
   const open = useRightPanelStore((s) => s.open)
 
   // A term is asked for once: leaving the view (or closing the drawer) forgets it.
-  useEffect(() => clear, [clear])
+  // Checked a moment later, as React may take an effect down and straight up again while the view stays.
+  const shown = useRef(false)
+  useEffect(() => {
+    shown.current = true
+    return () => {
+      shown.current = false
+      queueMicrotask(() => {
+        if (!shown.current) clear()
+      })
+    }
+  }, [clear])
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

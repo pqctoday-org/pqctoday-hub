@@ -10,7 +10,7 @@ import { buildSwanctlConf } from './swanctlConf'
 import { ESP_PROPOSAL } from './ikeSuite'
 import JSZip from 'jszip'
 import { saveAs } from 'file-saver'
-import type { IKEv2Mode } from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+import type { IKEv2Mode } from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 import { EDUCATION_NOTICE, withEducationNoticeComment } from '@/data/educationNotice'
 
 export interface VpnConfigExport {

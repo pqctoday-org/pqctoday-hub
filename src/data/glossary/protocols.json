@@ -99,7 +99,7 @@
     "relatedModule": "/migrate?domain=ssh",
     "complexity": "beginner",
     "category": "protocol",
-    "module_ids": "vpn-ssh-pqc"
+    "module_ids": "ssh-pqc"
   },
   {
     "id": "ipsec",
@@ -110,7 +110,7 @@
     "relatedModule": "/migrate?domain=vpn",
     "complexity": "intermediate",
     "category": "protocol",
-    "module_ids": "vpn-ssh-pqc"
+    "module_ids": "vpn-pqc"
   },
   {
     "id": "ikev2",
@@ -120,7 +120,7 @@
     "relatedModule": "/library?ref=RFC 9370",
     "complexity": "intermediate",
     "category": "protocol",
-    "module_ids": "vpn-ssh-pqc"
+    "module_ids": "vpn-pqc"
   },
   {
     "id": "emv",
@@ -228,7 +228,7 @@
     "relatedModule": "/migrate?domain=vpn",
     "complexity": "intermediate",
     "category": "protocol",
-    "module_ids": "vpn-ssh-pqc"
+    "module_ids": "vpn-pqc"
   },
   {
     "id": "dtls",
@@ -409,7 +409,7 @@
     "term": "Rosenpass",
     "definition": "A post-quantum key exchange protocol designed as a companion to WireGuard VPN. Performs a separate key exchange using Classic McEliece and the pre-standard round-3 Kyber-512 (not FIPS 203 ML-KEM) and feeds the resulting key into WireGuard.",
     "technicalNote": "Rosenpass runs alongside WireGuard rather than modifying it, adding PQC protection without changing the WireGuard protocol itself.",
-    "relatedModule": "/learn/vpn-ssh-pqc",
+    "relatedModule": "/learn/vpn-pqc",
     "complexity": "advanced",
     "category": "protocol"
   },
@@ -729,7 +729,7 @@
     "definition": "The initial phase of the IKEv2 protocol. It negotiates cryptographic algorithms, exchanges nonces, and performs a Diffie-Hellman exchange.",
     "complexity": "intermediate",
     "category": "protocol",
-    "relatedModule": "/learn/vpn-ssh-pqc"
+    "relatedModule": "/learn/vpn-pqc"
   },
   {
     "id": "ike-intermediate",
@@ -737,7 +737,7 @@
     "definition": "An optional phase introduced in IKEv2 to transmit large amounts of data, such as post-quantum key shares, before authentication completes.",
     "complexity": "advanced",
     "category": "protocol",
-    "relatedModule": "/learn/vpn-ssh-pqc"
+    "relatedModule": "/learn/vpn-pqc"
   },
   {
     "id": "ike-auth",
@@ -745,7 +745,7 @@
     "definition": "The completion phase of the IKEv2 handshake. It authenticates the previous messages and establishes the first IPsec Security Association (CHILD_SA).",
     "complexity": "intermediate",
     "category": "protocol",
-    "relatedModule": "/learn/vpn-ssh-pqc"
+    "relatedModule": "/learn/vpn-pqc"
   },
   {
     "id": "header",
@@ -754,7 +754,7 @@
     "definition": "The fixed header at the start of every IKEv2 message (HDR). It is not encrypted: it carries the SPIs, version numbers, exchange type, message ID and flags in the clear. When a message includes an Encrypted payload, the header is covered by that message's integrity protection.",
     "complexity": "beginner",
     "category": "protocol",
-    "relatedModule": "/learn/vpn-ssh-pqc"
+    "relatedModule": "/learn/vpn-pqc"
   },
   {
     "id": "encrypted-payload",
@@ -763,7 +763,7 @@
     "definition": "The secure container wrapping IKEv2 payloads like Identifiers (IDi/IDr), Certificates (CERT), and Authentication (AUTH) data.",
     "complexity": "intermediate",
     "category": "protocol",
-    "relatedModule": "/learn/vpn-ssh-pqc"
+    "relatedModule": "/learn/vpn-pqc"
   },
   {
     "id": "messaging-layer-security",
@@ -852,7 +852,7 @@
     "acronym": "Virtual Private Network",
     "definition": "A broad term for tunneling protocols — IPsec, WireGuard, TLS-based VPNs — that extend a private network across a public one.",
     "technicalNote": "PQC migration for VPNs generally means adding a hybrid post-quantum key exchange to the underlying IKEv2, WireGuard, or TLS handshake.",
-    "relatedModule": "/learn/vpn-ssh-pqc",
+    "relatedModule": "/learn/vpn-pqc",
     "complexity": "beginner",
     "category": "protocol"
   },

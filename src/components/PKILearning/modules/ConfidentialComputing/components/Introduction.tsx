@@ -625,7 +625,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   </p>
                   <Link
                     to="/learn/hsm-pqc?tab=workshop&step=0"
-                    className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors mt-2 font-medium"
+                    className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary-hover transition-colors mt-2 font-medium"
                   >
                     <ArrowRight size={12} />
                     Open PKCS#11 Simulator

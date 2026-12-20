@@ -238,7 +238,8 @@ export const PKILearningView: React.FC = () => {
             <ModuleCompletionWatcher key={`completion-${moduleId}`} moduleId={moduleId} />
           )}
 
-          {isCuriousMode && showSidebar ? (
+          {/* A retired id has no Curious page: let the route below redirect it first. */}
+          {isCuriousMode && showSidebar && !SPLIT_MODULE_REDIRECTS.has(moduleId) ? (
             <CuriousModuleView moduleId={moduleId} />
           ) : (
             <LearningActivityBoundary

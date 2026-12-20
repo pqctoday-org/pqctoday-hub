@@ -271,12 +271,12 @@ export function RecordViewer({
       data-expanded={expanded || undefined}
       style={{ ['--viewer-cap' as string]: CAP }}
       className={cn(
-        // The board's sticker card: 2 px ink outline, 24 px corners, the flat 6 px edge underneath.
-        'flex flex-col overflow-hidden bg-card text-card-foreground border-2 border-ink shadow-[0_6px_0_hsl(var(--edge))] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-        // Desktop: a card at the right edge, 480 px wide, 12 px in from the screen.
-        'md:fixed md:inset-y-3 md:right-3 md:z-panel md:w-[min(480px,calc(100vw-1.5rem))] md:rounded-3xl',
+        // Swiss-ruled record panel: 1 px border, 6 px corners, no offset cartoon shadow.
+        'flex flex-col overflow-hidden bg-card text-card-foreground border border-border shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        // Desktop Layout A: clean 1 px border-left slide-in panel at the right edge (460 px wide).
+        'md:fixed md:inset-y-14 md:right-0 md:z-panel md:w-[min(460px,calc(100vw-1rem))] md:rounded-[6px] md:border-y-0 md:border-r-0',
         // Phone: a bottom sheet, capped, or the whole screen once expanded.
-        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:rounded-t-3xl max-md:border-b-0 max-md:shadow-none',
+        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:rounded-t-[6px] max-md:border-b-0 max-md:shadow-none',
         expanded ? 'max-md:top-0 max-md:rounded-none' : 'max-md:max-h-[var(--viewer-cap)]',
         className
       )}

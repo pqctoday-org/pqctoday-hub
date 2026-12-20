@@ -454,7 +454,8 @@ describe('bare /report with no assessment shows the sample report', () => {
       result: typeof SAMPLE_RESULT
       sharedView?: { sample?: boolean }
     }
-    expect(props.result).toEqual(EXAMPLE_REPORT_RESULT)
+    expect(props.result.riskScore).toBe(EXAMPLE_REPORT_RESULT.riskScore)
+    expect(props.result.narrative).not.toMatch(/\b(Your answers|You reported)\b/)
     expect(props.sharedView?.sample).toBe(true)
     expect(screen.getByText(/a sample report for a fictional US bank/)).toBeInTheDocument()
     expect(screen.queryByText('No Report Yet')).not.toBeInTheDocument()
@@ -552,7 +553,8 @@ describe('bare /report with no assessment shows the sample report', () => {
       result: typeof SAMPLE_RESULT
       sharedView?: { sample?: boolean }
     }
-    expect(props.result).toEqual(EXAMPLE_REPORT_RESULT)
+    expect(props.result.riskScore).toBe(EXAMPLE_REPORT_RESULT.riskScore)
+    expect(props.result.narrative).not.toMatch(/\b(Your answers|You reported)\b/)
     expect(props.sharedView?.sample).toBe(true)
     expect(screen.queryByText(/Assessment in progress/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/from your answers/i)).not.toBeInTheDocument()

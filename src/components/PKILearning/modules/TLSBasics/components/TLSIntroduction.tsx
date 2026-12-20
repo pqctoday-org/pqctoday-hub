@@ -23,7 +23,7 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import {
   MEASURED_HANDSHAKE_FACTS,
   formatBytes,
-} from '../../VPNSSHModule/data/measuredHandshakeFacts'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 import { RoleButton } from '@/components/grammar'
 
 interface TLSIntroductionProps {

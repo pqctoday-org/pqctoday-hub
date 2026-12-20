@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
-import captures from '../VPNSSHModule/data/tlsMeasuredSamples.json'
-import { tlsSample } from '../VPNSSHModule/data/measuredTlsHandshake'
-import { MEASURED_HANDSHAKE_FACTS, formatBytes } from '../VPNSSHModule/data/measuredHandshakeFacts'
+import captures from '@/components/PKILearning/common/protocolHandshakes/tlsMeasuredSamples.json'
+import { tlsSample } from '@/components/PKILearning/common/protocolHandshakes/measuredTlsHandshake'
+import {
+  MEASURED_HANDSHAKE_FACTS,
+  formatBytes,
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 import { DEV_GUIDE_DATA } from './data'
 import { ARCH_GUIDE_DATA } from '../ArchQuantumImpact/data'
 import devContent from './content.ts?raw'

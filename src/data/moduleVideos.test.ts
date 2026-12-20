@@ -26,10 +26,11 @@ describe('moduleVideos registry', () => {
         `Unknown moduleId "${moduleId}" in MODULE_VIDEOS`
       ).toBe(true)
       expect(moduleId).not.toBe('quiz')
+      // A lesson that needs SharedArrayBuffer cannot embed the player: its video opens on YouTube.
       expect(
-        routeNeedsCrossOriginIsolation(`/learn/${moduleId}`),
-        `${moduleId} cannot both require SharedArrayBuffer COI and omit COEP for YouTube`
-      ).toBe(false)
+        Boolean(entry.opensOnYouTube),
+        `${moduleId} must open on YouTube exactly when its route needs isolation`
+      ).toBe(routeNeedsCrossOriginIsolation(`/learn/${moduleId}`))
       expect(entry.youtubeId, `${moduleId} youtubeId`).toMatch(YOUTUBE_ID_RE)
       expect(seenVideoIds.has(entry.youtubeId), `Duplicate youtubeId "${entry.youtubeId}"`).toBe(
         false
@@ -72,6 +73,14 @@ describe('moduleVideos registry', () => {
     expect(getModuleVideo('arch-quantum-impact')?.youtubeId).toBe('mjJsdUGXbTA')
     expect(getModuleVideo('homomorphic-encryption')?.youtubeId).toBe('HkyRBh3lwDQ')
     expect(getModuleVideo('pqc-hw-acceleration')?.youtubeId).toBe('_s83LyArv8Q')
+    expect(getModuleVideo('ssh-pqc')?.youtubeId).toBe('OvwVHAJl6h8')
+    expect(getModuleVideo('vpn-pqc')?.youtubeId).toBe('XOV4pbFs0EU')
+    expect(getModuleVideo('crypto-agility')?.youtubeId).toBe('uCs9u7AFeGs')
+    expect(getModuleVideo('standards-bodies')?.youtubeId).toBe('K45CoakoDvg')
+    expect(getModuleVideo('ai-crypto-attacks')?.youtubeId).toBe('nLaCEn2JygA')
+    expect(getModuleVideo('compliance-strategy')?.youtubeId).toBe('KvbrKJMXtoU')
+    expect(getModuleVideo('migration-program')?.youtubeId).toBe('P2wn_yC4Nvk')
+    expect(getModuleVideo('hsm-pqc')?.youtubeId).toBe('QYe0tJ9WRq8')
 
     expect(hasModuleVideo('pki-workshop')).toBe(true)
     expect(hasModuleVideo('pqc-101')).toBe(true)

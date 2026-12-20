@@ -701,15 +701,26 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
         'Enable X25519MLKEM768 in a staging TLS 1.3 ingress/load balancer and verify handshake completion, packet count, and latency from real clients.',
     },
   },
-  'vpn-ssh-pqc': {
+  'vpn-pqc': {
     decision:
-      'Your decision: how to enable hybrid ML-KEM key exchange in IKEv2 VPNs, OpenSSH (`mlkem768x25519-sha256`), and WireGuard (Rosenpass) without breaking MTU or peer compatibility.',
+      'Your decision: how to enable hybrid ML-KEM key exchange in IKEv2 VPNs and WireGuard (Rosenpass) without breaking MTU or peer compatibility.',
     takeaway:
-      'OpenSSH already ships hybrid ML-KEM key exchange by default in recent releases, while IKEv2 and WireGuard require verifying fragmentation/intermediate-exchange support on both peers.',
+      'IKEv2 and WireGuard require verifying fragmentation/intermediate-exchange support on both peers.',
     nextAction: {
       hubStep: { label: 'Run the VPN/IPsec Simulator in Playground', href: '/playground/vpn-sim' },
-      ownToolsStep:
-        'Check your OpenSSH server/client versions for `mlkem768x25519-sha256` and test IKEv2 fragmentation/RFC 9370 support on your staging VPN concentrators.',
+      ownToolsStep: 'Test IKEv2 fragmentation/RFC 9370 support on your staging VPN concentrators.',
+    },
+  },
+  'ssh-pqc': {
+    decision:
+      'Your decision: how to move SSH to hybrid ML-KEM key exchange (`mlkem768x25519-sha256`), and when to change host and user keys.',
+    takeaway: 'OpenSSH already ships hybrid ML-KEM key exchange by default in recent releases.',
+    nextAction: {
+      hubStep: {
+        label: 'Run the PQC SSH Simulator in Playground',
+        href: '/playground/pqc-ssh-sim',
+      },
+      ownToolsStep: 'Check your OpenSSH server/client versions for `mlkem768x25519-sha256`.',
     },
   },
   'web-gateway-pqc': {

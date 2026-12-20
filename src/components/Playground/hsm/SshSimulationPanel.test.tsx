@@ -155,7 +155,7 @@ describe('SshSimulationPanel', () => {
   it('links to the learn module', () => {
     renderPanel()
     const learnLink = screen.getByRole('link', { name: /learn/i })
-    expect(learnLink).toHaveAttribute('href', '/learn/vpn-ssh-pqc')
+    expect(learnLink).toHaveAttribute('href', '/learn/ssh-pqc')
   })
 
   it('leaves the PKCS#11 calls and keys to the frame panel (no tab of its own)', () => {

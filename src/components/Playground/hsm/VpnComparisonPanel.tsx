@@ -11,7 +11,7 @@ import {
   IKE_AUTH_SK_BYTES,
   type IKEv2Mode,
   type IKEv2ExchangeData,
-} from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+} from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 import { isQuantumSafeAuth } from './vpn/authKeys'
 
 interface Props {

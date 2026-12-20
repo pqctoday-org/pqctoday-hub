@@ -76,7 +76,7 @@ describe('SoftwareSupplyChainPQC', () => {
   it('ships its infographic for the Visual tab', () => {
     expect(
       existsSync(
-        resolve(process.cwd(), 'public/images/infographics/pqcstd_software-supply-chain-pqc.png')
+        resolve(process.cwd(), 'public/images/infographics/pqcstd_software-supply-chain-pqc.webp')
       )
     ).toBe(true)
   })

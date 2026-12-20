@@ -405,7 +405,11 @@ export const ReportContent: React.FC<AssessReportProps> = ({
 
                     {/* Persona verdict (redesign) — re-leads the result for the active role,
                       above the "Do this first" hero. */}
-                    <ReportVerdictBlock persona={selectedPersona} result={result} />
+                    <ReportVerdictBlock
+                      persona={selectedPersona}
+                      result={result}
+                      sample={sharedView?.sample}
+                    />
 
                     {/* Fast-track upgrade nudge (redesign) — quick assessments only; ties the
                       locked sections to one clear unlock path. Suppressed on shared/example
@@ -600,7 +604,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
 
                     {/* HNFL warning for quick assessments with signing algorithms */}
                     {!isComprehensive && !result.tnflRiskWindow && hasSigningAlgos && (
-                      <HnflNotQuantifiedWarning />
+                      <HnflNotQuantifiedWarning sample={sharedView?.sample} />
                     )}
 
                     {/* Cryptographic Discovery */}
@@ -653,6 +657,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                           industry={industry}
                           country={country}
                           defaultOpen={cfg('complianceImpact').state === 'open'}
+                          sample={sharedView?.sample}
                         />
                       )}
 
@@ -666,6 +671,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                           relevantSoftware={relevantSoftware}
                           isPathVisible={isPathVisible}
                           defaultOpen={cfg('recommendedActions').state === 'open'}
+                          sample={sharedView?.sample}
                         />
                       )}
 

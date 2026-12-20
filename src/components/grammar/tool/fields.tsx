@@ -131,7 +131,7 @@ export function PairedSlider({
             <span>{end(max)}</span>
           </div>
         </div>
-        <div className="flex min-h-touch w-36 shrink-0 items-center gap-1 rounded-full border-2 border-ink bg-card px-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ring focus-within:outline-solid">
+        <div className="flex min-h-touch w-36 shrink-0 items-center gap-1 rounded-[6px] border border-border bg-card px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring focus-within:outline-solid">
           {prefix && <span className="type-small text-muted-foreground">{prefix}</span>}
           <input
             id={`${id}-number`}
@@ -348,7 +348,7 @@ export function SwitchField({
       <i
         aria-hidden="true"
         data-switch-track
-        className="relative inline-block h-5 w-[34px] shrink-0 rounded-full border-[1.5px] border-ink bg-muted-strong transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-[13px] after:rounded-full after:bg-fg2 after:transition-[left] after:content-[''] peer-checked:border-highlight-border peer-checked:bg-highlight peer-checked:after:left-4 peer-checked:after:bg-highlight-border peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-solid peer-focus-visible:outline-ring motion-reduce:transition-none motion-reduce:after:transition-none"
+        className="relative inline-block h-5 w-[34px] shrink-0 rounded-full border border-border bg-muted-strong transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-[14px] after:rounded-full after:bg-fg2 after:transition-[left] after:content-[''] peer-checked:border-highlight-border peer-checked:bg-highlight peer-checked:after:left-4 peer-checked:after:bg-highlight-border peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-solid peer-focus-visible:outline-ring motion-reduce:transition-none motion-reduce:after:transition-none"
       />
       {label}
     </label>

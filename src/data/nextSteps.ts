@@ -476,10 +476,15 @@ export const NEXT_STEPS: Record<string, NextStep> = {
     why: 'This module belongs to phase 5 (Pilots & Migration); Deployment Playbook produces a deliverable of that phase in the Command Center.',
   },
   // ── module→tool ──
-  '/learn/vpn-ssh-pqc': {
+  '/learn/vpn-pqc': {
     to: '/playground/vpn-sim',
     label: 'Practice it: PQC VPN Simulator',
     why: 'PQC VPN Simulator is the hands-on version of this module: the same ideas, run in your browser.',
+  },
+  '/learn/ssh-pqc': {
+    to: '/playground/pqc-ssh-sim',
+    label: 'Practice it: PQC SSH Simulator',
+    why: 'PQC SSH Simulator is the hands-on version of this module: the same ideas, run in your browser.',
   },
   // ── module→business ──
   '/learn/vendor-risk': {

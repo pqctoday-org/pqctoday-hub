@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
+import { openSection } from './fixtures/learnSection'
 
 for (const width of [1280, 390]) {
   test(`find the exact Learn workshop, return to its search and recover from a miss at ${width}px`, async ({
@@ -80,6 +81,8 @@ for (const width of [1280, 390]) {
       .filter({ hasText: 'For you, Developer / Engineer:' })
     await roleGuidance.locator('summary').click()
     await expect(roleGuidance.getByTestId('persona-block')).toContainText('Source Coverage Mapper')
+    // The lesson opens on its Visual tab; its text and its Try it list are on Learn.
+    await page.getByRole('tab', { name: 'Learn', exact: true }).click()
     if (width === 390) {
       // The lesson's Try it list opens a workshop step directly.
       await page
@@ -87,6 +90,8 @@ for (const width of [1280, 390]) {
         .getByRole('button', { name: 'Try it here, step 1', exact: true })
         .click()
     } else {
+      // The link to the workshop sits in the closed section on layered discovery.
+      await openSection(page, 'Find all the crypto')
       await page.getByRole('button', { name: /Try the Source Coverage Mapper/i }).click()
     }
     await expect(

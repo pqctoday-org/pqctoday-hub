@@ -10,7 +10,6 @@ import {
   getForYouGroups,
   getGroupAbsences,
   getUngatedGroupablePaths,
-  RAIL_ICON_MAP,
   FOR_YOU_GROUP_BLURBS,
   FOR_YOU_GROUP_LABELS,
   type ForYouGroupId,
@@ -81,38 +80,47 @@ export function MobileGroupPanel({ groupId, open, onClose, persona }: MobileGrou
       )}
 
       {paths.length > 0 && (
-        <div className="grid grid-cols-3 gap-2.5">
-          {groupId === 'practice' && persona === 'developer' && (
-            <Link
-              to={PYTHON_SIGNATURE_EXERCISE_PATH}
-              onClick={onClose}
-              aria-current={
-                location.pathname + location.search === PYTHON_SIGNATURE_EXERCISE_PATH
-                  ? 'page'
-                  : undefined
-              }
-              className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-[11px] border border-border bg-muted/30 p-3 text-center type-small font-bold text-primary hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <Terminal size={20} aria-hidden="true" />
-              Python signature lab
-            </Link>
-          )}
-          {paths.map((path) => {
-            const Icon = RAIL_ICON_MAP[path]
-            const label = NAV_PATH_LABELS[path] ?? path
-            return (
-              <Button
-                key={path}
-                type="button"
-                variant="ghost"
-                onClick={() => handleSelect(path)}
-                className="flex h-auto min-h-[76px] flex-col items-center gap-1.5 whitespace-normal rounded-[11px] border border-border bg-muted/30 p-3 text-center hover:bg-muted/50"
+        <div className="flex flex-col">
+          <p className="font-serif italic text-lg text-foreground mb-2">
+            {persona ? 'Recommended for you' : 'Destinations'}
+          </p>
+          <div className="grid grid-cols-1 border-t border-border">
+            {groupId === 'practice' && persona === 'developer' && (
+              <Link
+                to={PYTHON_SIGNATURE_EXERCISE_PATH}
+                onClick={onClose}
+                aria-current={
+                  location.pathname + location.search === PYTHON_SIGNATURE_EXERCISE_PATH
+                    ? 'page'
+                    : undefined
+                }
+                className="flex min-h-touch items-center justify-between border-b border-border py-2.5 text-sm font-semibold text-primary-legible hover:bg-muted/40"
               >
-                {Icon && <Icon size={20} aria-hidden="true" className="text-foreground" />}
-                <span className="type-small font-bold leading-tight text-foreground">{label}</span>
-              </Button>
-            )
-          })}
+                <span className="inline-flex items-center gap-2">
+                  <Terminal size={16} aria-hidden="true" />
+                  Python signature lab
+                </span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            )}
+            {paths.map((path) => {
+              const label = NAV_PATH_LABELS[path] ?? path
+              return (
+                // eslint-disable-next-line no-restricted-syntax -- full-width 1px-ruled Swiss sheet row requires square border-b geometry
+                <button
+                  key={path}
+                  type="button"
+                  onClick={() => handleSelect(path)}
+                  className="flex min-h-touch w-full items-center justify-between border-b border-border py-2.5 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                >
+                  <span>{label}</span>
+                  <span aria-hidden="true" className="text-primary-legible">
+                    →
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </div>
       )}
 

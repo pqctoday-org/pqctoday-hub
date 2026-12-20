@@ -253,7 +253,18 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       ? 'roleRelevance'
       : 'newest'
   const sort = readSort(searchParams, defaultSort)
-  const chart = searchParams.get('view') === 'phases' ? 'phases' : 'countries'
+  const chart = useMemo<'countries' | 'phases'>(() => {
+    const v = searchParams.get('view')
+    if (v === 'phases') return 'phases'
+    if (v === 'countries') return 'countries'
+    try {
+      const saved = localStorage.getItem('pqc-dir-view:timeline')
+      if (saved === 'phases' || saved === 'countries') return saved
+    } catch {
+      /* ignore */
+    }
+    return 'countries'
+  }, [searchParams])
 
   // A milestone pick in the address opens the comparison section on arrival.
   // `?ev=<event_id>` opens the PQC events section at that edition (a search result's link).
@@ -381,11 +392,17 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
     [update, defaultSort]
   )
   const setChart = useCallback(
-    (v: string) =>
+    (v: string) => {
+      try {
+        localStorage.setItem('pqc-dir-view:timeline', v)
+      } catch {
+        /* ignore */
+      }
       update((next) => {
         if (v === 'phases') next.set('view', 'phases')
         else next.delete('view')
-      }),
+      })
+    },
     [update]
   )
   const setRoleNarrowing = useCallback(

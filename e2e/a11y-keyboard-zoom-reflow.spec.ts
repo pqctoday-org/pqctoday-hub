@@ -4,7 +4,8 @@ import { injectAxe, checkA11y } from 'axe-playwright'
 
 const KEY_SURFACES = [
   '/learn/pki-enrollment-protocols',
-  '/learn/vpn-ssh-pqc',
+  '/learn/vpn-pqc',
+  '/learn/ssh-pqc',
   '/playground/vpn-sim',
   '/playground/pki-workshop',
   '/business/tools/cost-of-inaction',

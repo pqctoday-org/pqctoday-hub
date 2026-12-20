@@ -179,7 +179,7 @@ describe('Migrate, Replace what you own', () => {
     renderAt()
     fireEvent.click(screen.getAllByRole('button', { name: /^Open area / })[0])
     expect(screen.queryByRole('heading', { name: 'Pick an area' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Add .* to plan/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Add area only:/ })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '‹ All areas' }))
     expect(screen.getByRole('heading', { name: 'Pick an area' })).toBeInTheDocument()
   })

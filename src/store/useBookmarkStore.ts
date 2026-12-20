@@ -2,6 +2,7 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { logBookmarkToggle } from '@/utils/analytics'
+import { MODULE_ID_RENAMES } from '@/components/PKILearning/manifest/contentVersion'
 
 interface BookmarkState {
   // ── Library ──────────────────────────────────────────────────────────────
@@ -144,7 +145,7 @@ export const useBookmarkStore = create<BookmarkState>()(
     }),
     {
       name: 'pqc-bookmarks',
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => localStorage),
       migrate: (persistedState: unknown, version: number) => {
         const state =
@@ -181,6 +182,14 @@ export const useBookmarkStore = create<BookmarkState>()(
           // v2 → v3: the Business tools Save list
           state.myBusinessTools = Array.isArray(state.myBusinessTools) ? state.myBusinessTools : []
           state.showOnlyBusinessTools = false
+        }
+
+        if (version < 4) {
+          // v3 → v4: a saved lesson whose id was renamed or split keeps its place in the list
+          const saved = Array.isArray(state.myLearnModules) ? state.myLearnModules : []
+          state.myLearnModules = [
+            ...new Set(saved.map((id) => MODULE_ID_RENAMES[String(id)] ?? String(id))),
+          ]
         }
 
         return state as unknown as BookmarkState

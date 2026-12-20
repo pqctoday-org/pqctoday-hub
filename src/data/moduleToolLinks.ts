@@ -101,7 +101,7 @@ export function resolveModuleTools(manifest: ResolvedModuleManifest): string[] {
  * have a real twin per `resolveModuleTool` — user sign-off, not a data gap:
  *   - mls-group-messaging: the tool's own registry entry says it "needs a
  *     wider screen" (read-only credit only on mobile).
- *   - vpn-ssh-pqc: its Android-only twin is Chromium-gated on iOS.
+ *   - vpn-pqc: its Android-only twin is Chromium-gated on iOS.
  *   - confidential-computing: its twin (tee-channel) is too narrow a tool
  *     for a first mobile practice step.
  * One module the plan's own B2 table also proposed (hsm-pqc → hsm) was
@@ -114,7 +114,7 @@ export function resolveModuleTools(manifest: ResolvedModuleManifest): string[] {
  */
 const MOBILE_PRACTICE_EXCLUDED = new Set([
   'mls-group-messaging',
-  'vpn-ssh-pqc',
+  'vpn-pqc',
   'confidential-computing',
 ])
 

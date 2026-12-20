@@ -45,8 +45,10 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
         ref={triggerRef}
         variant="outline"
         onClick={() => setIsOpen(true)}
-        className={`flex h-auto min-h-[32px] max-md:min-h-touch items-center gap-1.5 shrink-0 rounded-full border-2 border-ink px-3.5 py-1 type-small font-bold ${
-          activeFilterCount > 0 ? 'bg-highlight text-heading' : 'bg-card text-foreground'
+        className={`flex h-auto min-h-[32px] max-md:min-h-touch items-center gap-1.5 shrink-0 rounded-[6px] border border-border px-3 py-1 type-small font-semibold ${
+          activeFilterCount > 0
+            ? 'border-highlight-border bg-highlight text-heading'
+            : 'bg-card text-foreground'
         }`}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -77,7 +79,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
             {/* Side panel */}
             <div
               ref={panelRef}
-              className="relative ml-auto w-full max-w-sm bg-card border-l-2 border-ink flex flex-col h-full"
+              className="relative ml-auto w-full max-w-sm bg-card border-l border-border flex flex-col h-full"
             >
               {/* Header */}
               <div className="px-6 py-4 border-b border-border flex items-center justify-between shrink-0">

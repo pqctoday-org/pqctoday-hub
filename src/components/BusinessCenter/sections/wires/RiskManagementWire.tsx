@@ -277,7 +277,7 @@ function TrackedThreatsBlock() {
           <Link
             key={t.threatId}
             to={`/threats?open=${encodeURIComponent(t.threatId)}`}
-            className="rounded-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            className="rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             title={t.description}
           >
             <Chip family="category" word={t.threatId} />

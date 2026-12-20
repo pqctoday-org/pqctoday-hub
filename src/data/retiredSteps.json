@@ -24,6 +24,20 @@
       "relation": "replaced-by",
       "reason": "The section moved out of Confidential Computing & TEEs into its own lesson, Homomorphic Encryption.",
       "date": "2026-10-04"
+    },
+    {
+      "tag": "LM-009/s:ssh",
+      "to": "LM-090/s:ssh",
+      "relation": "replaced-by",
+      "reason": "The section moved out of the former VPN/IPsec & SSH lesson into its own lesson, SSH PQC.",
+      "date": "2026-12-20"
+    },
+    {
+      "tag": "LM-009/s:ssh-who-ships",
+      "to": "LM-090/s:ssh-who-ships",
+      "relation": "replaced-by",
+      "reason": "The section moved out of the former VPN/IPsec & SSH lesson into its own lesson, SSH PQC.",
+      "date": "2026-12-20"
     }
   ]
 }

@@ -11,7 +11,7 @@
 //     src/components/PKILearning/modules/QKD/workshop/ikev2KeyDerivationSample.local.test.ts
 import { createECDH, createHmac, hkdfSync } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { IKE_V2_MODES } from '../../VPNSSHModule/data/ikev2Constants'
+import { IKE_V2_MODES } from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 import {
   applyPpk,
   createSampleQkdNode,

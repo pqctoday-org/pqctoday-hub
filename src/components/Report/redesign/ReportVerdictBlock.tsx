@@ -13,14 +13,17 @@ import type { AssessmentResult } from '@/hooks/assessmentTypes'
 interface ReportVerdictBlockProps {
   persona: PersonaId | null
   result: AssessmentResult
+  sample?: boolean
 }
 
-export function ReportVerdictBlock({ persona, result }: ReportVerdictBlockProps) {
-  const verdict = reportVerdict(persona, result)
+export function ReportVerdictBlock({ persona, result, sample = false }: ReportVerdictBlockProps) {
+  const verdict = reportVerdict(persona, result, sample)
   return (
     <div className="rounded-2xl border border-border bg-card p-4 print:border-0 print:p-0">
       <div className="mb-1.5 flex items-center gap-2">
-        <span className="type-eyebrow font-extrabold text-heading">Verdict</span>
+        <span className="type-eyebrow font-extrabold text-heading">
+          {sample ? 'Sample verdict' : 'Verdict'}
+        </span>
         <span className="print:hidden">
           <Chip family="category" word={verdict.tag} />
         </span>

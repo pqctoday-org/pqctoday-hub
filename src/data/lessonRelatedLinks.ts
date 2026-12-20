@@ -499,8 +499,8 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'Broader PQC migration across network security infrastructure',
       },
       {
-        to: '/learn/vpn-ssh-pqc',
-        title: 'VPN/IPsec & SSH',
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
         reason: 'Another protocol facing the same PQC message-size pressure',
       },
     ],
@@ -910,9 +910,14 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'TLS 1.3 protocol mechanics and PQC integration points',
       },
       {
-        to: '/learn/vpn-ssh-pqc',
-        title: 'VPN & SSH with PQC',
-        reason: 'IPsec IKEv2 and OpenSSH PQC migration patterns',
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
+        reason: 'IPsec IKEv2 PQC migration patterns',
+      },
+      {
+        to: '/learn/ssh-pqc',
+        title: 'SSH PQC',
+        reason: 'OpenSSH PQC migration patterns',
       },
       {
         to: '/learn/crypto-agility',
@@ -991,9 +996,14 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'Where OT signing keys and their state should live',
       },
       {
-        to: '/learn/vpn-ssh-pqc',
-        title: 'VPN & SSH PQC',
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
         reason: 'Hybrid key exchange for remote access and overlays',
+      },
+      {
+        to: '/learn/ssh-pqc',
+        title: 'SSH PQC',
+        reason: 'Hybrid key exchange for remote administration',
       },
       {
         to: '/learn/migration-program',
@@ -1449,9 +1459,14 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
   'tls-basics': {
     lessons: [
       {
-        to: '/learn/vpn-ssh-pqc',
-        title: 'VPN/IPsec & SSH',
-        reason: 'PQC in IKEv2, SSH, and WireGuard protocols',
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
+        reason: 'PQC in the IKEv2 and WireGuard protocols',
+      },
+      {
+        to: '/learn/ssh-pqc',
+        title: 'SSH PQC',
+        reason: 'PQC key exchange and signatures in SSH',
       },
       {
         to: '/learn/api-security-jwt',
@@ -1514,8 +1529,49 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
       },
     ],
   },
-  'vpn-ssh-pqc': {
+  'vpn-pqc': {
     lessons: [
+      {
+        to: '/learn/ssh-pqc',
+        title: 'SSH PQC',
+        reason: 'The same migration for SSH: key exchange, host keys and user keys',
+      },
+      {
+        to: '/learn/tls-basics',
+        title: 'TLS Basics',
+        reason: 'Deep dive into TLS 1.3 handshakes and PQC integration',
+      },
+      {
+        to: '/learn/hybrid-crypto',
+        title: 'Hybrid Cryptography',
+        reason: 'Hybrid KEMs, composite signatures, and certificate comparison',
+      },
+      {
+        to: '/learn/network-security-pqc',
+        title: 'Network Security',
+        reason: 'NGFWs, TLS inspection, IDS/IPS, and ZTNA PQC migration',
+      },
+    ],
+    pages: [
+      {
+        to: '/algorithms?highlight=ML-KEM,ML-DSA',
+        title: 'Algorithm Explorer',
+        reason: 'Compare ML-KEM, ML-DSA, and classical algorithm parameters',
+      },
+      {
+        to: '/library?cat=Protocols',
+        title: 'Standards Library',
+        reason: 'RFCs, NIST FIPS, and IETF drafts for PQC protocols',
+      },
+    ],
+  },
+  'ssh-pqc': {
+    lessons: [
+      {
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
+        reason: 'The same migration for IKEv2, WireGuard and OpenVPN',
+      },
       {
         to: '/learn/tls-basics',
         title: 'TLS Basics',
@@ -1553,8 +1609,8 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'ML-KEM hybrid KEMs and TLS 1.3 handshake fundamentals',
       },
       {
-        to: '/learn/vpn-ssh-pqc',
-        title: 'VPN & SSH',
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
         reason: 'PQC key exchange for tunnelled gateway traffic',
       },
       {

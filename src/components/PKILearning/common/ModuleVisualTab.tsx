@@ -1,15 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The Visual tab: one figure per idea, plus an optional companion video view for lessons
- * registered in `MODULE_VIDEOS`. The figure carries the same explainer parts in the same
- * order: In simple terms, What this is about, Why it matters, The key takeaway, What's happening.
- * A part the lesson's summary does not have is left out, never shown empty. Clicking the figure
- * opens the picture dialog: focus stays inside it, Escape closes it, the picture has its alt text,
- * and focus returns to the control that opened it.
- *
- * When a lesson has an entry in `MODULE_VIDEOS`, the view switcher adds a `Video` option that
- * renders a zero-cookie click-to-play facade before mounting `youtube-nocookie.com`, paired with
- * keyboard-accessible chapter jump controls and a direct Workshop handoff.
+ * The Visual tab: inline lesson infographic poster (Plain-Language first, Technical one click away,
+ * click-to-zoom full view, zero download chrome), paired with the 1px-ruled five-part explainer and
+ * an optional zero-cookie companion YouTube video view for lessons registered in `MODULE_VIDEOS`.
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ExternalLink, Play } from 'lucide-react'
@@ -19,7 +12,6 @@ import remarkGfm from 'remark-gfm'
 import { isNativeApp } from '@/embed/platform'
 import { COI_VIDEO_DROP_KEY } from '@/utils/crossOriginIsolation'
 import {
-  CardGrid,
   ChoiceChips,
   ChoiceRows,
   EmptyState,
@@ -39,6 +31,7 @@ import {
 import { cn } from '@/lib/utils'
 import { applyGlossaryToChildren } from '@/utils/parseGlossary'
 import { usePersonaStore } from '../../../store/usePersonaStore'
+import { useLearnDepthStore } from '../../../store/useLearnDepthStore'
 import {
   INFOGRAPHIC_SAMPLE_ASSUMPTIONS,
   type PosterVariant,
@@ -54,7 +47,7 @@ const IN_SIMPLE_TERMS = 'In simple terms'
 
 export type VisualViewMode = PosterVariant | 'video'
 
-const markdownParts = {
+const mdComponents = {
   p: ({ children, ...props }: React.ComponentProps<'p'>) => (
     <p {...props}>{applyGlossaryToChildren(children)}</p>
   ),
@@ -66,7 +59,7 @@ const markdownParts = {
 function Markdown({ children }: { children: string }) {
   return (
     <div className="prose prose-sm max-w-none text-muted-foreground prose-p:text-sm prose-p:leading-relaxed prose-strong:text-foreground prose-ul:text-sm prose-li:text-sm">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownParts}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
         {children}
       </ReactMarkdown>
     </div>
@@ -125,6 +118,9 @@ function ModuleVisualTabBody({
 }: InternalVisualTabProps) {
   const experienceLevel = usePersonaStore((s) => s.experienceLevel)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  const persistedDepth = useLearnDepthStore((s) => s.override)
+  const setPersistedDepth = useLearnDepthStore((s) => s.setOverride)
+  const resetPersistedDepth = useLearnDepthStore((s) => s.resetOverride)
   const curious = experienceLevel === 'curious' || selectedPersona === 'curious'
   const defaultVariant: PosterVariant = 'plain-language'
   const hasDualPoster = hasNonTechInfographic(moduleId)
@@ -138,6 +134,8 @@ function ModuleVisualTabBody({
     chapterIndex: number
     nonce: number
   } | null>(null)
+  const [open, setOpen] = useState(false)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
   const activeView: VisualViewMode = (() => {
     if (override && override.moduleId === moduleId) {
@@ -146,19 +144,19 @@ function ModuleVisualTabBody({
       return override.view
     }
     if (urlRequestsVideo && video) return 'video'
+    if (persistedDepth) {
+      return persistedDepth === 'plain-language' && !hasDualPoster ? 'technical' : persistedDepth
+    }
     return defaultPosterVariant
   })()
 
   const activePosterVariant: PosterVariant =
     activeView === 'video' ? defaultPosterVariant : activeView
   const showingVideo = activeView === 'video' && Boolean(video)
+  const opensOnYouTube = Boolean(video?.opensOnYouTube)
 
-  // If the reader arrived via client-side SPA navigation from an isolated page
-  // (e.g. /playground or /learn under COEP), do a one-time full load of the
-  // video deep-link so the document drops COEP before mounting youtube-nocookie
-  // across Safari, Firefox, and Chrome.
   useEffect(() => {
-    if (!showingVideo || typeof window === 'undefined' || isNativeApp()) return
+    if (!showingVideo || opensOnYouTube || typeof window === 'undefined' || isNativeApp()) return
     const dropKey = `${COI_VIDEO_DROP_KEY}:${moduleId}`
     if (window.crossOriginIsolated === true) {
       try {
@@ -175,11 +173,7 @@ function ModuleVisualTabBody({
     } catch {
       // storage blocked: ignore
     }
-  }, [showingVideo, moduleId, navigateTo])
-
-  const [open, setOpen] = useState(false)
-  // A picture that does not load is left out: the explainer stays, the figure does not show broken.
-  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  }, [showingVideo, opensOnYouTube, moduleId, navigateTo])
 
   const viewOptions: ChoiceChipOption[] = useMemo(
     () => [
@@ -208,6 +202,7 @@ function ModuleVisualTabBody({
     const view = next as VisualViewMode
     setOverride({ moduleId, view })
     if (view !== 'video') {
+      setPersistedDepth(view)
       setVideoPlayback(null)
       if (urlRequestsVideo) onClearVideoUrlParam?.()
     }
@@ -235,14 +230,14 @@ function ModuleVisualTabBody({
   const startVideoPlayback = (chapterIndex = safeChapterIndex) => {
     setVideoPlayback((prev) => ({
       moduleId,
-      playing: true,
+      playing: !opensOnYouTube,
       chapterIndex,
       nonce: (prev?.nonce ?? 0) + 1,
     }))
   }
 
   const switcher = showViewSwitcher ? (
-    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <ChoiceChips
         label={video ? 'Visual view' : 'Poster style'}
         testId="poster-variant-switch"
@@ -250,126 +245,169 @@ function ModuleVisualTabBody({
         value={activeView}
         onChange={handleViewChange}
       />
+      {persistedDepth !== null && !showingVideo && (
+        <RoleButton
+          emphasis="quiet"
+          dense
+          onClick={() => {
+            resetPersistedDepth()
+            setOverride(null)
+          }}
+        >
+          Reset to default
+        </RoleButton>
+      )}
+      {!showingVideo && figureShown && (
+        <div className="flex items-center gap-2">
+          <RoleButton
+            emphasis="quiet"
+            dense
+            onClick={() => setOpen(true)}
+            aria-label="Open infographic full size"
+          >
+            {verbLabel('open')}
+          </RoleButton>
+          {onOpenWorkshop && (
+            <RoleButton emphasis="primary" dense onClick={onOpenWorkshop}>
+              Try in Workshop →
+            </RoleButton>
+          )}
+        </div>
+      )}
     </div>
   ) : null
 
   const posterBody = (
-    <div
-      className={
-        figureShown ? 'grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,6fr)_minmax(0,4fr)]' : ''
-      }
-    >
-      {figureShown && (
-        <figure className="m-0 self-start rounded-lg border border-border bg-muted/30 p-2 sm:p-3">
-          {switcher}
-          {/* A mouse shortcut to the Open action below: keyboard and assistive technology use that
-              button, so the picture is not a second control. Its alt text is read as the figure. */}
-          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
-          <img
-            src={src}
-            alt={alt}
-            loading="lazy"
-            onClick={() => setOpen(true)}
-            onError={() => setFailedSrc(src)}
-            className="h-auto w-full cursor-zoom-in rounded-md object-contain shadow-md"
-          />
-          {sampleNote && (
-            <figcaption
-              data-testid="infographic-sample-assumptions"
-              className="mt-2.5 w-full rounded-md border border-primary/25 bg-card/80 p-2.5 text-left type-small text-muted-foreground"
-            >
-              <p className="font-semibold text-foreground">{sampleNote.title}</p>
-              <p className="mt-0.5 leading-relaxed">{sampleNote.assumptions}</p>
-            </figcaption>
-          )}
-        </figure>
-      )}
-      <div className="flex min-w-0 flex-col gap-4" data-testid="visual-explainer">
-        <section aria-labelledby={`${moduleId}-visual-simple`}>
-          <h5 id={`${moduleId}-visual-simple`} className="type-eyebrow">
-            {IN_SIMPLE_TERMS}
-          </h5>
-          {explainer.intro && <Markdown>{explainer.intro}</Markdown>}
-        </section>
-        {explainer.parts.map((part) => (
-          <section key={part.key} data-explainer-part={part.key}>
-            <h5 className="type-eyebrow">{part.label}</h5>
-            <Markdown>{part.body}</Markdown>
+    <div className="@container flex flex-col gap-5">
+      {switcher}
+
+      <div
+        className={
+          figureShown
+            ? 'grid grid-cols-1 gap-8 @[820px]:grid-cols-[minmax(0,6fr)_minmax(0,4fr)] @[820px]:items-start'
+            : ''
+        }
+      >
+        {figureShown && (
+          <figure className="m-0 flex flex-col gap-3 rounded-[6px] border border-border bg-card p-2 sm:p-3">
+            {/* Mouse shortcut to the Open action above; keyboard and assistive tech use that button. */}
+            {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
+            <img
+              src={src}
+              alt={alt}
+              loading="lazy"
+              onClick={() => setOpen(true)}
+              onError={() => setFailedSrc(src)}
+              className="h-auto w-full cursor-zoom-in rounded-[4px] object-contain"
+            />
+            {sampleNote && (
+              <figcaption
+                data-testid="infographic-sample-assumptions"
+                className="border-l-2 border-primary pl-3 text-left type-small text-muted-foreground"
+              >
+                <p className="font-semibold text-foreground">{sampleNote.title}</p>
+                <p className="mt-0.5 leading-relaxed">{sampleNote.assumptions}</p>
+              </figcaption>
+            )}
+          </figure>
+        )}
+
+        <div
+          className="flex min-w-0 flex-col divide-y divide-border border-t border-border"
+          data-testid="visual-explainer"
+        >
+          <section aria-labelledby={`${moduleId}-visual-simple`} className="py-3.5">
+            <h5 id={`${moduleId}-visual-simple`} className="type-eyebrow mb-1">
+              {IN_SIMPLE_TERMS}
+            </h5>
+            {explainer.intro && <Markdown>{explainer.intro}</Markdown>}
           </section>
-        ))}
-        {explainer.extras.map((extra) => (
-          <section key={extra.heading} data-explainer-part="extra">
-            <h5 className="type-eyebrow">{extra.heading}</h5>
-            <Markdown>{extra.body}</Markdown>
-          </section>
-        ))}
-        {/* The summary is reviewed text; the line says so in the grammar's words (owner decision 5). */}
-        <ProvenanceLine reviewed draftedByAi dateless />
+          {explainer.parts.map((part) => (
+            <section key={part.key} data-explainer-part={part.key} className="py-3.5">
+              <h5 className="type-eyebrow mb-1">{part.label}</h5>
+              <Markdown>{part.body}</Markdown>
+            </section>
+          ))}
+          {explainer.extras.map((extra) => (
+            <section key={extra.heading} data-explainer-part="extra" className="py-3.5">
+              <h5 className="type-eyebrow mb-1">{extra.heading}</h5>
+              <Markdown>{extra.body}</Markdown>
+            </section>
+          ))}
+          <div className="pt-3">
+            <ProvenanceLine reviewed draftedByAi dateless />
+          </div>
+        </div>
       </div>
     </div>
   )
 
   const videoBody = video ? (
-    <div className="flex min-w-0 flex-col gap-4" data-testid="module-video-view">
+    <div className="@container flex flex-col gap-5" data-testid="module-video-view">
       {switcher}
+
       <div
         className={cn(
-          'grid grid-cols-1 gap-4 items-start',
-          chapters.length > 0 && 'lg:grid-cols-12'
+          'grid grid-cols-1 gap-6',
+          chapters.length > 0 && '@[820px]:grid-cols-12 @[820px]:items-start'
         )}
       >
-        <div
-          className={cn(
-            'overflow-hidden rounded-lg border border-border bg-muted/30 p-2 sm:p-3',
-            chapters.length > 0 && 'lg:col-span-7'
-          )}
-        >
-          <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-card">
+        <div className={cn('min-w-0', chapters.length > 0 && '@[820px]:col-span-7')}>
+          <div className="overflow-hidden rounded-[6px] border border-border bg-card">
             {currentVideoState.playing ? (
-              <iframe
-                key={`${video.youtubeId}-${currentVideoState.nonce}-${activeStartSeconds}`}
-                data-testid="module-video-iframe"
-                src={youtubeEmbedUrl(video.youtubeId, {
-                  autoplay: true,
-                  startSeconds: activeStartSeconds,
-                })}
-                title={video.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-                className="h-full w-full border-0"
-                {...({ credentialless: '' } as Record<string, string>)}
-              />
+              <div className="relative aspect-video w-full bg-background">
+                <iframe
+                  key={`${video.youtubeId}-${activeStartSeconds}-${currentVideoState.nonce}`}
+                  data-testid="module-video-iframe"
+                  src={youtubeEmbedUrl(video.youtubeId, {
+                    startSeconds: activeStartSeconds,
+                    autoplay: true,
+                  })}
+                  title={video.title}
+                  className="absolute inset-0 h-full w-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
             ) : (
-              <div className="flex h-full w-full flex-col justify-between p-3 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="type-eyebrow text-primary-legible">
-                    PQC Today · Video explainer
-                  </span>
-                  <span className="rounded border border-border bg-muted px-2 py-0.5 font-mono type-small text-muted-foreground">
-                    youtube-nocookie · loads on play
-                  </span>
-                </div>
-
-                <div className="my-auto flex flex-col items-center px-2 text-center">
-                  <RoleButton
-                    emphasis="primary"
-                    data-testid="module-video-play"
-                    aria-label={`Play video: ${video.title}`}
-                    onClick={() => startVideoPlayback(safeChapterIndex)}
-                  >
-                    <Play className="mr-1.5 size-4 fill-current" aria-hidden="true" />
-                    Play video
-                    {video.durationSeconds !== undefined
-                      ? ` (${formatVideoTimestamp(video.durationSeconds)})`
-                      : ''}
-                  </RoleButton>
-                  <p className="mt-3 type-block-title text-foreground">{video.title}</p>
-                  {video.summary && (
-                    <p className="mt-1 max-w-xl type-small text-muted-foreground">
-                      {video.summary}
-                    </p>
+              <div className="flex flex-col gap-3 p-3 sm:p-4" data-testid="module-video-facade">
+                <div className="relative aspect-video w-full overflow-hidden rounded-[4px] border border-border bg-muted/40">
+                  {figureShown && (
+                    <img
+                      src={src}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-full w-full object-cover opacity-35"
+                    />
                   )}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/70 p-4 text-center">
+                    {opensOnYouTube ? (
+                      <a
+                        href={youtubeWatchUrl(video.youtubeId, activeStartSeconds)}
+                        data-testid="module-video-watch"
+                        aria-label={`Watch ${video.title} on YouTube (opens in a new tab)`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-touch items-center gap-2 rounded-[6px] bg-primary px-4 font-semibold text-primary-foreground"
+                      >
+                        <Play className="size-4 fill-current" aria-hidden="true" />
+                        Watch on YouTube
+                        <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <RoleButton
+                        emphasis="primary"
+                        data-testid="module-video-play"
+                        onClick={() => startVideoPlayback(safeChapterIndex)}
+                        aria-label={`Play ${video.title}`}
+                      >
+                        <Play className="size-4 fill-current" aria-hidden="true" />
+                        Play video
+                      </RoleButton>
+                    )}
+                    <p className="type-small max-w-md text-foreground">{video.title}</p>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono type-small text-muted-foreground">
@@ -380,14 +418,21 @@ function ModuleVisualTabBody({
                       : ''}
                     {chapters.length > 0 ? ` · ${chapters.length} chapters` : ''}
                   </span>
-                  <span>No third-party requests before Play</span>
+                  <span>
+                    {opensOnYouTube ? 'Opens in a new tab' : 'No third-party requests before Play'}
+                  </span>
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        <div className={cn('flex min-w-0 flex-col gap-3', chapters.length > 0 && 'lg:col-span-5')}>
+        <div
+          className={cn(
+            'flex min-w-0 flex-col gap-3',
+            chapters.length > 0 && '@[820px]:col-span-5'
+          )}
+        >
           {chapters.length > 0 && (
             <section aria-labelledby={`${moduleId}-video-chapters`} className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
@@ -427,15 +472,27 @@ function ModuleVisualTabBody({
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-            <a
-              href={PQCTODAY_YOUTUBE_CHANNEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2 max-md:min-h-touch"
-            >
-              PQC Today YouTube channel
-              <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={youtubeWatchUrl(video.youtubeId, activeStartSeconds)}
+                aria-label={`Open ${video.title} on YouTube`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2 max-md:min-h-touch"
+              >
+                Open on YouTube
+                <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+              </a>
+              <a
+                href={PQCTODAY_YOUTUBE_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 type-small text-muted-foreground hover:text-foreground underline underline-offset-2 max-md:min-h-touch"
+              >
+                PQC Today YouTube channel
+                <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
             {onOpenWorkshop && (
               <RoleButton emphasis="primary" dense onClick={onOpenWorkshop}>
                 Try in Workshop
@@ -450,33 +507,9 @@ function ModuleVisualTabBody({
   ) : null
 
   return (
-    <>
-      <CardGrid
-        title="Visual"
-        hideTitle
-        columns={1}
-        cards={[
-          {
-            id: moduleId,
-            title: 'Visual overview',
-            body: showingVideo ? videoBody : posterBody,
-            action:
-              showingVideo && video
-                ? {
-                    label: 'Open on YouTube',
-                    ariaLabel: `Open ${video.title} on YouTube`,
-                    href: youtubeWatchUrl(video.youtubeId, activeStartSeconds),
-                    external: true,
-                  }
-                : {
-                    label: verbLabel('open'),
-                    ariaLabel: 'Open infographic full size',
-                    onClick: () => setOpen(true),
-                  },
-          },
-        ]}
-      />
-      {diagram && <div className="mt-6">{diagram}</div>}
+    <div className="py-2">
+      {showingVideo ? videoBody : posterBody}
+      {diagram && <div className="mt-8 border-t border-border pt-6">{diagram}</div>}
       {!showingVideo && figureShown && (
         <ImageLightbox
           open={open}
@@ -486,7 +519,7 @@ function ModuleVisualTabBody({
           label="Infographic full view"
         />
       )}
-    </>
+    </div>
   )
 }
 

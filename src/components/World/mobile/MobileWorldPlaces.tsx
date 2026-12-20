@@ -158,7 +158,7 @@ export function MobileWorldPlaces({
                       aria-hidden
                     >
                       <span
-                        className={`h-3.5 w-3.5 rounded-full border border-ink ${GROUP_SWATCH[b.group]}`}
+                        className={`h-3.5 w-3.5 rounded-full border border-border ${GROUP_SWATCH[b.group]}`}
                       />
                     </div>
                   )}

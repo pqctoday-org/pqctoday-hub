@@ -76,7 +76,7 @@ export const BINDING_GROUP_META: Record<
     label: 'Guidance and drafts',
     chip: 'Guidance or draft',
     description:
-      'Issued by a body in your country, but nobody is required to follow it: recommendations, targets and drafts',
+      'Issued by a body in the country, but nobody is required to follow it: recommendations, targets and drafts',
     dot: 'bg-status-warning',
   },
   unclassified: {

@@ -41,6 +41,7 @@ const SOME = CURATED[0]
 
 describe('LeadersGrid (Community)', () => {
   beforeEach(() => {
+    localStorage.clear()
     usePersonaStore.setState({ selectedPersona: null })
   })
 
@@ -63,8 +64,9 @@ describe('LeadersGrid (Community)', () => {
     expect(rows()).toHaveLength(37)
   })
 
-  it('the country chart has a table form that adds up to the people listed', () => {
+  it('the country chart is folded below the People list and has a table form that adds up to the people listed', () => {
     renderAt()
+    fireEvent.click(screen.getByRole('button', { name: /Where they are/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Show as table' }))
     const rows = screen.getAllByRole('row').slice(1)
     const sum = rows.reduce((n, r) => n + Number(r.lastElementChild?.textContent ?? 0), 0)

@@ -749,11 +749,15 @@ export function ReplaceTab({
                 {/* The total, not the rows on screen: the list shows 25 at a time and its footer
                     says "Showing 1–25 of <total>", as on the other list pages. */}
                 <span>
-                  {filtered.length.toLocaleString('en-GB')} products in{' '}
-                  {categoryCount.toLocaleString('en-GB')} categories
+                  {filtered.length.toLocaleString('en-GB')}{' '}
+                  {filtered.length === 1 ? 'product' : 'products'} in{' '}
+                  {categoryCount.toLocaleString('en-GB')}{' '}
+                  {categoryCount === 1 ? 'category' : 'categories'}
                 </span>
                 {deprecatedProductCount > 0 && (
-                  <span>{deprecatedProductCount.toLocaleString('en-GB')} pending proof</span>
+                  <span>
+                    {deprecatedProductCount.toLocaleString('en-GB')} catalogue-wide pending proof
+                  </span>
                 )}
               </>
             }
@@ -846,11 +850,16 @@ function ChooseButton({
         onChoose()
       }}
       onKeyDown={(e) => e.stopPropagation()}
+      title={
+        chosen
+          ? `Remove ${product.softwareName} from plan`
+          : `Add ${product.softwareName} (and its replacement area) to your plan`
+      }
       aria-label={
-        chosen ? `Remove ${product.softwareName} from plan` : `Choose ${product.softwareName}`
+        chosen ? `Remove ${product.softwareName} from plan` : `Add product ${product.softwareName}`
       }
     >
-      {chosen ? 'In plan' : 'Choose'}
+      {chosen ? 'In plan' : 'Add product'}
     </RoleButton>
   )
 }
@@ -876,12 +885,15 @@ function AssetDetailCard({
           emphasis={inPlan ? 'secondary' : 'primary'}
           onClick={onToggle}
           aria-pressed={inPlan}
-          aria-label={inPlan ? `Remove ${asset.label} from plan` : `Add ${asset.label} to plan`}
+          aria-label={inPlan ? `Remove ${asset.label} from plan` : `Add area only: ${asset.label}`}
         >
-          {inPlan ? 'In your plan' : 'Add to plan'}
+          {inPlan ? 'In your plan' : 'Add area only'}
         </RoleButton>
       </div>
-      <p className="mt-1 type-small text-muted-foreground">{asset.where}</p>
+      <p className="mt-1 type-small text-muted-foreground">
+        {asset.where}
+        {!inPlan && ' · Adding a product below also adds this area to your plan.'}
+      </p>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <MonoBox>{asset.classical}</MonoBox>

@@ -46,9 +46,9 @@ const addComment = (id: string, tag: string, body: string) =>
   useMyWorkStore.getState().addComment({ id, tag, body })
 
 describe('MyWorkPanel', () => {
-  it('X09: empty state says "Nothing here yet" and how to start; the device-only notice is always there', () => {
+  it('X09: empty state says what is missing and how to start; the device-only notice is always there', () => {
     renderWithRouter(<MyWorkPanel objectives={objectives} />)
-    expect(screen.getByText('Nothing here yet')).toBeInTheDocument()
+    expect(screen.getByText('No saved notes or outputs yet')).toBeInTheDocument()
     expect(
       screen.getByText(/stored on this device only\. nothing here counts as completion/i)
     ).toBeInTheDocument()

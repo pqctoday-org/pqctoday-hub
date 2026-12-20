@@ -404,8 +404,8 @@ export const SBOM_BUILDS: Readonly<
 > = {
   'cacp-kmip': {
     repo: 'pqctoday-org/pqctoday-hsm',
-    commit: 'defcff88307405343ddefb10822c54ca6b36a208',
-    sha256: '5fe099dbaabfb3d07c0c312e1163c9c6c0413ba31dafe8be93a1eec97719c0ca',
+    commit: '1767f444f6eb5b0ce489e7c4620103e7efe85859',
+    sha256: 'b0af6829ef4ae4df8234c059e42e7870f36a3fb458a4842bf6783020c614b12c',
   },
   entropy90b: {
     repo: 'usnistgov/SP800-90B_EntropyAssessment',

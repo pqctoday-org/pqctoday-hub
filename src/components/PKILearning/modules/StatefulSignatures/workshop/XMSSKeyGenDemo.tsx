@@ -1103,7 +1103,7 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                             type="button"
                             aria-expanded={isInspecting}
                             onClick={() => setInspectedEntry(isInspecting ? null : entry)}
-                            className="font-bold w-12 shrink-0 text-left text-secondary cursor-pointer max-md:min-h-touch focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                            className="font-bold w-12 shrink-0 text-left text-secondary cursor-pointer max-md:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                           >
                             #{String(entry.index).padStart(4, '0')}
                           </Button>

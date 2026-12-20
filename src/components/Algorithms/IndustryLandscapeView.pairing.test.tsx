@@ -153,7 +153,7 @@ describe('landscape tile — per-row Learn module', () => {
       'pki-workshop',
       'email-signing',
       'code-signing',
-      'vpn-ssh-pqc',
+      'vpn-pqc',
       'dnssec-pqc',
     ]) {
       expect(

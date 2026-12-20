@@ -51,7 +51,8 @@ export function FacetPill({
       onClick={() => onToggle(!pressed)}
       className={cn(
         'max-md:min-h-touch',
-        block && 'w-full justify-between text-left',
+        block &&
+          'w-full justify-between rounded-none border-0 border-b border-border/70 bg-transparent px-2 py-1.5 text-left hover:bg-muted/60 aria-pressed:border-b-border aria-pressed:border-l-2 aria-pressed:border-l-highlight-border aria-pressed:bg-highlight',
         disabled && 'opacity-60',
         className
       )}

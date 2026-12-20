@@ -1003,7 +1003,8 @@ export const PlaygroundWorkshop = () => {
       <div>
         <p className="type-eyebrow">Crypto Lab</p>
         <p className="type-small text-muted-foreground">
-          {GRID_TOOL_COUNT} tools: {BROWSER_TOOL_COUNT} in-browser, {SANDBOX_COUNT} sandbox
+          {GRID_TOOL_COUNT} tools: {BROWSER_TOOL_COUNT} in-browser (including featured workbenches),{' '}
+          {SANDBOX_COUNT} sandbox
         </p>
       </div>
       <FacetColumn groups={facetGroups} label="Filter the tools" />

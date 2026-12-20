@@ -36,4 +36,22 @@ describe('DataTable pageSize', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show 25 more' }))
     expect(document.querySelectorAll('tbody tr')).toHaveLength(50)
   })
+
+  it('grows to the open record and keeps its row after the viewer closes', () => {
+    const table = (openTag: string | null) => (
+      <DataTable
+        title="Rows"
+        columns={[{ key: 'name', header: 'Name', phone: 'title' }]}
+        rows={rows}
+        getTag={(r) => r.id}
+        onOpen={() => {}}
+        openTag={openTag}
+        pageSize={25}
+      />
+    )
+    const { rerender } = render(table('R-40'))
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(50)
+    rerender(table(null))
+    expect(document.querySelector('tbody [data-record-tag="R-40"]')).not.toBeNull()
+  })
 })

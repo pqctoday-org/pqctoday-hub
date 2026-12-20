@@ -367,41 +367,26 @@ for (const theme of ['light', 'dark'] as const) {
   test.describe(`Closing the drawer on a wide screen, ${theme}`, () => {
     test.use({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' })
 
-    test('the header has a visible Close that works by keyboard, and the open button is highlighted', async ({
+    test('the header has a visible Close that works by keyboard, and the open button is marked as open', async ({
       page,
     }) => {
       await seedHub(page, { theme })
       await page.goto('/learn')
       const opener = openerOf(page)
-      const colours = (el: Locator) =>
+      // The top bar's Assistant button is the solid primary action; while its drawer is open it carries a ring.
+      const look = (el: Locator) =>
         el.evaluate((node) => {
           const s = getComputedStyle(node)
-          return { fill: s.backgroundColor, border: s.borderTopColor, outline: s.outlineStyle }
+          return { ring: s.boxShadow }
         })
-      const probe = async (cls: string, prop: 'backgroundColor' | 'borderTopColor') =>
-        page.evaluate(
-          ([c, p]) => {
-            const el = document.createElement('div')
-            el.className = c
-            document.body.appendChild(el)
-            const v = getComputedStyle(el)[p as 'backgroundColor']
-            el.remove()
-            return v
-          },
-          [cls, prop] as const
-        )
       await expect(opener).toHaveAttribute('aria-pressed', 'false')
-      const closed = await colours(opener)
+      const closed = await look(opener)
+      expect(closed.ring).toBe('none')
 
       const drawer = await openDrawer(page)
       await expect(opener).toHaveAttribute('aria-pressed', 'true')
-      // the theme's own highlight and ink, read once the page has applied it
-      const highlight = await probe('bg-highlight', 'backgroundColor')
-      const ink = await probe('border-2 border-ink', 'borderTopColor')
-      expect(closed.fill).not.toBe(highlight)
-      // the colours settle after the button's own short transition
-      await expect.poll(async () => (await colours(opener)).fill).toBe(highlight)
-      expect((await colours(opener)).border).toBe(ink)
+      // the ring settles after the button's own short transition
+      await expect.poll(async () => (await look(opener)).ring).not.toBe('none')
 
       // Close: visible, after the width buttons, and reached with the keyboard
       const close = drawer.getByRole('button', { name: 'Close', exact: true })
@@ -430,7 +415,7 @@ for (const theme of ['light', 'dark'] as const) {
       await page.keyboard.press('Enter')
       await expect(drawerOf(page)).toBeHidden()
       await expect(opener).toHaveAttribute('aria-pressed', 'false')
-      await expect.poll(async () => (await colours(opener)).fill).not.toBe(highlight)
+      await expect.poll(async () => (await look(opener)).ring).toBe('none')
       // the way back: focus returns to the button that opened it
       await expect(opener).toBeFocused()
     })

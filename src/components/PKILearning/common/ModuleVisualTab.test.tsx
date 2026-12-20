@@ -210,6 +210,35 @@ describe('Visual tab', () => {
     expect(screen.getByRole('radio', { name: /Video \(14:30\)/ })).toBeInTheDocument()
   })
 
+  it('opens the VPN lesson video on YouTube, because its workshop needs an isolated page', async () => {
+    const user = userEvent.setup()
+    const navigateTo = vi.fn()
+    const before = Object.getOwnPropertyDescriptor(window, 'crossOriginIsolated')
+    Object.defineProperty(window, 'crossOriginIsolated', { value: true, configurable: true })
+    try {
+      render(
+        <MemoryRouter initialEntries={['/learn/vpn-pqc?tab=visual&view=video']}>
+          <ModuleVisualTab moduleId="vpn-pqc" navigateTo={navigateTo} />
+        </MemoryRouter>
+      )
+      const watch = screen.getByTestId('module-video-watch')
+      expect(watch).toHaveAttribute('href', 'https://youtu.be/XOV4pbFs0EU')
+      expect(screen.queryByTestId('module-video-play')).toBeNull()
+
+      // A chapter moves the link to that moment; nothing is embedded and the page stays isolated.
+      await user.click(screen.getByTestId('module-video-chapter-1'))
+      expect(screen.getByTestId('module-video-watch')).toHaveAttribute(
+        'href',
+        'https://youtu.be/XOV4pbFs0EU?t=81'
+      )
+      expect(screen.queryByTestId('module-video-iframe')).toBeNull()
+      expect(navigateTo).not.toHaveBeenCalled()
+    } finally {
+      if (before) Object.defineProperty(window, 'crossOriginIsolated', before)
+      else Reflect.deleteProperty(window, 'crossOriginIsolated')
+    }
+  })
+
   it('drops cross-origin isolation once via full navigation when selecting Video inside an isolated document', async () => {
     sessionStorage.clear()
     Object.defineProperty(window, 'crossOriginIsolated', { value: true, configurable: true })

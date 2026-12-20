@@ -367,9 +367,9 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </li>
             <li>
               RBG constructions are a separate step: CMVP also issues Random Bit Generator
-              Validation Certificates for SP 800-90C conformance; the CMVP Entropy Validations page
-              names IG D.T as the guidance, and D.T is not in the 19 August 2026 edition of the
-              Implementation Guidance.
+              Validation Certificates for SP 800-90C conformance; the guidance is IG D.T,
+              Interpretation of SP 800-90C Requirements Within RBG Validations, published 20
+              November 2026.
             </li>
             <li>NIST publishes no review duration. Do not plan around a fixed number of weeks.</li>
           </ul>
@@ -384,7 +384,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </h3>
           <p className="text-xs text-foreground/80 mb-3">
             Start with these four sections of the FIPS 140-3 Implementation Guidance (IG), edition
-            of 19 August 2026.
+            of 3 December 2026.
           </p>
           <ul className="text-xs text-foreground/80 space-y-2 mb-3">
             <li>

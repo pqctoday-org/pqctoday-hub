@@ -303,7 +303,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
             <Button
               variant="ghost"
               onClick={onLoadSamples}
-              className="text-xs text-primary hover:text-primary/80 max-md:min-h-touch"
+              className="text-xs text-primary hover:text-primary-hover max-md:min-h-touch"
             >
               Load 5 samples
             </Button>

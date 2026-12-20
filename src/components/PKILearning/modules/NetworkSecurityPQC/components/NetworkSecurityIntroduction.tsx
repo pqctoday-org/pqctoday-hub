@@ -15,7 +15,7 @@ import { RoleButton } from '@/components/grammar'
 import {
   MEASURED_HANDSHAKE_FACTS,
   formatBytes,
-} from '../../VPNSSHModule/data/measuredHandshakeFacts'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { NETWORK_OPERATIONS_SECTION } from '../data/networkOperationsSection'
 import { CONTINGENCY_RECOVERY_SECTION } from '../data/contingencyRecoverySection'

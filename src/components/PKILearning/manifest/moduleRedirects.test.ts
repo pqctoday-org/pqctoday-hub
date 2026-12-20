@@ -22,6 +22,14 @@ describe('split-module URL redirects', () => {
       for (const target of [rule.fallback, ...rule.byPath.values()]) {
         expect(LIVE.has(target), `${from} → ${target}`).toBe(true)
       }
+      for (const { to, section } of rule.bySection?.values() ?? []) {
+        const ids = (MANIFESTS.find((m) => m.id === to)?.learnSections ?? []).map((x) => x.id)
+        expect(ids, `${from} → ${to}`).toContain(section)
+      }
+      for (const { to, step } of rule.byStep?.values() ?? []) {
+        const count = MANIFESTS.find((m) => m.id === to)?.workshopSteps?.length ?? 0
+        expect(step, `${from} → ${to} step ${step}`).toBeLessThan(count)
+      }
     }
   })
 
@@ -44,6 +52,32 @@ describe('split-module URL redirects', () => {
     expect(resolveSplitRedirect('fips-pci-certification', '?path=nope')).toBe(
       '/learn/fips-140-3-certification'
     )
+  })
+
+  it.each([
+    ['', '', '/learn/vpn-pqc'],
+    ['?tab=learn', '', '/learn/vpn-pqc?tab=learn'],
+    ['?section=ikev2-cnsa2', '', '/learn/vpn-pqc?section=ikev2-cnsa2'],
+    ['?section=ssh', '', '/learn/ssh-pqc?section=ssh'],
+    ['?tab=learn&section=ssh-who-ships', '', '/learn/ssh-pqc?tab=learn&section=ssh-who-ships'],
+    ['', '#ssh', '/learn/ssh-pqc#ssh'],
+    ['', '#wireguard', '/learn/vpn-pqc#wireguard'],
+    ['?tab=workshop', '', '/learn/vpn-pqc?tab=workshop'],
+    ['?tab=workshop&step=0', '', '/learn/vpn-pqc?tab=workshop&step=0'],
+    ['?tab=workshop&step=1', '', '/learn/ssh-pqc?tab=workshop&step=0'],
+    ['?step=1', '', '/learn/ssh-pqc?step=0&tab=workshop'],
+    ['?tab=workshop&step=2', '', '/learn/vpn-pqc?tab=workshop&step=1'],
+    ['?tab=workshop&step=9', '', '/learn/vpn-pqc?tab=workshop&step=9'],
+    ['?tab=workshop&step=x', '', '/learn/vpn-pqc?tab=workshop&step=x'],
+    ['?tab=workshop&vpnPreset=cnsa2', '', '/learn/vpn-pqc?tab=workshop&vpnPreset=cnsa2'],
+    ['?tab=exercises&exercise=ssh-mlkem', '', '/learn/ssh-pqc?tab=exercises&exercise=ssh-mlkem'],
+    [
+      '?tab=exercises&exercise=protocol-compare',
+      '',
+      '/learn/vpn-pqc?tab=exercises&exercise=protocol-compare',
+    ],
+  ])('sends the former VPN and SSH lesson link %s%s to the same content', (search, hash, to) => {
+    expect(resolveSplitRedirect('vpn-ssh-pqc', search, hash)).toBe(to)
   })
 
   it('returns null for an id that was never split', () => {

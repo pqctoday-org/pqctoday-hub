@@ -33,12 +33,11 @@ test.describe('PQC Candidates & Standardisation Lifecycle module', () => {
   })
 
   test('renders all five tab triggers', async ({ page }) => {
-    // Custom Tabs primitive renders triggers as buttons in a TabsList.
-    await expect(page.getByText('Learn', { exact: true }).first()).toBeVisible()
-    await expect(page.getByText('Visual', { exact: true }).first()).toBeVisible()
-    await expect(page.getByText('Workshop', { exact: true }).first()).toBeVisible()
-    await expect(page.getByText('Exercises', { exact: true }).first()).toBeVisible()
-    await expect(page.getByText('References', { exact: true }).first()).toBeVisible()
+    // The tab list names the five views of the lesson; "Learn" also appears as the page's
+    // section name in the top bar, so the triggers are read by their role.
+    for (const name of ['Learn', 'Visual', 'Workshop', 'Exercises', 'References']) {
+      await expect(page.getByRole('tab', { name, exact: true })).toBeVisible()
+    }
   })
 
   test('renders the four Learn-tab sections', async ({ page }) => {

@@ -202,7 +202,7 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
                   href={detail.cswpUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex rounded-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                  className="inline-flex rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                   title="Open NIST CSWP 39 (DOI)"
                 >
                   <Chip family="category" word={detail.cswpRef} />

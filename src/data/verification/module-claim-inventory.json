@@ -2919,7 +2919,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 55,
       "field": "publicKeyBytes",
       "value": 64,
@@ -2929,7 +2929,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 56,
       "field": "ciphertextBytes",
       "value": 0,
@@ -2939,7 +2939,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 67,
       "field": "publicKeyBytes",
       "value": 1248,
@@ -2949,7 +2949,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 68,
       "field": "ciphertextBytes",
       "value": 1088,
@@ -2959,7 +2959,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 95,
       "field": "ciphertextBytes",
       "value": 0,
@@ -2969,7 +2969,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 138,
       "field": "publicKeyBytes",
       "value": 32,
@@ -2979,7 +2979,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 139,
       "field": "ciphertextBytes",
       "value": 0,
@@ -2989,7 +2989,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 153,
       "field": "publicKeyBytes",
       "value": 800,
@@ -2999,7 +2999,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 154,
       "field": "ciphertextBytes",
       "value": 768,
@@ -3009,7 +3009,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 166,
       "field": "publicKeyBytes",
       "value": 1184,
@@ -3019,7 +3019,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 167,
       "field": "ciphertextBytes",
       "value": 1088,
@@ -3029,7 +3029,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 181,
       "field": "ciphertextBytes",
       "value": 0,
@@ -3039,7 +3039,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/sshConstants.ts",
       "line": 143,
       "field": "publicKeyBytes",
       "value": 32,
@@ -3049,7 +3049,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/sshConstants.ts",
       "line": 155,
       "field": "publicKeyBytes",
       "value": 1190,
@@ -3059,7 +3059,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/sshConstants.ts",
       "line": 166,
       "field": "publicKeyBytes",
       "value": 1216,

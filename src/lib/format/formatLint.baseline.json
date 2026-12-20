@@ -525,7 +525,7 @@
       "encoded data (base64 certificate)": 1
     }
   },
-  "src/components/PKILearning/modules/VPNSSHModule/components/VPNSSHExercises.tsx": {
+  "src/components/PKILearning/modules/VpnPqcModule/components/VpnExercises.tsx": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
     }

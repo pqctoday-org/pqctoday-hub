@@ -14,6 +14,7 @@ import { PERSONAS } from '@/data/learningPersonas'
 import { personaBlocksFor } from '@/data/personaBlocks'
 import { LEARN_MODULE_BY_ID } from '@/data/generated/learnModules.generated'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { useShellChromeStore } from '@/store/useShellChromeStore'
 import { LEARN_SECTIONS, MODULE_TO_TRACK } from '../moduleData'
 import { ModuleNoticeLine } from './ModuleNoticeLine'
 import { LESSON_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
@@ -134,13 +135,23 @@ export function useLessonHeader({
           sections ? { value: sections, unit: sections === 1 ? 'section' : 'sections' } : undefined
         }
         actions={
-          hasWorldModule(moduleId) ? (
-            <WorldLinkPill
-              to={worldLearnHref(moduleId)}
-              title="Open the City building that teaches this topic"
-              testId="lesson-world-link"
-            />
-          ) : undefined
+          <div className="flex flex-wrap items-center gap-3">
+            {hasWorldModule(moduleId) && (
+              <WorldLinkPill
+                to={worldLearnHref(moduleId)}
+                title="Open the City building that teaches this topic"
+                testId="lesson-world-link"
+              />
+            )}
+            <RoleButton
+              emphasis="quiet"
+              dense
+              onClick={() => useShellChromeStore.getState().toggleFocusMode()}
+              className="hidden lg:inline-flex"
+            >
+              Focus
+            </RoleButton>
+          </div>
         }
         forYou={forYou}
       />

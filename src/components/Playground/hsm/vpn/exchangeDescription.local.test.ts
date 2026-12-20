@@ -8,7 +8,7 @@ import { VpnSimulationPanel } from '../VpnSimulationPanel'
 import {
   buildIkeV2Exchange,
   type KemSize,
-} from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+} from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 import { vpnDerivationExample, vpnExchangeLabel } from './exchangeDescription'
 
 vi.mock('../HsmContext', () => ({

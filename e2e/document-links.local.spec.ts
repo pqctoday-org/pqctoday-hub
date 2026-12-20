@@ -85,7 +85,9 @@ test('a Simulation timeline step chart bar names its Library document, kept for 
     localStorage.setItem('pqc-tour-completed', 'true')
     localStorage.setItem(
       'pqc-simulation',
-      JSON.stringify({ state: { tourSeen: true }, version: 12 })
+      // Easy opens a level's tasks in any order; on the other levels the strategic decision on
+      // Decide comes first.
+      JSON.stringify({ state: { tourSeen: true, difficulty: 'easy' }, version: 12 })
     )
     localStorage.setItem(
       'pqc-assessment-form',

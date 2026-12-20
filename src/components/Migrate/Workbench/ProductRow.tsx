@@ -124,7 +124,9 @@ export function ProductRow({
             className="shrink-0 min-h-touch md:min-h-0"
             onClick={onChoose}
             aria-label={
-              chosen ? `Remove ${product.softwareName} from plan` : `Choose ${product.softwareName}`
+              chosen
+                ? `Remove ${product.softwareName} from plan`
+                : `Add product ${product.softwareName}`
             }
           >
             {chosen ? (
@@ -133,7 +135,7 @@ export function ProductRow({
               </>
             ) : (
               <>
-                <Plus size={14} /> Choose
+                <Plus size={14} /> Add product
               </>
             )}
           </Button>

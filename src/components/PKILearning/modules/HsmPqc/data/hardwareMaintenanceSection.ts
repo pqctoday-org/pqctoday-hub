@@ -39,8 +39,8 @@ export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
           text: 'FIPS 140-3 Implementation Guidance requires that software or firmware loading occur only as part of an approved service, and not during module initialisation before the module moves to the operational state.',
           sourceId: 'NIST-FIPS140-3-IG-PQC',
           edition:
-            'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program, 2026-08',
-          locator: 'Section 7.4.3.4 / IG 10.3.F Additional Comment 9, PDF p. 128',
+            'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program, 2026-12',
+          locator: 'Section 7.4.3.4 / IG 10.3.F Additional Comment 9, PDF p. 132',
         },
       ],
     },
@@ -73,8 +73,8 @@ export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
           text: 'FIPS 140-3 Implementation Guidance states that loading a complete image replacement constitutes an entirely new module requiring validation to maintain validation, and the new image must only execute after a power-on reset.',
           sourceId: 'NIST-FIPS140-3-IG-PQC',
           edition:
-            'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program, 2026-08',
-          locator: 'ISO/IEC 19790:2012 Section 7.4.3.4 / IG 10.3.F, PDF p. 125',
+            'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program, 2026-12',
+          locator: 'ISO/IEC 19790:2012 Section 7.4.3.4 / IG 10.3.F, PDF p. 129',
         },
         {
           id: 'K0780-08',

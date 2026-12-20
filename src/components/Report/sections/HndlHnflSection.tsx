@@ -41,15 +41,16 @@ export const HndlNotQuantifiedWarning = () => (
   </div>
 )
 
-export const HnflNotQuantifiedWarning = () => (
+export const HnflNotQuantifiedWarning = ({ sample = false }: { sample?: boolean }) => (
   <div className="rounded-2xl border border-border bg-card p-4 border-l-4 border-l-destructive flex items-start gap-3">
     <AlertTriangle size={18} className="text-destructive shrink-0 mt-0.5" />
     <div>
       <p className="text-sm font-semibold text-foreground">Signature Window Not Modelled</p>
       <p className="text-xs text-muted-foreground mt-1">
-        Your assessment includes signature algorithms vulnerable to Shor&apos;s algorithm. A
-        signature-transition window cannot be modelled without credential lifetime data. Run a full
-        assessment, then verify certificate and signing-key lifecycles.
+        {sample ? 'The sample assessment' : 'Your assessment'} includes signature algorithms
+        vulnerable to Shor&apos;s algorithm. A signature-transition window cannot be modelled
+        without credential lifetime data. Run a full assessment, then verify certificate and
+        signing-key lifecycles.
       </p>
     </div>
   </div>

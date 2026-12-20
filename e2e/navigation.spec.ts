@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from '@playwright/test'
+import { railLink } from './fixtures/railLink'
 
 test.describe('Navigation', () => {
   test.beforeEach(async ({ page }) => {
@@ -24,7 +25,7 @@ test.describe('Navigation', () => {
     // Playwright default viewport is 1280x720, so they should be visible.
 
     // Check "Migrate" specifically is present
-    await expect(page.getByRole('link', { name: 'Migrate view' })).toBeVisible()
+    await expect(await railLink(page, 'Migrate view')).toBeVisible()
 
     // Optionally check exact order if critical
     // const texts = await buttons.allInnerTexts();
@@ -33,7 +34,7 @@ test.describe('Navigation', () => {
   })
 
   test('should navigate to Migrate page when clicking the link', async ({ page }) => {
-    await page.getByRole('link', { name: 'Migrate view' }).click()
+    await (await railLink(page, 'Migrate view')).click()
     await expect(page).toHaveURL(/\/migrate/)
     // Migrate is lazy-loaded and pulls software-catalog + cert-xref CSVs;
     // the default 5s expect timeout is too tight under parallel-shard load.

@@ -99,7 +99,9 @@ function withCOIHeaders(response: Response, url?: URL, isDocumentNavigation = fa
 
   const isEmbed = url?.pathname.startsWith('/embed/')
   const omitCoep = isDocumentNavigation && !!url && routeEmbedsCrossOriginVideo(url.pathname)
-  if (!omitCoep) {
+  if (omitCoep) {
+    headers.delete('Cross-Origin-Embedder-Policy')
+  } else {
     headers.set('Cross-Origin-Embedder-Policy', 'credentialless')
   }
   headers.set('Cross-Origin-Opener-Policy', isEmbed ? 'unsafe-none' : 'same-origin')

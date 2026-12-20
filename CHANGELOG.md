@@ -29,6 +29,50 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.252.0] - 2026-12-20
+
+PQC Today has a new look across every page, the VPN and SSH lesson becomes two lessons with the December 2026 CNSA 2.0 profile drafts, and KMIP playground keys have the size on their label.
+
+### Added
+
+- **Separate lessons for VPN and for SSH** [view:/learn/vpn-pqc] [view:/learn/ssh-pqc] [persona:architect] [persona:developer] [persona:ops] [persona:researcher]: each has its own text, workshop, exercises and quiz questions. Old links still work, and lead to the part you saved.
+- **The December 2026 CNSA 2.0 profile drafts for IPsec and SSH** [view:/learn/vpn-pqc] [view:/learn/ssh-pqc] [persona:architect] [persona:grc] [persona:ops] [persona:cert-engineer]: each lesson says which algorithms its draft asks for, and that the profiles are still drafts.
+- **How to move a fleet of SSH servers, and find the old connections** [view:/learn/ssh-pqc] [persona:ops] [persona:architect] [persona:developer]: the SSH lesson now gives a step-by-step order, shows where to look for classical key exchange, and lists the settings from the CNSA 2.0 draft that OpenSSH can already apply.
+- **More products with post-quantum SSH** [view:/learn/ssh-pqc] [persona:ops] [persona:architect]: Cisco, Juniper, Fortinet, GitLab, Cloudflare and Teleport, and which products already offer post-quantum sign-in keys.
+- **New pictures for the VPN and SSH lessons** [view:/learn/vpn-pqc] [view:/learn/ssh-pqc] [persona:curious] [persona:executive] [persona:developer] [persona:architect]: one technical and one plain-language poster for each lesson.
+- **Eight more lesson videos** [view:/learn] [view:/learn/ssh-pqc] [view:/learn/vpn-pqc] [view:/learn/crypto-agility] [view:/learn/standards-bodies] [view:/learn/ai-crypto-attacks] [view:/learn/compliance-strategy] [view:/learn/migration-program] [view:/learn/hsm-pqc] [persona:curious] [persona:executive] [persona:developer] [persona:architect]: SSH, VPN, Crypto Agility, Standards Bodies, AI Crypto Attacks, Compliance Strategy, Migration Program and HSM Operations now have a Video view next to their posters, 13 to 18 minutes each, with a list of chapters. The VPN video opens on YouTube; the others play in the page.
+- **Five more quiz questions on VPN and SSH** [view:/learn/quiz] [persona:architect] [persona:developer] [persona:ops]: the quiz now has a category for each of the two lessons.
+- **Choose how deep a lesson goes** [view:/learn] [persona:curious] [persona:executive] [persona:developer]: your choice of plain-language or technical detail stays as you move between lessons, and one button returns to the default for your role.
+- **Two ways to see how post-quantum algorithms replace today's** [view:/learn/pqc-101] [persona:curious] [persona:developer]: the third step of PQC 101 switches between a plain-language picture and an engineering one.
+
+### Changed
+
+- **More room for the page on a first visit** [view:/] [persona:curious] [persona:executive] [persona:architect] [persona:developer] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: the welcome notice is now one short line, with the full text behind More. On a phone, Assess shows its first question and answers without scrolling, and the World map starts higher.
+- **The Assistant is available in the Simulation** [view:/simulation] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: the start screen also names the organization for the sample and for the guided tour, and shows each run's length beside its title.
+- **My Work opens on your progress** [view:/learn] [persona:curious] [persona:executive] [persona:architect] [persona:developer] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: the catalogue introduction is gone from that tab, and an empty list says that there are no saved notes or outputs yet.
+- **A new look on every page** [view:/] [persona:curious] [persona:executive] [persona:architect] [persona:developer] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: a top bar, a narrow row of icons on the left, flatter panels and more readable headings. The "More" menu holds the pages that are not in the bar.
+- **The Assistant sits beside the page** [persona:curious] [persona:architect] [persona:developer]: you can make its panel wider or narrower, and your current objective takes two short rows, so Prev and Next stay in view.
+- **Explore is grouped by what you want to do** [view:/explore] [persona:curious] [persona:executive]: Understand, Plan and Investigate, with topics for your role marked.
+- **The Command Center names your next action** [view:/business] [persona:executive] [persona:grc] [persona:architect]: the overview shows the first next step by name.
+- **Sample reports say they are samples** [view:/report] [persona:executive] [persona:grc]: a bar names the fictional bank before any score and stays in view, every explanation speaks about the bank and not about you, and a Fast report counts 6 of 6 answers as well as 6 of 13 overall.
+- **Lesson posters load faster** [view:/learn] [persona:curious] [persona:executive]: every poster is now a much smaller file at the same size on screen.
+
+### Fixed
+
+- **KMIP playground keys have the size on their label** [view:/playground] [persona:developer] [persona:architect]: an RSA-3072 policy default now makes a 3,072-bit key (it made 2,048 bits), and asking for ECDSA P-384 or P-521 by curve now gives that curve (it gave P-256).
+- **The PKI workshop in the Playground can be finished** [view:/playground] [persona:developer] [persona:ops]: the last step could not be completed before.
+- **The Cost Model Explorer shows its ranges** [view:/learn/pqc-business-case] [persona:executive] [persona:architect]: the range bars were not visible.
+- **The lesson section picker works on a phone** [view:/learn] [persona:curious]: choosing a section takes you to it.
+- **Lesson and threat links bring you back to where you were** [view:/learn] [view:/threats] [persona:curious] [persona:researcher]: the way back stays after a refresh, and closing a linked threat returns to its row.
+
+### Data
+
+- **Security alerts for Bouncy Castle Java** [view:/migrate] [persona:developer] [persona:ops]: the entry now uses the name under which the US vulnerability database files its advisories, so known vulnerabilities are no longer missed.
+- **Five threats rewritten from their published sources** [view:/threats] [persona:researcher] [persona:architect] [persona:grc]: space systems (ENISA), card data in retail (PCI DSS), customs signatures (WCO), train control in the US (FRA) and the US water sector (testimony to the Senate). Every sector in the assessment now has a published threat.
+- **FIPS 140-3 guidance of 3 December 2026** [view:/library] [view:/learn/secure-boot-pqc] [view:/learn/hsm-pqc] [view:/learn/ai-crypto-attacks] [persona:cert-engineer] [persona:architect]: the Library entry is dated to this edition, and the lessons' page references point to the right pages in it.
+- **VPN and SSH product entries updated** [view:/migrate] [persona:ops] [persona:architect] [persona:developer]: current versions for Mullvad, wolfSSH and AsyncSSH, and clearer post-quantum support for Cloudflare's IPsec service and PuTTY. The SSH support of Cisco, Fortinet, GitLab, Cloudflare, Teleport, wolfSSH and Bitvise products is up to date, each with the maker's own page. The entry for Mullvad no longer says that it is FIPS-validated, because its source does not say so.
+- **The IKEv2 downgrade-prevention draft is at version 08** [view:/library] [persona:researcher] [persona:architect]: the Library links to the current text.
+
 ## [4.251.0] - 2026-12-19
 
 The VPN workshop's IPsec tunnel now uses AES-256-GCM and can run the CNSA 2.0 algorithms, ten Learn modules gain a video view, the Assistant answers product questions with lists from the Migrate catalog, and product and vendor pages move from the Library to Migrate, where the products are.

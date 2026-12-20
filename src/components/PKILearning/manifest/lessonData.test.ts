@@ -180,7 +180,6 @@ describe('the move changed nothing a page shows', () => {
     'tls-basics',
     'vendor-risk',
     'verification-closure',
-    'vpn-ssh-pqc',
     'web-gateway-pqc',
   ]
 
@@ -217,8 +216,10 @@ describe('the move changed nothing a page shows', () => {
 
   // Lessons whose content changed in 4.250.0 (VPN and SSH source corrections, hybrid crypto library
   // row), one recorded update each.
-  const REVISED_IN_4250 = ['hybrid-crypto', 'standards-bodies', 'vpn-ssh-pqc']
+  const REVISED_IN_4250 = ['hybrid-crypto', 'standards-bodies']
 
+  // 4.252: both name the FIPS 140-3 Implementation Guidance of 3 December 2026.
+  const REVISED_IN_4252 = ['crypto-mgmt-modernization', 'entropy-randomness']
   // Lessons whose text changed in 4.251.0, one recorded update each.
   const REVISED_IN_4251 = [
     'cbom',
@@ -227,7 +228,6 @@ describe('the move changed nothing a page shows', () => {
     'hsm-pqc',
     'mls-group-messaging',
     'os-pqc',
-    'vpn-ssh-pqc',
   ]
 
   // Lessons whose source citations and wording were corrected against their sources in 4.250.0.
@@ -340,13 +340,6 @@ describe('the move changed nothing a page shows', () => {
         ],
       },
     },
-    'vpn-ssh-pqc': {
-      was: { algorithms: ['ML-KEM', 'ECDH'], standards: ['RFC 9442'] },
-      now: {
-        algorithms: ['ML-KEM', 'ML-DSA', 'ECDH'],
-        standards: ['RFC 9370', 'RFC 9941', 'RFC 10042'],
-      },
-    },
   }
 
   // 4.250.0: lesson-table corrections. Six lessons now name their matching playground tool.
@@ -372,7 +365,9 @@ describe('the move changed nothing a page shows', () => {
 
   // Lessons added after the move (none of them is in the pre-move snapshot). They are left out of
   // these comparisons; their facts come from their own data row, checked by the tests above and below.
-  const ADDED_AFTER_MOVE = ['web-crypto-pqc']
+  // The former VPN/IPsec & SSH lesson was split into vpn-pqc and ssh-pqc on 20 December 2026, so the
+  // old id is left out of the snapshot side as well.
+  const ADDED_AFTER_MOVE = ['web-crypto-pqc', 'vpn-pqc', 'ssh-pqc', 'vpn-ssh-pqc']
   const isAdded = (v: unknown): boolean =>
     typeof v === 'string'
       ? ADDED_AFTER_MOVE.includes(v) || ADDED_AFTER_MOVE.some((id) => v === `/learn/${id}`)
@@ -390,7 +385,7 @@ describe('the move changed nothing a page shows', () => {
     return v
   }
   const now = withoutAdded(captureLessonFacts()) as ReturnType<typeof captureLessonFacts>
-  const before = golden as unknown as Record<string, unknown>
+  const before = withoutAdded(golden) as Record<string, unknown>
   const expectedFacts = (key: string): unknown => {
     const expected = structuredClone(before[key]) as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
     for (const [id, { minutes, version }] of Object.entries(NEW_SECTION_LESSONS)) {
@@ -415,6 +410,7 @@ describe('the move changed nothing a page shows', () => {
       for (const id of CORRECTED_IN_4250) expected[id] += 1
       for (const id of RECORDED_IN_4250) expected[id] += 1
       for (const id of TOOL_LINKED_IN_4250) expected[id] += 1
+      for (const id of REVISED_IN_4252) expected[id] += 1
     }
     if (key === 'catalog') {
       expect(expected['ai-crypto-attacks'].description).toBe(AI_ATTACKS_DESCRIPTION.was)

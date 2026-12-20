@@ -809,7 +809,7 @@ export const ComplianceView = ({
   const lensFor = (roleNarrows: boolean) => (
     <LensBar
       groupNotMapped
-      order={['Industry', 'Geography', 'Role']}
+      order={['Geography', 'Industry', 'Role']}
       dimensions={[
         { dimension: 'NICE area', available: false, options: [], value: null },
         {

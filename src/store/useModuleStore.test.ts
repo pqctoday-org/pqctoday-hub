@@ -104,7 +104,7 @@ describe('useModuleStore', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test mock
     const customProgress = { version: '2.0.0', preferences: { theme: 'light' } } as any
     useModuleStore.getState().loadProgress(customProgress)
-    expect(useModuleStore.getState().version).toBe('20.0.0') // migrated to current
+    expect(useModuleStore.getState().version).toBe('21.0.0') // migrated to current
     expect(useModuleStore.getState().preferences.theme).toBe('light') // value preserved
   })
 
@@ -131,7 +131,7 @@ describe('useModuleStore', () => {
     expect(mods['kms-pqc']).toBeDefined()
     expect(mods['kms-pqc'].timeSpent).toBe(42)
     expect(mods['hsm-pqc']).toBeDefined()
-    expect(useModuleStore.getState().version).toBe('20.0.0')
+    expect(useModuleStore.getState().version).toBe('21.0.0')
   })
 
   it('resets a specific module', () => {
@@ -156,13 +156,101 @@ describe('useModuleStore', () => {
     const migrate = (useModuleStore.persist.getOptions() as any).migrate
     const v0State = { timestamp: 123 }
     const migrated = migrate(v0State, 0)
-    expect(migrated.version).toBe('20.0.0')
+    expect(migrated.version).toBe('21.0.0')
     expect(migrated.artifacts).toBeDefined()
     expect(migrated.artifacts.executiveDocuments).toEqual([])
     expect(migrated.sessionTracking).toBeDefined()
     expect(migrated.quizMastery).toBeDefined()
     expect(migrated.quizMastery.correctQuestionIds).toEqual([])
     expect(migrated.timestamp).toEqual(expect.any(Number))
+  })
+
+  describe('v20 → v21: VPN/IPsec & SSH PQC split into vpn-pqc and ssh-pqc', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const run = (state: unknown): any =>
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (useModuleStore.persist.getOptions() as any).migrate(structuredClone(state), 20)
+    const VPN_SECTIONS = [
+      'ikev2-handshake-overview',
+      'ikev2',
+      'pure-ml-kem-ikev2',
+      'ikev2-ppk',
+      'ikev2-rekey',
+      'ikev2-downgrade-prevention',
+      'ikev2-cnsa2',
+      'ikev2-who-ships',
+      'wireguard',
+      'openvpn',
+      'protocol-size-impact',
+      'authentication-missing-half',
+    ]
+    const entry = (over: object) => ({
+      status: 'in-progress',
+      lastVisited: 5,
+      timeSpent: 12,
+      completedSteps: [],
+      quizScores: {},
+      learnSectionChecks: {},
+      ...over,
+    })
+    const ticks = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, true]))
+
+    it('keeps a finished lesson finished in VPN and carries the SSH parts over', () => {
+      const out = run({
+        version: '20.0.0',
+        modules: {
+          'vpn-ssh-pqc': entry({
+            status: 'completed',
+            completedSteps: ['ikev2-handshake', 'ssh-key-exchange', 'protocol-comparison'],
+            learnSectionChecks: ticks([...VPN_SECTIONS, 'ssh', 'ssh-who-ships']),
+          }),
+        },
+      })
+      expect(out.modules['vpn-ssh-pqc']).toBeUndefined()
+      expect(out.modules['vpn-pqc'].status).toBe('completed')
+      expect(out.modules['vpn-pqc'].completedSteps).toEqual([
+        'ikev2-handshake',
+        'protocol-comparison',
+      ])
+      expect(out.modules['vpn-pqc'].learnSectionChecks).toEqual(ticks(VPN_SECTIONS))
+      expect(out.modules['ssh-pqc'].status).toBe('in-progress')
+      expect(out.modules['ssh-pqc'].completedSteps).toEqual(['ssh-key-exchange'])
+      expect(out.modules['ssh-pqc'].learnSectionChecks).toEqual(ticks(['ssh', 'ssh-who-ships']))
+    })
+
+    it('completes VPN for a learner who had read everything except the SSH parts', () => {
+      const out = run({
+        version: '20.0.0',
+        modules: { 'vpn-ssh-pqc': entry({ learnSectionChecks: ticks(VPN_SECTIONS) }) },
+      })
+      expect(out.modules['vpn-pqc'].status).toBe('completed')
+      expect(out.modules['ssh-pqc']).toBeUndefined()
+    })
+
+    it('moves saved SSH configurations, and changes nothing on a second run', () => {
+      const doc = (moduleId: string) => ({
+        id: moduleId,
+        moduleId,
+        type: 'protocol-config',
+        data: 'x',
+      })
+      const once = run({
+        version: '20.0.0',
+        modules: { 'vpn-ssh-pqc': entry({ completedSteps: ['ssh-key-exchange'] }) },
+        artifacts: {
+          executiveDocuments: [
+            doc('vpn-ssh-pqc:ssh-config:sshd_config:hybrid'),
+            doc('kms-pqc:other'),
+          ],
+        },
+      })
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect(once.artifacts.executiveDocuments.map((d: any) => d.moduleId)).toEqual([
+        'ssh-pqc:ssh-config:sshd_config:hybrid',
+        'kms-pqc:other',
+      ])
+      expect(run(once).modules).toEqual(once.modules)
+    })
   })
 
   describe('v18 → v19: FHE content moved from confidential-computing to homomorphic-encryption', () => {
@@ -202,7 +290,7 @@ describe('useModuleStore', () => {
         }),
         18
       )
-      expect(migrated.version).toBe('20.0.0')
+      expect(migrated.version).toBe('21.0.0')
       const cc = migrated.modules['confidential-computing']
       expect(cc.completedSteps).toEqual([TEE_STEPS[0]])
       expect(cc.learnSectionChecks).toEqual({ 'tee-fundamentals': true })
@@ -390,7 +478,7 @@ describe('useModuleStore', () => {
       artifacts: { keys: [], certificates: [], csrs: [], executiveDocuments: [] },
     }
     const migrated = migrate(v17State, 17)
-    expect(migrated.version).toBe('20.0.0')
+    expect(migrated.version).toBe('21.0.0')
     expect(migrated.modules['iot-ot-pqc']).toBeUndefined()
     expect(migrated.modules['energy-utilities-pqc']).toBeUndefined()
     expect(migrated.modules['iot-pqc'].completedSteps).toEqual(['firmware-signing'])
@@ -416,7 +504,7 @@ describe('useModuleStore', () => {
       artifacts: { keys: [], certificates: [], csrs: [], executiveDocuments: [] },
     }
     const migrated = migrate(v16State, 16)
-    expect(migrated.version).toBe('20.0.0')
+    expect(migrated.version).toBe('21.0.0')
     expect(migrated.modules['fips-pci-certification']).toBeUndefined()
     expect(migrated.modules['fips-140-3-certification'].completedSteps).toEqual([
       'fips-level-planner',
@@ -433,7 +521,7 @@ describe('useModuleStore', () => {
       artifacts: { keys: [], certificates: [], csrs: [] },
     }
     const migrated = migrate(v1State, 1)
-    expect(migrated.version).toBe('20.0.0')
+    expect(migrated.version).toBe('21.0.0')
     expect(migrated.modules['mod-1'].timeSpent).toBe(2)
     expect(migrated.sessionTracking).toBeDefined()
     expect(migrated.quizMastery).toBeDefined()
@@ -445,7 +533,7 @@ describe('useModuleStore', () => {
     const migrate = (useModuleStore.persist.getOptions() as any).migrate
     const v3State = { version: '3.0.0', artifacts: { keys: [], certificates: [], csrs: [] } }
     const migrated = migrate(v3State, 3)
-    expect(migrated.version).toBe('20.0.0')
+    expect(migrated.version).toBe('21.0.0')
     expect(migrated.quizMastery).toEqual({ correctQuestionIds: [] })
     expect(migrated.artifacts.executiveDocuments).toEqual([])
   })
@@ -459,7 +547,7 @@ describe('useModuleStore', () => {
       quizMastery: { correctQuestionIds: ['q1'] },
     }
     const migrated = migrate(v4State, 4)
-    expect(migrated.version).toBe('20.0.0')
+    expect(migrated.version).toBe('21.0.0')
     expect(migrated.artifacts.executiveDocuments).toEqual([])
     expect(migrated.quizMastery.correctQuestionIds).toEqual(['q1'])
   })
@@ -483,7 +571,7 @@ describe('useModuleStore', () => {
       quizMastery: { correctQuestionIds: ['q1'] },
     }
     const migrated = migrate(v5State, 5)
-    expect(migrated.version).toBe('20.0.0')
+    expect(migrated.version).toBe('21.0.0')
     // key-management should be removed
     expect(migrated.modules['key-management']).toBeUndefined()
     // kms-pqc should inherit status, timeSpent, quizScores but reset completedSteps
@@ -519,7 +607,7 @@ describe('useModuleStore', () => {
       kpiHistory: { riskScore: [] },
     }
     const migrated = migrate(v11State, 11)
-    expect(migrated.version).toBe('20.0.0')
+    expect(migrated.version).toBe('21.0.0')
     const ids = migrated.artifacts.executiveDocuments.map((d: { id: string }) => d.id)
     expect(ids).toEqual(['a', 'c'])
     // Records without prior `inputs` stay undefined; records with `inputs` retain them.

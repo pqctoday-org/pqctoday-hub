@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { MEASURED_HANDSHAKE_FACTS } from '../../VPNSSHModule/data/measuredHandshakeFacts'
+import { MEASURED_HANDSHAKE_FACTS } from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 
 // ── Gateway Component Types ─────────────────────────────────────────────────
 

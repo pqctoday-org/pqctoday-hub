@@ -84,7 +84,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
     'To counter harvest-now-decrypt-later threats, PQC integration into TLS uses ML-KEM, ML-DSA, and hybrid approaches with classical fallback, increasing key and ciphertext sizes.',
   'LM-009/s:ikev2':
     "An IETF draft uses RFC 9370's multiple key exchanges framework to add ML-KEM to IKEv2, enabling hybrid key exchange alongside classical DH.",
-  'LM-009/s:ssh':
+  'LM-090/s:ssh':
     'OpenSSH adopted hybrid key exchange, defaulting to ML-KEM-768 with X25519 in 10.0 and deriving shared secrets from both classical and PQC parts.',
   'LM-009/s:wireguard':
     "Because WireGuard's fixed X25519 is quantum-vulnerable, Rosenpass adds a separate PSK exchange for quantum resistance while preserving WireGuard's simplicity and classical security.",

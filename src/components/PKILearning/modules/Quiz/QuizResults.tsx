@@ -159,7 +159,7 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
         <Button
           variant="ghost"
           onClick={() => setShowReview((prev) => !prev)}
-          className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors w-full justify-center"
+          className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-hover transition-colors w-full justify-center"
         >
           {showReview ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           {showReview ? 'Hide Review' : 'Review All Answers'}

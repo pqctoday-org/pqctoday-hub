@@ -105,7 +105,7 @@ describe('PQCAlgorithms', () => {
 
   it('ships its infographic for the Visual tab', () => {
     expect(
-      existsSync(resolve(process.cwd(), 'public/images/infographics/pqcstd_pqc-algorithms.png'))
+      existsSync(resolve(process.cwd(), 'public/images/infographics/pqcstd_pqc-algorithms.webp'))
     ).toBe(true)
   })
 })

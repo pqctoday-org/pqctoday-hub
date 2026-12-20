@@ -9,6 +9,7 @@ import {
   drawerOf,
   isPhone,
   openDrawer,
+  pressBarToggle,
   returnControl,
   reveal,
   seedHub,
@@ -41,8 +42,7 @@ for (const [name, viewport] of [
 
     async function closeGlossary(p: Page, panel: Locator) {
       if (isPhone(p)) await panel.getByRole('button', { name: 'Close', exact: true }).click()
-      else
-        await p.getByRole('banner').getByRole('button', { name: 'Glossary', exact: true }).click()
+      else await pressBarToggle(p, 'Glossary')
     }
 
     async function readHere(page: Page) {

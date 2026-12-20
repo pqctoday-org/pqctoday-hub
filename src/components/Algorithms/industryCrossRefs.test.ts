@@ -110,7 +110,7 @@ describe('learnModulesForIndustry', () => {
       'pki-workshop',
       'email-signing',
       'code-signing',
-      'vpn-ssh-pqc',
+      'vpn-pqc',
       'dnssec-pqc',
     ]) {
       expect(cross).toContain(m)
@@ -120,7 +120,7 @@ describe('learnModulesForIndustry', () => {
       (m) => m.manifest.id
     )
     expect(it_[0]).toBe('crypto-dev-apis')
-    expect(it_).toContain('vpn-ssh-pqc')
+    expect(it_).toContain('ssh-pqc')
   })
 
   it('de-duplicates the industry-level module across its use-case rows', () => {

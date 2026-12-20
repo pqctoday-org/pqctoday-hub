@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import {
   MEASURED_HANDSHAKE_FACTS,
   formatBytes,
-} from '../../VPNSSHModule/data/measuredHandshakeFacts'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 
 interface TLSAlgorithm {
   id: string

@@ -208,12 +208,23 @@ const VIEW_CHOICES: { value: LeaderView; label: string }[] = [
   { value: 'sector', label: 'By sector' },
 ]
 
-/** Reads ?view=, with the 4.228 names (?mode=table, ?mode=stack) still working. */
+const LEADERS_VIEW_LS_KEY = 'pqc-dir-view:leaders'
+
+/** Reads ?view=, with the 4.228 names (?mode=table, ?mode=stack) and saved preference still working. */
 function viewOf(searchParams: URLSearchParams): LeaderView {
   const v = searchParams.get('view') ?? searchParams.get('mode')
   if (v === 'table') return 'table'
   if (v === 'cards') return 'cards'
   if (v === 'sector' || v === 'stack') return 'sector'
+  if (v === 'rows') return 'rows'
+  try {
+    const saved = localStorage.getItem(LEADERS_VIEW_LS_KEY)
+    if (saved === 'table' || saved === 'cards' || saved === 'sector' || saved === 'rows') {
+      return saved
+    }
+  } catch {
+    /* ignore */
+  }
   return 'rows'
 }
 
@@ -684,7 +695,14 @@ export const LeadersGrid = ({
 
   const total = visibleLeaders.length
   const [cardsShown, setCardsShown] = useState(25)
-  const rowToggle = (v: LeaderView) => setParam('view', v === 'rows' ? null : v)
+  const rowToggle = (v: LeaderView) => {
+    try {
+      localStorage.setItem(LEADERS_VIEW_LS_KEY, v)
+    } catch {
+      /* ignore */
+    }
+    setParam('view', v === 'rows' ? null : v)
+  }
   const sortOptions = [
     ...(sortBy === 'relevance' || selectedPersona
       ? [{ id: 'relevance' as LeaderSortOption, label: 'Relevance' }]
@@ -898,12 +916,10 @@ export const LeadersGrid = ({
       ).size.toLocaleString('en-GB'),
       action: 'See the chart ›',
       onSelect: () => {
-        if (isPhone) {
-          setChartOpen(true)
-          document.querySelector<HTMLButtonElement>('#directory-chart button')?.focus()
-        } else {
+        setChartOpen(true)
+        requestAnimationFrame(() => {
           document.querySelector('[data-people-chart]')?.scrollIntoView?.({ block: 'start' })
-        }
+        })
       },
     },
   ]
@@ -1043,7 +1059,6 @@ export const LeadersGrid = ({
 
   const main = (
     <div className="flex min-w-0 flex-col gap-4">
-      {!isPhone && chartBlock}
       {view === 'table'
         ? tableBlock
         : view === 'cards'
@@ -1055,17 +1070,14 @@ export const LeadersGrid = ({
   )
 
   const sections: ShapeSection[] = [
-    ...(isPhone
-      ? [
-          {
-            id: 'directory-chart',
-            title: 'Where they are',
-            content: chartBlock,
-            open: chartOpen,
-            onOpenChange: setChartOpen,
-          },
-        ]
-      : []),
+    {
+      id: 'directory-chart',
+      title: 'Where they are',
+      summary: 'Listed contributors by country and region',
+      content: chartBlock,
+      open: chartOpen,
+      onOpenChange: setChartOpen,
+    },
   ]
   if (!simEmbed && selectedPersona === 'executive')
     sections.push({

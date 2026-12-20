@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { questionKey } from './askedKey'
-import { PERSONA_STARTING_SUGGESTIONS, STARTING_SUGGESTIONS } from './copy'
+import { EU_BANK_SUGGESTION, PERSONA_STARTING_SUGGESTIONS, STARTING_SUGGESTIONS } from './copy'
 import type { AnswerSuggestion } from './Suggestions'
 
 /**
@@ -109,6 +109,8 @@ export interface SuggestionState {
   choices: readonly ObjectiveChoice[]
   /** The learner's role, with the name the Hub shows for it. */
   role: { id: string; label: string } | null
+  /** The reader's own profile names a bank in the EU. */
+  euBank?: boolean
 }
 
 /** A lesson counts as just finished for this long. */
@@ -316,10 +318,11 @@ function candidates(state: SuggestionState): RankedSuggestion[] {
   }
 
   // the starting questions of the copy deck, so the list is never empty
-  const startingSuggestions =
+  const copyDeck =
     role?.id && role.id in PERSONA_STARTING_SUGGESTIONS
       ? PERSONA_STARTING_SUGGESTIONS[role.id as keyof typeof PERSONA_STARTING_SUGGESTIONS]
       : STARTING_SUGGESTIONS
+  const startingSuggestions = state.euBank ? [EU_BANK_SUGGESTION, ...copyDeck] : copyDeck
   for (const s of startingSuggestions) {
     out.push({
       rule: 6,

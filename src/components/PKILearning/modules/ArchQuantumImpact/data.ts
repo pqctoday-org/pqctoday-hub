@@ -4,7 +4,7 @@ import {
   MEASURED_HANDSHAKE_FACTS,
   formatBytes,
   measuredHandshakeScopeSentence,
-} from '../VPNSSHModule/data/measuredHandshakeFacts'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 
 export const ARCH_GUIDE_DATA: RoleGuideData = {
   roleId: 'architect',

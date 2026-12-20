@@ -290,7 +290,8 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
       } else {
         onSelect(id)
         setIsOpen(false)
-        buttonRef.current?.focus()
+        // The choice may scroll the page (a section picker); taking focus back must not undo that.
+        buttonRef.current?.focus({ preventScroll: true })
       }
     } else {
       handleMenuKeyDown(e)
@@ -358,7 +359,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
                 } else {
                   onSelect('All')
                   setIsOpen(false)
-                  buttonRef.current?.focus()
+                  buttonRef.current?.focus({ preventScroll: true })
                 }
               }}
               onKeyDown={(e) => handleOptionKeyDown(e, 'All')}
@@ -404,7 +405,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
                     } else {
                       onSelect(item.id)
                       setIsOpen(false)
-                      buttonRef.current?.focus()
+                      buttonRef.current?.focus({ preventScroll: true })
                     }
                   }}
                   onKeyDown={(e) => handleOptionKeyDown(e, item.id)}
@@ -465,8 +466,8 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
       aria-controls={isOpen ? listboxId : undefined}
       aria-label={ariaLabel ?? pill}
       className={clsx(
-        'inline-flex h-auto min-h-[32px] max-md:min-h-touch w-auto max-w-full items-center gap-1 rounded-full border-2 border-ink px-3.5 py-1 type-small font-bold text-foreground',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        'inline-flex h-auto min-h-[32px] max-md:min-h-touch w-auto max-w-full items-center gap-1 rounded-[6px] border border-border px-3 py-1 type-small font-semibold text-foreground',
+        'focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         pillChoice ? 'bg-highlight border-highlight-border' : 'bg-card hover:bg-muted/50'
       )}
     >

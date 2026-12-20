@@ -29,7 +29,7 @@ const EXPIRED_ARCHIVE_FILES = new Set([
 ])
 
 const HISTORICAL_TLS_CAPTURE_FILE =
-  'src/components/PKILearning/modules/VPNSSHModule/data/tlsMeasuredSamples.json'
+  'src/components/PKILearning/common/protocolHandshakes/tlsMeasuredSamples.json'
 
 const DER_HEX_FILES = [
   'src/wasm/kmip/wp3DemoCertificate.ts',

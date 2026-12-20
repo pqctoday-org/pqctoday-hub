@@ -50,9 +50,7 @@ describe('PKIWorkshop custom stepper', () => {
       'csr'
     )
     expect(screen.getByRole('button', { name: /Finish/i })).toBeDisabled()
-    expect(
-      screen.getByText(/Complete the six core workshop steps \(Steps 1–6\) to finish/i)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/Complete Steps 1–6 to finish/i)).toBeInTheDocument()
 
     // Completing the 6 required steps (0..5) marks the module completed and enables Finish on Step 8 without requiring Steps 7–8
     act(() => {
@@ -84,5 +82,26 @@ describe('PKIWorkshop custom stepper', () => {
     expect(screen.getByRole('button', { name: /Start over/i })).toHaveFocus()
     expect(useModuleStore.getState().modules['pki-workshop']?.completedSteps ?? []).toEqual([])
     confirmSpy.mockRestore()
+  })
+
+  it('the five-step Playground workshop can be finished: Finish records the last step', () => {
+    render(
+      <EmbedProvider>
+        <MemoryRouter>
+          <PKIWorkshop playgroundMode />
+        </MemoryRouter>
+      </EmbedProvider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Step 5: Revocation/i }))
+    expect(screen.getByRole('button', { name: /Finish/i })).toBeDisabled()
+    expect(screen.getByText(/Complete Steps 1–4 to finish/i)).toBeInTheDocument()
+    act(() => {
+      for (const id of ['csr', 'root-ca', 'sign', 'parse']) {
+        useModuleStore.getState().markStepComplete('pki-workshop', id)
+      }
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Finish/i }))
+    expect(useModuleStore.getState().modules['pki-workshop']?.completedSteps).toContain('revoke')
+    expect(screen.getByRole('button', { name: /Finish/i })).toBeDisabled()
   })
 })

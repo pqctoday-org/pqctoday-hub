@@ -131,7 +131,7 @@ export const FileManager = () => {
           >
             <Trash2 size={12} /> Clear
           </Button>
-          <label className="cursor-pointer text-xs text-primary hover:text-primary/80 flex items-center gap-1 transition-colors">
+          <label className="cursor-pointer text-xs text-primary hover:text-primary-hover flex items-center gap-1 transition-colors">
             <Upload size={12} /> Upload
             <input type="file" className="hidden" multiple onChange={handleFileUpload} />
           </label>

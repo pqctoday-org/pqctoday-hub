@@ -287,16 +287,10 @@ export const SBOM_GROUPS: readonly SbomGroup[] = [
         href: 'https://github.com/rsms/inter',
       },
       {
-        name: 'Fredoka (typeface)',
+        name: 'Newsreader Italic (typeface)',
         license: 'SIL Open Font License 1.1',
-        asset: 'fredoka-font',
-        href: 'https://fonts.google.com/specimen/Fredoka',
-      },
-      {
-        name: 'Nunito (typeface)',
-        license: 'SIL Open Font License 1.1',
-        asset: 'nunito-font',
-        href: 'https://fonts.google.com/specimen/Nunito',
+        asset: 'newsreader-font',
+        href: 'https://fonts.google.com/specimen/Newsreader',
       },
       { name: '@monaco-editor/react (code editor)', pkg: '@monaco-editor/react' },
       {

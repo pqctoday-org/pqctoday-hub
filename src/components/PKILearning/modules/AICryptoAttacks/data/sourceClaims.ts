@@ -818,7 +818,7 @@ export const SOURCE_CLAIMS = {
     extraSourceIds: ['NIST-SP-800-140F', 'ISO-IEC-19790-2025'],
     edition:
       'FIPS 140-3 IG (rev. 3 Dec 2026); SP 800-140F (Mar 2020); ISO/IEC 19790:2025 catalogue',
-    locator: 'FIPS 140-3 IG p.132 §12.A; SP 800-140F §2 p.6; ISO catalogue metadata',
+    locator: 'FIPS 140-3 IG p.136 §12.A; SP 800-140F §2 p.6; ISO catalogue metadata',
     claimStatus: 'demonstrated',
     causalRole: 'not applicable',
     asOfDate: '2026-12-05',

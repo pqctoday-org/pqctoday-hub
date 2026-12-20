@@ -129,7 +129,7 @@ export interface IndustryUseCase {
    * Learn module id (PKILearning ModuleManifest.id) for THIS ROW, e.g.
    * 'healthcare-pqc'. Per row since 2026-09-17: most rows of an industry
    * carry the industry's module, and a row whose topic has an exact module
-   * names it instead (cross-web-tls → tls-basics, it-ssh → vpn-ssh-pqc).
+   * names it instead (cross-web-tls → tls-basics, it-ssh → ssh-pqc).
    * The rollup lists every distinct module, the industry's most common one
    * first, and the tile shows a per-row Learn chip where they differ. Empty
    * when no module honestly covers the row (validated non-empty values only;

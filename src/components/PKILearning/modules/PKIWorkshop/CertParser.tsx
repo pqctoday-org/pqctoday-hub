@@ -727,7 +727,7 @@ d7GcfwCsBbg9jA4hv3kzM6NO9As3wqXyPKjWLBV7cGUO+vvAqg2aqHax4ZY9q2W1
               disabled={isMeasuringChain}
               variant="ghost"
               onClick={loadExampleCert}
-              className="text-sm text-primary hover:text-primary/80 underline mb-2 max-md:min-h-touch"
+              className="text-sm text-primary hover:text-primary-hover underline mb-2 max-md:min-h-touch"
             >
               Or load example certificate
             </Button>

@@ -4,6 +4,8 @@ import { BrandLogo } from '@/components/brand/BrandLogo'
 import { markSimExited } from './simChrome'
 
 /** The start screen's header: one row at every width, down to 320 px. */
+import { SimAssistantButton } from './SimAssistant'
+
 export function SimulationStartBar({ onExit }: { onExit?: () => void }) {
   return (
     <header
@@ -12,6 +14,7 @@ export function SimulationStartBar({ onExit }: { onExit?: () => void }) {
     >
       <BrandLogo variant="emblem" size={32} />
       <div className="min-w-0 flex-1 truncate type-body font-extrabold">PQC Today Sim</div>
+      <SimAssistantButton />
       <Link
         to="/"
         aria-label="Exit to hub"

@@ -10,7 +10,7 @@
       "hello-retry-request",
       "encrypted-client-hello"
     ],
-    "vpn-ssh-pqc": [
+    "vpn-pqc": [
       "ikev2-handshake-overview",
       "pure-ml-kem-ikev2",
       "protocol-size-impact",

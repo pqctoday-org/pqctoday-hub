@@ -552,7 +552,7 @@ export function verifyInventoriedClaim(claim: InventoriedClaim): VerifiedClaimRe
     }
   }
 
-  // 13. VPNSSHModule/data/protocolSizeComparisons.ts
+  // 13. common/protocolHandshakes/protocolSizeComparisons.ts
   if (claim.file.endsWith('protocolSizeComparisons.ts')) {
     const protocolByLine: Record<
       number,

@@ -115,9 +115,15 @@ export interface StartingSuggestion {
 /** The starting questions for the empty drawer (when no persona is selected). */
 export const STARTING_SUGGESTIONS: readonly StartingSuggestion[] = [
   { question: 'What is post-quantum cryptography, in two minutes?', label: 'Understand' },
-  { question: 'Which deadlines apply to banks in the EU?', label: 'Your context' },
+  { question: 'What is harvest now, decrypt later?', label: 'The basics' },
   { question: 'Where do I start learning about PQC?', label: 'Learn' },
 ] as const
+
+/** Offered first among the starting questions when the reader's profile is a bank in the EU. */
+export const EU_BANK_SUGGESTION: StartingSuggestion = {
+  question: 'Which deadlines apply to banks in the EU?',
+  label: 'Your context',
+}
 
 /** Role-specific starting questions for all 8 personas (3 per persona, all verified answerable). */
 export const PERSONA_STARTING_SUGGESTIONS: Record<PersonaId, readonly StartingSuggestion[]> = {

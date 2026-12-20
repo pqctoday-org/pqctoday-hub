@@ -71,7 +71,7 @@ function LibraryViewSkeletonBody({ pathname }: { pathname: string }) {
       </header>
 
       <div className="mt-1 flex items-center gap-1.5 md:hidden" aria-hidden="true">
-        <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-ink bg-card px-3.5 type-small font-bold">
+        <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] border border-border bg-card px-3.5 type-small font-semibold">
           <span>⚙</span>
           <span>Filters</span>
         </span>
@@ -82,7 +82,7 @@ function LibraryViewSkeletonBody({ pathname }: { pathname: string }) {
         {LENS_WORDS.map((w) => (
           <span
             key={w}
-            className="inline-flex min-h-[32px] items-center rounded-full border-2 border-ink bg-card px-3.5 type-small font-bold"
+            className="inline-flex min-h-[32px] items-center rounded-[6px] border border-border bg-card px-3.5 type-small font-semibold"
           >
             {w} ▾
           </span>

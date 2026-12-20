@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
 import { chooseSiteOption } from './helpers/siteDropdown'
+import { openSection } from './fixtures/learnSection'
 
 const entries = ['/playground/hybrid-certs', '/learn/hybrid-crypto?tab=workshop&step=5&sv=2']
 
@@ -118,6 +119,8 @@ for (const width of [1280, 390]) {
       localStorage.setItem('pqc-tour-completed', 'true')
     })
     await page.goto('/learn/tls-basics?tab=learn')
+    // Only the first section is open on arrival.
+    await openSection(page, 'Scaling PQC for HTTPS')
     const explanation = page
       .getByRole('heading', { name: 'Certificate Transparency (RFC 9162)' })
       .locator('..')

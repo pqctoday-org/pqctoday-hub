@@ -58,24 +58,24 @@ describe('which layout the Assistant takes', () => {
 })
 
 describe('the docked drawer width', () => {
-  it('is 520 px at 1,280 px and wider, and 400 px at 1,100 px', () => {
-    setWindow(1280)
-    expect(renderHook(() => useAssistantDrawerWidth()).result.current).toBe(520)
+  it('is 440 px at 1,440 px and wider, and 380 px below', () => {
+    setWindow(1440)
+    expect(renderHook(() => useAssistantDrawerWidth()).result.current).toBe(440)
     setWindow(1100)
-    expect(renderHook(() => useAssistantDrawerWidth()).result.current).toBe(400)
+    expect(renderHook(() => useAssistantDrawerWidth()).result.current).toBe(380)
   })
 
   it("follows the learner's choice, within what the window allows, and a resize", () => {
     setWindow(1440)
     const { result } = renderHook(() => useAssistantDrawerWidth())
-    act(() => useAssistantWidthStore.getState().setWidth(600))
-    expect(result.current).toBe(600)
+    act(() => useAssistantWidthStore.getState().setWidth(540))
+    expect(result.current).toBe(540)
     act(() => {
-      setWindow(1200)
+      setWindow(1100)
       window.dispatchEvent(new Event('resize'))
     })
-    // 1,200 px leaves 560 px at most, so the page keeps 640 px
-    expect(result.current).toBe(560)
+    // 1,100 px leaves 460 px at most, so the page keeps 640 px
+    expect(result.current).toBe(460)
   })
 })
 

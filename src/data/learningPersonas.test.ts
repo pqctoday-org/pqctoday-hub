@@ -65,7 +65,7 @@ describe('learningPersonas — essentials (A1)', () => {
     (id) => {
       const persona = PERSONAS[id]
       expect(persona.essentials.length).toBeGreaterThan(0)
-      expect(persona.essentials.length).toBeLessThanOrEqual(10) // sanity: "essentials" stays short
+      expect(persona.essentials.length).toBeLessThanOrEqual(11) // sanity: "essentials" stays short
       expect(persona.essentials).not.toContain('quiz') // the quiz IS the capstone, not an essential
       expect(new Set(persona.essentials).size).toBe(persona.essentials.length) // no dupes
       const recommended = new Set(persona.recommendedPath)

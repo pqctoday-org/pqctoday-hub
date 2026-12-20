@@ -42,7 +42,7 @@ import {
   ikeProposal,
   type IkeSuite,
 } from './vpn/ikeSuite'
-import { randomPpk } from './vpn/ppk'
+import { ppkBytes, randomPpk } from './vpn/ppk'
 import { VPN_PRESETS, type VpnPreset } from './vpn/presets'
 import { VpnLearnSection } from './VpnLearnSection'
 import { VpnComparisonPanel } from './VpnComparisonPanel'
@@ -69,7 +69,7 @@ import {
   type IKEv2Mode,
   type IKEv2Message,
   type IKEv2Payload,
-} from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+} from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 import {
   strongSwanEngine,
   type StrongSwanLog,
@@ -4077,10 +4077,25 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
                       suite: ikeSuite,
                       initiatorAuth: initiatorAuthAlg,
                       responderAuth: responderAuthAlg,
+                      fragmentation: allowFragmentation,
+                      ppkBytes: ppkOptions
+                        ? Math.min(ppkBytes(clientPpk), ppkBytes(serverPpk))
+                        : undefined,
                     }).map((c) => (
-                      <li key={c.label} data-state={c.ok ? 'match' : 'differs'}>
-                        <span className={c.ok ? 'text-status-success' : 'text-status-warning'}>
-                          {c.ok ? '✓ matches' : '✗ differs'}
+                      <li
+                        key={c.label}
+                        data-state={c.ok === null ? 'not-shown' : c.ok ? 'match' : 'differs'}
+                      >
+                        <span
+                          className={
+                            c.ok === null
+                              ? 'text-muted-foreground'
+                              : c.ok
+                                ? 'text-status-success'
+                                : 'text-status-warning'
+                          }
+                        >
+                          {c.ok === null ? '– not shown here' : c.ok ? '✓ matches' : '✗ differs'}
                         </span>{' '}
                         <span className="text-foreground">{c.label}</span>
                         <span className="text-muted-foreground">: {c.requirement}</span>

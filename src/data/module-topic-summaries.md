@@ -48,11 +48,17 @@
 
 **Sub-topics keywords:** TLS 1.3 RFC 8446, handshake 1-RTT, cipher suites, key exchange, ECDHE ephemeral, forward secrecy, HKDF key schedule, ML-KEM, X25519MLKEM768, ClientHello, ServerHello, certificate verification, Finished message, session keys, mutual TLS mTLS, certificate negotiation, cipher suite simplification, removed RSA key exchange, removed CBC modes, removed renegotiation, PQC certificate chain size, hybrid handshake size, performance overhead.
 
-## vpn-ssh-pqc — VPN/IPsec & SSH
+## vpn-pqc — VPN/IPsec PQC
 
-**Scope.** IKEv2 and SSH key exchange with PQC: hybrid ML-KEM integration, WireGuard Rosenpass protocol, and protocol size comparison. Covers IKEv2 (RFC 7296) KEM payload structure with ML-KEM-768 encapsulation (~1,088 bytes ciphertext vs ~256 bytes RSA), RFC 9370 (Multiple Key Exchanges in IKEv2) for hybrid support, OpenSSH KexAlgorithms negotiation (OpenSSH 9.0+ supports mlkem768x25519-sha256), and Rosenpass post-quantum handshake for WireGuard (adds post-quantum rekeying to classical VPN). Covers IKEv2 handshake size growth (classical ~800 bytes → hybrid ~2,200 bytes), SSH handshake growth (classical ~200 bytes → hybrid ~4,500 bytes), and vendor roadmaps (strongSwan, libreswan, OpenVPN). Out of scope: IPsec protocol mechanics beyond key exchange, WireGuard cryptography details, and SSH protocol layers below key exchange.
+**Scope.** Covers post-quantum IPsec/IKEv2, WireGuard, and OpenVPN. Explains IKE_SA_INIT, IKE_INTERMEDIATE (RFC 9242), and RFC 9370 multiple key exchanges, plus IKE_SA_INIT MTU limits for pure ML-KEM-768/1024 over UDP without RFC 7383 fragmentation. Covers post-quantum pre-shared keys (RFC 8784 and RFC 9867), CREATE_CHILD_SA and IKE_FOLLOWUP_KE rekeying, downgrade prevention (draft-ietf-ipsecme-ikev2-downgrade-prevention-08), and ML-DSA/SLH-DSA/composite authentication (IKE_AUTH). Details draft-guthrie-cnsa2-ipsec-profile-06 (8 December 2026) and NSA FAQ/advisory milestones. Compares handshake sizes (IKEv2 1,400 B classical to 3,784 B hybrid; WireGuard 240 B plus Rosenpass 2,464 B) and vendor support (strongSwan, Libreswan, Cisco, Fortinet, Check Point, Palo Alto, Cloudflare, Mullvad, OpenVPN 2.7).
 
-**Sub-topics keywords:** IKEv2 internet key exchange, IPsec VPN, ML-KEM key encapsulation, RFC 9370 multiple key exchanges, hybrid key exchange, SSH key exchange algorithm, OpenSSH, ml-kem768x25519, WireGuard Rosenpass, post-quantum rekeying, KEM encapsulation, handshake size, CFD data size, strongSwan, libreswan, OpenVPN, X25519, P-256, client authentication, server authentication, perfect forward secrecy.
+**Sub-topics keywords:** VPN PQC, IPsec, IKEv2, RFC 9370, RFC 7383, RFC 8784, RFC 9867, IKE_INTERMEDIATE, ML-KEM-1024, ML-DSA-87, CNSA 2.0 IPsec profile, PPK, rekeying, downgrade prevention, WireGuard, Rosenpass, OpenVPN, strongSwan, Libreswan.
+
+## ssh-pqc — SSH PQC
+
+**Scope.** Covers post-quantum SSH key exchange, authentication, and deployment. Explains OpenSSH hybrid defaults (mlkem768x25519-sha256 in 10.0, April 2025; sntrup761x25519-sha512 in 9.0, April 2022), WarnWeakCrypto, and OpenSSH 10.6p2 (November 2026) with ssh-mldsa44-ed25519 keys (1,344 B public key, 2,484 B signature) and CA certificates. Covers RFC 9941, RFC 10042, draft-harrison-sshm-mlkem-04, draft-sfluhrer-ssh-mldsa-08, and draft-ietf-sshm-composite-sigs-01. Contrasts draft-becker-cnsa2-ssh-profile-08 (3 December 2026, requiring mlkem1024-sha384 alone and ssh-mldsa-87) with OpenSSH defaults and NSA FAQ/advisory milestones. Covers handshake byte growth (984 B classical to 3,296 B hybrid over TCP), PuTTY, WinSCP, GitHub, AWS Transfer Family, and ANSSI-FT-116.
+
+**Sub-topics keywords:** SSH PQC, OpenSSH 10.6p2, mlkem768x25519-sha256, sntrup761x25519-sha512, mlkem1024-sha384, ssh-mldsa-87, ssh-mldsa44-ed25519, RFC 9941, RFC 10042, CNSA 2.0 SSH profile, SSH certificates, WarnWeakCrypto, ANSSI-FT-116, ssh_config, sshd_config.
 
 ## email-signing — Email & Document Signing
 

@@ -28,6 +28,13 @@ describe('routeEmbedsCrossOriginVideo', () => {
       '/learn/arch-quantum-impact',
       '/learn/homomorphic-encryption',
       '/learn/pqc-hw-acceleration',
+      '/learn/ssh-pqc',
+      '/learn/crypto-agility',
+      '/learn/standards-bodies',
+      '/learn/ai-crypto-attacks',
+      '/learn/compliance-strategy',
+      '/learn/migration-program',
+      '/learn/hsm-pqc',
     ]) {
       expect({ p, embeds: routeEmbedsCrossOriginVideo(p) }).toEqual({ p, embeds: true })
     }
@@ -37,7 +44,7 @@ describe('routeEmbedsCrossOriginVideo', () => {
       '/learn/qkd',
       '/learn/entropy-randomness',
       '/learn/5g-security',
-      '/learn/vpn-ssh-pqc',
+      '/learn/vpn-pqc',
       '/playground',
       '/embed/learn/pki-workshop',
     ]) {
@@ -56,7 +63,7 @@ describe('routeNeedsCrossOriginIsolation', () => {
       '/simulation',
       '/dev-gate/p11-shim',
       '/learn/5g-security',
-      '/learn/vpn-ssh-pqc/',
+      '/learn/vpn-pqc/',
     ])
       expect({ p, needs: routeNeedsCrossOriginIsolation(p) }).toEqual({ p, needs: true })
     for (const p of [

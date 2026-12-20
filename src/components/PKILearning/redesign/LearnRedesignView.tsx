@@ -247,7 +247,14 @@ export const LearnRedesignView = () => {
     lensBar
   )
 
-  const header = isEmbed ? null : (
+  // My work leads with the reader's own progress, not with the catalogue's introduction and quiz.
+  const header = isEmbed ? null : tab === 'my-work' ? (
+    <PageHeader
+      title="My work"
+      titleClassName="page-title"
+      summary="Your progress, saved notes and outputs in one place."
+    />
+  ) : (
     <PageHeader
       title="Learn"
       titleClassName="page-title"

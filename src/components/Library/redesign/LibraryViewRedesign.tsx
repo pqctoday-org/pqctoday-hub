@@ -261,7 +261,18 @@ export function LibraryViewRedesign({
   // The list is narrowed to the reader's chosen role (shown in the Role pill) unless ?prefs=off.
   const prefsOff = params.get('prefs') === 'off'
   const viewParam = params.get('view')
-  const view: ViewMode = viewParam === 'table' ? 'table' : viewParam === 'cards' ? 'cards' : 'rows'
+  const view: ViewMode = useMemo(() => {
+    if (viewParam === 'table') return 'table'
+    if (viewParam === 'cards') return 'cards'
+    if (viewParam === 'rows') return 'rows'
+    try {
+      const saved = localStorage.getItem('pqc-dir-view:library')
+      if (saved === 'table' || saved === 'cards' || saved === 'rows') return saved
+    } catch {
+      /* ignore */
+    }
+    return 'rows'
+  }, [viewParam])
   const sortExplicit = params.get('sort') !== null
   // A search is ranked by match quality ("Best match") unless the reader chose a
   // sort; 'relevance' has nothing to rank without a query, so it reads as the
@@ -1146,11 +1157,24 @@ export function LibraryViewRedesign({
   // View tools (sort, the view switch, Advanced search) have their own look, not the filter pills'.
   const documentsTools = (
     <>
+      {displayedItems.length < libraryData.length && (
+        <span className="type-small text-muted-foreground">
+          {displayedItems.length.toLocaleString('en-GB')} of{' '}
+          {libraryData.length.toLocaleString('en-GB')} in catalogue
+        </span>
+      )}
       <SortControl value={sortBy} onChange={(s) => setParam('sort', s)} options={sortOptions} />
       <ViewSwitch
         options={viewChoices}
         value={view}
-        onChange={(v) => setParam('view', v === 'rows' ? null : v)}
+        onChange={(v) => {
+          try {
+            localStorage.setItem('pqc-dir-view:library', v)
+          } catch {
+            /* ignore */
+          }
+          setParam('view', v === 'rows' ? null : v)
+        }}
       />
       <ViewToggle
         label="Advanced search"

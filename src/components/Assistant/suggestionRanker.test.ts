@@ -46,6 +46,14 @@ const FULL: SuggestionState = {
   role: { id: 'architect', label: 'Security Architect' },
 }
 
+describe('the starting questions', () => {
+  const EU = 'Which deadlines apply to banks in the EU?'
+  it('offer the EU bank question only to a reader whose profile is a bank in the EU', () => {
+    expect(questionsOf(EMPTY)).not.toContain(EU)
+    expect(questionsOf({ ...EMPTY, euBank: true })[0]).toBe(EU)
+  })
+})
+
 describe('rule 1: what the learner just read, finished or is viewing', () => {
   it('offers a question about the lesson just finished', () => {
     const [main] = rankSuggestions({ ...EMPTY, finished: { ...PKI, at: NOW - 1000 } })

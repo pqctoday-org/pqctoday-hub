@@ -539,7 +539,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
                   update signing, and industrial control system migration, see the{' '}
                   <Link
                     to="/learn/iot-pqc"
-                    className="text-primary hover:text-primary/80 transition-colors font-medium"
+                    className="text-primary hover:text-primary-hover transition-colors font-medium"
                   >
                     IoT &amp; Embedded Device PQC
                   </Link>{' '}

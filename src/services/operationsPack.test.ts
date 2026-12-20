@@ -71,7 +71,7 @@ describe('operations pack', () => {
       } else if (path.startsWith('/playground/')) {
         expect(playgroundIds.has(path.replace('/playground/', '')), path).toBe(true)
       } else {
-        expect([OPERATIONS_PACK_PANEL_PATH, '/learn/vpn-ssh-pqc']).toContain(path)
+        expect([OPERATIONS_PACK_PANEL_PATH, '/learn/ssh-pqc']).toContain(path)
       }
     }
   })
@@ -91,7 +91,7 @@ describe('operations pack', () => {
         doc({
           id: 'a',
           type: 'protocol-config',
-          moduleId: 'vpn-ssh-pqc:ssh-config:sshd_config:hybrid',
+          moduleId: 'ssh-pqc:ssh-config:sshd_config:hybrid',
           title: 'OpenSSH server (Hybrid)',
           data: '# Configuration: OpenSSH',
           updatedAt: Date.parse('2026-10-03T00:00:00Z'),
@@ -179,7 +179,7 @@ describe('tables to CSV', () => {
       documents: [
         doc({
           type: 'protocol-config',
-          moduleId: 'vpn-ssh-pqc:ssh-config:sshd_config:hybrid',
+          moduleId: 'ssh-pqc:ssh-config:sshd_config:hybrid',
           data: `# Configuration: OpenSSH\n\n\`\`\`\n${config}\n\`\`\`\n`,
         }),
       ],

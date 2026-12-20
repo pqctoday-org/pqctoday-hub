@@ -16,6 +16,7 @@ export const NICE_STATEMENT_TEXT: Readonly<Record<string, string>> = {
   K0701: 'Knowledge of data backup and recovery policies and procedures',
   K0709: 'Knowledge of business continuity and disaster recovery (BCDR) policies and procedures',
   K0710: 'Knowledge of enterprise cybersecurity architecture principles and practices',
+  K0715: 'Knowledge of resiliency and redundancy principles and practices',
   K0728: 'Knowledge of Confidentiality, Integrity and Availability (CIA) principles and practices',
   K0729: 'Knowledge of non-repudiation principles and practices',
   K0731: 'Knowledge of systems security engineering (SSE) principles and practices',
@@ -65,7 +66,6 @@ export const NICE_STATEMENT_TEXT: Readonly<Record<string, string>> = {
     'Knowledge of Confidentiality, Integrity, Availability, Authenticity, and Non-repudiation (CIAAN) principles and practices',
   K1145: 'Knowledge of data encryption practices and principles',
   K1147: 'Knowledge of data integrity principles and practices',
-  K1203: 'Knowledge of Public Key Infrastructure (PKI) libraries',
   K1225: 'Knowledge of system life cycles',
   K1239: 'Knowledge of certificate management principles and practices',
   K1277: 'Knowledge of cyber resiliency goals and objectives',
@@ -87,7 +87,6 @@ export const NICE_STATEMENT_TEXT: Readonly<Record<string, string>> = {
   K1371: 'Knowledge of continuous delivery processes and procedures',
   K1374: 'Knowledge of security best practices for open source software',
   K1375: 'Knowledge of load balancing tools and techniques',
-  K1376: 'Knowledge of software modularity principles and practices',
   K1377: 'Knowledge of traceability principles and practices',
   K1378: 'Knowledge of NIST post-quantum cryptography standards',
   K1380: 'Knowledge of randomness and random bit generators (RBGs)',
@@ -137,8 +136,6 @@ export const NICE_STATEMENT_TEXT: Readonly<Record<string, string>> = {
   S0880: 'Skill in performing security architecture analysis',
   S0882: 'Skill in performing static analysis',
   S0883: 'Skill in performing static code analysis',
-  S0920:
-    'Skill in establishing segmentation of system assets based on criticality and trustworthiness',
   S0923:
     'Skill in communicating at varying levels of technical detail with stakeholders of various backgrounds',
   S0927: 'Skill in defining contingency plans',

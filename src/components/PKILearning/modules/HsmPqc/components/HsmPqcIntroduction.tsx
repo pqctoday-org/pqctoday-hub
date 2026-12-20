@@ -1093,7 +1093,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               If a vendor has publicly documented that a module mitigates a specific attack, FIPS
               140-3 IG 12.A makes the lab address that claim:
             </p>
-            <LabQuote source="FIPS 140-3 IG 12.A, Resolution, p. 132">
+            <LabQuote source="FIPS 140-3 IG 12.A, Resolution, p. 136">
               If a cryptographic module has been purposely designed, built and publicly documented
               to mitigate one or more specific attacks, this section is applicable and AS12.01
               through AS12.04 (as applicable) shall be addressed regardless if the vendor of the
@@ -1310,7 +1310,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 XMSS, XMSS^MT or HSS (NIST&apos;s ACVP specification list, October 2026). The FIPS
                 140-3 Implementation Guidance (IG) C.N, last modified September 2024, says the same:
               </p>
-              <LabQuote source="IG C.N, Background, p. 169">
+              <LabQuote source="IG C.N, Background, p. 173">
                 CAVP tests are undergoing development with testing available for LMS but not yet for
                 XMSS, HSS, or XMSSMT.
               </LabQuote>

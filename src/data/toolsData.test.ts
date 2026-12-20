@@ -368,6 +368,7 @@ const PATCHED_4250 = [
 
 // Simulators changed in release 4.251.0 (AES-256-GCM tunnel, OpenSSH 10.6p2), one patch revision each.
 const PATCHED_4251 = ['vpn-sim', 'pqc-ssh-sim']
+const PATCHED_4252 = ['vpn-sim', 'pqc-ssh-sim']
 
 // Sandbox scenarios whose text was reworded on purpose in release 4.229.0 (owner-approved): the JWT
 // scenario states its sizes in KiB and says it compares the token size against the header limits.
@@ -447,6 +448,13 @@ describe('the move changed nothing a page shows', () => {
         // 18 Dec 2026: the JWT tool and its sandbox twin move to the Tokens & APIs group.
         if (tool.id === 'api-security-jwt' || tool.id === 'sbx-api-security-jwt')
           tool.category = 'Tokens & APIs'
+        // 20 Dec 2026: the VPN/IPsec & SSH lesson became two lessons, so each simulator opens its own.
+        if (tool.id === 'vpn-sim') {
+          tool.moduleLink = '/learn/vpn-pqc'
+        }
+        if (tool.id === 'pqc-ssh-sim') {
+          tool.moduleLink = '/learn/ssh-pqc'
+        }
         // 18 Dec 2026: the HSM capacity tool's home lesson is the HSM lesson.
         if (tool.id === 'hsm-capacity') tool.moduleLink = '/learn/hsm-pqc'
         if (PATCHED_4250.includes(tool.id)) {
@@ -454,6 +462,10 @@ describe('the move changed nothing a page shows', () => {
           tool.version = `${major}.${minor}.${patch + 1}`
         }
         if (PATCHED_4251.includes(tool.id)) {
+          const [major, minor, patch] = tool.version.split('.').map(Number)
+          tool.version = `${major}.${minor}.${patch + 1}`
+        }
+        if (PATCHED_4252.includes(tool.id)) {
           const [major, minor, patch] = tool.version.split('.').map(Number)
           tool.version = `${major}.${minor}.${patch + 1}`
         }
@@ -608,6 +620,13 @@ describe('the move changed nothing a page shows', () => {
     if (key === 'categories') {
       const list = snapshot as string[]
       list.splice(list.indexOf('OpenSSL Studio') + 1, 0, 'Tokens & APIs')
+    }
+    if (key === 'toolsByModuleId' || key === 'toolByModuleId') {
+      // 20 Dec 2026: the two simulators of the former VPN/IPsec & SSH lesson, one for each new lesson.
+      const entries = snapshot as [string, unknown][]
+      const at = entries.findIndex(([id]) => id === 'vpn-ssh-pqc')
+      const one = (id: string) => (key === 'toolsByModuleId' ? [id] : id)
+      entries.splice(at, 1, ['vpn-pqc', one('vpn-sim')], ['ssh-pqc', one('pqc-ssh-sim')])
     }
     if (key === 'toolsByModuleId')
       for (const entry of snapshot as [string, string[]][])

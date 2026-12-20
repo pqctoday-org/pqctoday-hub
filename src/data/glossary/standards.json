@@ -257,7 +257,7 @@
     "relatedModule": "/library?ref=RFC 9370",
     "complexity": "advanced",
     "category": "standard",
-    "module_ids": "vpn-ssh-pqc"
+    "module_ids": "vpn-pqc"
   },
   {
     "id": "rfc-9881",

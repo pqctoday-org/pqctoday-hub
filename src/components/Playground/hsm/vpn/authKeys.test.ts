@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { IKE_AUTH_SK_BYTES } from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+import { IKE_AUTH_SK_BYTES } from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 import {
   authKeyLabel,
   COMPOSITE_VARIANTS,

@@ -43,8 +43,9 @@ for (const width of [1280, 390]) {
     await expect(
       page.getByText(/Educational planning exercise — not a readiness or compliance assessment/i)
     ).toBeVisible()
-    const add = page.getByRole('button', { name: 'Add TLS key exchange to plan', exact: true })
-    await expect(add).toHaveText('Add to plan')
+    // The opened area adds itself without a product ("Add area only"); a product adds its area too.
+    const add = page.getByRole('button', { name: 'Add area only: TLS key exchange', exact: true })
+    await expect(add).toHaveText('Add area only')
     await add.click()
     const inPlan = page.getByRole('button', {
       name: 'Remove TLS key exchange from plan',

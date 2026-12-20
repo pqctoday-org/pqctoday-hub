@@ -14,7 +14,7 @@ interface EvidencePanelProps {
   label: string
 }
 
-const FILE_LINK = 'text-primary underline underline-offset-2 hover:text-primary/80 break-all'
+const FILE_LINK = 'text-primary underline underline-offset-2 hover:text-primary-hover break-all'
 
 /**
  * Results panel behind an evidence badge: a short summary, a small key-numbers table and,

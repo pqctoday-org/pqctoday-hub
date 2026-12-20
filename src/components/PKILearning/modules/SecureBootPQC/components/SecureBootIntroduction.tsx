@@ -409,7 +409,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               specification list, October 2026). The FIPS 140-3 Implementation Guidance (IG) C.N,
               last modified September 2024, describes the same state:
             </p>
-            <LabQuote source="IG C.N, Background, p. 169">
+            <LabQuote source="IG C.N, Background, p. 173">
               CAVP tests are undergoing development with testing available for LMS but not yet for
               XMSS, HSS, or XMSSMT.
             </LabQuote>
@@ -434,7 +434,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             <p className="text-xs text-muted-foreground">
               That rule is for key generation and signing only. For a module that only verifies:
             </p>
-            <LabQuote source="IG C.N, Resolution 1, p. 170">
+            <LabQuote source="IG C.N, Resolution 1, p. 174">
               Modules that only support signature verification need to comply with requirements from
               section 8.2 of SP 800-208, but do not need to meet requirements from section 8.1.
             </LabQuote>
@@ -519,31 +519,31 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             </h4>
             <p className="text-xs text-muted-foreground">
               A signer or verifier that is a FIPS 140-3 module also runs self-tests (CASTs). IG
-              10.3.A (last modified 19 August 2026) sets the timing and the content:
+              10.3.A (last modified 20 November 2026) sets the timing and the content:
             </p>
-            <LabQuote source="IG 10.3.A, p. 103">
+            <LabQuote source="IG 10.3.A, p. 107">
               The requirements of this IG apply prior to the first operational use of the
               cryptographic algorithm.
             </LabQuote>
             <p className="text-xs text-muted-foreground">
               For a signer (XMSS has the same wording as LMS):
             </p>
-            <LabQuote source="IG 10.3.A, item 5, p. 106">
+            <LabQuote source="IG 10.3.A, item 5, p. 110">
               If the module implements LMS signature generation then it shall also implement key
               generation and shall have CASTs for both LMS signature generation and key generation.
             </LabQuote>
             <p className="text-xs text-muted-foreground">For a verifier:</p>
-            <LabQuote source="IG 10.3.A, item 5, p. 106">
+            <LabQuote source="IG 10.3.A, item 5, p. 110">
               If the module implements signature verification for LMS, it shall have a CAST for it.
             </LabQuote>
-            <LabQuote source="IG 10.3.A, item 15, p. 111">
+            <LabQuote source="IG 10.3.A, item 15, p. 115">
               if the module implements digital signature verification, the module shall have an
               ML-DSA digital signature verification CAST.
             </LabQuote>
             <p className="text-xs text-muted-foreground">
               For the hash-based schemes the size of the tree sets the testing effort:
             </p>
-            <LabQuote source="IG 10.3.A, item 5, Note 5, p. 106">
+            <LabQuote source="IG 10.3.A, item 5, Note 5, p. 110">
               it is sufficient that the CASTs exercise the smallest (or any other single) parameter
               set (e.g., a single table row with the lowest height trees) supported by the module to
               provide assurance that the algorithm is operating correctly.
@@ -552,7 +552,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               Every generated key pair also gets a pairwise consistency test (PCT), which for SP
               800-208 key pairs may be limited:
             </p>
-            <LabQuote source="IG 10.3.A, Additional Comment 1, p. 116">
+            <LabQuote source="IG 10.3.A, Additional Comment 1, p. 120">
               may be limited to confirming the same key identifier (I in the case of LMS, SEED in
               the case of XMSS and PK.SEED for SLH-DSA) is shared by the resulting public and
               private key following generation.
@@ -560,14 +560,14 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             <p className="text-xs text-muted-foreground">
               For ML-DSA keys rebuilt from a stored seed:
             </p>
-            <LabQuote source="IG 10.3.A, Additional Comment 1, p. 116">
+            <LabQuote source="IG 10.3.A, Additional Comment 1, p. 120">
               Subsequent generations of the key pair from the stored seed are considered a
               reconstitution of the key pair and a PCT is not required.
             </LabQuote>
             <p className="text-xs text-muted-foreground">
               Module type. SP 800-208 asks for a hardware module. IG C.N Resolution 9 reads:
             </p>
-            <LabQuote source="IG C.N, Resolution 9, pp. 171-172">
+            <LabQuote source="IG C.N, Resolution 9, pp. 175-176">
               Provided the hardware components of any FIPS 140-3 certified module satisfies the
               latter two requirements, it is not required that modules are module type:
               &lsquo;hardware&rsquo; and may separately include modules of type
@@ -593,7 +593,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <strong>It covers the module the lab tested.</strong> A module claiming SP 800-208 has
               to meet its Section 8 conformance requirements:
             </p>
-            <LabQuote source="IG 10.3.A, item 5, Note 8, p. 107">
+            <LabQuote source="IG 10.3.A, item 5, Note 8, p. 111">
               Modules claiming compliance with SP 800-208 and use of the approved security functions
               described therein shall meet, and make clear in the documentation, the conformance
               requirements noted in Section 8 of the standard including, but not limited to, the
@@ -607,7 +607,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               The entropy source for any approved random bit generator used in the implementation
               shall be located inside the cryptographic module&apos;s physical boundary.
             </LabQuote>
-            <LabQuote source="IG C.N, Resolution 3, p. 170">
+            <LabQuote source="IG C.N, Resolution 3, p. 174">
               In addition to the prohibition of the export of private keys, this resolution extends
               this to include the prohibition of the import of private key material for use with an
               approved HBS service, including the prohibition of importing private keys as a restore
@@ -616,11 +616,11 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             <p className="text-xs text-muted-foreground">
               The lab checks the one-time-key rule by testing, not by paperwork alone:
             </p>
-            <LabQuote source="IG C.N, Resolution 12, p. 172">
+            <LabQuote source="IG C.N, Resolution 12, p. 176">
               Documentation review in isolation is not sufficient to confirm compliance with these
               requirements.
             </LabQuote>
-            <LabQuote source="IG C.N, Resolution 12 (m), p. 173">
+            <LabQuote source="IG C.N, Resolution 12 (m), p. 177">
               the tester shall confirm they verified the module prevents the use of an OTS key to
               generate a digital signature more than one time.
             </LabQuote>
@@ -636,7 +636,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <li>
                 Anything outside the module boundary. For a signature scheme split across
                 components:
-                <LabQuote source="IG 10.3.A, item 5, Note 7, p. 107">
+                <LabQuote source="IG 10.3.A, item 5, Note 7, p. 111">
                   If the module is part of a distributed signature scheme per Section 7 of SP
                   800-208, the CASTs described above only apply to the functionality implemented
                   within the module&apos;s boundary.

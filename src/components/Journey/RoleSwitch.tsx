@@ -175,7 +175,7 @@ export function RoleSwitchNotice() {
     <div
       role="status"
       data-testid="role-switch-notice"
-      className="rounded-2xl border-2 border-ink bg-highlight px-4 py-3 text-heading"
+      className="rounded-[6px] border border-highlight-border bg-highlight px-4 py-3 text-heading"
     >
       <p className="font-bold">Now viewing as {roleLabel(note.to)}.</p>
       <p className="mt-1 text-sm">

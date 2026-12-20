@@ -30,6 +30,8 @@ import { Button } from '@/components/ui/button'
 
 import { SshComparisonPanel } from './SshComparisonPanel'
 import { SshLearnSection } from './SshLearnSection'
+import type { SshPreset } from './ssh/cnsaProfile'
+import { SshCnsaChecklist } from './ssh/SshCnsaChecklist'
 import {
   sshEngine,
   SSH_KEX_OPTIONS,
@@ -87,7 +89,12 @@ const isModeledHostKey = (id: string): id is SshHostKeyAlg =>
 const SSH_OUTPUT_TABS = ['run-log', 'wire-packets', 'config'] as const
 type SshOutputTab = (typeof SSH_OUTPUT_TABS)[number]
 
-export function SshSimulationPanel() {
+interface SshSimulationPanelProps {
+  /** Opens with a lesson exercise's option set. */
+  initialPreset?: SshPreset
+}
+
+export function SshSimulationPanel({ initialPreset }: SshSimulationPanelProps = {}) {
   const { moduleRef, hSessionRef, isReady, autoInit } = useHsmContext()
 
   const runGeneration = useRef(0)
@@ -99,7 +106,10 @@ export function SshSimulationPanel() {
     PANEL_KEX_OPTIONS.map((o) => o.id),
     'mlkem768x25519-sha256',
     {
-      start: readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshPanelKex | undefined,
+      start:
+        initialPreset === 'cnsa2'
+          ? (SSH_CNSA2_PRESET.kex as SshPanelKex)
+          : (readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshPanelKex | undefined),
       aliases: SSH_KEX_LEGACY_IDS,
     }
   )
@@ -109,7 +119,9 @@ export function SshSimulationPanel() {
     SSH_OUTPUT_TABS,
     'run-log'
   )
-  const [pqcHostKey, setPqcHostKey] = useState<SshPanelHostKey>('ssh-mldsa-65')
+  const [pqcHostKey, setPqcHostKey] = useState<SshPanelHostKey>(
+    initialPreset === 'cnsa2' ? SSH_CNSA2_PRESET.hostKey : 'ssh-mldsa-65'
+  )
   const [classicalResult, setClassicalResult] = useState<SshHandshakeResult | undefined>()
   const [pqcResult, setPqcResult] = useState<SshHandshakeResult | undefined>()
   const [logs, setLogs] = useState<LogEntry[]>([])
@@ -318,7 +330,7 @@ export function SshSimulationPanel() {
             message sizes. The result panels identify the retained run type.
           </p>
         </div>
-        <Link to="/learn/vpn-ssh-pqc">
+        <Link to="/learn/ssh-pqc">
           <Button variant="ghost" size="sm" className="shrink-0">
             <BookOpen className="w-4 h-4 mr-1" />
             Learn
@@ -365,11 +377,7 @@ export function SshSimulationPanel() {
           >
             Use the CNSA 2.0 profile choices
           </RoleButton>
-          <p className="type-small text-muted-foreground">
-            The CNSA 2.0 profile for SSH (draft-becker-cnsa2-ssh-profile, with the RFC Editor)
-            requires mlkem1024-sha384 as the only key exchange, ML-DSA-87 for host and user keys,
-            and AES-256-GCM. This run is modeled and does not cover the session cipher.
-          </p>
+          <SshCnsaChecklist kex={pqcKex} hostKey={pqcHostKey} />
         </div>
 
         <div className="space-y-1.5">
@@ -547,7 +555,7 @@ export function SshSimulationPanel() {
               href={hybridPqPart.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-primary underline hover:text-primary/80 flex items-center gap-0.5 w-fit"
+              className="text-xs text-primary underline hover:text-primary-hover flex items-center gap-0.5 w-fit"
             >
               {hybridPqPart.rfc} (Informational) <ExternalLink size={9} />
             </a>

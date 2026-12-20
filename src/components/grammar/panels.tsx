@@ -38,12 +38,12 @@ export function FramePanel({ label, children, className, as = 'div', dataAttrs }
       data-frame-panel={label ?? ''}
       padding="none"
       className={cn(
-        'flex min-w-0 flex-col gap-2 border-[1.5px] px-3 py-3 shadow-none md:px-3.5',
+        'flex min-w-0 flex-col gap-2 border border-border px-3 py-3 shadow-none md:px-3.5',
         className
       )}
       {...dataAttrs}
     >
-      {label && <p className="type-eyebrow text-heading">{label}</p>}
+      {label && <p className="type-eyebrow">{label}</p>}
       {children}
     </StickerCard>
   )
@@ -125,7 +125,11 @@ export interface ChoiceRowsProps {
  */
 export function ChoiceRows({ options, value, onChange, label, className }: ChoiceRowsProps) {
   return (
-    <ul aria-label={label} className={cn('flex flex-col gap-1.5', className)} data-choice-rows>
+    <ul
+      aria-label={label}
+      className={cn('flex flex-col border-t border-border', className)}
+      data-choice-rows
+    >
       {options.map((o) => {
         const chosen = o.value === value
         return (
@@ -139,11 +143,11 @@ export function ChoiceRows({ options, value, onChange, label, className }: Choic
               data-testid={o.testId}
               onClick={() => onChange(o.value)}
               className={cn(
-                'flex min-h-[36px] w-full items-center gap-2 rounded-2xl border bg-card px-3 py-1.5 text-left type-small font-bold text-foreground max-md:min-h-touch',
-                'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                'flex min-h-[38px] w-full items-center gap-2 rounded-none border-0 border-b border-border px-3 py-2 text-left type-small text-foreground transition-colors duration-120 max-md:min-h-touch',
+                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                 chosen
-                  ? 'border-2 border-highlight-border bg-highlight'
-                  : 'border-border hover:bg-muted'
+                  ? 'border-l-[3px] border-l-highlight-border bg-highlight font-semibold'
+                  : 'border-l-[3px] border-l-transparent bg-transparent font-normal hover:bg-muted/50'
               )}
             >
               {o.label}
@@ -167,7 +171,7 @@ export function MonoBox({ as = 'div', className, children, ...props }: MonoBoxPr
     as,
     {
       className: cn(
-        'type-code whitespace-pre-wrap break-words rounded-2xl bg-muted px-3 py-2.5 text-foreground',
+        'type-code whitespace-pre-wrap break-words rounded-[6px] border border-border/60 bg-muted px-3 py-2.5 text-foreground',
         className
       ),
       ...props,
@@ -200,7 +204,7 @@ export function OutputPane({
   const has = children !== undefined && children !== null && children !== false
   return (
     <section aria-labelledby={id} className={cn('flex min-w-0 flex-col gap-1.5', className)}>
-      <p id={id} className="type-eyebrow text-heading">
+      <p id={id} className="type-eyebrow">
         {label}
       </p>
       <MonoBox

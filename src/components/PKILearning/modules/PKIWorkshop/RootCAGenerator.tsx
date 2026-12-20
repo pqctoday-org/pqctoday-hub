@@ -903,7 +903,7 @@ x509_extensions = v3_ca
                     variant="ghost"
                     type="button"
                     onClick={handleShowProfileInfo}
-                    className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors max-md:min-h-touch"
+                    className="flex items-center gap-1 text-xs text-primary hover:text-primary-hover transition-colors max-md:min-h-touch"
                   >
                     <Info size={16} />
                     Info

@@ -65,10 +65,8 @@ export function SegmentedControl({
       aria-labelledby={labelledBy}
       data-segmented
       className={cn(
-        'inline-flex max-w-full flex-wrap self-start overflow-hidden',
-        tool
-          ? 'rounded-full border border-border bg-muted'
-          : 'rounded-xl border-[1.5px] border-ink',
+        'inline-flex max-w-full flex-wrap self-start overflow-hidden rounded-[6px] border border-border',
+        tool ? 'bg-muted' : 'bg-card',
         className
       )}
     >
@@ -95,19 +93,19 @@ export function SegmentedControl({
               e.preventDefault()
             }}
             className={cn(
-              'inline-flex items-center justify-center gap-1.5 font-bold transition-colors max-md:min-h-touch disabled:cursor-not-allowed disabled:opacity-50',
+              'inline-flex items-center justify-center gap-1.5 font-semibold transition-colors duration-120 max-md:min-h-touch disabled:cursor-not-allowed disabled:opacity-50',
               tool
-                ? 'min-h-[30px] px-3 py-1 text-[12px]'
-                : 'min-h-[34px] border-r border-border px-[11px] py-1.5 text-[12.5px] last:border-r-0',
-              'focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-ring focus-visible:-outline-offset-3',
-              checked &&
-                !tool &&
-                'bg-highlight text-foreground shadow-[inset_0_-3px_0_hsl(var(--highlight-border))]',
+                ? 'min-h-[32px] border-r border-border px-3 py-1 text-[12px] last:border-r-0'
+                : 'min-h-[36px] border-r border-border px-3 py-1.5 text-[13px] last:border-r-0',
+              'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:-outline-offset-2',
+              checked && !tool && 'bg-primary text-primary-foreground font-bold',
               checked &&
                 tool &&
-                'bg-card text-foreground shadow-[inset_0_-2px_0_hsl(var(--highlight-border))]',
+                'bg-card text-foreground font-bold shadow-[inset_0_-2px_0_hsl(var(--highlight-border))]',
               !checked &&
-                (tool ? 'text-fg2 hover:bg-muted-strong' : 'bg-card text-fg2 hover:bg-muted-strong')
+                (tool
+                  ? 'text-muted-foreground hover:bg-card/60 hover:text-foreground'
+                  : 'bg-card text-muted-foreground hover:bg-muted hover:text-foreground')
             )}
           >
             {o.label}

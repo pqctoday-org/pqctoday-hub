@@ -3,9 +3,9 @@ import React, { useMemo } from 'react'
 import { useVpnPacketStore } from '@/store/useVpnPacketStore'
 import { EXCHANGE_TYPE } from '@/utils/isakmp'
 import { Circle, CircleDot } from 'lucide-react'
-import { IKE_V2_EXCHANGES } from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+import { IKE_V2_EXCHANGES } from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 
-/** Mirrors IKEv2Mode in @/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants. */
+/** Mirrors IKEv2Mode in @/components/PKILearning/common/protocolHandshakes/ikev2Constants. */
 export type ScorecardKeMode = 'classical' | 'hybrid' | 'pure-pqc'
 
 interface VpnScorecardProps {

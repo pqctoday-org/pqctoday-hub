@@ -144,10 +144,9 @@ export const AssessWizardScreen: React.FC<AssessWizardScreenProps> = ({
       step={
         <PageSection title={`Step ${flow.stepIdx + 1} of ${flow.total}`}>
           <div className="flex min-w-0 flex-col gap-3">
-            {phone && (
+            {phone && recommendedMode && (
               <p className="type-small text-muted-foreground">
-                {TRACK_INFO[mode].count} questions · ~{TRACK_INFO[mode].minutes} min
-                {recommendedMode && ` · Recommended for you: ${TRACK_INFO[recommendedMode].label}`}
+                Recommended for you: {TRACK_INFO[recommendedMode].label}
               </p>
             )}
             <AssessQuestionPane

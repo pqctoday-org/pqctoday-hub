@@ -44,7 +44,7 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({ term, className = '' }
         onClick={() => setIsOpen((prev) => !prev)}
         onMouseEnter={open}
         onMouseLeave={close}
-        className="inline-flex items-center gap-1 text-primary hover:text-primary/80 transition-colors"
+        className="inline-flex items-center gap-1 text-primary hover:text-primary-hover transition-colors"
         aria-label={`Information about ${tooltip.title}`}
       >
         <span className="font-mono text-sm font-medium">{tooltip.title}</span>

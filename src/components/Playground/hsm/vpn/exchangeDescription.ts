@@ -2,7 +2,7 @@
 import type {
   IKEv2Mode,
   KemSize,
-} from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+} from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 import { classicalGroupLabel, type IkeSuite } from './ikeSuite'
 
 /** Describes the normal selector proposal, never a claim of negotiated outcome. */

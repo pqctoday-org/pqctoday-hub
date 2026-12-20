@@ -129,7 +129,7 @@ function GroupChip({ group }: { group: CityGroup }) {
   return (
     <TagChip>
       <span
-        className={`mr-1 inline-block h-2 w-2 rounded-full border border-ink ${GROUP_SWATCH[group]}`}
+        className={`mr-1 inline-block h-2 w-2 rounded-full border border-border ${GROUP_SWATCH[group]}`}
         aria-hidden
       />
       {g.label}
@@ -296,7 +296,7 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
         return (
           <div
             key={m}
-            className={`rounded-lg px-2 py-1 ${current ? 'border-2 border-ink bg-card' : 'border-2 border-transparent'}`}
+            className={`rounded-lg px-2 py-1 ${current ? 'border border-highlight-border bg-card' : 'border border-transparent'}`}
           >
             <dt
               className={`text-xs font-bold ${m === 'normal' ? 'text-status-success' : 'text-status-error'}`}
@@ -314,7 +314,7 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
                       : `Drawing: ${room.title} working as intended, its protected links shown as closed padlocks.`
                   }
                   label={`${room.title} (${label})`}
-                  frameClassName="mb-1.5 mt-1 rounded-lg border-2 border-ink"
+                  frameClassName="mb-1.5 mt-1 rounded-lg border border-border"
                 />
               )}
               {m === 'quantum' && o.attack && <AttackKindTag kind={o.attack} />}
@@ -357,7 +357,7 @@ function RoleRows({ id, room }: { id: string; room: CityRoom }) {
           src={picture}
           alt={`Drawing: ${roleTitle} at work, with the main tasks of the role around them.`}
           label={roleTitle}
-          frameClassName="mb-1.5 rounded-lg border-2 border-ink"
+          frameClassName="mb-1.5 rounded-lg border border-border"
         />
       )}
       <p className="font-semibold">{PERSONAS[persona].description}</p>
@@ -453,8 +453,8 @@ function PlacePicture({
     <figure
       className={
         embedded
-          ? 'mb-3 overflow-hidden rounded-2xl border-2 border-ink'
-          : '-mx-3 -mt-3 mb-2.5 border-b-2 border-ink'
+          ? 'mb-3 overflow-hidden rounded-2xl border border-border'
+          : '-mx-3 -mt-3 mb-2.5 border-b border-border'
       }
     >
       <ZoomablePicture
@@ -811,7 +811,7 @@ function ExposureBar({
   const brokenPct = Math.max(0, Math.min(100 - prodPct, Math.round((brokenCount / total) * 100)))
   return (
     <div className="mt-1.5" aria-label="Service PQC readiness breakdown">
-      <div className="flex h-2 w-full overflow-hidden rounded-full border border-ink bg-muted">
+      <div className="flex h-2 w-full overflow-hidden rounded-full border border-border bg-muted">
         {prodPct > 0 && (
           <div className="h-full bg-status-success" style={{ width: `${prodPct}%` }} />
         )}
@@ -1141,7 +1141,7 @@ export function BuildingPanel({
       aria-label={building.name}
       data-world-building
     >
-      <header className="flex items-start justify-between gap-2 border-b-2 border-ink p-3">
+      <header className="flex items-start justify-between gap-2 border-b border-border p-3">
         <div>
           <h2 className="type-section-title">{building.name}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -1181,7 +1181,7 @@ function UseCaseMark({ u, broken }: { u: IndustryUseCase; broken: boolean }) {
     )
   return (
     <span
-      className={`mt-1.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-ink ${broken ? 'bg-destructive' : 'bg-muted'}`}
+      className={`mt-1.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-border ${broken ? 'bg-destructive' : 'bg-muted'}`}
       aria-label={broken ? 'Broken by a quantum computer' : undefined}
       aria-hidden={!broken}
     />
@@ -1444,7 +1444,7 @@ function UseCaseCryptoVerdict({ u }: { u: IndustryUseCase }) {
       )
     case 'legacy-symmetric':
       return (
-        <p className="mt-2 rounded-xl border-2 border-ink bg-caution p-2 text-sm text-caution-foreground">
+        <p className="mt-2 rounded-xl border border-border bg-caution p-2 text-sm text-caution-foreground">
           Uses legacy symmetric cryptography (such as 3DES) with constrained effective key strength
           — upgrade to AES-256 alongside post-quantum key management.
         </p>
@@ -1697,7 +1697,7 @@ export function StoryViewer({
       }
     >
       <div className="flex min-h-0 flex-1 flex-col">
-        <header className="flex items-start justify-between gap-2 border-b-2 border-ink p-3">
+        <header className="flex items-start justify-between gap-2 border-b border-border p-3">
           <div>
             <div className="flex flex-wrap gap-1.5">
               <Chip family="origin" word="Sample" />
@@ -1727,11 +1727,11 @@ export function StoryViewer({
               src={`${STORY_IMAGE_DIR}${step.image}`}
               alt={`${step.title}. ${step.text}`}
               label={`${story.title} — ${step.title}`}
-              frameClassName="mx-auto max-w-full rounded-2xl border-2 border-ink bg-muted"
+              frameClassName="mx-auto max-w-full rounded-2xl border border-border bg-muted"
               imgClassName="mx-auto block aspect-[3/2] max-h-[42dvh] w-auto max-w-full object-contain"
             />
           ) : step.phase !== 'attacker' ? null : (
-            <div className="flex aspect-[3/1] w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink bg-muted p-4 text-center">
+            <div className="flex aspect-[3/1] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted p-4 text-center">
               <p className={eyebrow}>Who gains</p>
               <p className="type-section-title">{story.gain?.actor ?? 'The attacker'}</p>
             </div>
@@ -1769,7 +1769,7 @@ export function StoryViewer({
             <NextStepsBlock useCase={useCase} heading="h3" />
           )}
         </div>
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink p-3">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3">
           <Button variant="outline" type="button" disabled={i === 0} onClick={() => setI(i - 1)}>
             <ChevronLeft className="h-4 w-4" aria-hidden /> Back
           </Button>
@@ -1794,7 +1794,7 @@ export function StoryViewer({
                   aria-current={n === i ? 'step' : undefined}
                   aria-label={`Step ${n + 1}: ${phaseLabel[s.phase]}`}
                   onClick={() => setI(n)}
-                  className={`h-auto rounded-full border border-ink px-2 py-0.5 text-xs font-bold transition-colors max-md:min-h-touch ${
+                  className={`h-auto rounded-[6px] border border-border px-2 py-0.5 text-xs font-semibold transition-colors max-md:min-h-touch ${
                     n === i
                       ? 'bg-secondary text-secondary-foreground'
                       : 'bg-card text-fg2 hover:bg-muted hover:text-foreground'
@@ -1973,7 +1973,7 @@ export function TourCard({
                 aria-label={`Stop ${n + 1}: ${label}`}
                 title={label}
                 onClick={() => onSelectStop(n)}
-                className={`h-8 min-w-8 rounded-full border border-ink px-2 py-0 text-xs font-bold transition-colors max-md:min-h-touch max-md:min-w-touch ${
+                className={`h-8 min-w-8 rounded-[6px] border border-border px-2 py-0 text-xs font-semibold transition-colors max-md:min-h-touch max-md:min-w-touch ${
                   isCurrent
                     ? 'bg-primary text-primary-foreground'
                     : isVisited
@@ -2108,7 +2108,7 @@ export function Legend({
             {CITY_GROUPS.map((g) => (
               <li key={g.id} className="flex items-center gap-2">
                 <span
-                  className={`inline-block h-3 w-3 shrink-0 rounded-full border-2 border-ink ${GROUP_SWATCH[g.id]}`}
+                  className={`inline-block h-3 w-3 shrink-0 rounded-full border border-border ${GROUP_SWATCH[g.id]}`}
                   aria-hidden
                 />
                 <span className="font-semibold text-foreground">{g.label}</span>
@@ -2221,12 +2221,12 @@ function useReadingPanel(onClose: () => void, shown = true) {
 }
 
 const READING_PANEL =
-  'flex flex-col overflow-hidden bg-card text-card-foreground border-2 border-ink shadow-[0_6px_0_hsl(var(--edge))] outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ' +
-  'md:fixed md:inset-y-3 md:right-3 md:z-panel md:w-[min(560px,calc(100vw-1.5rem))] md:rounded-3xl ' +
-  'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:max-h-[88dvh] max-md:rounded-t-3xl max-md:border-b-0'
+  'flex flex-col overflow-hidden bg-card text-card-foreground border border-border shadow-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ' +
+  'md:fixed md:inset-y-3 md:right-3 md:z-panel md:w-[min(560px,calc(100vw-1.5rem))] md:rounded-[6px] ' +
+  'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:max-h-[88dvh] max-md:rounded-t-[6px] max-md:border-b-0'
 
 const EXPLAINER_PANEL =
-  'glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm outline-none focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid'
+  'glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid'
 
 export function AiExplainer({
   onClose,

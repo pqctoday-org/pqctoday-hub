@@ -49,14 +49,14 @@ describe('the Workbench routes (owner decision D1)', () => {
   ])('%s is not', (path) => expect(isWorkbenchRoute(path)).toBe(false))
 })
 
-describe('the drawer width on a Workbench route', () => {
+describe('the drawer width across laptop and wide viewports', () => {
   it.each([
-    [1280, 400],
-    [1360, 400],
-    [1439, 400],
-    [1440, 520],
-    [1600, 520],
-  ])('is 400 px below 1,440 px and 520 px from there: %i px gives %i', (viewport, expected) => {
+    [1280, 380],
+    [1360, 380],
+    [1439, 380],
+    [1440, 440],
+    [1600, 440],
+  ])('is 380 px below 1,440 px and 440 px from there: %i px gives %i', (viewport, expected) => {
     setWindow(viewport)
     const { result } = renderHook(() => useAssistantDrawerWidth(), {
       wrapper: at('/playground/hsm'),
@@ -64,10 +64,10 @@ describe('the drawer width on a Workbench route', () => {
     expect(result.current).toBe(expected)
   })
 
-  it('leaves every other page at 520 px from 1,280 px', () => {
+  it('uses the same 380 px laptop default on reading and directory routes', () => {
     setWindow(1280)
     const { result } = renderHook(() => useAssistantDrawerWidth(), { wrapper: at('/library') })
-    expect(result.current).toBe(520)
+    expect(result.current).toBe(380)
   })
 
   it("follows the learner's choice on a Workbench route too", () => {
@@ -82,10 +82,10 @@ describe('the drawer width on a Workbench route', () => {
   it('moves one step from the width shown, and back to the automatic one on reset', () => {
     setWindow(1280)
     const { result } = renderHook(() => useAssistantWidth(), { wrapper: at('/playground/hsm') })
-    expect(result.current.width).toBe(400)
+    expect(result.current.width).toBe(380)
     act(() => result.current.wider())
-    expect(result.current.width).toBe(460)
+    expect(result.current.width).toBe(440)
     act(() => result.current.reset())
-    expect(result.current.width).toBe(400)
+    expect(result.current.width).toBe(380)
   })
 })

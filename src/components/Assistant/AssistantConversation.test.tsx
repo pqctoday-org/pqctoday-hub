@@ -150,12 +150,12 @@ describe('empty drawer (first visit)', () => {
     mount()
     await userEvent
       .setup()
-      .click(screen.getByRole('button', { name: /Which deadlines apply to banks in the EU\?/ }))
-    await answered('Which deadlines apply to banks in the EU?')
+      .click(screen.getByRole('button', { name: /What is harvest now, decrypt later\?/ }))
+    await answered('What is harvest now, decrypt later?')
   })
 
   it('does not offer a question again in a new conversation while the state is the same', async () => {
-    const question = 'Which deadlines apply to banks in the EU?'
+    const question = 'What is harvest now, decrypt later?'
     const view = mount()
     await userEvent
       .setup()
@@ -514,8 +514,8 @@ describe('counting questions for the Conversation Starter badge', () => {
     mount()
     await userEvent
       .setup()
-      .click(screen.getByRole('button', { name: /Which deadlines apply to banks in the EU\?/ }))
-    await answered('Which deadlines apply to banks in the EU?')
+      .click(screen.getByRole('button', { name: /What is harvest now, decrypt later\?/ }))
+    await answered('What is harvest now, decrypt later?')
     expect(asked()).toBe(1)
   })
 

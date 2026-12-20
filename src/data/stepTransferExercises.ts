@@ -375,7 +375,7 @@ export const STEP_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
       href: 'https://www.cyclonedx.org/use-cases/software-dependencies/',
     },
   },
-  'vpn-ssh-pqc/ssh-key-exchange': {
+  'ssh-pqc/ssh-key-exchange': {
     prompt:
       'Your recorded SSH session uses the required hybrid key exchange. Its host-key fingerprint differs from the trusted inventory. What belongs in the rollout decision?',
     options: [

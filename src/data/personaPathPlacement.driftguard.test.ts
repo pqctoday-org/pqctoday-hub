@@ -76,7 +76,7 @@ const WS8_PLACEMENTS: { module: string; persona: PersonaId; after: string; why: 
     module: '5g-security',
     persona: 'developer',
     after: 'web-gateway-pqc',
-    why: 'joins the protocol cluster (tls-basics -> vpn-ssh-pqc -> mls-group-messaging -> web-gateway-pqc); SUCI/5G-AKA is protocol-implementation work',
+    why: 'joins the protocol cluster (tls-basics -> vpn-pqc -> ssh-pqc -> mls-group-messaging -> web-gateway-pqc); SUCI/5G-AKA is protocol-implementation work',
   },
   {
     module: '5g-security',

@@ -117,7 +117,7 @@ describe('HybridCrypto render parity', () => {
     expect(callout.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(note).toHaveTextContent('IG D.S covers key encapsulation only.')
     expect(note).toHaveTextContent(
-      'The IG (last updated 19 August 2026) has no section on composite'
+      'The IG (last updated 3 December 2026) has no section on composite'
     )
     expect(note).toHaveTextContent(
       'It does name one hybrid key-establishment scheme that uses ML-KEM (IG D.S, “Hybrid scheme that uses an approved ML-KEM”)'

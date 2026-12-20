@@ -2,7 +2,7 @@
 import type {
   IKEv2Mode,
   KemSize,
-} from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+} from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 
 /**
  * The algorithms around the ML-KEM choice: the workshop's own default (ECP-256, AES-256-CBC,
@@ -31,10 +31,11 @@ export function classicalGroupLabel(suite: IkeSuite = 'default'): string {
  */
 export const ESP_PROPOSAL = 'aes256gcm16'
 
+/** `ok` null: the rule is real but this workshop cannot show it, so the list says so. */
 export interface CnsaCheck {
   label: string
   requirement: string
-  ok: boolean
+  ok: boolean | null
 }
 
 /** Compares the current choices with the algorithms the CNSA 2.0 IPsec profile draft names. */
@@ -44,6 +45,10 @@ export function cnsaChecks(choices: {
   suite: IkeSuite
   initiatorAuth: string
   responderAuth: string
+  /** IKEv2 fragmentation (RFC 7383) is switched on. */
+  fragmentation: boolean
+  /** Bytes of the post-quantum pre-shared key, when one is used. */
+  ppkBytes?: number
 }): CnsaCheck[] {
   const cnsa = choices.suite === 'cnsa2'
   return [
@@ -56,8 +61,13 @@ export function cnsaChecks(choices: {
     },
     {
       label: 'Additional key exchange (IKE_INTERMEDIATE)',
-      requirement: 'ML-KEM-1024',
+      requirement: 'ML-KEM-1024, and no further key exchange',
       ok: choices.mode === 'hybrid' && choices.size === 1024,
+    },
+    {
+      label: 'IKEv2 fragmentation',
+      requirement: 'Announced by both peers',
+      ok: choices.fragmentation,
     },
     {
       label: 'Authentication, both peers',
@@ -68,6 +78,20 @@ export function cnsaChecks(choices: {
       label: 'IPsec (ESP) encryption',
       requirement: 'AES-256-GCM, which every run here uses',
       ok: true,
+    },
+    ...(choices.ppkBytes === undefined
+      ? []
+      : [
+          {
+            label: 'Pre-shared key (optional)',
+            requirement: 'At least 256 bits; RFC 9867 preferred, RFC 8784 allowed',
+            ok: choices.ppkBytes >= 32,
+          },
+        ]),
+    {
+      label: 'Certificates',
+      requirement: 'X.509 under the CNSA 2.0 certificate profile',
+      ok: null,
     },
   ]
 }

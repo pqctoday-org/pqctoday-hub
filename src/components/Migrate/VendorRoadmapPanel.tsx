@@ -77,7 +77,7 @@ function AnalysisSourceLink({ source }: { source: AnalysisSourceInfo }) {
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
       aria-label={analysisSourceLinkLabel(source)}
-      className="inline-flex min-h-6 items-start gap-1 break-words text-xs text-primary transition-colors hover:text-primary/80 hover:underline max-md:min-h-[44px] max-md:items-center"
+      className="inline-flex min-h-6 items-start gap-1 break-words text-xs text-primary transition-colors hover:text-primary-hover hover:underline max-md:min-h-[44px] max-md:items-center"
     >
       <ExternalLink size={11} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span className="min-w-0 break-words">
@@ -202,7 +202,7 @@ export const VendorRoadmapPanel = ({
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1 text-primary hover:text-primary/80 text-xs transition-colors shrink-0"
+            className="inline-flex items-center gap-1 text-primary hover:text-primary-hover text-xs transition-colors shrink-0"
             aria-label={`Open ${display.vendorName} PQC roadmap`}
           >
             <ExternalLink size={11} />

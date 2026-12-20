@@ -261,7 +261,7 @@ const AcvpResultRow = memo(({ res }: { res: TestResult; evidenceReady: boolean }
         href={res.referenceUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-primary hover:text-primary/70 transition-colors"
+        className="text-primary hover:text-primary-hover transition-colors"
         title={res.referenceUrl}
       >
         <ExternalLink size={12} />

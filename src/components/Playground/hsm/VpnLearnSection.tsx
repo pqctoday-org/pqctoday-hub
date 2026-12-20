@@ -15,7 +15,7 @@ import {
   IKE_AUTH_SK_BYTES,
   type IKEv2Mode,
   type IKEv2ExchangeData,
-} from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+} from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 
 // Lint-safe (no computed object access) lookup into IKE_V2_EXCHANGES.
 function exchangeFor(mode: IKEv2Mode): IKEv2ExchangeData {

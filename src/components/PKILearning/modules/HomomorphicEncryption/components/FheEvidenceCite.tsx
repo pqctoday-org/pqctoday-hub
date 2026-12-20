@@ -12,7 +12,7 @@ export const EvidenceCite: React.FC<{ of: CkksEvidenceKey; children: React.React
     target="_blank"
     rel="noopener noreferrer"
     data-evidence-record={CKKS_EVIDENCE[of]}
-    className="text-primary underline underline-offset-2 hover:text-primary/80"
+    className="text-primary underline underline-offset-2 hover:text-primary-hover"
   >
     {children}
   </a>

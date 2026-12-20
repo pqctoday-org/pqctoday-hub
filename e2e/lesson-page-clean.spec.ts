@@ -69,6 +69,10 @@ test.describe('Lesson page top bar on a wide screen', () => {
   }) => {
     await seedHub(page, { persona: 'developer' })
     await page.goto(LESSON)
+    // The review mark sits with the page actions in the top bar's "More" menu.
+    await page.getByRole('banner').getByRole('button', { name: 'More utilities' }).click({
+      timeout: 30_000,
+    })
     const badge = page.getByRole('button', { name: /^Reviewed · \w{3} \d{4}\. / })
     await expect(badge).toBeVisible({ timeout: 30_000 })
     await expect(badge).toHaveText(/^Reviewed · \w{3} \d{4}$/)

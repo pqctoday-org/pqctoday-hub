@@ -71,6 +71,10 @@ test('certification engineer explainer journey is recordable end to end', async 
     .getByRole('button', { name: /Certification & Validation Engineer/i })
     .scrollIntoViewIfNeeded()
   await page.getByRole('button', { name: /Certification & Validation Engineer/i }).click()
+  await page
+    .getByRole('button', { name: /^Use this role/ })
+    .first()
+    .click()
   await expect(
     page.getByRole('heading', { name: /Run the vectors before the lab does/i })
   ).toBeVisible()
@@ -129,13 +133,14 @@ test('certification engineer explainer journey is recordable end to end', async 
 
   // Scene 5 — scope the education view, then distinguish record stages.
   await page.goto('/compliance?tab=foryou')
-  await page.getByRole('button', { name: /Select industry/i }).click()
+  const scope = page.getByTestId('for-you-scope-selector')
+  await scope.getByRole('button', { name: /Select industry/i }).click()
   await page.getByRole('option', { name: 'Technology', exact: true }).click()
-  await page.getByRole('button', { name: 'Global', exact: true }).click()
-  await page.getByRole('option', { name: 'United States', exact: true }).click()
+  await scope.getByRole('button', { name: /Select country/i }).click()
+  await page.getByRole('option', { name: /United States$/ }).click()
   await expect(page.getByText('Showing applicability for:', { exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Technology', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'United States', exact: true })).toBeVisible()
+  await expect(scope.getByRole('button', { name: 'Technology', exact: true })).toBeVisible()
+  await expect(scope.getByRole('button', { name: /United States$/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Certification schemes' })).toBeVisible()
   await page.getByRole('link', { name: 'Open the Records tab', exact: true }).click()
   await expect(page).toHaveURL(/\/compliance\?tab=records/)

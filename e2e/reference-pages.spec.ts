@@ -2,6 +2,7 @@
 /** The AI and Quantum references: the address names the open document, and the Library leads there. */
 import { test, expect } from './fixtures/blockAnalytics'
 import { seedHub } from './fixtures/assistantDrawer'
+import { railLink } from './fixtures/railLink'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -21,6 +22,7 @@ for (const [path, prefix] of [
     expect(idOf()).toBeNull()
 
     await page
+      .getByRole('main')
       .getByRole('button', { name: /^Open / })
       .first()
       .click()
@@ -58,7 +60,7 @@ test('mouse on the desktop rail: hovering Library opens its menu, leaving it clo
   await page.setViewportSize({ width: 1280, height: 820 })
   await page.goto('/learn')
   const menu = page.getByRole('group', { name: 'Library collections' })
-  await page.getByRole('link', { name: 'Library view' }).hover()
+  await (await railLink(page, 'Library view')).hover()
   await expect(menu).toBeVisible()
   await page.mouse.move(900, 400)
   await expect(menu).toHaveCount(0)
@@ -69,7 +71,7 @@ test.describe('touch screen on the desktop rail', () => {
 
   test('the first tap on Library opens its menu; Quantum is one tap further', async ({ page }) => {
     await page.goto('/learn')
-    await page.getByRole('link', { name: 'Library view' }).tap()
+    await (await railLink(page, 'Library view')).tap()
     await expect(page).toHaveURL(/\/learn/)
     await page.getByRole('link', { name: 'Quantum library' }).tap()
     await expect(page).toHaveURL(/\/quantum/)

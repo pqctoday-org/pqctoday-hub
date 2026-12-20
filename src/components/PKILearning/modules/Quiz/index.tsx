@@ -11,6 +11,7 @@ import { QuizIntro } from './QuizIntro'
 import { OTHER_ROLES_SCORE_NOTE } from './roleScope'
 import { QuizWizard } from './QuizWizard'
 import type { QuizCompletionData } from './QuizWizard'
+import { MODULE_ID_RENAMES } from '@/components/PKILearning/manifest/contentVersion'
 import { QuizResults } from './QuizResults'
 import type { QuizCategory, QuizMode, QuizQuestion } from './types'
 import { logQuizSession } from '@/utils/analytics'
@@ -195,7 +196,8 @@ function parseCategoryParam(param: string | null): QuizCategory[] | null {
   const validIds = new Set<string>(QUIZ_CATEGORIES.map((c) => c.id))
   const parsed = param
     .split(',')
-    .map((s) => resolveModuleQuizCategory(s.trim()))
+    .map((s) => s.trim())
+    .map((s) => resolveModuleQuizCategory(MODULE_ID_RENAMES[s] ?? s)) // an old link may name a retired lesson
     .filter((s) => validIds.has(s)) as QuizCategory[]
   return parsed.length > 0 ? [...new Set(parsed)] : null
 }

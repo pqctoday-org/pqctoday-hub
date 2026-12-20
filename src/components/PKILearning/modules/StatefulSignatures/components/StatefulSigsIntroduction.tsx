@@ -825,7 +825,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
             <Link to="/library?ref=NIST-FIPS140-3-IG-PQC" className="text-primary hover:underline">
               CMVP Implementation Guidance for FIPS PUB 140-3
             </Link>{' '}
-            (IG 10.3.A, C.N; document updated 19 August 2026); NIST SP 800-208 (October 2020) §8.1;{' '}
+            (IG 10.3.A, C.N; document updated 3 December 2026); NIST SP 800-208 (October 2020) §8.1;{' '}
             <Link to="/library?ref=NSA%20CNSA%202.0%20FAQ" className="text-primary hover:underline">
               NSA CNSA 2.0 FAQ
             </Link>{' '}

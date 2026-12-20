@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:e3767a5a-20c3-4754-b4bd-8fb611ad6701",
+  "serialNumber": "urn:uuid:914834a9-c5d8-4237-97dc-d122a26fcac1",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-19T00:00:00.000Z",
+    "timestamp": "2026-12-20T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",
@@ -445,7 +445,7 @@
       "name": "Bouncy Castle Java",
       "version": "1.86",
       "purl": "pkg:maven/org.bouncycastle/bcprov-jdk18on",
-      "cpe": "cpe:2.3:a:bouncycastle:legion-of-the-bouncy-castle-java-crytography-api:1.36:*:*:*:*:*:*:*",
+      "cpe": "cpe:2.3:a:bouncycastle:bc-java:-:*:*:*:*:*:*:*",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
@@ -1638,7 +1638,7 @@
           "primitive": "other"
         }
       },
-      "description": "IOS XE 26 delivers industry-first full-stack post-quantum cryptography for enterprise routing and switching. ML-KEM hybrid IKEv2 key establishment available (not just planned). Protects networking devices data in transit and control plane traffic with NIST-approved algorithms. Supports 8000 Series Secure Routers and C9000 Series Smart Switches. Also supports RFC 8784 PQC PSK for IKEv2/IPsec VPN and ML-DSA API support for CSR generation.",
+      "description": "IOS XE 26 delivers industry-first full-stack post-quantum cryptography for enterprise routing and switching. ML-KEM hybrid IKEv2 key establishment available (not just planned). Protects networking devices data in transit and control plane traffic with NIST-approved algorithms. Supports 8000 Series Secure Routers and C9000 Series Smart Switches. Also supports RFC 8784 PQC PSK for IKEv2/IPsec VPN and ML-DSA API support for CSR generation. For SSH, IOS XE 26.1 and later on C8100 to C8500 Secure Routers supports the three ML-KEM hybrid key exchange methods of RFC 10042. They are off by default and not available in FIPS mode.",
       "externalReferences": [
         {
           "type": "website",
@@ -2671,20 +2671,19 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "ce872a1cdba9aeb8",
+      "bom-ref": "c72e4ea48e8318b7",
       "name": "wolfSSH",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "purl": "pkg:github/wolfSSL/wolfssh",
       "cpe": "cpe:2.3:a:wolfssh:wolfssh:1.4.7:*:*:*:*:*:*:*",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
-          "parameterSetIdentifier": "ML-KEM",
-          "primitive": "kem",
-          "algorithmFamily": "ML-KEM"
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
         }
       },
-      "description": "wolfSSH supports NIST-standardized ML-KEM-768 hybrid key exchange. v1.4.21 replaced Kyber-512 with ML-KEM-768; v1.5.0 added the ML-KEM hybrid KEX algorithms mlkem768x25519-sha256 and mlkem1024nistp384-sha384 (draft PQ/T hybrid for SSH), with interoperability testing against OpenSSH 9.9+, AWS Transfer Family, and other implementations. ML-KEM via wolfSSL's FIPS-capable implementation.",
+      "description": "wolfSSH supports NIST-standardized ML-KEM-768 hybrid key exchange. v1.4.21 replaced Kyber-512 with ML-KEM-768; v1.5.0 added the ML-KEM hybrid KEX algorithms mlkem768x25519-sha256 and mlkem1024nistp384-sha384 (draft PQ/T hybrid for SSH), with interoperability testing against OpenSSH 9.9+, AWS Transfer Family, and other implementations. ML-KEM via wolfSSL's FIPS-capable implementation. v1.6.0 added ML-DSA-44, ML-DSA-65 and ML-DSA-87 host keys and user authentication.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -3264,7 +3263,7 @@
           "primitive": "kem"
         }
       },
-      "description": "FortiOS 7.6.1+ PQC IPsec via RFC 9370. KEMs: ML-KEM, BIKE, HQC, FRODO. Up to 7 rounds of key exchanges.",
+      "description": "FortiOS 7.6.1+ PQC IPsec via RFC 9370. KEMs: ML-KEM, BIKE, HQC, FRODO. Up to 7 rounds of key exchanges. FortiOS 8.0.0 lists mlkem768x25519-sha256 among the default SSH key exchange methods.",
       "externalReferences": [
         {
           "type": "website",
@@ -3440,9 +3439,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "013e196851bb4d93",
+      "bom-ref": "2d4343d06a403489",
       "name": "Mullvad VPN App",
-      "version": "2026.3",
+      "version": "2026.6",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
@@ -3472,7 +3471,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "Yes (Trusted)"
+          "value": "Validation status not stated in the referenced source. Algorithm availability, reference code or a project test claim is not a CMVP module-validation record."
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -9101,9 +9100,14 @@
       "version": "18.8.3",
       "purl": "pkg:github/gravitational/teleport",
       "cryptoProperties": {
-        "assetType": "related-crypto-material"
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
       },
-      "description": "The cited Teleport changelog documents that Teleport 18 is built with Go 1.24, but does not document a post-quantum capability.",
+      "description": "Connections between Teleport components use hybrid post-quantum key establishment by default: mlkem768x25519-sha256 for SSH and ML-KEM hybrids for TLS. In FIPS mode this starts with version 19.0.0. With OpenSSH clients it is negotiated and needs OpenSSH 9.9 or later. Teleport certificate authorities still issue classical signatures; post-quantum signatures are in progress.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -9201,7 +9205,7 @@
           "algorithmFamily": "ML-KEM"
         }
       },
-      "description": "Cloudflare One provides post-quantum encryption in its listed on-ramp and off-ramp configurations using hybrid post-quantum key agreement. The Cloudflare One Client uses MASQUE to connect to Cloudflare's network over TLS 1.3 with hybrid ML-KEM. Cloudflare Tunnel, IPsec, and Gateway are also described as supporting post-quantum key agreement.",
+      "description": "Cloudflare One provides post-quantum encryption in its listed on-ramp and off-ramp configurations using hybrid post-quantum key agreement. The Cloudflare One Client uses MASQUE to connect to Cloudflare's network over TLS 1.3 with hybrid ML-KEM. Cloudflare Tunnel and Gateway also support post-quantum key agreement. Cloudflare IPsec supports it with compatible third-party devices over standard IKEv2, using ML-KEM as an additional key exchange (RFC 9370), and offers downgrade protection when both ends support it. SSH through Access for Infrastructure uses mlkem768x25519-sha256 by default on both sides of the SSH proxy; its host keys and short-lived certificates are not yet post-quantum.",
       "externalReferences": [
         {
           "type": "website",
@@ -9652,7 +9656,7 @@
           "algorithmFamily": "ML-KEM"
         }
       },
-      "description": "PuTTY 0.83 (February 2025) adds ML-KEM support (mlkem768x25519-sha256 hybrid key exchange), which is NIST-standardized (not experimental). NTRU Prime supported since 0.78. Widely deployed in enterprise and government Windows environments.",
+      "description": "PuTTY supports hybrid post-quantum key exchange with ML-KEM, the NIST standard (FIPS 203), since version 0.83 (February 2025). ML-KEM is combined with Curve25519 or with NIST P-256 or P-384. NTRU Prime has been supported since 0.78.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -9744,9 +9748,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "2a99edd7e119235b",
+      "bom-ref": "af6f1193e724fa36",
       "name": "AsyncSSH",
-      "version": "2.23.0",
+      "version": "2.25.0",
       "purl": "pkg:github/ronf/asyncssh",
       "cpe": "cpe:2.3:a:asyncssh_project:asyncssh:0.1.0:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -10846,7 +10850,7 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material"
       },
-      "description": "GitLab's gitlab-sshd documentation shows mlkem768x25519-sha256 in its example key exchange settings; the page does not call it post-quantum, name a GitLab version or say whether it is on by default.",
+      "description": "GitLab.com supports the mlkem768x25519-sha256 key exchange for SSH. GitLab 19.7 added ssh-mldsa44-ed25519 keys for all tiers, on GitLab.com, GitLab Self-Managed and GitLab Dedicated. They can be used to push and pull over SSH, to sign commits, and as SSH certificate authority keys for groups on GitLab.com Premium and Ultimate.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -19562,7 +19566,7 @@
           "algorithmFamily": "ML-KEM"
         }
       },
-      "description": "SSH server/client/FlowSsh supporting hybrid post-quantum key exchange (added v9.51, 2025-12-12) using mlkem1024nistp384-sha384 and mlkem768x25519-sha256 (ML-KEM/FIPS 203 hybrid); not available in FIPS 140 mode.",
+      "description": "SSH server/client/FlowSsh supporting hybrid post-quantum key exchange (added v9.51, 2025-12-12) using mlkem1024nistp384-sha384 and mlkem768x25519-sha256 (ML-KEM/FIPS 203 hybrid); not available in FIPS 140 mode. Version 9.68 (9 November 2026) added ssh-mldsa44-ed25519 host and user keys, also not available in FIPS 140 mode.",
       "externalReferences": [
         {
           "type": "website",

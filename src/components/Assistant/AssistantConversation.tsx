@@ -26,6 +26,8 @@ import { COPY } from './copy'
 import { describeCurrentPage } from './returnTarget'
 import { useAssistantContext } from './useAssistantContext'
 import { useAssistantLayout } from './useAssistantLayout'
+import { usePersonaStore } from '@/store/usePersonaStore'
+import { roleDefaultLearnDepth, useLearnDepthStore } from '@/store/useLearnDepthStore'
 
 /**
  * The Assistant view of the drawer: conversation, suggestions, input. It reads and clears the
@@ -37,6 +39,13 @@ export function AssistantConversation() {
   const navigate = useNavigate()
   const { pathname, search, key } = useLocation()
   const getContext = useAssistantContext()
+  const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  const experienceLevel = usePersonaStore((s) => s.experienceLevel)
+  const learnDepthOverride = useLearnDepthStore((s) => s.override)
+  const resetLearnDepth = useLearnDepthStore((s) => s.resetOverride)
+  const activeLearnDepth =
+    learnDepthOverride ?? roleDefaultLearnDepth(selectedPersona, experienceLevel)
+  const onLearnRoute = pathname.startsWith('/learn')
 
   const turns = useAssistantSessionStore((s) => s.turns)
   const draft = useAssistantSessionStore((s) => s.draft)
@@ -381,7 +390,7 @@ export function AssistantConversation() {
         )}
 
         {failedQuestion && (
-          <div role="alert" className="space-y-2 rounded-2xl border-2 border-ink bg-card p-3">
+          <div role="alert" className="space-y-2 rounded-[6px] border border-border bg-card p-3">
             <p className="text-sm font-bold text-foreground">{COPY.failData}</p>
             <p className="text-xs text-muted-foreground">{COPY.failDataKept}</p>
             <StoryButton onClick={() => void retry(getContext())}>{COPY.tryAgain}</StoryButton>
@@ -418,6 +427,29 @@ export function AssistantConversation() {
       </p>
 
       <div className="shrink-0 border-t border-border px-3 py-1.5 safe-bottom md:px-4">
+        {onLearnRoute && (
+          <div
+            data-testid="assistant-context-depth"
+            className="mb-1 flex flex-wrap items-center justify-between gap-2 type-small text-muted-foreground"
+          >
+            <span>
+              Depth:{' '}
+              <strong className="font-medium text-foreground">
+                {activeLearnDepth === 'technical' ? 'Technical' : 'Plain-Language'}
+              </strong>
+              {learnDepthOverride ? ' (override)' : ' (role default)'}
+            </span>
+            {learnDepthOverride && (
+              <StoryButton
+                variant="quiet"
+                onClick={resetLearnDepth}
+                className="h-auto px-1.5 py-0.5 text-xs font-medium text-primary hover:underline"
+              >
+                Reset
+              </StoryButton>
+            )}
+          </div>
+        )}
         <AssistantInput
           ref={inputRef}
           value={draft}

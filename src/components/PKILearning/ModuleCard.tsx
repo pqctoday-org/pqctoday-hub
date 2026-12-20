@@ -176,7 +176,7 @@ export const ModuleCard = ({
             }}
             className={`p-1 rounded transition-colors ${
               isBookmarked
-                ? 'text-primary hover:text-primary/80'
+                ? 'text-primary hover:text-primary-hover'
                 : 'text-muted-foreground/40 hover:text-primary'
             }`}
             aria-label={isBookmarked ? 'Remove from My Learn' : 'Add to My Learn'}
@@ -327,7 +327,7 @@ export const ModuleCard = ({
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-xs text-primary hover:text-primary/80 gap-1"
+              className="h-7 px-2 text-xs text-primary hover:text-primary-hover gap-1"
               onClick={(e) => {
                 e.stopPropagation()
                 onSelectModule(module.id)
