@@ -29,7 +29,7 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
-## [4.252.0] - 2026-12-21
+## [4.252.0] - 2026-12-20
 
 PQC Today has a new look across every page, the VPN and SSH lesson becomes two lessons with the December 2026 CNSA 2.0 profile drafts, and KMIP playground keys have the size on their label.
 

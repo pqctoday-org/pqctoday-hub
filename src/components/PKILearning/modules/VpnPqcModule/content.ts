@@ -8,6 +8,7 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'vpn-pqc',
+  lastReviewed: '2026-12-20',
   version: '2.0.0',
   lastEdited: '2026-12-19',
 
