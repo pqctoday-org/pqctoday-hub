@@ -220,7 +220,7 @@ export function ProductDetail({
         )}
         {hasMtc && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-testid="mtc-support">
-            <span className="text-[11px] text-muted-foreground">Merkle Tree Certificates:</span>
+            <span className="type-small text-muted-foreground">Merkle Tree Certificates:</span>
             <MtcSupportBadges product={product} />
           </div>
         )}
