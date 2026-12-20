@@ -83,8 +83,8 @@ export const INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
   'trust-services-pqc': '5454b0068271caac',
   'vendor-risk': '0cd1a243dcd1d9cb',
   'verification-closure': 'a759abe36382c87f',
-  'ssh-pqc': 'f332de1020dae2a4',
-  'vpn-pqc': 'f321b4076e786b04',
+  'ssh-pqc': '62045368afbdf316',
+  'vpn-pqc': '537a237c676b67c6',
   'web-crypto-pqc': '4c91b6122f7b2b08',
   'web-gateway-pqc': '97f079093a2a7a11',
 }
@@ -173,8 +173,8 @@ export const NONTECH_INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
   'trust-services-pqc': '2d945002a5c3c21e',
   'vendor-risk': 'd80c9c27a3386e3d',
   'verification-closure': 'e50754f00b4a6432',
-  'ssh-pqc': '722978b777c789d2',
-  'vpn-pqc': 'd9fc98dbe2ec92b9',
+  'ssh-pqc': '30ceb821c47ec8de',
+  'vpn-pqc': 'e58a1341d091f81b',
   'web-crypto-pqc': '9d30c0eb7d098c9a',
   'web-gateway-pqc': '32f7a8d0fd5053eb',
 }

@@ -32,9 +32,9 @@ const curiousVariantSummaries = import.meta.glob('../modules/*/curious-summary-c
  */
 const CURIOUS_INFOGRAPHIC_ALT_TEXT: Record<string, string> = {
   'vpn-pqc':
-    'Recorded VPN traffic can be decrypted later. Key exchange and signatures become post-quantum while the tunnel data keeps AES-256-GCM: a classical exchange runs first, then ML-KEM; a pre-shared key can bridge the gap, and Rosenpass adds a post-quantum key to WireGuard. NSA dates run from 2027 to 2031.',
+    'Recorded VPN traffic can be decrypted later. Key exchange and signatures become post-quantum while the tunnel data keeps AES-256-GCM: a classical exchange runs first, then ML-KEM; a pre-shared key is a temporary step, and Rosenpass adds a post-quantum key to WireGuard. Two products can follow the standard and still not connect, so test both ends. New US National Security Systems purchases follow the CNSA 2.0 rules from 1 January 2027.',
   'ssh-pqc':
-    'SSH key exchange, host key and user key do different jobs and migrate separately. OpenSSH 10.0 and later use a hybrid post-quantum key exchange by default; the CNSA 2.0 draft asks for more than stock OpenSSH 10.6p2 offers. Includes a three-step server check and NSA dates from 2027 to 2031.',
+    'SSH session protection and login keys migrate separately. OpenSSH 10.0 and later use a hybrid post-quantum key exchange by default; the CNSA 2.0 draft asks for more than OpenSSH 10.6p2 offers. Check your versions, run 10.6p2 rather than 10.6p1, and use the server log to find connections that are not post-quantum.',
   'crypto-dev-apis':
     'A fictional algorithm-plus-HSM requirement that neither of two partial-capability candidates meets; evaluate the combined operation and its evidence.',
   'pqc-testing-validation':
