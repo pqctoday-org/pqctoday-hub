@@ -29,7 +29,7 @@ export const DATA_FILENAMES: GeneratedDataFilenames = {
   library: 'library_12192026_r24.csv',
   timeline: 'timeline_12132026_r3.csv',
   migrate: 'pqc_product_catalog_12192026_r38.csv',
-  threats: 'quantum_threats_hsm_industries_12202026_r1.csv',
+  threats: 'quantum_threats_hsm_industries_12202026_r2.csv',
   leaders: 'leaders_12132026_r9.csv',
   compliance: 'compliance_12132026.csv',
   algorithms: 'algorithms_transitions_11252026.csv',
