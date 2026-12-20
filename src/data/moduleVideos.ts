@@ -445,6 +445,84 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
       { startSeconds: 976, title: 'Step 5 · Capacity Calculator, Guided Exercises and Next Steps' },
     ],
   },
+  'kms-pqc': {
+    youtubeId: 'XPsIXAJnSxY',
+    title: 'KMS & PQC Key Management: ML-KEM Envelopes, Hybrid Wrapping & Cloud BYOK',
+    summary:
+      'Learn how post-quantum cryptography changes KMS key hierarchies, ML-KEM envelope wrapping, hybrid combiners, cloud provider readiness, KMIP v3.0, AWS IAM guardrails, BYOK limits, and key escrow.',
+    durationSeconds: 770,
+    chapters: [
+      { startSeconds: 0, title: 'Why KMS PQC changes the key hierarchy' },
+      { startSeconds: 100, title: 'Step 2 · Envelope encryption gets a new step' },
+      { startSeconds: 185, title: 'Step 3 · Hybrid key wrapping and combiners' },
+      { startSeconds: 267, title: 'KMS provider PQC landscape across clouds and vaults' },
+      { startSeconds: 369, title: 'Steps 4 & 5 · Rotation planning, deadlines and KMIP' },
+      { startSeconds: 473, title: 'Step 6 · AWS policy controls and attested key release' },
+      { startSeconds: 571, title: 'Step 7 · Cloud KMS key exchange and BYOK limits' },
+      { startSeconds: 665, title: 'Enterprise key escrow, recovery and next steps' },
+    ],
+  },
+  'pqc-candidates': {
+    youtubeId: 'nJlUfI1kKfU',
+    title: 'PQC Candidates & Lifecycle: NIST Round 3 Signatures, Cryptanalysis & Global Tracks',
+    summary:
+      "Track NIST's rolling post-quantum signature on-ramp beyond FIPS 203-205: the eight active Round 3 candidates, cryptanalysis lessons, HAWK's withdrawal vs BSI's Classic McEliece advisory, and parallel global standards.",
+    durationSeconds: 590,
+    chapters: [
+      { startSeconds: 0, title: 'Standardisation is a rolling process' },
+      { startSeconds: 83, title: 'Step 2 · Four math families on the table' },
+      { startSeconds: 164, title: 'Step 3 · Comparing Round 3 sizes and trade-offs' },
+      { startSeconds: 247, title: 'Step 4 · Cryptanalysis: SIKE and the 2025 wedge attack' },
+      { startSeconds: 325, title: 'Two real outcomes: HAWK withdrawal vs BSI advisory' },
+      { startSeconds: 406, title: 'Step 6 · Worldwide parallel standardisation tracks' },
+      { startSeconds: 502, title: 'Step 5 · Future rounds, agility and next steps' },
+    ],
+  },
+  'pqc-risk-management': {
+    youtubeId: 'e3Vo00ikgxI',
+    title: 'PQC Risk Management: CRQC Scenarios, Risk Registers, Heatmaps & Scope',
+    summary:
+      'Learn how to structure post-quantum risk assessments using CRQC planning scenarios, editable risk registers, 5x5 likelihood-by-impact heatmaps, and scope-labeled compliance deadlines.',
+    durationSeconds: 490,
+    chapters: [
+      { startSeconds: 0, title: 'Weight by quantum vulnerability, not classical strength' },
+      { startSeconds: 87, title: 'Step 1 · CRQC Scenario Planner and HNDL limits' },
+      { startSeconds: 168, title: 'Step 2 · Building an editable PQC risk register' },
+      { startSeconds: 236, title: 'Step 3 · Risk Heatmap and treatment priority' },
+      { startSeconds: 313, title: 'Step 4 · Compliance Gap Analysis and scope boundaries' },
+      { startSeconds: 400, title: 'Threat environment assessment and next steps' },
+    ],
+  },
+  'pqc-governance': {
+    youtubeId: 'vbE86u4UGkk',
+    title: 'PQC Governance & Policy: RACI Ownership, Policy Hierarchy, KPIs & Escalation',
+    summary:
+      'Establish enterprise post-quantum governance with Centralized, Federated, or Hybrid models, 10x6 RACI accountability, four-level cryptographic policies, role-adaptive KPIs, and four-tier exception escalation.',
+    durationSeconds: 510,
+    chapters: [
+      { startSeconds: 0, title: 'Why PQC governance matters and three models' },
+      { startSeconds: 102, title: 'Step 1 · RACI Matrix and single-owner accountability' },
+      { startSeconds: 174, title: 'Step 2 · Policy Hierarchy and algorithm allowlists' },
+      { startSeconds: 266, title: 'Step 3 · KPI Dashboard and catalog-backed metrics' },
+      { startSeconds: 335, title: 'Step 4 · Escalation tiers and policy exceptions' },
+      { startSeconds: 409, title: 'Governance timelines, frameworks and next steps' },
+    ],
+  },
+  'vendor-risk': {
+    youtubeId: 'A-MSYi1uwQo',
+    title: 'Vendor & Supply Chain PQC Risk: Scorecards, FIPS Tiers, CBOMs & Clauses',
+    summary:
+      'Assess third-party post-quantum readiness using weighted vendor scorecards, the four FIPS validation tiers, CycloneDX CBOMs, draft procurement contract clauses, and a migration-domain supply chain risk matrix.',
+    durationSeconds: 470,
+    chapters: [
+      { startSeconds: 0, title: 'Your weakest critical vendor sets your timeline' },
+      { startSeconds: 75, title: 'Step 2 · Scoring vendors on six weighted dimensions' },
+      { startSeconds: 150, title: 'Decoding the four FIPS validation tiers' },
+      { startSeconds: 228, title: 'CBOM delivery and Step 3 contract clauses' },
+      { startSeconds: 308, title: 'Step 4 · Supply Chain Risk Matrix by migration domain' },
+      { startSeconds: 375, title: 'Procurement deadlines, standards and next steps' },
+    ],
+  },
 }
 
 /** Look up a module's companion video entry, or `undefined` when the module has no video yet. */

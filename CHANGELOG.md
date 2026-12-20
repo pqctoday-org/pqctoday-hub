@@ -37,9 +37,14 @@ Migrate shows which products support Merkle Tree Certificates and gives nine pro
 
 - **Merkle Tree Certificate support on eight products** [view:/migrate] [persona:architect] [persona:ops] [persona:cert-engineer]: browsers, certificate authorities and libraries now carry a badge that says whether they accept or issue these certificates, and whether that support is still experimental.
 - **Five more SSH quiz questions** [view:/learn/quiz] [view:/learn/ssh-pqc] [persona:ops] [persona:architect] [persona:developer]: moving a fleet of servers, SSH certificates, cloud proxies, finding old connections, and what OpenSSH can already do for the CNSA 2.0 draft.
+- **Five more lesson videos** [view:/learn] [view:/learn/kms-pqc] [view:/learn/pqc-candidates] [view:/learn/pqc-risk-management] [view:/learn/pqc-governance] [view:/learn/vendor-risk] [persona:curious] [persona:executive] [persona:architect] [persona:grc]: KMS and PQC Key Management, PQC Candidates, PQC Risk Management, PQC Governance and Vendor Risk now have a Video view next to their posters, 8 to 13 minutes each, with a list of chapters.
 
 ### Changed
 
+- **Pages take less room and read more easily** [view:/] [view:/learn] [view:/library] [view:/playground] [view:/business] [persona:curious] [persona:architect] [persona:developer]: page headers and the row of figures under them are more compact, text follows the size you set on your device, and long lines stop at a comfortable width. In tools, the notes on what a tool shows and its limits sit beside the controls instead of below them.
+- **Lesson posters come with a quick check** [view:/learn] [persona:curious] [persona:developer]: the Visual tab now shows a question from the lesson's quiz next to the poster, and the poster fits the screen.
+- **Workshop diagrams in plain words or engineering terms** [view:/learn/tls-basics] [view:/learn/hybrid-crypto] [view:/learn/code-signing] [view:/playground/hybrid-encrypt] [persona:developer] [persona:curious]: the TLS 1.3, hybrid encryption and code signing workshops show each step as a diagram you can switch between everyday words and the protocol's own names.
+- **Lesson summaries are headed by what they cover** [view:/learn] [persona:curious]: each lesson's summary on the Visual tab names the lesson in its headings, such as "Why SSH PQC matters now".
 - **New technical poster for the standards bodies lesson** [view:/learn/standards-bodies] [persona:grc] [persona:executive] [persona:architect]: it names the British Standards Institution in full, keeps it apart from Germany's BSI, and shows the UK target dates of 2028, 2031 and 2035 as the lesson gives them.
 
 ### Fixed
