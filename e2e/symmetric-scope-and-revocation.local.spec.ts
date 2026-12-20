@@ -80,7 +80,7 @@ for (const width of [1280, 390]) {
     // 497880f56: the entries are behind an Expander button now, named by its title.
     await page
       .getByRole('button', {
-        name: 'Inspect symmetric, hash and post-quantum entries',
+        name: 'Inspect symmetric and hash entries',
         exact: true,
       })
       .press('Enter')

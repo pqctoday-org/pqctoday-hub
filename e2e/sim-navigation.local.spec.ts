@@ -132,13 +132,14 @@ test.describe('Simulation navigation (desktop) — 09-28 remediation', () => {
   }) => {
     await seed(page)
     await openBoard(page)
-    await page.getByRole('button', { name: '▶ PLAY' }).click()
+    await page.getByRole('button', { name: '▶ Play' }).click()
     const chooser = page.getByRole('dialog', { name: /Choose how to play/i })
     await expect(chooser).toBeVisible()
     // Full Migration Journey opens on the one-time scenario card.
+    // The cards are Start here, Executive Overview, Full Migration Journey, Play This Phase: the third one.
     await chooser
-      .getByRole('button', { name: /▶ Play$/ })
-      .nth(1)
+      .getByRole('button', { name: /^Play$/ })
+      .nth(2)
       .click()
 
     const intro = page.getByRole('dialog').filter({ hasText: /Begin/ })
@@ -163,13 +164,16 @@ test.describe('Simulation navigation (desktop) — 09-28 remediation', () => {
     // make a decision — the run has now started
     await page.locator('button[aria-label^="Option A:"]').first().click()
 
+    // The Mode dial is a menu of the three modes; choosing another one asks first.
     await mode.click()
+    await page.getByRole('menuitemradio', { name: /^hard/i }).click()
     const confirm = page.getByRole('alertdialog', { name: /Start a new run on Hard/i })
     await expect(confirm).toBeVisible()
     await confirm.getByRole('button', { name: /cancel/i }).click()
     await expect(mode).toContainText(/Realistic/)
 
     await mode.click()
+    await page.getByRole('menuitemradio', { name: /^hard/i }).click()
     await page
       .getByRole('alertdialog', { name: /Start a new run on Hard/i })
       .getByRole('button', { name: /Start new run/i })
@@ -184,9 +188,10 @@ test.describe('Simulation navigation (desktop) — 09-28 remediation', () => {
   }) => {
     await seed(page) // ends on /report — the page before the sim in history
     await openBoard(page)
-    await page.getByRole('tab', { name: 'Progress' }).click()
+    // Resources lists every Hub resource the simulation opens in place.
+    await page.getByRole('tab', { name: 'Resources' }).click()
     await page
-      .getByRole('button', { name: /open here/i })
+      .getByRole('button', { name: /opens in simulation/i })
       .first()
       .click()
     const back = page.getByRole('button', { name: /Back to board/i })
@@ -206,7 +211,7 @@ test.describe('Simulation navigation (desktop) — 09-28 remediation', () => {
     await back.click()
     await expect(back).toHaveCount(0)
     await expect(page).toHaveURL(/\/simulation(?!.*open=)/)
-    // Choosing the Progress tab added its own history entry (?tab=progress): Back first returns
+    // Choosing the Resources tab added its own history entry (?tab=resources): Back first returns
     // to the first tab, which has no parameter, then to the page before the sim.
     await page.goBack()
     await expect(page).toHaveURL(/\/simulation(?!.*tab=)/)
@@ -237,8 +242,8 @@ test.describe('Simulation navigation (desktop) — 09-28 remediation', () => {
   }) => {
     await seed(page)
     await openBoard(page)
-    await page.getByRole('tab', { name: 'Progress' }).click()
-    const opener = page.getByRole('button', { name: /open here/i }).first()
+    await page.getByRole('tab', { name: 'Resources' }).click()
+    const opener = page.getByRole('button', { name: /opens in simulation/i }).first()
     const openerLabel = (await opener.textContent()) ?? ''
     await opener.click()
     const back = page.getByRole('button', { name: /Back to board/i })
