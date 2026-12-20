@@ -15,7 +15,7 @@ import {
 /**
  * The response card: one card per question, a bar of resource types as icons with counts (Learn first, then
  * Tools, References and Data pages), opening on the Learn tab, and one resource at a time with Previous and Next. Also the width of the
- * docked drawer (520 px, 400 px below 1,280 px, resizable from 400 to 640 px) and the sheet below 1,024 px.
+ * docked drawer (440 px from 1,440 px wide and 380 px below, resizable from 340 to 560 px) and the sheet below 1,024 px.
  */
 
 const FACT = 'When is the CNSA 2.0 deadline?'
@@ -231,16 +231,16 @@ test.describe('Response card, wide screen', () => {
     await expect(second.getByRole('button', { name: /^Earlier answer/ })).toBeVisible()
   })
 
-  test('the drawer is 520 px, drags to 600 px, is remembered after a reload, and the page keeps its padding', async ({
+  test('the drawer is 440 px, drags to 520 px, is remembered after a reload, and the page keeps its padding', async ({
     page,
   }) => {
     const drawer = await openDrawer(page)
-    await expect.poll(async () => (await widths(page)).drawer).toBe(520)
-    await expect.poll(async () => (await widths(page)).padding).toBe(520)
+    await expect.poll(async () => (await widths(page)).drawer).toBe(440)
+    await expect.poll(async () => (await widths(page)).padding).toBe(440)
 
     // Drag the left edge 80 px to the left.
     const handle = drawer.getByRole('separator', { name: 'Resize Assistant' })
-    await expect(handle).toHaveAttribute('aria-valuenow', '520')
+    await expect(handle).toHaveAttribute('aria-valuenow', '440')
     // The drawer slides in: grab the handle once it has stopped moving.
     let box = (await handle.boundingBox())!
     for (let i = 0; i < 20; i++) {
@@ -257,15 +257,15 @@ test.describe('Response card, wide screen', () => {
     await page.mouse.move(x - 40, y, { steps: 4 })
     await page.mouse.move(x - 80, y, { steps: 4 })
     await page.mouse.up()
-    await expect.poll(async () => (await widths(page)).drawer).toBe(600)
-    await expect.poll(async () => (await widths(page)).padding).toBe(600)
-    await expect(handle).toHaveAttribute('aria-valuenow', '600')
-    expect(await page.evaluate(() => localStorage.getItem('pqc-assistant-width'))).toContain('600')
+    await expect.poll(async () => (await widths(page)).drawer).toBe(520)
+    await expect.poll(async () => (await widths(page)).padding).toBe(520)
+    await expect(handle).toHaveAttribute('aria-valuenow', '520')
+    expect(await page.evaluate(() => localStorage.getItem('pqc-assistant-width'))).toContain('520')
 
     await page.reload()
     await openDrawer(page)
-    await expect.poll(async () => (await widths(page)).drawer).toBe(600)
-    await expect.poll(async () => (await widths(page)).padding).toBe(600)
+    await expect.poll(async () => (await widths(page)).drawer).toBe(520)
+    await expect.poll(async () => (await widths(page)).padding).toBe(520)
   })
 
   test('Narrower and Wider step by 60 px and the keyboard moves the handle by 20 px', async ({
@@ -273,27 +273,28 @@ test.describe('Response card, wide screen', () => {
   }) => {
     const drawer = await openDrawer(page)
     await drawer.getByRole('button', { name: 'Narrower' }).click()
-    await expect.poll(async () => (await widths(page)).drawer).toBe(460)
+    await expect.poll(async () => (await widths(page)).drawer).toBe(380)
+    // The next step would pass the 340 px minimum, so it stops there.
     await drawer.getByRole('button', { name: 'Narrower' }).click()
-    await expect.poll(async () => (await widths(page)).drawer).toBe(400)
+    await expect.poll(async () => (await widths(page)).drawer).toBe(340)
     await expect(drawer.getByRole('button', { name: 'Narrower' })).toHaveAttribute(
       'aria-disabled',
       'true'
     )
     await drawer.getByRole('button', { name: 'Wider' }).click()
-    await expect.poll(async () => (await widths(page)).drawer).toBe(460)
+    await expect.poll(async () => (await widths(page)).drawer).toBe(400)
 
     const handle = drawer.getByRole('separator', { name: 'Resize Assistant' })
     await handle.focus()
     await page.keyboard.press('ArrowLeft')
-    await expect.poll(async () => (await widths(page)).drawer).toBe(480)
+    await expect.poll(async () => (await widths(page)).drawer).toBe(420)
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('ArrowRight')
-    await expect.poll(async () => (await widths(page)).drawer).toBe(440)
-    expect((await widths(page)).padding).toBe(440)
+    await expect.poll(async () => (await widths(page)).drawer).toBe(380)
+    expect((await widths(page)).padding).toBe(380)
     // A double click goes back to the automatic width.
     await handle.dblclick()
-    await expect.poll(async () => (await widths(page)).drawer).toBe(520)
+    await expect.poll(async () => (await widths(page)).drawer).toBe(440)
   })
 
   test('keyboard only: tab bar arrows, Prev and Next, Read here, and Back to your answer', async ({
@@ -351,14 +352,14 @@ test.describe('Response card, wide screen', () => {
 test.describe('Response card, breakpoints', () => {
   test.use({ serviceWorkers: 'block' })
 
-  test('1,100 px: a 400 px drawer beside the page', async ({ page }) => {
+  test('1,100 px: a 380 px drawer beside the page', async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 800 })
     await seedHub(page)
     await page.goto('/learn')
     const drawer = await openDrawer(page)
     await expect(drawer).toHaveAttribute('data-assistant-layout', 'docked')
-    await expect.poll(async () => (await widths(page)).drawer).toBe(400)
-    await expect.poll(async () => (await widths(page)).padding).toBe(400)
+    await expect.poll(async () => (await widths(page)).drawer).toBe(380)
+    await expect.poll(async () => (await widths(page)).padding).toBe(380)
     const answer = await ask(page, drawer, FACT)
     const box = (await answer.boundingBox())!
     expect(box.x).toBeGreaterThanOrEqual((await drawer.boundingBox())!.x)
@@ -394,10 +395,16 @@ test.describe('Response card, phone', () => {
     const tabs = answer.getByRole('tab')
     const n = await tabs.count()
     expect(n).toBeGreaterThanOrEqual(2)
+    for (let i = 0; i < n; i++) await expect(tabs.nth(i)).toBeVisible()
+    // Read every tab at one moment: the card may still be settling into place while they are read one by one.
+    const boxes = await tabs.evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect()
+        return { x: r.x, y: r.y, width: r.width, height: r.height }
+      })
+    )
     const rows = new Set<number>()
-    for (let i = 0; i < n; i++) {
-      await expect(tabs.nth(i)).toBeVisible()
-      const box = (await tabs.nth(i).boundingBox())!
+    for (const box of boxes) {
       expect(box.height).toBeGreaterThanOrEqual(34)
       expect(box.x + box.width).toBeLessThanOrEqual(PHONE.width)
       rows.add(Math.round(box.y))

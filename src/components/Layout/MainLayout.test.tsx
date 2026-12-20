@@ -105,26 +105,30 @@ describe('MainLayout top bar: the Assistant drawer and Bookmarks', () => {
   it('Glossary, Guide, Sources and FAQ toggle the same drawer, one view at a time', () => {
     renderLayout('/migrate')
     const bar = screen.getByRole('banner')
-    fireEvent.click(within(bar).getByRole('button', { name: 'More utilities' }))
+    const more = within(bar).getByRole('button', { name: 'More utilities' })
+    const row = (name: string) => within(bar).getByRole('button', { name })
     for (const name of ['Glossary', 'Guide', 'Sources', 'FAQ'] as const) {
-      const button = within(bar).getByRole('button', { name })
-      expect(button).toHaveAttribute('aria-pressed', 'false')
-      fireEvent.click(button)
+      fireEvent.click(more)
+      expect(row(name)).toHaveAttribute('aria-pressed', 'false')
+      fireEvent.click(row(name))
       expect(useRightPanelStore.getState()).toMatchObject({
         isOpen: true,
         activeTab: name.toLowerCase(),
       })
-      expect(button).toHaveAttribute('aria-pressed', 'true')
+      // Choosing a row closes the menu, so the page is free to use again.
+      expect(more).toHaveAttribute('aria-expanded', 'false')
+      fireEvent.click(more)
+      expect(row(name)).toHaveAttribute('aria-pressed', 'true')
       // Only the view that is showing is pressed.
       for (const other of ['Assistant', 'Bookmarks', 'Glossary', 'Guide', 'Sources', 'FAQ']) {
-        if (other !== name) {
-          expect(within(bar).getByRole('button', { name: other })).toHaveAttribute(
-            'aria-pressed',
-            'false'
-          )
-        }
+        if (other !== name) expect(row(other)).toHaveAttribute('aria-pressed', 'false')
       }
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(more).toHaveAttribute('aria-expanded', 'false')
+      expect(more).toHaveFocus()
+      expect(useRightPanelStore.getState().isOpen).toBe(true)
     }
+    fireEvent.click(more)
     // A second press of the showing view closes the drawer.
     fireEvent.click(within(bar).getByRole('button', { name: 'FAQ' }))
     expect(useRightPanelStore.getState().isOpen).toBe(false)

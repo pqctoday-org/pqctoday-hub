@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { Button } from '../ui/button'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { BrandLogo } from '../brand/BrandLogo'
 import { buttonVariants } from '../ui/button-variants'
 import { cn } from '../../lib/utils'
@@ -664,6 +665,13 @@ export const MainLayout = () => {
   const resetToSystem = useThemeStore((s) => s.resetToSystem)
   const hasSetThemePreference = useThemeStore((s) => s.hasSetPreference)
   const [desktopMoreOpen, setDesktopMoreOpen] = React.useState(false)
+  const desktopMoreButtonRef = React.useRef<HTMLButtonElement>(null)
+  // A row leaves the page with the menu, so the keyboard goes back to the menu's own button first.
+  const closeDesktopMore = React.useCallback(() => {
+    desktopMoreButtonRef.current?.focus()
+    setDesktopMoreOpen(false)
+  }, [])
+  useOverlayEscape(desktopMoreOpen, closeDesktopMore)
   const mobileVisiblePaths = React.useMemo(
     () => getMobileVisiblePaths(selectedPersona),
     [selectedPersona]
@@ -1055,7 +1063,11 @@ export const MainLayout = () => {
       {/* Full-width flat top bar (Wave Equator + Wordmark C, location, solid-teal Assistant, Search ⌘K, Role, Bookmarks, Theme, More) */}
       {!isCuriousMobileTakeover && !isMobileShell && (
         <header
-          className="sticky top-0 z-50 shrink-0 border-b border-border bg-card print:hidden"
+          className={cn(
+            'sticky top-0 shrink-0 border-b border-border bg-card print:hidden',
+            // The open More menu hangs over the side drawer, so its rows can be used while a view is open.
+            desktopMoreOpen ? 'z-dialog' : 'z-50'
+          )}
           role="banner"
         >
           {focusMode ? (
@@ -1204,6 +1216,8 @@ export const MainLayout = () => {
                         {/* eslint-disable-next-line no-restricted-syntax -- Wave Equator More utilities menu trigger */}
                         <button
                           type="button"
+                          ref={desktopMoreButtonRef}
+                          data-drawer-menu=""
                           aria-label="More utilities"
                           aria-expanded={desktopMoreOpen}
                           aria-haspopup="menu"
@@ -1228,13 +1242,33 @@ export const MainLayout = () => {
                             >
                               <div className="flex flex-col gap-0.5">
                                 {pageIdForRoute && (
-                                  <DrawerToggleButton tab="guide" icon={BookText} inMenu />
+                                  <DrawerToggleButton
+                                    tab="guide"
+                                    icon={BookText}
+                                    inMenu
+                                    onChoose={closeDesktopMore}
+                                  />
                                 )}
                                 {viewTypeForRoute && (
-                                  <DrawerToggleButton tab="sources" icon={BookOpen} inMenu />
+                                  <DrawerToggleButton
+                                    tab="sources"
+                                    icon={BookOpen}
+                                    inMenu
+                                    onChoose={closeDesktopMore}
+                                  />
                                 )}
-                                <DrawerToggleButton tab="glossary" icon={BookOpenText} inMenu />
-                                <DrawerToggleButton tab="faq" icon={HelpCircle} inMenu />
+                                <DrawerToggleButton
+                                  tab="glossary"
+                                  icon={BookOpenText}
+                                  inMenu
+                                  onChoose={closeDesktopMore}
+                                />
+                                <DrawerToggleButton
+                                  tab="faq"
+                                  icon={HelpCircle}
+                                  inMenu
+                                  onChoose={closeDesktopMore}
+                                />
                                 <ShareButton
                                   title={
                                     pageActions?.shareTitle ??

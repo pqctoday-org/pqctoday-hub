@@ -57,15 +57,23 @@ const insideDrawer = (el: Element | null) => Boolean(el?.closest('[data-assistan
 function returnDrawerFocus(tab: string, opener: Element | null) {
   const current = document.activeElement
   if (current && current !== document.body && current !== opener && !insideDrawer(current)) return
-  const button = document.querySelector<HTMLElement>(`[data-drawer-toggle="${tab}"]`)
-  const target = button?.isConnected ? button : opener
-  if (
-    target instanceof HTMLElement &&
-    target.isConnected &&
-    target !== document.body &&
-    !insideDrawer(target)
-  ) {
-    target.focus()
+  // Guide, Sources, Glossary and FAQ are rows of the More menu: with the menu closed, its button
+  // stands for them. Each place is tried in turn, as one that is not on screen cannot take focus.
+  const places = [
+    document.querySelector(`[data-drawer-toggle="${tab}"]`),
+    tab === 'chat' || tab === 'bookmarks' ? null : document.querySelector('[data-drawer-menu]'),
+    opener,
+  ]
+  for (const place of places) {
+    if (
+      !(place instanceof HTMLElement) ||
+      !place.isConnected ||
+      place === document.body ||
+      insideDrawer(place)
+    )
+      continue
+    place.focus()
+    if (document.activeElement === place) return
   }
 }
 

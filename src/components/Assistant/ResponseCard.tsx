@@ -341,7 +341,10 @@ export function ResponseCard({
   const link = sourceLinkOf(answer)
   const shown = p.state !== 'not-held' && !p.held
   const style = {
-    '--assistant-step-h': sheet ? '278px' : '288px',
+    // Full height where the drawer has room for it, less on a short screen, so the whole card still fits.
+    '--assistant-step-h': sheet
+      ? 'clamp(248px, calc(100dvh - 520px), 278px)'
+      : 'clamp(256px, calc(100dvh - 632px), 288px)',
     '--assistant-header-max': `${sheet ? ASSISTANT_HEADER_MAX.phone : ASSISTANT_HEADER_MAX.desktop}px`,
   } as CSSProperties
   // The recipe header of the answer's intent, behind a switch that is off by default; an answer it cannot fill keeps the header below.
@@ -390,7 +393,7 @@ export function ResponseCard({
   return (
     <>
       <article id={cardId} aria-label={turn.question} style={style}>
-        <div className={cn('space-y-3 border-b border-border', sheet ? 'py-2' : 'py-3')}>
+        <div className={cn('space-y-2 border-b border-border', sheet ? 'py-2' : 'py-3')}>
           {topRow}
           {archiveFailed && (
             <p role="alert" className="text-xs text-status-error">
@@ -399,7 +402,7 @@ export function ResponseCard({
           )}
           {header}
           {shown && (
-            <div className="space-y-1.5 border-t border-border pt-3">
+            <div className="space-y-1.5 border-t border-border pt-2">
               {p.source && <Eyebrow as="p">{COPY.fromTheHub}</Eyebrow>}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0">
                 {p.source && (
