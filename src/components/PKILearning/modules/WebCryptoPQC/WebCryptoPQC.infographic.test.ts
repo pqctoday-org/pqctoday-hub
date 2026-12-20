@@ -8,7 +8,7 @@ import { INFOGRAPHIC_IMAGE_REVISIONS } from '@/data/infographicImageRevisions'
 describe('Web Crypto & PQC visual summary', () => {
   it('ships its infographic for the Visual tab', () => {
     expect(
-      existsSync(resolve(process.cwd(), 'public/images/infographics/pqcstd_web-crypto-pqc.png'))
+      existsSync(resolve(process.cwd(), 'public/images/infographics/pqcstd_web-crypto-pqc.webp'))
     ).toBe(true)
   })
 

@@ -37,6 +37,8 @@ PQC Today has a new look across every page, the VPN and SSH lesson becomes two l
 
 - **Separate lessons for VPN and for SSH** [view:/learn/vpn-pqc] [view:/learn/ssh-pqc] [persona:architect] [persona:developer] [persona:ops] [persona:researcher]: each has its own text, workshop, exercises and quiz questions. Old links still work, and lead to the part you saved.
 - **The December 2026 CNSA 2.0 profile drafts for IPsec and SSH** [view:/learn/vpn-pqc] [view:/learn/ssh-pqc] [persona:architect] [persona:grc] [persona:ops] [persona:cert-engineer]: each lesson says which algorithms its draft asks for, and that the profiles are still drafts.
+- **How to move a fleet of SSH servers, and find the old connections** [view:/learn/ssh-pqc] [persona:ops] [persona:architect] [persona:developer]: the SSH lesson now gives a step-by-step order, shows where to look for classical key exchange, and lists the settings from the CNSA 2.0 draft that OpenSSH can already apply.
+- **More products with post-quantum SSH** [view:/learn/ssh-pqc] [persona:ops] [persona:architect]: Cisco, Juniper, Fortinet, GitLab, Cloudflare and Teleport, and which products already offer post-quantum sign-in keys.
 - **New pictures for the VPN and SSH lessons** [view:/learn/vpn-pqc] [view:/learn/ssh-pqc] [persona:curious] [persona:executive] [persona:developer] [persona:architect]: one technical and one plain-language poster for each lesson.
 - **Five more quiz questions on VPN and SSH** [view:/learn/quiz] [persona:architect] [persona:developer] [persona:ops]: the quiz now has a category for each of the two lessons.
 - **Choose how deep a lesson goes** [view:/learn] [persona:curious] [persona:executive] [persona:developer]: your choice of plain-language or technical detail stays as you move between lessons, and one button returns to the default for your role.
@@ -49,6 +51,7 @@ PQC Today has a new look across every page, the VPN and SSH lesson becomes two l
 - **Explore is grouped by what you want to do** [view:/explore] [persona:curious] [persona:executive]: Understand, Plan and Investigate, with topics for your role marked.
 - **The Command Center names your next action** [view:/business] [persona:executive] [persona:grc] [persona:architect]: the overview shows the first next step by name.
 - **Sample reports say they are samples** [view:/report] [persona:executive] [persona:grc]: the wording and a bar that stays in view, also in print, separate a sample from your own report.
+- **Lesson posters load faster** [view:/learn] [persona:curious] [persona:executive]: every poster is now a much smaller file at the same size on screen.
 
 ### Fixed
 
@@ -63,7 +66,7 @@ PQC Today has a new look across every page, the VPN and SSH lesson becomes two l
 - **Security alerts for Bouncy Castle Java** [view:/migrate] [persona:developer] [persona:ops]: the entry now uses the name under which the US vulnerability database files its advisories, so known vulnerabilities are no longer missed.
 - **Five threats rewritten from their published sources** [view:/threats] [persona:researcher] [persona:architect] [persona:grc]: space systems (ENISA), card data in retail (PCI DSS), customs signatures (WCO), train control in the US (FRA) and the US water sector (testimony to the Senate). Every sector in the assessment now has a published threat.
 - **FIPS 140-3 guidance of 3 December 2026** [view:/library] [view:/learn/secure-boot-pqc] [view:/learn/hsm-pqc] [view:/learn/ai-crypto-attacks] [persona:cert-engineer] [persona:architect]: the Library entry is dated to this edition, and the lessons' page references point to the right pages in it.
-- **VPN and SSH product entries updated** [view:/migrate] [persona:ops] [persona:architect] [persona:developer]: current versions for Mullvad, wolfSSH and AsyncSSH, and clearer post-quantum support for Cloudflare's IPsec service and PuTTY. The entry for Mullvad no longer says that it is FIPS-validated, because its source does not say so.
+- **VPN and SSH product entries updated** [view:/migrate] [persona:ops] [persona:architect] [persona:developer]: current versions for Mullvad, wolfSSH and AsyncSSH, and clearer post-quantum support for Cloudflare's IPsec service and PuTTY. The SSH support of Cisco, Fortinet, GitLab, Cloudflare, Teleport, wolfSSH and Bitvise products is up to date, each with the maker's own page. The entry for Mullvad no longer says that it is FIPS-validated, because its source does not say so.
 - **The IKEv2 downgrade-prevention draft is at version 08** [view:/library] [persona:researcher] [persona:architect]: the Library links to the current text.
 
 ## [4.251.0] - 2026-12-19

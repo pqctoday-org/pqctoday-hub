@@ -45,7 +45,7 @@ for (const width of [1280, 390]) {
         const image = page.locator('figure').getByRole('img')
         await expect(image).toHaveAttribute(
           'src',
-          new RegExp(`pqcstd_${id}\\.png\\?v=${revision}$`)
+          new RegExp(`pqcstd_${id}\\.webp\\?v=${revision}$`)
         )
         expect((await image.getAttribute('alt'))?.length).toBeGreaterThan(30)
         await image.scrollIntoViewIfNeeded()

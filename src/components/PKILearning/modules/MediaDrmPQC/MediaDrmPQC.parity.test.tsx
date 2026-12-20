@@ -76,7 +76,7 @@ describe('MediaDrmPQC', () => {
 
   it('ships its infographic for the Visual tab', () => {
     expect(
-      existsSync(resolve(process.cwd(), 'public/images/infographics/pqcstd_media-drm-pqc.png'))
+      existsSync(resolve(process.cwd(), 'public/images/infographics/pqcstd_media-drm-pqc.webp'))
     ).toBe(true)
   })
 })

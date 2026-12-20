@@ -30,12 +30,12 @@ beforeEach(() => {
 
 describe('corrected AI infographic cache identity', () => {
   it('uses the corrected image revision in the figure and the picture dialog', () => {
-    const rev = sha16('public/images/infographics/pqcstd_ai-security-pqc.png')
-    const corrected = `/images/infographics/pqcstd_ai-security-pqc.png?v=${rev}`
+    const rev = sha16('public/images/infographics/pqcstd_ai-security-pqc.webp')
+    const corrected = `/images/infographics/pqcstd_ai-security-pqc.webp?v=${rev}`
     render(view('ai-security-pqc'))
     fireEvent.click(screen.getByRole('radio', { name: 'Technical' }))
     expect(imageSources()).toEqual([corrected])
-    expect(corrected).not.toBe('/images/infographics/pqcstd_ai-security-pqc.png?v=pqcstd_v4')
+    expect(corrected).not.toBe('/images/infographics/pqcstd_ai-security-pqc.webp?v=pqcstd_v4')
     fireEvent.click(screen.getByRole('button', { name: 'Open infographic full size' }))
     expect(imageSources()).toEqual([corrected, corrected])
     fireEvent.click(screen.getAllByRole('button', { name: 'Close picture' }).at(-1)!)
@@ -43,8 +43,8 @@ describe('corrected AI infographic cache identity', () => {
   })
 
   it('preserves other modules and resets the URL when the module changes', () => {
-    const agilityUrl = `/images/infographics/pqcnontech_crypto-agility.png?v=${sha16('public/images/infographics/pqcnontech_crypto-agility.png')}`
-    const aiUrl = `/images/infographics/pqcnontech_ai-security-pqc.png?v=${sha16('public/images/infographics/pqcnontech_ai-security-pqc.png')}`
+    const agilityUrl = `/images/infographics/pqcnontech_crypto-agility.webp?v=${sha16('public/images/infographics/pqcnontech_crypto-agility.webp')}`
+    const aiUrl = `/images/infographics/pqcnontech_ai-security-pqc.webp?v=${sha16('public/images/infographics/pqcnontech_ai-security-pqc.webp')}`
     const { rerender } = render(view('crypto-agility'))
     expect(imageSources()).toEqual([agilityUrl])
     rerender(view('ai-security-pqc'))
@@ -56,13 +56,13 @@ describe('corrected AI infographic cache identity', () => {
 
 describe('corrected MTC authentication-component infographic cache identity', () => {
   it('uses the actual corrected bitmap identity in the figure and the picture dialog', () => {
-    const revision = sha16('public/images/infographics/pqcstd_merkle-tree-certs.png')
-    const corrected = `/images/infographics/pqcstd_merkle-tree-certs.png?v=${revision}`
+    const revision = sha16('public/images/infographics/pqcstd_merkle-tree-certs.webp')
+    const corrected = `/images/infographics/pqcstd_merkle-tree-certs.webp?v=${revision}`
     render(view('merkle-tree-certs'))
     fireEvent.click(screen.getByRole('radio', { name: 'Technical' }))
     expect(imageSources()).toEqual([corrected])
     expect(imageSources()).not.toContain(
-      '/images/infographics/pqcstd_merkle-tree-certs.png?v=pqcstd_v4'
+      '/images/infographics/pqcstd_merkle-tree-certs.webp?v=pqcstd_v4'
     )
     fireEvent.click(screen.getByRole('button', { name: 'Open infographic full size' }))
     expect(imageSources()).toEqual([corrected, corrected])
@@ -73,8 +73,8 @@ describe('corrected MTC authentication-component infographic cache identity', ()
 
 describe('dual Technical / Plain-Language poster switcher', () => {
   it('defaults to Plain-Language for every role and lets any user switch to Technical', () => {
-    const techUrl = `/images/infographics/pqcstd_pqc-101.png?v=${sha16('public/images/infographics/pqcstd_pqc-101.png')}`
-    const plainUrl = `/images/infographics/pqcnontech_pqc-101.png?v=${sha16('public/images/infographics/pqcnontech_pqc-101.png')}`
+    const techUrl = `/images/infographics/pqcstd_pqc-101.webp?v=${sha16('public/images/infographics/pqcstd_pqc-101.webp')}`
+    const plainUrl = `/images/infographics/pqcnontech_pqc-101.webp?v=${sha16('public/images/infographics/pqcnontech_pqc-101.webp')}`
 
     usePersonaStore.setState({ selectedPersona: 'executive', experienceLevel: null })
     const { unmount } = render(view('pqc-101'))

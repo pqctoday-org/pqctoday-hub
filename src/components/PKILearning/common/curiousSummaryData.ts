@@ -34,7 +34,7 @@ const CURIOUS_INFOGRAPHIC_ALT_TEXT: Record<string, string> = {
   'vpn-pqc':
     'Recorded VPN traffic can be decrypted later. Key exchange and signatures become post-quantum while the tunnel data keeps AES-256-GCM: a classical exchange runs first, then ML-KEM; a pre-shared key is a temporary step, and Rosenpass adds a post-quantum key to WireGuard. Two products can follow the standard and still not connect, so test both ends. New US National Security Systems purchases follow the CNSA 2.0 rules from 1 January 2027.',
   'ssh-pqc':
-    'SSH session protection and login keys migrate separately. OpenSSH 10.0 and later use a hybrid post-quantum key exchange by default; the CNSA 2.0 draft asks for more than OpenSSH 10.6p2 offers. Check your versions, run 10.6p2 rather than 10.6p1, and use the server log to find connections that are not post-quantum.',
+    'SSH session protection and login keys migrate separately. OpenSSH 10.0 and later use a hybrid post-quantum key exchange by default; the CNSA 2.0 draft asks for more than OpenSSH 10.6p2 offers. Check your versions and suppliers, update both ends a few servers at a time with OpenSSH 10.6p2, use the server log to find connections that are not post-quantum, and plan the login keys next.',
   'crypto-dev-apis':
     'A fictional algorithm-plus-HSM requirement that neither of two partial-capability candidates meets; evaluate the combined operation and its evidence.',
   'pqc-testing-validation':
@@ -250,16 +250,16 @@ export function infographicSrc(moduleId: string, variant: PosterVariant = 'techn
   // Changed visuals need a new URL because image-cache is CacheFirst.
   if (variant === 'plain-language' && hasNonTechInfographic(moduleId)) {
     const ntRevision = NONTECH_INFOGRAPHIC_IMAGE_REVISIONS[moduleId] // eslint-disable-line security/detect-object-injection
-    return `/images/infographics/pqcnontech_${moduleId}.png?v=${ntRevision}`
+    return `/images/infographics/pqcnontech_${moduleId}.webp?v=${ntRevision}`
   }
   const revision =
     INFOGRAPHIC_IMAGE_REVISIONS[moduleId] ?? // eslint-disable-line security/detect-object-injection
     (moduleId === 'ai-security-pqc'
-      ? '65181ab040311ff4'
+      ? 'b5ebed9705e610d1'
       : moduleId === 'merkle-tree-certs'
-        ? 'c443553ff4dc196b'
+        ? '4fa085a74c1cca80'
         : 'pqcstd_v4')
-  return `/images/infographics/pqcstd_${moduleId}.png?v=${revision}`
+  return `/images/infographics/pqcstd_${moduleId}.webp?v=${revision}`
 }
 
 /** The explainer parts after "In simple terms", in the order they show. */
