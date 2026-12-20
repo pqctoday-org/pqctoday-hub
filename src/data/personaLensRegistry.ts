@@ -130,6 +130,12 @@ export const PERSONA_LENS_REGISTRY: Record<string, PersonaLensEntry> = {
     onScreenNotice: 'src/components/Go/GoRedirect.tsx',
     note: 'Redirect only: /go/<tag> opens the tagged resource on its own page, whose lens applies; an unknown tag says so on screen.',
   },
+  '/my-work': {
+    lens: 'deliberately-none',
+    onScreenNotice: 'src/components/MyWork/MyWorkPanel.tsx',
+    canonicalDoor: '/learn',
+    note: 'Redirect only: /my-work opens the My work tab of Learn, which lists the reader’s own progress, notes and outputs from this device, the same for every role.',
+  },
   '/cacp-kmip': {
     lens: 'per-persona-view',
     configKeys: ['PERSONA_MARKED_NAV_PATHS'],

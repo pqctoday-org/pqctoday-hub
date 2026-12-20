@@ -46,9 +46,9 @@ PQC Today has a new look across every page, the VPN and SSH lesson becomes two l
 
 ### Changed
 
-- **More room for the page on a first visit** [view:/]: the welcome notice is now one short line, with the full text behind More. On a phone, Assess shows its first question and answers without scrolling, and the World map starts higher.
-- **The Assistant is available in the Simulation** [view:/simulation]: the start screen also names the organization for the sample and for the guided tour, and shows each run's length beside its title.
-- **My Work opens on your progress** [view:/learn]: the catalogue introduction is gone from that tab, and an empty list says that there are no saved notes or outputs yet.
+- **More room for the page on a first visit** [view:/] [persona:curious] [persona:executive] [persona:architect] [persona:developer] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: the welcome notice is now one short line, with the full text behind More. On a phone, Assess shows its first question and answers without scrolling, and the World map starts higher.
+- **The Assistant is available in the Simulation** [view:/simulation] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: the start screen also names the organization for the sample and for the guided tour, and shows each run's length beside its title.
+- **My Work opens on your progress** [view:/learn] [persona:curious] [persona:executive] [persona:architect] [persona:developer] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: the catalogue introduction is gone from that tab, and an empty list says that there are no saved notes or outputs yet.
 - **A new look on every page** [view:/] [persona:curious] [persona:executive] [persona:architect] [persona:developer] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: a top bar, a narrow row of icons on the left, flatter panels and more readable headings. The "More" menu holds the pages that are not in the bar.
 - **The Assistant sits beside the page** [persona:curious] [persona:architect] [persona:developer]: you can make its panel wider or narrower, and your current objective takes two short rows, so Prev and Next stay in view.
 - **Explore is grouped by what you want to do** [view:/explore] [persona:curious] [persona:executive]: Understand, Plan and Investigate, with topics for your role marked.
