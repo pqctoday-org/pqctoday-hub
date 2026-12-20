@@ -6,7 +6,7 @@
 **Track**: Protocols
 **Duration**: 120 minutes
 **Difficulty**: Advanced
-**Prerequisites**: hybrid-crypto, network-security-pqc, vpn-ssh-pqc (recommended)
+**Prerequisites**: hybrid-crypto, network-security-pqc, vpn-pqc (recommended)
 
 This module teaches how to design and execute testing strategies for post-quantum cryptography deployments. It covers the full PQC testing lifecycle from initial crypto discovery through production monitoring — distinct from protocol migration modules which cover _what_ to migrate.
 
@@ -235,6 +235,6 @@ Focus: Enterprise-wide enforcement, continuous compliance scanning, policy autom
 - **cc-eucc-certification** — Covers how a Common Criteria or EUCC evaluation looks at side-channel attacks on post-quantum code under AVA_VAN.5; the side-channel section here links to it
 - **hybrid-crypto** — Covers hybrid cert formats and composite certificates (distinct from testing methodology)
 - **network-security-pqc** — Covers NGFW cipher policy configuration (distinct from traffic scanning)
-- **vpn-ssh-pqc** — Covers IPSec migration planning (distinct from performance benchmarking methodology)
+- **vpn-pqc** — Covers IPsec migration planning (distinct from performance benchmarking methodology)
 - **platform-eng-pqc** — Covers CI/CD pipeline CBOM and OPA policy (complements test strategy builder)
 - **Migrate catalog** — CSC-061 products auto-render in module's Tools & Products tab

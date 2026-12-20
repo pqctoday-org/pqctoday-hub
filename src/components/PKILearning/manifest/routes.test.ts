@@ -109,7 +109,10 @@ const GOLDEN_ROUTE_PATHS = [
   'tls-basics',
   'vendor-risk',
   'verification-closure',
+  // Redirect only since 2026-12-20 (split into vpn-pqc + ssh-pqc).
   'vpn-ssh-pqc',
+  'vpn-pqc',
+  'ssh-pqc',
   'web-crypto-pqc',
   'web-gateway-pqc',
 ].sort()

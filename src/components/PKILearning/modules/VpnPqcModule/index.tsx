@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import type { FC } from 'react'
+import { Shield, GitCompareArrows } from 'lucide-react'
+import { VpnIntroduction } from './components/VpnIntroduction'
+import { VpnExercises, type SimulationConfig } from './components/VpnExercises'
+import { IKEv2HandshakeSimulator } from './simulate/IKEv2HandshakeSimulator'
+import { ProtocolComparisonTable } from '@/components/PKILearning/common/protocolHandshakes/ProtocolComparisonTable'
+import type { IKEv2Mode } from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
+import type { VpnPreset } from '@/components/Playground/hsm/vpn/presets'
+import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import manifest from './manifest'
+
+const PARTS: WorkshopPart[] = [
+  {
+    id: 'ikev2-handshake',
+    title: 'Step 1: IKEv2 Handshake',
+    description: 'Step through IKEv2 handshake in Classical, Hybrid, and Pure PQC modes.',
+    icon: Shield,
+    frame: {
+      shows:
+        'An IKEv2 exchange between two strongSwan peers running as WebAssembly in the browser, in the classical, hybrid or pure ML-KEM mode you select, with each message available to inspect as the peers exchanged it. Optional runs add ML-DSA, SLH-DSA or composite certificates, a post-quantum pre-shared key, a rekey and the CNSA 2.0 algorithms.',
+      limits:
+        'No ESP traffic crosses the tunnel. The payload sizes in the step diagram come from a teaching model, and only certificate authentication makes a signature. Composite keys are held in the VPN daemon, not the soft token. Certificates are self-signed, so no certificate chain is checked.',
+      withYourTools:
+        'On a strongSwan gateway you run, list the negotiated IKE proposal with swanctl --list-sas and compare its key exchange with the mode you chose here.',
+    },
+  },
+  {
+    id: 'protocol-comparison',
+    title: 'Step 2: Protocol Comparison',
+    description: 'IKEv2 vs SSH vs WireGuard vs TLS 1.3 — sizes, RTTs, and features.',
+    icon: GitCompareArrows,
+    frame: {
+      shows:
+        'Handshake bytes, round trips and client key or share sizes for IKEv2, SSH, WireGuard and TLS 1.3 in each mode, sortable and filterable from one data table.',
+      limits:
+        'The TLS and SSH rows come from fixed captures with different framing boundaries, IKEv2 from the module teaching model, and WireGuard from field widths plus a hypothetical pure PQC estimate. The table compares sizes and round trips, not measured latency or throughput.',
+      withYourTools:
+        'Capture one TLS 1.3 handshake to a service you run with Wireshark, decrypt it with an SSLKEYLOGFILE from the client, total the handshake messages in both directions without TCP/IP and record framing, and compare with the TLS 1.3 row for the same mode.',
+    },
+  },
+]
+
+export const VpnPqcModule: FC = () => (
+  <ModuleShell
+    manifest={manifest}
+    title="VPN/IPsec PQC"
+    description="Explore post-quantum key exchange in the IKEv2 and WireGuard protocols."
+    learn={(api) => <VpnIntroduction onNavigateToSimulate={() => api.goToWorkshop()} />}
+    exercises={(api) => (
+      <>
+        <VpnExercises
+          onNavigateToSimulate={() => api.goToWorkshop()}
+          onSetSimulationConfig={(config: SimulationConfig) =>
+            api.openWorkshopStep(config.step, {
+              ikev2Mode: config.ikev2Mode,
+              vpnPreset: config.vpnPreset,
+            })
+          }
+        />
+      </>
+    )}
+    workshopParts={PARTS}
+    renderWorkshopStep={(index, configKey, config) => {
+      switch (index) {
+        case 0:
+          return (
+            <IKEv2HandshakeSimulator
+              key={`ikev2-${configKey}`}
+              initialMode={config?.ikev2Mode as IKEv2Mode | undefined}
+              initialPreset={config?.vpnPreset as VpnPreset | undefined}
+            />
+          )
+        case 1:
+          return <ProtocolComparisonTable key={`compare-${configKey}`} lead="IKEv2" />
+        default:
+          return null
+      }
+    }}
+  />
+)

@@ -46,7 +46,7 @@ describe('landscape protocol → module edge (round 9, wave 1.6)', () => {
       for (const l of protocolModulesForUseCase(uc)) covered.add(l.moduleId)
     }
     // 23 sector modules on 4.95.0; the protocol edge adds the modules the rows'
-    // vocabulary names (tls-basics, pki-workshop, vpn-ssh-pqc, hsm-pqc, kms-pqc …).
+    // vocabulary names (tls-basics, pki-workshop, vpn-pqc, ssh-pqc, hsm-pqc, kms-pqc …).
     expect(covered.size).toBeGreaterThanOrEqual(28)
   })
 })

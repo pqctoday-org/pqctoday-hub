@@ -1051,12 +1051,19 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
       'Timestamping, proof of existence, long-term validation and re-timestamping are the mechanisms; the standards supersession explorer shows the same ETSI standard before and after PQC.',
     ops: 'The longevity calculator and the re-timestamping mechanism define the maintenance a long-lived signature archive needs; the ETSI hybrid table says which combinations conform.',
   },
-  '/learn/vpn-ssh-pqc': {
+  '/learn/vpn-pqc': {
     developer:
-      'Step through IKEv2 in Classical, Hybrid and Pure PQC modes, compare SSH key exchange with curve25519, sntrup761 and mlkem768, and compare IKEv2, SSH, WireGuard and TLS 1.3 sizes and round trips.',
+      'Step through IKEv2 in Classical, Hybrid and Pure PQC modes, and compare IKEv2, SSH, WireGuard and TLS 1.3 sizes and round trips.',
     researcher:
-      'The protocol comparison of sizes, RTTs and features across IKEv2, SSH, WireGuard and TLS 1.3 is the measurement; the VPN and SSH simulators produce the packets.',
-    ops: 'The IKEv2 modes and the SSH KEX comparison are what your VPN and SSH configurations will carry; the simulators produce the strongSwan config and the sshd changes.',
+      'The protocol comparison of sizes, RTTs and features across IKEv2, SSH, WireGuard and TLS 1.3 is the measurement; the VPN simulator produces the packets.',
+    ops: 'The IKEv2 modes are what your VPN configurations will carry; the simulator produces the strongSwan config.',
+  },
+  '/learn/ssh-pqc': {
+    developer:
+      'Compare SSH key exchange with curve25519, sntrup761 and mlkem768, then run an OpenSSH handshake with the host key type you choose.',
+    researcher:
+      'Key exchange and signature sizes for each SSH method are the measurement; the SSH simulator lists the messages and marks which runs are modeled.',
+    ops: 'The SSH KEX comparison is what your SSH configurations will carry; the simulator and the config generator produce the sshd changes.',
   },
   '/learn/vendor-risk': {
     executive:

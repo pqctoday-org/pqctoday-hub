@@ -96,7 +96,7 @@ test.describe('PQC SSH Simulator', () => {
     await expect(learnLink).toBeVisible()
     // The SSH sim links to the SSH-specific learn module, not the broader
     // network-security one (SshSimulationPanel.tsx:230, workshopRegistry).
-    await expect(learnLink).toHaveAttribute('href', '/learn/vpn-ssh-pqc')
+    await expect(learnLink).toHaveAttribute('href', '/learn/ssh-pqc')
   })
 
   test('shows SSH Key Roles learn section', async ({ page }) => {

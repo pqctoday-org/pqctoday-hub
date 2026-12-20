@@ -59,7 +59,7 @@ export const OPERATIONS_PACK_RECIPE: RolePackRecipe = {
       type: 'protocol-config',
       purpose: 'The configuration fragments to deploy, with the version each needs.',
       multiple: true,
-      toolPath: '/learn/vpn-ssh-pqc',
+      toolPath: '/learn/ssh-pqc',
     },
     { type: 'migration-roadmap', purpose: 'The phases and their order.' },
     {

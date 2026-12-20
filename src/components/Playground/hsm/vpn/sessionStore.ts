@@ -17,7 +17,7 @@
 import type {
   IKEv2Mode,
   KemSize,
-} from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+} from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 import type { IkeSuite } from './ikeSuite'
 
 export interface VpnSessionRecord {

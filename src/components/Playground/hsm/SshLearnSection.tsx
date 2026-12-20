@@ -7,7 +7,7 @@ import { ShieldCheck, Network, Key, BookOpen, Terminal } from 'lucide-react'
 import { Expander } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
-import { SSH_KEX_ALGORITHMS } from '@/components/PKILearning/modules/VPNSSHModule/data/sshConstants'
+import { SSH_KEX_ALGORITHMS } from '@/components/PKILearning/common/protocolHandshakes/sshConstants'
 
 // ── Role card data ─────────────────────────────────────────────────────────────
 

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { MEASURED_HANDSHAKE_FACTS, formatBytes } from '../VPNSSHModule/data/measuredHandshakeFacts'
+import {
+  MEASURED_HANDSHAKE_FACTS,
+  formatBytes,
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 
 export interface ArchExercise {
   title: string

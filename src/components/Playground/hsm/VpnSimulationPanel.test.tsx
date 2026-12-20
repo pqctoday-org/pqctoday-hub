@@ -200,8 +200,10 @@ describe('VpnSimulationPanel', () => {
     renderPanel()
     fireEvent.click(screen.getByTestId('vpn-cnsa-preset'))
     const checks = screen.getByTestId('vpn-cnsa-checks')
-    expect(checks.querySelectorAll('[data-state="match"]')).toHaveLength(6)
+    expect(checks.querySelectorAll('[data-state="match"]')).toHaveLength(7)
     expect(checks.querySelectorAll('[data-state="differs"]')).toHaveLength(0)
+    // Optional key not in use, and certificate rules the simulator cannot show.
+    expect(checks.querySelectorAll('[data-state="not-shown"]').length).toBeGreaterThan(0)
     fireEvent.click(screen.getByTestId('vpn-kem-size-768'))
     expect(screen.queryByTestId('vpn-cnsa-checks')).toBeNull()
   })

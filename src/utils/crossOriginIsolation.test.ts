@@ -37,7 +37,7 @@ describe('routeEmbedsCrossOriginVideo', () => {
       '/learn/qkd',
       '/learn/entropy-randomness',
       '/learn/5g-security',
-      '/learn/vpn-ssh-pqc',
+      '/learn/vpn-pqc',
       '/playground',
       '/embed/learn/pki-workshop',
     ]) {
@@ -56,7 +56,7 @@ describe('routeNeedsCrossOriginIsolation', () => {
       '/simulation',
       '/dev-gate/p11-shim',
       '/learn/5g-security',
-      '/learn/vpn-ssh-pqc/',
+      '/learn/vpn-pqc/',
     ])
       expect({ p, needs: routeNeedsCrossOriginIsolation(p) }).toEqual({ p, needs: true })
     for (const p of [

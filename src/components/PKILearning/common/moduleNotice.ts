@@ -42,8 +42,9 @@ export const MODULE_VENDOR_NOTICE: Readonly<Record<string, VendorLayer>> = {
   qkd: { layer: 'Hardware', domain: 'foundations' },
   'secrets-management-pqc': { layer: 'Security Stack', domain: 'kms' },
   'secure-boot-pqc': { layer: 'Hardware', domain: 'codesign' },
+  'ssh-pqc': { layer: 'Network', domain: 'vpn' },
   'tls-basics': { layer: 'Network', domain: 'tls' },
-  'vpn-ssh-pqc': { layer: 'Network', domain: 'vpn' },
+  'vpn-pqc': { layer: 'Network', domain: 'vpn' },
   'web-gateway-pqc': { layer: 'Network', domain: 'tls' },
 }
 

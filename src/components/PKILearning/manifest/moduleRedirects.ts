@@ -5,15 +5,23 @@
  * A 1→1 rename would only need a route alias; a split has to choose a
  * successor. The old module's `?path=` (its learn-path id) picks one, and is
  * then dropped because the successor has no such path; anything else in the
- * query string and the hash are kept. With no (or an unknown) path, the
- * fallback wins — the same module MODULE_ID_RENAMES sends saved progress to.
+ * query string and the hash are kept. A module split by CONTENT instead of by
+ * path names the learn sections and workshop steps that went elsewhere; links to
+ * them land on the same content in the successor. With nothing that picks one,
+ * the fallback wins — the same module MODULE_ID_RENAMES sends saved progress to.
  */
 
 interface SplitRedirect {
   /** Old learn-path id → successor module id. */
   byPath: ReadonlyMap<string, string>
-  /** Successor when `?path=` is absent or unknown. */
+  /** Successor when nothing in the URL picks another one. */
   fallback: string
+  /** Old learn section id (`?section=` or `#id`) → successor and its section id. */
+  bySection?: ReadonlyMap<string, { to: string; section: string }>
+  /** Old workshop step index (`?step=`) → successor and its step index. */
+  byStep?: ReadonlyMap<number, { to: string; step: number }>
+  /** Old exercise id (`?tab=exercises&exercise=`) → successor; the exercise keeps its id. */
+  byExercise?: ReadonlyMap<string, string>
 }
 
 export const SPLIT_MODULE_REDIRECTS: ReadonlyMap<string, SplitRedirect> = new Map([
@@ -31,6 +39,29 @@ export const SPLIT_MODULE_REDIRECTS: ReadonlyMap<string, SplitRedirect> = new Ma
   // 2026-10-01: 1→1 rename from the IoT/OT split (no learn-path choice needed).
   // (energy-utilities-pqc was restored as a first-class Learn module LM-082.)
   ['iot-ot-pqc', { byPath: new Map(), fallback: 'iot-pqc' }],
+  // 2026-12-20: VPN/IPsec & SSH PQC → VPN/IPsec PQC (LM-009) + SSH PQC (LM-090). The old
+  // workshop was IKEv2 Handshake, SSH Key Exchange, Protocol Comparison. The old id is
+  // retired, so its step numbers always mean the old order.
+  [
+    'vpn-ssh-pqc',
+    {
+      byPath: new Map(),
+      fallback: 'vpn-pqc',
+      bySection: new Map([
+        ['ssh', { to: 'ssh-pqc', section: 'ssh' }],
+        ['ssh-who-ships', { to: 'ssh-pqc', section: 'ssh-who-ships' }],
+      ]),
+      byStep: new Map([
+        [1, { to: 'ssh-pqc', step: 0 }],
+        [2, { to: 'vpn-pqc', step: 1 }],
+      ]),
+      byExercise: new Map([
+        ['ssh-classical', 'ssh-pqc'],
+        ['ssh-mlkem', 'ssh-pqc'],
+        ['ssh-host-key', 'ssh-pqc'],
+      ]),
+    },
+  ],
 ])
 
 /** Target URL (`/learn/<id>[?query][#hash]`) for an old split-module URL, or null. */
@@ -38,10 +69,34 @@ export function resolveSplitRedirect(fromId: string, search: string, hash = ''):
   const rule = SPLIT_MODULE_REDIRECTS.get(fromId)
   if (!rule) return null
   const params = new URLSearchParams(search)
-  const target = rule.byPath.get(params.get('path') ?? '') ?? rule.fallback
+  let target = rule.byPath.get(params.get('path') ?? '') ?? rule.fallback
+  let nextHash = hash
   params.delete('path')
+
+  // A named section wins over a step, as it does when a module reads its URL.
+  const sectionParam = params.get('section')
+  const bySectionParam = sectionParam === null ? undefined : rule.bySection?.get(sectionParam)
+  const byHash = rule.bySection?.get(hash.replace(/^#/, ''))
+  const tab = params.get('tab')
+  const step = /^\d+$/.test(params.get('step') ?? '') ? Number(params.get('step')) : undefined
+  const byStep = step === undefined ? undefined : rule.byStep?.get(step)
+  const byExercise = rule.byExercise?.get(params.get('exercise')?.trim() ?? '')
+  if (byExercise && tab === 'exercises') {
+    target = byExercise
+  } else if (bySectionParam && (tab === null || tab === 'learn')) {
+    target = bySectionParam.to
+    params.set('section', bySectionParam.section)
+  } else if (byHash && (tab === null || tab === 'learn')) {
+    target = byHash.to
+    nextHash = `#${byHash.section}`
+  } else if (byStep && sectionParam === null && (tab === null || tab === 'workshop')) {
+    target = byStep.to
+    params.set('tab', 'workshop')
+    params.set('step', String(byStep.step))
+  }
+
   const query = params.toString()
-  return `/learn/${target}${query ? `?${query}` : ''}${hash}`
+  return `/learn/${target}${query ? `?${query}` : ''}${nextHash}`
 }
 
 /**

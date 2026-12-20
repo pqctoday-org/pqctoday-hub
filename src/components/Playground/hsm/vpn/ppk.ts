@@ -6,3 +6,12 @@ export function randomPpk(): string {
     b.toString(16).padStart(2, '0')
   ).join('')
 }
+
+/**
+ * Bytes of key material a PPK value can hold: hex digits carry half a byte each, any other text is
+ * counted as it is typed. Empty is 0 (that peer has no PPK).
+ */
+export function ppkBytes(value: string): number {
+  const v = value.trim().replace(/^0x/i, '')
+  return /^[0-9a-f]+$/i.test(v) ? Math.floor(v.length / 2) : new TextEncoder().encode(v).length
+}

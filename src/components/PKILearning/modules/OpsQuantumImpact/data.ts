@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { RoleGuideData } from '../../common/roleGuide/types'
-import { MEASURED_HANDSHAKE_FACTS, formatBytes } from '../VPNSSHModule/data/measuredHandshakeFacts'
+import {
+  MEASURED_HANDSHAKE_FACTS,
+  formatBytes,
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 
 export const OPS_GUIDE_DATA: RoleGuideData = {
   roleId: 'ops',
@@ -147,7 +150,8 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
         'Configuring IPsec IKEv2 with ML-KEM and SSH with PQC key exchange across device fleets.',
       targetLevel: 'intermediate',
       linkedModules: [
-        { id: 'vpn-ssh-pqc', label: 'VPN/SSH PQC' },
+        { id: 'vpn-pqc', label: 'VPN PQC' },
+        { id: 'ssh-pqc', label: 'SSH PQC' },
         { id: 'network-security-pqc', label: 'Network Security' },
       ],
     },
@@ -217,7 +221,8 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
       name: 'Network Protocol Migration',
       description: 'Configure VPN, SSH, and web gateways for PQC key exchange.',
       modules: [
-        { id: 'vpn-ssh-pqc', label: 'VPN/SSH PQC' },
+        { id: 'vpn-pqc', label: 'VPN PQC' },
+        { id: 'ssh-pqc', label: 'SSH PQC' },
         { id: 'web-gateway-pqc', label: 'Web Gateways' },
       ],
     },

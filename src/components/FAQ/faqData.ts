@@ -631,13 +631,13 @@ export const FAQ_DATA: FAQCategory[] = [
         question: 'What PQC algorithms work for VPN/IPsec?',
         answer:
           'For VPN and IPsec, RFC 9370 lets IKEv2 run multiple key exchanges when it builds a security association, which is how a post-quantum key exchange such as ML-KEM is added alongside a classical Diffie-Hellman group (strongSwan, for example, includes an ML-KEM key-exchange plugin). The ML-KEM profile for IKEv2 and PQC signature authentication for IKEv2 were still Internet-Drafts in the RFC Editor queue when this answer was last reviewed (November 2026), so check the IETF datatracker and your vendor for current status before relying on interoperability of ML-DSA certificate authentication for tunnel endpoints. A hybrid configuration lets peers that support only the classical exchange still connect: RFC 9370 notes that unless both peers support and agree to use the additional key exchanges, the result is the same shared secret as plain IKEv2. That is compatibility, not post-quantum protection, so confirm in testing that the additional exchange was actually negotiated and set policy to require it where you need it. The VPN/SSH module covers configuration for strongSwan, WireGuard, and OpenVPN.',
-        deepLink: '/learn/vpn-ssh-pqc',
+        deepLink: '/learn/vpn-pqc',
       },
       {
         question: 'What OpenSSH version supports PQC?',
         answer:
           'OpenSSH 8.5 (2021) introduced the sntrup761x25519-sha512 hybrid key exchange, and OpenSSH 9.0 made it the default. OpenSSH 9.9 added the NIST-standardized mlkem768x25519-sha256 hybrid key exchange (RFC 10042), and OpenSSH 10.0 made mlkem768x25519-sha256 the default key-exchange algorithm. Note that hybrid key exchange protects session confidentiality against Harvest Now, Decrypt Later attacks, while SSH host-key and user authentication remain classical (such as Ed25519 or ECDSA) unless separately configured; verify negotiated algorithms with ssh -vvv against your actual jump hosts and clients. The VPN/SSH module covers configuration and verification.',
-        deepLink: '/learn/vpn-ssh-pqc',
+        deepLink: '/learn/ssh-pqc',
       },
       {
         question: 'How does S/MIME support PQC?',
@@ -687,7 +687,7 @@ export const FAQ_DATA: FAQCategory[] = [
         question: 'Should I switch OpenSSH from sntrup761x25519-sha512 to mlkem768x25519-sha256?',
         answer:
           'sntrup761x25519-sha512 (Streamlined NTRU Prime + X25519, default from OpenSSH 9.0 through 9.9) remains cryptographically sound with no known quantum or classical weakness, so existing SSH sessions using it are already protected against harvest-now-decrypt-later attacks. OpenSSH 9.9 added mlkem768x25519-sha256 and OpenSSH 10.0 (April 2025) made mlkem768x25519-sha256 the new default key exchange (while keeping sntrup761x25519-sha512 enabled as a fallback), so organizations subject to NIST FIPS 203, CNSA 2.0, or government compliance baselines should prefer mlkem768x25519-sha256 (or mlkem1024 profiles where required) on OpenSSH 9.9 and 10.0+.',
-        deepLink: '/learn/vpn-ssh-pqc',
+        deepLink: '/learn/ssh-pqc',
       },
     ],
   },

@@ -6,7 +6,7 @@ for (const viewport of [
   { width: 1280, height: 900 },
   { width: 390, height: 844 },
 ]) {
-  test(`VPN/SSH sample distinguishes OpenSSH hybrid signatures from pure PQC at ${viewport.width}px`, async ({
+  test(`SSH sample distinguishes OpenSSH hybrid signatures from pure PQC at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport)
@@ -22,7 +22,7 @@ for (const viewport of [
       )
       localStorage.setItem('pqc-tour-completed', 'true')
     })
-    await page.goto('/learn/vpn-ssh-pqc?tab=workshop&step=2')
+    await page.goto('/learn/ssh-pqc?tab=workshop&step=2')
     const sample = page.getByRole('region', { name: 'Measured SSH transport examples' })
     await expect(sample).toBeVisible({ timeout: 15_000 })
     await expect(sample).toContainText('experimental OQS-OpenSSH 10.3')

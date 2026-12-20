@@ -214,10 +214,13 @@ const CATEGORY_CONFIG: Record<QuizCategory, { label?: string; description: strin
         'Abstraction layers, CBOM scanning, provider model, CycloneDX, and the 7-phase migration framework.',
       icon: 'Repeat',
     },
-    'vpn-ssh-pqc': {
-      description:
-        'IKEv2 with ML-KEM, SSH hybrid key exchange, WireGuard Rosenpass, and protocol size comparisons.',
+    'vpn-pqc': {
+      description: 'IKEv2 with ML-KEM, WireGuard Rosenpass, and protocol size comparisons.',
       icon: 'Shield',
+    },
+    'ssh-pqc': {
+      description: 'SSH hybrid key exchange, host and user keys, and OpenSSH support.',
+      icon: 'Terminal',
     },
     'dnssec-pqc': {
       description:

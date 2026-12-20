@@ -7,7 +7,7 @@
  * builders, so comparing to the frozen golden is what keeps the guard honest).
  */
 import { describe, it, expect } from 'vitest'
-import { MANIFESTS } from './registry'
+import { MANIFESTS as ALL_MANIFESTS } from './registry'
 import type { ResolvedModuleManifest } from './types'
 import {
   buildCatalog,
@@ -18,8 +18,29 @@ import {
   buildPlaygroundTools,
   buildTaxonomy,
 } from './derive'
-import golden from './__golden__/legacyMaps.golden.json'
+import goldenMaps from './__golden__/legacyMaps.golden.json'
 import readerSections4229 from './__golden__/readerSections4229.json'
+
+// The former VPN/IPsec & SSH lesson was split into vpn-pqc and ssh-pqc (20 December 2026). The old
+// id is left out of the snapshot and its two successors out of the live set; what the two lessons
+// must look like is asserted on its own at the end of this file.
+const SPLIT_FROM = 'vpn-ssh-pqc'
+const SPLIT_INTO = ['vpn-pqc', 'ssh-pqc']
+const MANIFESTS = ALL_MANIFESTS.filter((m) => !SPLIT_INTO.includes(m.id))
+function withoutSplit<T>(value: T): T {
+  if (Array.isArray(value))
+    return value
+      .filter((x) => (x as { id?: string } | null)?.id !== SPLIT_FROM)
+      .map(withoutSplit) as T
+  if (typeof value === 'object' && value !== null)
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([k]) => k !== SPLIT_FROM)
+        .map(([k, v]) => [k, withoutSplit(v)])
+    ) as T
+  return value
+}
+const golden = withoutSplit(goldenMaps)
 
 /** Strip editable prose descriptions when comparing structural legacy contracts against the frozen golden. */
 function omitDescription<T extends { description?: string }>(entry: T): Omit<T, 'description'> {
@@ -497,24 +518,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       }),
       // Release 4.229.0 (the Learn reader): every heading sits inside a section, new sections carry their
       // own id, and a section is named by its first heading. These are the whole lists for those lessons.
-      ...readerSections4229,
-      // Sections added after that release: sourced IKEv2 sections after the ML-KEM ones, one on SSH, and an OpenVPN section after WireGuard.
-      'vpn-ssh-pqc': readerSections4229['vpn-ssh-pqc'].flatMap((s) =>
-        s.id === 'pure-ml-kem-ikev2'
-          ? [
-              s,
-              { id: 'ikev2-ppk', label: 'Post-Quantum Pre-Shared Keys (PPK)' },
-              { id: 'ikev2-rekey', label: 'Rekeying: The Exchange After the Handshake' },
-              { id: 'ikev2-downgrade-prevention', label: 'Downgrade Prevention' },
-              { id: 'ikev2-cnsa2', label: 'The CNSA 2.0 Profile for IPsec' },
-              { id: 'ikev2-who-ships', label: 'Who Ships Hybrid IKEv2 Today' },
-            ]
-          : s.id === 'ssh'
-            ? [s, { id: 'ssh-who-ships', label: 'Who Ships Post-Quantum SSH Today' }]
-            : s.id === 'wireguard'
-              ? [s, { id: 'openvpn', label: 'OpenVPN & PQC' }]
-              : [s]
-      ),
+      ...withoutSplit(readerSections4229),
       'pqc-governance': readerSections4229['pqc-governance'].map((s) =>
         s.id === 'kpi' ? { ...s, optional: true } : s
       ),
@@ -768,10 +772,6 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         algorithms: ['ML-DSA'],
         standards: ['FIPS 204', 'RFC 9162', 'draft-ietf-plants-merkle-tree-certs'],
       },
-      'vpn-ssh-pqc': {
-        algorithms: ['ML-KEM', 'ML-DSA', 'ECDH'],
-        standards: ['RFC 9370', 'RFC 9941', 'RFC 10042'],
-      },
       'api-security-jwt': {
         algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
         standards: ['JOSE', 'RFC 9964'],
@@ -913,5 +913,36 @@ describe('derive.ts editable field propagation (fixture)', () => {
     const tracks = buildModuleTracks([fixture])
     const derived = tracks.flatMap((t) => t.modules).find((m) => m.id === 'pqc-101')
     expect(derived?.description).toBe(distinctiveDescription)
+  })
+})
+
+describe('the lesson split of 20 December 2026', () => {
+  const ids = (id: string, field: 'learnSections' | 'workshopSteps') =>
+    (ALL_MANIFESTS.find((m) => m.id === id)?.[field] ?? []).map((x) => x.id)
+
+  it('keeps every section and step of the former lesson in one of the two lessons', () => {
+    const before = readerSections4229[SPLIT_FROM].map((x) => x.id)
+    const after = SPLIT_INTO.flatMap((id) => ids(id, 'learnSections'))
+    expect(before.filter((id) => !after.includes(id))).toEqual([])
+    const steps = goldenMaps.WORKSHOP_STEPS[SPLIT_FROM].map((x) => x.id)
+    const stepsAfter = SPLIT_INTO.flatMap((id) => ids(id, 'workshopSteps'))
+    expect(steps.filter((id) => !stepsAfter.includes(id))).toEqual([])
+  })
+
+  it('gives no section or step id to both lessons', () => {
+    for (const field of ['learnSections', 'workshopSteps'] as const) {
+      expect(ids('vpn-pqc', field).filter((id) => ids('ssh-pqc', field).includes(id))).toEqual([])
+    }
+  })
+
+  it('lists the two lessons next to each other in the Protocols track', () => {
+    const protocols = buildModuleTracks(ALL_MANIFESTS).find((t) => t.track === 'Protocols')
+    const order = protocols?.modules.map((m) => m.id) ?? []
+    expect(order.indexOf('ssh-pqc')).toBe(order.indexOf('vpn-pqc') + 1)
+    expect(order.indexOf('vpn-pqc')).toBeGreaterThanOrEqual(0)
+    expect(buildPlaygroundTools(ALL_MANIFESTS)).toMatchObject({
+      'vpn-pqc': 'vpn-sim',
+      'ssh-pqc': 'pqc-ssh-sim',
+    })
   })
 })

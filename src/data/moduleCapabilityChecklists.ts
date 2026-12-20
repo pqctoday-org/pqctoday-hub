@@ -175,17 +175,26 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     evidenceRequired:
       'Staging TLS handshake transcript showing negotiated `Negotiated TLS1.3 group: X25519MLKEM768` and MTU fragmentation telemetry.',
   },
-  'vpn-ssh-pqc': {
+  'vpn-pqc': {
     roleFocus: 'Network Security & Infrastructure Operations',
     productionCapabilities: [
       'IKEv2 Multiple Key Exchanges (RFC 9370 `ADDKE1..ADDKE7`) with `ML-KEM-768` / `ML-KEM-1024` (draft-ietf-ipsecme-ikev2-mlkem). Check RFC 7383 IKE fragmentation for message-size limits and RFC 9329 TCP encapsulation for paths that block UDP.',
-      'OpenSSH 9.9+ hybrid key exchange (`mlkem768x25519-sha256` or `sntrup761x25519-sha512`) enforced via `KexAlgorithms` in `sshd_config`.',
       'PQC X.509 or raw public key authentication for site-to-site and remote-access VPN tunnels.',
+      'A local policy that, for a peer known to support ML-KEM, accepts only proposals that include it, so nobody on the path can steer the two ends to a classical exchange.',
     ],
-    evaluationMethod:
-      'Inspect `swanctl --list-sas` for `IKEv2 ADDKE` transform negotiation and run `ssh -vvv` to verify `mlkem768x25519-sha256` selection.',
+    evaluationMethod: 'Inspect `swanctl --list-sas` for `IKEv2 ADDKE` transform negotiation.',
     evidenceRequired:
-      'VPN security-association (`SA`) status dump, `sshd -T` effective configuration output, and negative KEX rejection logs.',
+      'VPN security-association (`SA`) status dump and negative key-exchange rejection logs.',
+  },
+  'ssh-pqc': {
+    roleFocus: 'Network Security & Infrastructure Operations',
+    productionCapabilities: [
+      'OpenSSH 9.9+ hybrid key exchange (`mlkem768x25519-sha256` or `sntrup761x25519-sha512`) enforced via `KexAlgorithms` in `sshd_config`.',
+      'Hybrid `ssh-mldsa44-ed25519` host and user keys, which OpenSSH enables from 10.6, with a plan for clients that do not accept them yet.',
+      'A trusted way to check host keys: certificates or a managed `known_hosts`, instead of accepting a key on first use.',
+    ],
+    evaluationMethod: 'Run `ssh -vvv` to verify `mlkem768x25519-sha256` selection.',
+    evidenceRequired: '`sshd -T` effective configuration output and negative KEX rejection logs.',
   },
   'dnssec-pqc': {
     roleFocus: 'DNS Administrators & Network Architects',

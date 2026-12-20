@@ -565,10 +565,16 @@
         "duration": "40 min"
       },
       {
-        "id": "vpn-ssh-pqc",
-        "title": "VPN/IPsec & SSH",
+        "id": "vpn-pqc",
+        "title": "VPN/IPsec PQC",
         "difficulty": "advanced",
-        "duration": "60 min"
+        "duration": "45 min"
+      },
+      {
+        "id": "ssh-pqc",
+        "title": "SSH PQC",
+        "difficulty": "advanced",
+        "duration": "35 min"
       },
       {
         "id": "web-gateway-pqc",

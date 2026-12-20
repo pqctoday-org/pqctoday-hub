@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { sha256 } from '@noble/hashes/sha2.js'
-import captures from '../../VPNSSHModule/data/tlsMeasuredSamples.json'
+import captures from '@/components/PKILearning/common/protocolHandshakes/tlsMeasuredSamples.json'
 import {
   measureTlsSample,
   type TlsSampleMode,
   type EncodedTlsSample,
-} from '../../VPNSSHModule/data/measuredTlsHandshake'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredTlsHandshake'
 import variants from './handshakeCertificateVariants.json'
 
 export const HANDSHAKE_SAMPLE_OPTIONS = [

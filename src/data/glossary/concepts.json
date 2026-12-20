@@ -2727,7 +2727,7 @@
     "definition": "A set of negotiated cryptographic algorithms (encryption, integrity, PRF) agreed upon between two network peers.",
     "complexity": "intermediate",
     "category": "concept",
-    "relatedModule": "/learn/vpn-ssh-pqc"
+    "relatedModule": "/learn/vpn-pqc"
   },
   {
     "id": "nonce",
@@ -2736,7 +2736,7 @@
     "definition": "A random cryptographic value (typically 32 bytes) sent by the Initiator (Ni) or Responder (Nr) to prevent replay attacks and contribute to key derivation.",
     "complexity": "beginner",
     "category": "concept",
-    "relatedModule": "/learn/vpn-ssh-pqc"
+    "relatedModule": "/learn/vpn-pqc"
   },
   {
     "id": "hss",

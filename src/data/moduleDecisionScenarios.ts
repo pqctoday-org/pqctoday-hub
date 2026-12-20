@@ -330,11 +330,11 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     productionToolCheck:
       'Run `openssl s_client -groups X25519MLKEM768` against staging TLS terminators and inspect packet captures for codepoint `0x11EC` and `Finished` verification.',
   },
-  'vpn-ssh-pqc': {
-    moduleId: 'vpn-ssh-pqc',
-    domainTitle: 'IKEv2 RFC 9370 ADDKE & OpenSSH mlkem768x25519-sha256 Tunnel Key Exchange',
+  'vpn-pqc': {
+    moduleId: 'vpn-pqc',
+    domainTitle: 'IKEv2 RFC 9370 ADDKE Tunnel Key Exchange',
     roleDecisionPrompt:
-      'Verify that site-to-site IPsec IKEv2 (RFC 9370) and OpenSSH 9.9+ hybrid key exchanges reject tampered ML-KEM-768 key-exchange payloads before establishing tunnel SAs.',
+      'Verify that site-to-site IPsec IKEv2 (RFC 9370) hybrid key exchanges reject tampered ML-KEM-768 key-exchange payloads before establishing tunnel SAs.',
     artifactLabel: 'Fictional IKEv2 IKE_INTERMEDIATE ML-KEM-768 ADDKE payload',
     algorithmVariant: { operation: 'kem', variant: 768 },
     validCaseExplanation:
@@ -347,10 +347,30 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
       prompt:
         'What changes if a remote-access VPN tunnel carries long-lived classified traffic over a 10-year retention window but IKEv2 migration is delayed past 2030?',
       changedAssumptionOutcome:
-        'Recorded classical IKEv2 pcaps remain vulnerable to HNDL decryption even if SSH host-key signatures are upgraded first; key-establishment migration must be prioritized.',
+        'Recorded classical IKEv2 pcaps remain vulnerable to HNDL decryption even if certificate signatures are upgraded first; key-establishment migration must be prioritized.',
     },
-    productionToolCheck:
-      'Verify `swanctl --list-sas` for RFC 9370 `ADDKE` transforms and `sshd -T | grep kexalgorithms` for `mlkem768x25519-sha256`.',
+    productionToolCheck: 'Verify `swanctl --list-sas` for RFC 9370 `ADDKE` transforms.',
+  },
+  'ssh-pqc': {
+    moduleId: 'ssh-pqc',
+    domainTitle: 'OpenSSH mlkem768x25519-sha256 Key Exchange',
+    roleDecisionPrompt:
+      'Verify that OpenSSH 9.9+ hybrid key exchanges reject tampered ML-KEM-768 key-exchange payloads before a session opens.',
+    artifactLabel: 'Fictional SSH_MSG_KEX_HYBRID_REPLY ML-KEM-768 ciphertext',
+    algorithmVariant: { operation: 'kem', variant: 768 },
+    validCaseExplanation:
+      'An intact ML-KEM-768 ciphertext gives client and server the same `K_PQ`, so both compute the same exchange hash `H` and the host-key signature over `H` verifies.',
+    adverseFailureExplanation:
+      'A 1 B mutation in the ML-KEM-768 ciphertext produces a different `K_PQ` through implicit rejection. The client computes a different exchange hash, so the host-key signature does not verify and the connection ends.',
+    recoveryActionExplanation:
+      'Compare the key exchange methods both ends offer with `ssh -vv`. Check that a proxy or inspection device on the path does not alter the exchange, then repeat the connection and confirm the negotiated method.',
+    transferQuestion: {
+      prompt:
+        'What changes if every host key is moved to a post-quantum signature first, while the servers still negotiate `curve25519-sha256`?',
+      changedAssumptionOutcome:
+        'Recorded sessions stay open to later decryption, because the key exchange is what protects them. Move the key exchange first; host and user keys follow.',
+    },
+    productionToolCheck: 'Run `sshd -T | grep kexalgorithms` and look for `mlkem768x25519-sha256`.',
   },
   'dnssec-pqc': {
     moduleId: 'dnssec-pqc',

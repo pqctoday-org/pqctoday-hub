@@ -571,7 +571,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'PKCS#11',
     ],
     icon: Shield,
-    moduleLink: '/learn/vpn-ssh-pqc',
+    moduleLink: '/learn/vpn-pqc',
     keywords: [
       'vpn',
       'ipsec',
@@ -619,7 +619,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'PKCS#11',
     ],
     icon: Terminal,
-    moduleLink: '/learn/vpn-ssh-pqc',
+    moduleLink: '/learn/ssh-pqc',
     keywords: [
       'ssh',
       'openssh',

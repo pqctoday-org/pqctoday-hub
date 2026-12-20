@@ -434,7 +434,7 @@
     "term": "sntrup761",
     "definition": "A lattice-based key encapsulation mechanism used in OpenSSH hybrid key exchange. Combined with X25519 to provide post-quantum protection for SSH connections.",
     "technicalNote": "Available in OpenSSH since version 9.0 as sntrup761x25519-sha512. Being superseded by mlkem768x25519-sha256 in newer OpenSSH versions.",
-    "relatedModule": "/learn/vpn-ssh-pqc",
+    "relatedModule": "/learn/ssh-pqc",
     "complexity": "advanced",
     "category": "algorithm",
     "industries": "Cross-Industry"

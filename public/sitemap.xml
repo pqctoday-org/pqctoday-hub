@@ -410,7 +410,7 @@
   </url>
   <url>
     <loc>https://www.pqctoday.com/learn/crypto-mgmt-modernization</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -769,6 +769,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://www.pqctoday.com/learn/ssh-pqc</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://www.pqctoday.com/learn/standards-bodies</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
@@ -788,7 +794,7 @@
   </url>
   <url>
     <loc>https://www.pqctoday.com/learn/tls-basics</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -811,8 +817,8 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.pqctoday.com/learn/vpn-ssh-pqc</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://www.pqctoday.com/learn/vpn-pqc</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

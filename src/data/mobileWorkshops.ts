@@ -111,6 +111,7 @@ export const MOBILE_WORKSHOP_READY: ReadonlySet<string> = new Set([
   'trust-services-pqc',
   'vendor-risk',
   'verification-closure',
-  'vpn-ssh-pqc',
+  'vpn-pqc',
+  'ssh-pqc',
   'web-gateway-pqc',
 ])

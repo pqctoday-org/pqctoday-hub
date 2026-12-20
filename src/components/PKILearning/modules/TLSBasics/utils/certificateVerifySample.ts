@@ -3,11 +3,11 @@ import 'reflect-metadata'
 import { AsnConvert } from '@peculiar/asn1-schema'
 import { Certificate } from '@peculiar/asn1-x509'
 import { hsm_verifyBytes, type SoftHSMModule } from '@/wasm/softhsm'
-import fixtures from '../../VPNSSHModule/data/tlsMeasuredSamples.json'
+import fixtures from '@/components/PKILearning/common/protocolHandshakes/tlsMeasuredSamples.json'
 import {
   measureTlsSample,
   type EncodedTlsSample,
-} from '../../VPNSSHModule/data/measuredTlsHandshake'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredTlsHandshake'
 
 export const certificateVerifyHex = (bytes: Uint8Array) =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')

@@ -55,8 +55,8 @@ const cases = [
     /dependency reference to the exact component/,
   ],
   [
-    'vpn-ssh-pqc',
-    1,
+    'ssh-pqc',
+    0,
     /fingerprint differs from the trusted inventory/,
     /until the host key is verified/,
   ],

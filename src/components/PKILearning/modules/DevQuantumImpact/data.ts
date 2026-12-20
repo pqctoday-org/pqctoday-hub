@@ -4,7 +4,7 @@ import {
   MEASURED_HANDSHAKE_FACTS,
   formatBytes,
   measuredHandshakeScopeSentence,
-} from '../VPNSSHModule/data/measuredHandshakeFacts'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 
 export const DEV_GUIDE_DATA: RoleGuideData = {
   roleId: 'developer',
@@ -224,7 +224,8 @@ export const DEV_GUIDE_DATA: RoleGuideData = {
       modules: [
         { id: 'tls-basics', label: 'TLS Basics' },
         { id: 'api-security-jwt', label: 'API & JWT' },
-        { id: 'vpn-ssh-pqc', label: 'VPN/SSH' },
+        { id: 'vpn-pqc', label: 'VPN' },
+        { id: 'ssh-pqc', label: 'SSH' },
         { id: 'web-gateway-pqc', label: 'Web Gateways' },
       ],
     },

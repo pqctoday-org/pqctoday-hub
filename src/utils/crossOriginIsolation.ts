@@ -43,7 +43,7 @@ export const COI_ROUTE_PREFIXES: readonly string[] = [
   '/simulation',
   '/dev-gate',
   '/learn/5g-security',
-  '/learn/vpn-ssh-pqc',
+  '/learn/vpn-pqc',
 ]
 
 /** Exact routes under those prefixes that do not need it, so they never reload. */

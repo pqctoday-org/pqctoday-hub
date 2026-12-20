@@ -112,7 +112,7 @@ test.describe('VPN workshop option sets, sessions and download', () => {
 
   test('a lesson exercise opens the workshop with its options set', async ({ page }) => {
     test.setTimeout(120_000)
-    await open(page, '/learn/vpn-ssh-pqc?tab=exercises')
+    await open(page, '/learn/vpn-pqc?tab=exercises')
     const title = page.getByText('9. Rekey a Running Hybrid Tunnel')
     await expect(title).toBeVisible({ timeout: 30_000 })
     await title.locator('xpath=following::button[1]').click()

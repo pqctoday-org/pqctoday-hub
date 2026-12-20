@@ -7,7 +7,7 @@ import { mobilePracticeTool, moduleIdFromToolLink, resolveModuleTool } from './m
 
 describe('mobilePracticeTool — Wave B2 mobile "Practice on your phone" shortlist', () => {
   it('excludes the 3 modules declined for mobile even though they have a real derived tool', () => {
-    for (const id of ['mls-group-messaging', 'vpn-ssh-pqc', 'confidential-computing']) {
+    for (const id of ['mls-group-messaging', 'vpn-pqc', 'confidential-computing']) {
       const manifest = MANIFEST_BY_ID[id]!
       expect(resolveModuleTool(manifest), `${id} should still have a derived tool`).toBeTruthy()
       expect(mobilePracticeTool(manifest), `${id} should be excluded from mobile`).toBeUndefined()

@@ -7,6 +7,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { guardedJSONStorage } from './guardedStorage'
+import { MODULE_ID_RENAMES } from '@/components/PKILearning/manifest/contentVersion'
 
 export const EXERCISE_PROGRESS_KEY = 'pqc-exercise-checks'
 
@@ -41,7 +42,7 @@ export const useExerciseProgressStore = create<ExerciseProgressState>()(
     {
       name: EXERCISE_PROGRESS_KEY,
       storage: guardedJSONStorage(),
-      version: 1,
+      version: 2,
       migrate: (persisted) => {
         if (!persisted || typeof persisted !== 'object') return { practicedAt: {} }
         const raw = (persisted as { practicedAt?: unknown }).practicedAt
@@ -49,7 +50,8 @@ export const useExerciseProgressStore = create<ExerciseProgressState>()(
         const practicedAt: Record<string, number> = {}
         for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
           if (typeof v === 'number' && Number.isFinite(v)) {
-            practicedAt[k] = v // eslint-disable-line security/detect-object-injection
+            // v1 → v2: a lesson whose id was renamed or split keeps its mark
+            practicedAt[MODULE_ID_RENAMES[k] ?? k] = v // eslint-disable-line security/detect-object-injection
           }
         }
         return { practicedAt }

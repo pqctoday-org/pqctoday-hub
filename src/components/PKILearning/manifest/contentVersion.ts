@@ -27,7 +27,7 @@ type ModuleEntry = LearningProgress['modules'][string]
 type Modules = LearningProgress['modules']
 
 /** Bump when the catalog's module set changes (drives drift detection). */
-export const LEARN_CONTENT_VERSION = 3
+export const LEARN_CONTENT_VERSION = 4
 
 /** Canonical module ids — the single source is the manifest collection. */
 export const MODULE_IDS: ReadonlySet<string> = new Set(MANIFESTS.map((m) => m.id))
@@ -50,6 +50,9 @@ export const MODULE_ID_RENAMES: Readonly<Record<string, string>> = {
   // (LM-075) carry-over now runs only in useModuleStore's v17→v18 migration
   // because energy-utilities-pqc returned as a live module (LM-082, 2026-11-18).
   'iot-ot-pqc': 'iot-pqc',
+  // 2026-12-20: VPN/IPsec & SSH PQC was split into vpn-pqc (LM-009) and ssh-pqc (LM-090).
+  // Its progress goes to vpn-pqc; MODULE_CONTENT_MOVES then sends the SSH parts to ssh-pqc.
+  'vpn-ssh-pqc': 'vpn-pqc',
 }
 
 /** Lossless carry-over when both old and new ids hold progress (rare). */
@@ -124,6 +127,15 @@ export const MODULE_CONTENT_MOVES: readonly ContentMove[] = [
         'fhe-implementations',
       ],
     },
+  },
+  // 2026-12-20: the SSH sections and the SSH workshop step of the former VPN/IPsec & SSH
+  // lesson. The two sections both lessons share and the comparison step keep their marks in
+  // vpn-pqc; their SSH counterparts have their own ids and start unread.
+  {
+    from: 'vpn-pqc',
+    to: 'ssh-pqc',
+    steps: ['ssh-key-exchange'],
+    sections: { ssh: ['ssh'], 'ssh-who-ships': ['ssh-who-ships'] },
   },
 ]
 

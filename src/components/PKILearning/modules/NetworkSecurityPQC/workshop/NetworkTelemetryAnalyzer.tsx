@@ -6,7 +6,7 @@ import { calculateTelemetryImpact } from '../utils/telemetryMath'
 import {
   MEASURED_HANDSHAKE_FACTS as FACTS,
   formatBytes,
-} from '../../VPNSSHModule/data/measuredHandshakeFacts'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 
 const PROFILES = [
   { id: 'classical', name: FACTS.classical.label, payloadBytes: FACTS.classical.serverFlightBytes },

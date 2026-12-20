@@ -10,7 +10,7 @@ describe('artifactHistoryRoute', () => {
     expect(
       artifactHistoryRoute({
         type: 'protocol-config',
-        moduleId: 'vpn-ssh-pqc:ssh-config:sshd_config:hybrid',
+        moduleId: 'ssh-pqc:ssh-config:sshd_config:hybrid',
       })
     ).toBe('/business#operations-pack')
   })

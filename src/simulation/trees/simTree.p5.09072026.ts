@@ -75,9 +75,15 @@ const TREE: PhaseTree = {
             },
             {
               kind: 'learn',
-              label: 'Learn: VPN/IPsec & SSH PQC patterns',
-              to: '/learn/vpn-ssh-pqc',
-              moduleId: 'vpn-ssh-pqc',
+              label: 'Learn: VPN/IPsec PQC patterns',
+              to: '/learn/vpn-pqc',
+              moduleId: 'vpn-pqc',
+            },
+            {
+              kind: 'learn',
+              label: 'Learn: SSH PQC patterns',
+              to: '/learn/ssh-pqc',
+              moduleId: 'ssh-pqc',
             },
             {
               kind: 'learn',

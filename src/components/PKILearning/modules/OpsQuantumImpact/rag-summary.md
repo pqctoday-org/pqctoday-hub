@@ -62,7 +62,8 @@ The workshop has 4 interactive steps:
 ## Cross-References
 
 - `tls-basics` — TLS cipher suite fundamentals, certificate chain delivery, OCSP stapling
-- `vpn-ssh-pqc` — strongSwan IKEv2 PQC config, OpenSSH KEX algorithm migration, IPsec kernel changes
+- `vpn-pqc` — strongSwan IKEv2 PQC config, IPsec kernel changes
+- `ssh-pqc` — OpenSSH KEX algorithm migration
 - `platform-eng-pqc` — CI/CD pipeline crypto inventory, OPA/Kyverno policy enforcement, container signing migration
 - `kms-pqc` — KMS provider PQC timelines, envelope re-encryption, KMIP operations
 - `hsm-pqc` — HSM PQC capability matrix, PKCS#11 v3.2, key generation and operation throughput

@@ -32,5 +32,6 @@ Advanced module (90 min, 10 learn sections, 6 workshop steps) on post-quantum cr
 - `stateful-signatures` — LMS / XMSS state management
 - `secure-boot-pqc` — bootloader verification of PQC firmware signatures
 - `hsm-pqc` — where signing keys and LMS state live
-- `vpn-ssh-pqc` — hybrid key exchange for remote access and overlays
+- `vpn-pqc` — hybrid key exchange for remote access and overlays
+- `ssh-pqc` — hybrid key exchange for remote administration
 - `migration-program` — programme governance for critical infrastructure

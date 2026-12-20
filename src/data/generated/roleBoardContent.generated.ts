@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * GENERATED — do not edit by hand.
- * Source: src/data/role_board_content_12182026.csv
+ * Source: src/data/role_board_content_12202026.csv
  * Regenerate: npm run generate:role-board-content
  */
 import type { PersonaJourneyBoard, RoleBoardVariant } from '../personaConfig'
@@ -1007,7 +1007,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43½ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1086,7 +1086,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43½ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1163,7 +1163,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43½ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1248,7 +1248,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43½ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1326,7 +1326,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43½ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1402,7 +1402,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43½ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1984,14 +1984,15 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
           'AI attacks on crypto',
           'TLS basics',
-          'VPN/SSH',
+          'VPN',
+          'SSH',
           'OS & platform PQC',
           'Crypto agility',
           'Migration program',
@@ -2069,14 +2070,15 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
           'AI attacks on crypto',
           'TLS basics',
-          'VPN/SSH',
+          'VPN',
+          'SSH',
           'OS & platform PQC',
           'Crypto agility',
           'Migration program',
@@ -2147,14 +2149,15 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
           'AI attacks on crypto',
           'TLS basics',
-          'VPN/SSH',
+          'VPN',
+          'SSH',
           'OS & platform PQC',
           'Crypto agility',
           'Migration program',
@@ -2226,14 +2229,15 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
           'AI attacks on crypto',
           'TLS basics',
-          'VPN/SSH',
+          'VPN',
+          'SSH',
           'OS & platform PQC',
           'Crypto agility',
           'Migration program',
@@ -2250,7 +2254,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
       chipDescription: 'A hybrid IKEv2 tunnel and an ML-DSA certificate on a real renewal window.',
       phaseId: 'p5',
       cswp39Zone: 'migration',
-      moduleIds: ['vpn-ssh-pqc', 'tls-basics', 'web-gateway-pqc'],
+      moduleIds: ['vpn-pqc', 'tls-basics', 'web-gateway-pqc'],
       workshopIds: ['vpn-sim'],
       businessToolIds: ['deployment-playbook'],
       board: {
@@ -2296,7 +2300,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           {
             title: 'Two protocols, not one',
             body: 'The cutover rarely fails in the protocol you rehearsed — which is why this board carries both.',
-            href: '/learn/vpn-ssh-pqc',
+            href: '/learn/ssh-pqc',
           },
         ] as [
           { title: string; body: string; href?: string },
@@ -2304,14 +2308,15 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
           'AI attacks on crypto',
           'TLS basics',
-          'VPN/SSH',
+          'VPN',
+          'SSH',
           'OS & platform PQC',
           'Crypto agility',
           'Migration program',
@@ -2382,14 +2387,15 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 7 hours 33 minutes of essentials, not the full 45¾ hours.',
+          'Then, the background: 7 hours 53 minutes of essentials, not the full 46¼ hours.',
 
         trackChips: [
           'PQC 101',
           'Ops quantum impact',
           'AI attacks on crypto',
           'TLS basics',
-          'VPN/SSH',
+          'VPN',
+          'SSH',
           'OS & platform PQC',
           'Crypto agility',
           'Migration program',
