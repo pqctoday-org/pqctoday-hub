@@ -1228,13 +1228,13 @@ export const MainLayout = () => {
                             >
                               <div className="flex flex-col gap-0.5">
                                 {pageIdForRoute && (
-                                  <DrawerToggleButton tab="guide" icon={BookText} />
+                                  <DrawerToggleButton tab="guide" icon={BookText} inMenu />
                                 )}
                                 {viewTypeForRoute && (
-                                  <DrawerToggleButton tab="sources" icon={BookOpen} />
+                                  <DrawerToggleButton tab="sources" icon={BookOpen} inMenu />
                                 )}
-                                <DrawerToggleButton tab="glossary" icon={BookOpenText} />
-                                <DrawerToggleButton tab="faq" icon={HelpCircle} />
+                                <DrawerToggleButton tab="glossary" icon={BookOpenText} inMenu />
+                                <DrawerToggleButton tab="faq" icon={HelpCircle} inMenu />
                                 <ShareButton
                                   title={
                                     pageActions?.shareTitle ??
