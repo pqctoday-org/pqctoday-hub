@@ -168,3 +168,28 @@ describe('ProductRow hybrid support badges', () => {
     expect(screen.queryByTestId('hybrid-support')).not.toBeInTheDocument()
   })
 })
+
+describe('ProductRow Merkle Tree Certificate badges', () => {
+  it('shows the MTC badges in the row and the detail', () => {
+    render(<ProductRow product={makeItem({ mtcSupport: ['verify-experimental', 'issue'] })} />)
+    expect(screen.getByText('Accepts MTCs (experimental)')).toBeInTheDocument()
+    expect(screen.getByText('Issues MTCs')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /expand details/i }))
+    const detail = screen.getByTestId('mtc-support')
+    expect(detail).toHaveTextContent('Merkle Tree Certificates:')
+    expect(detail).toHaveTextContent('Accepts MTCs (experimental)')
+  })
+
+  it('shows the assessed "none" value', () => {
+    render(<ProductRow product={makeItem({ mtcSupport: ['none'] })} />)
+    expect(screen.getByText('No MTC support')).toBeInTheDocument()
+  })
+
+  it('shows nothing for a product that has not been assessed', () => {
+    render(<ProductRow product={makeItem({})} />)
+    expect(screen.queryByText(/MTC/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /expand details/i }))
+    expect(screen.queryByTestId('mtc-support')).not.toBeInTheDocument()
+  })
+})

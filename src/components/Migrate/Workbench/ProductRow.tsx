@@ -9,6 +9,7 @@ import { Chip } from '@/components/grammar'
 import { productFipsBadge, productSupportWord, productVerificationBadge } from './productStatus'
 import { ProductDetail } from './ProductDetail'
 import { HybridSupportBadges } from './HybridSupportBadges'
+import { MtcSupportBadges } from './MtcSupportBadges'
 import { proofFreshness } from './proofFreshness'
 
 interface ProductRowProps {
@@ -101,6 +102,7 @@ export function ProductRow({
             )}
             <Chip family="support" word={productSupportWord(product)} />
             <HybridSupportBadges product={product} />
+            <MtcSupportBadges product={product} />
             {fips && <Chip family="category" word={fips.label} />}
             <Chip family="evidence" word={verification.word} title={verification.title} />
             {sponsored && <Chip family="category" word="Sponsor" />}
