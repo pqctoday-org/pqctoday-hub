@@ -64,8 +64,16 @@ const industryNames = new Set(getLandscapeIndustries())
 const patentRows = readCsv(newestDated('patents'))
 
 describe('patent organising columns stay on their lists', () => {
-  it('the industry list is the 24 landscape names, Cross-Industry among them', () => {
-    expect(industryNames.size).toBe(24)
+  it('the industry list is the landscape names, Cross-Industry among them', () => {
+    // taken from the newest industry landscape CSV, never a pinned number
+    const fromCsv = new Set(
+      readCsv(newestDated('industry_landscape'))
+        .filter((r) => ['', 'active'].includes((r.status ?? '').trim().toLowerCase()))
+        .map((r) => (r.industry ?? '').trim())
+        .filter(Boolean)
+    )
+    expect(industryNames.size).toBeGreaterThan(1)
+    expect([...industryNames].sort()).toEqual([...fromCsv].sort())
     expect(industryNames.has(CROSS)).toBe(true)
   })
 
