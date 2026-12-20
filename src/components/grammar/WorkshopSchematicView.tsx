@@ -58,7 +58,7 @@ export function WorkshopSchematicView({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-1.5">
         <span className="type-eyebrow">View mode</span>
         <SegmentedControl
-          label={label}
+          ariaLabel={label}
           value={mode}
           onChange={(v) => setMode(v as WorkshopViewMode)}
           options={[

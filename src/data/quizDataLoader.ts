@@ -608,7 +608,7 @@ export const quizCategories: QuizCategoryMeta[] = (Object.keys(CATEGORY_CONFIG) 
   .filter((c) => c.questionCount > 0)
 
 /** First single-choice or true/false understanding-check question for a lesson category (prefers beginner/quick). */
-export function firstCheckQuestionForCategory(category: QuizCategory): QuizQuestion | null {
+export function firstCheckQuestionForCategory(category: string): QuizQuestion | null {
   const matching = questions.filter(
     (q) =>
       q.category === category &&

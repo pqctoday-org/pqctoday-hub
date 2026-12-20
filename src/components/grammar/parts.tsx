@@ -822,17 +822,38 @@ export interface RecordRowProps {
   ladderOrder?: boolean
 }
 
-/** A free word (a topic) in the one chip shape: neutral tone, no glyph. Registry words use `Chip`. */
-export function TagChip({ children, className, ...rest }: React.HTMLAttributes<HTMLSpanElement>) {
+const TAG_TONE_CLASS: Record<ChipTone, string> = {
+  critical: 'bg-chip-critical-bg text-chip-critical-fg border-chip-critical-border',
+  high: 'bg-chip-high-bg text-chip-high-fg border-chip-high-border',
+  medium: 'bg-chip-medium-bg text-chip-medium-fg border-chip-medium-border',
+  low: 'bg-chip-low-bg text-chip-low-fg border-chip-low-border',
+  ok: 'bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border',
+  warn: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border',
+  mute: 'bg-chip-mute-bg text-chip-mute-fg border-chip-mute-border',
+  info: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
+  neutral: 'bg-chip-neutral-bg text-chip-neutral-fg border-chip-neutral-border',
+}
+
+export interface TagChipProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /** A tone for a word the registry does not hold (a difficulty, "Relevant"); neutral by default. */
+  tone?: ChipTone
+  /** The word shown, when it is not given as children. */
+  word?: React.ReactNode
+}
+
+/** A free word (a topic) in the one chip shape: neutral tone unless given one, no glyph. Registry words use `Chip`. */
+export function TagChip({ children, className, tone = 'neutral', word, ...rest }: TagChipProps) {
   return (
     <span
       {...rest}
+      data-chip-tone={tone === 'neutral' ? undefined : tone}
       className={cn(
-        'type-chip inline-flex items-center gap-1 rounded-[6px] border-[1.5px] border-chip-neutral-border bg-chip-neutral-bg px-2.5 py-1 whitespace-nowrap text-chip-neutral-fg',
+        'type-chip inline-flex items-center gap-1 rounded-[6px] border-[1.5px] px-2.5 py-1 whitespace-nowrap',
+        TAG_TONE_CLASS[tone],
         className
       )}
     >
-      {children}
+      {word ?? children}
     </span>
   )
 }
