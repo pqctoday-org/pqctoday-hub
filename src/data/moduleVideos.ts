@@ -523,6 +523,69 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
       { startSeconds: 375, title: 'Procurement deadlines, standards and next steps' },
     ],
   },
+  'exec-quantum-impact': {
+    youtubeId: 'GmDUUb0TMoU',
+    title: 'Executive Quantum Impact: Board Governance, HNDL, CNSA 2.0 & EO 14412',
+    summary:
+      "Equip executives and board members for post-quantum migration: Harvest Now Decrypt Later, Mosca's Theorem, CNSA 2.0 vs EO 14412 vs EU PQC roadmaps, SEC disclosure scope, phased action plans, and evidence-first governance.",
+    durationSeconds: 510,
+    chapters: [
+      { startSeconds: 0, title: 'Why quantum risk is a boardroom decision today' },
+      { startSeconds: 87, title: 'Step 1 · Six executive impact areas and real scopes' },
+      { startSeconds: 175, title: 'Two US clocks and the EU roadmap' },
+      { startSeconds: 275, title: 'Step 2 · Closing eight executive skill gaps' },
+      { startSeconds: 343, title: 'Step 3 · Phased action plan from this week to six months' },
+      { startSeconds: 419, title: 'Step 4 · Organisational evidence scope and next steps' },
+    ],
+  },
+  'dev-quantum-impact': {
+    youtubeId: 'GQ9DdgdsEdo',
+    title: 'Developer Quantum Impact: Native PQC Runtimes, TLS, JWTs & ACVP Tests',
+    summary:
+      'Prepare your codebase for post-quantum cryptography: ML-KEM and ML-DSA size growth, 8 KiB JWT header budgets, measured TLS 1.3 handshakes, late-2026 Go/OpenSSL/Node.js/Java native diffs, hybrid combiners, and ACVP edge cases.',
+    durationSeconds: 550,
+    chapters: [
+      { startSeconds: 0, title: 'Start with the operation your code performs' },
+      { startSeconds: 83, title: 'Step 1 · Key, signature and JWT token size growth' },
+      { startSeconds: 179, title: 'TLS 1.3 handshake growth and proxy limits' },
+      { startSeconds: 273, title: 'Step 3 · Late-2026 native runtime code diffs' },
+      { startSeconds: 377, title: 'Code signing, hybrid combiners and ACVP testing' },
+      { startSeconds: 459, title: 'Steps 2 & 4 · Skill gaps, exposure checklist and next steps' },
+    ],
+  },
+  'ops-quantum-impact': {
+    youtubeId: 'Rg7tFx3BNGU',
+    title: 'Operations Quantum Impact: Cert Rotation, VPN/SSH Fleets & HSM Runbooks',
+    summary:
+      'Manage post-quantum migration at fleet scale: shrinking 47-day TLS certificate lifetimes, strongSwan IKEv2 and OpenSSH hybrid upgrades, TLS group monitoring, Vault rewrap ledgers, and strict HSM custody incident runbooks.',
+    durationSeconds: 590,
+    chapters: [
+      { startSeconds: 0, title: 'Why PQC migration starts with your ops toolchain' },
+      { startSeconds: 101, title: 'VPN, SSH and config management fleet upgrades' },
+      { startSeconds: 214, title: 'Monitoring baselines and TLS policy checks' },
+      { startSeconds: 308, title: 'CI/CD signing and envelope re-encryption accounting' },
+      { startSeconds: 400, title: 'PQC incident response and HSM custody rules' },
+      { startSeconds: 494, title: 'Steps 1–4 · Ops skill gaps, playbooks and exposure checklist' },
+    ],
+  },
+  'research-quantum-impact': {
+    youtubeId: 'JxftGVDuUjQ',
+    title: 'Researcher Quantum Impact: Long-Lived Data, HPC, Cryptanalysis & QRNGs',
+    summary:
+      'Protect decades-long genomic and clinical research archives from HNDL, build long-term RFC 3161/4998 publication verifiability, upgrade HPC clusters, track late-2026 PQC cryptanalysis, and validate QRNGs under NIST SP 800-90B.',
+    durationSeconds: 590,
+    chapters: [
+      { startSeconds: 0, title: 'Why research data faces the longest HNDL window' },
+      { startSeconds: 114, title: 'Publication integrity and long-lived scientific records' },
+      { startSeconds: 200, title: 'HPC clusters, cloud burst and multi-institution sharing' },
+      { startSeconds: 284, title: 'Active PQC research fronts and cryptanalysis lessons' },
+      { startSeconds: 382, title: 'Cross-disciplinary PQC, QRNG validation and grant plans' },
+      {
+        startSeconds: 490,
+        title: 'Steps 1–4 · Research skill gaps, action plan and readiness score',
+      },
+    ],
+  },
 }
 
 /** Look up a module's companion video entry, or `undefined` when the module has no video yet. */
