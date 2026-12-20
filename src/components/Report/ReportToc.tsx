@@ -52,7 +52,7 @@ export function ReportToc({ sections, onExpandAll, onCollapseAll }: ReportTocPro
   return (
     <>
       {/* Desktop sticky rail */}
-      <aside className="hidden lg:flex flex-col w-44 xl:w-52 shrink-0 sticky top-4 self-start max-h-[calc(100dvh-6rem)] overflow-y-auto print:hidden">
+      <aside className="hidden lg:flex flex-col w-44 xl:w-52 shrink-0 sticky top-10 self-start max-h-[calc(100dvh-6rem)] overflow-y-auto print:hidden">
         <div className="flex gap-1 mb-3">
           <RoleButton
             emphasis="quiet"

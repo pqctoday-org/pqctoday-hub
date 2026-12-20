@@ -641,7 +641,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   const sampleStickyBar = sharedView?.sample ? (
     <div
       data-testid="report-sample-sticky-bar"
-      className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-2 border-y border-border bg-background/95 px-3 py-1.5 backdrop-blur-sm print:static print:bg-transparent"
+      className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-y border-border bg-background/95 px-3 py-1.5 backdrop-blur-sm print:static print:bg-transparent"
     >
       <span className="type-small text-muted-foreground">
         <strong className="font-semibold text-foreground">Sample report</strong> · Fictional US bank
