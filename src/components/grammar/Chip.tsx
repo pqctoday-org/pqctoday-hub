@@ -11,7 +11,8 @@ import {
 } from './chipRegistry'
 
 /** Tailwind needs whole class names, so each tone lists its three. */
-const TONE_CLASS: Record<ChipTone, string> = {
+/** The chip tone colours, shared with TagChip. */
+export const TONE_CLASS: Record<ChipTone, string> = {
   critical: 'bg-chip-critical-bg text-chip-critical-fg border-chip-critical-border',
   high: 'bg-chip-high-bg text-chip-high-fg border-chip-high-border',
   medium: 'bg-chip-medium-bg text-chip-medium-fg border-chip-medium-border',
