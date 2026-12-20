@@ -443,6 +443,14 @@ test.describe('links land on the section, below the map', () => {
       )
     ) as Record<string, { id: string; optional?: boolean }[]>
     for (const [slug, sections] of Object.entries(changed)) {
+      if (slug === 'vpn-ssh-pqc') {
+        // Two lessons since 20 Dec: each old link opens the lesson that now holds its section.
+        for (const s of sections) {
+          await openLesson(page, slug, `?section=${s.id}`)
+          await lands(page, s.id)
+        }
+        continue
+      }
       await openLesson(page, slug)
       for (const s of sections) {
         await page.evaluate((id) => {
