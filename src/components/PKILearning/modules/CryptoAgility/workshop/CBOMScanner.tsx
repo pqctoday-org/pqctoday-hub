@@ -121,7 +121,7 @@ export const CBOMScanner: React.FC = () => {
         <p className="text-sm text-muted-foreground">
           A Cryptographic Bill of Materials (CBOM) catalogs every cryptographic asset in your
           organization. This sample scan maps assets across the{' '}
-          <strong className="text-foreground">7-layer enterprise infrastructure stack</strong> to
+          <strong className="text-foreground">nine-layer enterprise infrastructure stack</strong> to
           identify quantum-vulnerable algorithms.
         </p>
       </div>
@@ -158,7 +158,7 @@ export const CBOMScanner: React.FC = () => {
       {/* Infrastructure Layer Coverage */}
       <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Sample Infrastructure Layer Coverage</h4>
-        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+        <div className="grid grid-cols-3 lg:grid-cols-9 gap-2">
           {LAYERS.map((layer) => {
             const layerEntries = SAMPLE_CBOM.filter((e) => e.infrastructureLayer === layer.id)
             const vulnerableCount = layerEntries.filter(

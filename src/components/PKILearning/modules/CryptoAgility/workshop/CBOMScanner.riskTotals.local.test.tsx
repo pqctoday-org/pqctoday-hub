@@ -3,6 +3,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import '@testing-library/jest-dom'
+import { LAYERS } from '@/data/infrastructureLayers'
 import { CBOMScanner } from './CBOMScanner'
 
 vi.mock('@/data/migrateData', () => ({ softwareData: [] }))
@@ -42,6 +43,11 @@ describe('CBOM summary reconciles vulnerable and weakened sample assets', () => 
     expect(card('Safe')).toHaveTextContent('1')
     expect(card('Total Assets')).toHaveTextContent('4')
     expect(card('At Risk')).toHaveTextContent('3 of 4: vulnerable or weakened')
+  })
+  it('names as many layers in the text as it shows tiles', () => {
+    show()
+    expect(screen.getByText(/nine-layer enterprise infrastructure stack/)).toBeInTheDocument()
+    expect(LAYERS).toHaveLength(9)
   })
   it('keeps summary scope consistent while filtering the actual weakened row', () => {
     show()

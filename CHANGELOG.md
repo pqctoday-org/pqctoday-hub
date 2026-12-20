@@ -29,6 +29,25 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.253.0] - 2026-12-21
+
+Migrate shows which products support Merkle Tree Certificates and gives nine products a FIPS 140 status checked against NIST's lists.
+
+### Added
+
+- **Merkle Tree Certificate support on eight products** [view:/migrate] [persona:architect] [persona:ops] [persona:cert-engineer]: browsers, certificate authorities and libraries now carry a badge that says whether they accept or issue these certificates, and whether that support is still experimental.
+- **Five more SSH quiz questions** [view:/learn/quiz] [view:/learn/ssh-pqc] [persona:ops] [persona:architect] [persona:developer]: moving a fleet of servers, SSH certificates, cloud proxies, finding old connections, and what OpenSSH can already do for the CNSA 2.0 draft.
+
+### Changed
+
+- **New technical poster for the standards bodies lesson** [view:/learn/standards-bodies] [persona:grc] [persona:executive] [persona:architect]: it names the British Standards Institution in full, keeps it apart from Germany's BSI, and shows the UK target dates of 2028, 2031 and 2035 as the lesson gives them.
+
+### Fixed
+
+- **FIPS 140 status of nine products** [view:/migrate] [persona:grc] [persona:architect] [persona:ops]: Cisco ISE, IBM Db2, IBM MQ, Palo Alto Prisma SASE, Windows Server 2025, FortiOS, iOS 26 and macOS 26, Futurex CryptoHub and ExpressVPN Lightway now say what NIST lists, with the certificate numbers where there are some.
+- **Search engines find the old VPN and SSH address again** [view:/learn/vpn-pqc] [persona:ops]: the address of the former combined lesson now answers with the VPN lesson instead of "not found".
+- **The CBOM scanner counts its layers correctly** [view:/learn/crypto-agility] [persona:architect]: the text now says nine layers, as the screen shows.
+
 ## [4.252.0] - 2026-12-20
 
 PQC Today has a new look across every page, the VPN and SSH lesson becomes two lessons with the December 2026 CNSA 2.0 profile drafts, and KMIP playground keys have the size on their label.
