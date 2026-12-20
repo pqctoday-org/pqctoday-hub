@@ -1012,12 +1012,9 @@ export const MainLayout = () => {
 
   // Auto-collapse the desktop left rail to the 68px icon rail whenever a dense
   // reading/tool sub-route or the side-docked Assistant needs horizontal space.
-  const isDenseDetailRoute =
-    /^\/learn\/[^/]+/.test(location.pathname) ||
-    /^\/playground\/[^/]+/.test(location.pathname) ||
-    /^\/business\/tools\/[^/]+/.test(location.pathname)
-  const shouldAutoCompactRail =
-    isDenseDetailRoute || (isPanelOpen && assistantDockPosition === 'side')
+  // The left rail defaults to icon-only (68px) across all pages; if the user expands it,
+  // opening the side-docked Assistant still temporarily collapses it to preserve reading width.
+  const shouldAutoCompactRail = isPanelOpen && assistantDockPosition === 'side'
   useEffect(() => {
     setRailAutoCompact(shouldAutoCompactRail)
   }, [shouldAutoCompactRail, setRailAutoCompact])

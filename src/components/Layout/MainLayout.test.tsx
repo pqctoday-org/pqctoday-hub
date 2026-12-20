@@ -10,6 +10,7 @@ import { usePageActionsStore } from '../../store/usePageActionsStore'
 import { useDisclaimerStore } from '../../store/useDisclaimerStore'
 import { useRightPanelStore } from '../../store/useRightPanelStore'
 import { useDrawerPageStore } from '../../store/useDrawerPageStore'
+import { useShellChromeStore } from '../../store/useShellChromeStore'
 import { ROUTE_VIEW_TYPE } from '../../data/routePageMeta'
 import '@testing-library/jest-dom'
 
@@ -175,6 +176,14 @@ describe('MainLayout top bar: the Assistant drawer and Bookmarks', () => {
 })
 
 describe('MainLayout', () => {
+  beforeEach(() => {
+    // Tests below exercise the expanded 220px rail groups & labels; global default is icon-only (68px).
+    useShellChromeStore.setState({
+      railCompact: false,
+      railAutoCompact: false,
+      railManualOverride: null,
+    })
+  })
   afterEach(() => {
     usePersonaStore.getState().setPersona(null)
     // Full reset — a couple of tests below call setRegion()/setState() directly
@@ -1009,8 +1018,6 @@ describe('MainLayout', () => {
 
       renderLayout('/business/tools/data-at-rest-strategy')
       rail = getRailNav()
-      // Dense tool sub-routes auto-collapse the rail to compact icon mode; expand to verify links.
-      fireEvent.click(within(rail).getByRole('button', { name: 'Expand navigation rail' }))
       expect(within(rail).getByRole('link', { name: 'Business Tools view' })).toHaveAttribute(
         'aria-current',
         'page'
