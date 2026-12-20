@@ -112,10 +112,10 @@ None of those labels turns a local demonstration into an ACVP, CAVP, CMVP, Commo
 Release **4.252.0** · source-data snapshot through **2026-12-20**. These figures are derived from the committed registries and current CSV lineages; they are not live counts.
 
 - **Learn:** 87 instructional modules and 1,336 quiz questions.
-- **Core references:** 140 algorithm records, 198 timeline events and 1,442 active Library records.
-- **Educational catalogues:** 1,001 active products, 189 active compliance references, 81 active threat records and 369 active community profiles.
+- **Core references:** 140 algorithm records, 198 timeline events and 1,443 active Library records.
+- **Educational catalogues:** 1,001 active products, 189 active compliance references, 82 active threat records and 369 active community profiles.
 - **Main glossary:** 716 terms.
-- **Assistant corpus:** 20,646 chunks across 51 source collections; 99.97% carry a Hub deep link.
+- **Assistant corpus:** 20,669 chunks across 51 source collections; 99.97% carry a Hub deep link.
 
 Edit the source registries, not this table, then run `npm run gen:readme-facts`.
 <!-- END GENERATED README FACTS -->
