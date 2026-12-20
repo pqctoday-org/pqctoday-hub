@@ -9,6 +9,8 @@ const manifest: ModuleManifest = {
     { id: 'ssh', label: 'SSH Key Exchange with PQC' },
     { id: 'ssh-cnsa2', label: 'The CNSA 2.0 Profile for SSH' },
     { id: 'ssh-who-ships', label: 'Who Ships Post-Quantum SSH Today' },
+    { id: 'ssh-fleet', label: 'Moving a Fleet of Servers' },
+    { id: 'ssh-detect', label: 'Finding Classical Connections' },
     { id: 'ssh-size-impact', label: 'Message Size Impact' },
     { id: 'ssh-authentication', label: 'Authentication: The Missing Half' },
   ],

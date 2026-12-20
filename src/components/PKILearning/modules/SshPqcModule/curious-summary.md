@@ -12,4 +12,4 @@ SSH key exchange and authentication migrate separately. Upgrading key exchange s
 
 ### What's Happening
 
-OpenSSH 10.0+ defaults to hybrid `mlkem768x25519-sha256`, PuTTY 0.83 (February 2025) and WinSCP 6.4.2 beta (January 2025) support ML-KEM hybrids, and GitHub (September 2025) and AWS Transfer Family (2025) ship post-quantum SSH key exchange. RFC 9941 (April 2026) and RFC 10042 (August 2026) define the hybrid key exchanges, while standalone ML-KEM and ML-DSA SSH profiles remain Internet-Drafts.
+OpenSSH 10.0+ defaults to hybrid `mlkem768x25519-sha256`, PuTTY 0.83 (February 2025) and WinSCP 6.4.2 beta (January 2025) support ML-KEM hybrids, and GitHub (September 2025) and AWS Transfer Family (2025) ship post-quantum SSH key exchange. Support has also reached network equipment and access platforms from Cisco, Juniper, Fortinet, Cloudflare and Teleport. Post-quantum sign-in keys are available in OpenSSH 10.6, Bitvise, wolfSSH and GitLab 19.7 (December 2026). RFC 9941 (April 2026) and RFC 10042 (August 2026) define the hybrid key exchanges, while standalone ML-KEM and ML-DSA SSH profiles remain Internet-Drafts.

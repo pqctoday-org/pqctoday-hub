@@ -31971,6 +31971,21 @@
       "unified": "converted",
       "admittedAt": "2026-12-19T12:25:33.978164+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "RFC 8308",
+      "title": "Extension Negotiation in the Secure Shell (SSH) Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc8308",
+      "status": "downloaded",
+      "filename": "RFC_8308.html",
+      "sizeBytes": 258140,
+      "contentType": "text/html",
+      "sha256": "60ace3538a4ba9bce8d7a2be68b246406994f83bdc8f2b4eb51d5d77e4e7df17",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-20T09:10:18.488138+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [

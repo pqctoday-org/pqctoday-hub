@@ -3,7 +3,7 @@ import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { ArrowRight, ListChecks, Lock, Ruler, Terminal } from 'lucide-react'
+import { ArrowRight, ListChecks, Lock, Ruler, Search, Server, Terminal } from 'lucide-react'
 import { RoleButton } from '@/components/grammar'
 
 interface SshIntroductionProps {
@@ -308,6 +308,42 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             </p>
           </div>
           <div>
+            <h3 className="type-block-title mb-1">What stock OpenSSH can already do</h3>
+            <p className="text-xs text-muted-foreground">
+              OpenSSH 10.6p2 cannot do the key exchange or the signatures of this profile, but it
+              can follow some of the other rules today:
+            </p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+              <li>
+                Allow one cipher only:{' '}
+                <code className="text-xs bg-muted px-1 rounded">
+                  Ciphers aes256-gcm@openssh.com
+                </code>{' '}
+                on servers and clients.
+              </li>
+              <li>
+                Switch off keyboard-interactive sign-in with{' '}
+                <code className="text-xs bg-muted px-1 rounded">
+                  KbdInteractiveAuthentication no
+                </code>
+                . It is on by default; host-based sign-in is already off.
+              </li>
+              <li>
+                Stop trust on first use: set{' '}
+                <code className="text-xs bg-muted px-1 rounded">StrictHostKeyChecking yes</code> on
+                clients, and give them the host keys or the CA key in advance.
+              </li>
+            </ul>
+            <p className="text-xs text-muted-foreground mt-2">
+              The profile also recommends the{' '}
+              <code className="text-xs bg-muted px-1 rounded">server-sig-algs</code> extension of
+              RFC 8308. With it, the server tells the client which key types it accepts, so the
+              client does not have to guess. Servers that follow the profile must list ML-DSA-87
+              there. OpenSSH already sends this extension. On 15 December 2026 the draft&apos;s
+              status was “Sent to the RFC Editor”.
+            </p>
+          </div>
+          <div>
             <h3 className="type-block-title mb-1">Dates for National Security Systems</h3>
             <p className="text-xs text-muted-foreground">
               For National Security Systems, NSA&apos;s CNSA 2.0 FAQ (October 2026) states: 1
@@ -448,6 +484,63 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
                   </td>
                   <td className="p-2">5.1.0, October 2026</td>
                 </tr>
+                <tr className="border-b border-border/50 last:border-b-0">
+                  <td className="p-2">Cisco routers</td>
+                  <td className="p-2">
+                    IOS XE on C8100 to C8500 Secure Routers: the three RFC 10042 hybrids. Off until
+                    you switch them on, and not available in FIPS mode. IOS XR on the 8000 Series:{' '}
+                    <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> and{' '}
+                    <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code>,
+                    on by default.
+                  </td>
+                  <td className="p-2">IOS XE 26.1; IOS XR 26.2.1</td>
+                </tr>
+                <tr className="border-b border-border/50 last:border-b-0">
+                  <td className="p-2">Juniper ACX, PTX and QFX</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">sntrup761x25519-sha512</code>.
+                    You have to switch it on.
+                  </td>
+                  <td className="p-2">Junos OS Evolved 25.4R1</td>
+                </tr>
+                <tr className="border-b border-border/50 last:border-b-0">
+                  <td className="p-2">Fortinet FortiGate</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> is
+                    in the default list of SSH key exchange methods.
+                  </td>
+                  <td className="p-2">FortiOS 8.0.0, April 2026</td>
+                </tr>
+                <tr className="border-b border-border/50 last:border-b-0">
+                  <td className="p-2">GitLab</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> on
+                    GitLab.com. Version 19.7 also accepts{' '}
+                    <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code> keys,
+                    but not in FIPS mode.
+                  </td>
+                  <td className="p-2">Keys: 19.7, 17 December 2026</td>
+                </tr>
+                <tr className="border-b border-border/50 last:border-b-0">
+                  <td className="p-2">Cloudflare Access for Infrastructure</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> by
+                    default on both sides of its SSH proxy. Host keys and short-lived certificates
+                    are still classical.
+                  </td>
+                  <td className="p-2">Documented December 2026</td>
+                </tr>
+                <tr className="border-b border-border/50 last:border-b-0">
+                  <td className="p-2">Teleport</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> by
+                    default between its own parts, and with OpenSSH 9.9 or later clients. Its
+                    certificates are still classical.
+                  </td>
+                  <td className="p-2">
+                    All supported versions; in FIPS mode since 19.0.0, November 2026
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -474,6 +567,28 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
               The option{' '}
               <code className="text-xs bg-muted px-1 rounded">CASignatureAlgorithms</code> controls
               which CA signatures it accepts.
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">
+              Certificates also remove the first-connection question. With plain host keys,{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh</code> asks you to confirm a
+              server it does not know. With an{' '}
+              <code className="text-xs bg-muted px-1 rounded">@cert-authority</code> line in{' '}
+              <code className="text-xs bg-muted px-1 rounded">known_hosts</code>, which holds a host
+              name pattern and the CA&apos;s public key, it accepts a matching server that shows a
+              certificate from that CA. On the server,{' '}
+              <code className="text-xs bg-muted px-1 rounded">TrustedUserCAKeys</code> names the
+              file of CA keys that may sign user certificates. The server refuses a user certificate
+              that lists no user names (principals).
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Post-quantum sign-in keys beyond OpenSSH</h3>
+            <p className="text-xs text-muted-foreground">
+              Three more products now offer post-quantum keys for servers and users. Bitvise SSH
+              Server 9.68 and Client 9.67 (November 2026) use{' '}
+              <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>, except
+              when Windows FIPS mode is on. GitLab 19.7 (December 2026) uses the same key type.
+              wolfSSH 1.6.0 (October 2026) added ML-DSA-44, ML-DSA-65 and ML-DSA-87 keys.
             </p>
           </div>
           <div>
@@ -527,6 +642,162 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
               OpenSSH release notes through 10.6p2 mention neither.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* Operations: moving a fleet and finding classical connections */}
+      <section data-section-id="ssh-fleet" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Server size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Moving a Fleet of Servers</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            Key exchange can move first, because recorded traffic can be decrypted later. Host and
+            user keys can follow on their own schedule. This order keeps old systems working while
+            you move.
+          </p>
+          <ol className="list-decimal space-y-3 pl-5 text-xs text-muted-foreground">
+            <li>
+              <span className="font-bold text-foreground">List what you have.</span> Write down
+              every SSH server, client and automated job, with its software version.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">Upgrade both ends.</span> A post-quantum
+              exchange works only when the client and the server both support it. Also look for an
+              old <code className="text-xs bg-muted px-1 rounded">KexAlgorithms</code> line: it can
+              keep post-quantum methods off, even after an upgrade.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">Watch before you change anything.</span>{' '}
+              OpenSSH 10.1 and later clients warn about classical key exchange, and OpenSSH 10.6 and
+              later servers log it. For old systems you have accepted for now,{' '}
+              <code className="text-xs bg-muted px-1 rounded">WarnWeakCrypto no-pq-kex</code>{' '}
+              silences only this warning.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">Change a few servers at a time.</span> On
+              a server, <code className="text-xs bg-muted px-1 rounded">KexAlgorithms</code> applies
+              to every connection: <code className="text-xs bg-muted px-1 rounded">sshd</code>{' '}
+              refuses it inside a <code className="text-xs bg-muted px-1 rounded">Match</code>{' '}
+              block. Put it in a file that{' '}
+              <code className="text-xs bg-muted px-1 rounded">sshd_config</code> includes, and copy
+              that file to one group of servers after another. The first value found wins, so the
+              file must be read before any older setting. A client can have a different list for
+              each <code className="text-xs bg-muted px-1 rounded">Host</code>.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">Check, then reload.</span>{' '}
+              <code className="text-xs bg-muted px-1 rounded">sshd -t</code> finds mistakes and{' '}
+              <code className="text-xs bg-muted px-1 rounded">sshd -T</code> prints the settings
+              that will apply. Nothing changes until{' '}
+              <code className="text-xs bg-muted px-1 rounded">sshd</code> reloads. Keep your current
+              session open and test a new login in a second terminal, so a mistake does not lock you
+              out.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">Know how to go back.</span> Remove the
+              file, run <code className="text-xs bg-muted px-1 rounded">sshd -t</code> again, and
+              reload.
+            </li>
+            <li>
+              <span className="font-bold text-foreground">Remove classical methods last.</span> A{' '}
+              <code className="text-xs bg-muted px-1 rounded">-</code> in front of a name in{' '}
+              <code className="text-xs bg-muted px-1 rounded">KexAlgorithms</code> takes that method
+              out of the default list. After that, a client with no method in common cannot connect.
+              NIST IR 8547 deprecates classical key exchange after 2030 and disallows it after 2035.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section data-section-id="ssh-detect" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Search size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">
+            Finding Connections That Still Use Classical Key Exchange
+          </h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <p>
+            Start with the server log. It shows real connections, while the other methods show
+            settings or a single test.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-2 font-bold text-foreground">Where to look</th>
+                  <th className="p-2 font-bold text-foreground">What to use</th>
+                  <th className="p-2 font-bold text-foreground">What it shows</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr className="border-b border-border/50 last:border-b-0">
+                  <td className="p-2">Server log</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">WarnWeakCrypto</code> (OpenSSH
+                    10.6 and later, on by default)
+                  </td>
+                  <td className="p-2">
+                    A line for each connection without post-quantum key exchange, with the
+                    client&apos;s address and the method used.
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50 last:border-b-0">
+                  <td className="p-2">Client output</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">ssh -v host</code>
+                  </td>
+                  <td className="p-2">
+                    The lines <code className="text-xs bg-muted px-1 rounded">kex: algorithm:</code>{' '}
+                    and{' '}
+                    <code className="text-xs bg-muted px-1 rounded">kex: host key algorithm:</code>.
+                    OpenSSH 10.1 and later also prints a warning, unless the client sets its own{' '}
+                    <code className="text-xs bg-muted px-1 rounded">KexAlgorithms</code>.
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50 last:border-b-0">
+                  <td className="p-2">Settings</td>
+                  <td className="p-2">
+                    <code className="text-xs bg-muted px-1 rounded">sshd -T</code> on a server,{' '}
+                    <code className="text-xs bg-muted px-1 rounded">ssh -G host</code> on a client
+                  </td>
+                  <td className="p-2">
+                    The key exchange methods that are really allowed, after all configuration files
+                    are read.
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50 last:border-b-0">
+                  <td className="p-2">Network scan</td>
+                  <td className="p-2">A scanner that lists the SSH methods of a server</td>
+                  <td className="p-2">What the server offers, not what clients use.</td>
+                </tr>
+                <tr className="border-b border-border/50 last:border-b-0">
+                  <td className="p-2">Packet capture</td>
+                  <td className="p-2">
+                    The first <code className="text-xs bg-muted px-1 rounded">SSH_MSG_KEXINIT</code>{' '}
+                    messages
+                  </td>
+                  <td className="p-2">
+                    Both sides&apos; lists, in clear text. Later key exchanges in the same session
+                    are encrypted.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            <code className="text-xs bg-muted px-1 rounded">ssh-keyscan</code> collects host keys.
+            It does not report key exchange methods. Do not set{' '}
+            <code className="text-xs bg-muted px-1 rounded">LogLevel DEBUG</code> on production
+            servers to see the method: the OpenSSH manual says that level violates the privacy of
+            users.
+          </p>
         </div>
       </section>
 
