@@ -50,11 +50,11 @@ const PARTS: WorkshopPart[] = [
     icon: GitCompareArrows,
     frame: {
       shows:
-        'Handshake bytes, round trips and client key or share sizes for IKEv2, SSH, WireGuard and TLS 1.3 in each mode, sortable and filterable from one data table.',
+        'Where SSH stands beside three other protocols: what each handshake sends, how many round trips it takes and how large the client key share is, for the classical, hybrid and post-quantum modes.',
       limits:
-        'The TLS and SSH rows come from fixed captures with different framing boundaries, IKEv2 from the module teaching model, and WireGuard from field widths plus a hypothetical pure PQC estimate. The table compares sizes and round trips, not measured latency or throughput.',
+        'The SSH figures were captured from experimental OpenSSH builds and count bytes differently from the TLS capture. The IKEv2 and WireGuard figures are calculated, and no row measures speed.',
       withYourTools:
-        'Capture one TLS 1.3 handshake to a service you run with Wireshark, decrypt it with an SSLKEYLOGFILE from the client, total the handshake messages in both directions without TCP/IP and record framing, and compare with the TLS 1.3 row for the same mode.',
+        'Record one SSH connection to a server you manage with tcpdump, add up the key exchange packets sent before the NEWKEYS message, and compare the total with the SSH row for the same method.',
     },
   },
 ]

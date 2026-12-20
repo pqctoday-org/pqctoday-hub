@@ -124,7 +124,7 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <SegmentedControl
-            label="Workshop view depth"
+            ariaLabel="Workshop view depth"
             value={activeDepth}
             onChange={(v) => setDepthOverride(v as LearnDepth)}
             options={[
