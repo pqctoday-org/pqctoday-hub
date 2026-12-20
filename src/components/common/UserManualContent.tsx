@@ -11,7 +11,7 @@ import { pageManuals, type ManualLink, type PageId } from '../../data/userManual
 function GuideLink({ link, onNavigate }: { link: ManualLink; onNavigate: () => void }) {
   const inRouter = useInRouterContext()
   const cls =
-    'inline-flex items-center gap-1 rounded-xl border border-border bg-background px-2.5 py-1.5 type-small font-semibold text-primary-legible hover:bg-muted/40 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch'
+    'inline-flex items-center gap-1 rounded-[6px] border border-border bg-background px-2.5 py-1.5 type-small font-semibold text-primary-legible hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch'
 
   if (inRouter) {
     return (

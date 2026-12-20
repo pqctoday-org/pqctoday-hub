@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:01b1d848-9434-549b-a20a-eea442a9a801",
+  "serialNumber": "urn:uuid:90bea344-b747-57ed-b2c0-6e0a34700afa",
   "version": 1,
   "metadata": {
     "component": {
@@ -268,38 +268,6 @@
     },
     {
       "type": "data",
-      "name": "Fredoka (typeface)",
-      "version": "2.001",
-      "licenses": [
-        {
-          "license": {
-            "name": "SIL Open Font License 1.1"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "edd0d2b176bbe829bb8dd5eb5a5082770ed74f8dd001692b2960e4991af382a2"
-        },
-        {
-          "alg": "SHA-256",
-          "content": "5c9e7eee5c6b25f4b05b8d53b2e470ea4962f9ced742d044a98f7d95d1375bab"
-        }
-      ],
-      "properties": [
-        {
-          "name": "pqctoday:evidence",
-          "value": "read from the shipped font file's own name table"
-        },
-        {
-          "name": "pqctoday:copyright",
-          "value": "Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)"
-        }
-      ]
-    },
-    {
-      "type": "data",
       "name": "Inter (typeface)",
       "version": "4.001",
       "licenses": [
@@ -328,8 +296,8 @@
     },
     {
       "type": "data",
-      "name": "Nunito (typeface)",
-      "version": "3.602",
+      "name": "Newsreader Italic (typeface)",
+      "version": "1.003",
       "licenses": [
         {
           "license": {
@@ -340,11 +308,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "df6c2430a5ef555a6c6d7dc85cea9dbad4cdf8a5c7c850791586fc0866fd1244"
+          "content": "146aeba997babda660d7f186f262c3c206d50df05ba94e9d74598bc2e236e333"
         },
         {
           "alg": "SHA-256",
-          "content": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65"
+          "content": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8"
         }
       ],
       "properties": [
@@ -354,7 +322,7 @@
         },
         {
           "name": "pqctoday:copyright",
-          "value": "Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)"
+          "value": "Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)"
         }
       ]
     },

@@ -46,7 +46,7 @@ export function ContentsRail({
     <div
       data-contents-rail
       {...dataAttrs}
-      className={cn('rounded-3xl border-2 border-ink bg-card px-3 py-3', className)}
+      className={cn('rounded-[6px] border border-border bg-card px-3 py-3', className)}
     >
       <p className="type-eyebrow mb-2 hidden px-1 lg:block">{title}</p>
       {/* eslint-disable-next-line no-restricted-syntax -- collapsible phone outline header matches rail row styling */}
@@ -55,7 +55,7 @@ export function ContentsRail({
         aria-expanded={mobileOpen}
         aria-controls={listId}
         onClick={() => setMobileOpen((o) => !o)}
-        className="flex min-h-touch w-full items-center justify-between gap-2 rounded-full px-2 py-1 text-left lg:hidden focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+        className="flex min-h-touch w-full items-center justify-between gap-2 rounded-[6px] px-2 py-1 text-left lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       >
         <span className="type-eyebrow">
           {title} ({items.length} {items.length === 1 ? 'section' : 'sections'})
@@ -89,10 +89,10 @@ export function ContentsRail({
                     setMobileOpen(false)
                   }}
                   className={cn(
-                    'flex min-h-[32px] max-md:min-h-touch w-full items-center gap-1.5 rounded-full px-2 py-1 text-left type-small focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                    'flex min-h-[32px] max-md:min-h-touch w-full items-center gap-1.5 rounded-[4px] px-2 py-1 text-left type-small focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                     current
-                      ? 'border-[1.5px] border-chip-info-border bg-chip-info-bg font-bold text-chip-info-fg'
-                      : 'border-[1.5px] border-transparent text-card-foreground'
+                      ? 'border-l-2 border-l-highlight-border bg-highlight font-semibold text-foreground'
+                      : 'border-l-2 border-l-transparent text-card-foreground hover:bg-muted/60'
                   )}
                 >
                   <span className="min-w-0 flex-1">

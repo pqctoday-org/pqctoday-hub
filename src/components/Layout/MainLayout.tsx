@@ -18,6 +18,10 @@ import {
   HelpCircle,
   ChevronDown,
   ChevronRight,
+  PanelLeft,
+  PanelLeftClose,
+  ArrowRightLeft,
+  FlaskConical,
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from '../ui/button'
@@ -31,6 +35,9 @@ import { ShareButton } from '../ui/ShareButton'
 import { DrawerToggleButton } from './DrawerToggleButton'
 import { TopBarDensityProvider, useTopBarDensityFor } from './topBarDensity'
 import { useDrawerPageStore } from '@/store/useDrawerPageStore'
+import { selectEffectiveRailCompact, useShellChromeStore } from '@/store/useShellChromeStore'
+import { useThemeStore } from '@/store/useThemeStore'
+import { useEffectiveTheme } from '@/hooks/useTheme'
 
 import { GuidedTour } from '../common/GuidedTour'
 import { PhaseContextBanner } from '../shared/PhaseContextBanner'
@@ -53,6 +60,7 @@ import { useIsMobileShell } from '../../hooks/useIsMobileShell'
 import {
   useAssistantLayout,
   useAssistantDrawerWidth,
+  useAssistantDockPosition,
   drawerPaddingClass,
   drawerPaddingStyle,
 } from '../Assistant/useAssistantLayout'
@@ -141,11 +149,23 @@ import {
   getMobileVisiblePaths,
   getForYouGroups,
   getGroupAbsences,
+  getUngatedGroupablePaths,
   computeGroupDisplayPaths,
   FOR_YOU_GROUP_BLURBS,
   RAIL_ICON_MAP,
   type RailRowTreatment,
 } from './railNav'
+
+const PERSONA_RECOMMENDED_RAIL_PATHS: Record<string, readonly string[]> = {
+  executive: ['/learn', '/assess', '/report', '/business'],
+  grc: ['/learn', '/compliance', '/assess', '/library'],
+  developer: ['/learn', '/playground', '/algorithms'],
+  architect: ['/learn', '/migrate', '/playground', '/algorithms'],
+  ops: ['/learn', '/migrate', '/business/tools', '/simulation'],
+  researcher: ['/algorithms', '/library', '/threats', '/patents'],
+  'cert-engineer': ['/learn', '/playground', '/compliance', '/algorithms'],
+  curious: ['/world', '/learn', '/explore', '/simulation'],
+}
 
 // Footer copyright year — computed once at module load so it never needs a
 // manual bump (was a hardcoded "© 2025" literal that would silently go stale
@@ -161,12 +181,13 @@ const COPYRIGHT_YEAR = new Date().getFullYear()
 // Left-border + tint per FOR YOU row treatment. MORE rows never use these —
 // they get a fixed, smaller/muted style regardless of treatment (see RailRow).
 const ROW_TREATMENT_CLASS: Record<RailRowTreatment, string> = {
-  featured: 'border-l-2 border-l-accent bg-accent/10 text-accent-legible hover:bg-accent/15',
+  featured:
+    'border-l-[3px] border-l-accent bg-accent/10 font-bold text-accent-legible hover:bg-accent/15',
   marked:
-    'border-l-2 border-dashed border-l-warning/70 text-muted-foreground hover:text-foreground',
-  active: 'border-l-2 border-l-primary bg-primary/10 text-primary',
+    'border-l-[3px] border-dashed border-l-warning/70 text-muted-foreground hover:text-foreground',
+  active: 'border-l-[3px] border-l-primary bg-muted font-bold text-foreground',
   plain:
-    'border-l-2 border-l-transparent text-muted-foreground hover:text-foreground hover:bg-muted/20',
+    'border-l-[3px] border-l-transparent text-foreground/85 hover:text-foreground hover:bg-muted/50',
 }
 
 /**
@@ -282,6 +303,9 @@ interface RailRowProps {
   /** 'more' renders the smaller/muted style the spec requires for MORE rows —
    * it never gets the marked/dashed/featured FOR YOU treatments. */
   variant?: 'primary' | 'more'
+  recommended?: boolean
+  topLevel?: boolean
+  compact?: boolean
   title?: string
   onNavigate?: () => void
 }
@@ -303,9 +327,11 @@ const LibraryRailRow: React.FC<{
   icon: LucideIcon
   treatment: RailRowTreatment
   isMore: boolean
+  recommended?: boolean
+  compact?: boolean
   title?: string
   onNavigate?: () => void
-}> = ({ label, icon, treatment, isMore, title, onNavigate }) => {
+}> = ({ label, icon, treatment, isMore, recommended, compact, title, onNavigate }) => {
   const persona = usePersonaStore((s) => s.selectedPersona)
   const location = useLocation()
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -319,22 +345,15 @@ const LibraryRailRow: React.FC<{
     if (r) setPos({ top: r.top, left: r.right })
   }
   const hide = () => setPos(null)
-  // A touch screen has no hover: on the desktop rail the first tap opens the menu, a second tap
-  // follows the Library link. The phone sheet lists the sections as rows of their own.
   const tapOpens = useRef(false)
-  // Hover is a mouse or pen gesture. After a tap, Chromium on Linux updates hover once the menu is
-  // added and sends the wrapper a mouseleave the finger never made, which closed the menu the tap
-  // had just opened. Pointer events name their pointer, so a touch never opens or closes by hover;
-  // the tap (click below), focus, blur and Escape do.
   const byHover = (e: React.PointerEvent) => e.pointerType !== 'touch'
   const treatmentClass = isMore
     ? active
-      ? 'text-foreground'
-      : 'text-muted-foreground hover:text-foreground'
+      ? 'border-l-[3px] border-l-primary bg-muted font-bold text-foreground'
+      : 'border-l-[3px] border-l-transparent text-foreground/80 hover:text-foreground hover:bg-muted/50'
     : // eslint-disable-next-line security/detect-object-injection
       ROW_TREATMENT_CLASS[treatment]
   return (
-    // A wrapper only: the link and the menu links inside it are the interactive elements.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       ref={wrapRef}
@@ -375,20 +394,36 @@ const LibraryRailRow: React.FC<{
         aria-haspopup="true"
         aria-expanded={pos !== null}
         className={cn(
-          buttonVariants({ variant: 'ghost', size: 'sm' }),
-          'w-full justify-start gap-2 min-h-[36px] rounded-md',
-          isMore ? 'pl-3 pr-2 type-small' : 'pl-2 pr-2 type-small',
+          'flex items-center min-h-[34px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+          compact
+            ? 'mx-auto h-10 w-10 justify-center rounded-[6px] border-l-0'
+            : 'w-full justify-between px-3 py-1.5 rounded-none text-sm',
+          recommended && !active ? 'font-bold text-foreground' : 'font-normal',
           treatmentClass,
-          active && 'bg-primary/10 text-foreground'
+          active && (compact ? 'bg-muted text-foreground' : 'bg-muted font-bold text-foreground')
         )}
       >
-        {React.createElement(icon, {
-          size: isMore ? 13 : 16,
-          'aria-hidden': true,
-          className: 'shrink-0',
-        })}
-        <span className="truncate">{label}</span>
-        <ChevronRight size={12} aria-hidden="true" className="ml-auto shrink-0 opacity-60" />
+        {compact ? (
+          React.createElement(icon, {
+            size: 18,
+            strokeWidth: 1.6,
+            'aria-hidden': true,
+            className: 'shrink-0',
+          })
+        ) : (
+          <>
+            <span className="truncate">{label}</span>
+            {recommended && (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="ml-auto mr-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary"
+                />
+                <span className="sr-only"> (recommended for your role)</span>
+              </>
+            )}
+          </>
+        )}
       </NavLink>
       {pos && (
         <div
@@ -397,7 +432,7 @@ const LibraryRailRow: React.FC<{
           role="group"
           aria-label="Library collections"
         >
-          <div className="glass-panel flex min-w-[10rem] flex-col gap-0.5 rounded-md border border-border bg-card p-1 shadow-lg">
+          <div className="flex min-w-[10rem] flex-col gap-0.5 rounded-[6px] border border-border bg-card p-1 shadow-md">
             {LIBRARY_SECTIONS.map((s) =>
               s.planned ? (
                 <span
@@ -419,8 +454,8 @@ const LibraryRailRow: React.FC<{
                   className={({ isActive }) =>
                     cn(
                       buttonVariants({ variant: 'ghost', size: 'sm' }),
-                      'w-full justify-start min-h-[32px] px-2 type-small',
-                      isActive ? 'bg-primary/10 text-foreground' : 'text-muted-foreground'
+                      'w-full justify-start min-h-[32px] px-2 type-small font-normal',
+                      isActive ? 'bg-muted font-semibold text-foreground' : 'text-muted-foreground'
                     )
                   }
                 >
@@ -435,7 +470,7 @@ const LibraryRailRow: React.FC<{
   )
 }
 
-/** One rail row (desktop rail FOR YOU/MORE, or the mobile "More" sheet). */
+/** One rail row (desktop rail or the mobile "More" sheet). */
 const RailRow: React.FC<RailRowProps> = ({
   path,
   label,
@@ -443,6 +478,9 @@ const RailRow: React.FC<RailRowProps> = ({
   active,
   treatment = 'plain',
   variant = 'primary',
+  recommended = false,
+  topLevel = false,
+  compact = false,
   title,
   onNavigate,
 }) => {
@@ -456,6 +494,8 @@ const RailRow: React.FC<RailRowProps> = ({
         icon={Icon}
         treatment={treatment}
         isMore={isMore}
+        recommended={recommended}
+        compact={compact}
         title={title}
         onNavigate={onNavigate}
       />
@@ -463,21 +503,11 @@ const RailRow: React.FC<RailRowProps> = ({
   }
   const treatmentClass = isMore
     ? active
-      ? 'text-foreground'
-      : 'text-muted-foreground hover:text-foreground'
+      ? 'border-l-[3px] border-l-primary bg-muted font-bold text-foreground'
+      : 'border-l-[3px] border-l-transparent text-foreground/80 hover:text-foreground hover:bg-muted/50'
     : // eslint-disable-next-line security/detect-object-injection
       ROW_TREATMENT_CLASS[treatment]
 
-  // bplus-programme WS7b (2026-08-07): this used to be <NavLink><Button>…
-  // </Button></NavLink> — a real <button> nested inside a real <a>, invalid
-  // HTML that gave every nav row two separate keyboard/screen-reader stops
-  // instead of one (measured live: tabbing through the rail visited "Home"
-  // as a link, then "Home view" as a button, for every single row). Fixed by
-  // applying Button's own `buttonVariants` styling directly to the NavLink,
-  // so there's exactly one focusable, one accessible element per row —
-  // pixel-identical, since it reuses the exact same class-generating
-  // function Button itself calls. `aria-current="page"` no longer needs
-  // manual handling: NavLink sets it automatically when active.
   return (
     <Link
       to={roleLinkTo(path, persona)}
@@ -486,18 +516,39 @@ const RailRow: React.FC<RailRowProps> = ({
       title={title ?? label}
       aria-label={`${label} view`}
       className={cn(
-        buttonVariants({ variant: 'ghost', size: 'sm' }),
-        'w-full justify-start gap-2 min-h-[36px] rounded-md',
-        isMore ? 'pl-3 pr-2 type-small' : 'pl-2 pr-2 type-small',
-        treatmentClass
+        'flex items-center transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        compact
+          ? 'mx-auto h-10 w-10 justify-center rounded-[6px] border-l-0'
+          : 'w-full justify-between min-h-[34px] px-3 py-1.5 rounded-none',
+        'text-sm',
+        active || topLevel || recommended ? 'font-bold text-foreground' : 'font-normal',
+        treatmentClass,
+        compact &&
+          active &&
+          'bg-muted text-primary-legible border-l-[3px] border-l-primary rounded-l-none'
       )}
     >
-      {React.createElement(Icon, {
-        size: isMore ? 13 : 16,
-        'aria-hidden': true,
-        className: 'shrink-0',
-      })}
-      <span className="truncate">{label}</span>
+      {compact ? (
+        React.createElement(Icon, {
+          size: 19,
+          strokeWidth: 1.6,
+          'aria-hidden': true,
+          className: 'shrink-0',
+        })
+      ) : (
+        <>
+          <span className="truncate">{label}</span>
+          {recommended && (
+            <>
+              <span
+                aria-hidden="true"
+                className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-secondary"
+              />
+              <span className="sr-only"> (recommended for your role)</span>
+            </>
+          )}
+        </>
+      )}
     </Link>
   )
 }
@@ -589,7 +640,30 @@ export const MainLayout = () => {
   // helper (railNav.ts) so desktop rail + mobile sheet share one source of
   // truth instead of drifting the way the old static `navItems` array could.
   const { forYou, more } = React.useMemo(() => getRailSections(selectedPersona), [selectedPersona])
-  const forYouGroups = React.useMemo(() => getForYouGroups(forYou), [forYou])
+  const effectiveForYou = React.useMemo(
+    () => (forYou.length > 0 ? forYou : getUngatedGroupablePaths()),
+    [forYou]
+  )
+  const forYouGroups = React.useMemo(() => getForYouGroups(effectiveForYou), [effectiveForYou])
+  const recommendedSet = React.useMemo(
+    () =>
+      new Set(
+        // eslint-disable-next-line security/detect-object-injection
+        selectedPersona ? (PERSONA_RECOMMENDED_RAIL_PATHS[selectedPersona] ?? []) : []
+      ),
+    [selectedPersona]
+  )
+  const railCompact = useShellChromeStore(selectEffectiveRailCompact)
+  const focusMode = useShellChromeStore((s) => s.focusMode)
+  const toggleRailCompact = useShellChromeStore((s) => s.toggleRailCompact)
+  const setRailCompact = useShellChromeStore((s) => s.setRailCompact)
+  const setRailAutoCompact = useShellChromeStore((s) => s.setRailAutoCompact)
+  const setFocusMode = useShellChromeStore((s) => s.setFocusMode)
+  const effectiveTheme = useEffectiveTheme()
+  const setTheme = useThemeStore((s) => s.setTheme)
+  const resetToSystem = useThemeStore((s) => s.resetToSystem)
+  const hasSetThemePreference = useThemeStore((s) => s.hasSetPreference)
+  const [desktopMoreOpen, setDesktopMoreOpen] = React.useState(false)
   const mobileVisiblePaths = React.useMemo(
     () => getMobileVisiblePaths(selectedPersona),
     [selectedPersona]
@@ -807,7 +881,30 @@ export const MainLayout = () => {
   const isMoreActive = mobileSheetAllPaths.some((p) => isPathActive(p))
 
   // ── Top bar data ───────────────────────────────────────────────────────────
-  const currentLabel = NAV_PATH_LABELS[location.pathname] ?? 'PQC Today'
+  const formatSubPath = (slug: string) =>
+    slug
+      .split('-')
+      .filter(Boolean)
+      .map((w) =>
+        /^(pqc|tls|ssh|kms|hsm|pki|jwt|api|oid|cbom|kmip|tpm|5g|iot)$/i.test(w)
+          ? w.toUpperCase()
+          : w.charAt(0).toUpperCase() + w.slice(1)
+      )
+      .join(' ')
+  const currentLabel = (() => {
+    const direct = NAV_PATH_LABELS[location.pathname]
+    if (direct) return direct
+    if (location.pathname.startsWith('/learn/')) {
+      return `Learn / ${formatSubPath(location.pathname.slice('/learn/'.length).split('/')[0] ?? '')}`
+    }
+    if (location.pathname.startsWith('/playground/')) {
+      return `Playground / ${formatSubPath(location.pathname.slice('/playground/'.length).split('/')[0] ?? '')}`
+    }
+    if (location.pathname.startsWith('/business/tools/')) {
+      return `Business Tools / ${formatSubPath(location.pathname.slice('/business/tools/'.length).split('/')[0] ?? '')}`
+    }
+    return 'PQC Today'
+  })()
   const pageActions = usePageActionsStore((s) => s.current)
   // Merged persona + region/industry summary (2026-08-01 follow-up: "merge
   // the persona filtering in one drop down" / "become a persona dropdown") —
@@ -884,461 +981,357 @@ export const MainLayout = () => {
     }
   }, [panelTab, pageIdForRoute, viewTypeForRoute])
 
+  useEffect(() => {
+    setDesktopMoreOpen(false)
+  }, [location.pathname])
+
+  // Escape closes topmost layer first; only exits focus mode when no drawer, modal or menu is open.
+  useEffect(() => {
+    if (!focusMode) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (isPanelOpen || paletteOpen || personaSwitchOpen || desktopMoreOpen || moreMenuOpen) return
+      e.preventDefault()
+      setFocusMode(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [
+    focusMode,
+    isPanelOpen,
+    paletteOpen,
+    personaSwitchOpen,
+    desktopMoreOpen,
+    moreMenuOpen,
+    setFocusMode,
+  ])
+
+  const isChatOpen = isPanelOpen && panelTab === 'chat'
+  const assistantDockPosition = useAssistantDockPosition(assistantLayout, panelTab)
+  const assistantBottomHeight = useShellChromeStore((s) => s.assistantBottomHeight)
+
+  // Auto-collapse the desktop left rail to the 68px icon rail whenever a dense
+  // reading/tool sub-route or the side-docked Assistant needs horizontal space.
+  // The left rail defaults to icon-only (68px) across all pages; if the user expands it,
+  // opening the side-docked Assistant still temporarily collapses it to preserve reading width.
+  const shouldAutoCompactRail = isPanelOpen && assistantDockPosition === 'side'
+  useEffect(() => {
+    setRailAutoCompact(shouldAutoCompactRail)
+  }, [shouldAutoCompactRail, setRailAutoCompact])
+  const isMyWorkRoute =
+    location.pathname === '/my-work' ||
+    (location.pathname.startsWith('/learn') &&
+      new URLSearchParams(location.search).get('jview') === 'my-work')
+
   return (
-    <div
-      className={`h-dvh flex flex-col lg:flex-row bg-background text-foreground print:min-h-0 print:h-auto overflow-clip transition-[padding] duration-300 ${drawerPaddingClass(
-        isPanelOpen,
-        assistantLayout,
-        panelTab
-      )}`}
-      style={drawerPaddingStyle(isPanelOpen, assistantLayout, panelTab, assistantWidth)}
-    >
+    <div className="h-dvh flex flex-col bg-background text-foreground print:min-h-0 print:h-auto overflow-clip">
       {/* Skip-to-main link — visible only on keyboard focus */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:z-overlay focus:top-4 focus:left-4 focus:bg-background focus:text-foreground focus:p-4 focus:rounded-md focus:ring-2 focus:ring-primary focus:shadow-lg print:hidden"
+        className="sr-only focus:not-sr-only focus:fixed focus:z-overlay focus:top-4 focus:left-4 focus:bg-background focus:text-foreground focus:p-4 focus:rounded-[6px] focus:ring-2 focus:ring-primary focus:shadow-lg print:hidden"
       >
         Skip to main content
       </a>
 
-      {/* ── Desktop left rail (lg+) — persistent two-axis nav ──────────────── */}
-      <aside
-        aria-label="Site navigation rail"
-        className="hidden lg:flex lg:flex-col lg:w-[168px] lg:shrink-0 border-r border-border/60 bg-card/30 print:hidden"
-      >
-        {/* Brand wordmark — desktop copy lives here now; mobile copy stays in the header below */}
-        <div className="p-3 border-b border-border/40">
-          <Link
-            to="/"
-            className="w-full flex flex-col items-start px-2 py-1 rounded-md hover:bg-muted/50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-            aria-label="PQC Today home"
-          >
-            <span className="flex items-center gap-2">
-              <BrandLogo variant="emblem" size={32} decorative />
-              <span className="font-display type-block-title text-heading">PQC Today</span>
-            </span>
-            <span className="type-eyebrow text-muted-foreground truncate" title={buildTime}>
-              {buildDate}
-            </span>
-          </Link>
-        </div>
+      {/* Sim header strip — kept visible on every hub resource opened from Sim */}
+      <ResumeSimBar />
 
-        <nav
-          className="flex-1 overflow-y-auto px-2 py-2 flex flex-col gap-0.5"
-          aria-label="Primary navigation"
+      {/* Mobile header when mobile UX shell is active */}
+      {!isCuriousMobileTakeover && isMobileShell && (
+        <React.Suspense fallback={null}>
+          <MobileHeader
+            persona={selectedPersona}
+            onOpenPageActions={() => setMobilePageActionsOpen(true)}
+            onOpenRoleSwitch={() => setMobileRoleSwitchOpen(true)}
+          />
+        </React.Suspense>
+      )}
+
+      {/* Full-width flat top bar (Wave Equator + Wordmark C, location, solid-teal Assistant, Search ⌘K, Role, Bookmarks, Theme, More) */}
+      {!isCuriousMobileTakeover && !isMobileShell && (
+        <header
+          className="sticky top-0 z-50 shrink-0 border-b border-border bg-card print:hidden"
+          role="banner"
         >
-          {/* World leads the desktop rail (owner, 2026-12-11: "above home"), for every role. It is
-              taken out of the Reference group and the no-role list below so it never shows twice;
-              the mobile shell keeps its own placement. */}
-          <RailRow
-            path={RAIL_TOP_PATH}
-            label={labelFor(RAIL_TOP_PATH)}
-            active={isPathActive(RAIL_TOP_PATH)}
-            treatment={isPathActive(RAIL_TOP_PATH) ? 'active' : 'plain'}
-          />
-          {/* Home follows World — orientation anchor.
-              FOR YOU follows immediately after (2026-08-01 reorder: it's
-              contextual to the selected role, so it's the primary thing, not
-              an afterthought below the other generic global pages). */}
-          <RailRow
-            path="/"
-            label={labelFor('/')}
-            active={isPathActive('/')}
-            treatment={isPathActive('/') ? 'active' : 'plain'}
-          />
-          {/* Learn sits directly under Home (2026-08-02), promoted out of
-              Reference. Reference is collapsed by default, so Learn was one
-              expand away from being seen at all despite being a primary
-              destination rather than standing lookup material. Rendered here
-              unconditionally — it is globally always-visible, not persona-
-              gated — which also means it must NOT appear in either of the two
-              Reference render paths below, or personas with a Reference group
-              would get two Learn rows. */}
-          <RailRow
-            path="/learn"
-            label={labelFor('/learn')}
-            active={isPathActive('/learn')}
-            treatment={isPathActive('/learn') ? 'active' : 'plain'}
-          />
-          {forYou.length === 0 && (
-            <>
-              <span className="px-2 pb-2 type-small italic text-muted-foreground">
-                Everything, unfiltered
-              </span>
-              {/* No persona (or researcher, whose PERSONA_NAV_PATHS is null)
-                  means forYouGroups has no 'reference' group to carry Timeline/
-                  Threats — render them directly here so they aren't silently
-                  dropped for exactly the persona with the broadest
-                  reachability guarantee. (Learn is above, unconditionally.) */}
-              {['/timeline', '/threats'].map((path) => (
-                <RailRow
-                  key={path}
-                  path={path}
-                  label={labelFor(path)}
-                  active={isPathActive(path)}
-                  treatment={isPathActive(path) ? 'active' : 'plain'}
-                />
-              ))}
-              {/* Reachability fix (Grade-A remediation Phase 2, 2026-08-02):
-                  forYou is empty here, so forYouGroups below renders nothing
-                  at all — before this fix, `more` (the other 13 routes:
-                  /assess, /report, /migrate, /compliance, /business,
-                  /business/tools, /simulation, /playground, /explore,
-                  /algorithms, /library, /leaders, /patents) had NO desktop
-                  rail row whatsoever for researcher/no-persona, even though
-                  PERSONA_NAV_PATHS documents researcher as "unrestricted"
-                  (railNav.ts). The desktop MORE section was removed entirely
-                  in the 2026-08-01 declutter follow-up ("remove more and
-                  revisions from the left bar", commit 5cebd1d46) — that
-                  request was about decluttering personas whose FOR YOU was
-                  already populated (its own commit message claims "railNav's
-                  pure reachability logic is unchanged," which is true, but
-                  the *rendering* logic silently orphaned this one case).
-                  Mirrors the already-correct mobile "More" sheet: same `more`
-                  array, same muted RailRow 'more' variant, unconditional (no
-                  collapse toggle — nothing to collapse away from a user who
-                  has no other nav at all). /revisions stays excluded here,
-                  honoring that same 2026-08-01 decision independent of this
-                  fix — it remains reachable via search (⌘K), direct URL, or
-                  the mobile More sheet, same as for every other persona. */}
-              {/* Full-opacity `text-muted-foreground`, NOT the `/70` used by the
-                  "Everything, unfiltered" label above. At 10px this is small
-                  text, so WCAG AA wants 4.5:1: muted-foreground alone measures
-                  7.0:1 (light) / 7.5:1 (dark), but composited at 70% opacity it
-                  drops to 3.43:1 / 4.19:1 and fails. That regression broke the
-                  a11y gate on all 14 smoke routes when this section was first
-                  restored (CI run 30757441984) — this label renders on every
-                  page for no-persona and researcher visitors, so it failed
-                  everywhere at once. */}
-              {more.length > 0 && (
-                <span className="type-eyebrow px-2 pt-2 pb-1 font-semibold text-muted-foreground">
-                  More
-                </span>
-              )}
-              {more
-                .filter((path) => path !== '/revisions' && path !== RAIL_TOP_PATH)
-                .map((path) => (
-                  <RailRow
-                    key={path}
-                    path={path}
-                    label={labelFor(path)}
-                    active={isPathActive(path)}
-                    variant="more"
-                  />
-                ))}
-            </>
-          )}
-          {forYouGroups.map((group) => {
-            // Learn was in this list too until 2026-08-02, when it was
-            // promoted to its own row directly under Home; it is deliberately
-            // absent now, since it renders unconditionally above and a second
-            // entry here would duplicate it.
-            const displayPaths = computeGroupDisplayPaths(group, forYou).filter(
-              (path) => path !== RAIL_TOP_PATH
-            )
-            const hasPythonSignatureLab = group.id === 'practice' && selectedPersona === 'developer'
-            const renderedLinkCount = displayPaths.length + (hasPythonSignatureLab ? 1 : 0)
-            const groupHasActiveRoute =
-              displayPaths.some((path) => isPathActive(path)) ||
-              (hasPythonSignatureLab &&
-                location.pathname + location.search === PYTHON_SIGNATURE_EXERCISE_PATH)
-            const groupExpanded = groupHasActiveRoute || !collapsedForYouGroups.has(group.id)
-            const groupContentId = `for-you-group-${group.id}`
-            return (
-              <React.Fragment key={group.id}>
-                {/* Sub-group header only when there's more than one group —
-                    a persona whose FOR YOU rows all land in one bucket doesn't
-                    need a lone sub-header repeating "For You" above it. Each
-                    group is independently collapsible (2026-08-01 follow-up),
-                    same auto-expand-on-active-route guarantee as MORE. */}
-                {forYouGroups.length > 1 ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => toggleForYouGroup(group.id)}
-                    aria-expanded={groupExpanded}
-                    aria-controls={groupContentId}
-                    aria-label={`${groupExpanded ? 'Hide' : 'Show'} ${group.label} (${renderedLinkCount})`}
-                    // B+ remediation 1.3 (2026-08-10): the group name alone was
-                    // the hub's vocabulary, not the reader's. The blurb now
-                    // leads the tooltip (the collapse/expand hint follows it,
-                    // since the chevron already says that visually) and repeats
-                    // as sub-text below when the group is open, so the rail
-                    // explains itself in place rather than needing decoding.
-                    title={`${FOR_YOU_GROUP_BLURBS[group.id]} — click to ${groupExpanded ? 'hide' : 'show'}`}
-                    className="type-eyebrow w-full h-auto justify-between gap-1 px-2 pt-2 pb-0.5 rounded-md text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-transparent"
-                  >
-                    <span>{group.label}</span>
-                    <ChevronDown
-                      size={10}
-                      aria-hidden="true"
-                      className={`transition-transform ${groupExpanded ? 'rotate-180' : ''}`}
-                    />
-                  </Button>
-                ) : null}
-                {/* The group blurb is deliberately NOT rendered inline. At
-                    168px it wrapped to two or three lines per group, which
-                    together with the absence notices buried the nav rows it was
-                    supposed to be labelling. It rides the header's tooltip
-                    instead (see `title` above) — the explanation is still one
-                    hover away, and the rail stays a rail. */}
-                {groupExpanded && (
-                  <div id={groupContentId} className="flex flex-col gap-0.5">
-                    {hasPythonSignatureLab && (
-                      <Link
-                        to={PYTHON_SIGNATURE_EXERCISE_PATH}
-                        aria-current={
-                          location.pathname + location.search === PYTHON_SIGNATURE_EXERCISE_PATH
-                            ? 'page'
-                            : undefined
-                        }
-                        className="flex min-h-9 items-center gap-2 rounded-md px-2 text-xs font-medium text-primary hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-primary"
-                      >
-                        <Terminal size={16} aria-hidden="true" className="shrink-0" />
-                        Python signature lab
-                      </Link>
-                    )}
-                    {displayPaths.map((path) => {
-                      const active = isPathActive(path)
-                      const treatment = getRowTreatment(selectedPersona, path, active)
-                      const title =
-                        treatment === 'featured'
-                          ? 'Executive Overview — a guided walk through the program'
-                          : treatment === 'marked'
-                            ? `${labelFor(path)} — in progress, not yet fully tailored to this role`
-                            : undefined
-                      return (
-                        <RailRow
-                          key={path}
-                          path={path}
-                          label={labelFor(path)}
-                          active={active}
-                          treatment={treatment}
-                          title={title}
-                        />
-                      )
-                    })}
-                    {/* B+ remediation 1.3: routes deliberately not offered to
-                        this role render their reason here, in the group the row
-                        would have occupied — a documented absence made visible
-                        instead of an apparently missing row. */}
-                    {getGroupAbsences(selectedPersona, group.id).map((absence) => (
-                      <RailAbsenceNotice
-                        key={absence.path}
-                        path={absence.path}
-                        label={absence.label}
-                        reason={absence.reason}
-                        insteadPath={absence.insteadPath}
-                        insteadLabel={absence.insteadLabel}
-                      />
-                    ))}
-                  </div>
-                )}
-              </React.Fragment>
-            )
-          })}
-          {/* The dashed-row legend that stood here has been REMOVED (2026-08-10,
-              same review pass that compressed the absence notices). It read "A
-              dashed row works, but isn't tailored to your role yet" and sat at
-              the very bottom of the rail — several groups away from the single
-              dashed row it described, in a column that had already been called
-              out as too text-heavy. A legend nobody can connect to its referent
-              is worse than no legend: the first reader of it asked what it
-              meant. The meaning now rides the row itself — a small "wip" marker
-              plus the same sentence in its tooltip — which is where a reader
-              looks when they wonder about a row. */}
-
-          {/* CACP is deliberately NOT a direct rail shortcut (2026-08-01
-              follow-up: "CACP is fold in playground no direct access") —
-              reachable via the Playground grid's own featured card only. */}
-
-          {/* Every RAIL_ALWAYS_VISIBLE_PATHS entry now has an explicit home
-              (2026-08-01 follow-up, revised 2026-08-02): '/' renders once, at
-              the very top of the rail, and '/learn' immediately under it (see
-              above FOR YOU); '/timeline' and '/threats' render inside the
-              Reference group; '/about' renders last, after MORE, below.
-              Nothing left to render as a separate "global pages" block —
-              deliberately empty, not a missing case. */}
-
-          {/* About — deliberately the very last row in the rail (2026-08-01
-              reorder), after FOR YOU, the global pages, and MORE. */}
-          <RailRow
-            path="/about"
-            label={labelFor('/about')}
-            active={isPathActive('/about')}
-            treatment={isPathActive('/about') ? 'active' : 'plain'}
-          />
-        </nav>
-
-        {/* The rail's lone-icon utility dock was removed on 2026-08-02. It had
-            already lost its Assistant trigger (a confirmed duplicate of the top
-            bar's "Ask"), leaving one Journey icon behind a border in the rail
-            footer. Journey now has a real top-bar entry point beside Ask, so
-            the dock had nothing left to hold — which is the outcome its own
-            comment predicted. */}
-      </aside>
-
-      {/* ── Right column: top bar + scrollable content ─────────────────────── */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-0">
-        {/* Sim header strip — kept visible on every hub resource opened from the
-            PQC Today Sim, so the simulation context is never lost on a redirect. */}
-        <ResumeSimBar />
-
-        {/* Suppressed for the Curious-mobile-board takeover (see
-            `isCuriousMobileTakeover` above) — that screen renders its own
-            header; this one would only double up underneath it. Renders
-            during first run too (real gap found by the user: the header
-            disappeared entirely on the "Who's asking?" screen) — the target
-            design keeps header/nav visible there. */}
-        {!isCuriousMobileTakeover && isMobileShell && (
-          <React.Suspense fallback={null}>
-            <MobileHeader
-              persona={selectedPersona}
-              onOpenPageActions={() => setMobilePageActionsOpen(true)}
-              onOpenRoleSwitch={() => setMobileRoleSwitchOpen(true)}
-            />
-          </React.Suspense>
-        )}
-        {!isCuriousMobileTakeover && !isMobileShell && (
-          <header
-            className="m-4 sticky top-[max(1rem,env(safe-area-inset-top))] z-50 transition-all duration-300 print:hidden"
-            role="banner"
-          >
-            <div className="glass-panel glass-panel-row p-2 lg:p-4 flex w-full items-center gap-2 relative">
-              {/* Mobile brand — links home. Desktop copy lives in the rail above. */}
-              <Link
-                to="/"
-                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-touch min-w-touch rounded-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-                aria-label="PQC Today home"
-              >
-                <BrandLogo variant="emblem" size={28} decorative />
-                <span className="font-display text-base font-bold text-heading">PQC</span>
-              </Link>
-
-              {/* Desktop top bar — region/industry pill, WIP chip, action icon
-                cluster, ⌘K search, role switcher. Rail owns nav on desktop, so
-                this replaces the old flat nav row entirely at lg+. */}
-              {/* 2026-08-01 bug fix: the two clusters below previously fought
-                  each other for space at narrow widths (e.g. Assistant panel
-                  open) with no shared overflow handling, reading as
-                  overlapping text. One flex-nowrap + overflow-x-auto row: at
-                  narrow widths the whole bar scrolls together instead of any
-                  part of it ever clipping/overlapping.
-                  2026-08-19 bug fix: that overflow-x-auto row had no scroll
-                  affordance, so on any lg+ viewport too narrow to fit every
-                  button (e.g. a tablet in portrait) the trailing buttons —
-                  role switcher included — were reachable only by a scroll
-                  gesture the user had no indication existed (real-device
-                  report: "can't scroll to the right of the top bar"). Now
-                  wrapped in the same ScrollFadeContainer the mobile nav row
-                  below already uses for this exact problem. */}
-              <TopBarDensityProvider value={topBarDensity}>
-                <ScrollFadeContainer
-                  ref={topBarRef}
-                  className="hidden lg:flex flex-1 min-w-0"
-                  scrollClassName={cn(
-                    'flex items-center justify-between gap-2',
-                    topBarDensity === 3 ? 'flex-wrap gap-y-1' : 'flex-nowrap'
-                  )}
+          {focusMode ? (
+            <div className="flex h-14 w-full items-center justify-between gap-3 px-4 lg:px-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <Link
+                  to="/"
+                  aria-label="PQC Today home"
+                  className="inline-flex items-center rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                 >
-                  <div
+                  <BrandLogo variant="emblem" size={24} decorative />
+                  <span className="sr-only">PQC Today</span>
+                </Link>
+                <span className="text-sm text-muted-foreground">{currentLabel}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line no-restricted-syntax -- solid-teal Wave Equator top-bar Assistant action */}
+                <button
+                  type="button"
+                  aria-label="Assistant"
+                  aria-pressed={isChatOpen}
+                  onClick={() => openPanel('chat')}
+                  className="inline-flex h-9 min-h-[36px] items-center gap-1.5 rounded-[6px] border border-primary bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                >
+                  <MessageCircle size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Assistant</span>
+                </button>
+                {/* eslint-disable-next-line no-restricted-syntax -- Focus Mode bar exit action */}
+                <button
+                  type="button"
+                  onClick={() => setFocusMode(false)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[6px] px-2.5 text-sm font-semibold text-primary-legible transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                >
+                  <span>Exit focus</span>
+                  <span aria-hidden="true">×</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col">
+              <div className="flex h-14 w-full items-center gap-3 px-4 lg:px-5">
+                {/* Brand lockup — Wave Equator + Custom Geometric Wordmark C */}
+                <div className="flex shrink-0 items-center gap-3 lg:w-[200px]">
+                  <Link
+                    to="/"
+                    className="inline-flex items-center rounded-[4px] py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                    aria-label="PQC Today home"
+                  >
+                    <BrandLogo variant="wordmark" size={24} decorative />
+                    <span className="sr-only">PQC Today</span>
+                  </Link>
+                  <span className="sr-only" title={buildTime}>
+                    {buildDate}
+                  </span>
+                </div>
+
+                {/* Desktop location & My Work quick entry */}
+                <div className="hidden lg:flex min-w-0 items-center gap-5 pl-2">
+                  <span className="truncate text-sm font-semibold text-foreground">
+                    {currentLabel}
+                  </span>
+                  <Link
+                    to="/learn?mode=journey&jview=my-work"
+                    aria-current={isMyWorkRoute ? 'page' : undefined}
                     className={cn(
-                      'flex items-center gap-1.5',
-                      topBarDensity === 3 ? 'flex-wrap' : 'shrink-0'
+                      'inline-flex h-14 items-center border-b-2 px-0.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring focus-visible:outline-solid',
+                      isMyWorkRoute
+                        ? 'border-primary font-bold text-primary-legible'
+                        : 'border-transparent font-medium text-primary-legible hover:text-foreground'
                     )}
                   >
-                    {pageActions && (
-                      <>
-                        <span className="w-px h-4 bg-border shrink-0" aria-hidden="true" />
-                        <PageActionStrip {...pageActions} className="shrink-0" />
-                      </>
-                    )}
-                  </div>
+                    My Work
+                  </Link>
+                </div>
 
-                  <div
-                    className={cn(
-                      'flex items-center gap-0.5 justify-end',
-                      topBarDensity === 3 ? 'flex-wrap ml-auto' : 'shrink-0 flex-nowrap'
-                    )}
-                  >
-                    <DrawerToggleButton tab="chat" icon={MessageCircle} />
-                    <ShareButton
-                      title={
-                        pageActions?.shareTitle ??
-                        shareForRoute?.title ??
-                        `${currentLabel} — PQC Today`
-                      }
-                      text={pageActions?.shareText ?? shareForRoute?.text}
-                      // BUG FIX (Grade-A remediation Phase 2, top-bar Share):
-                      // most routes' whole shareable state lives in the URL
-                      // already, so omitting `url` and falling back to
-                      // ShareButton's own `window.location.href` default is
-                      // correct for them. /report is the exception — its state
-                      // lives in local/session store, not the URL — so it
-                      // registers a self-contained token URL via
-                      // `usePageActionsStore` (see ReportView.tsx). Every other
-                      // route's `pageActions.url` stays undefined, preserving
-                      // the existing bare-URL fallback exactly.
-                      url={pageActions?.url}
-                      variant={topBarDensity >= 1 ? 'icon' : 'full'}
-                      buttonClassName={topBarDensity >= 1 ? 'min-h-10 min-w-10' : undefined}
-                    />
-                    <DrawerToggleButton tab="faq" icon={HelpCircle} />
-                    <DrawerToggleButton tab="bookmarks" icon={Bookmark} />
-                    {viewTypeForRoute && <DrawerToggleButton tab="sources" icon={BookOpen} />}
-                    <DrawerToggleButton tab="glossary" icon={BookOpenText} />
-                    {pageIdForRoute && <DrawerToggleButton tab="guide" icon={BookText} />}
-
-                    <Button
-                      variant="ghost"
-                      onClick={openPalette}
-                      className="flex items-center gap-1 px-2 py-1.5 h-auto rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-colors"
-                      aria-label="Search (⌘K)"
-                      title="Search (⌘K)"
-                    >
-                      <Search size={13} aria-hidden="true" />
-                      {topBarDensity < 2 && (
-                        <>
-                          <span>Search</span>
-                          <kbd className="type-code font-mono px-1 py-0.5 rounded border border-border/60 bg-muted/40">
-                            ⌘K
-                          </kbd>
-                        </>
+                {/* Right utility cluster: Assistant (solid teal), Search ⌘K, Role · Region, Bookmarks, Theme, More */}
+                <TopBarDensityProvider value={topBarDensity}>
+                  <div ref={topBarRef} className="ml-auto flex items-center gap-3 shrink-0">
+                    {/* eslint-disable-next-line no-restricted-syntax -- solid-teal Wave Equator top-bar Assistant action */}
+                    <button
+                      type="button"
+                      data-drawer-toggle="chat"
+                      aria-label="Assistant"
+                      aria-pressed={isChatOpen}
+                      onClick={() => openPanel('chat')}
+                      className={cn(
+                        'inline-flex h-9 min-h-[36px] items-center gap-1.5 rounded-[6px] border border-primary bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                        isChatOpen && 'ring-2 ring-ring ring-offset-1 ring-offset-card'
                       )}
-                    </Button>
-
-                    <Button
-                      variant="ghost"
-                      onClick={() => setPersonaSwitchOpen(true)}
-                      className="flex items-center gap-1 px-2 py-1.5 h-auto rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-colors shrink min-w-0"
-                      aria-label={`Switch role — currently ${roleLabel}`}
-                      title="Switch your role, region, or industry"
-                      // Guided-workshop entry point for the persona prerequisite step.
-                      // Replaces the retired PersonalizationSection wizard's
-                      // "persona-edit" anchor (see PersonaSwitchModal for the rest).
-                      data-workshop-target="persona-switch-open"
                     >
-                      <UserCog size={13} aria-hidden="true" />
-                      <span className="truncate max-w-[200px]">{roleLabel}</span>
-                      <ChevronDown size={11} aria-hidden="true" className="shrink-0" />
-                    </Button>
-                  </div>
-                </ScrollFadeContainer>
-              </TopBarDensityProvider>
+                      <MessageCircle size={15} strokeWidth={1.75} aria-hidden="true" />
+                      <span>Assistant</span>
+                    </button>
 
-              {/* Mobile nav row — icon-only row + "More" sheet trigger.
-                Unchanged mechanism from before the rail rebuild; only the
-                underlying path list now sources from the same rail sections
-                the desktop rail uses (see mobileVisiblePaths above). */}
-              <nav className="w-full lg:hidden" role="navigation" aria-label="Main navigation">
+                    <div className="hidden lg:flex items-center gap-3">
+                      {/* eslint-disable-next-line no-restricted-syntax -- Wave Equator flat muted Search ⌘K trigger */}
+                      <button
+                        type="button"
+                        onClick={openPalette}
+                        aria-label="Search (⌘K)"
+                        title="Search (⌘K)"
+                        className="inline-flex h-9 min-w-[164px] items-center justify-between gap-3 rounded-[6px] bg-muted px-3 text-sm text-muted-foreground transition-colors hover:bg-muted-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                      >
+                        <span>Search</span>
+                        <kbd className="font-mono text-xs text-muted-foreground">⌘K</kbd>
+                      </button>
+
+                      {/* eslint-disable-next-line no-restricted-syntax -- Wave Equator top-bar Role · Region selector */}
+                      <button
+                        type="button"
+                        onClick={() => setPersonaSwitchOpen(true)}
+                        aria-label={`Switch role — currently ${roleLabel}`}
+                        title="Switch your role, region, or industry"
+                        data-workshop-target="persona-switch-open"
+                        className="inline-flex h-9 items-center gap-1 rounded-[6px] px-2 text-sm text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                      >
+                        <span className="max-w-[190px] truncate">{roleLabel}</span>
+                        <ChevronDown size={13} aria-hidden="true" className="shrink-0 opacity-70" />
+                      </button>
+
+                      <DrawerToggleButton tab="bookmarks" icon={Bookmark} />
+
+                      {/* Half-circle theme toggle matching Codex Wave Equator header */}
+                      {/* eslint-disable-next-line no-restricted-syntax -- Wave Equator half-circle theme toggle icon control */}
+                      <button
+                        type="button"
+                        onClick={() => setTheme(effectiveTheme === 'dark' ? 'light' : 'dark')}
+                        aria-label={`Switch theme — currently ${hasSetThemePreference ? effectiveTheme : `system (${effectiveTheme})`}`}
+                        title={`Theme: ${hasSetThemePreference ? effectiveTheme : `System (${effectiveTheme})`} — click to toggle`}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-primary-legible transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                      >
+                        <svg
+                          width="17"
+                          height="17"
+                          viewBox="0 0 18 18"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <circle cx="9" cy="9" r="7" stroke="currentColor" strokeWidth="1.6" />
+                          <path d="M9 2A7 7 0 0 0 9 16Z" fill="currentColor" />
+                        </svg>
+                      </button>
+
+                      {/* More ▾ menu: Guide (conditional), Sources (conditional), Glossary, FAQ, Share, Focus, Theme reset, Page actions */}
+                      <div className="relative">
+                        {/* eslint-disable-next-line no-restricted-syntax -- Wave Equator More utilities menu trigger */}
+                        <button
+                          type="button"
+                          aria-label="More utilities"
+                          aria-expanded={desktopMoreOpen}
+                          aria-haspopup="menu"
+                          onClick={() => setDesktopMoreOpen((o) => !o)}
+                          className="inline-flex h-9 items-center gap-1 rounded-[6px] px-2 text-sm text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                        >
+                          <span>More</span>
+                          <ChevronDown size={13} aria-hidden="true" className="opacity-70" />
+                        </button>
+
+                        {desktopMoreOpen && (
+                          <>
+                            {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+                            <div
+                              className="fixed inset-0 z-40"
+                              onClick={() => setDesktopMoreOpen(false)}
+                            />
+                            <div
+                              role="menu"
+                              aria-label="More utilities"
+                              className="absolute right-0 top-full z-50 mt-1.5 flex w-60 flex-col gap-1 rounded-[6px] border border-border bg-card p-2 shadow-md"
+                            >
+                              <div className="flex flex-col gap-0.5">
+                                {pageIdForRoute && (
+                                  <DrawerToggleButton tab="guide" icon={BookText} />
+                                )}
+                                {viewTypeForRoute && (
+                                  <DrawerToggleButton tab="sources" icon={BookOpen} />
+                                )}
+                                <DrawerToggleButton tab="glossary" icon={BookOpenText} />
+                                <DrawerToggleButton tab="faq" icon={HelpCircle} />
+                                <ShareButton
+                                  title={
+                                    pageActions?.shareTitle ??
+                                    shareForRoute?.title ??
+                                    `${currentLabel} — PQC Today`
+                                  }
+                                  text={pageActions?.shareText ?? shareForRoute?.text}
+                                  url={pageActions?.url}
+                                  variant="full"
+                                />
+                              </div>
+                              <div className="my-1 border-t border-border" />
+                              {/* eslint-disable-next-line no-restricted-syntax -- menu item row inside More utilities */}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDesktopMoreOpen(false)
+                                  setFocusMode(true)
+                                }}
+                                className="flex min-h-[34px] w-full items-center justify-between rounded-[4px] px-2 text-left text-xs font-medium text-foreground hover:bg-muted"
+                              >
+                                <span>Focus mode</span>
+                                <span className="font-mono text-xs text-muted-foreground">
+                                  Hide rail
+                                </span>
+                              </button>
+                              <div className="flex items-center justify-between px-2 py-1 text-xs text-muted-foreground">
+                                <span>Theme</span>
+                                <div className="inline-flex items-center gap-1">
+                                  {/* eslint-disable-next-line no-restricted-syntax -- compact 3-way theme pill inside More menu */}
+                                  <button
+                                    type="button"
+                                    onClick={resetToSystem}
+                                    aria-pressed={!hasSetThemePreference}
+                                    className={cn(
+                                      'rounded-[4px] px-1.5 py-0.5 text-xs',
+                                      !hasSetThemePreference
+                                        ? 'bg-muted font-semibold text-foreground'
+                                        : 'hover:text-foreground'
+                                    )}
+                                  >
+                                    System
+                                  </button>
+                                  {/* eslint-disable-next-line no-restricted-syntax -- compact 3-way theme pill inside More menu */}
+                                  <button
+                                    type="button"
+                                    onClick={() => setTheme('light')}
+                                    aria-pressed={
+                                      hasSetThemePreference && effectiveTheme === 'light'
+                                    }
+                                    className={cn(
+                                      'rounded-[4px] px-1.5 py-0.5 text-xs',
+                                      hasSetThemePreference && effectiveTheme === 'light'
+                                        ? 'bg-muted font-semibold text-foreground'
+                                        : 'hover:text-foreground'
+                                    )}
+                                  >
+                                    Light
+                                  </button>
+                                  {/* eslint-disable-next-line no-restricted-syntax -- compact 3-way theme pill inside More menu */}
+                                  <button
+                                    type="button"
+                                    onClick={() => setTheme('dark')}
+                                    aria-pressed={
+                                      hasSetThemePreference && effectiveTheme === 'dark'
+                                    }
+                                    className={cn(
+                                      'rounded-[4px] px-1.5 py-0.5 text-xs',
+                                      hasSetThemePreference && effectiveTheme === 'dark'
+                                        ? 'bg-muted font-semibold text-foreground'
+                                        : 'hover:text-foreground'
+                                    )}
+                                  >
+                                    Dark
+                                  </button>
+                                </div>
+                              </div>
+                              {pageActions && (
+                                <>
+                                  <div className="my-1 border-t border-border" />
+                                  <PageActionStrip {...pageActions} className="flex-wrap" />
+                                </>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </TopBarDensityProvider>
+              </div>
+
+              {/* Legacy mobile nav row (only when mobile UX shell flag is explicitly disabled) */}
+              <nav
+                className="w-full border-t border-border px-2 py-1 lg:hidden"
+                role="navigation"
+                aria-label="Main navigation"
+              >
                 <ScrollFadeContainer scrollClassName="flex flex-row flex-nowrap items-center justify-between gap-1">
                   {mobileVisiblePaths.map((path) => {
                     const Icon = iconFor(path)
                     const label = labelFor(path)
-                    // bplus-programme WS7b (2026-08-07): collapsed from
-                    // <NavLink><Button>…</Button></NavLink> (a <button>
-                    // nested inside an <a>) into one element, same fix and
-                    // same reasoning as RailRow above.
                     return (
                       <NavLink
                         key={path}
@@ -1350,7 +1343,7 @@ export const MainLayout = () => {
                             buttonVariants({ variant: 'ghost', size: 'sm' }),
                             'flex-1 flex-col items-center justify-center gap-0 px-2 min-h-touch',
                             isActive
-                              ? 'bg-primary/10 text-foreground border border-primary/20'
+                              ? 'bg-muted text-foreground font-semibold'
                               : 'text-muted-foreground hover:text-foreground'
                           )
                         }
@@ -1362,9 +1355,6 @@ export const MainLayout = () => {
                       </NavLink>
                     )
                   })}
-
-                  {/* Mobile "More" button — folds FOR YOU (rest) + MORE + the
-                    architect CACP shortcut into the existing bottom sheet. */}
                   {mobileSheetAllPaths.length > 0 && (
                     <div className="flex-1 flex justify-center">
                       <Button
@@ -1377,18 +1367,12 @@ export const MainLayout = () => {
                         title={`More pages (${mobileSheetAllPaths.length})`}
                         className={
                           isMoreActive
-                            ? 'relative bg-primary/10 text-foreground border border-primary/20 px-1 min-h-touch flex-col items-center gap-0'
+                            ? 'relative bg-muted text-foreground px-1 min-h-touch flex-col items-center gap-0'
                             : 'relative text-muted-foreground hover:text-foreground px-1 min-h-touch flex-col items-center gap-0'
                         }
                       >
                         <span className="relative">
                           <MoreHorizontal size={18} aria-hidden="true" />
-                          <span
-                            aria-hidden="true"
-                            className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-primary/20 text-primary type-small font-semibold leading-[14px] text-center"
-                          >
-                            {mobileSheetAllPaths.length}
-                          </span>
                         </span>
                         <span className="type-small leading-tight mt-0.5">More</span>
                       </Button>
@@ -1397,187 +1381,417 @@ export const MainLayout = () => {
                 </ScrollFadeContainer>
               </nav>
             </div>
-          </header>
+          )}
+        </header>
+      )}
+
+      {/* ── Body row: Desktop left rail (220px / 68px) + Main scrollable workspace ── */}
+      <div
+        className={`flex-1 flex min-w-0 min-h-0 transition-[padding] duration-200 ${drawerPaddingClass(
+          isPanelOpen,
+          assistantLayout,
+          panelTab
+        )}`}
+        style={drawerPaddingStyle(
+          isPanelOpen,
+          assistantLayout,
+          panelTab,
+          assistantWidth,
+          assistantDockPosition,
+          assistantBottomHeight
+        )}
+      >
+        {!focusMode && (
+          <aside
+            aria-label="Site navigation rail"
+            data-rail-compact={railCompact ? 'true' : undefined}
+            className={cn(
+              'hidden lg:flex lg:flex-col lg:shrink-0 border-r border-border bg-card print:hidden transition-[width] duration-150',
+              railCompact ? 'lg:w-[68px]' : 'lg:w-[220px]'
+            )}
+          >
+            <nav
+              className={cn(
+                'flex-1 overflow-y-auto py-3 flex flex-col',
+                railCompact ? 'items-center gap-1.5 px-2' : 'gap-0.5 px-2.5'
+              )}
+              aria-label="Primary navigation"
+            >
+              {/* Compact / expand rail toggle */}
+              <div
+                className={cn(
+                  'mb-1 flex w-full',
+                  railCompact ? 'justify-center' : 'justify-end px-1'
+                )}
+              >
+                {/* eslint-disable-next-line no-restricted-syntax -- compact 32px rail width toggle control */}
+                <button
+                  type="button"
+                  onClick={toggleRailCompact}
+                  aria-label={railCompact ? 'Expand navigation rail' : 'Collapse navigation rail'}
+                  title={railCompact ? 'Expand navigation rail' : 'Collapse to compact rail'}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                >
+                  {railCompact ? (
+                    <PanelLeft size={17} strokeWidth={1.6} aria-hidden="true" />
+                  ) : (
+                    <PanelLeftClose size={16} strokeWidth={1.6} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+
+              {/* Prominent top destinations: World, Home, Learn */}
+              <RailRow
+                path={RAIL_TOP_PATH}
+                label={labelFor(RAIL_TOP_PATH)}
+                active={isPathActive(RAIL_TOP_PATH)}
+                treatment={isPathActive(RAIL_TOP_PATH) ? 'active' : 'plain'}
+                recommended={recommendedSet.has(RAIL_TOP_PATH)}
+                topLevel
+                compact={railCompact}
+              />
+              <RailRow
+                path="/"
+                label={labelFor('/')}
+                active={isPathActive('/')}
+                treatment={isPathActive('/') ? 'active' : 'plain'}
+                topLevel
+                compact={railCompact}
+              />
+              <RailRow
+                path="/learn"
+                label={labelFor('/learn')}
+                active={isPathActive('/learn')}
+                treatment={isPathActive('/learn') ? 'active' : 'plain'}
+                recommended={recommendedSet.has('/learn')}
+                topLevel
+                compact={railCompact}
+              />
+
+              {railCompact && (
+                <div className="my-1 w-7 border-t border-border" aria-hidden="true" />
+              )}
+
+              {/* Grouped destinations: Workflow, Practice, Reference */}
+              {forYouGroups.map((group) => {
+                const displayPaths = computeGroupDisplayPaths(group, effectiveForYou).filter(
+                  (path) => path !== RAIL_TOP_PATH
+                )
+                const hasPythonSignatureLab =
+                  group.id === 'practice' && selectedPersona === 'developer'
+                const renderedLinkCount = displayPaths.length + (hasPythonSignatureLab ? 1 : 0)
+                const groupHasActiveRoute =
+                  displayPaths.some((path) => isPathActive(path)) ||
+                  (hasPythonSignatureLab &&
+                    location.pathname + location.search === PYTHON_SIGNATURE_EXERCISE_PATH)
+                const groupExpanded = groupHasActiveRoute || !collapsedForYouGroups.has(group.id)
+                const groupContentId = `for-you-group-${group.id}`
+                const GroupCompactIcon =
+                  group.id === 'workflow'
+                    ? ArrowRightLeft
+                    : group.id === 'practice'
+                      ? FlaskConical
+                      : BookOpen
+
+                if (railCompact) {
+                  return (
+                    // eslint-disable-next-line no-restricted-syntax -- compact 40px icon-rail group button
+                    <button
+                      key={group.id}
+                      type="button"
+                      onClick={() => {
+                        setRailCompact(false)
+                        if (!groupExpanded) toggleForYouGroup(group.id)
+                      }}
+                      aria-label={`Open ${group.label} (${renderedLinkCount})`}
+                      title={`${group.label} (${renderedLinkCount})`}
+                      className={cn(
+                        'mx-auto flex h-10 w-10 items-center justify-center rounded-[6px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                        groupHasActiveRoute
+                          ? 'bg-muted text-primary-legible border-l-[3px] border-l-primary rounded-l-none'
+                          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                      )}
+                    >
+                      <GroupCompactIcon size={18} strokeWidth={1.6} aria-hidden="true" />
+                    </button>
+                  )
+                }
+
+                return (
+                  <div
+                    key={group.id}
+                    className="mt-2 border-t border-border pt-2 flex flex-col gap-0.5"
+                  >
+                    {/* eslint-disable-next-line no-restricted-syntax -- structural rail group disclosure header */}
+                    <button
+                      type="button"
+                      onClick={() => toggleForYouGroup(group.id)}
+                      aria-expanded={groupExpanded}
+                      aria-controls={groupContentId}
+                      aria-label={`${groupExpanded ? 'Hide' : 'Show'} ${group.label} (${renderedLinkCount})`}
+                      title={`${FOR_YOU_GROUP_BLURBS[group.id]} — click to ${groupExpanded ? 'hide' : 'show'}`}
+                      className="flex min-h-[30px] w-full items-center justify-between gap-1 rounded-[4px] px-3 py-1 text-left type-small font-bold text-primary-legible transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                    >
+                      <span>{group.label}</span>
+                      {groupExpanded ? (
+                        <ChevronDown size={13} aria-hidden="true" />
+                      ) : (
+                        <ChevronRight size={13} aria-hidden="true" />
+                      )}
+                    </button>
+
+                    {groupExpanded && (
+                      <div id={groupContentId} className="flex flex-col gap-0.5">
+                        {hasPythonSignatureLab && (
+                          <Link
+                            to={PYTHON_SIGNATURE_EXERCISE_PATH}
+                            aria-current={
+                              location.pathname + location.search === PYTHON_SIGNATURE_EXERCISE_PATH
+                                ? 'page'
+                                : undefined
+                            }
+                            className="flex min-h-[34px] items-center gap-2 px-3 py-1.5 text-sm font-medium text-primary-legible hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                          >
+                            <Terminal size={14} aria-hidden="true" className="shrink-0" />
+                            <span>Python signature lab</span>
+                          </Link>
+                        )}
+                        {displayPaths.map((path) => {
+                          const active = isPathActive(path)
+                          const treatment = getRowTreatment(selectedPersona, path, active)
+                          const title =
+                            treatment === 'featured'
+                              ? 'Executive Overview — a guided walk through the program'
+                              : treatment === 'marked'
+                                ? `${labelFor(path)} — in progress, not yet fully tailored to this role`
+                                : undefined
+                          return (
+                            <RailRow
+                              key={path}
+                              path={path}
+                              label={labelFor(path)}
+                              active={active}
+                              treatment={treatment}
+                              recommended={recommendedSet.has(path)}
+                              title={title}
+                            />
+                          )
+                        })}
+                        {getGroupAbsences(selectedPersona, group.id).map((absence) => (
+                          <RailAbsenceNotice
+                            key={absence.path}
+                            path={absence.path}
+                            label={absence.label}
+                            reason={absence.reason}
+                            insteadPath={absence.insteadPath}
+                            insteadLabel={absence.insteadLabel}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+
+              {/* About stays last */}
+              <div
+                className={cn(
+                  'mt-auto border-t border-border pt-2',
+                  railCompact ? 'w-full flex justify-center' : 'w-full'
+                )}
+              >
+                <RailRow
+                  path="/about"
+                  label={labelFor('/about')}
+                  active={isPathActive('/about')}
+                  treatment={isPathActive('/about') ? 'active' : 'plain'}
+                  compact={railCompact}
+                />
+              </div>
+            </nav>
+          </aside>
         )}
 
-        {/* Mobile UX layer — bottom bar + its group panels/sheets, replacing
+        {/* ── Right workspace column: scrollable content ───────────────────── */}
+        <div className="flex-1 flex flex-col min-w-0 min-h-0">
+          {/* Mobile UX layer — bottom bar + its group panels/sheets, replacing
             the legacy "More" sheet below for isMobileShell. Renders during
             first run too, same as MobileHeader above — see that comment.
             Suppressed only for the Curious-mobile takeover, which renders
             its own chrome. */}
-        {!isCuriousMobileTakeover && isMobileShell && (
-          <React.Suspense fallback={null}>
-            <MobileBottomBar persona={selectedPersona} />
-            <MobilePageActionsSheet
-              open={mobilePageActionsOpen}
-              onClose={() => setMobilePageActionsOpen(false)}
-            />
-            <MobileRoleSelection
-              variant="switch"
-              open={mobileRoleSwitchOpen}
-              onClose={() => setMobileRoleSwitchOpen(false)}
-            />
-            {/* Phase 6 — mounted unconditionally, not gated on route or
+          {!isCuriousMobileTakeover && isMobileShell && (
+            <React.Suspense fallback={null}>
+              <MobileBottomBar persona={selectedPersona} />
+              <MobilePageActionsSheet
+                open={mobilePageActionsOpen}
+                onClose={() => setMobilePageActionsOpen(false)}
+              />
+              <MobileRoleSelection
+                variant="switch"
+                open={mobileRoleSwitchOpen}
+                onClose={() => setMobileRoleSwitchOpen(false)}
+              />
+              {/* Phase 6 — mounted unconditionally, not gated on route or
                 first-run: it renders null internally unless a workshop is
                 actually mode:'running' (see MobileWorkshopDock's own early
                 return), so there is nothing to gate here. Sits above
                 MobileBottomBar via its own `bottom: var(--mobile-nav-height)`
                 offset and z-mobile-dock. */}
-            <MobileWorkshopDock />
-            {showAssistantDock && <AssistantDock />}
-          </React.Suspense>
-        )}
+              <MobileWorkshopDock />
+              {showAssistantDock && <AssistantDock />}
+            </React.Suspense>
+          )}
 
-        {/* Mobile "More" bottom sheet — unreachable in the Curious-mobile
+          {/* Mobile "More" bottom sheet — unreachable in the Curious-mobile
             takeover state anyway (its trigger button lives inside the
             suppressed header above), gated explicitly for clarity/safety. */}
-        {!isCuriousMobileTakeover && !isMobileShell && moreMenuOpen && (
-          <>
-            {/* Backdrop */}
-            <div
-              className="fixed inset-0 z-nav-backdrop bg-scrim/60 lg:hidden"
-              onClick={() => setMoreMenuOpen(false)}
-              aria-hidden="true"
-            />
-            {/* Sheet */}
-            <div
-              ref={moreMenuRef}
-              role="dialog"
-              aria-modal="true"
-              aria-label="More navigation"
-              className="fixed inset-x-0 bottom-0 z-nav lg:hidden bg-card border-t border-border rounded-t-2xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl max-h-[75dvh] overflow-y-auto"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-sm font-medium text-foreground">More</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="min-h-touch min-w-touch p-0"
-                  onClick={() => setMoreMenuOpen(false)}
-                  aria-label="Close menu"
-                >
-                  <X size={16} />
-                </Button>
-              </div>
+          {!isCuriousMobileTakeover && !isMobileShell && moreMenuOpen && (
+            <>
+              {/* Backdrop */}
+              <div
+                className="fixed inset-0 z-nav-backdrop bg-scrim/60 lg:hidden"
+                onClick={() => setMoreMenuOpen(false)}
+                aria-hidden="true"
+              />
+              {/* Sheet */}
+              <div
+                ref={moreMenuRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="More navigation"
+                className="fixed inset-x-0 bottom-0 z-nav lg:hidden bg-card border-t border-border rounded-t-2xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl max-h-[75dvh] overflow-y-auto"
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-sm font-medium text-foreground">More</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="min-h-touch min-w-touch p-0"
+                    onClick={() => setMoreMenuOpen(false)}
+                    aria-label="Close menu"
+                  >
+                    <X size={16} />
+                  </Button>
+                </div>
 
-              {mobileSheetForYou.length > 0 && (
-                <>
-                  <span className="type-eyebrow block px-1 pb-1 font-semibold text-muted-foreground">
-                    For You
-                  </span>
-                  <div className="grid grid-cols-2 gap-2 mb-3">
-                    {mobileSheetForYou.map((path) => (
-                      // bplus-programme WS7b (2026-08-07): same nested
-                      // button-in-link fix as RailRow/mobile nav row above.
-                      <NavLink
-                        key={path}
-                        to={roleLinkTo(path, selectedPersona)}
-                        end={path === '/'}
-                        onClick={() => setMoreMenuOpen(false)}
-                        aria-label={`${labelFor(path)} view`}
-                        className={({ isActive }) =>
-                          cn(
-                            buttonVariants({ variant: 'ghost' }),
-                            'w-full min-h-touch justify-start gap-2',
-                            isActive
-                              ? 'bg-primary/10 text-foreground border border-primary/20'
-                              : 'text-muted-foreground hover:text-foreground'
-                          )
-                        }
-                      >
-                        {React.createElement(iconFor(path), {
-                          size: 18,
-                          'aria-hidden': true,
-                        })}
-                        <span>{labelFor(path)}</span>
-                      </NavLink>
-                    ))}
-                  </div>
-                </>
-              )}
+                {mobileSheetForYou.length > 0 && (
+                  <>
+                    <span className="type-eyebrow block px-1 pb-1 font-semibold text-muted-foreground">
+                      For You
+                    </span>
+                    <div className="grid grid-cols-2 gap-2 mb-3">
+                      {mobileSheetForYou.map((path) => (
+                        // bplus-programme WS7b (2026-08-07): same nested
+                        // button-in-link fix as RailRow/mobile nav row above.
+                        <NavLink
+                          key={path}
+                          to={roleLinkTo(path, selectedPersona)}
+                          end={path === '/'}
+                          onClick={() => setMoreMenuOpen(false)}
+                          aria-label={`${labelFor(path)} view`}
+                          className={({ isActive }) =>
+                            cn(
+                              buttonVariants({ variant: 'ghost' }),
+                              'w-full min-h-touch justify-start gap-2',
+                              isActive
+                                ? 'bg-primary/10 text-foreground border border-primary/20'
+                                : 'text-muted-foreground hover:text-foreground'
+                            )
+                          }
+                        >
+                          {React.createElement(iconFor(path), {
+                            size: 18,
+                            'aria-hidden': true,
+                          })}
+                          <span>{labelFor(path)}</span>
+                        </NavLink>
+                      ))}
+                    </div>
+                  </>
+                )}
 
-              {mobileSheetMore.length > 0 && (
-                <>
-                  <span className="type-eyebrow block px-1 pb-1 font-semibold text-muted-foreground">
-                    More
-                  </span>
-                  <div className="grid grid-cols-2 gap-2">
-                    {mobileSheetMore.map((path) => (
-                      // bplus-programme WS7b (2026-08-07): same nested
-                      // button-in-link fix as the other rail/mobile spots.
-                      <NavLink
-                        key={path}
-                        to={roleLinkTo(path, selectedPersona)}
-                        end={path === '/'}
-                        onClick={() => setMoreMenuOpen(false)}
-                        aria-label={`${labelFor(path)} view`}
-                        className={({ isActive }) =>
-                          cn(
-                            buttonVariants({ variant: 'ghost' }),
-                            'w-full min-h-touch justify-start gap-2 text-xs',
-                            isActive
-                              ? 'text-foreground'
-                              : 'text-muted-foreground hover:text-foreground'
-                          )
-                        }
-                      >
-                        {React.createElement(iconFor(path), {
-                          size: 16,
-                          'aria-hidden': true,
-                        })}
-                        <span>{labelFor(path)}</span>
-                      </NavLink>
-                    ))}
-                  </div>
-                </>
-              )}
+                {mobileSheetMore.length > 0 && (
+                  <>
+                    <span className="type-eyebrow block px-1 pb-1 font-semibold text-muted-foreground">
+                      More
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      {mobileSheetMore.map((path) => (
+                        // bplus-programme WS7b (2026-08-07): same nested
+                        // button-in-link fix as the other rail/mobile spots.
+                        <NavLink
+                          key={path}
+                          to={roleLinkTo(path, selectedPersona)}
+                          end={path === '/'}
+                          onClick={() => setMoreMenuOpen(false)}
+                          aria-label={`${labelFor(path)} view`}
+                          className={({ isActive }) =>
+                            cn(
+                              buttonVariants({ variant: 'ghost' }),
+                              'w-full min-h-touch justify-start gap-2 text-xs',
+                              isActive
+                                ? 'text-foreground'
+                                : 'text-muted-foreground hover:text-foreground'
+                            )
+                          }
+                        >
+                          {React.createElement(iconFor(path), {
+                            size: 16,
+                            'aria-hidden': true,
+                          })}
+                          <span>{labelFor(path)}</span>
+                        </NavLink>
+                      ))}
+                    </div>
+                  </>
+                )}
 
-              <div className="grid grid-cols-2 gap-2 mt-3">
-                {/* Search shortcut — the only touch-reachable entry point to
+                <div className="grid grid-cols-2 gap-2 mt-3">
+                  {/* Search shortcut — the only touch-reachable entry point to
                     CommandPalette on mobile; desktop already has the "Search…"
                     chip (hidden lg:flex, in the top bar) plus the ⌘K/Ctrl+K shortcut. */}
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => {
-                    setMoreMenuOpen(false)
-                    openPalette()
-                  }}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
-                >
-                  <Search size={18} aria-hidden="true" />
-                  Search
-                </Button>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => {
+                      setMoreMenuOpen(false)
+                      openPalette()
+                    }}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
+                  >
+                    <Search size={18} aria-hidden="true" />
+                    Search
+                  </Button>
 
-                {/* Your journey: Learn › Your journey (the old drawer tab moved there) */}
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => {
-                    setMoreMenuOpen(false)
-                    navigate('/learn?view=journey')
-                  }}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
-                >
-                  <Clock size={18} aria-hidden="true" />
-                  Your journey
-                </Button>
+                  {/* Your journey: Learn › Your journey (the old drawer tab moved there) */}
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => {
+                      setMoreMenuOpen(false)
+                      navigate('/learn?view=journey')
+                    }}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
+                  >
+                    <Clock size={18} aria-hidden="true" />
+                    Your journey
+                  </Button>
 
-                {/* Assistant shortcut */}
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => {
-                    setMoreMenuOpen(false)
-                    openRightPanel('chat')
-                  }}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
-                >
-                  <MessageCircle size={18} aria-hidden="true" />
-                  Assistant
-                </Button>
+                  {/* Assistant shortcut */}
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => {
+                      setMoreMenuOpen(false)
+                      openRightPanel('chat')
+                    }}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
+                  >
+                    <MessageCircle size={18} aria-hidden="true" />
+                    Assistant
+                  </Button>
 
-                {/* Switch role shortcut — unconditional, mirroring the desktop
+                  {/* Switch role shortcut — unconditional, mirroring the desktop
                     top-bar button (also unconditional; roleShortLabel already
                     defaults to 'Everyone' when no persona is set). Previously
                     gated on `selectedPersona`, which left mobile users with no
@@ -1585,53 +1799,53 @@ export const MainLayout = () => {
                     desktop-only top-bar trigger is `hidden lg:flex` and this
                     sheet was the sole mobile entry point (bug found 2026-08-19
                     from a real-device report: "no option visible"). */}
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => {
-                    setMoreMenuOpen(false)
-                    setPersonaSwitchOpen(true)
-                  }}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
-                >
-                  <UserCog size={18} aria-hidden="true" />
-                  {selectedPersona ? 'Switch role' : 'Choose your role'}
-                </Button>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => {
+                      setMoreMenuOpen(false)
+                      setPersonaSwitchOpen(true)
+                    }}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
+                  >
+                    <UserCog size={18} aria-hidden="true" />
+                    {selectedPersona ? 'Switch role' : 'Choose your role'}
+                  </Button>
+                </div>
               </div>
-            </div>
-          </>
-        )}
-
-        {personaSwitchOpen && <PersonaSwitchModal onClose={() => setPersonaSwitchOpen(false)} />}
-
-        {hasReturn && (
-          <React.Suspense fallback={null}>
-            <AssistantReturnBar />
-          </React.Suspense>
-        )}
-
-        {/* Scrollable content area */}
-        <div
-          ref={scrollContainerRef}
-          className={cn(
-            'flex-1 overflow-y-auto overflow-x-hidden min-h-0',
-            // Clears the fixed bottom bar (handoff: "96px bottom pad on
-            // scroll containers") — only when it's actually rendered. Now
-            // rendered during first run too (see MobileHeader comment above),
-            // so this only excludes the Curious-mobile takeover.
-            //
-            // 2026-08-24 audit R5: --mobile-nav-height already resolves to
-            // `55px + max(4px, env(safe-area-inset-bottom))` (index.css) —
-            // it already includes the safe-area inset. Adding a second
-            // `+env(safe-area-inset-bottom)` here double-counted it,
-            // over-padding the scroll area by up to the full inset again.
-            isMobileShell && !isCuriousMobileTakeover && 'pb-[var(--mobile-nav-height)]',
-            // The dock above the bar is one thin row (about 56px): keep the page's last lines clear of it.
-            showAssistantDock && 'pb-[calc(var(--mobile-nav-height)+64px)]'
+            </>
           )}
-        >
-          {isCuriousMobileTakeover || isFullBleedContentRoute ? (
-            /* Curious-mobile takeover OR /navigate: bare Outlet, no container
+
+          {personaSwitchOpen && <PersonaSwitchModal onClose={() => setPersonaSwitchOpen(false)} />}
+
+          {hasReturn && (
+            <React.Suspense fallback={null}>
+              <AssistantReturnBar />
+            </React.Suspense>
+          )}
+
+          {/* Scrollable content area */}
+          <div
+            ref={scrollContainerRef}
+            className={cn(
+              'flex-1 overflow-y-auto overflow-x-hidden min-h-0',
+              // Clears the fixed bottom bar (handoff: "96px bottom pad on
+              // scroll containers") — only when it's actually rendered. Now
+              // rendered during first run too (see MobileHeader comment above),
+              // so this only excludes the Curious-mobile takeover.
+              //
+              // 2026-08-24 audit R5: --mobile-nav-height already resolves to
+              // `55px + max(4px, env(safe-area-inset-bottom))` (index.css) —
+              // it already includes the safe-area inset. Adding a second
+              // `+env(safe-area-inset-bottom)` here double-counted it,
+              // over-padding the scroll area by up to the full inset again.
+              isMobileShell && !isCuriousMobileTakeover && 'pb-[var(--mobile-nav-height)]',
+              // The dock above the bar is one thin row (about 56px): keep the page's last lines clear of it.
+              showAssistantDock && 'pb-[calc(var(--mobile-nav-height)+64px)]'
+            )}
+          >
+            {isCuriousMobileTakeover || isFullBleedContentRoute ? (
+              /* Curious-mobile takeover OR /navigate: bare Outlet, no container
                padding, no banners/Breadcrumb/PhaseContextBanner. CuriousMobileBoard
                is a full-bleed standalone screen that supplies all of its own chrome;
                /navigate's force-cluster canvas needs the same bare content slot but
@@ -1650,87 +1864,87 @@ export const MainLayout = () => {
                so the canvas never grows past the viewport and the strip
                covers nothing; once it is acknowledged the content fills
                the same height as before. */
-            <main ref={mainRef} id="main-content" className="flex h-full flex-col">
-              <DisclaimerModal />
-              <div className="min-h-0 flex-1">
-                <React.Suspense
-                  fallback={
-                    <div className="flex min-h-[200px] h-[50dvh] w-full items-center justify-center">
-                      <div className="flex flex-col items-center gap-4">
-                        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-                        {/* The spinner ring keeps `animate-spin` — purely decorative
+              <main ref={mainRef} id="main-content" className="flex h-full flex-col">
+                <DisclaimerModal />
+                <div className="min-h-0 flex-1">
+                  <React.Suspense
+                    fallback={
+                      <div className="flex min-h-[200px] h-[50dvh] w-full items-center justify-center">
+                        <div className="flex flex-col items-center gap-4">
+                          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+                          {/* The spinner ring keeps `animate-spin` — purely decorative
                           motion, doesn't affect legibility. "Loading..." lost its
                           opacity-pulse animation (2026-08-02): pulsing a word's OPACITY
                           means it is, by construction, below full contrast for
                           part of every cycle — axe caught it on the CI runner at
                           ratios as low as 2.26:1, and a sighted low-vision reader
                           hits the identical dip in real use, not just in CI. */}
-                        <p className="text-muted-foreground">Loading...</p>
+                          <p className="text-muted-foreground">Loading...</p>
+                        </div>
                       </div>
-                    </div>
-                  }
-                >
-                  <Outlet />
-                </React.Suspense>
-              </div>
-            </main>
-          ) : isMobileShell && isMobileFirstRun ? (
-            /* Mobile first run — the "Who's asking?" role picker renders as
+                    }
+                  >
+                    <Outlet />
+                  </React.Suspense>
+                </div>
+              </main>
+            ) : isMobileShell && isMobileFirstRun ? (
+              /* Mobile first run — the "Who's asking?" role picker renders as
                normal in-flow content here, inside the same header/content/
                bottom-nav column every other mobile screen uses, rather than
                a fixed full-viewport overlay. The earlier fixed-overlay
                version visually covered the header and bottom nav even once
                they were made to render during first run (see the comment on
                MobileHeader above) — real gap the user found directly. */
-            <main ref={mainRef} id="main-content">
-              <React.Suspense fallback={null}>
-                <MobileRoleSelection variant="firstRun" />
-              </React.Suspense>
-              {/* The disclaimer sits BELOW the role choices here, in flow — the
+              <main ref={mainRef} id="main-content">
+                <React.Suspense fallback={null}>
+                  <MobileRoleSelection variant="firstRun" />
+                </React.Suspense>
+                {/* The disclaimer sits BELOW the role choices here, in flow — the
                   fixed bottom banner covered them on a phone (UX-17). */}
-              <DisclaimerModal />
-            </main>
-          ) : (
-            <>
-              {/* Main Content Area */}
-              <main
-                ref={mainRef}
-                id="main-content"
-                className={cn(
-                  // mobile-ux-layer (2026-08-24 audit R2.1): the `.container`
-                  // utility itself carries `px-4 md:px-8` (index.css), so this
-                  // element's classes and every Mobile/* screen's own
-                  // `px-4 pt-4` were stacking — 32px of side padding on a
-                  // 402px viewport (~9% of the width, double the handoff's
-                  // specified 16px) plus doubled top padding. Screens already
-                  // own their spacing; on mobile this element contributes
-                  // none, rather than trimming 19 screen roots individually.
-                  !isMobileShell && 'container py-4 px-4 md:py-8 md:px-8'
-                )}
-                role="main"
-              >
-                {showMobileRolePrompt && (
-                  <React.Suspense fallback={null}>
-                    <MobileRolePrompt onPick={() => setMobileRoleSwitchOpen(true)} />
-                  </React.Suspense>
-                )}
-
-                {/* First-visit notice: the slim strip above the page, on every page. */}
                 <DisclaimerModal />
+              </main>
+            ) : (
+              <>
+                {/* Main Content Area */}
+                <main
+                  ref={mainRef}
+                  id="main-content"
+                  className={cn(
+                    // mobile-ux-layer (2026-08-24 audit R2.1): the `.container`
+                    // utility itself carries `px-4 md:px-8` (index.css), so this
+                    // element's classes and every Mobile/* screen's own
+                    // `px-4 pt-4` were stacking — 32px of side padding on a
+                    // 402px viewport (~9% of the width, double the handoff's
+                    // specified 16px) plus doubled top padding. Screens already
+                    // own their spacing; on mobile this element contributes
+                    // none, rather than trimming 19 screen roots individually.
+                    !isMobileShell && 'container py-4 px-4 md:py-8 md:px-8'
+                  )}
+                  role="main"
+                >
+                  {showMobileRolePrompt && (
+                    <React.Suspense fallback={null}>
+                      <MobileRolePrompt onPick={() => setMobileRoleSwitchOpen(true)} />
+                    </React.Suspense>
+                  )}
 
-                {/* Offline mode info banner */}
+                  {/* First-visit notice: the slim strip above the page, on every page. */}
+                  <DisclaimerModal />
 
-                {/* One-time legacy-Executive notice (2026-09-07 split) — see
+                  {/* Offline mode info banner */}
+
+                  {/* One-time legacy-Executive notice (2026-09-07 split) — see
                     the component's own doc comment for the acknowledgement
                     rule. Renders in both desktop and mobile (this branch
                     covers both, excluding only the curious-mobile takeover
                     and full-bleed routes, neither of which executive uses). */}
-                <ExecutiveGrcSplitNotice />
+                  <ExecutiveGrcSplitNotice />
 
-                {/* Migration planning workflow progress banner */}
-                <WorkflowBanner />
+                  {/* Migration planning workflow progress banner */}
+                  <WorkflowBanner />
 
-                {/* Preview mode banner — curious persona browsing advanced routes.
+                  {/* Preview mode banner — curious persona browsing advanced routes.
                     Prefix-matched, not exact (2026-09-03): ALWAYS_VISIBLE_PATHS and
                     PERSONA_NAV_PATHS list top-level routes like '/playground' or
                     '/learn', but a visitor following a specific home-board CTA lands
@@ -1741,114 +1955,118 @@ export const MainLayout = () => {
                     promises on the boards that link there. 'suggestion', not the
                     default 'gated': nothing this reaches is actually locked for
                     curious, so the banner should read as an offer, not a wall. */}
-                {selectedPersona === 'curious' &&
-                  viewAccess === 'preview' &&
-                  !isPersonaVisiblePath(location.pathname, ALWAYS_VISIBLE_PATHS) &&
-                  !isPersonaVisiblePath(location.pathname, PERSONA_NAV_PATHS.curious ?? []) && (
-                    <PreviewBanner variant="suggestion" />
-                  )}
+                  {selectedPersona === 'curious' &&
+                    viewAccess === 'preview' &&
+                    !isPersonaVisiblePath(location.pathname, ALWAYS_VISIBLE_PATHS) &&
+                    !isPersonaVisiblePath(location.pathname, PERSONA_NAV_PATHS.curious ?? []) && (
+                      <PreviewBanner variant="suggestion" />
+                    )}
 
-                {/* Suspense boundary for route-level code splitting */}
-                <React.Suspense
-                  fallback={
-                    <div className="flex min-h-[200px] h-[50dvh] w-full items-center justify-center">
-                      <div className="flex flex-col items-center gap-4">
-                        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-                        <p className="text-muted-foreground">Loading...</p>
+                  {/* Suspense boundary for route-level code splitting */}
+                  <React.Suspense
+                    fallback={
+                      <div className="flex min-h-[200px] h-[50dvh] w-full items-center justify-center">
+                        <div className="flex flex-col items-center gap-4">
+                          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+                          <p className="text-muted-foreground">Loading...</p>
+                        </div>
                       </div>
-                    </div>
-                  }
-                >
-                  {/* No entrance fade or slide (no decorative motion): a page that fades in is
+                    }
+                  >
+                    {/* No entrance fade or slide (no decorative motion): a page that fades in is
                       read at low contrast for its first 300 ms, and axe measured it so. The key
                       still remounts the page on each route. */}
-                  <div key={location.pathname} className="lg:flex lg:items-start lg:gap-6">
-                    <div className="min-w-0 lg:flex-1">
-                      {/* Breadcrumb removed (2026-08-01 follow-up: "remove also on
+                    <div key={location.pathname} className="lg:flex lg:items-start lg:gap-6">
+                      <div className="min-w-0 lg:flex-1">
+                        {/* Breadcrumb removed (2026-08-01 follow-up: "remove also on
                           each page the paths before page title") — redundant with
                           the rail's own FOR YOU/Workflow/Practice/Reference
                           structure now that it leads with real navigation. */}
-                      {/* "You're viewing Phase X" banner — shows when a ?phase= param is
+                        {/* "You're viewing Phase X" banner — shows when a ?phase= param is
                           present (e.g. a deep link); self-skips Assess/Report/Command Center. */}
-                      <PhaseContextBanner />
-                      {/* After a role switch: "Now viewing as ..." with Undo (renders nothing otherwise). */}
-                      <RoleSwitchNotice />
-                      <Outlet />
-                      {/* Round 9, wave 1.1 / 1.2 — related content and the declared exit for routed pages. */}
-                      <RoutePageExercise mobile={isMobileShell} />
-                      <RouteRelated mobile={isMobileShell} />
-                      <RouteNextStep mobile={isMobileShell} />
-                      {pageDataSource && (
-                        <DataSourceLine
-                          name={pageDataSource.name}
-                          updated={pageDataSource.updated}
-                          className="mt-8 rounded-sm max-md:px-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-                        />
-                      )}
+                        <PhaseContextBanner />
+                        {/* After a role switch: "Now viewing as ..." with Undo (renders nothing otherwise). */}
+                        <RoleSwitchNotice />
+                        <Outlet />
+                        {/* Round 9, wave 1.1 / 1.2 — related content and the declared exit for routed pages. */}
+                        <RoutePageExercise mobile={isMobileShell} />
+                        <RouteRelated mobile={isMobileShell} />
+                        <RouteNextStep mobile={isMobileShell} />
+                        {pageDataSource && (
+                          <DataSourceLine
+                            name={pageDataSource.name}
+                            updated={pageDataSource.updated}
+                            className="mt-8 rounded-[4px] max-md:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                          />
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </React.Suspense>
-              </main>
+                  </React.Suspense>
+                </main>
 
-              {/* Footer */}
-              <footer className="border-t border-border mt-12 py-8 text-center text-muted-foreground text-sm px-4 print:hidden safe-bottom">
-                <p>
-                  © {COPYRIGHT_YEAR} PQC Today. Data sourced from the public internet resources.{' '}
-                  <Link to="/terms" className="underline hover:text-foreground transition-colors">
-                    Terms of Service
-                  </Link>
-                  {' · '}
-                  <Link
-                    to="/editorial-independence"
-                    className="underline hover:text-foreground transition-colors"
-                  >
-                    Editorial Independence
-                  </Link>
-                  {' · '}
-                  <Link to="/sponsor" className="underline hover:text-foreground transition-colors">
-                    Sponsor
-                  </Link>
-                  {' · '}
-                  <a
-                    href={sourceCodeUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid="footer-source-link"
-                    title={
-                      BUILD_COMMIT
-                        ? `Source code of this version (commit ${shortCommit()})`
-                        : 'Source code repository'
-                    }
-                    className="underline hover:text-foreground transition-colors"
-                  >
-                    Source code
-                  </a>
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Content may be inaccurate. Please verify information independently. Report
-                  inaccuracies in{' '}
-                  <a
-                    href="https://github.com/pqctoday-org/pqctoday-hub/discussions"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline hover:text-foreground transition-colors"
-                  >
-                    GitHub Discussions
-                  </a>
-                  .
-                </p>
-              </footer>
-            </>
-          )}
+                {/* Footer */}
+                <footer className="border-t border-border mt-12 py-8 text-center text-muted-foreground text-sm px-4 print:hidden safe-bottom">
+                  <p>
+                    © {COPYRIGHT_YEAR} PQC Today. Data sourced from the public internet resources.{' '}
+                    <Link to="/terms" className="underline hover:text-foreground transition-colors">
+                      Terms of Service
+                    </Link>
+                    {' · '}
+                    <Link
+                      to="/editorial-independence"
+                      className="underline hover:text-foreground transition-colors"
+                    >
+                      Editorial Independence
+                    </Link>
+                    {' · '}
+                    <Link
+                      to="/sponsor"
+                      className="underline hover:text-foreground transition-colors"
+                    >
+                      Sponsor
+                    </Link>
+                    {' · '}
+                    <a
+                      href={sourceCodeUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid="footer-source-link"
+                      title={
+                        BUILD_COMMIT
+                          ? `Source code of this version (commit ${shortCommit()})`
+                          : 'Source code repository'
+                      }
+                      className="underline hover:text-foreground transition-colors"
+                    >
+                      Source code
+                    </a>
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Content may be inaccurate. Please verify information independently. Report
+                    inaccuracies in{' '}
+                    <a
+                      href="https://github.com/pqctoday-org/pqctoday-hub/discussions"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline hover:text-foreground transition-colors"
+                    >
+                      GitHub Discussions
+                    </a>
+                    .
+                  </p>
+                </footer>
+              </>
+            )}
 
-          {/* Offline connectivity toast + monitor */}
+            {/* Offline connectivity toast + monitor */}
 
-          {/* What's New is no pop-up any more: Home's "Updated to …" line links to /changelog. */}
+            {/* What's New is no pop-up any more: Home's "Updated to …" line links to /changelog. */}
 
-          {/* R-Restraint (Q2): pop-up achievement and phase-completion toasts are retired;
+            {/* R-Restraint (Q2): pop-up achievement and phase-completion toasts are retired;
               badges and path progress stay in place, and steps report inline via CompletionLine. */}
-          {/* First-visit Guided Tour */}
-          <GuidedTour />
+            {/* First-visit Guided Tour */}
+            <GuidedTour />
+          </div>
         </div>
       </div>
 

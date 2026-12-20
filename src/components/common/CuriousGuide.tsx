@@ -107,7 +107,7 @@ export const CuriousGuide: React.FC = () => {
     if (isRightPanelOpen) return null
     return (
       <div
-        className="fixed bottom-4 right-4 z-overlay flex items-center gap-1 rounded-full border-2 border-ink bg-card py-1 pl-3 pr-1"
+        className="fixed bottom-4 right-4 z-overlay flex items-center gap-1 rounded-[6px] border border-border bg-card py-1 pl-3 pr-1 shadow-sm"
         data-testid="curious-guide-offer"
       >
         <Button

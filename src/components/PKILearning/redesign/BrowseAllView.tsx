@@ -42,6 +42,7 @@ import {
   resolveBrowseTrack,
   type BrowseSortMode,
 } from './learnRedesign.helpers'
+import { LearnStartResumeBar } from './LearnStartResumeBar'
 import { moduleRichRow, moduleStatusChip } from '../moduleRowParts'
 
 /**
@@ -112,7 +113,21 @@ export const BrowseAllView = ({
   const [sort, setSort] = useState<BrowseSortMode>('default')
   const [track, setTrack] = useState(() => resolveBrowseTrack(initialTrack))
   const [savedOnly, setSavedOnly] = useState(false)
-  const [view, setView] = useState<'rows' | 'cards'>('rows')
+  const [view, setViewState] = useState<'rows' | 'cards'>(() => {
+    try {
+      return localStorage.getItem('pqc-dir-view:learn') === 'cards' ? 'cards' : 'rows'
+    } catch {
+      return 'rows'
+    }
+  })
+  const setView = (next: 'rows' | 'cards') => {
+    setViewState(next)
+    try {
+      localStorage.setItem('pqc-dir-view:learn', next)
+    } catch {
+      // ignore blocked storage
+    }
+  }
   const [niceMode, setNiceMode] = useState(initialNiceMode)
   const [taxonomy, setTaxonomy] = useState<TaxonomySelection>({ algorithm: null, standard: null })
 
@@ -451,6 +466,7 @@ export const BrowseAllView = ({
 
   const main = (
     <>
+      <LearnStartResumeBar personaId={personaId} hidden={hasSearch || isEmbedded} />
       {!isEmbedded && !niceMode && (
         <WorkshopSearchMatches groups={matches} search={search} track={track} />
       )}
@@ -483,6 +499,13 @@ export const BrowseAllView = ({
     </>
   )
 
+  const completedCount = useMemo(
+    () =>
+      Object.entries(modules).filter(([id, m]) => MODULE_TO_TRACK[id] && m?.status === 'completed')
+        .length,
+    [modules]
+  )
+
   return (
     <ListPage
       header={frame.header}
@@ -495,22 +518,29 @@ export const BrowseAllView = ({
           clearFilters()
         },
       }}
-      tiles={
-        <StatTiles
-          title="At a glance"
-          hideTitle={false}
-          aside="your progress in the catalogue"
-          tiles={[
-            tile('All', 'modules'),
-            tile('not-started', 'not started'),
-            tile('in-progress', 'in progress'),
-            tile('completed', 'completed'),
-          ]}
-        />
-      }
       facets={frame.isPhone ? undefined : facetColumn}
       facetsLabel="Filter the modules"
       main={main}
+      sections={[
+        {
+          id: 'detailed-progress',
+          title: 'Detailed progress',
+          summary: 'Completed, in-progress, and not-started breakdown across the catalogue',
+          count: `${completedCount} / ${TOTAL_MODULE_COUNT} completed`,
+          content: (
+            <StatTiles
+              title="At a glance"
+              hideTitle
+              tiles={[
+                tile('All', 'modules'),
+                tile('not-started', 'not started'),
+                tile('in-progress', 'in progress'),
+                tile('completed', 'completed'),
+              ]}
+            />
+          ),
+        },
+      ]}
     />
   )
 }

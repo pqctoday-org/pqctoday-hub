@@ -562,7 +562,9 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   const reportGlobeCountry = globeCountryName(result.assessmentProfile?.country)
   const header = (
     <PageHeader
+      eyebrow="POST-QUANTUM CRYPTOGRAPHY · BOARD BRIEF"
       title="PQC Assessment Report"
+      editorialQuestion="Where should we start?"
       decision={PILOT_SITE_PAGES.report.decision}
       takeaway={PILOT_SITE_PAGES.report.takeaway}
       count={
@@ -610,12 +612,12 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
             ? 'a sample report for a fictional US bank'
             : !sharedView
               ? result.assessmentProfile?.mode === 'quick'
-                ? `your fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
+                ? `your fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.quick.count} answers (${TRACK_INFO.comprehensive.count} in full track)`
                 : result.assessmentProfile
                   ? `your assessment report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
                   : 'your assessment report'
               : result.assessmentProfile?.mode === 'quick'
-                ? `a fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
+                ? `a fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.quick.count} answers (${TRACK_INFO.comprehensive.count} in full track)`
                 : undefined
         }
         notA="a system scan or a legal or compliance determination"
@@ -633,6 +635,25 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       {bands}
     </>
   )
+
+  const sampleStickyBar = sharedView?.sample ? (
+    <div
+      data-testid="report-sample-sticky-bar"
+      className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-2 border-y border-border bg-background/95 px-3 py-1.5 backdrop-blur-sm print:static print:bg-transparent"
+    >
+      <span className="type-small text-muted-foreground">
+        <strong className="font-semibold text-foreground">Sample report</strong> · Fictional US bank
+        — illustrative inputs only, not your assessment.
+      </span>
+      <Link
+        to="/assess"
+        onClick={() => logReportCta('start-assessment')}
+        className="type-small font-semibold text-primary hover:underline print:hidden"
+      >
+        Start your assessment →
+      </Link>
+    </div>
+  ) : null
 
   const fullReport = (
     <div className="flex flex-col lg:flex-row gap-6 items-start">
@@ -706,7 +727,11 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         <LearningFrame
           variant="light"
           label="What this report establishes"
-          establishes="An educational priority index, candidate algorithm transitions, and evidence-gathering prompts derived from your self-reported answers and stated defaults."
+          establishes={
+            sharedView?.sample
+              ? 'An educational priority index, candidate algorithm transitions, and evidence-gathering prompts derived from the sample profile’s illustrative inputs and stated defaults.'
+              : 'An educational priority index, candidate algorithm transitions, and evidence-gathering prompts derived from your self-reported answers and stated defaults.'
+          }
           doesNot="Scan deployed systems, verify cryptographic implementations, determine legal compliance, or substitute for an organization-specific engineering and legal review."
         />
       }
@@ -726,6 +751,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
           errorThing="the report summary"
           reportUrl={planningIssueUrl}
         >
+          {sampleStickyBar}
           <ReportSummary
             result={result}
             shared={isShared}

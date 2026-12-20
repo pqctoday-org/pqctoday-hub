@@ -270,10 +270,21 @@ export function ObligationsTab({
     />
   )
 
+  const isFiltered =
+    visible.length !== rows.length || activeFilters.length > 0 || query.trim() !== ''
   const main = (
     <RecordList
       title="Rules and standards"
       hideTitle={false}
+      description={
+        <p className="type-small text-muted-foreground">
+          {isFiltered
+            ? `Showing ${visible.length.toLocaleString('en-GB')} of ${rows.length.toLocaleString('en-GB')} rules and standards in this tab · `
+            : `${rows.length.toLocaleString('en-GB')} rules and standards in this tab · `}
+          Each entry separates binding status, PQC requirement, and organizational applicability
+          (educational scope match, not a legal conclusion).
+        </p>
+      }
       aside={
         <SortControl
           value={sort}

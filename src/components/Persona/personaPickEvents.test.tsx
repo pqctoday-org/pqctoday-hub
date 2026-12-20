@@ -46,6 +46,7 @@ describe('role pickers report the choice', () => {
   it('first-visit role cards on the landing page', () => {
     inRouter(<LandingView />)
     fireEvent.click(card(/Executive \/ Business Leader/))
+    fireEvent.click(card(/Use this role — Executive \/ Business Leader/))
     expect(logPersonaSelected).toHaveBeenCalledExactlyOnceWith('executive', 'picker')
   })
 
@@ -59,6 +60,7 @@ describe('role pickers report the choice', () => {
   it('mobile role screen, first choice', () => {
     inRouter(<MobileRoleSelection variant="firstRun" />)
     fireEvent.click(card(/Security Architect/))
+    fireEvent.click(card(/Use this role — Security Architect/))
     expect(logPersonaSelected).toHaveBeenCalledExactlyOnceWith('architect', 'picker')
   })
 
@@ -66,8 +68,10 @@ describe('role pickers report the choice', () => {
     usePersonaStore.getState().setPersona('architect')
     inRouter(<MobileRoleSelection variant="switch" open />)
     fireEvent.click(card(/Security Architect/))
+    fireEvent.click(card(/Use this role — Security Architect/))
     expect(logPersonaSelected).not.toHaveBeenCalled()
     fireEvent.click(card(/Developer \/ Engineer/))
+    fireEvent.click(card(/Use this role — Developer \/ Engineer/))
     expect(logPersonaSelected).toHaveBeenCalledExactlyOnceWith('developer', 'switch')
   })
 

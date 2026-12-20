@@ -77,7 +77,7 @@ export function LearningFrame(props: LearningFrameProps) {
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
-          className="type-small inline-flex w-fit items-center gap-1 font-bold text-primary-legible underline underline-offset-2 hover:text-heading max-md:min-h-touch focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          className="type-small inline-flex w-fit items-center gap-1 font-semibold text-primary-legible underline underline-offset-2 hover:text-heading max-md:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
         >
           {label} <span aria-hidden="true">{open ? '▾' : '▸'}</span>
         </button>
@@ -99,7 +99,7 @@ export function LearningFrame(props: LearningFrameProps) {
       aria-label="What this shows and its limits"
       data-learning-frame="full"
       className={cn(
-        'flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground',
+        'grid grid-cols-1 gap-4 border-t border-border bg-transparent pt-4 text-foreground md:grid-cols-3 md:gap-6',
         props.className
       )}
     >
@@ -165,7 +165,7 @@ export function NextAction({ hubStep, secondaryStep, ownToolsStep, className }: 
     <div
       data-next-action
       className={cn(
-        'flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border bg-card px-4 py-3',
+        'flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-border bg-transparent py-3',
         className
       )}
     >
@@ -200,7 +200,7 @@ export function CompletionLine({ text, progress, className }: CompletionLineProp
       aria-live="polite"
       data-completion-line
       className={cn(
-        'type-small inline-flex w-fit flex-wrap items-center gap-1.5 rounded-full border-[1.5px] border-chip-ok-border bg-chip-ok-bg px-3 py-1 font-bold text-chip-ok-fg',
+        'type-small inline-flex w-fit flex-wrap items-center gap-1.5 rounded-[4px] bg-chip-ok-bg px-2.5 py-1 font-medium text-chip-ok-fg',
         className
       )}
     >

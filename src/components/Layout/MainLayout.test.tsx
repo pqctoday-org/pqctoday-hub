@@ -10,6 +10,7 @@ import { usePageActionsStore } from '../../store/usePageActionsStore'
 import { useDisclaimerStore } from '../../store/useDisclaimerStore'
 import { useRightPanelStore } from '../../store/useRightPanelStore'
 import { useDrawerPageStore } from '../../store/useDrawerPageStore'
+import { useShellChromeStore } from '../../store/useShellChromeStore'
 import { ROUTE_VIEW_TYPE } from '../../data/routePageMeta'
 import '@testing-library/jest-dom'
 
@@ -90,18 +91,21 @@ describe('MainLayout top bar: the Assistant drawer and Bookmarks', () => {
   beforeEach(() => useRightPanelStore.setState({ isOpen: false, activeTab: 'chat' }))
   afterEach(() => useRightPanelStore.setState({ isOpen: false, activeTab: 'chat' }))
 
-  it('has Assistant, Share, FAQ and Bookmarks, and no Journey button', () => {
+  it('has Assistant and Bookmarks directly in the bar, FAQ and Share inside More utilities, and no Journey button', () => {
     renderLayout()
     const bar = screen.getByRole('banner')
     expect(within(bar).getByRole('button', { name: 'Assistant' })).toBeInTheDocument()
     expect(within(bar).getByRole('button', { name: 'Bookmarks' })).toBeInTheDocument()
-    expect(within(bar).getByRole('button', { name: 'FAQ' })).toBeInTheDocument()
     expect(within(bar).queryByRole('button', { name: /journey/i })).toBeNull()
+    fireEvent.click(within(bar).getByRole('button', { name: 'More utilities' }))
+    expect(within(bar).getByRole('button', { name: 'FAQ' })).toBeInTheDocument()
+    expect(within(bar).getByRole('button', { name: /^Share /i })).toBeInTheDocument()
   })
 
   it('Glossary, Guide, Sources and FAQ toggle the same drawer, one view at a time', () => {
     renderLayout('/migrate')
     const bar = screen.getByRole('banner')
+    fireEvent.click(within(bar).getByRole('button', { name: 'More utilities' }))
     for (const name of ['Glossary', 'Guide', 'Sources', 'FAQ'] as const) {
       const button = within(bar).getByRole('button', { name })
       expect(button).toHaveAttribute('aria-pressed', 'false')
@@ -172,6 +176,14 @@ describe('MainLayout top bar: the Assistant drawer and Bookmarks', () => {
 })
 
 describe('MainLayout', () => {
+  beforeEach(() => {
+    // Tests below exercise the expanded 220px rail groups & labels; global default is icon-only (68px).
+    useShellChromeStore.setState({
+      railCompact: false,
+      railAutoCompact: false,
+      railManualOverride: null,
+    })
+  })
   afterEach(() => {
     usePersonaStore.getState().setPersona(null)
     // Full reset — a couple of tests below call setRegion()/setState() directly
@@ -309,30 +321,18 @@ describe('MainLayout', () => {
   })
 
   describe('Rail — no persona selected (null)', () => {
-    it('shows no "For You" label (removed 2026-08-01), the "Everything, unfiltered" fallback with Learn/Timeline/Threats as plain rows, and every other route reachable via the restored MORE fallback', () => {
+    it('shows no "For You" label, expands Workflow/Practice/Reference groups directly (no "Everything, unfiltered" or "More" dump), and keeps every route reachable', () => {
       renderLayout()
       const rail = getRailNav()
-      // The "For You" section label was removed entirely (2026-08-01) — only
-      // the Workflow/Practice/Reference sub-group headers remain, and those
-      // only render when FOR YOU has rows to group in the first place.
       expect(within(rail).queryByText('For You')).not.toBeInTheDocument()
-      expect(within(rail).getByText('Everything, unfiltered')).toBeInTheDocument()
-      // forYou.length === 0 (no persona) means there's no 'reference' group to
-      // carry Learn/Timeline/Threats — they fall back to plain rows right
-      // after the "Everything, unfiltered" text instead.
+      expect(within(rail).queryByText('Everything, unfiltered')).not.toBeInTheDocument()
+      expect(within(rail).queryByText('More')).not.toBeInTheDocument()
+      expect(within(rail).getByText('Workflow')).toBeInTheDocument()
+      expect(within(rail).getByText('Practice')).toBeInTheDocument()
+      expect(within(rail).getByText('Reference')).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /learn view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /timeline view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /threats view/i })).toBeInTheDocument()
-      // Reachability fix (Grade-A remediation Phase 2, 2026-08-02): the
-      // desktop rail's MORE section was removed entirely in the 2026-08-01
-      // declutter follow-up ("remove more and revisions from the left bar"),
-      // which silently orphaned every route for exactly this persona — the
-      // one whose FOR YOU is legitimately empty. MainLayout now renders
-      // `more` unconditionally (no collapse toggle — there's nothing else to
-      // navigate with, so nothing to hide it behind) whenever FOR YOU is
-      // empty, restoring a real desktop rail row for all 13 previously
-      // orphaned routes, including the core funnel (/assess, /report).
-      expect(within(rail).getByText('More')).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /migrate view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /compliance view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /assess view/i })).toBeInTheDocument()
@@ -346,10 +346,6 @@ describe('MainLayout', () => {
       expect(within(rail).getByRole('link', { name: /library view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /community view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /patents view/i })).toBeInTheDocument()
-      // /revisions stays excluded from this restored fallback — that specific
-      // 2026-08-01 decision is unrelated to the reachability bug and is
-      // deliberately preserved (still reachable via ⌘K search, direct URL, or
-      // the mobile "More" sheet, same as for every other persona).
       expect(within(rail).queryByRole('link', { name: /revisions view/i })).not.toBeInTheDocument()
     })
 
@@ -723,13 +719,13 @@ describe('MainLayout', () => {
       expect(within(rail).getByText('Reference')).toBeInTheDocument()
     })
 
-    it('renders no sub-group headers when FOR YOU is genuinely empty (no persona)', () => {
+    it('renders the standard Workflow/Practice/Reference sub-group headers even when no persona is selected (v4.0 grouped first-visit rail)', () => {
       usePersonaStore.getState().setPersona(null)
       renderLayout()
       const rail = getRailNav()
-      expect(within(rail).queryByText('Workflow')).not.toBeInTheDocument()
-      expect(within(rail).queryByText('Practice')).not.toBeInTheDocument()
-      expect(within(rail).queryByText('Reference')).not.toBeInTheDocument()
+      expect(within(rail).getByText('Workflow')).toBeInTheDocument()
+      expect(within(rail).getByText('Practice')).toBeInTheDocument()
+      expect(within(rail).getByText('Reference')).toBeInTheDocument()
     })
   })
 
@@ -798,8 +794,9 @@ describe('MainLayout', () => {
       expect(screen.getByRole('button', { name: /search \(⌘k\)/i })).toBeInTheDocument()
     })
 
-    it('renders Sources on a route with a registered ViewType, omits it elsewhere', () => {
+    it('renders Sources inside More utilities on a route with a registered ViewType, omits it elsewhere', () => {
       renderLayout('/migrate')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(screen.getByRole('button', { name: 'Sources' })).toBeInTheDocument()
       expect(useDrawerPageStore.getState().sourcesViewType).toBe(ROUTE_VIEW_TYPE['/migrate'])
     })
@@ -814,6 +811,7 @@ describe('MainLayout', () => {
     // omitting '/compliance' from ROUTE_VIEW_TYPE.
     it('omits Sources on /compliance (ux-standard.md P10 MUST NOT — provenance is inline via TrustPathPopover, not the generic Sources list)', () => {
       renderLayout('/compliance')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(screen.queryByRole('button', { name: 'Sources' })).not.toBeInTheDocument()
       expect(useDrawerPageStore.getState().sourcesViewType).toBeNull()
     })
@@ -823,6 +821,7 @@ describe('MainLayout', () => {
     // covering it so the global Sources button doesn't regress on this route.
     it('renders Sources on /openssl (viewType carried over from its removed PageHeader call)', () => {
       renderLayout('/openssl')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(screen.getByRole('button', { name: 'Sources' })).toBeInTheDocument()
       expect(useDrawerPageStore.getState().sourcesViewType).toBe('Library')
     })
@@ -833,6 +832,7 @@ describe('MainLayout', () => {
     // own ROUTE_PAGE_ID entry rather than inheriting '/business''s.
     it('renders the Guide button on /business/tools (pageId carried over from its removed PageHeader call)', () => {
       renderLayout('/business/tools')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(screen.getByRole('button', { name: 'Guide' })).toBeInTheDocument()
       expect(useDrawerPageStore.getState().guidePageId).toBe('business-center')
     })
@@ -843,6 +843,7 @@ describe('MainLayout', () => {
     // "{route label} — PQC Today" title.
     it("uses the bespoke share title preserved from /timeline's removed PageHeader call", () => {
       renderLayout('/timeline')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(
         screen.getByRole('button', {
           name: /share pqc migration timeline — global post-quantum cryptography roadmap/i,
@@ -852,6 +853,7 @@ describe('MainLayout', () => {
 
     it('falls back to the generic share title on a route with no bespoke shareTitle (e.g. /migrate)', () => {
       renderLayout('/migrate')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(screen.getByRole('button', { name: /share migrate — pqc today/i })).toBeInTheDocument()
     })
 
@@ -890,6 +892,7 @@ describe('MainLayout', () => {
         }
         renderLayout('/report', <TestReportWithShareUrl />)
 
+        fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
         fireEvent.click(screen.getByRole('button', { name: /share pqc assessment report/i }))
         fireEvent.click(screen.getByText('Copy link'))
 
@@ -901,6 +904,7 @@ describe('MainLayout', () => {
       it('falls back to window.location.href on a route with no registered pageActions.url (e.g. /migrate)', async () => {
         renderLayout('/migrate')
 
+        fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
         fireEvent.click(screen.getByRole('button', { name: /share migrate — pqc today/i }))
         fireEvent.click(screen.getByText('Copy link'))
 

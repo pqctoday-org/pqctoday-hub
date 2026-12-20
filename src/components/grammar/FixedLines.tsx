@@ -170,7 +170,7 @@ function NoticeActionLink({
 }
 
 const MORE_CLASS =
-  'shrink-0 rounded-full px-1 text-[12.5px] font-extrabold text-primary-legible hover:text-heading max-md:min-h-touch max-md:px-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+  'shrink-0 rounded-[4px] px-1 text-[12.5px] font-semibold text-primary-legible hover:text-heading max-md:min-h-touch max-md:px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
 
 /**
  * Part B, the notice band: a slim row with an ⓘ mark, "About this content: educational — not [what
@@ -238,7 +238,7 @@ export function NoticeLine({
           'flex items-center gap-2 max-md:flex-wrap',
           compact
             ? 'min-h-[24px] py-0.5'
-            : 'min-h-[32px] rounded-[22px] border-2 border-ink bg-muted px-3.5 py-1 max-md:min-h-[44px]'
+            : 'min-h-[28px] border-l-2 border-border bg-transparent pl-3 py-0.5 max-md:min-h-[40px]'
         )}
       >
         <span aria-hidden="true" className="shrink-0 text-[13px] font-bold text-warning-legible">
@@ -288,7 +288,7 @@ export function NoticeLine({
             type="button"
             aria-label="Hide notice"
             onClick={handleDismiss}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-background/60 hover:text-foreground max-md:min-h-touch max-md:min-w-touch md:h-6 md:w-6 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] text-muted-foreground hover:bg-background/60 hover:text-foreground max-md:min-h-touch max-md:min-w-touch md:h-6 md:w-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
             <X size={14} aria-hidden="true" />
           </button>
@@ -413,7 +413,7 @@ export function Expander({
           aria-controls={id}
           aria-label={typeof title === 'string' && title.trim() ? title : 'Toggle details'}
           onClick={toggle}
-          className="inline-flex min-h-[28px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-[36px]"
+          className="inline-flex min-h-[28px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-[36px]"
         >
           {title}
           <span
@@ -445,7 +445,7 @@ export function Expander({
         aria-expanded={isOpen}
         aria-controls={id}
         onClick={toggle}
-        className="flex w-full min-h-touch items-center justify-between gap-3 py-2 text-left type-body font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+        className="flex w-full min-h-touch items-center justify-between gap-3 py-2 text-left type-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       >
         <span>{title}</span>
         <ChevronDown

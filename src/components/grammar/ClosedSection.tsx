@@ -10,7 +10,7 @@
  * `hideTitle`: the section's row is its visible heading, the block keeps its name for a screen reader.
  */
 import * as React from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Heading, HeadingLevelBelow, useHeadingLevel } from './headingLevel'
 
@@ -54,14 +54,13 @@ export interface ClosedSectionProps {
 
 /** The site's expander icon at the right of an opening row; it turns over when open (decision 43). */
 export function ExpanderIcon({ open }: { open: boolean }) {
+  const Icon = open ? Minus : Plus
   return (
-    <ChevronDown
-      size={18}
+    <Icon
+      size={16}
+      strokeWidth={1.75}
       aria-hidden="true"
-      className={cn(
-        'shrink-0 text-primary-legible transition-transform motion-reduce:transition-none',
-        open && 'rotate-180'
-      )}
+      className="shrink-0 text-primary-legible"
     />
   )
 }
@@ -115,7 +114,7 @@ export function ClosedSection({
       data-closed-section={id}
       data-ladder-level={ladderLevel}
       data-open={open ? 'true' : 'false'}
-      className={cn('scroll-mt-20 rounded-2xl border-2 border-ink bg-card', className)}
+      className={cn('scroll-mt-20 border-t border-border bg-transparent', className)}
     >
       <Heading className="m-0">
         {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
@@ -126,15 +125,12 @@ export function ClosedSection({
           aria-controls={panelId}
           onClick={toggle}
           className={cn(
-            'flex min-h-touch w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left transition-colors hover:bg-muted-strong/60 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
-            open && 'rounded-b-none bg-highlight'
+            'flex min-h-touch w-full items-center gap-3 px-1 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+            open && 'bg-transparent'
           )}
         >
           {ladderLevel && (
-            <span
-              aria-hidden="true"
-              className="type-eyebrow shrink-0 rounded-full border border-border px-2 py-0.5 text-heading"
-            >
+            <span aria-hidden="true" className="type-eyebrow shrink-0 text-muted-foreground">
               {/* eslint-disable-next-line security/detect-object-injection -- ladderLevel is a typed union */}
               {LADDER_LABELS[ladderLevel]}
             </span>
@@ -148,7 +144,7 @@ export function ClosedSection({
           {count !== undefined && (
             <span
               data-closed-count
-              className="type-chip shrink-0 whitespace-nowrap rounded-full border-[1.5px] border-chip-info-border bg-chip-info-bg px-2.5 py-0.5 text-chip-info-fg"
+              className="font-mono text-xs shrink-0 whitespace-nowrap tabular-nums text-muted-foreground"
             >
               {typeof count === 'number' ? count.toLocaleString('en-GB') : count}
             </span>
@@ -160,7 +156,7 @@ export function ClosedSection({
         id={panelId}
         hidden={!open}
         data-print-open={printOpen ? 'flex' : undefined}
-        className="flex flex-col gap-3 px-4 pb-4 pt-3"
+        className="flex flex-col gap-3 px-1 pb-5 pt-2"
       >
         {mounted && <HeadingLevelBelow level={level}>{children}</HeadingLevelBelow>}
       </div>

@@ -95,7 +95,7 @@ export const WhereToStartContent: React.FC = () => {
           >
             ‹ Back to all paths
           </RoleButton>
-          <div className="flex flex-col gap-2 rounded-2xl border-2 border-ink bg-card p-3">
+          <div className="flex flex-col gap-2 rounded-[6px] border border-border bg-card p-3">
             <Heading
               ref={answerHeading}
               tabIndex={-1}

@@ -87,11 +87,13 @@ function MobileHomeSkipped({ onOpenRoleSwitch }: { onOpenRoleSwitch: () => void 
       <ListPage
         header={
           <PageHeader
+            eyebrow="PQC TODAY · INDEPENDENT REFERENCE"
             title="Post-quantum cryptography, explained and provable"
+            editorialQuestion="Who's asking?"
             titleClassName="type-hero"
             decision={PILOT_HOME.decision}
             takeaway={PILOT_HOME.takeaway}
-            summary="You're seeing everything, unfiltered. Pick a role any time to get a board tuned to what you need."
+            summary="Browse every directory and lab directly, or choose your role to tailor recommendations."
             actions={
               <RoleButton emphasis="primary" onClick={onOpenRoleSwitch}>
                 Pick a role

@@ -405,7 +405,11 @@ export const ReportContent: React.FC<AssessReportProps> = ({
 
                     {/* Persona verdict (redesign) — re-leads the result for the active role,
                       above the "Do this first" hero. */}
-                    <ReportVerdictBlock persona={selectedPersona} result={result} />
+                    <ReportVerdictBlock
+                      persona={selectedPersona}
+                      result={result}
+                      sample={sharedView?.sample}
+                    />
 
                     {/* Fast-track upgrade nudge (redesign) — quick assessments only; ties the
                       locked sections to one clear unlock path. Suppressed on shared/example

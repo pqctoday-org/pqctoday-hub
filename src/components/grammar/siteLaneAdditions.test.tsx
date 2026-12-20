@@ -74,7 +74,7 @@ describe('PageHeader level', () => {
 describe('roleButtonClass', () => {
   it('gives a link the look of a role button', () => {
     expect(roleButtonClass('primary')).toContain('bg-primary')
-    expect(roleButtonClass()).toContain('border-ink')
+    expect(roleButtonClass()).toContain('border-border')
     expect(roleButtonClass('quiet', true)).toContain('min-h-[36px]')
   })
 
@@ -88,16 +88,16 @@ describe('roleButtonClass', () => {
       }
     }
     const quiet = words(roleButtonClass('quiet'))
-    expect(quiet).toContain('px-1.5')
-    expect(quiet).not.toContain('px-5')
+    expect(quiet).toContain('px-2')
+    expect(quiet).not.toContain('px-4')
     const quietDense = words(roleButtonClass('quiet', true))
-    expect(quietDense).toContain('px-1.5')
-    expect(quietDense).not.toContain('px-3.5')
+    expect(quietDense).toContain('px-2')
+    expect(quietDense).not.toContain('px-3')
     // The merge keeps the whole focus ring (width, offset, colour, style are separate groups).
     for (const role of ['primary', 'secondary', 'quiet'] as const) {
       expect(words(roleButtonClass(role))).toEqual(
         expect.arrayContaining([
-          'focus-visible:outline-3',
+          'focus-visible:outline-2',
           'focus-visible:outline-offset-2',
           'focus-visible:outline-ring',
           'focus-visible:outline-solid',

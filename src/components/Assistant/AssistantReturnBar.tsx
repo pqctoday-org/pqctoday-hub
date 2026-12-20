@@ -100,7 +100,7 @@ export function AssistantReturnBar() {
       <div
         role="navigation"
         aria-label="Return"
-        className="fixed left-4 z-return-bar flex items-center rounded-full border-2 border-ink bg-highlight px-1 text-sm text-heading shadow-lg print:hidden"
+        className="fixed left-4 z-return-bar flex items-center rounded-[6px] border border-highlight-border bg-highlight px-1 text-sm text-heading shadow-md print:hidden"
         style={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
       >
         {button}

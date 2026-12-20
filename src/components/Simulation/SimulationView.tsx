@@ -521,7 +521,6 @@ export function SimulationView() {
     difficulty,
     setDifficulty,
     restartWithDifficulty,
-    tourSeen,
     markTourSeen,
     runCompleteSeen,
     markRunComplete,
@@ -1458,6 +1457,7 @@ export function SimulationView() {
   // see the plan's rev. 3 notes). Persona/phase-context only pick which card
   // opens visually emphasized.
   const [playModalOpen, setPlayModalOpen] = useState(false)
+  const [startTourChooserOpen, setStartTourChooserOpen] = useState(false)
   // Deep-link directly to the "Choose how to play" modal (?play=menu) so a
   // shared link lets the recipient pick the right run length right away,
   // loading the sample organization automatically when no run is active yet.
@@ -2457,30 +2457,52 @@ export function SimulationView() {
       <div className="fixed inset-0 flex flex-col bg-background text-foreground">
         <SimulationStartBar onExit={() => autoRunPlayer.stop()} />
         <SimNotice notice={simNotice} onDismiss={dismissNotice} />
-        <SimStartScreen
-          persona={selectedPersona}
-          phaseCount={LIFECYCLE.length}
-          introMinutes={Math.round(landingMinutes.intro)}
-          overviewMinutes={Math.round(landingMinutes.walkthrough)}
-          hasReport={hasReport}
-          onPlaySample={loadSampleOrg}
-          onWatch={() => {
-            loadSampleOrg()
-            setPlayModalOpen(true)
-          }}
-          onImport={() => importFileRef.current?.click()}
-          fileInput={
-            <input
-              ref={importFileRef}
-              type="file"
-              accept="application/json,.json"
-              aria-label="Saved simulation file"
-              onChange={onImportFile}
-              className="hidden"
-              aria-hidden="true"
+        {startTourChooserOpen ? (
+          <main
+            className="flex min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:p-6"
+            data-testid="sim-start-tour-chooser"
+          >
+            <SimPlayChoiceModal
+              inline
+              onClose={() => setStartTourChooserOpen(false)}
+              onInteractive={() => {
+                setStartTourChooserOpen(false)
+                loadSampleOrg()
+              }}
+              onStart={(choice, phase) => {
+                setStartTourChooserOpen(false)
+                loadSampleOrg()
+                startFromModal(choice, phase)
+              }}
+              defaultCard={defaultCard}
+              defaultPhase={defaultPhase}
+              sectorLabel={sectorOpt.label}
+              inputSource={ownAssessment ? 'assessment' : 'sample'}
             />
-          }
-        />
+          </main>
+        ) : (
+          <SimStartScreen
+            persona={selectedPersona}
+            phaseCount={LIFECYCLE.length}
+            introMinutes={Math.round(landingMinutes.intro)}
+            overviewMinutes={Math.round(landingMinutes.walkthrough)}
+            hasReport={hasReport}
+            onPlaySample={loadSampleOrg}
+            onWatch={() => setStartTourChooserOpen(true)}
+            onImport={() => importFileRef.current?.click()}
+            fileInput={
+              <input
+                ref={importFileRef}
+                type="file"
+                accept="application/json,.json"
+                aria-label="Saved simulation file"
+                onChange={onImportFile}
+                className="hidden"
+                aria-hidden="true"
+              />
+            }
+          />
+        )}
         {importConfirmation}
       </div>
     )
@@ -3895,7 +3917,7 @@ export function SimulationView() {
                 <div
                   role="menu"
                   aria-label="Choose simulation seat"
-                  className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border-2 border-ink bg-card p-1.5 text-left text-foreground shadow-lg"
+                  className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-[6px] border border-border bg-card p-1.5 text-left text-foreground shadow-md"
                 >
                   {SEATS.map((s) => {
                     const ownedNames = LIFECYCLE.filter((p) =>
@@ -3947,7 +3969,7 @@ export function SimulationView() {
                 <div
                   role="menu"
                   aria-label="Choose simulation difficulty"
-                  className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border-2 border-ink bg-card p-1.5 text-left text-foreground shadow-lg"
+                  className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-[6px] border border-border bg-card p-1.5 text-left text-foreground shadow-md"
                 >
                   {DIFF_ORDER.map((d) => {
                     const active = d === difficulty
@@ -6330,17 +6352,14 @@ export function SimulationView() {
             below) even though there was a real board on screen to use them.
             `!isPhone` is a no-op at real desktop widths (both are
             always false there), so this changes nothing above 768px. */}
-        {!isPhone &&
-          !playModalOpen &&
-          ((!tourSeen && !autoRunPlayer.running && searchParams.get('run') !== 'exec') ||
-            tourOpen) && (
-            <SimTour
-              onClose={() => {
-                markTourSeen()
-                setTourOpen(false)
-              }}
-            />
-          )}
+        {!isPhone && !playModalOpen && tourOpen && (
+          <SimTour
+            onClose={() => {
+              markTourSeen()
+              setTourOpen(false)
+            }}
+          />
+        )}
         {/* mobile-ux-layer (WS-A1; WS-6): this instance lives inside the
             desktop-only `hidden md:flex` wrapper, so it's invisible below
             768px. Guarded on `!isPhone` (see SimTour above for why

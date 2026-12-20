@@ -38,7 +38,7 @@ export function StepBar({ steps, currentId, onSelect, label = 'Steps', className
                 className={cn(
                   chipVariants({ interactive: true }),
                   'min-h-touch px-4 text-sm',
-                  current && 'bg-highlight text-heading border-[3px] border-ink'
+                  current && 'bg-highlight text-heading border border-highlight-border'
                 )}
               >
                 {step.completed ? (

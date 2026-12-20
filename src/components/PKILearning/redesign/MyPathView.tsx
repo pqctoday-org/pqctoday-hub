@@ -27,6 +27,7 @@ import {
   type PersonaId,
 } from '@/data/learningPersonas'
 import { PERSONA_FIRST_STEP } from '@/data/personaConfig'
+import { LearnStartResumeBar } from './LearnStartResumeBar'
 import { moduleRichRow } from '../moduleRowParts'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -434,9 +435,9 @@ export const MyPathView = ({
       notice={notice}
       tabs={frame.tabs}
       filters={frame.lensRow}
-      tiles={frame.isPhone ? undefined : progressTiles}
       main={
         <>
+          <LearnStartResumeBar personaId={personaId} />
           <BlockFrame
             title="Your path"
             aside="the five stages"
@@ -516,7 +517,20 @@ export const MyPathView = ({
           ownToolsStep={PILOT_LEARN.nextAction.ownToolsStep}
         />
       }
-      sections={sections}
+      sections={[
+        ...(progressTiles
+          ? [
+              {
+                id: 'detailed-progress',
+                title: 'Detailed progress',
+                summary: 'Completed, remaining, and checkpoint totals on this path',
+                count: `${dialProgress.doneModules} done`,
+                content: progressTiles,
+              },
+            ]
+          : []),
+        ...sections,
+      ]}
     />
   )
 }

@@ -37,6 +37,10 @@ import { RoleToolsRow } from './RoleToolsRow'
 import { boardRelatedLinks } from '@/data/boardRelatedLinks'
 import { DeveloperPythonEntry } from './DeveloperPythonEntry'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { useRightPanelStore } from '@/store/useRightPanelStore'
+import { useAssistantSessionStore } from '@/store/useAssistantSessionStore'
+import { useChatStore } from '@/store/useChatStore'
+import { RoleOpticGraphic } from '@/components/Landing/RoleOpticGraphic'
 import { REGION_LABELS } from '@/data/regionIndustryOptions'
 import {
   logRoleBoardVariantSelected,
@@ -627,69 +631,174 @@ export function PersonaBoardView({
 
   // eslint-disable-next-line security/detect-object-injection -- personaId is a typed PersonaId
   const roleCopy = PILOT_ROLE_BOARDS[personaId]
+  const assistantTurns = useAssistantSessionStore((s) => s.turns)
+  const latestTurn = assistantTurns.length > 0 ? assistantTurns[assistantTurns.length - 1] : null
+  const defaultAssistantQuestion: Record<PersonaId, string> = {
+    executive: 'Which systems carry harvest-now, decrypt-later risk?',
+    grc: 'Which PQC deadlines apply to our compliance frameworks?',
+    developer: 'Which key can I share in hybrid ML-KEM + X25519?',
+    architect: 'How do hybrid certificates affect TLS handshake size?',
+    ops: 'Which HSM firmware versions support ML-KEM and ML-DSA?',
+    researcher: 'How do FIPS 203, 204 and 205 security categories map?',
+    'cert-engineer': 'Which ACVP test groups validate ML-DSA-65 sigVer?',
+    curious: 'Why do quantum computers break RSA but not lattice keys?',
+  }
+  // eslint-disable-next-line security/detect-object-injection -- personaId is a typed PersonaId
+  const threadQuestion = latestTurn?.question ?? defaultAssistantQuestion[personaId]
 
   return (
     <div data-testid={decision ? 'exec-decision-mode' : undefined}>
       <ListPage
         header={
-          <PageHeader
-            eyebrow={`Home · ${persona.label}`}
-            title={board.headline}
-            titleClassName="page-title"
-            decision={roleCopy?.decision}
-            takeaway={roleCopy?.takeaway}
-            summary={phone || roleCopy ? undefined : board.sub}
-            count={phone ? undefined : { value: variants.length, unit: 'steps for your role' }}
-            forYou={
-              !phone && forYou
-                ? {
-                    ...forYou,
-                    role: roleAndRegion,
-                  }
-                : undefined
-            }
-            actions={phone ? undefined : stepEvidence}
-          />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.85fr)] lg:items-center">
+            <PageHeader
+              eyebrow={`${persona.label} · ${persona.subtitle}`}
+              title={board.headline}
+              titleClassName="page-title"
+              decision={roleCopy?.decision}
+              takeaway={roleCopy?.takeaway}
+              summary={phone || roleCopy ? undefined : board.sub}
+              count={phone ? undefined : { value: variants.length, unit: 'steps for your role' }}
+              forYou={
+                !phone && forYou
+                  ? {
+                      ...forYou,
+                      role: roleAndRegion,
+                    }
+                  : undefined
+              }
+              actions={phone ? undefined : stepEvidence}
+            />
+            <div className="max-md:hidden flex justify-end">
+              <RoleOpticGraphic personaId={personaId} className="max-w-[360px]" />
+            </div>
+          </div>
         }
         notice={notice}
         filters={stepChoice}
         main={
-          nextStep ?? (
-            <div className="flex flex-col gap-3" data-testid="step-action-panel">
-              {board.sub && <p className="type-body text-muted-foreground">{board.sub}</p>}
-              <NextAction
-                hubStep={{
-                  label: board.ctaPrimary,
-                  onClick: () => {
-                    logRoleBoardCtaClick(
-                      personaId,
-                      active.id,
-                      'cta_primary_href',
-                      board.ctaPrimaryHref
-                    )
-                    navigate(board.ctaPrimaryHref)
-                  },
-                }}
-                secondaryStep={
-                  board.ctaSecondary && board.ctaSecondaryHref
-                    ? {
-                        label: board.ctaSecondary,
-                        onClick: () => {
-                          logRoleBoardCtaClick(
-                            personaId,
-                            active.id,
-                            'cta_secondary_href',
-                            board.ctaSecondaryHref
-                          )
-                          navigate(board.ctaSecondaryHref)
-                        },
-                      }
-                    : undefined
-                }
-                ownToolsStep={roleCopy?.ownToolsStep ?? ''}
-              />
-            </div>
-          )
+          <div className="flex flex-col gap-6">
+            {/* Editorial returning continuity block (Wave Equator Home-Light) */}
+            <section
+              aria-label="Continue where you left off"
+              className="border-t border-border pt-5"
+            >
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+                <h2 className="type-editorial text-foreground">Continue where you left off</h2>
+                <Link
+                  to="/learn?mode=journey&jview=my-work"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-legible hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                >
+                  <span>My Work</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 border-l-[3px] border-l-primary bg-muted/60 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:divide-x md:divide-border">
+                <div className="p-5">
+                  {nextStep ?? (
+                    <div className="flex flex-col gap-3" data-testid="step-action-panel">
+                      <p className="type-eyebrow">
+                        {phaseLabel(active.phaseId) ?? `Active focus · ${persona.label}`}
+                      </p>
+                      {board.sub && <p className="type-body text-foreground">{board.sub}</p>}
+                      <NextAction
+                        className="border-y-0 py-1"
+                        hubStep={{
+                          label: board.ctaPrimary,
+                          onClick: () => {
+                            logRoleBoardCtaClick(
+                              personaId,
+                              active.id,
+                              'cta_primary_href',
+                              board.ctaPrimaryHref
+                            )
+                            navigate(board.ctaPrimaryHref)
+                          },
+                        }}
+                        secondaryStep={
+                          board.ctaSecondary && board.ctaSecondaryHref
+                            ? {
+                                label: board.ctaSecondary,
+                                onClick: () => {
+                                  logRoleBoardCtaClick(
+                                    personaId,
+                                    active.id,
+                                    'cta_secondary_href',
+                                    board.ctaSecondaryHref
+                                  )
+                                  navigate(board.ctaSecondaryHref)
+                                },
+                              }
+                            : undefined
+                        }
+                        ownToolsStep={roleCopy?.ownToolsStep ?? ''}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col justify-between border-t border-border p-5 md:border-t-0">
+                  <div>
+                    <p className="type-eyebrow">Assistant thread</p>
+                    <p className="mt-1.5 text-base font-bold text-foreground">
+                      {latestTurn ? 'Active session' : 'Role essentials'}
+                    </p>
+                    <p className="mt-1 font-serif italic text-base leading-snug text-foreground">
+                      {threadQuestion}
+                    </p>
+                  </div>
+                  <div className="mt-4">
+                    {/* eslint-disable-next-line no-restricted-syntax -- inline editorial text link action inside resume strip */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!latestTurn) {
+                          useChatStore.getState().setPendingQuestion(threadQuestion)
+                        }
+                        useRightPanelStore.getState().open('chat')
+                      }}
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-primary-legible hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                    >
+                      <span>{latestTurn ? 'Resume conversation' : 'Ask in Assistant'}</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Swiss 1px-ruled direct action rows ("Choose what you want to do") */}
+            {relatedLinks.length > 0 && (
+              <section aria-label="Choose what you want to do">
+                <h2 className="type-section-title mb-2 text-foreground">
+                  Choose what you want to do
+                </h2>
+                <ul className="flex flex-col border-t border-border">
+                  {relatedLinks.slice(0, 4).map((l) => (
+                    <li key={l.to} className="border-b border-border">
+                      <Link
+                        to={l.to}
+                        className="grid min-h-[48px] grid-cols-[9rem_minmax(0,1fr)_auto] items-center gap-3 px-1 py-2.5 transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-sm:grid-cols-[minmax(0,1fr)_auto]"
+                      >
+                        <span className="type-eyebrow max-sm:hidden">
+                          {l.kind === 'module'
+                            ? 'Learn'
+                            : l.kind === 'business'
+                              ? 'Business tools'
+                              : 'Playground'}
+                        </span>
+                        <span className="type-body font-bold text-primary-legible">{l.name}</span>
+                        <span aria-hidden="true" className="text-primary-legible">
+                          →
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
         }
         sections={sections}
       />

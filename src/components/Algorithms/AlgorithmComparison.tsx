@@ -420,20 +420,26 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       className: 'w-[5.5rem]',
       phone: 'status',
       render: (r) => {
-        // A row with several paths shows each distinct status its paths carry.
+        // Group header row: show one status only when all candidate paths share it; otherwise
+        // defer per-candidate status to the expanded rows so no row carries conflicting statuses.
         if (r.kids) {
           const tiers = Array.from(
             new Map(r.kids.filter((k) => k.t.status).map((k) => [k.t.statusTier, k.t])).values()
           )
-          return (
-            <span className="hidden flex-col items-start gap-1 md:flex">
-              {tiers.map((t) => (
+          if (tiers.length === 1) {
+            const single = tiers[0]
+            return (
+              <span className="hidden flex-col items-start gap-1 md:flex">
                 <Chip
-                  key={t.statusTier}
-                  {...tierChip(t.statusTier)}
-                  title={`Catalogue status: ${t.status}`}
+                  {...tierChip(single.statusTier)}
+                  title={`Catalogue status: ${single.status}`}
                 />
-              ))}
+              </span>
+            )
+          }
+          return (
+            <span className="hidden type-small text-muted-foreground md:inline">
+              Per path ({r.kids.length})
             </span>
           )
         }

@@ -107,7 +107,7 @@ function Hit({
         onClick={() => onOpen(tag)}
         className={cn(
           cls,
-          'focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-ring'
+          'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring'
         )}
       />
     )
@@ -155,7 +155,7 @@ export function LanesChart({
           {/* Desktop and tablet: the chart, one line per row, years across. */}
           <div className="overflow-x-auto max-md:hidden" data-dated-chart>
             <div className="min-w-[720px]">
-              <div className="flex items-end border-b-2 border-ink pb-1">
+              <div className="flex items-end border-b border-border pb-1">
                 <span className="type-eyebrow w-[250px] shrink-0 pr-3">{rowWord}</span>
                 <div className="relative h-4 flex-1">
                   {ticks.map((y) => (
@@ -232,7 +232,7 @@ export function LanesChart({
                         current={!!openTag && m.tag === openTag}
                         data={{ 'data-mark': m.id }}
                         style={{ left: `${edge(m.year) + width(0.5)}%` }}
-                        className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-primary"
+                        className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-border bg-primary"
                       />
                     ))}
                     <span
@@ -268,7 +268,7 @@ export function LanesChart({
                 <li
                   key={row.id}
                   data-dated-row={row.id}
-                  className="flex items-center overflow-hidden rounded-2xl border-2 border-ink bg-card"
+                  className="flex items-center overflow-hidden rounded-[6px] border border-border bg-card"
                 >
                   <div className="min-w-0 flex-1">
                     {onSelectRow ? (
@@ -278,7 +278,7 @@ export function LanesChart({
                         onClick={() => onSelectRow(row.id)}
                         className={cn(
                           rowClass,
-                          'focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring focus-visible:outline-solid'
+                          'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring focus-visible:outline-solid'
                         )}
                       >
                         {inner}

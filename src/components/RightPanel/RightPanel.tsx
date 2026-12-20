@@ -5,12 +5,17 @@ import FocusLock from 'react-focus-lock'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
+import { selectEffectiveRailCompact, useShellChromeStore } from '@/store/useShellChromeStore'
 import { useWorkshopStore, isWorkshopPinning } from '@/store/useWorkshopStore'
 import { useEmbedState } from '@/embed/EmbedProvider'
 import { AssistantConversation } from '../Assistant/AssistantConversation'
 import { RecordReturnBar } from '../grammar/RecordReturnBar'
 import { COPY } from '../Assistant/copy'
-import { useAssistantDrawerWidth, useAssistantLayout } from '../Assistant/useAssistantLayout'
+import {
+  useAssistantDockPosition,
+  useAssistantDrawerWidth,
+  useAssistantLayout,
+} from '../Assistant/useAssistantLayout'
 import { currentRecordViewer, usePageModal, useRecordViewer } from '../Assistant/usePageModal'
 import { AssistantResizeHandle } from './AssistantResizeHandle'
 import { PanelHeader } from './PanelHeader'
@@ -50,6 +55,13 @@ export const RightPanel: React.FC = () => {
   const layout = useAssistantLayout()
   const sheet = layout === 'sheet'
   const drawerWidth = useAssistantDrawerWidth()
+  const dockPosition = useAssistantDockPosition(layout, activeTab)
+  const isBottomWorkbench = !sheet && activeTab === 'chat' && dockPosition === 'bottom'
+  const railCompact = useShellChromeStore(selectEffectiveRailCompact)
+  const focusMode = useShellChromeStore((s) => s.focusMode)
+  const bottomHeight = useShellChromeStore((s) => s.assistantBottomHeight)
+  const setBottomHeight = useShellChromeStore((s) => s.setAssistantBottomHeight)
+  const setDockPreference = useShellChromeStore((s) => s.setAssistantDockPreference)
   // A dialog the page opens (a record's detail drawer, say) is the learner's focus: while one is
   // open the docked drawer steps behind it, so the record is fully visible and usable. The drawer
   // comes back, with its answer, when the dialog closes or "Back to your answer" is used.
@@ -110,22 +122,42 @@ export const RightPanel: React.FC = () => {
   // A drawer without a focus lock still returns focus: to the top bar button of the view that was
   // showing (so Escape on Glossary lands on Glossary), else to what opened it.
   // Captured while rendering, before the drawer's own content moves focus into its input.
-  const [opener] = useState<Element | null>(() =>
+  // Restore prior Focus Mode and keyboard focus whenever the drawer closes (`isOpen: true -> false`),
+  // as well as on unmount.
+  const openerRef = useRef<Element | null>(
     typeof document === 'undefined' ? null : document.activeElement
   )
+  const preOpenFocusModeRef = useRef<boolean>(focusMode)
+  const wasOpenRef = useRef<boolean>(isOpen)
   const tabRef = useRef(activeTab)
   useEffect(() => {
     tabRef.current = activeTab
   }, [activeTab])
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current) {
+      openerRef.current = typeof document === 'undefined' ? null : document.activeElement
+      preOpenFocusModeRef.current = useShellChromeStore.getState().focusMode
+    } else if (!isOpen && wasOpenRef.current) {
+      if (useShellChromeStore.getState().focusMode !== preOpenFocusModeRef.current) {
+        useShellChromeStore.getState().setFocusMode(preOpenFocusModeRef.current)
+      }
+      const button = document.querySelector<HTMLElement>(`[data-drawer-toggle="${tabRef.current}"]`)
+      const target = button?.isConnected ? button : openerRef.current
+      if (target instanceof HTMLElement && target.isConnected && target !== document.body) {
+        target.focus()
+      }
+    }
+    wasOpenRef.current = isOpen
+  }, [isOpen])
   useEffect(
     () => () => {
       const button = document.querySelector<HTMLElement>(`[data-drawer-toggle="${tabRef.current}"]`)
-      const target = button?.isConnected ? button : opener
+      const target = button?.isConnected ? button : openerRef.current
       if (target instanceof HTMLElement && target.isConnected && target !== document.body) {
         target.focus()
       }
     },
-    [opener]
+    []
   )
 
   // A region beside the page for docked Assistant; a non-modal dialog for top-bar overlay tabs
@@ -152,29 +184,70 @@ export const RightPanel: React.FC = () => {
   // The chat and the other drawer views share the learner's width; the workshop keeps its own.
   const widthClass = sheet
     ? 'w-full'
-    : activeTab === 'workshop'
-      ? 'sm:w-[40vw] sm:min-w-[360px]'
-      : ''
-  const widthStyle = !sheet && activeTab !== 'workshop' ? { width: drawerWidth } : undefined
+    : isBottomWorkbench
+      ? focusMode || embedState.isEmbedded
+        ? 'left-0 right-0'
+        : railCompact
+          ? 'left-0 lg:left-[68px] right-0'
+          : 'left-0 lg:left-[220px] right-0'
+      : activeTab === 'workshop'
+        ? 'sm:w-[40vw] sm:min-w-[360px]'
+        : ''
+  const panelStyle = isBottomWorkbench
+    ? { height: bottomHeight }
+    : !sheet && activeTab !== 'workshop'
+      ? { width: drawerWidth }
+      : undefined
+
+  const startBottomResize = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    const startY = e.clientY
+    const startH = bottomHeight
+    const onMove = (ev: PointerEvent) => {
+      setBottomHeight(startH + (startY - ev.clientY))
+    }
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+  }
 
   return (
     <AnimatePresence>
       {isOpen && (
         <FocusLock disabled={modeless} returnFocus={!modeless}>
           <motion.div
-            initial={{ opacity: 0, x: '100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className={`fixed top-0 right-0 bottom-0 ${sheet ? 'z-dialog' : stepBehind ? 'z-panel-behind' : 'z-panel'} bg-background shadow-2xl flex flex-col overflow-hidden print:hidden border-l border-border ${sheet ? '' : 'rounded-l-xl'} ${widthClass}`}
+            initial={isBottomWorkbench ? { opacity: 0, y: '100%' } : { opacity: 0, x: '100%' }}
+            animate={isBottomWorkbench ? { opacity: 1, y: 0 } : { opacity: 1, x: 0 }}
+            exit={isBottomWorkbench ? { opacity: 0, y: '100%' } : { opacity: 0, x: '100%' }}
+            transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+            className={`fixed ${
+              isBottomWorkbench
+                ? 'bottom-0 border-t border-border'
+                : `${!sheet && !embedState.isEmbedded ? 'top-14' : 'top-0'} right-0 bottom-0 border-l border-border`
+            } ${sheet ? 'z-dialog' : stepBehind ? 'z-panel-behind' : 'z-panel'} bg-card flex flex-col overflow-hidden print:hidden ${widthClass}`}
             role={isDialog ? 'dialog' : 'region'}
             aria-modal={isModal ? true : isDialog ? (modeless ? false : undefined) : undefined}
             aria-labelledby={titleId}
             data-assistant-layout={layout}
-            style={widthStyle}
+            data-assistant-dock={isBottomWorkbench ? 'bottom' : 'side'}
+            style={panelStyle}
             onClick={(e) => e.stopPropagation()}
           >
-            {!sheet && activeTab !== 'workshop' && (
+            {isBottomWorkbench && (
+              <div
+                onPointerDown={startBottomResize}
+                role="separator"
+                aria-orientation="horizontal"
+                aria-label="Resize bottom Assistant height"
+                className="flex h-3 w-full cursor-ns-resize items-center justify-center hover:bg-muted/60"
+              >
+                <span className="h-1 w-10 rounded-full bg-muted-foreground/40" />
+              </div>
+            )}
+            {!sheet && !isBottomWorkbench && activeTab !== 'workshop' && (
               <AssistantResizeHandle label={COPY.resizeDrawer(title)} />
             )}
             <PanelHeader
@@ -183,6 +256,12 @@ export const RightPanel: React.FC = () => {
               activeTab={activeTab}
               onClose={workshopActive ? undefined : close}
               docked={!sheet}
+              dockPosition={dockPosition}
+              onToggleDock={
+                !sheet && activeTab === 'chat'
+                  ? () => setDockPreference(dockPosition === 'bottom' ? 'side' : 'bottom')
+                  : undefined
+              }
             />
             <div className="flex min-h-0 flex-1 flex-col">
               {activeTab === 'chat' && <RecordReturnBar />}

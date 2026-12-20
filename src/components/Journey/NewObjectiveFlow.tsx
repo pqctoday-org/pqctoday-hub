@@ -249,7 +249,7 @@ export function NewObjectiveFlow({ onCreated, onCancel, initialGoal = '' }: NewO
           )}
 
           {failedWith ? (
-            <div role="alert" className="space-y-2 rounded-2xl border-2 border-ink bg-card p-3">
+            <div role="alert" className="space-y-2 rounded-[6px] border border-border bg-card p-3">
               <p className="text-sm font-bold text-heading">Your objective was not saved.</p>
               <p className="text-sm">
                 Your goal and this preview are still here. Nothing was lost. Try again, or keep the

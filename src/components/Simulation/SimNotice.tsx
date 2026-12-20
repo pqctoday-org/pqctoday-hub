@@ -56,7 +56,7 @@ export function SimNotice({
       data-testid="sim-notice"
       className={
         floating
-          ? 'fixed inset-x-3 top-[calc(0.5rem+env(safe-area-inset-top,0px))] z-[110] mx-auto flex max-w-[600px] items-center justify-between gap-2 rounded-lg border-2 border-ink bg-card py-1 pl-3 pr-1 text-left text-foreground shadow-lg'
+          ? 'fixed inset-x-3 top-[calc(0.5rem+env(safe-area-inset-top,0px))] z-[110] mx-auto flex max-w-[600px] items-center justify-between gap-2 rounded-[6px] border border-border bg-card py-1 pl-3 pr-1 text-left text-foreground shadow-md'
           : 'flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-4 py-2'
       }
     >

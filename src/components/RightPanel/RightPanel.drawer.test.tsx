@@ -41,8 +41,8 @@ describe('drawer on the default path', () => {
     const region = screen.getByRole('region', { name: 'Assistant' })
     expect(region).toHaveAttribute('data-assistant-layout', 'docked')
     expect(region).not.toHaveAttribute('aria-modal', 'true')
-    // the window is 1024 px wide here, so the automatic width is the narrower one
-    expect(region).toHaveStyle({ width: '400px' })
+    // the window is 1024 px wide here, so the automatic width is the 380 px laptop default
+    expect(region).toHaveStyle({ width: '380px' })
     expect(screen.queryByRole('tab')).toBeNull()
     expect(screen.queryByRole('button', { name: /expand|shrink|minimi[sz]e/i })).toBeNull()
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()

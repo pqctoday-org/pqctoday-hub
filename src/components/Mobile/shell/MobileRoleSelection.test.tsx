@@ -26,9 +26,13 @@ describe('MobileRoleSelection — first run', () => {
     }
   })
 
-  it('picking a role sets the persona and marks the picker seen', () => {
+  it('picking a role previews it first and commits on Use this role', () => {
     render(<MobileRoleSelection variant="firstRun" />)
     fireEvent.click(screen.getByRole('button', { name: /Executive \/ Business Leader/ }))
+    expect(usePersonaStore.getState().selectedPersona).toBeNull()
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /Use this role — Executive \/ Business Leader/ })[0]
+    )
     expect(usePersonaStore.getState().selectedPersona).toBe('executive')
     expect(usePersonaStore.getState().hasSeenPersonaPicker).toBe(true)
   })
@@ -54,10 +58,13 @@ describe('MobileRoleSelection — later switching', () => {
     expect(screen.getByText('Executive / Business Leader')).toBeInTheDocument()
   })
 
-  it('picking a role sets the persona and closes the sheet', () => {
+  it('picking a role previews and commits on Use this role, closing the sheet', () => {
     const onClose = vi.fn()
     render(<MobileRoleSelection variant="switch" open onClose={onClose} />)
     fireEvent.click(screen.getByRole('button', { name: /Developer/ }))
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /Use this role — Developer \/ Engineer/ })[0]
+    )
     expect(usePersonaStore.getState().selectedPersona).toBe('developer')
     expect(onClose).toHaveBeenCalledTimes(1)
   })

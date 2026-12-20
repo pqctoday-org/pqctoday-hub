@@ -10,7 +10,7 @@ import { SegmentedControl } from './SegmentedControl'
 
 /** The view-tool look: muted, thin-bordered, 30 px high (44 px on a phone). */
 export const VIEW_TOOL_CLASS =
-  'inline-flex h-auto min-h-[30px] items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-[12px] font-bold text-fg2 transition-colors hover:bg-muted-strong focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch max-md:min-w-touch'
+  'inline-flex h-auto min-h-[30px] items-center gap-1.5 rounded-[6px] border border-border bg-muted px-3 py-1 text-[12px] font-semibold text-fg2 transition-colors hover:bg-muted-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch max-md:min-w-touch'
 
 export interface ViewSwitchProps<T extends string> {
   options: { value: T; label: string }[]

@@ -8,6 +8,7 @@ interface ThemeState {
   theme: Theme
   hasSetPreference: boolean
   setTheme: (theme: Theme) => void
+  resetToSystem: () => void
 }
 
 export const useThemeStore = create<ThemeState>()(
@@ -16,6 +17,7 @@ export const useThemeStore = create<ThemeState>()(
       theme: 'light', // Only used once `hasSetPreference` is true; until then the device's colour scheme applies (useTheme)
       hasSetPreference: false,
       setTheme: (theme) => set({ theme, hasSetPreference: true }),
+      resetToSystem: () => set({ hasSetPreference: false }),
     }),
     {
       name: 'theme-storage-v1',

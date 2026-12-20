@@ -585,6 +585,7 @@ export function BusinessCenterView() {
   // The architect's pack is the Assets zone's own content; in another zone it follows the zone.
   const visibleZones = allZones ? CSWP39_ZONE_ORDER : [effectiveOpenZone]
   const packInZone = selectedPersona === 'architect' && visibleZones.includes('assets')
+  const firstNextAction = metrics.actionItems[0]
   const overviewTiles = [
     { id: 'artifacts', label: 'Artifacts created', value: `${createdTypes} / ${totalTypes}` },
     {
@@ -592,7 +593,12 @@ export function BusinessCenterView() {
       label: 'Zones started',
       value: `${zoneSteps.filter((z) => z.count > 0).length} / ${CSWP39_ZONE_ORDER.length}`,
     },
-    { id: 'steps', label: 'Next steps', value: String(metrics.actionItems.length) },
+    {
+      id: 'steps',
+      label: 'Next steps',
+      value: String(metrics.actionItems.length),
+      action: firstNextAction ? `Next: ${firstNextAction.title}` : undefined,
+    },
     {
       id: 'risk',
       label: 'Risk score',
@@ -608,6 +614,7 @@ export function BusinessCenterView() {
     <PageHeader
       eyebrow={zoneEmphasis.headline}
       title="Command Center"
+      editorialQuestion="What needs governance first?"
       count={{ value: totalTypes, unit: 'plan items' }}
       decision={PILOT_SITE_PAGES.commandCenter.decision}
       takeaway={zoneEmphasis.tagline ?? PILOT_SITE_PAGES.commandCenter.takeaway}

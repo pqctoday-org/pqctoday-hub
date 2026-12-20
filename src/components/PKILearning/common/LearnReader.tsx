@@ -18,6 +18,7 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 import { useModuleStore } from '@/store/useModuleStore'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   CheckYourself,
   ContentsRail,
@@ -93,8 +94,22 @@ export function LearnReader({
   const initializedForModuleRef = React.useRef<string>('')
   const [foldHosts, setFoldHosts] = React.useState<{ id: string; host: HTMLElement }[]>([])
   const [hosts, setHosts] = React.useState<{ id: string; host: HTMLElement }[]>([])
+  const [containerWidth, setContainerWidth] = React.useState(0)
   const checks = useModuleStore((s) => s.modules[moduleId]?.learnSectionChecks) // eslint-disable-line security/detect-object-injection
   const target = useDeepLinkTarget()
+
+  // Measure available content width after docking (not a page-wide breakpoint) so
+  // the 260 px contents column yields to a compact section selector before article
+  // text cramps when Assistant is open.
+  React.useEffect(() => {
+    const root = rootRef.current
+    if (!root || typeof ResizeObserver === 'undefined') return
+    const update = () => setContainerWidth(Math.round(root.getBoundingClientRect().width))
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(root)
+    return () => ro.disconnect()
+  }, [])
 
   // Find the sections, and find them again when the lesson changes what it shows.
   React.useEffect(() => {
@@ -377,20 +392,45 @@ export function LearnReader({
     }
   }
 
+  const compactNav = rail && containerWidth > 0 && containerWidth < 860
+
   return (
     <div
       ref={rootRef}
       {...{ [READER_ATTR]: '' }}
       data-module-id={moduleId}
       data-fold={foldingActive ? 'on' : undefined}
+      data-nav-mode={compactNav ? 'compact' : rail ? 'rail' : 'none'}
       className={cn(
         'w-full',
         // every tracked section lands below the top of the page, whatever margin the lesson gave it
         '[&_[data-section-id]]:scroll-mt-24 [&_section[id]]:scroll-mt-24',
-        rail && 'grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]'
+        rail && !compactNav && 'grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]',
+        compactNav && 'flex flex-col gap-3'
       )}
     >
-      {rail ? (
+      {rail && compactNav ? (
+        <aside
+          data-testid="module-map"
+          aria-label="Current section"
+          className="flex flex-wrap items-center gap-2 border-b border-border pb-2"
+        >
+          <FilterDropdown
+            label="Section"
+            selectedId={current.id}
+            items={sections.map((s, idx) => ({
+              id: s.id,
+              label: `${String(idx + 1).padStart(2, '0')} · ${s.title}`,
+            }))}
+            onSelect={(id) => {
+              const i = sections.findIndex((s) => s.id === id)
+              if (i >= 0) goTo(i)
+            }}
+            size="sm"
+            noContainer
+          />
+        </aside>
+      ) : rail ? (
         <aside
           data-testid="module-map"
           className={cn('flex flex-col gap-2 lg:sticky', READER_MAP_TOP_CLASS)}
@@ -420,11 +460,12 @@ export function LearnReader({
         )}
         {children}
       </div>
-      {foldHosts.map(({ id, host }) => {
+      {foldHosts.map(({ id, host }, idx) => {
         const s = sectionById.get(id)
         if (!s) return null
         return createPortal(
           <SectionFoldHeader
+            index={idx + 1}
             title={s.title}
             summary={s.summary}
             isOpen={openIds.has(id)}
@@ -444,41 +485,47 @@ export function LearnReader({
 
 /** Fold header injected at the top of each tracked section in LearnReader. */
 function SectionFoldHeader({
+  index,
   title,
   summary,
   isOpen,
   isRead,
   onToggle,
 }: {
+  index: number
   title: string
   summary: string
   isOpen: boolean
   isRead: boolean
   onToggle: () => void
 }) {
+  const num = String(index).padStart(2, '0')
   return (
-    <Expander
-      open={isOpen}
-      onOpenChange={() => onToggle()}
-      className="border-b-0"
-      title={
-        <span className="min-w-0 flex-1">
-          <h2 className="type-section-title m-0 min-w-0 whitespace-normal text-heading">
-            {title}
-            {isRead && (
-              <span className="type-small ml-2 font-normal text-status-success">(read)</span>
+    <div className="border-t border-border pt-3 first:border-t-0 first:pt-0">
+      <Expander
+        open={isOpen}
+        onOpenChange={() => onToggle()}
+        className="border-b-0 bg-transparent"
+        title={
+          <span className="min-w-0 flex-1">
+            <span className="type-eyebrow mb-1 block">Section {num}</span>
+            <h2 className="type-section-title m-0 min-w-0 whitespace-normal text-heading">
+              {title}
+              {isRead && (
+                <span className="type-small ml-2 font-normal text-status-success">(read)</span>
+              )}
+            </h2>
+            {!isOpen && summary && (
+              <span className="type-small mt-1 block line-clamp-1 font-normal text-muted-foreground">
+                {summary}
+              </span>
             )}
-          </h2>
-          {!isOpen && summary && (
-            <span className="type-small mt-1 block line-clamp-1 font-normal text-muted-foreground">
-              {summary}
-            </span>
-          )}
-        </span>
-      }
-    >
-      {null}
-    </Expander>
+          </span>
+        }
+      >
+        {null}
+      </Expander>
+    </div>
   )
 }
 
@@ -499,7 +546,7 @@ function SectionSlots({
       {written.takeaway && (
         <div
           data-slot="takeaway"
-          className="rounded-2xl border-2 border-highlight-border bg-highlight p-4"
+          className="border-l-[3px] border-l-highlight-border bg-highlight px-5 py-4"
         >
           <p className="type-eyebrow">The key takeaway</p>
           <p className="type-body mt-1">{written.takeaway}</p>

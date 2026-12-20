@@ -102,7 +102,7 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
                   return (
                     <td
                       key={col}
-                      className={`p-1 text-center text-sm font-medium border-b border-border transition-colors align-top ${getCellColor(cell.value, colorScale)} ${picked ? 'outline-3 -outline-offset-3 outline-solid outline-ring' : ''}`}
+                      className={`p-1 text-center text-sm font-medium border-b border-border transition-colors align-top ${getCellColor(cell.value, colorScale)} ${picked ? 'outline-2 -outline-offset-2 outline-solid outline-ring' : ''}`}
                       title={cell.tooltip ?? `${row} / ${col}: ${cell.value}`}
                     >
                       {onCellClick ? (
@@ -116,7 +116,7 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
                               : (cell.label ?? cell.value)
                           }`}
                           onClick={() => onCellClick(rowIdx, colIdx)}
-                          className="min-h-touch w-full cursor-pointer rounded p-1 hover:opacity-80 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                          className="min-h-touch w-full cursor-pointer rounded p-1 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                         >
                           {content}
                         </button>

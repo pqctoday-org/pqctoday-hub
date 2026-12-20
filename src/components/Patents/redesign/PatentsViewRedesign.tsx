@@ -96,7 +96,20 @@ const VALID_SORT_DIRS: SortDir[] = ['asc', 'desc']
 // PQC_ONLY_LS_KEY / SCOPE_PARAM moved to '@/data/patentsScope' (pure-move
 // extraction E-4, IMPLEMENTATION-PLAN.md §5.4) so the mobile Patents screen
 // reads/writes the same scope state this page does.
-const SEARCH_QUERY_PARAM = 'sq'
+const PATENTS_VIEW_LS_KEY = 'pqc-dir-view:patents'
+
+function readSavedPatentView(params: URLSearchParams): 'cards' | 'table' {
+  const v = params.get('view')
+  if (v === 'cards') return 'cards'
+  if (v === 'table') return 'table'
+  try {
+    const saved = localStorage.getItem(PATENTS_VIEW_LS_KEY)
+    if (saved === 'cards' || saved === 'table') return saved
+  } catch {
+    /* ignore */
+  }
+  return 'table'
+}
 
 function readSavedSort(): { key: SortKey; dir: SortDir } {
   try {
@@ -323,7 +336,8 @@ export function PatentsViewRedesign({
   const activeTab = resolvePatentTab(params, [...PATENT_FILTER_PARAMS, 'year'])
   // ?open=PAT:<number> (older ?patent=<number> reads as the same record)
   const selectedPatent = numberOfTag(rawParams.get('open')) ?? rawParams.get('patent')
-  const view: 'cards' | 'table' = rawParams.get('view') === 'cards' ? 'cards' : 'table'
+  const SEARCH_QUERY_PARAM = 'sq'
+  const view: 'cards' | 'table' = readSavedPatentView(rawParams)
   const [preset, setPreset] = useState<PresetKey>(readSavedPreset)
 
   const [savedPqcOnly, setPqcOnly] = useState<boolean>(
@@ -674,9 +688,15 @@ export function PatentsViewRedesign({
     .map((k) => {
       const def = facetTitle.get(k)
       const raw = params.get(k) ?? ''
+      const displayValue =
+        k === 'year' && raw === 'undated'
+          ? 'Without filing year'
+          : def?.label
+            ? def.label(raw)
+            : raw
       return {
         id: k,
-        label: `${def ? def.title : labelFor(k)}: ${def?.label ? def.label(raw) : raw}`,
+        label: `${def ? def.title : labelFor(k)}: ${displayValue}`,
         onClear: () => removeFilter(k),
       }
     })
@@ -924,7 +944,12 @@ export function PatentsViewRedesign({
           { value: 'table', label: 'Table' },
         ]}
         value={view}
-        onChange={(v) =>
+        onChange={(v) => {
+          try {
+            localStorage.setItem(PATENTS_VIEW_LS_KEY, v)
+          } catch {
+            /* ignore */
+          }
           update(
             (n) => {
               if (v === 'cards') n.set('view', 'cards')
@@ -932,7 +957,7 @@ export function PatentsViewRedesign({
             },
             { replace: true }
           )
-        }
+        }}
       />
       {view === 'table' && !isPhone && (
         <ViewSwitch
