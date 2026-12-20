@@ -67,7 +67,9 @@ export function MobileBottomBar({ persona }: MobileBottomBarProps) {
   const shortcutId = roleShortcutGroupForPersona(persona)
   const shortcut = GROUP_META[shortcutId]
   const ShortcutIcon = shortcut.icon
-  const currentGroupId = mobileGroupIdForPath(location.pathname)
+  // World and Learn have tabs of their own, so their pages never also light up a group's tab.
+  const hasOwnTab = isActive('/world') || isActive('/learn')
+  const currentGroupId = hasOwnTab ? undefined : mobileGroupIdForPath(location.pathname)
   const shortcutActive = openGroup === shortcutId || currentGroupId === shortcutId
   const browseActive = browseOpen || (currentGroupId !== undefined && currentGroupId !== shortcutId)
 

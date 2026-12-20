@@ -28,6 +28,7 @@ import { usePersonaStore } from '../../../store/usePersonaStore'
 import { PERSONA_NAV_PATHS, PERSONA_RECOMMENDED_MODE } from '../../../data/personaConfig'
 import { useSeedAssessFromPersona } from '../../../hooks/assessment/useSeedAssessFromPersona'
 import { NoticeLine, PageHeader, RoleButton } from '@/components/grammar'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { PILOT_ASSESS } from '@/data/pilotGrammarCopy'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
@@ -79,6 +80,7 @@ export const AssessViewRedesign: React.FC<{
   simEmbed?: boolean
   onComplete?: () => void
 }> = ({ simEmbed = false, onComplete }) => {
+  const phone = useIsMobileShell()
   const phoneGutter = usePhoneGutter(simEmbed)
   const forYou = usePersonaForYou('/assess')
   const navigate = useNavigate()
@@ -460,7 +462,8 @@ export const AssessViewRedesign: React.FC<{
   const header = simEmbed ? undefined : (
     <PageHeader
       title="PQC Risk Assessment"
-      editorialQuestion={compactHeader ? undefined : 'Where should we start?'}
+      // On a phone the room goes to the first question and its answers.
+      editorialQuestion={compactHeader || phone ? undefined : 'Where should we start?'}
       decision={compactHeader ? undefined : PILOT_ASSESS.decision}
       takeaway={compactHeader ? undefined : PILOT_ASSESS.takeaway}
       count={{ value: TRACK_INFO[effectiveAssessmentMode].count, unit: 'questions' }}

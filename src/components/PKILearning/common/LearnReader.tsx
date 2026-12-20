@@ -393,6 +393,16 @@ export function LearnReader({
   }
 
   const compactNav = rail && containerWidth > 0 && containerWidth < 860
+  const foldControls = foldingActive ? (
+    <>
+      <p className="type-small text-muted-foreground">
+        {sections.length} sections · {openIds.size} open
+      </p>
+      <RoleButton emphasis="secondary" dense onClick={handleToggleAll}>
+        {allOpen ? 'Close all' : 'Open all'}
+      </RoleButton>
+    </>
+  ) : null
 
   return (
     <div
@@ -430,6 +440,8 @@ export function LearnReader({
             noContainer
             hideDefaultOption
           />
+          {/* One row of controls, so the lesson's own text starts higher. */}
+          <div className="ml-auto flex items-center gap-3">{foldControls}</div>
         </aside>
       ) : rail ? (
         <aside
@@ -449,14 +461,9 @@ export function LearnReader({
         </aside>
       ) : null}
       <div className="min-w-0">
-        {foldingActive && (
+        {!compactNav && foldControls && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-            <p className="type-small text-muted-foreground">
-              {sections.length} sections · {openIds.size} open
-            </p>
-            <RoleButton emphasis="secondary" dense onClick={handleToggleAll}>
-              {allOpen ? 'Close all' : 'Open all'}
-            </RoleButton>
+            {foldControls}
           </div>
         )}
         {children}

@@ -77,7 +77,8 @@ function returnDrawerFocus(tab: string, opener: Element | null) {
   }
 }
 
-export const RightPanel: React.FC = () => {
+/** `fullViewport`: the page has no top bar or left rail (the Simulation), so the panel uses the whole window. */
+export const RightPanel: React.FC<{ fullViewport?: boolean }> = ({ fullViewport = false }) => {
   const { isOpen, activeTab, close } = useRightPanelStore()
   const workshopMode = useWorkshopStore((s) => s.mode)
   const workshopActive = isWorkshopPinning(workshopMode)
@@ -208,7 +209,7 @@ export const RightPanel: React.FC = () => {
   const widthClass = sheet
     ? 'w-full'
     : isBottomWorkbench
-      ? focusMode || embedState.isEmbedded
+      ? focusMode || embedState.isEmbedded || fullViewport
         ? 'left-0 right-0'
         : railCompact
           ? 'left-0 lg:left-[68px] right-0'
@@ -249,7 +250,7 @@ export const RightPanel: React.FC = () => {
             className={`fixed ${
               isBottomWorkbench
                 ? 'bottom-0 border-t border-border'
-                : `${!sheet && !embedState.isEmbedded ? 'top-14' : 'top-0'} right-0 bottom-0 border-l border-border`
+                : `${!sheet && !embedState.isEmbedded && !fullViewport ? 'top-14' : 'top-0'} right-0 bottom-0 border-l border-border`
             } ${sheet ? 'z-dialog' : stepBehind ? 'z-panel-behind' : 'z-panel'} bg-card flex flex-col overflow-hidden print:hidden ${widthClass}`}
             role={isDialog ? 'dialog' : 'region'}
             aria-modal={isModal ? true : isDialog ? (modeless ? false : undefined) : undefined}

@@ -52,7 +52,7 @@ export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow }) => {
       />
       <StepStrip
         label="Assessment steps"
-        wrap
+        wrap="md"
         steps={renderOrder.map((key) => ({
           id: key,
           // eslint-disable-next-line security/detect-object-injection

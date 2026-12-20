@@ -150,7 +150,7 @@ export function SimStartScreen({
             <ChoiceBody
               icon={MonitorPlay}
               title="Watch a guided tour"
-              line={`${introMinutes}-minute intro or ${overviewMinutes}-minute overview`}
+              line={`${SAMPLE_ORG_INPUT.industry}, ${SAMPLE_ORG_INPUT.country}. ${introMinutes}-minute intro or ${overviewMinutes}-minute overview.`}
             />
           </Button>
           <Link to="/assess" onClick={() => markSimResume()} className={choiceClass(false)}>

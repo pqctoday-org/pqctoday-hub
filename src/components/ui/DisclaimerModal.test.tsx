@@ -46,14 +46,24 @@ describe('DisclaimerModal', () => {
     expect(useDisclaimerStore.getState().hasAcknowledgedCurrentMajor()).toBe(true)
   })
 
-  it('displays key disclaimer points', () => {
+  it('shows one short sentence, and the full notice only after More', async () => {
+    const user = userEvent.setup()
     renderBanner()
-    expect(screen.getByText(/not received endorsement/)).toBeInTheDocument()
-    expect(screen.getByText(/may contain inaccuracies/)).toBeInTheDocument()
+    expect(screen.getByText('Educational site, may contain inaccuracies.')).toBeVisible()
+    expect(screen.getByText(/not received endorsement/)).not.toBeVisible()
+    const more = screen.getByRole('button', { name: 'More' })
+    expect(more).toHaveAttribute('aria-expanded', 'false')
+    await user.click(more)
+    expect(screen.getByText(/not received endorsement/)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Less' }))
+    expect(screen.getByText(/not received endorsement/)).not.toBeVisible()
+    expect(useDisclaimerStore.getState().hasAcknowledgedCurrentMajor()).toBe(false)
   })
 
-  it('contains GitHub and email links', () => {
+  it('contains GitHub and email links', async () => {
+    const user = userEvent.setup()
     renderBanner()
+    await user.click(screen.getByRole('button', { name: 'More' }))
     const githubLink = screen.getByRole('link', { name: /GitHub Discussions/ })
     expect(githubLink).toHaveAttribute(
       'href',
@@ -83,14 +93,18 @@ describe('DisclaimerModal', () => {
     expect(banner.className).not.toMatch(/\bz-disclaimer\b/)
     // The one acknowledgement is "I Understand"; the old card's extra close button is gone.
     expect(screen.queryByRole('button', { name: 'Close disclaimer' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'More',
+      'I Understand',
+    ])
   })
 
   it('has the same text, links and button on every page', async () => {
     const user = userEvent.setup()
     renderBanner()
-    expect(screen.getByText(/not received endorsement/)).toBeInTheDocument()
-    expect(screen.getByText(/may contain inaccuracies/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    expect(screen.getByText(/not received endorsement/)).toBeVisible()
+    expect(screen.getAllByText(/may contain inaccuracies/)).toHaveLength(2)
     expect(screen.queryByText(/written consent/)).not.toBeInTheDocument()
     expect(screen.getByText(/Profiles in the Community directory are compiled/)).toBeInTheDocument()
     expect(

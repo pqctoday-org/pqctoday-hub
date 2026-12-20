@@ -69,7 +69,10 @@ export interface SimPlayChoiceModalProps {
 }
 
 function fmtMin(min: number): string {
-  return `~${Math.round(min)} min`
+  const total = Math.round(min)
+  if (total < 90) return `About ${total} min`
+  const hours = Math.round(total / 30) / 2
+  return `About ${hours} hours`
 }
 
 interface CardProps {
@@ -118,6 +121,9 @@ function PlayCard({
     >
       {recommended && <TagChip>Recommended for you</TagChip>}
       <h3 className="type-block-title">{title}</h3>
+      <p className="-mt-2 type-small font-semibold text-foreground">
+        {fmtMin(effectiveDeep && deepMin !== undefined ? deepMin : standardMin)}
+      </p>
       <p className="type-small leading-snug text-muted-foreground">
         {effectiveDeep ? deepScope : scope}
       </p>
@@ -141,11 +147,7 @@ function PlayCard({
           No deep-dive content available for this yet
         </p>
       )}
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <span className="font-mono type-code text-muted-foreground">
-          {fmtMin(effectiveDeep && deepMin !== undefined ? deepMin : standardMin)}{' '}
-          <span className="italic">(approximate)</span>
-        </span>
+      <div className="mt-auto flex items-center justify-end pt-1">
         <RoleButton
           ref={firstFocusRef}
           type="button"
@@ -216,25 +218,31 @@ export function SimPlayChoiceModal({
     <>
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <div className="type-eyebrow font-mono font-bold text-primary">Choose how to play</div>
-        <RoleButton
-          type="button"
-          emphasis="secondary"
-          dense
-          className="gap-1.5"
-          aria-label="Copy link to play menu"
-          onClick={copyPlayMenuLink}
-        >
-          {copiedMenuLink ? (
-            <Check size={13} aria-hidden="true" />
-          ) : (
-            <Link2 size={13} aria-hidden="true" />
-          )}
-          {copiedMenuLink ? 'Copied' : 'Copy link'}
-        </RoleButton>
+        <div className="flex items-center gap-2">
+          <RoleButton
+            type="button"
+            emphasis="secondary"
+            dense
+            className="gap-1.5"
+            aria-label="Copy link to play menu"
+            onClick={copyPlayMenuLink}
+          >
+            {copiedMenuLink ? (
+              <Check size={13} aria-hidden="true" />
+            ) : (
+              <Link2 size={13} aria-hidden="true" />
+            )}
+            {copiedMenuLink ? 'Copied' : 'Copy link'}
+          </RoleButton>
+          {/* At the top, so leaving never needs a scroll on a short screen. */}
+          <RoleButton type="button" emphasis="secondary" dense onClick={onClose}>
+            Cancel
+          </RoleButton>
+        </div>
       </div>
       <h2 className="type-section-title mb-1">Choose how to explore the transformation journey</h2>
       {sectorLabel && (
-        <p className="mb-4 type-small text-muted-foreground">
+        <p className="mb-3 type-small text-muted-foreground">
           {inputSource === 'assessment'
             ? 'Using your assessment inputs'
             : inputSource === 'sample'
@@ -367,16 +375,6 @@ export function SimPlayChoiceModal({
           Use the board
         </Button>
       </div>
-
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={onClose}
-        className="mt-4 w-full text-muted-foreground"
-      >
-        Cancel
-      </Button>
     </>
   )
 
@@ -384,7 +382,7 @@ export function SimPlayChoiceModal({
     return (
       <section
         aria-label="Choose how to play the simulation"
-        className="m-auto w-full max-w-[46rem] rounded-xl border border-border bg-card p-5"
+        className="m-auto w-full max-w-[60rem] rounded-xl border border-border bg-card p-5"
       >
         {content}
       </section>

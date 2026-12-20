@@ -416,7 +416,7 @@ export function MyWorkPanel({
       <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-4">
         <div>
           <h2 id={`${uid}-h`} className="type-section-title">
-            My work
+            Your progress
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Stored on this device only. Nothing here counts as completion.
@@ -540,7 +540,7 @@ export function MyWorkPanel({
 
       {empty ? (
         <div className="mt-6" data-testid="my-work-empty">
-          <p className="text-base font-bold text-heading">Nothing here yet</p>
+          <p className="text-base font-bold text-heading">No saved notes or outputs yet</p>
           <p className="mt-1 text-sm text-foreground">
             Add a comment on any lesson or section, save an answer from the Assistant, or run a
             tool. It appears here, on this device.

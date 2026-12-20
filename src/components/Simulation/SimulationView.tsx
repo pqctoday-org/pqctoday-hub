@@ -92,7 +92,9 @@ import { transformationStatus } from './autorun/transformationStatus'
 import { TransformationStatusPanel } from './autorun/TransformationStatusPanel'
 import { RunActionsMenu, type RunActionItem } from './RunActionsMenu'
 import { SimulationStartBar } from './SimulationStartBar'
+import { SimAssistantButton, SimAssistantPanel, useSimAssistantPadding } from './SimAssistant'
 import { SimStartScreen } from './SimStartScreen'
+import { SAMPLE_ORG_INPUT } from './sampleOrganisation'
 import { SimPhoneChooser } from './SimPhoneChooser'
 import { SimModeDialog } from './SimModeDialog'
 import { SimNotice, type SimNoticeMessage } from './SimNotice'
@@ -1319,6 +1321,7 @@ export function SimulationView() {
   // and "Watch a guided tour" so the sim can be tried (and auto-run) without first
   // running a real assessment. Replaced the moment the user runs their own.
   const loadSampleOrg = loadSampleOrganisation
+  const assistantPadding = useSimAssistantPadding()
 
   // The org profile is now SOURCED FROM THE ASSESSMENT (single source of truth):
   // ORG / JURISDICTION / SECTOR dials are read-only and derive from here. SEAT
@@ -2454,7 +2457,11 @@ export function SimulationView() {
         !!getAssessInput?.())
     const landingMinutes = getLandingMinutes()
     return (
-      <div className="fixed inset-0 flex flex-col bg-background text-foreground">
+      <div
+        className="fixed inset-0 flex flex-col bg-background text-foreground"
+        style={assistantPadding}
+      >
+        <SimAssistantPanel />
         <SimulationStartBar onExit={() => autoRunPlayer.stop()} />
         <SimNotice notice={simNotice} onDismiss={dismissNotice} />
         {startTourChooserOpen ? (
@@ -2476,8 +2483,8 @@ export function SimulationView() {
               }}
               defaultCard={defaultCard}
               defaultPhase={defaultPhase}
-              sectorLabel={sectorOpt.label}
-              inputSource={ownAssessment ? 'assessment' : 'sample'}
+              sectorLabel={`${SAMPLE_ORG_INPUT.industry}, ${SAMPLE_ORG_INPUT.country}`}
+              inputSource="sample"
             />
           </main>
         ) : (
@@ -3217,6 +3224,7 @@ export function SimulationView() {
                 </span>
               </div>
             </div>
+            <SimAssistantButton className="ml-auto" />
             <RunActionsMenu
               items={phoneMenuItems}
               triggerClassName={phoneMenuTrigger}
@@ -3790,9 +3798,12 @@ export function SimulationView() {
         />
       )}
 
+      <SimAssistantPanel />
+
       {/* Full simulation — hidden on phones (either way up), shown on tablet+ */}
       <div
         className={`${isPhone ? 'hidden' : 'flex'} flex-col fixed inset-0 bg-background text-foreground`}
+        style={assistantPadding}
         data-testid="sim-board"
       >
         {/* header — command bar. 2026-08-02: a GUARANTEED 2-row layout (flex-col),
@@ -4218,6 +4229,7 @@ export function SimulationView() {
           />
           {/* Icon-only (2026-08-02, was "← Exit to hub") — secondary tier alongside
               Commit Plan/More; full label survives in title + aria-label. */}
+          <SimAssistantButton />
           <Button
             type="button"
             variant="ghost"

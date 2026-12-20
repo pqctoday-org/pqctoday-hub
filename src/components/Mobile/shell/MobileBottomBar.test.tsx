@@ -48,6 +48,15 @@ describe('MobileBottomBar (5-tab Interference v4.0 bar)', () => {
     expect(screen.getByRole('button', { name: /Learn/ })).toHaveAttribute('aria-current', 'page')
   })
 
+  it('lights up only one tab on World, whatever the role', () => {
+    for (const persona of [null, 'executive', 'developer'] as const) {
+      const { unmount } = renderBar('/world', persona)
+      const lit = screen.getAllByRole('button').filter((b) => b.classList.contains('text-primary'))
+      expect(lit.map((b) => b.textContent)).toEqual(['World'])
+      unmount()
+    }
+  })
+
   it('opens the role shortcut panel or Browse all groups sheet, one at a time', () => {
     renderBar('/', 'developer')
     expect(screen.queryByTestId('mobile-group-panel-practice')).not.toBeInTheDocument()

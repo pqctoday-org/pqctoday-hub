@@ -565,13 +565,24 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       eyebrow="POST-QUANTUM CRYPTOGRAPHY · BOARD BRIEF"
       title="PQC Assessment Report"
       editorialQuestion="Where should we start?"
-      decision={PILOT_SITE_PAGES.report.decision}
-      takeaway={PILOT_SITE_PAGES.report.takeaway}
+      decision={
+        sharedView?.sample
+          ? PILOT_SITE_PAGES.report.sampleDecision
+          : PILOT_SITE_PAGES.report.decision
+      }
+      takeaway={
+        sharedView?.sample
+          ? PILOT_SITE_PAGES.report.sampleTakeaway
+          : PILOT_SITE_PAGES.report.takeaway
+      }
       count={
         result.assessmentProfile
           ? {
               value: answersGiven(result.assessmentProfile),
-              unit: `of ${TRACK_INFO.comprehensive.count} answers`,
+              unit:
+                result.assessmentProfile.mode === 'quick'
+                  ? `of ${TRACK_INFO.quick.count} Fast answers`
+                  : `of ${TRACK_INFO.comprehensive.count} answers`,
             }
           : undefined
       }
@@ -622,15 +633,6 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         }
         notA="a system scan or a legal or compliance determination"
         more={noticeMore}
-        action={
-          sharedView?.sample
-            ? {
-                label: 'Start assessment',
-                href: '/assess',
-                onClick: () => logReportCta('start-assessment'),
-              }
-            : undefined
-        }
       />
       {bands}
     </>
@@ -714,55 +716,58 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   ]
 
   return (
-    <ListPage
-      className={phoneGutter}
-      header={
-        <>
-          {!sharedView && <OwnReportProgressTracker />}
-          {header}
-        </>
-      }
-      notice={notice}
-      learningFrame={
-        <LearningFrame
-          variant="light"
-          label="What this report establishes"
-          establishes={
-            sharedView?.sample
-              ? 'An educational priority index, candidate algorithm transitions, and evidence-gathering prompts derived from the sample profile’s illustrative inputs and stated defaults.'
-              : 'An educational priority index, candidate algorithm transitions, and evidence-gathering prompts derived from your self-reported answers and stated defaults.'
-          }
-          doesNot="Scan deployed systems, verify cryptographic implementations, determine legal compliance, or substitute for an organization-specific engineering and legal review."
-        />
-      }
-      filters={filters}
-      tiles={
-        <ReportSummary
-          result={result}
-          shared={isShared}
-          sample={sharedView?.sample}
-          reveal={reveal}
-          part="tiles"
-        />
-      }
-      main={
-        <BlockBoundary
-          title="Assessment report"
-          errorThing="the report summary"
-          reportUrl={planningIssueUrl}
-        >
-          {sampleStickyBar}
+    <>
+      {/* Above the whole page, so it stays in view all the way down. */}
+      {sampleStickyBar}
+      <ListPage
+        className={phoneGutter}
+        header={
+          <>
+            {!sharedView && <OwnReportProgressTracker />}
+            {header}
+          </>
+        }
+        notice={notice}
+        learningFrame={
+          <LearningFrame
+            variant="light"
+            label="What this report establishes"
+            establishes={
+              sharedView?.sample
+                ? 'An educational priority index, candidate algorithm transitions, and evidence-gathering prompts derived from the sample profile’s illustrative inputs and stated defaults.'
+                : 'An educational priority index, candidate algorithm transitions, and evidence-gathering prompts derived from your self-reported answers and stated defaults.'
+            }
+            doesNot="Scan deployed systems, verify cryptographic implementations, determine legal compliance, or substitute for an organization-specific engineering and legal review."
+          />
+        }
+        filters={filters}
+        tiles={
           <ReportSummary
             result={result}
             shared={isShared}
             sample={sharedView?.sample}
             reveal={reveal}
-            part="main"
+            part="tiles"
           />
-        </BlockBoundary>
-      }
-      sections={sections}
-    />
+        }
+        main={
+          <BlockBoundary
+            title="Assessment report"
+            errorThing="the report summary"
+            reportUrl={planningIssueUrl}
+          >
+            <ReportSummary
+              result={result}
+              shared={isShared}
+              sample={sharedView?.sample}
+              reveal={reveal}
+              part="main"
+            />
+          </BlockBoundary>
+        }
+        sections={sections}
+      />
+    </>
   )
 }
 

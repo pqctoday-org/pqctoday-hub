@@ -604,7 +604,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
 
                     {/* HNFL warning for quick assessments with signing algorithms */}
                     {!isComprehensive && !result.tnflRiskWindow && hasSigningAlgos && (
-                      <HnflNotQuantifiedWarning />
+                      <HnflNotQuantifiedWarning sample={sharedView?.sample} />
                     )}
 
                     {/* Cryptographic Discovery */}
@@ -657,6 +657,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                           industry={industry}
                           country={country}
                           defaultOpen={cfg('complianceImpact').state === 'open'}
+                          sample={sharedView?.sample}
                         />
                       )}
 
@@ -670,6 +671,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                           relevantSoftware={relevantSoftware}
                           isPathVisible={isPathVisible}
                           defaultOpen={cfg('recommendedActions').state === 'open'}
+                          sample={sharedView?.sample}
                         />
                       )}
 

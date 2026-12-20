@@ -18,12 +18,13 @@ import { useOverlayEscape } from '@/hooks/useOverlayEscape'
  * below the role choices on the phone's first-run picker, UX-17). Same text, same
  * "I Understand" acknowledgement and same storage (`useDisclaimerStore`) everywhere.
  *
- * Layout: on a phone the button sits on the title row so the strip stays short; from
- * `md` up the button sits to the right of the text.
+ * Layout: one short sentence, with the full notice and its links behind More, so the page's
+ * own content starts near the top of the screen on a first visit.
  */
 export function DisclaimerModal() {
   const { hasAcknowledgedCurrentMajor, acknowledgeDisclaimer } = useDisclaimerStore()
   const [forceClosed, setForceClosed] = useState(false)
+  const [showFull, setShowFull] = useState(false)
   const isOpen = !hasAcknowledgedCurrentMajor() && !forceClosed
 
   const handleDismiss = useCallback(() => {
@@ -43,7 +44,7 @@ export function DisclaimerModal() {
       aria-labelledby="disclaimer-title"
     >
       <div className="glass-panel rounded-xl bg-card flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3.5 py-1.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
           <h2
             id="disclaimer-title"
             className="type-small font-semibold flex items-center gap-1.5 text-foreground"
@@ -51,17 +52,34 @@ export function DisclaimerModal() {
             <Construction size={14} className="shrink-0 text-primary" aria-hidden="true" />
             Welcome to PQC Today
           </h2>
-          <DisclaimerText className="text-xs" />
-          <DisclaimerLinks className="inline-flex" />
+          <p className="text-xs text-muted-foreground">
+            Educational site, may contain inaccuracies.
+          </p>
         </div>
-        <Button
-          variant="gradient"
-          size="sm"
-          className="min-h-touch h-auto shrink-0 px-3.5 text-xs"
-          onClick={handleDismiss}
-        >
-          I Understand
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="min-h-touch h-auto px-2 text-xs text-primary-legible"
+            aria-expanded={showFull}
+            aria-controls="disclaimer-full"
+            onClick={() => setShowFull((open) => !open)}
+          >
+            {showFull ? 'Less' : 'More'}
+          </Button>
+          <Button
+            variant="gradient"
+            size="sm"
+            className="min-h-touch h-auto px-3 text-xs"
+            onClick={handleDismiss}
+          >
+            I Understand
+          </Button>
+        </div>
+        <div id="disclaimer-full" hidden={!showFull} className="basis-full pb-1.5">
+          <DisclaimerText className="text-xs" />
+          <DisclaimerLinks className="mt-1.5" />
+        </div>
       </div>
     </div>
   )

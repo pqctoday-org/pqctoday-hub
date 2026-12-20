@@ -142,18 +142,24 @@ export const REPORT_LINK_PARAMS = ['share', 'example', 'i', 'cy', 'a', 's', 'p',
 /** Rewrite first-person assessment phrasing into third-person sample wording so a
  *  fictional worked example never reads as the visitor's own submitted answers. */
 export function toThirdPersonSampleText(text: string): string {
-  return text
-    .replace(/\bYour answers\b/g, 'The sample profile’s answers')
-    .replace(/\bYou reported\b/g, 'The sample profile reports')
-    .replace(/\bYour organi([sz])ation\b/g, 'The sample organi$1ation')
-    .replace(/\byour organi([sz])ation\b/g, 'the sample organi$1ation')
-    .replace(/\bYou are in the planning phase\b/g, 'The sample profile is in the planning phase')
-    .replace(/\byour selected framework(s?)\b/g, 'the sample profile’s selected framework$1')
-    .replace(
-      /\byour highest-sensitivity systems\b/g,
-      'the sample profile’s highest-sensitivity systems'
-    )
-    .replace(/\bthe data you described\b/g, 'the data in the sample profile')
+  return (
+    text
+      .replace(/\bYour answers\b/g, 'The sample profile’s answers')
+      .replace(/\bYou reported\b/g, 'The sample profile reports')
+      .replace(/\bYour organi([sz])ation\b/g, 'The sample organi$1ation')
+      .replace(/\byour organi([sz])ation\b/g, 'the sample organi$1ation')
+      .replace(/\bYou are in the planning phase\b/g, 'The sample profile is in the planning phase')
+      .replace(/\byour selected framework(s?)\b/g, 'the sample profile’s selected framework$1')
+      .replace(
+        /\byour highest-sensitivity systems\b/g,
+        'the sample profile’s highest-sensitivity systems'
+      )
+      .replace(/\bthe data you described\b/g, 'the data in the sample profile')
+      .replace(/\bYour quick-assessment answers\b/g, 'The sample profile’s answers')
+      // Anything still addressed to the reader belongs to the fictional organisation here.
+      .replace(/\bYour\b/g, 'The sample organization’s')
+      .replace(/\byour\b/g, 'the sample organization’s')
+  )
 }
 
 function applySampleThirdPersonWording(result: AssessmentResult): AssessmentResult {
@@ -167,6 +173,10 @@ function applySampleThirdPersonWording(result: AssessmentResult): AssessmentResu
       ? toThirdPersonSampleText(result.executiveSummary)
       : result.executiveSummary,
     keyFindings: result.keyFindings?.map((f) => toThirdPersonSampleText(f)),
+    recommendedActions: result.recommendedActions.map((a) => ({
+      ...a,
+      action: toThirdPersonSampleText(a.action),
+    })),
   }
 }
 

@@ -308,6 +308,10 @@ export const PILOT_SITE_PAGES = {
       'Your decision: which PQC migration priorities, timelines and evidence gaps to act on first.',
     takeaway:
       'Derived from your self-reported assessment answers and stated defaults; verify against your real asset inventory before presenting to stakeholders.',
+    sampleDecision:
+      'The decision this sample supports: which PQC migration priorities, timelines and evidence gaps the fictional bank should act on first.',
+    sampleTakeaway:
+      'Derived from a fictional US bank’s illustrative answers and stated defaults. None of it describes you or your organization.',
   },
   commandCenter: {
     decision:

@@ -263,6 +263,9 @@ export function useSuggestions(): RankedSuggestion[] {
   const { objective, choices, completions, persona, key } = useLearnerState()
   const turns = useAssistantSessionStore((s) => s.turns)
   const isDone = useIsDone()
+  const euBank = usePersonaStore(
+    (s) => s.selectedRegion === 'eu' && s.selectedIndustry === 'Finance & Banking'
+  )
   const entries = useAssistantAskedStore((s) => s.entries)
   const reader = loadedKnowledgeReader()
   const askedQuestions = useMemo(() => turns.map((t) => t.question), [turns])
@@ -299,9 +302,11 @@ export function useSuggestions(): RankedSuggestion[] {
         : null,
       choices: choiceRefs,
       role: persona ? { id: persona, label: PERSONAS[persona].label } : null,
+      euBank,
     }
     return rankSuggestions(state)
   }, [
+    euBank,
     now,
     askedQuestions,
     entries,

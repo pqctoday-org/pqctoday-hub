@@ -34,6 +34,7 @@ export const ComplianceImpactSection = ({
   industry,
   country,
   defaultOpen,
+  sample = false,
 }: {
   complianceImpacts: ComplianceImpact[]
   /** Selected frameworks left out because they do not apply to this industry or country. */
@@ -41,6 +42,7 @@ export const ComplianceImpactSection = ({
   industry: string
   country: string
   defaultOpen: boolean
+  sample?: boolean
 }) => (
   <CollapsibleSection
     id="report-section-complianceImpact"
@@ -225,7 +227,8 @@ export const ComplianceImpactSection = ({
       {omitted.length > 0 && (
         <p className="text-xs text-muted-foreground" data-testid="compliance-omitted">
           <span className="font-medium text-foreground">
-            Left out because they do not apply to your country or industry:
+            Left out because they do not apply to {sample ? 'the sample’s' : 'your'} country or
+            industry:
           </span>{' '}
           {omitted.join(', ')}.
         </p>
@@ -242,20 +245,19 @@ export const ComplianceImpactSection = ({
       <h4 className="type-block-title mb-2">Profile-driven applicability</h4>
       <p className="text-xs text-muted-foreground mb-3">
         Frameworks, threats, library docs, and milestones the engine identifies as applicable to
-        your industry and country. This list does not depend on the frameworks you selected above
+        {sample ? 'the sample organization’s' : 'your'} industry and country. This list does not
+        depend on the frameworks {sample ? 'selected' : 'you selected'} above
         {bindingDataPresent() ? (
           <>
-            . Binding means a law, regulation or enforceable rule that applies to organisations like
-            yours; guidance and drafts are issued by a body in your country but nobody is required
-            to follow them. A framework you selected that binds only within a scope your country and
-            sector fall outside is marked Binding for others. A framework marked Binding for its
-            scope binds only the systems or organisations its own text names; check whether yours
-            are covered. A framework marked Not yet classified has not been reviewed for this yet.
+            {sample
+              ? '. Binding means a law, regulation or enforceable rule that applies to organisations like the sample; guidance and drafts are issued by a body in its country but nobody is required to follow them. A selected framework that binds only within a scope its country and sector fall outside is marked Binding for others. A framework marked Binding for its scope binds only the systems or organisations its own text names. A framework marked Not yet classified has not been reviewed for this yet.'
+              : '. Binding means a law, regulation or enforceable rule that applies to organisations like yours; guidance and drafts are issued by a body in your country but nobody is required to follow them. A framework you selected that binds only within a scope your country and sector fall outside is marked Binding for others. A framework marked Binding for its scope binds only the systems or organisations its own text names; check whether yours are covered. A framework marked Not yet classified has not been reviewed for this yet.'}
           </>
         ) : (
           <>
-            , and &ldquo;mandatory&rdquo; here means issued or enforced by a body in your country,
-            which includes guidance and drafts, so check each item&apos;s status.
+            , and &ldquo;mandatory&rdquo; here means issued or enforced by a body in
+            {sample ? ' the sample’s' : ' your'} country, which includes guidance and drafts, so
+            check each item&apos;s status.
           </>
         )}
       </p>

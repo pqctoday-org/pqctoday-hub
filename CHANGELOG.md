@@ -46,11 +46,14 @@ PQC Today has a new look across every page, the VPN and SSH lesson becomes two l
 
 ### Changed
 
+- **More room for the page on a first visit** [view:/]: the welcome notice is now one short line, with the full text behind More. On a phone, Assess shows its first question and answers without scrolling, and the World map starts higher.
+- **The Assistant is available in the Simulation** [view:/simulation]: the start screen also names the organization for the sample and for the guided tour, and shows each run's length beside its title.
+- **My Work opens on your progress** [view:/learn]: the catalogue introduction is gone from that tab, and an empty list says that there are no saved notes or outputs yet.
 - **A new look on every page** [view:/] [persona:curious] [persona:executive] [persona:architect] [persona:developer] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: a top bar, a narrow row of icons on the left, flatter panels and more readable headings. The "More" menu holds the pages that are not in the bar.
 - **The Assistant sits beside the page** [persona:curious] [persona:architect] [persona:developer]: you can make its panel wider or narrower, and your current objective takes two short rows, so Prev and Next stay in view.
 - **Explore is grouped by what you want to do** [view:/explore] [persona:curious] [persona:executive]: Understand, Plan and Investigate, with topics for your role marked.
 - **The Command Center names your next action** [view:/business] [persona:executive] [persona:grc] [persona:architect]: the overview shows the first next step by name.
-- **Sample reports say they are samples** [view:/report] [persona:executive] [persona:grc]: the wording and a bar that stays in view, also in print, separate a sample from your own report.
+- **Sample reports say they are samples** [view:/report] [persona:executive] [persona:grc]: a bar names the fictional bank before any score and stays in view, every explanation speaks about the bank and not about you, and a Fast report counts 6 of 6 answers as well as 6 of 13 overall.
 - **Lesson posters load faster** [view:/learn] [persona:curious] [persona:executive]: every poster is now a much smaller file at the same size on screen.
 
 ### Fixed

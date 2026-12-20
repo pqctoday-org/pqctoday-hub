@@ -82,8 +82,10 @@ export function ReportSummary({
       ? [
           {
             id: 'answers',
-            value: `${answersGiven(profile)} / ${total}`,
-            label: 'answers given',
+            value: `${answersGiven(profile)} / ${comprehensive ? total : TRACK_INFO.quick.count}`,
+            label: comprehensive
+              ? 'answers given'
+              : `Fast answers given · ${answersGiven(profile)} of ${total} overall`,
             action: 'See answers ›',
             onSelect: () => reveal('assessmentProfile'),
           },
