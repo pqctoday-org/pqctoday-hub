@@ -36355,6 +36355,51 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "futurex-cryptohub",
+      "refId": "futurex-cryptohub",
+      "file": "futurex-cryptohub-e2f9fa3c.html",
+      "sizeBytes": 684258,
+      "content_type": "text/html",
+      "url": "https://futurex.com/cryptohub-hsm",
+      "sha256": "ac1a58ab4b939d7abfb2db4180616ac662214bc64dd98cc31e2b5d4f4327182b",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-20T19:37:42.397088+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "ios-26-macos-26",
+      "refId": "ios-26-macos-26",
+      "file": "ios-26-macos-26-b8678f6b.html",
+      "sizeBytes": 83189,
+      "content_type": "text/html",
+      "url": "https://support.apple.com/guide/certifications/ios-security-certifications-apc3fa917cb49/web",
+      "sha256": "0c5997e8a0e76c59e99f4f0a254cf97e711955860ee59afd146f6c410e4bd71c",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-20T19:37:42.857979+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "palo-alto-prisma-sase",
+      "refId": "palo-alto-prisma-sase",
+      "file": "palo-alto-prisma-sase-669b26a1-577e1ef8.html",
+      "sizeBytes": 59562,
+      "content_type": "text/html",
+      "url": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5480",
+      "sha256": "577e1ef8c85a5de33b5cf3057a0fa6c01305e611434f4cde69e2d6d83663283b",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-20T19:37:43.769838+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
