@@ -310,7 +310,7 @@ test.describe('the sticky module map', () => {
     })
   })
 
-  test('on a phone it sits above the lesson, scrolls within itself, and the page does not scroll sideways', async ({
+  test('on a phone it is a section picker above the lesson, and the page does not scroll sideways', async ({
     page,
   }) => {
     test.setTimeout(90_000)
@@ -319,12 +319,10 @@ test.describe('the sticky module map', () => {
     await openLesson(page, 'hybrid-crypto')
     const map = page.getByTestId('module-map')
     await expect(map).toBeVisible()
-    // on a phone the rail starts collapsed behind its Contents toggle
-    await map.getByRole('button', { name: /^Contents\s*\(/ }).click()
-    await expect(railOf(page).getByRole('listitem')).toHaveCount(11)
-    await expect(currentEntryOf(page)).toHaveCount(1)
+    // on a phone the contents are a section picker: one entry per section, named after the current one
+    const picker = map.getByRole('button', { name: /^Section/ })
+    await expect(picker).toContainText('01 · ')
     const box = await map.boundingBox()
-    // the rail is capped at 60 % of the screen; a longer list scrolls inside it
     expect(box?.height ?? 999).toBeLessThanOrEqual(PHONE.height * 0.6 + 2)
     const firstSectionTop = await page.evaluate(() =>
       Math.round(
@@ -337,6 +335,10 @@ test.describe('the sticky module map', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     )
     expect(overflow).toBeLessThanOrEqual(0)
+    await picker.click()
+    await expect(page.getByRole('option', { name: /^\d\d · / })).toHaveCount(11)
+    await page.getByRole('option', { name: /^03 · / }).click()
+    await expect(picker).toContainText('03 · ')
   })
 
   test('the prerequisites and the end-of-module card keep their ids and are not counted as sections', async ({
@@ -397,7 +399,10 @@ test.describe('links land on the section, below the map', () => {
 
   for (const slug of ESSENTIAL.filter((s) => s !== 'pqc-101')) {
     const rec = lessonRecords.find((r) => slugOf(r) === slug)
-    const mine = core.records.filter((r) => r.type === 'section' && r.id.startsWith(`${rec?.id}/`))
+    // a lesson's Visual tab is a record too (`LM-002/v:visual`), with no section to land on
+    const mine = core.records.filter(
+      (r) => r.type === 'section' && r.id.startsWith(`${rec?.id}/s:`)
+    )
     test(`${slug}: the first, a middle and the last section land from /go/ and from ?section=`, async ({
       page,
     }) => {
