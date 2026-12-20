@@ -11,6 +11,7 @@ import { StepWizard } from '@/components/PKILearning/modules/DigitalAssets/compo
 import type { Step } from '@/components/PKILearning/modules/DigitalAssets/components/StepWizard'
 import { useStepWizard } from '@/components/PKILearning/modules/DigitalAssets/hooks/useStepWizard'
 import { WorkshopOperationLog } from '@/components/PKILearning/common/WorkshopOperationLog'
+import { WorkshopSchematicView } from '@/components/grammar'
 import {
   hsm_generateECKeyPair,
   hsm_generateMLKEMKeyPair,
@@ -572,7 +573,51 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
       </div>
 
       {/* Step executor */}
-      <div className="px-6">
+      <div className="px-6 space-y-4">
+        <WorkshopSchematicView
+          testId="hybrid-kem-schematic-view"
+          label="Hybrid KEM workshop view"
+          steps={[
+            {
+              id: 'ecdh',
+              label: 'X25519 ECDH KeyGen & Derive',
+              standard: 'RFC 7748 · CKM_ECDH1_DERIVE',
+              state: wizard.currentStep > 2 ? 'done' : 'current',
+              detail: '32 B public keys → 32 B classical shared secret',
+            },
+            {
+              id: 'mlkem',
+              label: 'ML-KEM-768 KeyGen, Encaps & Decaps',
+              standard: 'FIPS 203 · CKM_ML_KEM',
+              state: wizard.currentStep > 5 ? 'done' : wizard.currentStep >= 3 ? 'current' : 'next',
+              detail: '1,184 B pk + 1,088 B ct → 32 B post-quantum shared secret',
+            },
+            {
+              id: 'hkdf',
+              label: 'Hybrid Combiner (HKDF-SHA256)',
+              standard: 'RFC 10024 §4.3 · RFC 5869',
+              state: combinerInputs ? 'done' : wizard.currentStep >= 6 ? 'current' : 'next',
+              detail: 'Concatenate ss_PQ || ss_ECDH → 32 B hybrid session key',
+            },
+          ]}
+          terms={[
+            {
+              plain: 'Two locks on one vault',
+              engineering: 'X25519MLKEM768 hybrid KEM',
+              note: 'Both classical and PQ secrets contribute to the session key',
+            },
+            {
+              plain: 'Sealed key envelope',
+              engineering: 'ML-KEM ciphertext (1,088 B)',
+              note: 'Sent over the wire instead of a Diffie-Hellman share',
+            },
+            {
+              plain: 'Key mixer',
+              engineering: 'HKDF-SHA256 combiner',
+              note: 'Derives one 32 B key from both shared secrets',
+            },
+          ]}
+        />
         <StepWizard
           steps={STEPS}
           isExecuteDisabled={!hsm.isReady}

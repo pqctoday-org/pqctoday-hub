@@ -243,7 +243,7 @@ export function RecordViewer({
           {menu && (
             <div
               role="menu"
-              className="absolute bottom-full left-0 z-10 mb-1 flex flex-col rounded-2xl border border-border bg-popover p-1"
+              className="absolute bottom-full left-0 z-10 mb-1 flex flex-col rounded-[6px] border border-border bg-popover p-1"
             >
               {onEndorse && (
                 <RoleButton emphasis="quiet" dense role="menuitem" onClick={() => onEndorse(R.tag)}>

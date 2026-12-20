@@ -291,7 +291,7 @@ export function ListPage({
     <div
       ref={ref}
       data-page-shape="list"
-      className={cn('flex flex-col gap-3 max-md:gap-2', className)}
+      className={cn('flex flex-col gap-2 max-md:gap-1.5', className)}
     >
       <Slot name="header">{header}</Slot>
       <Slot name="notice">{notice}</Slot>
@@ -302,7 +302,7 @@ export function ListPage({
           id={tabPanel.id}
           role="tabpanel"
           aria-labelledby={tabPanel.labelledBy}
-          className="flex min-w-0 flex-col gap-3 max-md:gap-2"
+          className="flex min-w-0 flex-col gap-2 max-md:gap-1.5"
         >
           {content}
         </div>

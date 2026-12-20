@@ -126,7 +126,7 @@ export function ToolOutput({
       {state === 'error' && (
         <div
           role="alert"
-          className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border-2 border-chip-critical-border bg-card px-3 py-2.5"
+          className="flex min-w-0 flex-col items-start gap-2 rounded-[6px] border-2 border-chip-critical-border bg-card px-3 py-2.5"
         >
           <p className="type-body">
             <strong>The operation did not finish.</strong>{' '}
@@ -225,7 +225,7 @@ export function DeltaTable({
             <tr
               key={r.id}
               role="row"
-              className="border-t border-border max-md:rounded-2xl max-md:border max-md:bg-card max-md:p-3"
+              className="border-t border-border max-md:rounded-[6px] max-md:border max-md:bg-card max-md:p-3"
             >
               <th
                 scope="row"

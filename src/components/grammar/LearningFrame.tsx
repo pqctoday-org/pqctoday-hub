@@ -84,7 +84,7 @@ export function LearningFrame(props: LearningFrameProps) {
         {open && (
           <div
             id={panelId}
-            className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3.5 text-card-foreground"
+            className="flex max-w-[72ch] flex-col gap-2 rounded-[6px] border border-border bg-card p-3 text-card-foreground"
           >
             <FrameRow eyebrow="Establishes" text={props.establishes} />
             <FrameRow eyebrow="Does not" text={props.doesNot} />

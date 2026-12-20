@@ -78,6 +78,9 @@ export function buildCss(spec) {
       return `--spacing-${name}: ${s.px}px;`
     })
     .join('\n  ')
+  const pxToRem = (px) => `${Number((px / 16).toFixed(4))}rem`
+  const HEADING_STYLES = new Set(['hero', 'editorial-hero', 'section-title', 'block-title'])
+  const BODY_STYLES = new Set(['body', 'small', 'editorial'])
   const styles = Object.entries(spec.typeStyles)
     .map(([name, s]) => {
       const common = [
@@ -89,11 +92,13 @@ export function buildCss(spec) {
         s.tabular ? 'font-variant-numeric: tabular-nums;' : '',
         s.caps ? 'text-transform: uppercase;' : '',
         s.tracking ? `letter-spacing: ${s.tracking};` : '',
+        HEADING_STYLES.has(name) ? 'text-wrap: balance;' : '',
+        BODY_STYLES.has(name) ? 'text-wrap: pretty;' : '',
       ].filter(Boolean)
-      const phone = `font-size: ${s.phone}px;`
+      const phone = `font-size: ${pxToRem(s.phone)};`
       const md =
         s.md !== s.phone
-          ? `@media (min-width: 768px) { .type-${name} { font-size: ${s.md}px; } }`
+          ? `@media (min-width: 48em) { .type-${name} { font-size: ${pxToRem(s.md)}; } }`
           : ''
       return `.type-${name} {\n    ${common.join('\n    ')}\n    ${phone}\n  }\n  ${md}`
     })

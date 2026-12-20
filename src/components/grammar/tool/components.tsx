@@ -77,68 +77,104 @@ export function ToolBriefCard({
   className,
 }: ToolBriefCardProps) {
   const inRouter = useInRouterContext()
+  const [openDrawer, setOpenDrawer] = React.useState<'more' | 'example' | 'runtime' | null>(null)
+  const toggle = (key: 'more' | 'example' | 'runtime') =>
+    setOpenDrawer((cur) => (cur === key ? null : key))
+
   return (
     <section
       aria-label="What you will do"
       data-tool-brief
-      className={cn(
-        'flex flex-col gap-1.5 border-y border-border bg-transparent py-2.5',
-        className
-      )}
+      className={cn('flex flex-col gap-1 border-b border-border bg-transparent py-1.5', className)}
     >
       {whatYouWillDo && (
-        <p className="type-body">
+        <p className="type-small max-w-[70ch] text-foreground">
           <b>What you will do:</b> {whatYouWillDo}
         </p>
       )}
-      {more && (
-        <details className="type-small" data-brief-more>
-          <summary className="min-h-[24px] cursor-pointer list-none font-semibold text-primary-legible [&::-webkit-details-marker]:hidden">
-            More <span aria-hidden="true">▸</span>
-          </summary>
-          <div className="flex flex-col gap-2 pt-1">{more}</div>
-        </details>
-      )}
+      <div className="type-small flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
+        {runsLine}
+        {more && (
+          /* eslint-disable-next-line no-restricted-syntax -- compact inline disclosure toggle */
+          <button
+            type="button"
+            data-brief-more
+            aria-expanded={openDrawer === 'more'}
+            onClick={() => toggle('more')}
+            className="min-h-[24px] cursor-pointer font-semibold text-primary-legible max-md:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            More <span aria-hidden="true">{openDrawer === 'more' ? '▾' : '▸'}</span>
+          </button>
+        )}
+        {workedExample && (
+          /* eslint-disable-next-line no-restricted-syntax -- compact inline disclosure toggle */
+          <button
+            type="button"
+            data-brief-worked-example
+            aria-expanded={openDrawer === 'example'}
+            onClick={() => toggle('example')}
+            className="min-h-[24px] cursor-pointer font-semibold text-primary-legible max-md:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            Worked example <span aria-hidden="true">{openDrawer === 'example' ? '▾' : '▸'}</span>
+          </button>
+        )}
+        {runtimeAndPrivacy && (
+          /* eslint-disable-next-line no-restricted-syntax -- compact inline disclosure toggle */
+          <button
+            type="button"
+            data-brief-runtime
+            aria-expanded={openDrawer === 'runtime'}
+            onClick={() => toggle('runtime')}
+            className="min-h-[24px] cursor-pointer max-md:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            Runtime and privacy{' '}
+            <span aria-hidden="true">{openDrawer === 'runtime' ? '▴' : '▾'}</span>
+          </button>
+        )}
+        {practises && (
+          <span>
+            Practises{' '}
+            {inRouter ? (
+              <Link
+                to={practises.to}
+                className="font-semibold text-primary-legible underline underline-offset-2"
+              >
+                {practises.title}
+              </Link>
+            ) : (
+              <a
+                href={practises.to}
+                className="font-semibold text-primary-legible underline underline-offset-2"
+              >
+                {practises.title}
+              </a>
+            )}
+          </span>
+        )}
+      </div>
       {forYou}
-      {workedExample && (
-        <details className="type-small" data-brief-worked-example>
-          <summary className="min-h-[24px] cursor-pointer list-none font-semibold text-primary-legible [&::-webkit-details-marker]:hidden">
-            Worked example <span aria-hidden="true">▸</span>
-          </summary>
-          <p className="pt-1 text-muted-foreground">{workedExample}</p>
-        </details>
+      {more && (
+        <div
+          hidden={openDrawer !== 'more'}
+          className="flex max-w-[70ch] flex-col gap-2 pt-1 type-small"
+        >
+          {more}
+        </div>
       )}
-      {(runtimeAndPrivacy || practises || runsLine) && (
-        <div className="type-small flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
-          {runsLine}
-          {runtimeAndPrivacy && (
-            <details data-brief-runtime>
-              <summary className="min-h-[24px] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                Runtime and privacy <span aria-hidden="true">▾</span>
-              </summary>
-              <div className="pt-1">{runtimeAndPrivacy}</div>
-            </details>
-          )}
-          {practises && (
-            <span>
-              Practises{' '}
-              {inRouter ? (
-                <Link
-                  to={practises.to}
-                  className="font-semibold text-primary-legible underline underline-offset-2"
-                >
-                  {practises.title}
-                </Link>
-              ) : (
-                <a
-                  href={practises.to}
-                  className="font-semibold text-primary-legible underline underline-offset-2"
-                >
-                  {practises.title}
-                </a>
-              )}
-            </span>
-          )}
+      {workedExample && (
+        <p
+          hidden={openDrawer !== 'example'}
+          className="max-w-[70ch] pt-1 type-small text-muted-foreground"
+        >
+          {workedExample}
+        </p>
+      )}
+      {runtimeAndPrivacy && (
+        <div
+          hidden={openDrawer !== 'runtime'}
+          className="max-w-[70ch] pt-1 type-small text-muted-foreground"
+        >
+          {runtimeAndPrivacy}
         </div>
       )}
     </section>
@@ -235,7 +271,7 @@ export function EngineBar({
     <div
       data-slot-part="engine-bar"
       className={cn(
-        'flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card px-4 py-2',
+        'flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-card px-4 py-2',
         className
       )}
     >
@@ -450,7 +486,7 @@ export function Pkcs11Panel({
   return (
     <aside
       aria-label="PKCS#11"
-      className={cn('rounded-2xl border border-border bg-card p-3', className)}
+      className={cn('rounded-[6px] border border-border bg-card p-3', className)}
     >
       <div role="tablist" aria-label="PKCS#11 panel" className="mb-2 flex gap-1">
         {(['calls', 'keys'] as const).map((t) => (
@@ -828,7 +864,7 @@ export function ValueCard({ label, value, note, onCopy, className }: ValueCardPr
   const [all, setAll] = React.useState(false)
   const lines = all ? fullLines(hex.copyValue) : hex.lines
   return (
-    <article className={cn('rounded-2xl border border-border bg-card p-3', className)}>
+    <article className={cn('rounded-[6px] border border-border bg-card p-3', className)}>
       <div className="flex flex-wrap items-center gap-2">
         <Heading className="type-eyebrow">{label}</Heading>
         <Chip family="category" word={formatBytes(hex.totalBytes)} />
@@ -889,7 +925,7 @@ export function OperationLog({
       // A scrollable region with no focusable content is unreachable by keyboard.
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
-      className={cn('rounded-2xl border border-border bg-card p-3', className)}
+      className={cn('rounded-[6px] border border-border bg-card p-3', className)}
     >
       {running && (
         <div
@@ -1027,7 +1063,7 @@ export function CheckYourself({
   return (
     <section
       aria-label="Check yourself"
-      className={cn('rounded-2xl border border-border bg-card p-4', className)}
+      className={cn('rounded-[6px] border border-border bg-card p-4', className)}
     >
       <p className="type-eyebrow">
         Question {index + 1} of {questions.length}
@@ -1048,7 +1084,7 @@ export function CheckYourself({
             <label
               key={o.id}
               className={cn(
-                'flex min-h-touch cursor-pointer items-center gap-3 rounded-2xl border border-border px-3 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight',
+                'flex min-h-touch cursor-pointer items-center gap-3 rounded-[6px] border border-border px-3 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight',
                 controller && checked && 'cursor-default',
                 controller && checked && right && 'border-chip-ok-border bg-chip-ok-bg',
                 controller &&
@@ -1119,7 +1155,10 @@ export function FormulaLine({
   className?: string
 }) {
   return (
-    <p data-slot-part="formula" className={cn('type-code rounded-2xl bg-muted/50 p-3', className)}>
+    <p
+      data-slot-part="formula"
+      className={cn('type-code rounded-[6px] bg-muted/50 p-3', className)}
+    >
       {children}
     </p>
   )
@@ -1270,7 +1309,7 @@ export function RecordExportBar({
           {menu && (
             <div
               role="menu"
-              className="absolute z-10 mt-1 flex min-w-40 flex-col rounded-2xl border border-border bg-popover p-1"
+              className="absolute z-10 mt-1 flex min-w-40 flex-col rounded-[6px] border border-border bg-popover p-1"
             >
               {downloads.map((d) => (
                 <RoleButton

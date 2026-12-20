@@ -88,7 +88,7 @@ function RelatedRow({
     <li
       className={cn(
         'flex flex-wrap items-center gap-2',
-        card && 'rounded-2xl border border-border bg-card px-3 py-2'
+        card && 'rounded-[6px] border border-border bg-card px-3 py-2'
       )}
     >
       <Chip family="category" word={recordTypeInfo(it.type)?.type ?? it.type} />
