@@ -49,7 +49,21 @@ test.describe('VPN workshop option sets, sessions and download', () => {
     test.setTimeout(480_000)
     await open(page, '/playground/vpn-sim?vpnPreset=cnsa2')
     const checks = page.locator('[data-testid="vpn-cnsa-checks"]')
-    await expect(checks.locator('[data-state="match"]')).toHaveCount(6)
+    // Seven choices match the profile (the optional pre-shared key line only shows when a key is
+    // used); the certificate profile is the one line the workshop does not show.
+    const matched = checks.locator('[data-state="match"]')
+    await expect(matched).toHaveCount(7)
+    await expect(matched.locator('span.text-foreground')).toHaveText([
+      'IKE encryption',
+      'IKE key derivation',
+      'First key exchange (IKE_SA_INIT)',
+      'Additional key exchange (IKE_INTERMEDIATE)',
+      'IKEv2 fragmentation',
+      'Authentication, both peers',
+      'IPsec (ESP) encryption',
+    ])
+    await expect(checks.locator('[data-state="differs"]')).toHaveCount(0)
+    await expect(checks.locator('[data-state="not-shown"]')).toHaveText(/Certificates/)
     await certRun(page)
     for (const role of ['initiator', 'responder'] as Role[]) {
       const log = await peerLog(page, role)

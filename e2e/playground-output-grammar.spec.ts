@@ -94,7 +94,11 @@ test.describe('P3: the address restores the choice', () => {
     await page.goto('/playground/api-security-jwt?step=5')
     const five = page.getByRole('button', { name: /^Step 5 — Token Size Analyzer/ })
     await expect(five.locator('..')).toHaveAttribute('aria-current', 'step', { timeout: 60_000 })
-    await expect(page.getByRole('button', { name: /expand|collapse/i })).toHaveCount(0)
+    // The stages open one at a time, so the page itself carries no expand or collapse control
+    // (the left rail's own "Expand navigation rail" button is outside the page).
+    await expect(
+      page.getByRole('main').getByRole('button', { name: /expand|collapse/i })
+    ).toHaveCount(0)
     await page.goto('/playground/email-signing')
     await expect(
       page.getByRole('button', { name: /^Step 4 — Live HSM Demos/ }).locator('..')

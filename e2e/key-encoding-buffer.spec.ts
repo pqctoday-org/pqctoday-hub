@@ -33,9 +33,13 @@ for (const [moduleId, section, step, stepsIn] of [
     if (section) await openSection(page, section)
     if (step) {
       const strip = page.getByRole('list', { name: 'Subsections' })
-      // The section's heading is the one control named after it; its lead text's step reads
+      // The section's heading, "Section NN <title>", is the one control named after it; its lead text's step reads
       // "Introduction" and is announced as "Introduction to <section>".
-      await expect(page.getByRole('button', { name: stepsIn, exact: true })).toHaveCount(1)
+      const own = stepsIn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      await expect(
+        page.getByRole('button', { name: new RegExp(`^Section\\s*\\d+\\s*${own}`) })
+      ).toHaveCount(1)
+      await expect(page.getByRole('button', { name: stepsIn, exact: true })).toHaveCount(0)
       await expect(
         strip.getByRole('button', { name: `Introduction to ${stepsIn}`, exact: true })
       ).toBeVisible()

@@ -6,6 +6,7 @@
  * phone's Reference menu, Explore and the persona tours are covered by unit tests.
  */
 import { test, expect, type Page } from '@playwright/test'
+import { railLink } from './fixtures/railLink'
 
 test.setTimeout(90_000)
 
@@ -48,10 +49,7 @@ for (const [persona, href, tabName] of ROLE_LINKS) {
     await page.setViewportSize({ width: 1440, height: 900 })
     await seed(page, persona)
     await page.goto('/library')
-    const link = page.getByRole('link', { name: 'Algorithms view' })
-    if (!(await link.isVisible())) {
-      await page.getByRole('button', { name: /(show|hide) reference/i }).click()
-    }
+    const link = await railLink(page, 'Algorithms view')
     await expect(link).toHaveAttribute('href', href)
     await link.click()
     await expect(page.getByRole('tab', { name: tabName })).toHaveAttribute('aria-selected', 'true')

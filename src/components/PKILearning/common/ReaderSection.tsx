@@ -165,7 +165,10 @@ function sectionTitleOf(root: HTMLElement): string {
   const heading = [...(sectionEl?.querySelectorAll('h1, h2') ?? [])].find(
     (h) => !h.closest(`[${SUBSECTION_ATTR}]`)
   )
-  return squash(heading?.textContent) || (sectionEl?.getAttribute('data-section-id') ?? 'section')
+  // The heading of a section already read also carries its "(read)" mark, which is not its title.
+  const title = heading?.cloneNode(true) as Element | undefined
+  title?.querySelectorAll('[data-read-mark]').forEach((mark) => mark.remove())
+  return squash(title?.textContent) || (sectionEl?.getAttribute('data-section-id') ?? 'section')
 }
 
 function groupByHeadings(root: HTMLElement): HeadingGroup[] {

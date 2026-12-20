@@ -512,7 +512,9 @@ function SectionFoldHeader({
             <h2 className="type-section-title m-0 min-w-0 whitespace-normal text-heading">
               {title}
               {isRead && (
-                <span className="type-small ml-2 font-normal text-status-success">(read)</span>
+                <span data-read-mark className="type-small ml-2 font-normal text-status-success">
+                  (read)
+                </span>
               )}
             </h2>
             {!isOpen && summary && (

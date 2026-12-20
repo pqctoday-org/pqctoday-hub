@@ -2,7 +2,7 @@
 /**
  * The phone shell (below 1,024 px) shows the same page composition as a wide screen for Threats,
  * Compliance, Timeline, Library, Algorithms, Patents, Community, Migrate, Command Center, Assess and
- * Report: one H1 in the Page title style (20 px, Fredoka), no horizontal spill, at most six tabs, a
+ * Report: one H1 in the Page title style (20 px, the Hub's Helvetica / Inter text face), no horizontal spill, at most six tabs, a
  * record that opens as a bottom sheet capped at min(40dvh, 340px) and sitting above the bottom bar,
  * and axe clean in both themes. The mobile shell is ON here: this is the real phone.
  */
@@ -68,7 +68,8 @@ for (const theme of ['light', 'dark'] as const) {
       })
       expect(title.count).toBe(1)
       expect(title.size).toBe('20px')
-      expect(title.family).toMatch(/Fredoka/)
+      expect(title.family).toMatch(/Helvetica|Inter/)
+      expect(title.family).not.toMatch(/Fredoka/)
       expect(Number(title.weight)).toBeGreaterThanOrEqual(700)
 
       // No element sticks out past the screen unless it sits inside its own sideways scroller.

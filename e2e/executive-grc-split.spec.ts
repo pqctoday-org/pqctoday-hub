@@ -20,8 +20,13 @@ const DESKTOP = { width: 1440, height: 900 }
 const MOBILE = { width: 390, height: 844 }
 const NARROW = { width: 320, height: 844 }
 
-const EXEC_CARD_NAME = 'Executive / Business Leader — Funding, decisions & oversight focus'
-const GRC_CARD_NAME = 'GRC / Risk & Compliance — Obligations, risk & evidence focus'
+// A role is a row of the picker named by its label; choosing it shows its focus line and a
+// "Use this role" button, and nothing is saved until that button is pressed.
+const EXEC_ROLE = {
+  label: 'Executive / Business Leader',
+  focus: 'Funding, decisions & oversight focus',
+}
+const GRC_ROLE = { label: 'GRC / Risk & Compliance', focus: 'Obligations, risk & evidence focus' }
 
 async function suppressChrome(page: Page) {
   await page.addInitScript(() => {
@@ -109,16 +114,26 @@ for (const viewport of [DESKTOP, MOBILE]) {
       await expect(page.getByRole('heading', { name: "Who's asking?" })).toBeVisible({
         timeout: 15000,
       })
-      const executiveCard = page.getByRole('button', { name: EXEC_CARD_NAME })
-      const grcCard = page.getByRole('button', { name: GRC_CARD_NAME })
-      await expect(executiveCard).toBeVisible()
-      await expect(grcCard).toBeVisible()
+      const roles = page.getByRole('list', { name: 'Roles' })
+      for (const role of [EXEC_ROLE, GRC_ROLE]) {
+        const row = roles.getByRole('button', { name: role.label, exact: true })
+        await expect(row).toBeVisible()
+        await row.click()
+        await expect(row).toHaveAttribute('aria-expanded', 'true')
+        await expect(
+          page.getByText(role.focus, { exact: true }).locator('visible=true')
+        ).toHaveCount(1)
+      }
     })
 
     test('selecting the GRC card persists selectedPersona=grc', async ({ page }) => {
       await suppressChrome(page)
       await page.goto('/')
-      await page.getByRole('button', { name: GRC_CARD_NAME }).click()
+      await page
+        .getByRole('list', { name: 'Roles' })
+        .getByRole('button', { name: GRC_ROLE.label, exact: true })
+        .click()
+      await page.getByRole('button', { name: `Use this role — ${GRC_ROLE.label}` }).click()
       await expect.poll(async () => (await readPersonaState(page))?.selectedPersona).toBe('grc')
     })
 

@@ -166,5 +166,6 @@ test('sample report states the educational limits before its findings', async ({
   await page.getByRole('button', { name: 'More ›' }).click({ timeout: 15000 })
   await expect(page.getByText(/How to read this report/i)).toBeVisible({ timeout: 15000 })
   await expect(page.getByText(/not a system scan/i).first()).toBeVisible()
-  await expect(page.getByText(/fictional US bank/i)).toBeVisible()
+  // The notice names the sample; the header also carries a "Sample report · Fictional US bank" tag.
+  await expect(page.getByText(/a sample report for a fictional US bank/i)).toBeVisible()
 })
