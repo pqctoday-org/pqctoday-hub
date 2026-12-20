@@ -38,8 +38,8 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
       </section>
 
       {/* Section 1: The Executive Quantum Challenge */}
-      <section className="glass-panel p-6">
-        <div data-section-id="why-it-matters" className="flex items-center gap-3 mb-4 scroll-mt-20">
+      <section data-section-id="why-it-matters" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Briefcase size={24} className="text-primary" />
           </div>
@@ -83,8 +83,8 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
       </section>
 
       {/* Section 2: Why Now? */}
-      <section className="glass-panel p-6">
-        <div data-section-id="what-to-learn" className="flex items-center gap-3 mb-4 scroll-mt-20">
+      <section data-section-id="what-to-learn" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-status-warning/10">
             <Clock size={24} className="text-status-warning" />
           </div>
@@ -300,8 +300,8 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
       </section>
 
       {/* Section 3: What You Will Learn */}
-      <section className="glass-panel p-6">
-        <div data-section-id="how-to-act" className="flex items-center gap-3 mb-4 scroll-mt-20">
+      <section data-section-id="how-to-act" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Scale size={24} className="text-primary" />
           </div>

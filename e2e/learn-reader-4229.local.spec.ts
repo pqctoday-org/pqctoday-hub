@@ -339,6 +339,15 @@ test.describe('the sticky module map', () => {
     await expect(page.getByRole('option', { name: /^\d\d · / })).toHaveCount(11)
     await page.getByRole('option', { name: /^03 · / }).click()
     await expect(picker).toContainText('03 · ')
+    // the choice takes the learner there: the section's top is in view, and stays named in the picker
+    await expect
+      .poll(() =>
+        page
+          .locator('[data-learn-reader] [data-section-id="who-recommends"]')
+          .evaluate((s) => Math.round(s.getBoundingClientRect().top))
+      )
+      .toBeLessThan(PHONE.height / 2)
+    await expect(picker).toContainText('03 · ')
   })
 
   test('the prerequisites and the end-of-module card keep their ids and are not counted as sections', async ({
@@ -455,8 +464,9 @@ test.describe('one notice line replaces the product-coverage box', () => {
     (m) => m[1]
   )
 
-  test('24 lessons are listed', () => {
-    expect(NOTICE_LESSONS.length).toBe(24)
+  test('25 lessons are listed', () => {
+    // The VPN and SSH lessons were one lesson until 20 Dec: 24 became 25.
+    expect(NOTICE_LESSONS.length).toBe(25)
   })
   /** Decision 86: the lesson's notice line sits in the closed "About this lesson" section; open it. */
   async function openAbout(page: Page) {
@@ -608,14 +618,16 @@ test.describe('axe, both themes, desktop and phone', () => {
           await openLesson(page, slug)
           await injectAxe(page)
           await checkA11y(page, '[data-learn-reader]', AXE)
-          // the contents rail (starts collapsed on phone behind its Contents toggle)
+          // the contents rail, or on a phone the section picker, closed and then open
           const map = page.getByTestId('module-map')
           if (await map.count()) {
             if (name === 'phone') {
               await checkA11y(page, '[data-testid="module-map"]', AXE)
-              await map.getByRole('button', { name: /^Contents\s*\(/ }).click()
+              await map.getByRole('button', { name: /^Section/ }).click()
+              await expect(page.getByRole('option').first()).toBeVisible()
+            } else {
+              await expect(railOf(page).getByRole('listitem').first()).toBeVisible()
             }
-            await expect(railOf(page).getByRole('listitem').first()).toBeVisible()
             await checkA11y(page, '[data-testid="module-map"]', AXE)
           }
         })

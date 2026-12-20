@@ -428,6 +428,7 @@ export function LearnReader({
             }}
             size="sm"
             noContainer
+            hideDefaultOption
           />
         </aside>
       ) : rail ? (

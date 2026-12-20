@@ -290,7 +290,8 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
       } else {
         onSelect(id)
         setIsOpen(false)
-        buttonRef.current?.focus()
+        // The choice may scroll the page (a section picker); taking focus back must not undo that.
+        buttonRef.current?.focus({ preventScroll: true })
       }
     } else {
       handleMenuKeyDown(e)
@@ -358,7 +359,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
                 } else {
                   onSelect('All')
                   setIsOpen(false)
-                  buttonRef.current?.focus()
+                  buttonRef.current?.focus({ preventScroll: true })
                 }
               }}
               onKeyDown={(e) => handleOptionKeyDown(e, 'All')}
@@ -404,7 +405,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
                     } else {
                       onSelect(item.id)
                       setIsOpen(false)
-                      buttonRef.current?.focus()
+                      buttonRef.current?.focus({ preventScroll: true })
                     }
                   }}
                   onKeyDown={(e) => handleOptionKeyDown(e, item.id)}
