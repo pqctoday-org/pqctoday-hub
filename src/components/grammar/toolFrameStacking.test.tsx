@@ -16,11 +16,12 @@ describe('the tool frame stacks a Workbench by its own width', () => {
     expect(grid.className).not.toContain('lg:grid-cols')
   })
 
-  it('every other archetype keeps the window-width rule', () => {
+  it('every other archetype puts the panel beside the tool only when its own area is 1000 px wide', () => {
     render(<ToolFrame archetype="cryptoLab" slots={slots} />)
     const frame = screen.getByText('Panel').closest('[data-tool-frame]')!
-    expect(frame.className).not.toContain('@container')
+    expect(frame.className).toContain('@container')
     const grid = screen.getByText('Panel').closest('[data-tool-slot="T9"]')!.parentElement!
-    expect(grid.className).toContain('lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]')
+    expect(grid.className).toContain('@[1000px]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]')
+    expect(grid.className).not.toContain('lg:grid-cols')
   })
 })
