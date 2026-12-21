@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** DOM helpers of the Learn reader: find its tracked sections, outermost only. */
+import { foldElement } from '@/components/grammar/sectionHeading'
 import { LEARN_SECTIONS } from '../moduleData'
 import { SECTION_SELECTOR } from './readerConfig'
 
@@ -60,15 +61,16 @@ export function readSections(root: HTMLElement, moduleId: string): MapSection[] 
     const rawTitle = labels.get(id) || squash(heading?.textContent) || id
     // Strip manual section prefixes ("1. ", "2b. ", "9A. ") because ContentsRail auto-numbers items.
     const title = rawTitle.replace(/^\d+[a-zA-Z]?\.\s+/, '') || rawTitle
-    const summary = extractSectionSummary(el)
+    const summary = extractSectionSummary(foldElement(root, el, SECTION_SELECTOR))
     out.push({ id, title, summary })
   })
   return out
 }
 
+/** The element a section folds and scrolls to (see `foldElement`). */
 export function sectionElement(root: HTMLElement, id: string): HTMLElement | null {
-  return (
+  const tracked =
     root.querySelector<HTMLElement>(`[data-section-id="${CSS.escape(id)}"]`) ??
     root.querySelector<HTMLElement>(`section[id="${CSS.escape(id)}"]`)
-  )
+  return tracked && foldElement(root, tracked, SECTION_SELECTOR)
 }

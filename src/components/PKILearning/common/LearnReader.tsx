@@ -33,6 +33,7 @@ import {
   READER_SCROLL_MARGIN_PX,
   SECTION_SELECTOR,
 } from './readerConfig'
+import { findReplacedHeadings } from '@/components/grammar/sectionHeading'
 import { idOf, readSections, sectionElement, type MapSection } from './readerDom'
 import { useDeepLinkTarget } from './useDeepLinkTarget'
 import { SECTION_SLOTS, sectionSlotsFor, type SectionSlotTable } from './sectionSlots'
@@ -41,33 +42,6 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** Finds the original top heading element inside a section so the fold header does not duplicate it. */
-function findOriginalHeading(el: HTMLElement): HTMLElement | null {
-  const marked = el.querySelector<HTMLElement>('[data-learn-section-heading] > h2')
-  if (marked) return marked
-  const inspectContainer = (container: HTMLElement): HTMLElement | null => {
-    for (const child of Array.from(container.children) as HTMLElement[]) {
-      if (child.hasAttribute('data-section-fold-header')) continue
-      if (child.hasAttribute('data-steps-host')) return inspectContainer(child)
-      if (/^H[1-4]$/.test(child.tagName)) return child
-      // Common pattern: a flex header row containing an icon + h2/h3 (no body content)
-      const heading = child.querySelector<HTMLElement>(':scope > h2, :scope > h3')
-      if (
-        heading &&
-        child.children.length <= 3 &&
-        !child.querySelector(
-          'p, ul, ol, table, button, [data-section-control], [data-section-slots]'
-        )
-      ) {
-        return child
-      }
-      break
-    }
-    return null
-  }
-  return inspectContainer(el)
-}
 
 export interface LearnReaderProps {
   moduleId: string
@@ -241,21 +215,21 @@ export function LearnReader({
       id: string
       host: HTMLElement
       el: HTMLElement
-      origHeading: HTMLElement | null
+      headings: HTMLElement[]
     }[] = []
     for (const s of sections) {
       const el = sectionElement(root, s.id)
       if (!el) continue
-      const origHeading = findOriginalHeading(el)
-      if (origHeading) {
-        origHeading.setAttribute('data-fold-orig-heading', 'true')
-        origHeading.setAttribute('hidden', '')
+      const headings = findReplacedHeadings(el, s.title)
+      for (const heading of headings) {
+        heading.setAttribute('data-fold-orig-heading', 'true')
+        heading.setAttribute('hidden', '')
       }
       el.setAttribute('data-section-fold-managed', 'true')
       const host = document.createElement('div')
       host.setAttribute('data-section-fold-header', s.id)
       el.insertBefore(host, el.firstChild)
-      made.push({ id: s.id, host, el, origHeading })
+      made.push({ id: s.id, host, el, headings })
     }
     setFoldHosts(made.map(({ id, host }) => ({ id, host })))
     return () => {
@@ -263,8 +237,10 @@ export function LearnReader({
         m.host.remove()
         m.el.removeAttribute('data-section-fold-managed')
         m.el.removeAttribute('data-section-open')
-        m.origHeading?.removeAttribute('data-fold-orig-heading')
-        m.origHeading?.removeAttribute('hidden')
+        for (const heading of m.headings) {
+          heading.removeAttribute('data-fold-orig-heading')
+          heading.removeAttribute('hidden')
+        }
         for (const child of Array.from(m.el.children)) {
           if (child.getAttribute('hidden') === 'until-found') {
             child.removeAttribute('hidden')
@@ -315,7 +291,12 @@ export function LearnReader({
     const onBeforeMatch = (e: Event) => {
       const targetEl = e.target as HTMLElement | null
       const sec = targetEl?.closest<HTMLElement>(SECTION_SELECTOR)
-      const id = sec ? idOf(sec) : ''
+      // A section whose id sits on its heading line folds its wrapper, which carries the fold header.
+      const wrapperId = targetEl
+        ?.closest('[data-section-fold-managed]')
+        ?.querySelector(':scope > [data-section-fold-header]')
+        ?.getAttribute('data-section-fold-header')
+      const id = sec ? idOf(sec) : (wrapperId ?? '')
       if (id) openSection(id)
     }
     root.addEventListener('beforematch', onBeforeMatch, true)
