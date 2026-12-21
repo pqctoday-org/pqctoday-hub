@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { SchemeVariants } from './SchemeVariants'
 
-describe('Chain Schemes vs. NIST Standards', () => {
+describe('FIPS Standards vs. Blockchain Versions', () => {
   it('shows FN-DSA as unpublished and its planned changes as provisional', () => {
     render(<SchemeVariants />)
     expect(

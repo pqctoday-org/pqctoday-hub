@@ -10,13 +10,15 @@ const manifest: ModuleManifest = {
   // did not correspond to any rendered heading — which made the table of
   // contents, section progress and deep links all wrong together.
   learnSections: [
+    { id: 'chain-pqc-status', label: 'Blockchain PQC Is Not Final, and Often Not FIPS-Compatible' },
     { id: 'blockchain-crypto', label: 'What is Blockchain Cryptography?' },
     { id: 'elliptic-curves', label: 'Elliptic Curves: secp256k1 vs Ed25519' },
     { id: 'address-derivation', label: 'Address Derivation Across Chains' },
     { id: 'signatures', label: 'Digital Signatures: ECDSA vs EdDSA' },
     { id: 'hd-wallets', label: 'HD Wallets and Key Management' },
     { id: 'pqc-blockchain', label: 'Post-Quantum Threats to Blockchains' },
-    { id: 'chain-scheme-variants', label: 'Chain Schemes vs. NIST Standards' },
+    { id: 'solana-key-registry', label: "Solana's Post-Quantum Key Registry" },
+    { id: 'chain-scheme-variants', label: 'FIPS Standards vs. Blockchain Versions' },
     { id: 'air-gapped-vault-design', label: 'Air-Gapped Vault Design' },
   ],
   workshopSteps: [

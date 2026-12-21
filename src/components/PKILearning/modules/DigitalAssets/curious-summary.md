@@ -1,3 +1,11 @@
+### Not final, and often not FIPS-compatible
+
+The quantum-safe signature proposals for Bitcoin, Ethereum and Solana are still drafts, plans or demos. Several use their own versions of algorithms that NIST chose. The names look alike, but software and hardware built for the FIPS version may not work with them. NIST's own Falcon standard (FIPS 206) is not published yet either. The first section of the Learn tab shows where each proposal stands.
+
+### A key registry, planned for Solana
+
+A wallet records a fingerprint of its backup quantum-safe keys in a public record on the blockchain, in advance. If today's signatures are ever broken, that record shows which keys belong to the real owner.
+
 ### Digital Assets: the core shift
 
 Blockchains are fundamentally cryptographic systems. Every transaction is authorized by a digital signature, and every wallet generates its keys from elliptic curve mathematics (like secp256k1 for Bitcoin/Ethereum or Ed25519 for Solana). There is no central authority; cryptography alone establishes ownership.

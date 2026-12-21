@@ -13,7 +13,6 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { PQCLiveComparisonFlow } from './PQCLiveComparisonFlow'
-import { SolanaKeyRegistry } from '../components/SolanaKeyRegistry'
 import { SHRINCS_REV } from '../utils/draftRevisions'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
@@ -86,6 +85,20 @@ const PARTS = [
 
 const VulnerabilityLandscape: React.FC = () => (
   <div className="space-y-6">
+    <div className="border-l-4 border-l-warning pl-3">
+      <p className="text-sm text-foreground leading-relaxed">
+        <strong>Before you start:</strong> the post-quantum proposals in this workshop are not
+        final, and several are not compatible with the FIPS versions of the same algorithms.{' '}
+        <a
+          href="/learn/digital-assets?section=chain-pqc-status"
+          className="text-primary hover:underline"
+        >
+          See the status of each one
+        </a>
+        .
+      </p>
+    </div>
+
     <p className="text-muted-foreground text-sm leading-relaxed">
       All three major blockchains face the same fundamental threat: Shor&apos;s algorithm running on
       a cryptographically relevant quantum computer (CRQC) can derive a private key from any exposed
@@ -175,8 +188,8 @@ const VulnerabilityLandscape: React.FC = () => (
         Post-quantum signatures are significantly larger than elliptic curve signatures. This
         directly increases transaction fees and block space requirements. On Bitcoin these sizes
         apply to a future post-quantum signature scheme; BIP-360 itself does not include one. Some
-        chains propose changed versions of these schemes: see &ldquo;Chain Schemes vs. NIST
-        Standards&rdquo; in the Learn tab.
+        chains propose changed versions of these schemes: see &ldquo;FIPS Standards vs. Blockchain
+        Versions&rdquo; in the Learn tab.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
@@ -757,11 +770,11 @@ const SolanaHardProblem: React.FC = () => (
         seed phrase, which is how most wallets create keys (see the HD Wallet flow); a separate path
         for keys imported without a seed is still to be detailed. Supporting work already done:
         transaction format v1 went live on 15 September 2026 and raised the maximum transaction size
-        from 1,232 B to 4,096 B, room for some post-quantum signatures but not all (see the table
-        below); and a prototype cluster ran with post-quantum signatures at 18.5k transactions per
-        second on 11 October 2026. Still to come: SIMD-0579, a Keccak-p1600 syscall written in July
-        2026 and targeted for the first quarter of 2027, which the Foundation says halves the cost
-        of post-quantum signatures.
+        from 1,232 B to 4,096 B, room for some post-quantum signatures but not all (see the key
+        registry section); and a prototype cluster ran with post-quantum signatures at 18.5k
+        transactions per second on 11 October 2026. Still to come: SIMD-0579, a Keccak-p1600 syscall
+        written in July 2026 and targeted for the first quarter of 2027, which the Foundation says
+        halves the cost of post-quantum signatures.
       </p>
       <a
         href="https://solana.com/news/solana-is-going-post-quantum"
@@ -773,7 +786,20 @@ const SolanaHardProblem: React.FC = () => (
       </a>
     </div>
 
-    <SolanaKeyRegistry />
+    <div className="glass-panel p-4">
+      <h4 className="type-block-title mb-2">The Key Registry behind the Recovery Keys</h4>
+      <p className="text-sm text-muted-foreground leading-relaxed">
+        A public demo of this program already exists. Registering a key does not protect a wallet by
+        itself, and the hash-based backup signature does not fit in today&apos;s transactions. The
+        Learn tab explains the idea, the steps and the size limits.
+      </p>
+      <a
+        href="/learn/digital-assets?section=solana-key-registry"
+        className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-2"
+      >
+        Read how the key registry works <ArrowRight size={11} />
+      </a>
+    </div>
 
     {/* Migration steps */}
     <div className="glass-panel p-4">

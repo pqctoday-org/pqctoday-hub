@@ -189,7 +189,13 @@ const postCutoverPqcAlgorithmsCatalog = {
 // learn sections (placed, in order, after `after`) and the module's longer duration.
 const sectionAdditions: Record<
   string,
-  { after: string; sections: { id: string; label: string }[]; duration: string }
+  {
+    after: string
+    sections: { id: string; label: string }[]
+    /** Sections placed before every other one. */
+    first?: { id: string; label: string }[]
+    duration: string
+  }
 > = {
   'network-security-pqc': {
     after: 'zero-trust-pqc',
@@ -266,9 +272,16 @@ const sectionAdditions: Record<
     duration: '65 min',
   },
   'digital-assets': {
+    first: [
+      {
+        id: 'chain-pqc-status',
+        label: 'Blockchain PQC Is Not Final, and Often Not FIPS-Compatible',
+      },
+    ],
     after: 'pqc-blockchain',
     sections: [
-      { id: 'chain-scheme-variants', label: 'Chain Schemes vs. NIST Standards' },
+      { id: 'solana-key-registry', label: "Solana's Post-Quantum Key Registry" },
+      { id: 'chain-scheme-variants', label: 'FIPS Standards vs. Blockchain Versions' },
       { id: 'air-gapped-vault-design', label: 'Air-Gapped Vault Design' },
     ],
     duration: '55 min',
@@ -328,7 +341,12 @@ const withSectionAdditions = <T extends Record<string, { id: string; label: stri
     const at = list.findIndex((x) => x.id === add.after)
     expect(at).toBeGreaterThanOrEqual(0)
     // eslint-disable-next-line security/detect-object-injection
-    out[id] = [...list.slice(0, at + 1), ...add.sections, ...list.slice(at + 1)]
+    out[id] = [
+      ...(add.first ?? []),
+      ...list.slice(0, at + 1),
+      ...add.sections,
+      ...list.slice(at + 1),
+    ]
   }
   return out as T
 }

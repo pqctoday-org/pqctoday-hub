@@ -398,7 +398,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <p>
             The{' '}
             <a
-              href="https://github.com/solana-program/pq-key-registry/blob/a1fb25a/docs/PROTOCOL.md"
+              href="https://github.com/solana-program/pq-key-registry/blob/2230e07/docs/PROTOCOL.md"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline"

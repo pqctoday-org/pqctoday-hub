@@ -23,10 +23,11 @@ describe('Chain post-quantum plans (as of December 2026)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     screen.getByRole('heading', { name: /Part 4: Solana/ })
     expect(screen.getByText(/Announced Plan \(3 December 2026\)/)).toBeVisible()
-    expect(screen.getAllByText('Falcon-512 (round 3)')).toHaveLength(2)
-    expect(screen.getByText(/How the Key Registry Works/)).toBeVisible()
-    expect(screen.getByText(/Registered is not the same as protected/)).toBeVisible()
-    expect(screen.getByText('Does not fit')).toBeVisible()
+    expect(screen.getAllByText('Falcon-512 (round 3)')).toHaveLength(1)
+    expect(screen.getByRole('link', { name: /Read how the key registry works/ })).toHaveAttribute(
+      'href',
+      '/learn/digital-assets?section=solana-key-registry'
+    )
     expect(screen.getByText(/What a Manual Migration Would Require/)).toBeVisible()
   })
 })

@@ -3,6 +3,41 @@ import React from 'react'
 import { SHRINCS_REV, LEAN_SPHINCS_REV, REGISTRY_REV } from '../utils/draftRevisions'
 import { ExternalLink } from 'lucide-react'
 
+/** The differences in plain terms, before the detail tables. */
+const PLAIN_ROWS = [
+  {
+    aspect: 'Who sets the rules',
+    fips: 'NIST. A published FIPS standard is fixed text.',
+    chain: 'Each project writes its own draft, and drafts still change.',
+    effect: 'Software written for one draft may not match the next.',
+  },
+  {
+    aspect: 'Parameters',
+    fips: 'SLH-DSA (from SPHINCS+) allows 12 parameter sets and no others.',
+    chain: 'SHRINCS and leanSPHINCS choose their own, to make signatures smaller.',
+    effect: 'A standard SLH-DSA verifier rejects the signature.',
+  },
+  {
+    aspect: 'Hash function',
+    fips: 'SHA-2 or SHAKE for SLH-DSA; SHAKE256 in the Falcon submission.',
+    chain: 'leanSPHINCS and one Ethereum Falcon option use Keccak-256, which is cheaper there.',
+    effect: 'The two sides compute different values, so verification fails.',
+  },
+  {
+    aspect: 'Randomness when signing',
+    fips: 'The planned FN-DSA (from Falcon) adds fresh randomness to every signature.',
+    chain: 'Algorand uses none: the same message always gives the same signature.',
+    effect: 'The planned standard would not allow this way of signing.',
+  },
+  {
+    aspect: 'Signatures per key',
+    fips: 'Up to 2^64 for SLH-DSA, which no wallet will reach.',
+    chain:
+      'Fewer: 2^40 for the SHRINCS stateless path, and at most about 34 million for leanSPHINCS.',
+    effect: 'With the lowest limits, someone has to count signatures.',
+  },
+]
+
 /** Falcon family: what each proposal keeps and what it changes. */
 const FALCON_ROWS = [
   {
@@ -65,7 +100,7 @@ const SPHINCS_ROWS = [
   },
   {
     name: 'leanSPHINCS',
-    where: 'Ethereum plan',
+    where: 'Ethereum Foundation plan',
     params: 'h=30 (20+5+5), d=3, a=10, k=17, w=16',
     limit: '130,687 requests (33,981,680 for automated signers)',
     pk: '40 B',
@@ -79,7 +114,7 @@ const COMPATIBILITY_ROWS = [
     proposal: 'ML-DSA-44 on Solana (SIMD-0759)',
     support: 'Standard scheme',
     detail:
-      'Uses FIPS 204 as published, but the signer address must be passed as the context string. PKCS#11 v3.2 and OpenSSL can do this; products that allow only an empty context cannot. Some key management services also leave out ML-DSA-44.',
+      'Uses FIPS 204 as published, but the signer address must be passed as the context string. PKCS#11 v3.2 and OpenSSL can do this; products that allow only an empty context cannot. Some key management services also leave out ML-DSA-44. The proposal recommends deriving keys from a seed, which does not meet the FIPS 204 rule on fresh random input, but the network cannot check how a key was made.',
   },
   {
     proposal: 'ML-DSA on Ethereum (EIP-8051, EIP-8355)',
@@ -91,7 +126,7 @@ const COMPATIBILITY_ROWS = [
     proposal: 'Solana key registry',
     support: 'Partly',
     detail:
-      'ML-DSA-44 and SLH-DSA-SHA2-128s are standard, and an HSM can keep the private keys while the wallet registers the public ones. Every wallet must include an ML-DSA-44 key, so an HSM without that set cannot hold all the keys on its own. Round-3 Falcon has no PKCS#11 v3.2 mechanism. The default derivation from the wallet seed does not meet the FIPS 204 rule that the key generation seed is fresh output of an approved random generator.',
+      'ML-DSA-44 and SLH-DSA-SHA2-128s are standard, and an HSM can keep the private keys while the wallet registers the public ones. Every wallet must include an ML-DSA-44 key, so an HSM without that set cannot hold all the keys on its own. Round-3 Falcon has no PKCS#11 v3.2 mechanism. The default derivation from the wallet seed does not meet the FIPS 204 and FIPS 205 rule that key generation uses fresh output of an approved random generator.',
   },
   {
     proposal: 'Falcon with Keccak (EIP-8052), deterministic Falcon (Algorand)',
@@ -157,16 +192,48 @@ export const SchemeVariants: React.FC = () => (
     data-section-id="chain-scheme-variants"
     className="glass-panel p-6 space-y-5 scroll-mt-20"
   >
-    <h2 className="type-section-title mb-3">Chain Schemes vs. NIST Standards</h2>
+    <h2 className="type-section-title mb-3">FIPS Standards vs. Blockchain Versions</h2>
+    <p className="text-sm text-foreground/80 leading-relaxed">
+      <strong className="text-foreground">In short:</strong> several blockchains use the same
+      algorithm families as NIST but change the settings or details, mostly to save space or cost.
+      The names look alike, but a library or hardware module built for the FIPS version often cannot
+      create or check the blockchain version.
+    </p>
     <p className="text-sm text-muted-foreground leading-relaxed">
-      Many chain proposals build on Falcon or SPHINCS+, two families NIST selected, but not always
-      on the version NIST standardised. They change parameters or details to save space or
-      verification cost, and that decides whether existing libraries and hardware can be used.
-      Figures are as of 21 December 2026, and the drafts still change.
+      Not every chain changes something. Solana&apos;s registry uses ML-DSA-44 and SLH-DSA-SHA2-128s
+      with the FIPS parameters, and the Ethereum ML-DSA proposals accept standard FIPS 204
+      signatures. FIPS 206, the planned standard for Falcon, is not published yet, so the entries
+      for it describe what NIST has previewed. Figures are as of 21 December 2026.
     </p>
 
     <div>
-      <h3 className="type-block-title mb-2">Falcon: the Details Change</h3>
+      <h3 className="type-block-title mb-2">What Changes, in Plain Terms</h3>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="text-left p-2 font-semibold text-foreground">What</th>
+              <th className="text-left p-2 font-semibold text-foreground">FIPS version</th>
+              <th className="text-left p-2 font-semibold text-foreground">Blockchain versions</th>
+              <th className="text-left p-2 font-semibold text-foreground">What it means</th>
+            </tr>
+          </thead>
+          <tbody className="text-muted-foreground">
+            {PLAIN_ROWS.map((r) => (
+              <tr key={r.aspect} className="border-b border-border/50 align-top">
+                <td className="p-2 font-medium text-foreground">{r.aspect}</td>
+                <td className="p-2">{r.fips}</td>
+                <td className="p-2">{r.chain}</td>
+                <td className="p-2">{r.effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h3 className="type-block-title mb-2">Falcon in Detail</h3>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
@@ -190,7 +257,7 @@ export const SchemeVariants: React.FC = () => (
     </div>
 
     <div>
-      <h3 className="type-block-title mb-2">SPHINCS+: the Parameters Change</h3>
+      <h3 className="type-block-title mb-2">SPHINCS+ in Detail</h3>
       <p className="text-xs text-muted-foreground mb-2">
         A signature is a stack of <span className="font-mono">d</span> tree layers of total height{' '}
         <span className="font-mono">h</span>, plus <span className="font-mono">k</span> small trees

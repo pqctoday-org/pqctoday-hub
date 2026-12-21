@@ -27,9 +27,25 @@ const STEPS = [
 ]
 
 const FIT_ROWS = [
-  { scheme: 'Falcon-512 (round 3)', bytes: '1,823 B', fit: 'Fits' },
-  { scheme: 'ML-DSA-44', bytes: '3,906 B', fit: 'Fits, with 190 B left for everything else' },
-  { scheme: 'SLH-DSA-SHA2-128s', bytes: '8,062 B', fit: 'Does not fit' },
+  { scheme: 'Falcon-512 (round 3)', bytes: 'up to 1,818 B', fit: 'Fits' },
+  { scheme: 'ML-DSA-44', bytes: '3,901 B', fit: 'Fits, with 195 B left for everything else' },
+  { scheme: 'SLH-DSA-SHA2-128s', bytes: '8,057 B', fit: 'Does not fit' },
+]
+
+/** The idea in three moments, before the mechanism. */
+const MOMENTS = [
+  {
+    when: 'Today',
+    what: 'The wallet creates backup post-quantum keys and records one short fingerprint of them on the blockchain. It proves the request is genuine with its normal Ed25519 signature, which still works.',
+  },
+  {
+    when: 'If Ed25519 is broken',
+    what: 'An attacker can now sign as any wallet, so an Ed25519 signature no longer proves ownership. The network would stop accepting it.',
+  },
+  {
+    when: 'Recovery',
+    what: 'The owner signs with a backup key. The network checks that key against the fingerprint recorded earlier. If they match, the owner keeps the same address and funds.',
+  },
 ]
 
 const LINKS = [
@@ -45,14 +61,47 @@ const LINKS = [
 ]
 
 export const SolanaKeyRegistry: React.FC = () => (
-  <div className="glass-panel p-4 space-y-4">
+  <section data-section-id="solana-key-registry" className="glass-panel p-6 space-y-5 scroll-mt-20">
+    <h2 className="type-section-title mb-3">Solana&apos;s Post-Quantum Key Registry</h2>
+    <p className="text-sm text-foreground/80 leading-relaxed">
+      <strong className="text-foreground">In short:</strong> a key registry is a public record on
+      the blockchain where a wallet records, in advance, a fingerprint of its backup post-quantum
+      keys. If today&apos;s signatures are ever broken, that record shows which backup keys belong
+      to the real owner.
+    </p>
+    <p className="text-sm text-muted-foreground leading-relaxed">
+      <strong className="text-foreground">Why Solana needs it.</strong> For an ordinary wallet, the
+      Solana address <em>is</em> the Ed25519 public key. The owner cannot swap in a new key and keep
+      the address. Once Ed25519 is broken, an attacker can produce the same signatures as the real
+      owner, so a signature no longer shows who is who. This approach therefore needs the link
+      between the address and its backup keys recorded before that happens.
+    </p>
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-border">
+            <th className="text-left p-2 font-semibold text-foreground">When</th>
+            <th className="text-left p-2 font-semibold text-foreground">What happens</th>
+          </tr>
+        </thead>
+        <tbody className="text-muted-foreground">
+          {MOMENTS.map((m) => (
+            <tr key={m.when} className="border-b border-border/50 align-top">
+              <td className="p-2 font-medium text-foreground">{m.when}</td>
+              <td className="p-2">{m.what}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
     <div>
-      <h4 className="type-block-title mb-2">How the Key Registry Works</h4>
+      <h3 className="type-block-title mb-2">How the Key Registry Works</h3>
       <p className="text-sm text-muted-foreground leading-relaxed">
         The code for the recovery-key program is public. As of 21 December 2026 it calls itself a
         demo: it has not been audited and has no fixed program address. Its protocol text calls the
-        first version frozen, but a change already approved for merging alters the key derivation
-        and the registered value.
+        first version frozen, yet a change merged on 21 December 2026 altered the key derivation and
+        the registered value, so fingerprints made with the older code no longer match.
       </p>
     </div>
 
@@ -80,9 +129,7 @@ export const SolanaKeyRegistry: React.FC = () => (
     </div>
 
     <div>
-      <h5 className="text-sm font-semibold text-foreground mb-2">
-        Will a recovery signature fit in a transaction?
-      </h5>
+      <h3 className="type-block-title mb-2">Will a recovery signature fit in a transaction?</h3>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
@@ -109,12 +156,12 @@ export const SolanaKeyRegistry: React.FC = () => (
       </div>
       <p className="text-xs text-muted-foreground mt-2">
         SIMD-0742 (Draft) would raise the limit to 8,192 B. SLH-DSA-SHA2-128s would then leave only
-        130 B, so the hash-based backup key needs a larger limit still.
+        135 B, so the hash-based backup key needs a larger limit still.
       </p>
     </div>
 
     <div>
-      <h5 className="text-sm font-semibold text-foreground mb-2">Which wallets can register</h5>
+      <h3 className="type-block-title mb-2">Which wallets can register</h3>
       <ul className="text-xs text-muted-foreground space-y-1 list-disc pl-4">
         <li>
           <strong className="text-foreground">Wallets with a readable seed:</strong> the existing
@@ -133,7 +180,7 @@ export const SolanaKeyRegistry: React.FC = () => (
     </div>
 
     <div>
-      <h5 className="text-sm font-semibold text-foreground mb-2">Three separate ideas</h5>
+      <h3 className="type-block-title mb-2">Three separate ideas</h3>
       <ul className="text-xs text-muted-foreground space-y-1 list-disc pl-4">
         <li>
           <strong className="text-foreground">Key registry:</strong> recover an existing address
@@ -164,5 +211,5 @@ export const SolanaKeyRegistry: React.FC = () => (
         </a>
       ))}
     </div>
-  </div>
+  </section>
 )
