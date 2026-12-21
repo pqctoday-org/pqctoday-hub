@@ -26,12 +26,12 @@ export interface GeneratedDataFilenames {
 }
 
 export const DATA_FILENAMES: GeneratedDataFilenames = {
-  library: 'library_12212026_r27.csv',
+  library: 'library_12212026_r28.csv',
   timeline: 'timeline_12202026.csv',
   migrate: 'pqc_product_catalog_12212026_r15.csv',
   threats: 'quantum_threats_hsm_industries_12212026.csv',
   leaders: 'leaders_12212026.csv',
-  compliance: 'compliance_12212026_r3.csv',
+  compliance: 'compliance_12212026_r4.csv',
   algorithms: 'algorithms_transitions_11252026.csv',
   authoritativeSources: 'pqc_authoritative_sources_reference_12212026_r1.csv',
   certificationXref: 'migrate_certification_xref_12212026.csv',
