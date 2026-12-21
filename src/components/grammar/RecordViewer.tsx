@@ -272,7 +272,8 @@ export function RecordViewer({
       style={{ ['--viewer-cap' as string]: CAP }}
       className={cn(
         // Swiss-ruled record panel: 1 px border, 6 px corners, no offset cartoon shadow.
-        'flex flex-col overflow-hidden bg-card text-card-foreground border border-border shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        // Clip, not hidden: the panel itself must never scroll, or the title row and Close leave the screen.
+        'flex flex-col overflow-clip bg-card text-card-foreground border border-border shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         // Desktop Layout A: clean 1 px border-left slide-in panel at the right edge (460 px wide).
         'md:fixed md:top-14 md:bottom-0 md:right-0 md:z-panel md:w-[min(460px,calc(100vw-1rem))] md:rounded-l-[6px] md:rounded-r-none md:border-y-0 md:border-r-0',
         // Phone: a bottom sheet, capped, or the whole screen once expanded.
@@ -350,7 +351,7 @@ export function RecordViewer({
       </div>
 
       <HeadingLevelProvider level={3}>
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-2">
+        <div className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-2">
           {/* ② Summary + provenance */}
           <div data-slot="V4" className="flex flex-col gap-1.5">
             {R.summary ? <p className="type-body">{R.summary}</p> : null}

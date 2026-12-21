@@ -67,6 +67,7 @@ New quantum rules for banks in five places and ten new dates on the Timeline, a 
 
 ### Fixed
 
+- **The Close button stays on screen** [view:/compliance] [view:/library] [view:/timeline] [view:/migrate] [persona:grc] [persona:architect] [persona:ops] [persona:researcher]: when a record is open, its title and Close button no longer slide behind the top bar as you scroll.
 - **Rules that were missing without an industry** [view:/compliance] [persona:grc] [persona:executive]: choosing a country alone now also lists its rules for one or two sectors.
 - **Simulation header in dark mode** [view:/simulation] [persona:executive] [persona:architect]: it follows the theme instead of turning bright.
 - **Report opens straight after the assessment** [view:/assess] [view:/report] [persona:executive] [persona:grc]: the extra screen in between is gone.
