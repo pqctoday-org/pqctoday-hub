@@ -1,6 +1,6 @@
 {
   "$schema": "internal: JOSE/COSE PQC draft snapshot. Refresh with npx tsx scripts/refresh-jose-drafts-snapshot.ts; the audit panel treats a snapshot older than max_age_days as expired.",
-  "generated_at": "2026-12-18",
+  "generated_at": "2026-12-21",
   "source": "datatracker.ietf.org doc.json, via scripts/refresh-jose-drafts-snapshot.ts",
   "drafts": {
     "draft-ietf-cose-dilithium": {
@@ -8,9 +8,15 @@
       "current_date": "2025-11-15",
       "status": "RFC Published (RFC 9964)",
       "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-dilithium/",
-      "alg_codes_introduced": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+      "alg_codes_introduced": [
+        "ML-DSA-44",
+        "ML-DSA-65",
+        "ML-DSA-87"
+      ],
       "key_type_introduced": "AKP",
-      "covers": ["pureSig (JOSE inherits)"],
+      "covers": [
+        "pureSig (JOSE inherits)"
+      ],
       "title": "ML-DSA for JOSE and COSE",
       "state": "RFC",
       "iesg_state": "RFC Published",
@@ -28,7 +34,9 @@
         "ML-DSA-87-ES384",
         "ML-DSA-44-Ed25519"
       ],
-      "covers": ["hybridSig"],
+      "covers": [
+        "hybridSig"
+      ],
       "title": "PQ/T Hybrid Composite Signatures for JOSE and COSE",
       "state": "Active",
       "iesg_state": "I-D Exists",
@@ -39,8 +47,14 @@
       "current_date": "2026-07-06",
       "status": "WG draft",
       "url": "https://datatracker.ietf.org/doc/draft-ietf-jose-pqc-kem/",
-      "alg_codes_introduced": ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"],
-      "covers": ["historical: direct ML-KEM JWE (-05 and earlier); -06 is COSE-only"],
+      "alg_codes_introduced": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024"
+      ],
+      "covers": [
+        "historical: direct ML-KEM JWE (-05 and earlier); -06 is COSE-only"
+      ],
       "title": "Post-Quantum Key Encapsulation Mechanisms (PQ KEMs) for COSE",
       "state": "Replaced",
       "iesg_state": "I-D Exists",
@@ -50,7 +64,10 @@
       "current_version": "22",
       "current_date": "2026-07-06",
       "url": "https://datatracker.ietf.org/doc/draft-ietf-jose-hpke-encrypt/",
-      "covers": ["pureKem", "hybridKem"],
+      "covers": [
+        "pureKem",
+        "hybridKem"
+      ],
       "note": "Algorithm-agnostic HPKE plumbing for JWE (Integrated Encryption + Key Encryption modes).",
       "title": "Use of Hybrid Public Key Encryption (HPKE) with JSON Web Encryption (JWE)",
       "state": "Active",
@@ -61,7 +78,10 @@
       "current_version": "02",
       "current_date": "2026-10-25",
       "url": "https://datatracker.ietf.org/doc/draft-ietf-jose-hpke-pq-pqt/",
-      "covers": ["pureKem", "hybridKem"],
+      "covers": [
+        "pureKem",
+        "hybridKem"
+      ],
       "note": "Registers the PQ and PQ/T HPKE suites for JOSE. Replaces draft-reddy-cose-jose-pqc-hybrid-hpke.",
       "title": "JOSE HPKE PQ & PQ/T Algorithm Registrations",
       "state": "Active",
@@ -81,11 +101,16 @@
       ]
     },
     "draft-ietf-cose-sphincs-plus": {
-      "current_version": "12",
-      "current_date": "2026-12-13",
+      "current_version": "13",
+      "current_date": "2026-12-20",
       "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/",
-      "alg_codes_introduced": ["SLH-DSA-SHA2-128s", "SLH-DSA-SHAKE-128s"],
-      "covers": ["pureSig (SLH-DSA)"],
+      "alg_codes_introduced": [
+        "SLH-DSA-SHA2-128s",
+        "SLH-DSA-SHAKE-128s"
+      ],
+      "covers": [
+        "pureSig (SLH-DSA)"
+      ],
       "title": "SLH-DSA for JOSE and COSE",
       "state": "Active",
       "iesg_state": "Approved-announcement to be sent",

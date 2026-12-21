@@ -1116,6 +1116,13 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         date: '2026-10-14',
       },
       {
+        id: 'draft-ietf-lamps-frodokem-certificates-01',
+        title:
+          'draft-ietf-lamps-frodokem-certificates-01 — Internet X.509 Public Key Infrastructure - Algorithm Identifiers for FrodoKEM',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-frodokem-certificates/',
+        date: '2026-12-14',
+      },
+      {
         // Active LAMPS WG draft. Its id-ad-certDiscovery access method and
         // relatedCertificateDescriptor otherName OIDs are still TBD. -06
         // (2 November 2026) removed the descriptor's intent field.
@@ -1387,6 +1394,13 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         title: 'draft-becker-cnsa2-smime-profile-05 — CNSA 2.0 Profile for S/MIME',
         url: 'https://datatracker.ietf.org/doc/draft-becker-cnsa2-smime-profile/',
         date: '2026-08-18',
+      },
+      {
+        id: 'draft-ietf-lamps-cms-frodokem-01',
+        title:
+          'draft-ietf-lamps-cms-frodokem-01 — Use of FrodoKEM in the Cryptographic Message Syntax',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-cms-frodokem/',
+        date: '2026-11-02',
       },
     ],
     dimensions: {
@@ -1799,7 +1813,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         id: 'draft-ietf-cose-sphincs-plus-10',
         title:
-          'draft-ietf-cose-sphincs-plus-10 — SLH-DSA for JOSE and COSE (AD Evaluation; SLH-DSA-SHA2-128s and SLH-DSA-SHAKE-128s only)',
+          'draft-ietf-cose-sphincs-plus-10 — SLH-DSA for JOSE and COSE (IESG-approved, not yet an RFC; revision used by our workshop; SLH-DSA-SHA2-128s and SLH-DSA-SHAKE-128s only)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/',
         date: '2026-07-28',
       },
@@ -1874,7 +1888,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'rfc',
         stage: 'rfc-published',
         stageNote:
-          'RFC 9964 published May 2026 — ML-DSA-44/65/87 for JWS. SLH-DSA (SHA2-128s, SHAKE-128s) is still a draft: draft-ietf-cose-sphincs-plus-10, AD Evaluation.',
+          'RFC 9964 published May 2026 — ML-DSA-44/65/87 for JWS. SLH-DSA (SHA2-128s, SHAKE-128s) is still a draft: IESG-approved, not yet an RFC. Our workshop follows draft-ietf-cose-sphincs-plus-10.',
         refs: [
           {
             kind: 'rfc',
@@ -2121,7 +2135,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     id: 'kerberos',
     name: 'Kerberos',
     description:
-      'Network authentication protocol (AS/TGS exchanges) — the core protocol is symmetric-key by design and already quantum-safe by construction. PKINIT, the optional public-key preauthentication extension, is the only asymmetric-crypto surface and has no chartered PQC work — only individual (non-WG) drafts.',
+      'Network authentication protocol (AS/TGS exchanges) — the core protocol is symmetric-key by design and already quantum-safe by construction. PKINIT, the optional public-key preauthentication extension, is the only asymmetric-crypto surface; the KITTEN working group has adopted a draft adding ML-KEM to it.',
     latestRelease: [
       {
         id: 'RFC-4120',
@@ -2150,11 +2164,11 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-bokovoy-kitten-pkinit-pqc-02',
+        id: 'draft-ietf-kitten-pkinit-pqc-00',
         title:
-          'draft-bokovoy-kitten-pkinit-pqc-02 — Post-Quantum ML-KEM for PKINIT (adopted by the KITTEN working group)',
-        url: 'https://datatracker.ietf.org/doc/html/draft-bokovoy-kitten-pkinit-pqc-02',
-        date: '2026-10-16',
+          'draft-ietf-kitten-pkinit-pqc-00 — Post-quantum Key Encapsulation with ML-KEM in Public Key Cryptography for Initial Authentication in Kerberos (PKINIT)',
+        url: 'https://datatracker.ietf.org/doc/html/draft-ietf-kitten-pkinit-pqc-00',
+        date: '2026-11-30',
       },
     ],
     dimensions: {
@@ -2162,15 +2176,15 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          'The KITTEN working group adopted draft-bokovoy-kitten-pkinit-pqc (datatracker, 2026-11-03); it has not yet reached working group last call.',
+          'The KITTEN working group adopted draft-ietf-kitten-pkinit-pqc (2026-11-30); it has not yet reached working group last call.',
         note: "Core Kerberos (AS-REQ/AS-REP/TGS-REQ/TGS-REP without PKINIT) uses only symmetric long-term/session keys (RFC 3961 framework) — no KEM applies, and NIST/academic consensus treats symmetric crypto as already quantum-resistant (Grover gives only a quadratic speedup, already covered by AES-256/SHA-384+). PKINIT's key establishment is classical Diffie-Hellman with no PQC-safe path via existing agility mechanisms — this draft adds a new KDCKEMInfo structure carrying ML-KEM (RFC 9935 X.509 OIDs) alongside the existing DH fields. Red Hat is prototyping this under the EU-funded QARC consortium (2026–2028) against MIT krb5 + FreeIPA; no public code yet.",
         refs: [
           {
             kind: 'draft',
-            id: 'draft-bokovoy-kitten-pkinit-pqc',
+            id: 'draft-ietf-kitten-pkinit-pqc',
             title: 'Post-Quantum ML-KEM for PKINIT',
-            url: 'https://datatracker.ietf.org/doc/html/draft-bokovoy-kitten-pkinit-pqc-02',
-            publishedOn: '2026-10-16',
+            url: 'https://datatracker.ietf.org/doc/html/draft-ietf-kitten-pkinit-pqc-00',
+            publishedOn: '2026-11-30',
           },
           {
             kind: 'rfc',
@@ -2185,15 +2199,15 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          "The KITTEN working group adopted draft-bokovoy-kitten-pkinit-pqc (datatracker, 2026-11-03); the IESG state remains 'I-D Exists'.",
+          "The KITTEN working group adopted draft-ietf-kitten-pkinit-pqc (2026-11-30); the IESG state remains 'I-D Exists'.",
         note: 'Same draft as Pure KEM; hybrid mode composes with draft-ietf-lamps-pq-composite-kem, approved at the X.509 layer and in the RFC Editor queue since 2026-10-12 (see X.509 row). The Kerberos-side mechanism itself is a working group draft, not yet through working group last call.',
         refs: [
           {
             kind: 'draft',
-            id: 'draft-bokovoy-kitten-pkinit-pqc',
+            id: 'draft-ietf-kitten-pkinit-pqc',
             title: 'Post-Quantum ML-KEM for PKINIT',
-            url: 'https://datatracker.ietf.org/doc/html/draft-bokovoy-kitten-pkinit-pqc-02',
-            publishedOn: '2026-10-16',
+            url: 'https://datatracker.ietf.org/doc/html/draft-ietf-kitten-pkinit-pqc-00',
+            publishedOn: '2026-11-30',
           },
           {
             kind: 'draft',
@@ -2231,27 +2245,30 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'experimental',
         stage: 'identified',
         stageNote:
-          'No PKINIT composite-signature spec yet; draft-bokovoy-kitten-pkinit-pqc-02 (adopted by KITTEN WG 2026-11-03) scopes ML-KEM / composite KEM key establishment and notes composite ML-DSA (RFC 10073 / RFC 10082) via existing PKINIT agility (RFC 8636)',
-        note: 'Same agility-based path as Pure Signature; draft-bokovoy-kitten-pkinit-pqc optionally mentions composite ML-DSA per RFC 10073 / RFC 10082, but no PKINIT composite-signature implementation exists.',
+          'No PKINIT composite-signature spec yet; draft-ietf-kitten-pkinit-pqc-00 (adopted by KITTEN WG 2026-11-30) scopes ML-KEM / composite KEM key establishment and notes composite ML-DSA (RFC 10073 / RFC 10082) via existing PKINIT agility (RFC 8636)',
+        note: 'Same agility-based path as Pure Signature; draft-ietf-kitten-pkinit-pqc optionally mentions composite ML-DSA per RFC 10073 / RFC 10082, but no PKINIT composite-signature implementation exists.',
         refs: [
           {
             kind: 'draft',
-            id: 'draft-bokovoy-kitten-pkinit-pqc',
-            title: 'Post-Quantum ML-KEM for PKINIT (mentions optional composite ML-DSA)',
-            url: 'https://datatracker.ietf.org/doc/html/draft-bokovoy-kitten-pkinit-pqc-02',
-            publishedOn: '2026-10-16',
+            id: 'draft-ietf-kitten-pkinit-pqc',
+            title:
+              'Post-Quantum ML-KEM for PKINIT (dependency: optional composite ML-DSA for KDC signing; defines no composite-signature mechanism)',
+            url: 'https://datatracker.ietf.org/doc/html/draft-ietf-kitten-pkinit-pqc-00',
+            publishedOn: '2026-11-30',
           },
           {
             kind: 'rfc',
             id: 'RFC 10073',
-            title: 'Composite ML-DSA for Use in X.509 Public Key Infrastructure',
+            title:
+              'Composite ML-DSA for Use in X.509 Public Key Infrastructure (dependency: X.509-layer composite signatures; not a PKINIT binding)',
             url: 'https://www.rfc-editor.org/rfc/rfc10073.html',
             publishedOn: '2026-11',
           },
           {
             kind: 'rfc',
             id: 'RFC 10082',
-            title: 'Composite ML-DSA for Use in the Cryptographic Message Syntax (CMS)',
+            title:
+              'Composite ML-DSA for Use in the Cryptographic Message Syntax (dependency: CMS-layer composite signatures; not a PKINIT binding)',
             url: 'https://www.rfc-editor.org/rfc/rfc10082.html',
             publishedOn: '2026-11',
           },
