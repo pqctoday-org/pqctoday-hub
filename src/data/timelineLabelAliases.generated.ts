@@ -219,7 +219,6 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'france-anssi-pqc-qualification-requirement': ['France:ANSSI — PQC Qualification Requirement'],
   'france-anssi-quantum-threat-required-in-qualification-for-ot': [
     'France:ANSSI — ANSSI Qualification Must Address the Quantum Threat for Other Products',
-    'France:ANSSI — Quantum Threat Required in Qualification for Other Products',
   ],
   'france-anssi-stop-buying-products-without-pqc-from-2030': [
     'France:ANSSI — Stop Buying Products Without PQC (Recommendation)',
@@ -566,7 +565,6 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'saudi-arabia-sama-sama-circular-482021280-quantum-computing': [
     'Saudi Arabia:SAMA — Cryptographic Asset Identification and Classification Due',
-    'Saudi Arabia:SAMA — SAMA Circular 482021280: Quantum Computing Risk Asset Inventory (Dec 2026) and Assessment (Mar 2027)',
   ],
   'saudi-arabia-stc-stc-quantum-safe-framework-launched': [
     'Saudi Arabia:STC — STC Quantum-Safe Framework Launched',

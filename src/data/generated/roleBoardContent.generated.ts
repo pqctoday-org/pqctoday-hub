@@ -36,8 +36,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondaryHref: '/business/tools/program-charter',
         proofChips: [
           'Every regulatory date links to its source',
-          '1451 documents, trust-tiered',
-          'Checking dates on 198/198 timeline and 178/193 compliance rows, not a review',
+          '1452 documents, trust-tiered',
+          'Checking dates on 210/210 timeline and 178/193 compliance rows, not a review',
         ],
         sideCard: {
           title: 'Your exposure window',
@@ -113,7 +113,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondaryHref: '/threats',
         proofChips: [
           'Deadlines derived from the published timeline',
-          'Checking dates on 198/198 timeline and 178/193 compliance rows, not a review',
+          'Checking dates on 210/210 timeline and 178/193 compliance rows, not a review',
           'The CRQC estimate carries its dissent',
         ],
         sideCard: {
@@ -194,8 +194,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'Build the risk register',
         ctaSecondaryHref: '/business/tools/risk-register',
         proofChips: [
-          '1451 documents, trust-tiered',
-          'Checking dates on 198/198 timeline and 178/193 compliance rows, not a review',
+          '1452 documents, trust-tiered',
+          'Checking dates on 210/210 timeline and 178/193 compliance rows, not a review',
           'Organised around the NIST CSWP.39 zones',
         ],
         sideCard: {
@@ -276,7 +276,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondaryHref: '/compliance',
         proofChips: [
           'Deadlines derived from the published timeline',
-          'Checking dates on 198/198 timeline and 178/193 compliance rows, not a review',
+          'Checking dates on 210/210 timeline and 178/193 compliance rows, not a review',
           'Organised around the NIST CSWP.39 zones',
         ],
         sideCard: {
@@ -350,7 +350,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'See who is behind the standards',
         ctaSecondaryHref: '/leaders',
         proofChips: [
-          '1451 documents, trust-tiered',
+          '1452 documents, trust-tiered',
           'Inspect dated entries in the public changelog',
           'Authoritative / Core / Supporting / Contextual source tiers',
         ],
@@ -509,8 +509,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'Run the comprehensive assessment',
         ctaSecondaryHref: '/assess?mode=comprehensive',
         proofChips: [
-          '1451 documents, trust-tiered',
-          'Checking dates on 198/198 timeline and 178/193 compliance rows, not a review',
+          '1452 documents, trust-tiered',
+          'Checking dates on 210/210 timeline and 178/193 compliance rows, not a review',
         ],
         sideCard: {
           title: 'Where your register stands',
@@ -591,7 +591,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaPrimaryHref: '/business/tools/risk-register',
         ctaSecondary: 'See an example report',
         ctaSecondaryHref: '/report?example=1',
-        proofChips: ['1451 documents, trust-tiered', 'Organised around the NIST CSWP.39 zones'],
+        proofChips: ['1452 documents, trust-tiered', 'Organised around the NIST CSWP.39 zones'],
         sideCard: {
           title: 'What the register is built from',
           tone: 'warn' as 'bad' | 'warn' | 'info' | 'accent',
@@ -666,7 +666,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'Review what applies first',
         ctaSecondaryHref: '/compliance?tab=obligations',
         proofChips: [
-          'Checking dates on 198/198 timeline and 178/193 compliance rows, not a review',
+          'Checking dates on 210/210 timeline and 178/193 compliance rows, not a review',
           'Organised around the NIST CSWP.39 zones',
         ],
         sideCard: {
@@ -739,7 +739,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaPrimaryHref: '/business/tools/vendor-scorecard',
         ctaSecondary: 'Browse the migration catalog',
         ctaSecondaryHref: '/migrate',
-        proofChips: ['1451 documents, trust-tiered', 'Six-dimension vendor scorecard'],
+        proofChips: ['1452 documents, trust-tiered', 'Six-dimension vendor scorecard'],
         sideCard: {
           title: 'What the scorecard checks',
           tone: 'warn' as 'bad' | 'warn' | 'info' | 'accent',
@@ -812,8 +812,8 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'Run the comprehensive assessment',
         ctaSecondaryHref: '/assess?mode=comprehensive',
         proofChips: [
-          '1451 documents, trust-tiered',
-          'Checking dates on 198/198 timeline and 178/193 compliance rows, not a review',
+          '1452 documents, trust-tiered',
+          'Checking dates on 210/210 timeline and 178/193 compliance rows, not a review',
         ],
         sideCard: {
           title: "What's already documented",
@@ -890,7 +890,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondaryHref: '/report?example=1',
         proofChips: [
           'Organised around the NIST CSWP.39 zones',
-          'Checking dates on 198/198 timeline and 178/193 compliance rows, not a review',
+          'Checking dates on 210/210 timeline and 178/193 compliance rows, not a review',
         ],
         sideCard: {
           title: 'What closure requires',
@@ -1362,7 +1362,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'Work the compliance checklist',
         ctaSecondaryHref: '/business/tools/compliance-checklist',
         proofChips: [
-          'Checking dates on 198/198 timeline and 178/193 compliance rows, not a review',
+          'Checking dates on 210/210 timeline and 178/193 compliance rows, not a review',
           'Draft and final are labelled, never merged',
           'Every requirement links to its source',
         ],
@@ -2031,7 +2031,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         proofChips: [
           'Your own answers, not a sample estate',
           'Organised around the NIST CSWP.39 zones',
-          'Checking dates on 198/198 timeline and 178/193 compliance rows, not a review',
+          'Checking dates on 210/210 timeline and 178/193 compliance rows, not a review',
         ],
         sideCard: {
           title: 'What the score is built on',
@@ -2665,7 +2665,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         proofChips: [
           'Every source dated and tiered',
           'Authoritative / Core / Supporting / Contextual source tiers',
-          '1451 documents, trust-tiered',
+          '1452 documents, trust-tiered',
           'Drift guards fail the build on silent data change',
         ],
         sideCard: {
