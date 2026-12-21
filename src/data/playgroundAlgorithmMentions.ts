@@ -20,6 +20,11 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
       reason:
         'Comparison text: the quantum-exposure table and summary name ML-DSA as a post-quantum signature option; the workshop derives secp256k1 and Ed25519 keys and addresses only.',
     },
+    'hd-wallet:SLH-DSA': {
+      coverage: 'teaches',
+      reason:
+        'Comparison text: the quantum-exposure table names SLH-DSA as a post-quantum signature option and as a backup key in the planned Solana key registry; the workshop never generates or uses an SLH-DSA key.',
+    },
     'tls-simulator:LMS': {
       coverage: 'teaches',
       reason:
