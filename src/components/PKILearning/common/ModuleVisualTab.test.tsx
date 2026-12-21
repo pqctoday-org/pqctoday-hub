@@ -226,14 +226,14 @@ describe('Visual tab', () => {
         </MemoryRouter>
       )
       const watch = screen.getByTestId('module-video-watch')
-      expect(watch).toHaveAttribute('href', 'https://youtu.be/XOV4pbFs0EU')
+      expect(watch).toHaveAttribute('href', 'https://youtu.be/lJIxKTXe1Ig')
       expect(screen.queryByTestId('module-video-play')).toBeNull()
 
       // A chapter moves the link to that moment; nothing is embedded and the page stays isolated.
       await user.click(screen.getByTestId('module-video-chapter-1'))
       expect(screen.getByTestId('module-video-watch')).toHaveAttribute(
         'href',
-        'https://youtu.be/XOV4pbFs0EU?t=81'
+        'https://youtu.be/lJIxKTXe1Ig?t=81'
       )
       expect(screen.queryByTestId('module-video-iframe')).toBeNull()
       expect(navigateTo).not.toHaveBeenCalled()

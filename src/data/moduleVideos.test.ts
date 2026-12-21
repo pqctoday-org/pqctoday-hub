@@ -74,7 +74,7 @@ describe('moduleVideos registry', () => {
     expect(getModuleVideo('homomorphic-encryption')?.youtubeId).toBe('HkyRBh3lwDQ')
     expect(getModuleVideo('pqc-hw-acceleration')?.youtubeId).toBe('_s83LyArv8Q')
     expect(getModuleVideo('ssh-pqc')?.youtubeId).toBe('OvwVHAJl6h8')
-    expect(getModuleVideo('vpn-pqc')?.youtubeId).toBe('XOV4pbFs0EU')
+    expect(getModuleVideo('vpn-pqc')?.youtubeId).toBe('lJIxKTXe1Ig')
     expect(getModuleVideo('crypto-agility')?.youtubeId).toBe('uCs9u7AFeGs')
     expect(getModuleVideo('standards-bodies')?.youtubeId).toBe('K45CoakoDvg')
     expect(getModuleVideo('ai-crypto-attacks')?.youtubeId).toBe('nLaCEn2JygA')

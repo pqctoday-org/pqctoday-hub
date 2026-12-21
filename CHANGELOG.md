@@ -31,7 +31,15 @@ first time (don't ship dev-speak and reformat later):
 
 ## [4.254.0] - 2026-12-21
 
-Each section of a lesson now shows its title once.
+Eleven more lessons have a video, Migrate gains five products with NIST certificates, and each section of a lesson shows its title once.
+
+### Added
+
+- **Eleven more lesson videos** [view:/learn] [view:/learn/pqc-business-case] [view:/learn/data-asset-sensitivity] [view:/learn/pqc-grc] [view:/learn/verification-closure] [view:/learn/talking-about-pqc] [view:/learn/code-signing] [view:/learn/crypto-dev-apis] [view:/learn/crypto-mgmt-modernization] [view:/learn/os-pqc] [view:/learn/entropy-randomness] [view:/learn/slh-dsa] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:curious]: PQC Business Case, Data and Asset Sensitivity, PQC GRC, Verification and Closure, Talking About PQC, Code Signing, Crypto Dev APIs, Crypto Management Modernization, OS PQC, Entropy and Randomness, and SLH-DSA now have a Video view next to their posters, 8 to 10 minutes each, with a list of chapters.
+
+### Changed
+
+- **New VPN lesson video** [view:/learn/vpn-pqc] [persona:ops] [persona:architect]: an updated recording replaces the earlier one. It opens on YouTube.
 
 ### Fixed
 
