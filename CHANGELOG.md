@@ -51,6 +51,8 @@ Eleven more lessons have a video, Migrate gains five products from NIST's lists,
 - **Broken link on the Kerberos use case** [view:/algorithms] [persona:ops] [persona:architect]: its source now opens the current draft instead of a page that does not exist.
 - **Lesson sections no longer repeat their title** [view:/learn] [persona:curious] [persona:executive] [persona:developer] [persona:architect] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: in 21 lessons some sections showed the same heading twice, sometimes squeezed onto one line. Every section now has one heading, and closing a section hides all of its text.
 
+- **The same one-byte exercise no longer appears under every workshop** [view:/learn] [persona:curious] [persona:executive] [persona:developer] [persona:architect] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: "Predict a one-byte change" was added below the workshop of every lesson and again beside its algorithm checks, whatever the lesson was about. It is gone from both places. PQC Algorithms and Stateful Signatures keep their own version, where it belongs.
+
 ## [4.253.0] - 2026-12-21
 
 Migrate shows which products support Merkle Tree Certificates and gives ten products a FIPS 140 status checked against NIST's lists, and pages take less room.
