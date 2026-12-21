@@ -5,6 +5,9 @@ import { Shield, Key, Wallet, PenTool, GitBranch, ArrowRight } from 'lucide-reac
 import { HDWalletFlowDiagram } from './CryptoFlowDiagram'
 import { CryptoTerm, CryptoTermsNote } from './CryptoTerm'
 import { PQCThreatSummary } from './PQCThreatSummary'
+import { ChainPqcStatus } from './ChainPqcStatus'
+import { SchemeVariants } from './SchemeVariants'
+import { SolanaKeyRegistry } from './SolanaKeyRegistry'
 import { DERIVATION_PATH_EXPLANATIONS } from '../utils/cryptoConstants'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
@@ -23,6 +26,8 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
 
   return (
     <div className="space-y-6 w-full">
+      <ChainPqcStatus />
+
       {/* Section 1: What is Blockchain Cryptography? */}
       <section data-section-id="blockchain-crypto" className="glass-panel p-6 scroll-mt-20">
         <h2 className="type-section-title flex items-center gap-2 mb-3">
@@ -301,6 +306,10 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
         </div>
         <CryptoTermsNote terms={['secp256k1', 'ed25519', 'shors']} />
       </section>
+
+      <SolanaKeyRegistry />
+
+      <SchemeVariants />
 
       <SourcedSectionPanel section={AIR_GAPPED_VAULT_SECTION} />
 

@@ -12,7 +12,7 @@ describe('Chain post-quantum plans (as of December 2026)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     screen.getByRole('heading', { name: /Part 2: Bitcoin/ })
     expect(screen.getByText(/A Candidate Signature Scheme: SHRINCS \(Draft\)/)).toBeVisible()
-    expect(screen.getByText(/It has no BIP number\s+yet/)).toBeVisible()
+    expect(screen.getByText(/BIP 363 on 15 December 2026/)).toBeVisible()
     expect(screen.getByText(/not part of P2MR/)).toBeVisible()
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
@@ -23,7 +23,11 @@ describe('Chain post-quantum plans (as of December 2026)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     screen.getByRole('heading', { name: /Part 4: Solana/ })
     expect(screen.getByText(/Announced Plan \(3 December 2026\)/)).toBeVisible()
-    expect(screen.getByText('Falcon-512 (FN-DSA)')).toBeVisible()
+    expect(screen.getAllByText('Falcon-512 (round 3)')).toHaveLength(1)
+    expect(screen.getByRole('link', { name: /Read how the key registry works/ })).toHaveAttribute(
+      'href',
+      '/learn/digital-assets?section=solana-key-registry'
+    )
     expect(screen.getByText(/What a Manual Migration Would Require/)).toBeVisible()
   })
 })

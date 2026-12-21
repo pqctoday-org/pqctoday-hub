@@ -741,10 +741,10 @@ export const SOURCE_CLAIMS = {
   },
   'DA-15.12a': {
     id: 'DA-15.12a',
-    text: 'EIP-8051 (Draft) proposes Ethereum precompiles separating a FIPS 204-compatible ML-DSA verifier from an EVM-friendly ML-DSA-ETH variant; as of 20 November 2026, no PQ precompile is live on Ethereum mainnet.',
+    text: 'EIP-8051 (Draft) proposes Ethereum precompiles that verify FIPS 204 ML-DSA-65 and ML-DSA-87 signatures over 32-byte messages with an empty context string, leaving out ML-DSA-44 and variants that deviate from FIPS 204; as of 20 November 2026, no PQ precompile is live on Ethereum mainnet.',
     sourceId: 'Ethereum-EIP8051',
-    edition: 'Ethereum EIP-8051 (Draft, 2025-10-15)',
-    locator: 'Specification (FIPS 204 vs ML-DSA-ETH)',
+    edition: 'Ethereum EIP-8051 (Draft, created 2025-10-15, updated 2026-12-10)',
+    locator: 'Abstract & Rationale',
     maturity: 'draft',
     lm045Overlap: 'NEW',
     asOfDate: '2026-11-20',
