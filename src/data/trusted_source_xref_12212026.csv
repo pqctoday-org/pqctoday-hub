@@ -1702,7 +1702,7 @@ threats,CROS-005,anssi,direct
 threats,ENER-001,nerc,direct
 threats,HEAL-001,health-sector-coordinating-cou,direct
 threats,PAYM-001,fs-isac,direct
-threats,FINA-003,finma-swiss-financial-market-s,direct
+threats,FINA-003,finma,direct
 threats,CRIT-001,csa-singapore,direct
 threats,FINA-004,osfi,direct
 threats,FINA-005,japan-financial-services-agenc,direct
