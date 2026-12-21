@@ -31986,6 +31986,51 @@
       "unified": "converted",
       "admittedAt": "2026-12-20T09:10:18.488138+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "Solana-PQ-Key-Registry-Protocol-v1",
+      "title": "Solana PQ Key Registry Protocol (v1)",
+      "url": "https://github.com/solana-program/pq-key-registry/blob/main/docs/PROTOCOL.md",
+      "status": "downloaded",
+      "filename": "Solana-PQ-Key-Registry-Protocol-v1.html",
+      "sizeBytes": 504628,
+      "contentType": "text/html",
+      "sha256": "ec63a5b42624e0828dc308179181f67901510f9e062ca49bd3209235d51175e2",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-21T13:25:24.440896+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "SIMD-0759-Typed-Transaction-Signers",
+      "title": "SIMD-0759: Typed Transaction Signers",
+      "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0759-typed-transaction-signers.md",
+      "status": "downloaded",
+      "filename": "SIMD-0759-Typed-Transaction-Signers.html",
+      "sizeBytes": 368844,
+      "contentType": "text/html",
+      "sha256": "acc307e4e66da39e7feefdc41d02dac48d4800845115c5c02e33f63745c57c5e",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-21T13:25:40.558035+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "NIST-FIPS-206-Status-Update-2025",
+      "title": "FIPS 206: FN-DSA (Falcon) — FIPS 206 Status Update",
+      "url": "https://csrc.nist.gov/csrc/media/presentations/2025/fips-206-fn-dsa-(falcon)/images-media/fips_206-perlner_2.1.pdf",
+      "status": "downloaded",
+      "filename": "NIST-FIPS-206-Status-Update-2025.pdf",
+      "sizeBytes": 546943,
+      "contentType": "application/pdf",
+      "sha256": "ee10fa43f377ed82f438657c7e33d96f21e90075ca608f488e3c1ce611fb9f36",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-21T13:42:22.310955+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
