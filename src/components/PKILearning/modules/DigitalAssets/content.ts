@@ -51,7 +51,7 @@ export const content: ModuleContent = {
     getStandard('Secondary-Signature-Algorithms'), // m-digital-assets: EIP-7932
     getStandard('ERC-8517'),
     // Cited by the "Chain Schemes vs. NIST Standards" section.
-    getStandard('FIPS 206'),
+    getStandard('NIST-FN-DSA-Status-Talk-2025'),
     getStandard('NIST-SP-800-230-ipd'),
     getStandard('PKCS11-V32-OS-OASIS'),
     getStandard('Solana-PQ-Key-Registry-Protocol-v1'),
