@@ -549,7 +549,7 @@ const Pkcs11LogPanelBody = ({
         <Button
           variant="ghost"
           onClick={() => setOpen((v) => !v)}
-          className="flex h-auto min-w-0 max-w-full flex-1 items-center justify-start gap-2 whitespace-normal text-left text-sm font-semibold"
+          className="flex h-auto min-w-0 max-w-full grow basis-[min(100%,16rem)] items-center justify-start gap-2 whitespace-normal text-left text-sm font-semibold"
           aria-expanded={open}
         >
           <span className="flex min-w-0 flex-wrap items-center gap-x-2">

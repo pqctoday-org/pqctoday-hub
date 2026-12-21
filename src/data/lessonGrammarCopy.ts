@@ -17,7 +17,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   // ── Foundations (6) ────────────────────────────────────────────────────────
   'pqc-101': {
     decision:
-      'Your decision: why post-quantum migration starts now rather than when a cryptographically relevant quantum computer arrives.',
+      'Why post-quantum migration starts now rather than when a cryptographically relevant quantum computer arrives.',
     takeaway:
       'Harvest-now, decrypt-later exposes long-lived confidential data today; transition lead times (Mosca theorem) make planning urgent even before a quantum computer exists.',
     nextAction: {
@@ -28,7 +28,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'quantum-threats': {
     decision:
-      'Your decision: which cryptographic algorithms in your estate face polynomial-time breaks from Shor’s algorithm versus modest security-margin reductions from Grover’s algorithm.',
+      'Which cryptographic algorithms in your estate face polynomial-time breaks from Shor’s algorithm versus modest security-margin reductions from Grover’s algorithm.',
     takeaway:
       'Shor’s algorithm breaks RSA, ECDSA, ECDH, and DH, whereas symmetric ciphers like AES-256 and SHA-256 retain strong margins; model HNDL and HNFL windows separately.',
     nextAction: {
@@ -39,7 +39,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pqc-algorithms': {
     decision:
-      'Your decision: how to choose between ML-KEM, ML-DSA, SLH-DSA, and stateful hash-based signatures for each protocol and size budget.',
+      'How to choose between ML-KEM, ML-DSA, SLH-DSA, and stateful hash-based signatures for each protocol and size budget.',
     takeaway:
       'FIPS 203 (ML-KEM) handles key establishment, FIPS 204 (ML-DSA) is the primary general-purpose signature, and FIPS 205 (SLH-DSA) provides conservative stateless hash-based signatures at larger sizes.',
     nextAction: {
@@ -50,7 +50,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pqc-candidates': {
     decision:
-      'Your decision: when to adopt already-standardized FIPS 203/204/205 algorithms now versus tracking NIST on-ramp and international backup candidates.',
+      'When to adopt already-standardized FIPS 203/204/205 algorithms now versus tracking NIST on-ramp and international backup candidates.',
     takeaway:
       'Production roadmaps should build on finalized FIPS 203, 204, and 205 today while keeping crypto-agility for non-lattice backups under NIST IR 8610 and ISO/IEC tracks.',
     nextAction: {
@@ -61,7 +61,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'entropy-randomness': {
     decision:
-      'Your decision: how to evaluate entropy sources and DRBGs for post-quantum key generation without mistaking statistical output tests for entropy proofs.',
+      'How to evaluate entropy sources and DRBGs for post-quantum key generation without mistaking statistical output tests for entropy proofs.',
     takeaway:
       'NIST SP 800-90B validates raw noise sources, not post-processed output; both classical TRNGs and QRNGs must meet the same SP 800-90A/B/C rules to seed ML-KEM, ML-DSA, and SLH-DSA safely.',
     nextAction: {
@@ -72,7 +72,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'ai-crypto-attacks': {
     decision:
-      'Your decision: where AI genuinely raises cryptographic risk today (secret leakage, implementation bugs, side-channel trace analysis) versus unverified mathematical-break claims.',
+      'Where AI genuinely raises cryptographic risk today (secret leakage, implementation bugs, side-channel trace analysis) versus unverified mathematical-break claims.',
     takeaway:
       'Demonstrated AI gains hit software secrets, flawed implementations, and side-channel traces first — not the underlying hardness of ML-KEM or ML-DSA.',
     nextAction: {
@@ -85,7 +85,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   // ── Applications (7) ───────────────────────────────────────────────────────
   'ai-security-pqc': {
     decision:
-      'Your decision: how to protect long-lived training corpora, model weights, and autonomous agent credentials against harvest-now-decrypt-later and forged attestations.',
+      'How to protect long-lived training corpora, model weights, and autonomous agent credentials against harvest-now-decrypt-later and forged attestations.',
     takeaway:
       'Model weights and regulated training datasets often outlive classical key lifetimes; pair hybrid transport and ML-KEM key wrapping with verifiable ML-DSA agent and artifact signing.',
     nextAction: {
@@ -96,7 +96,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'code-signing': {
     decision:
-      'Your decision: how to transition software, container, and firmware signing pipelines from RSA/ECDSA to ML-DSA or hash-based signatures without breaking deployed verifiers.',
+      'How to transition software, container, and firmware signing pipelines from RSA/ECDSA to ML-DSA or hash-based signatures without breaking deployed verifiers.',
     takeaway:
       'Verifiers ship long before signers cut over; deploy dual-signing, Sigstore/OIDC transparency, and PQ-capable verification roots before retiring classical keys.',
     nextAction: {
@@ -110,7 +110,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'digital-id': {
     decision:
-      'Your decision: how to plan post-quantum readiness for EUDI Wallet credentials, issuer certificates, and qualified electronic signatures under eIDAS.',
+      'How to plan post-quantum readiness for EUDI Wallet credentials, issuer certificates, and qualified electronic signatures under eIDAS.',
     takeaway:
       'Wallet issuance, PID/EAA attestations, and QES rely on multi-party trust chains whose signature size and verifier constraints must be planned ahead of eIDAS/ETSI PQ profiles.',
     nextAction: {
@@ -121,7 +121,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'iam-pqc': {
     decision:
-      'Your decision: how to sequence OIDC, SAML, JWT, and directory (AD/LDAP) PQC migration without exceeding HTTP header, cookie, or token size limits.',
+      'How to sequence OIDC, SAML, JWT, and directory (AD/LDAP) PQC migration without exceeding HTTP header, cookie, or token size limits.',
     takeaway:
       'ML-DSA signatures enlarge JWTs and SAML assertions significantly; test header budgets, token lifetimes, and IdP vendor roadmaps (Okta, Entra, Ping, ForgeRock) before switching signing algorithms.',
     nextAction: {
@@ -135,7 +135,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'iot-pqc': {
     decision:
-      'Your decision: which post-quantum signature and key-exchange mechanisms fit constrained RAM, flash, and radio budgets across your embedded device classes.',
+      'Which post-quantum signature and key-exchange mechanisms fit constrained RAM, flash, and radio budgets across your embedded device classes.',
     takeaway:
       'Constrained devices often verify firmware far more often than they sign; match LMS/ML-DSA verification, SUIT/COSE manifests, and DTLS 1.3/EDHOC to each MCU class and regulatory mandate (EU CRA, RED).',
     nextAction: {
@@ -146,7 +146,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'ot-pqc': {
     decision:
-      'Your decision: how to protect brownfield industrial control systems under IEC 62443, NERC CIP, and NIS2 without violating deterministic real-time safety timing.',
+      'How to protect brownfield industrial control systems under IEC 62443, NERC CIP, and NIS2 without violating deterministic real-time safety timing.',
     takeaway:
       'Retrofit OT security at zone/conduit boundaries, remote-access gateways, and PLC firmware signing first rather than forcing heavy PQ handshakes onto real-time field buses.',
     nextAction: {
@@ -157,7 +157,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'platform-eng-pqc': {
     decision:
-      'Your decision: how to embed cryptographic discovery, PQ-safe IaC defaults, and OPA/Kyverno policy gates directly into your CI/CD delivery platform.',
+      'How to embed cryptographic discovery, PQ-safe IaC defaults, and OPA/Kyverno policy gates directly into your CI/CD delivery platform.',
     takeaway:
       'Treating cryptography as platform infrastructure — with automated CBOM generation, container signing upgrades, and admission policy gates — prevents quantum-vulnerable defaults from re-entering production.',
     nextAction: {
@@ -170,7 +170,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   // ── Governance & Risk (10) ─────────────────────────────────────────────────
   'compliance-strategy': {
     decision:
-      'Your decision: which post-quantum regulatory deadlines actually bind your jurisdictions and sectors versus voluntary guidance.',
+      'Which post-quantum regulatory deadlines actually bind your jurisdictions and sectors versus voluntary guidance.',
     takeaway:
       'Separate binding national/sector mandates (CNSA 2.0 for NSS, EU/ANSSI/BSI guidance, DORA/NIS2) by legal scope before committing audit evidence and cutover dates.',
     nextAction: {
@@ -181,7 +181,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'crypto-mgmt-modernization': {
     decision:
-      'Your decision: how to move from one-off certificate firefighting to an iterative cryptographic posture program backed by a defensible business case.',
+      'How to move from one-off certificate firefighting to an iterative cryptographic posture program backed by a defensible business case.',
     takeaway:
       'Modernizing certificate, key, library, and software inventory pays immediate outage-reduction value today while creating the control plane required for PQC cutover.',
     nextAction: {
@@ -192,7 +192,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'migration-program': {
     decision:
-      'Your decision: how to sequence discovery, hybrid pilot, production cutover, and governance KPIs against real regulatory and hardware refresh cycles.',
+      'How to sequence discovery, hybrid pilot, production cutover, and governance KPIs against real regulatory and hardware refresh cycles.',
     takeaway:
       'Aligning PQC milestones with existing HSM, PKI, and OS refresh cycles cuts rework and gives leadership measurable progress gates.',
     nextAction: {
@@ -203,7 +203,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pqc-business-case': {
     decision:
-      'Your decision: how to frame PQC investment for the board using explicit assumptions, breach-cost ranges, and avoided emergency-migration costs.',
+      'How to frame PQC investment for the board using explicit assumptions, breach-cost ranges, and avoided emergency-migration costs.',
     takeaway:
       'Boards fund PQC when the business case ties long-lived asset exposure and regulatory milestones to phased budgets rather than speculative quantum arrival dates.',
     nextAction: {
@@ -214,7 +214,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pqc-governance': {
     decision:
-      'Your decision: who owns cryptographic policy, exception sign-off, and board-level KPI reporting across Security, Engineering, Procurement, and Legal.',
+      'Who owns cryptographic policy, exception sign-off, and board-level KPI reporting across Security, Engineering, Procurement, and Legal.',
     takeaway:
       'Clear RACI ownership and a formal cryptographic standard prevent PQC migration from stalling between security advisory teams and system owners.',
     nextAction: {
@@ -225,7 +225,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pqc-grc': {
     decision:
-      'Your decision: how to connect board-level Key Risk Indicators, time-bound deferral exceptions, and SOC detection rules into one closed GRC loop.',
+      'How to connect board-level Key Risk Indicators, time-bound deferral exceptions, and SOC detection rules into one closed GRC loop.',
     takeaway:
       'A deferral exception is only auditable when it carries an expiry date, compensating control, and documented handoff to SOC monitoring.',
     nextAction: {
@@ -236,7 +236,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pqc-risk-management': {
     decision:
-      'Your decision: how to rank systems for PQC migration using explicit asset lifetimes, exposure paths, and migration lead times rather than guesswork.',
+      'How to rank systems for PQC migration using explicit asset lifetimes, exposure paths, and migration lead times rather than guesswork.',
     takeaway:
       'Editable likelihood-by-impact worksheets expose which assumptions drive priority so teams can update rankings as standards and vendor readiness change.',
     nextAction: {
@@ -247,7 +247,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'skills-team-structure': {
     decision:
-      'Your decision: how to size core PQC program staffing and build a federated Crypto Champion network across application and infrastructure teams.',
+      'How to size core PQC program staffing and build a federated Crypto Champion network across application and infrastructure teams.',
     takeaway:
       'A small central cryptography team paired with trained domain champions scales discovery and remediation far better than centralizing every code change.',
     nextAction: {
@@ -258,7 +258,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'vendor-risk': {
     decision:
-      'Your decision: which contractual PQC clauses and verifiable product evidence to require from vendors instead of accepting marketing claims.',
+      'Which contractual PQC clauses and verifiable product evidence to require from vendors instead of accepting marketing claims.',
     takeaway:
       'Distinguish published standards-based roadmaps and validated builds from unverified "quantum-ready" claims, and tie PQC milestones into procurement renewals.',
     nextAction: {
@@ -269,7 +269,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'verification-closure': {
     decision:
-      'Your decision: what observed production evidence proves classical cryptography is truly retired and ready for business-as-usual handover.',
+      'What observed production evidence proves classical cryptography is truly retired and ready for business-as-usual handover.',
     takeaway:
       'Policy sign-off alone does not close a migration; pair active endpoint scans, handshake telemetry, and key-revocation logs before retiring classical algorithms.',
     nextAction: {
@@ -282,7 +282,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   // ── Hardware Infrastructure (13) ───────────────────────────────────────────
   'acvp-lab-workflow': {
     decision:
-      'Your decision: how to plan ACVP capability registration, vector testing, and negative testing without overstating what an adapter test proves.',
+      'How to plan ACVP capability registration, vector testing, and negative testing without overstating what an adapter test proves.',
     takeaway:
       'ACVP validates algorithm implementations via prompt/response vector sets; passing KATs or a PKCS#11 adapter check is not a CMVP module certificate.',
     nextAction: {
@@ -296,7 +296,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'cc-eucc-certification': {
     decision:
-      'Your decision: how Common Criteria (CC:2022), EUCC, and eIDAS Protection Profiles scope post-quantum claims for certified hardware and QSCDs.',
+      'How Common Criteria (CC:2022), EUCC, and eIDAS Protection Profiles scope post-quantum claims for certified hardware and QSCDs.',
     takeaway:
       'A CC or EUCC certificate only covers the Security Target and Protection Profile evaluated; adding PQC requires checking whether PQ mechanisms are in scope or deferred.',
     nextAction: {
@@ -307,7 +307,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'confidential-computing': {
     decision:
-      'Your decision: how TEEs (SGX, TDX, SEV-SNP, CCA, Nitro) interact with post-quantum remote attestation, memory encryption, and HSM root keys.',
+      'How TEEs (SGX, TDX, SEV-SNP, CCA, Nitro) interact with post-quantum remote attestation, memory encryption, and HSM root keys.',
     takeaway:
       'Symmetric memory encryption in TEEs is relatively quantum-resilient, but remote attestation chains and key-provisioning protocols rely on public-key signatures that must migrate to PQC.',
     nextAction: {
@@ -318,7 +318,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'crypto-product-certification': {
     decision:
-      'Your decision: how to read FIPS 140-3, Common Criteria/EUCC, and PCI certificates by scope first rather than assuming a security level implies PQC coverage.',
+      'How to read FIPS 140-3, Common Criteria/EUCC, and PCI certificates by scope first rather than assuming a security level implies PQC coverage.',
     takeaway:
       'Certification scope defines which algorithms, firmware versions, and modes are actually validated; a Level 3 badge does not prove PQC is in approved mode.',
     nextAction: {
@@ -329,7 +329,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'fips-140-3-certification': {
     decision:
-      'Your decision: how to plan around CMVP validation queues, algorithm-vs-module boundaries, and approved-mode rules when adopting PQC modules.',
+      'How to plan around CMVP validation queues, algorithm-vs-module boundaries, and approved-mode rules when adopting PQC modules.',
     takeaway:
       'CAVP/ACVP algorithm validation is only one input to a FIPS 140-3 CMVP certificate; check the module’s Security Policy and active CMVP queue status before committing compliance dates.',
     nextAction: {
@@ -340,7 +340,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'homomorphic-encryption': {
     decision:
-      'Your decision: when homomorphic encryption (BFV, BGV, CKKS, TFHE) fits a privacy problem versus when TEEs, MPC, or standard PQC encryption is more practical.',
+      'When homomorphic encryption (BFV, BGV, CKKS, TFHE) fits a privacy problem versus when TEEs, MPC, or standard PQC encryption is more practical.',
     takeaway:
       'FHE enables computation on encrypted data under lattice assumptions, but multiplicative depth, noise growth, and latency restrict it to targeted high-value workloads.',
     nextAction: {
@@ -351,7 +351,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'hsm-pqc': {
     decision:
-      'Your decision: how to plan HSM firmware upgrades, PKCS#11 v3.2 support, and key-ceremony procedures for ML-KEM, ML-DSA, and stateful/stateless hash signatures.',
+      'How to plan HSM firmware upgrades, PKCS#11 v3.2 support, and key-ceremony procedures for ML-KEM, ML-DSA, and stateful/stateless hash signatures.',
     takeaway:
       'HSM PQC readiness depends on hardware generation, firmware branch, PKCS#11 v3.2 APIs, and FIPS 140-3 scope — not just a vendor roadmap slide.',
     nextAction: {
@@ -362,7 +362,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'kms-pqc': {
     decision:
-      'Your decision: how to adopt ML-KEM envelope encryption, hybrid key wrapping, and cross-provider key rotation across cloud and on-prem KMS.',
+      'How to adopt ML-KEM envelope encryption, hybrid key wrapping, and cross-provider key rotation across cloud and on-prem KMS.',
     takeaway:
       'Envelope encryption lets you upgrade key-wrapping protection to ML-KEM or hybrid KEMs without re-encrypting petabytes of symmetric AES-256 data keys at once.',
     nextAction: {
@@ -376,7 +376,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pci-certification': {
     decision:
-      'Your decision: what PCI PTS HSM approvals (including v5.0) and payment operating stacks (PIN, P2PE, KMO) currently require — and do not yet require — for PQC.',
+      'What PCI PTS HSM approvals (including v5.0) and payment operating stacks (PIN, P2PE, KMO) currently require — and do not yet require — for PQC.',
     takeaway:
       'PCI PTS HSM approval validates physical and logical payment-device security rather than mandating PQC today. Start with Cryptographic Product Certification: Fundamentals for what every scheme shares; FIPS 140-3 is covered in FIPS 140-3 Certification.',
     nextAction: {
@@ -387,7 +387,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pqc-hw-acceleration': {
     decision:
-      'Your decision: when CPU SIMD/crypto extensions already meet your PQC throughput budget versus when FPGA, GPU, or HSM acceleration is actually justified.',
+      'When CPU SIMD/crypto extensions already meet your PQC throughput budget versus when FPGA, GPU, or HSM acceleration is actually justified.',
     takeaway:
       'Modern CPU SIMD implementations of ML-KEM and ML-DSA are fast enough for most enterprise workloads; measure real bottleneck profiles before buying specialized PQC hardware.',
     nextAction: {
@@ -398,7 +398,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pqc-implementation-security': {
     decision:
-      'Your decision: what constant-time, Fujisaki-Okamoto implicit-rejection, masking, and TVLA evidence to require from a PQC implementation.',
+      'What constant-time, Fujisaki-Okamoto implicit-rejection, masking, and TVLA evidence to require from a PQC implementation.',
     takeaway:
       'Lattice and hash-based schemes are still vulnerable to timing, power, and fault attacks if implemented carelessly; require verified constant-time code and side-channel testing.',
     nextAction: {
@@ -409,7 +409,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   qkd: {
     decision:
-      'Your decision: where Quantum Key Distribution (BB84 + hybrid KDF) makes narrow point-to-point sense versus where standardized PQC is required by national cyber authorities.',
+      'Where Quantum Key Distribution (BB84 + hybrid KDF) makes narrow point-to-point sense versus where standardized PQC is required by national cyber authorities.',
     takeaway:
       'QKD requires dedicated optical channels, still needs authenticated classical/PQC channels to prevent MITM attacks, and is not a drop-in replacement for FIPS 203/204/205.',
     nextAction: {
@@ -420,7 +420,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'secure-boot-pqc': {
     decision:
-      'Your decision: how to migrate UEFI Secure Boot (PK/KEK/db), TPM 2.0 attestation, and DICE hardware roots of trust to ML-DSA or LMS.',
+      'How to migrate UEFI Secure Boot (PK/KEK/db), TPM 2.0 attestation, and DICE hardware roots of trust to ML-DSA or LMS.',
     takeaway:
       'Hardware roots of trust live for the lifetime of the board; verify silicon ROM support for ML-DSA/LMS and plan PK/KEK/db key-enrollment updates during hardware refresh.',
     nextAction: {
@@ -433,7 +433,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   // ── Industries (15) ────────────────────────────────────────────────────────
   '5g-security': {
     decision:
-      'Your decision: how to plan post-quantum upgrades for 3GPP SUCI concealment, 5G-AKA provisioning, and core-network TLS/IPsec interfaces.',
+      'How to plan post-quantum upgrades for 3GPP SUCI concealment, 5G-AKA provisioning, and core-network TLS/IPsec interfaces.',
     takeaway:
       'SUCI protects subscriber identity over the air using ECIES today; track 3GPP SA3 PQ study items while upgrading core-network SBA TLS and roaming links first.',
     nextAction: {
@@ -444,7 +444,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'aerospace-pqc': {
     decision:
-      'Your decision: how to balance multi-decade aircraft/satellite lifecycles, rad-hardened avionics, link budgets, and DO-326A/ITAR constraints in PQC planning.',
+      'How to balance multi-decade aircraft/satellite lifecycles, rad-hardened avionics, link budgets, and DO-326A/ITAR constraints in PQC planning.',
     takeaway:
       'Avionics and satellite buses cannot be swapped rapidly; prioritize ground-segment gateways, mission-data links, and certifiable crypto-agile software loads for next-gen platforms.',
     nextAction: {
@@ -455,7 +455,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'automotive-pqc': {
     decision:
-      'Your decision: how to plan V2X PKI, OTA firmware signing, in-vehicle HSMs, and digital car keys across 15–20 year vehicle lifecycles and ISO 26262 safety limits.',
+      'How to plan V2X PKI, OTA firmware signing, in-vehicle HSMs, and digital car keys across 15–20 year vehicle lifecycles and ISO 26262 safety limits.',
     takeaway:
       'Vehicles built today will operate into the 2040s; prioritize PQ-capable OTA verification roots and crypto-agile HSM/gateway architectures on upcoming ECU platforms.',
     nextAction: {
@@ -466,7 +466,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'custody-governance': {
     decision:
-      'Your decision: how to evaluate digital-asset custody authority controls, jurisdiction rules, and what SOC 1/2, ISAE 3000, insurance, and proof-of-reserves reports actually establish.',
+      'How to evaluate digital-asset custody authority controls, jurisdiction rules, and what SOC 1/2, ISAE 3000, insurance, and proof-of-reserves reports actually establish.',
     takeaway:
       'Assurance reports and proof-of-reserves prove only their stated scope and point-in-time criteria — never complete signing-authority safety or PQ readiness.',
     nextAction: {
@@ -477,7 +477,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'custody-lifecycle-ops': {
     decision:
-      'Your decision: how to run key ceremonies, DKG/share refresh, monitoring, disaster recovery, and safe decommissioning when on-chain keys cannot be revoked.',
+      'How to run key ceremonies, DKG/share refresh, monitoring, disaster recovery, and safe decommissioning when on-chain keys cannot be revoked.',
     takeaway:
       'Because blockchain keys cannot be revoked like X.509 certificates, operational custody depends on airtight ceremony evidence, share-refresh discipline, and tested recovery drills.',
     nextAction: {
@@ -491,7 +491,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'custody-pqc-migration': {
     decision:
-      'Your decision: which parts of digital-asset custody you can upgrade to PQC now (platform TLS, KMS/HSM wrapping, enclave attestation) versus what depends on chain-level PQ signatures.',
+      'Which parts of digital-asset custody you can upgrade to PQC now (platform TLS, KMS/HSM wrapping, enclave attestation) versus what depends on chain-level PQ signatures.',
     takeaway:
       'Separate platform-controlled cryptography (upgradable today) from chain-controlled transaction signatures (dependent on L1/L2 protocol upgrades and PQ smart accounts).',
     nextAction: {
@@ -502,7 +502,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'custody-threats-controls': {
     decision:
-      'Your decision: which combinations of clear signing, policy engines, MPC, and HSM controls stop unauthorized signing across human and AI-agent workflows.',
+      'Which combinations of clear signing, policy engines, MPC, and HSM controls stop unauthorized signing across human and AI-agent workflows.',
     takeaway:
       'No single technology (HSM, MPC, or enclave) stops blind-signing compromise alone; combine independent policy enforcement, clear-signing verification, and hardware isolation.',
     nextAction: {
@@ -513,7 +513,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'digital-assets': {
     decision:
-      'Your decision: how elliptic-curve public-key exposure differs across Bitcoin, Ethereum, and Solana and what that means for institutional custody risk.',
+      'How elliptic-curve public-key exposure differs across Bitcoin, Ethereum, and Solana and what that means for institutional custody risk.',
     takeaway:
       'Address reuse and exposed public keys create distinct quantum exposure windows across chains; understand each chain’s signature scheme and custody architecture before setting migration policy.',
     nextAction: {
@@ -524,7 +524,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'emv-payment-pqc': {
     decision:
-      'Your decision: how to coordinate EMV card authentication, tokenization, acquiring, interbank rails, and bank key blocks as one unified migration plan.',
+      'How to coordinate EMV card authentication, tokenization, acquiring, interbank rails, and bank key blocks as one unified migration plan.',
     takeaway:
       'Payment ecosystems span issuers, acquirers, schemes, and HSM key blocks; upgrade interbank transport and HSM key-management rails first while tracking EMVCo PQ specifications.',
     nextAction: {
@@ -535,7 +535,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'energy-utilities-pqc': {
     decision:
-      'Your decision: how to migrate substations, SCADA control centers, AMI smart meters, and DER gateways under strict latency, MTU, and 15–25 year field lifecycles.',
+      'How to migrate substations, SCADA control centers, AMI smart meters, and DER gateways under strict latency, MTU, and 15–25 year field lifecycles.',
     takeaway:
       'Field devices cannot be forklift-replaced overnight; protect control-center trunks, remote gateways, and firmware signing first while specifying PQ-ready hardware for new meter/IED tenders.',
     nextAction: {
@@ -546,7 +546,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'government-defense-pqc': {
     decision:
-      'Your decision: how CNSA 2.0 mandates, CSfC, Federal PKI profiles, and CISA product categories apply to National Security Systems versus civilian/contractor environments.',
+      'How CNSA 2.0 mandates, CSfC, Federal PKI profiles, and CISA product categories apply to National Security Systems versus civilian/contractor environments.',
     takeaway:
       'CNSA 2.0 sets binding dates for National Security Systems while OMB/CISA guidance shapes civilian agencies and contractors — verify which authority governs each system before setting deadlines.',
     nextAction: {
@@ -557,7 +557,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'healthcare-pqc': {
     decision:
-      'Your decision: how to prioritize lifelong patient/biometric records, pharma IP, and long-lived medical devices for post-quantum protection.',
+      'How to prioritize lifelong patient/biometric records, pharma IP, and long-lived medical devices for post-quantum protection.',
     takeaway:
       'Genomic, biometric, and clinical trial data have decades-long confidentiality needs (high HNDL exposure), while legacy medical devices require network-segmentation and gateway protection.',
     nextAction: {
@@ -568,7 +568,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'media-drm-pqc': {
     decision:
-      'Your decision: how AACS, CI Plus, streaming DRM, and C2PA Content Credentials depend on public-key primitives and what NIST IR 8547 means for their transition.',
+      'How AACS, CI Plus, streaming DRM, and C2PA Content Credentials depend on public-key primitives and what NIST IR 8547 means for their transition.',
     takeaway:
       'Content provenance (C2PA) faces long-term signature verification needs, while streaming DRM relies on hardware root-of-trust and license-server transport upgrades.',
     nextAction: {
@@ -579,7 +579,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'software-supply-chain-pqc': {
     decision:
-      'Your decision: how to plan post-quantum upgrades across Sigstore, TUF/Uptane, SLSA v1.2, in-toto, X.509, OpenPGP, and SUIT when verifiers are already deployed.',
+      'How to plan post-quantum upgrades across Sigstore, TUF/Uptane, SLSA v1.2, in-toto, X.509, OpenPGP, and SUIT when verifiers are already deployed.',
     takeaway:
       'Supply-chain security breaks if signers switch before verifiers; map every signature link from commit to runtime verifier and stage dual-signing where verifiers lag.',
     nextAction: {
@@ -593,7 +593,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'trust-services-pqc': {
     decision:
-      'Your decision: how to keep qualified and advanced signatures verifiable for 30+ years using ETSI PQ suites, timestamping, and long-term validation (LTV) re-timestamping.',
+      'How to keep qualified and advanced signatures verifiable for 30+ years using ETSI PQ suites, timestamping, and long-term validation (LTV) re-timestamping.',
     takeaway:
       'Long-term signature validity depends on timely re-timestamping and archiving revocation evidence before the original signature algorithm is deprecated.',
     nextAction: {
@@ -606,7 +606,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   // ── Protocols (10) ─────────────────────────────────────────────────────────
   'api-security-jwt': {
     decision:
-      'Your decision: how to adopt ML-DSA signing and ML-KEM key agreement in JWS/JWE and OAuth 2.0 tokens without breaking header-size or latency limits.',
+      'How to adopt ML-DSA signing and ML-KEM key agreement in JWS/JWE and OAuth 2.0 tokens without breaking header-size or latency limits.',
     takeaway:
       'ML-DSA JWS signatures are kilobytes rather than dozens of bytes; test gateway header caps, use compact claims or reference tokens where needed, and stage hybrid key rollover.',
     nextAction: {
@@ -620,7 +620,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'dnssec-pqc': {
     decision:
-      'Your decision: how to evaluate DNSSEC ML-DSA-44 (algorithm 18) packet-size and fragmentation trade-offs while tracking resolver and registry readiness.',
+      'How to evaluate DNSSEC ML-DSA-44 (algorithm 18) packet-size and fragmentation trade-offs while tracking resolver and registry readiness.',
     takeaway:
       'Larger PQ DNSSEC signatures push responses toward UDP/TCP fallback limits; test resolver behavior and track registry/IANA readiness before signing production zones.',
     nextAction: {
@@ -634,7 +634,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'email-signing': {
     decision:
-      'Your decision: how to migrate S/MIME (CMS + RFC 9629 KEMRecipientInfo) and OpenPGP (RFC 9980) for confidential email and signed documents.',
+      'How to migrate S/MIME (CMS + RFC 9629 KEMRecipientInfo) and OpenPGP (RFC 9980) for confidential email and signed documents.',
     takeaway:
       'RFC 9629 adds KEM-based encryption to CMS/S/MIME and RFC 9980 defines OpenPGP PQC profiles; upgrade mail gateways and archive-key wrapping before client-wide rollout.',
     nextAction: {
@@ -645,7 +645,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'mls-group-messaging': {
     decision:
-      'Your decision: how Messaging Layer Security (RFC 9420) uses HPKE for scalable group key establishment and where PQ KEM/signature cipher suites fit.',
+      'How Messaging Layer Security (RFC 9420) uses HPKE for scalable group key establishment and where PQ KEM/signature cipher suites fit.',
     takeaway:
       'MLS delivers forward secrecy and conditional post-compromise security at group scale; upgrading its HPKE KEM and leaf signature suites protects group messaging against HNDL.',
     nextAction: {
@@ -659,7 +659,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'network-security-pqc': {
     decision:
-      'Your decision: how to prepare NGFWs, IDS/IPS, and TLS-inspection appliances for larger hybrid ML-KEM ClientHellos and PQ certificate chains.',
+      'How to prepare NGFWs, IDS/IPS, and TLS-inspection appliances for larger hybrid ML-KEM ClientHellos and PQ certificate chains.',
     takeaway:
       'Middleboxes that assume single-packet TLS ClientHellos or small RSA certificates can drop hybrid PQ handshakes; test inspection appliances before enabling hybrid TLS enterprise-wide.',
     nextAction: {
@@ -670,7 +670,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pki-enrollment-protocols': {
     decision:
-      'Your decision: how to configure EST (RFC 7030) and CMP (RFC 9810) for automated ML-DSA and KEM-key certificate enrollment.',
+      'How to configure EST (RFC 7030) and CMP (RFC 9810) for automated ML-DSA and KEM-key certificate enrollment.',
     takeaway:
       'CMP (RFC 9810) natively supports KEM proof-of-possession and automated enterprise CA enrollment; test enrollment flows in a lab CA before automating fleet cutover.',
     nextAction: {
@@ -681,7 +681,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pqc-testing-validation': {
     decision:
-      'Your decision: how to combine passive crypto discovery, active endpoint scanning, interoperability testing, and benchmarking into a repeatable PQC test program.',
+      'How to combine passive crypto discovery, active endpoint scanning, interoperability testing, and benchmarking into a repeatable PQC test program.',
     takeaway:
       'Passive discovery finds undocumented traffic while active scanning verifies negotiated cipher suites; both are needed to confirm real hybrid/PQC behavior in production.',
     nextAction: {
@@ -692,7 +692,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'tls-basics': {
     decision:
-      'Your decision: how TLS 1.3 key exchange, certificate authentication, and hybrid ML-KEM groups work together so you can deploy hybrid TLS safely.',
+      'How TLS 1.3 key exchange, certificate authentication, and hybrid ML-KEM groups work together so you can deploy hybrid TLS safely.',
     takeaway:
       'Enabling hybrid X25519MLKEM768 key exchange in TLS 1.3 mitigates HNDL immediately without waiting for public WebPKI PQ certificates.',
     nextAction: {
@@ -703,7 +703,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'vpn-pqc': {
     decision:
-      'Your decision: how to enable hybrid ML-KEM key exchange in IKEv2 VPNs and WireGuard (Rosenpass) without breaking MTU or peer compatibility.',
+      'How to enable hybrid ML-KEM key exchange in IKEv2 VPNs and WireGuard (Rosenpass) without breaking MTU or peer compatibility.',
     takeaway:
       'IKEv2 and WireGuard require verifying fragmentation/intermediate-exchange support on both peers.',
     nextAction: {
@@ -713,7 +713,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'ssh-pqc': {
     decision:
-      'Your decision: how to move SSH to hybrid ML-KEM key exchange (`mlkem768x25519-sha256`), and when to change host and user keys.',
+      'How to move SSH to hybrid ML-KEM key exchange (`mlkem768x25519-sha256`), and when to change host and user keys.',
     takeaway: 'OpenSSH already ships hybrid ML-KEM key exchange by default in recent releases.',
     nextAction: {
       hubStep: {
@@ -725,7 +725,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'web-gateway-pqc': {
     decision:
-      'Your decision: how to roll out hybrid TLS termination, certificate lifecycle automation, and origin-to-edge encryption across CDNs, WAFs, and load balancers.',
+      'How to roll out hybrid TLS termination, certificate lifecycle automation, and origin-to-edge encryption across CDNs, WAFs, and load balancers.',
     takeaway:
       'Upgrading edge TLS termination protects user-to-edge traffic quickly, but end-to-end HNDL protection also requires hybrid TLS on the edge-to-origin leg.',
     nextAction: {
@@ -738,7 +738,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   // ── Role Guides (7) ────────────────────────────────────────────────────────
   'arch-quantum-impact': {
     decision:
-      'Your decision: which cross-cutting architecture choices (KMS, HSM, PKI, hybrid transport, crypto-agility) must be locked in before teams start individual migrations.',
+      'Which cross-cutting architecture choices (KMS, HSM, PKI, hybrid transport, crypto-agility) must be locked in before teams start individual migrations.',
     takeaway:
       'Architecture decisions made during routine platform refreshes determine whether PQC migration is a smooth configuration change or a costly multi-year rewrite.',
     nextAction: {
@@ -749,7 +749,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'cert-quantum-impact': {
     decision:
-      'Your decision: how FIPS 140-2 Historical retirement, CMVP/ACVP PQC testing, ESV entropy validation, EUCC, and PCI PTS v5.0 change your product certification roadmap.',
+      'How FIPS 140-2 Historical retirement, CMVP/ACVP PQC testing, ESV entropy validation, EUCC, and PCI PTS v5.0 change your product certification roadmap.',
     takeaway:
       'Certification lead times often exceed engineering lead times; lock in lab slots, algorithm-vs-module scope, and entropy evidence early.',
     nextAction: {
@@ -760,7 +760,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'dev-quantum-impact': {
     decision:
-      'Your decision: which cryptographic APIs, key/signature buffer sizes, and dependency upgrades in your codebase need changes for PQC.',
+      'Which cryptographic APIs, key/signature buffer sizes, and dependency upgrades in your codebase need changes for PQC.',
     takeaway:
       'Most application regressions come from hardcoded key/signature sizes, pinned legacy libraries, or unabstracted crypto calls rather than complex PQC math.',
     nextAction: {
@@ -771,7 +771,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'exec-quantum-impact': {
     decision:
-      'Your decision: how to set an executive mandate, fund phased PQC readiness, and oversee regulatory milestones without buying hype.',
+      'How to set an executive mandate, fund phased PQC readiness, and oversee regulatory milestones without buying hype.',
     takeaway:
       'Executive oversight succeeds when it names an accountable owner, ties PQC milestones to real long-lived asset risk and procurement renewals, and demands verifiable evidence.',
     nextAction: {
@@ -782,7 +782,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'ops-quantum-impact': {
     decision:
-      'Your decision: how to adapt certificate automation, fleet OS/SSH/VPN upgrades, and telemetry monitoring for larger PQ keys and hybrid handshakes.',
+      'How to adapt certificate automation, fleet OS/SSH/VPN upgrades, and telemetry monitoring for larger PQ keys and hybrid handshakes.',
     takeaway:
       'Operational PQC migration is primarily a fleet-hygiene, automation, and observability challenge — test failover, packet sizes, and rollback playbooks before broad rollout.',
     nextAction: {
@@ -793,7 +793,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'research-quantum-impact': {
     decision:
-      'Your decision: how to protect long-lived research datasets and publication integrity while tracking open PQC research frontiers.',
+      'How to protect long-lived research datasets and publication integrity while tracking open PQC research frontiers.',
     takeaway:
       'Research datasets often require decades of confidentiality and verifiable provenance; apply standardized PQC to research infrastructure today while evaluating emerging schemes carefully.',
     nextAction: {
@@ -804,7 +804,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'talking-about-pqc': {
     decision:
-      'Your decision: how to communicate PQC timelines, product claims, and certificate scope accurately across sales, marketing, procurement, policy, and press.',
+      'How to communicate PQC timelines, product claims, and certificate scope accurately across sales, marketing, procurement, policy, and press.',
     takeaway:
       'Avoid vague "quantum-proof" claims; state the exact standard (FIPS 203/204/205), deployment scope (hybrid vs. pure), and what a validation certificate actually covers.',
     nextAction: {
@@ -817,7 +817,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   // ── Software Infrastructure (10) ───────────────────────────────────────────
   'cloud-pqc': {
     decision:
-      'Your decision: where your cloud provider manages PQC (edge TLS, service endpoints) versus where you remain responsible (BYOK/HYOK, origin TLS, app-layer encryption).',
+      'Where your cloud provider manages PQC (edge TLS, service endpoints) versus where you remain responsible (BYOK/HYOK, origin TLS, app-layer encryption).',
     takeaway:
       'Shared responsibility applies to PQC: verify provider-managed edge support separately from customer-managed KMS keys, SaaS integrations, and origin-to-edge links.',
     nextAction: {
@@ -828,7 +828,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'crypto-dev-apis': {
     decision:
-      'Your decision: which cryptographic provider/API layer (JCA/JCE, OpenSSL EVP, PKCS#11, CNG, Bouncy Castle) gives your language stack clean PQC agility.',
+      'Which cryptographic provider/API layer (JCA/JCE, OpenSSL EVP, PKCS#11, CNG, Bouncy Castle) gives your language stack clean PQC agility.',
     takeaway:
       'Using provider-based APIs (EVP, JCA, PKCS#11 v3.2) isolates business logic from algorithm changes so ML-KEM and ML-DSA can be enabled via configuration rather than rewrites.',
     nextAction: {
@@ -839,7 +839,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'web-crypto-pqc': {
     decision:
-      'Your decision: when a web app can use the browser or runtime Web Cryptography API for ML-KEM and ML-DSA, and when it needs a pinned, test-vector-checked JavaScript fallback.',
+      'When a web app can use the browser or runtime Web Cryptography API for ML-KEM and ML-DSA, and when it needs a pinned, test-vector-checked JavaScript fallback.',
     takeaway:
       'Native Web Crypto support for ML-KEM and ML-DSA is arriving runtime by runtime, so detect it at run time, fall back to a pinned library that passes the same known-answer tests, and keep keys and sizes inside your protocol budget.',
     nextAction: {
@@ -853,7 +853,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'database-encryption-pqc': {
     decision:
-      'Your decision: how to protect long-lived database backups and TDE key hierarchies with ML-KEM/hybrid key wrapping without disrupting live query performance.',
+      'How to protect long-lived database backups and TDE key hierarchies with ML-KEM/hybrid key wrapping without disrupting live query performance.',
     takeaway:
       'Database TDE already uses symmetric AES-256 for data pages; focus PQC upgrades on KMS/HSM key-encryption keys (KEKs), backup archives, and client-to-DB TLS connections.',
     nextAction: {
@@ -867,7 +867,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'merkle-tree-certs': {
     decision:
-      'Your decision: how Merkle Tree Certificates (MTC) reduce post-quantum TLS handshake bloat compared to traditional X.509 certificate chains.',
+      'How Merkle Tree Certificates (MTC) reduce post-quantum TLS handshake bloat compared to traditional X.509 certificate chains.',
     takeaway:
       'Replacing multiple multi-kilobyte PQ signatures in an X.509 chain with compact Merkle inclusion proofs sharply cuts handshake overhead for WebPKI at scale.',
     nextAction: {
@@ -881,7 +881,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'os-pqc': {
     decision:
-      'Your decision: how to manage OS-level crypto policies (OpenSSL, GnuTLS, SChannel), SSH host keys, package signing (RPM/DEB), and FIPS mode for PQC.',
+      'How to manage OS-level crypto policies (OpenSSL, GnuTLS, SChannel), SSH host keys, package signing (RPM/DEB), and FIPS mode for PQC.',
     takeaway:
       'OS crypto-policy profiles control dozens of services at once; test PQC-enabled OS releases and FIPS-mode interactions in staging before fleet-wide upgrades.',
     nextAction: {
@@ -892,7 +892,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pki-workshop': {
     decision:
-      'Your decision: how to design and test post-quantum CA hierarchies, certificate profiles, and revocation/validity lifecycles before re-issuing enterprise certificates.',
+      'How to design and test post-quantum CA hierarchies, certificate profiles, and revocation/validity lifecycles before re-issuing enterprise certificates.',
     takeaway:
       'PQ certificates and CRLs/OCSP responses are substantially larger; test root/intermediate chain sizes, short-lived certificates, and client compatibility in a dedicated lab PKI first.',
     nextAction: {
@@ -906,7 +906,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'secrets-management-pqc': {
     decision:
-      'Your decision: how to evaluate secrets managers (Vault transit, Kubernetes secrets, CI/CD vaults) and where application-side ML-KEM envelopes add protection.',
+      'How to evaluate secrets managers (Vault transit, Kubernetes secrets, CI/CD vaults) and where application-side ML-KEM envelopes add protection.',
     takeaway:
       'Secrets managers protect short-lived runtime credentials and transit wrapping keys; prioritize hybrid TLS to the vault, PQ seal/transit key upgrades, and automated rotation.',
     nextAction: {
@@ -917,7 +917,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'slh-dsa': {
     decision:
-      'Your decision: when to choose FIPS 205 SLH-DSA (stateless hash-based signatures) over ML-DSA and how to pick between `-s` (small) and `-f` (fast) parameter sets.',
+      'When to choose FIPS 205 SLH-DSA (stateless hash-based signatures) over ML-DSA and how to pick between `-s` (small) and `-f` (fast) parameter sets.',
     takeaway:
       'SLH-DSA relies solely on hash-function security with no state-management risk, trading larger signatures and slower signing for conservative long-term assurance (roots, firmware).',
     nextAction: {
@@ -928,7 +928,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'soc-implementation-pqc': {
     decision:
-      'Your decision: which five SOC detection use cases (hybrid downgrade, crypto drift, cert anomalies, signature integrity, HNDL indicators) to wire into your SIEM/SOAR first.',
+      'Which five SOC detection use cases (hybrid downgrade, crypto drift, cert anomalies, signature integrity, HNDL indicators) to wire into your SIEM/SOAR first.',
     takeaway:
       'SOC PQC defense depends on an accurate cryptographic posture registry; without knowing expected cipher suites and cert lifetimes, downgrade and drift alerts create noise.',
     nextAction: {
@@ -939,7 +939,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'stateful-signatures': {
     decision:
-      'Your decision: when LMS/HSS or XMSS/XMSS^MT is appropriate (hardware-enforced firmware/root signing) and how to prevent catastrophic one-time-key state reuse.',
+      'When LMS/HSS or XMSS/XMSS^MT is appropriate (hardware-enforced firmware/root signing) and how to prevent catastrophic one-time-key state reuse.',
     takeaway:
       'Stateful hash-based signatures offer compact, fast verification for constrained bootloaders, but reusing a leaf index breaks security completely — state must live in hardened HSMs.',
     nextAction: {
@@ -952,7 +952,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   // ── Strategy (7) ───────────────────────────────────────────────────────────
   cbom: {
     decision:
-      'Your decision: how to build a machine-verifiable Cryptography Bill of Materials (CBOM) that captures keys, certificates, libraries, and undocumented crypto across your estate.',
+      'How to build a machine-verifiable Cryptography Bill of Materials (CBOM) that captures keys, certificates, libraries, and undocumented crypto across your estate.',
     takeaway:
       'You cannot prioritize or prove PQC migration without an inventory; combine code/dependency scanning with runtime TLS and HSM/KMS discovery into a versioned CBOM.',
     nextAction: {
@@ -963,7 +963,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'crypto-agility': {
     decision:
-      'Your decision: how to design abstraction layers, policy-driven algorithm selection, and the 7-phase migration lifecycle so future algorithm swaps do not require rewrites.',
+      'How to design abstraction layers, policy-driven algorithm selection, and the 7-phase migration lifecycle so future algorithm swaps do not require rewrites.',
     takeaway:
       'Crypto-agility is an architectural property — separating algorithm configuration, key formats, and protocol negotiation from application code cuts both PQC and future-transition cost.',
     nextAction: {
@@ -974,7 +974,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'crypto-registry': {
     decision:
-      'Your decision: how to normalize cryptographic algorithm names across HSMs, X.509 certificates, TLS/SSH protocols, and libraries using one canonical registry.',
+      'How to normalize cryptographic algorithm names across HSMs, X.509 certificates, TLS/SSH protocols, and libraries using one canonical registry.',
     takeaway:
       'Different tools name the same primitive differently (OIDs, JCA strings, OpenSSL names, PKCS#11 mechanisms); a canonical registry prevents blind spots in CBOMs and policies.',
     nextAction: {
@@ -985,7 +985,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'data-asset-sensitivity': {
     decision:
-      'Your decision: how to classify organizational data assets by confidentiality lifetime and regulatory obligation (GDPR, HIPAA, DORA, NIS2) to rank PQC migration order.',
+      'How to classify organizational data assets by confidentiality lifetime and regulatory obligation (GDPR, HIPAA, DORA, NIS2) to rank PQC migration order.',
     takeaway:
       'Not all data faces equal HNDL urgency — assets with multi-decade secrecy or statutory retention windows must move to hybrid/PQ protection first.',
     nextAction: {
@@ -996,7 +996,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'hybrid-crypto': {
     decision:
-      'Your decision: where to deploy hybrid classical + PQC key exchange and composite signatures during the transition period versus pure PQC.',
+      'Where to deploy hybrid classical + PQC key exchange and composite signatures during the transition period versus pure PQC.',
     takeaway:
       'Hybrid KEMs (e.g. X25519MLKEM768) preserve classical security and FIPS compliance while adding immediate HNDL protection; check interoperability and certificate-size limits for composite signatures.',
     nextAction: {
@@ -1007,7 +1007,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   sbom: {
     decision:
-      'Your decision: how to scope Software Bills of Materials (SBOMs) as a repeatable input to vulnerability triage and cryptographic library discovery.',
+      'How to scope Software Bills of Materials (SBOMs) as a repeatable input to vulnerability triage and cryptographic library discovery.',
     takeaway:
       'An SBOM reveals which crypto libraries (OpenSSL, Bouncy Castle, BoringSSL) ship inside your software, but must be paired with configuration and runtime scans to form a complete CBOM.',
     nextAction: {
@@ -1018,7 +1018,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'standards-bodies': {
     decision:
-      'Your decision: which bodies set technical PQC standards (NIST, IETF, ISO/IEC, ETSI), which certify products (CMVP, EUCC, PCI), and which mandate deadlines in your region.',
+      'Which bodies set technical PQC standards (NIST, IETF, ISO/IEC, ETSI), which certify products (CMVP, EUCC, PCI), and which mandate deadlines in your region.',
     takeaway:
       'Separating standards bodies from certification schemes and legal regulators prevents confusing a draft specification with a binding compliance deadline.',
     nextAction: {
@@ -1031,14 +1031,14 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
 
 export const QUIZ_GRAMMAR_COPY = {
   decision:
-    'Your decision: which post-quantum topics you can apply confidently in your role and which lessons to review next.',
+    'Which post-quantum topics you can apply confidently in your role and which lessons to review next.',
   takeaway:
     'Quiz scores check recall across algorithms, standards, compliance, and migration concepts — they measure study progress, not production readiness.',
 } as const
 
 export const SPONSOR_GRAMMAR_COPY = {
   decision:
-    'Your decision: whether and at what tier to support independent PQC education while understanding what sponsorship does and does not include.',
+    'Whether and at what tier to support independent PQC education while understanding what sponsorship does and does not include.',
   takeaway:
     'Sponsorship funds open educational resources and standards tracking; it never purchases catalogue placement, favorable assessments, or product validation.',
 } as const

@@ -52,7 +52,7 @@ describe('MobileHomeBoard — persona selected', () => {
     renderBoard({ persona: 'executive', variantId: 'mandate' })
     const board = resolveRoleBoardVariant('executive', 'mandate').board
     expect(screen.getByText(board.headline)).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     expect(screen.getByRole('button', { name: board.ctaPrimary })).toBeInTheDocument()
   })
 

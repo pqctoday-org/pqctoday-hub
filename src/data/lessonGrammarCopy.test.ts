@@ -23,7 +23,7 @@ describe('LESSON_GRAMMAR_COPY (Wave 4 coverage)', () => {
 
   it('uses real decision/takeaway/own-tools copy on every lesson', () => {
     for (const [id, entry] of Object.entries(LESSON_GRAMMAR_COPY)) {
-      expect(entry.decision, `${id} decision`).toMatch(/^Your decision: /)
+      expect(entry.decision, `${id} decision`).toMatch(/^[A-Z][^:]{0,12}\b.{25,}/)
       expect(entry.takeaway.length, `${id} takeaway`).toBeGreaterThan(25)
       expect(entry.nextAction.hubStep.label.length, `${id} hubStep label`).toBeGreaterThan(5)
       expect(entry.nextAction.hubStep.href, `${id} hubStep href`).toMatch(/^\//)
@@ -32,9 +32,9 @@ describe('LESSON_GRAMMAR_COPY (Wave 4 coverage)', () => {
   })
 
   it('provides Quiz and Sponsor grammar copy', () => {
-    expect(QUIZ_GRAMMAR_COPY.decision).toMatch(/^Your decision: /)
+    expect(QUIZ_GRAMMAR_COPY.decision).toMatch(/^[A-Z][^:]{0,12}\b.{25,}/)
     expect(QUIZ_GRAMMAR_COPY.takeaway.length).toBeGreaterThan(25)
-    expect(SPONSOR_GRAMMAR_COPY.decision).toMatch(/^Your decision: /)
+    expect(SPONSOR_GRAMMAR_COPY.decision).toMatch(/^[A-Z][^:]{0,12}\b.{25,}/)
     expect(SPONSOR_GRAMMAR_COPY.takeaway.length).toBeGreaterThan(25)
   })
 })

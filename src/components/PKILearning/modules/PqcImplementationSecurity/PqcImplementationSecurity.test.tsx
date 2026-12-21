@@ -51,7 +51,7 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     expect(
       screen.getByRole('heading', { name: 'PQC Implementation Security & Side-Channel Resistance' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
 
     for (const name of [
       'Learn',

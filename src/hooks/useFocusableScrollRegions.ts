@@ -19,7 +19,7 @@ import type { RefObject } from 'react'
  * boxes under `root` with no focusable descendant and gives them a tab stop,
  * a `region` role and a name; when a box stops overflowing (wider viewport,
  * tab switch) the attributes it added are removed again. Elements that carry
- * their own tabindex or role are left alone.
+ * their own tabindex or role are left alone. A `ul` or `ol` gets the tab stop and the name but keeps its list role.
  */
 
 const SCROLL_BOX =
@@ -46,7 +46,8 @@ export function applyFocusableScrollRegions(root: HTMLElement): void {
     if (needs && !managed) {
       el.setAttribute(MARK, 'auto')
       el.setAttribute('tabindex', '0')
-      el.setAttribute('role', 'region')
+      // A list keeps its own role: replacing it would leave its list items outside any list (axe `listitem`).
+      if (!el.matches('ul, ol')) el.setAttribute('role', 'region')
       if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) {
         const baseName = el.querySelector('table') ? 'Scrollable table' : 'Scrollable content'
         const namedRegions = [

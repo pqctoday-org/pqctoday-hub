@@ -445,7 +445,7 @@ export function AiView() {
     <PageHeader
       title="AI in cybersecurity"
       titleClassName="page-title"
-      decision="Your decision: which AI threats and AI defences your PQC plan must account for."
+      decision="Which AI threats and AI defences your PQC plan must account for."
       takeaway="Threats, detection, remediation, protecting AI and governance, newest first."
       count={{ value: rows.length, unit: 'documents' }}
       actions={

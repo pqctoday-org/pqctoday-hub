@@ -1,16 +1,16 @@
-### What This Is About
+### Stateful Hash Signatures: the core shift
 
 Stateful hash-based signatures (LMS and XMSS) derive their security only from the security of their underlying hash functions like SHA-256, not from newer mathematical assumptions like lattices or isogenies.
 
-### Why It Matters
+### Why Stateful Hash Signatures matters now
 
 Because each One-Time Signature (OTS) key in the Merkle tree can only be used safely once, the signer must track a monotonic state counter. Reusing the same leaf index for two different messages breaks the one-time guarantee: the two signatures reveal more of the hash chains than one does, which can let an attacker forge some signatures, and more with each further reuse. It does not necessarily hand over the whole private key, but the key must then be treated as compromised.
 
-### The Key Takeaway
+### What to remember from Stateful Hash Signatures
 
 Stateful signatures are among the most conservative post-quantum designs: NIST standardized them in SP 800-208, and NSA's CNSA 2.0 approves LMS and XMSS for signing firmware and software (it prefers LMS with SHA-256/192, and ML-DSA-87 is also allowed for that use). However, they require flawless state management, for which a monotonic counter from some hardware cryptographic modules can help when available.
 
-### What's Happening
+### How Stateful Hash Signatures is changing in practice
 
 LMS and XMSS are already standardized under NIST SP 800-208.
 

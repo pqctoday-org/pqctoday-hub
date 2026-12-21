@@ -11,6 +11,7 @@ import { StepWizard } from '@/components/PKILearning/modules/DigitalAssets/compo
 import type { Step } from '@/components/PKILearning/modules/DigitalAssets/components/StepWizard'
 import { useStepWizard } from '@/components/PKILearning/modules/DigitalAssets/hooks/useStepWizard'
 import { WorkshopOperationLog } from '@/components/PKILearning/common/WorkshopOperationLog'
+import { WorkshopSchematicView } from '@/components/grammar'
 import {
   hsm_generateECKeyPair,
   hsm_generateMLKEMKeyPair,
@@ -547,19 +548,11 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
 
   return (
     <div className="flex flex-col h-full relative">
-      {/* Top control */}
-      <div className="flex items-center justify-between px-6 py-3 border-b border-border bg-muted/10 mb-6 rounded-t-xl">
+      {/* Top control + standards reference */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-1.5 border-b border-border bg-muted/10 mb-2 rounded-t-[6px]">
         <LiveHSMToggle hsm={hsm} operations={HYBRID_LIVE_OPERATIONS} />
-      </div>
-
-      {/* Section header */}
-      <div className="px-6 mb-4">
-        <h2 className="type-section-title">Hybrid Key Establishment (X25519 + ML-KEM-768)</h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Live PKCS#11 demo: X25519 ECDH + ML-KEM-768 encapsulation + HKDF-SHA-256 over the
-          concatenated secrets (ML-KEM first, as RFC 10024 §4.3 orders X25519MLKEM768). Both secrets
-          contribute to the 32 B hybrid session key, which stays secret as long as either component
-          is unbroken, given an approved combiner form such as concatenation into an HKDF (
+        <p className="type-small text-muted-foreground">
+          X25519 + ML-KEM-768 + HKDF-SHA256 (RFC 10024 §4.3 ·{' '}
           <Link to="/library?ref=FIPS%20203" className="text-primary underline">
             FIPS 203
           </Link>
@@ -567,12 +560,56 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
           <Link to="/library?ref=RFC%205869" className="text-primary underline">
             RFC 5869
           </Link>
-          ).
+          )
         </p>
       </div>
 
       {/* Step executor */}
-      <div className="px-6">
+      <div className="px-4 space-y-2">
+        <WorkshopSchematicView
+          testId="hybrid-kem-schematic-view"
+          label="Hybrid KEM workshop view"
+          steps={[
+            {
+              id: 'ecdh',
+              label: 'X25519 ECDH KeyGen & Derive',
+              standard: 'RFC 7748 · CKM_ECDH1_DERIVE',
+              state: wizard.currentStep > 2 ? 'done' : 'current',
+              detail: '32 B public keys → 32 B classical shared secret',
+            },
+            {
+              id: 'mlkem',
+              label: 'ML-KEM-768 KeyGen, Encaps & Decaps',
+              standard: 'FIPS 203 · CKM_ML_KEM',
+              state: wizard.currentStep > 5 ? 'done' : wizard.currentStep >= 3 ? 'current' : 'next',
+              detail: '1,184 B pk + 1,088 B ct → 32 B post-quantum shared secret',
+            },
+            {
+              id: 'hkdf',
+              label: 'Hybrid Combiner (HKDF-SHA256)',
+              standard: 'RFC 10024 §4.3 · RFC 5869',
+              state: combinerInputs ? 'done' : wizard.currentStep >= 6 ? 'current' : 'next',
+              detail: 'Concatenate ss_PQ || ss_ECDH → 32 B hybrid session key',
+            },
+          ]}
+          terms={[
+            {
+              plain: 'Two locks on one vault',
+              engineering: 'X25519MLKEM768 hybrid KEM',
+              note: 'Both classical and PQ secrets contribute to the session key',
+            },
+            {
+              plain: 'Sealed key envelope',
+              engineering: 'ML-KEM ciphertext (1,088 B)',
+              note: 'Sent over the wire instead of a Diffie-Hellman share',
+            },
+            {
+              plain: 'Key mixer',
+              engineering: 'HKDF-SHA256 combiner',
+              note: 'Derives one 32 B key from both shared secrets',
+            },
+          ]}
+        />
         <StepWizard
           steps={STEPS}
           isExecuteDisabled={!hsm.isReady}

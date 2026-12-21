@@ -26,7 +26,7 @@ describe('NetworkSecurityPQC render parity', () => {
       screen.getByRole('heading', { name: 'Network Security & PQC Migration' })
     ).toBeInTheDocument()
     // in-page description (the override slot — differs from the catalog description)
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

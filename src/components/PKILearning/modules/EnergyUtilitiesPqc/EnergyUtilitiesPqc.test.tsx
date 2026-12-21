@@ -49,7 +49,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     expect(
       screen.getByRole('heading', { name: 'Energy, Utilities & Grid PQC' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
 
     for (const name of [
       'Learn',

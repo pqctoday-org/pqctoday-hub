@@ -178,7 +178,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
       ]}
       title={tool.name}
       titleClassName="page-title"
-      decision={`Your decision: ${withFinalStop(tool.description)}`}
+      decision={withFinalStop(tool.description)}
       takeaway={withFinalStop(tool.goodAnswer)}
       titleAside={
         <>
@@ -472,22 +472,25 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
                       </ScenarioComparisonProvider>
                     )}
                   </Suspense>
-                  {evidence && (
-                    <div className="mt-4">
-                      <LearningFrame
-                        variant="full"
-                        shows={evidence.proves}
-                        limits={evidence.doesNotProve}
-                        withYourTools={
-                          capability
-                            ? `${capability.evaluationCriteria} (${capability.productionToolCategory}).`
-                            : ''
-                        }
-                      />
-                    </div>
-                  )}
                 </ErrorBoundary>
               )
+            }
+            panel={
+              evidence ? (
+                <aside aria-label="Tool guidance and limits" className="lg:sticky lg:top-20">
+                  <LearningFrame
+                    variant="full"
+                    layout="stack"
+                    shows={evidence.proves}
+                    limits={evidence.doesNotProve}
+                    withYourTools={
+                      capability
+                        ? `${capability.evaluationCriteria} (${capability.productionToolCategory}).`
+                        : ''
+                    }
+                  />
+                </aside>
+              ) : undefined
             }
             checkYourself={
               checks.length > 0 ? (

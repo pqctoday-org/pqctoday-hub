@@ -5,6 +5,7 @@ import { loadLatestCSV } from './csvUtils'
 import * as migrateSelectionStore from '@/store/useMigrateSelectionStore'
 import { vendorMap } from './vendorData'
 import { parseHybridKemSupport, parseHybridSigSupport } from './hybridSupport'
+import { parseMtcSupport } from './mtcSupport'
 import { parseFipsStatus } from './fipsStatus'
 import { parseIndustries } from './dimensionColumns'
 
@@ -81,6 +82,8 @@ interface RawSoftwareItem {
   hybrid_kem_support?: string
   /** 'none' | 'api' | 'api-experimental'; blank = not assessed. */
   hybrid_sig_support?: string
+  /** 'none' or '+'-joined tokens (verify, verify-experimental, issue, issue-experimental); blank = not assessed. */
+  mtc_support?: string
   status?: string
   deprecated_at?: string
   deprecated_reason?: string
@@ -252,6 +255,7 @@ function toSoftwareItem(row: RawSoftwareItem): SoftwareItem {
       : undefined,
     hybridKemSupport: parseHybridKemSupport(row.hybrid_kem_support),
     hybridSigSupport: parseHybridSigSupport(row.hybrid_sig_support),
+    mtcSupport: parseMtcSupport(row.mtc_support),
   }
 }
 

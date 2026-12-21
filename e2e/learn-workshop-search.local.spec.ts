@@ -77,9 +77,9 @@ for (const width of [1280, 390]) {
     ).toBeVisible()
     // The role guidance is the header's closed "For you" line, which names the role.
     const roleGuidance = page
-      .locator('details[data-for-you]')
+      .locator('[data-for-you]')
       .filter({ hasText: 'For you, Developer / Engineer:' })
-    await roleGuidance.locator('summary').click()
+    await roleGuidance.getByRole('button', { name: /what this means/ }).click()
     await expect(roleGuidance.getByTestId('persona-block')).toContainText('Source Coverage Mapper')
     // The lesson opens on its Visual tab; its text and its Try it list are on Learn.
     await page.getByRole('tab', { name: 'Learn', exact: true }).click()

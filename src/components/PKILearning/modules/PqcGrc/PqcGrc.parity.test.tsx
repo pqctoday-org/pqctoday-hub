@@ -25,7 +25,7 @@ describe('PqcGrc render parity', () => {
     // header title
     expect(screen.getByRole('heading', { name: 'PQC GRC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     expect(
       screen.getByText(/U\.S\. federal example — NIST IR 8547 \(final, October 2026\)/)
     ).toBeInTheDocument()

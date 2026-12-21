@@ -544,7 +544,7 @@ export const BusinessToolsGrid = () => {
       <span>{countText}</span>
       {!isMobileShell && (
         <>
-          <span className="type-chip">Group by</span>
+          <span className="type-eyebrow">Group by</span>
           {groupByControl}
         </>
       )}

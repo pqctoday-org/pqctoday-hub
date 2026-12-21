@@ -129,7 +129,8 @@ for (const width of [1280, 390]) {
     // the header that stays.
     const openTasks = async () => {
       await expect(async () => {
-        if (!(await tasks.isVisible())) await forYou.locator('summary').click()
+        if (!(await tasks.isVisible()))
+          await forYou.getByRole('button', { name: /what this means/ }).click()
         await expect(tasks).toBeVisible({ timeout: 2000 })
       }).toPass({ timeout: 30_000 })
     }

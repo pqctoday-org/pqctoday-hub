@@ -383,7 +383,7 @@ export function DataTable<T>({
         // A read-only table has no focusable row, so its scrolling area takes focus itself.
         {...(onOpen ? {} : { tabIndex: 0, role: 'region', 'aria-label': `${frame.title} table` })}
         className={cn(
-          'hidden md:block rounded-2xl border border-border',
+          'hidden md:block rounded-[6px] border border-border',
           // Default: a capped box that scrolls inside. `flowing` lets the table run with the page.
           !flowing && 'max-h-[70vh] overflow-auto',
           // A flowing table never pushes past its frame: a table wider than the frame scrolls
@@ -451,7 +451,7 @@ export function DataTable<T>({
               <li
                 key={tag}
                 data-record-tag={tag}
-                className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-3"
+                className="flex flex-col gap-1 rounded-[6px] border border-border bg-card p-3"
               >
                 {columns.map((c, i) => (
                   <div key={c.key} className={i === 0 ? 'type-body font-semibold' : 'type-small'}>
@@ -593,68 +593,47 @@ export interface StatTilesProps extends BlockBase {
   phoneLayout?: 'compact' | 'two-column-actions'
 }
 
-/** The whole tile as a control (a filtering button or a link to another page). */
+/** The whole tile as a compact inline metric control (filtering button or link). */
 const tileControlClass =
-  'flex min-h-touch w-full flex-col items-start gap-0.5 bg-transparent px-4 py-2.5 text-left transition-colors hover:bg-muted/50 max-md:px-2.5 max-md:py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:bg-muted aria-pressed:shadow-[inset_0_-2px_0_hsl(var(--primary))]'
-
-/** 4 across (or `columns`); on a phone one row of 4 (3 across when more), number and label only. */
-const TILE_COLUMNS = {
-  3: 'md:grid-cols-3',
-  4: 'md:grid-cols-4',
-  5: 'md:grid-cols-5',
-  6: 'md:grid-cols-6',
-} as const
+  'inline-flex min-h-[2.25rem] max-md:min-h-touch items-baseline gap-1.5 rounded-[4px] border border-transparent bg-transparent px-2.5 py-1 text-left transition-colors hover:border-border hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight'
 
 export function StatTiles({
   tiles,
-  columns = 4,
-  phoneLayout = 'compact',
+  columns: _columns = 4,
+  phoneLayout: _phoneLayout = 'compact',
   ...frame
 }: StatTilesProps) {
-  const showPhoneActions = phoneLayout === 'two-column-actions'
+  void _columns
+  void _phoneLayout
   const inRouter = useInRouterContext()
   return (
     <BlockFrame
       {...frame}
       hideTitle={frame.hideTitle ?? true}
-      skeleton={frame.skeleton ?? <BlockSkeleton rows={2} height={84} />}
+      skeleton={frame.skeleton ?? <BlockSkeleton rows={1} height={44} />}
     >
-      {/* A phone keeps the tiles to one row where it can (number and label; the tile is the control),
-          so the first rows of the list stay on the first screen (decision 114). */}
-      <ul
-        className={cn(
-          'grid border-y border-border md:divide-x md:divide-border',
-          // eslint-disable-next-line security/detect-object-injection -- columns is 3 to 6
-          TILE_COLUMNS[columns],
-          showPhoneActions ? 'grid-cols-2' : tiles.length <= 4 ? 'grid-cols-4' : 'grid-cols-3'
-        )}
-      >
+      {/* Compact single-line inline metric strip: wraps cleanly on desktop and stays a single scrollable row on phones. */}
+      <ul className="relative flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-1 gap-y-1 border-y border-border py-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:py-0.5">
         {tiles.map((t) => {
+          const tooltip = [t.title, t.hint, t.action].filter(Boolean).join(' — ') || undefined
           const inner = (
             <>
-              <span className="type-stat" data-tile-value data-testid={t.valueTestId}>
+              <span
+                className="type-stat !text-sm !leading-tight"
+                data-tile-value
+                data-testid={t.valueTestId}
+              >
                 {t.value}
               </span>
-              <span className="text-[12.5px] text-muted-foreground max-md:text-[11.5px] max-md:leading-tight">
-                {t.label}
-              </span>
-              {/* A phone keeps the tile to number, label and action (the hint stays the hover note). */}
-              {t.hint && (
-                <span className="type-small text-muted-foreground max-md:hidden">{t.hint}</span>
-              )}
+              <span className="text-xs text-muted-foreground">{t.label}</span>
+              {t.hint && <span className="sr-only">{t.hint}</span>}
               {t.cue && (
                 <span className="type-eyebrow text-status-warning" data-stat-cue>
                   {t.cue}
                 </span>
               )}
               {(t.onSelect || t.href) && t.action && (
-                <span
-                  className={cn(
-                    'text-[11.5px] font-medium text-primary-legible',
-                    !showPhoneActions && 'max-md:hidden'
-                  )}
-                  data-tile-action
-                >
+                <span className="sr-only" data-tile-action>
                   {t.action}
                 </span>
               )}
@@ -663,13 +642,13 @@ export function StatTiles({
             </>
           )
           return (
-            <li key={t.id} data-stat-tile>
+            <li key={t.id} data-stat-tile className="relative inline-flex shrink-0 items-center">
               {t.href ? (
                 inRouter && /^\//.test(t.href) ? (
                   <Link
                     to={t.href}
                     state={t.hrefState}
-                    title={t.title}
+                    title={tooltip}
                     onClick={t.onSelect}
                     className={tileControlClass}
                   >
@@ -678,7 +657,7 @@ export function StatTiles({
                 ) : (
                   <a
                     href={t.href}
-                    title={t.title}
+                    title={tooltip}
                     onClick={t.onSelect}
                     className={tileControlClass}
                   >
@@ -686,21 +665,18 @@ export function StatTiles({
                   </a>
                 )
               ) : t.onSelect ? (
-                // eslint-disable-next-line no-restricted-syntax -- the whole tile is the control
+                // eslint-disable-next-line no-restricted-syntax -- the whole metric pill is the control
                 <button
                   type="button"
                   aria-pressed={t.pressed}
-                  title={t.title}
+                  title={tooltip}
                   onClick={t.onSelect}
                   className={tileControlClass}
                 >
                   {inner}
                 </button>
               ) : (
-                <div
-                  title={t.title}
-                  className="flex w-full flex-col items-start gap-0.5 bg-transparent px-4 py-2.5 max-md:px-2.5 max-md:py-2"
-                >
+                <div title={tooltip} className="inline-flex items-baseline gap-1.5 px-2.5 py-1">
                   {inner}
                 </div>
               )}
@@ -1347,7 +1323,7 @@ export function TimelineLanes({
             <li
               key={l.id}
               data-lane={l.id}
-              className="rounded-2xl border border-border bg-card p-3"
+              className="rounded-[6px] border border-border bg-card p-3"
             >
               <p className="type-eyebrow">
                 {l.label} <span className={cn(!listed && 'md:hidden')}>({dated.length})</span>
@@ -1414,7 +1390,7 @@ function MessageSequence({
             data-lane={lanes[m.lane].id}
             aria-current={m.id === selectedId ? 'true' : undefined}
             className={cn(
-              'grid grid-cols-1 gap-x-3 rounded-2xl border px-3 py-2',
+              'grid grid-cols-1 gap-x-3 rounded-[6px] border px-3 py-2',
               m.id === selectedId
                 ? 'border-highlight-border bg-highlight'
                 : 'border-border bg-card',

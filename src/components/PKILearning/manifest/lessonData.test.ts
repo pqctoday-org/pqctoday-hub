@@ -218,6 +218,8 @@ describe('the move changed nothing a page shows', () => {
   // row), one recorded update each.
   const REVISED_IN_4250 = ['hybrid-crypto', 'standards-bodies']
 
+  // 4.253: the CBOM scanner text says nine layers; the standards bodies poster was redrawn.
+  const REVISED_IN_4253 = ['crypto-agility', 'standards-bodies']
   // 4.252: both name the FIPS 140-3 Implementation Guidance of 3 December 2026.
   const REVISED_IN_4252 = ['crypto-mgmt-modernization', 'entropy-randomness']
   // Lessons whose text changed in 4.251.0, one recorded update each.
@@ -411,6 +413,7 @@ describe('the move changed nothing a page shows', () => {
       for (const id of RECORDED_IN_4250) expected[id] += 1
       for (const id of TOOL_LINKED_IN_4250) expected[id] += 1
       for (const id of REVISED_IN_4252) expected[id] += 1
+      for (const id of REVISED_IN_4253) expected[id] += 1
     }
     if (key === 'catalog') {
       expect(expected['ai-crypto-attacks'].description).toBe(AI_ATTACKS_DESCRIPTION.was)

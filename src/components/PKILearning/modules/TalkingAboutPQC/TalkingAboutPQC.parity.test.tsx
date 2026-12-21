@@ -28,7 +28,7 @@ describe('Talking About PQC Accurately module render', () => {
     expect(
       screen.getByRole('heading', { name: 'Talking About PQC Accurately' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

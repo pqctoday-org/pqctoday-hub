@@ -46,7 +46,7 @@ describe('SLHDSAModule render parity', () => {
       screen.getByRole('heading', { name: 'SLH-DSA: Stateless Hash Signatures (FIPS 205)' })
     ).toBeInTheDocument()
     // in-page description (the override slot; &mdash; renders as —)
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

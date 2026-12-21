@@ -29,6 +29,30 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.253.0] - 2026-12-21
+
+Migrate shows which products support Merkle Tree Certificates and gives ten products a FIPS 140 status checked against NIST's lists, and pages take less room.
+
+### Added
+
+- **Merkle Tree Certificate support on eight products** [view:/migrate] [persona:architect] [persona:ops] [persona:cert-engineer]: browsers, certificate authorities and libraries now carry a badge that says whether they accept or issue these certificates, and whether that support is still experimental.
+- **Five more SSH quiz questions** [view:/learn/quiz] [view:/learn/ssh-pqc] [persona:ops] [persona:architect] [persona:developer]: moving a fleet of servers, SSH certificates, cloud proxies, finding old connections, and what OpenSSH can already do for the CNSA 2.0 draft.
+- **Nine more lesson videos** [view:/learn] [view:/learn/kms-pqc] [view:/learn/pqc-candidates] [view:/learn/pqc-risk-management] [view:/learn/pqc-governance] [view:/learn/vendor-risk] [view:/learn/exec-quantum-impact] [view:/learn/dev-quantum-impact] [view:/learn/ops-quantum-impact] [view:/learn/research-quantum-impact] [persona:curious] [persona:executive] [persona:architect] [persona:grc] [persona:developer] [persona:ops] [persona:researcher]: KMS and PQC Key Management, PQC Candidates, PQC Risk Management, PQC Governance, Vendor Risk, and the Executive, Developer, Operations and Researcher Quantum Impact lessons now have a Video view next to their posters, 8 to 13 minutes each, with a list of chapters.
+
+### Changed
+
+- **Pages take less room and read more easily** [view:/] [view:/learn] [view:/library] [view:/playground] [view:/business] [persona:curious] [persona:architect] [persona:developer]: page headers and the row of figures under them are more compact, text follows the size you set on your device, and long lines stop at a comfortable width. In tools, the notes on what a tool shows and its limits sit beside the controls instead of below them.
+- **Lesson posters come with a quick check** [view:/learn] [persona:curious] [persona:developer]: the Visual tab now shows a question from the lesson's quiz next to the poster, and the poster fits the screen.
+- **Workshop diagrams in plain words or engineering terms** [view:/learn/tls-basics] [view:/learn/hybrid-crypto] [view:/learn/code-signing] [view:/playground/hybrid-encrypt] [persona:developer] [persona:curious]: the TLS 1.3, hybrid encryption and code signing workshops show each step as a diagram you can switch between everyday words and the protocol's own names.
+- **Lesson summaries are headed by what they cover** [view:/learn] [persona:curious]: each lesson's summary on the Visual tab names the lesson in its headings, such as "Why SSH PQC matters now".
+- **New technical poster for the standards bodies lesson** [view:/learn/standards-bodies] [persona:grc] [persona:executive] [persona:architect]: it names the British Standards Institution in full, keeps it apart from Germany's BSI, and shows the UK target dates of 2028, 2031 and 2035 as the lesson gives them.
+
+### Fixed
+
+- **FIPS 140 status of ten products** [view:/migrate] [persona:grc] [persona:architect] [persona:ops]: Cisco ISE, IBM Db2, IBM MQ, Palo Alto Prisma SASE, Windows Server 2025, FortiOS, iOS 26 and macOS 26, Futurex CryptoHub, Futurex Vectera Plus and ExpressVPN Lightway now say what NIST lists, with the certificate numbers where there are some. Futurex CryptoHub and Vectera Plus also link to Futurex's own pages instead of another vendor's certificate and a page that no longer exists.
+- **Search engines find the old VPN and SSH address again** [view:/learn/vpn-pqc] [persona:ops]: the address of the former combined lesson now answers with the VPN lesson instead of "not found".
+- **The CBOM scanner counts its layers correctly** [view:/learn/crypto-agility] [persona:architect]: the text now says nine layers, as the screen shows.
+
 ## [4.252.0] - 2026-12-20
 
 PQC Today has a new look across every page, the VPN and SSH lesson becomes two lessons with the December 2026 CNSA 2.0 profile drafts, and KMIP playground keys have the size on their label.

@@ -34,8 +34,8 @@ describe('PKIEnrollmentProtocols render parity', () => {
       // header reads "Obsoletes: 4210, 9480". The old wording implied RFC 4210 was
       // still the base spec. Pinning the description is right; pinning a wrong one
       // meant this test defended the error.
-      screen.getByText(/Your decision:/)
-    ).toBeInTheDocument()
+      document.querySelector('[data-page-part="decision"]')
+    ).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

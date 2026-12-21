@@ -16,7 +16,7 @@ import { formatDate, type DateInput } from '@/lib/format'
 import { StoryRow } from '@/components/storybook'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { FacetPill } from './FacetPill'
-import { ToneDot } from './Chip'
+import { ToneDot, TONE_CLASS } from './Chip'
 import type { ChipTone } from './chipRegistry'
 import { RoleButton } from './RoleButton'
 import { ViewSwitch } from './ViewTools'
@@ -38,18 +38,31 @@ export interface ForYouLineProps {
   className?: string
 }
 
-/** "For you, <role>: what this means ▸" and the note it opens (the page header's line, and a tool page's brief). */
+/** "For you, <role>: what this means ▸" and the note it opens (accessible button disclosure). */
 export function ForYouLine({ roleName, content, className }: ForYouLineProps) {
+  const [open, setOpen] = React.useState(false)
+  const panelId = React.useId()
   return (
-    <details className={cn('type-small', className)} data-for-you>
-      <summary className="cursor-pointer min-h-[24px] list-none truncate text-muted-foreground max-md:min-h-touch max-md:leading-[44px] [&::-webkit-details-marker]:hidden">
-        For you, {roleName}:{' '}
-        <b className="text-primary">
-          what this means <span aria-hidden="true">▸</span>
-        </b>
-      </summary>
-      <div className="pt-2">{content}</div>
-    </details>
+    <div className={cn('type-small', className)} data-for-you>
+      {/* eslint-disable-next-line no-restricted-syntax -- compact inline disclosure toggle */}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex min-h-[24px] max-w-full cursor-pointer items-center gap-1 truncate text-left text-muted-foreground max-md:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      >
+        <span className="truncate">
+          For you, {roleName}:{' '}
+          <b className="text-primary">
+            what this means <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+          </b>
+        </span>
+      </button>
+      <div id={panelId} hidden={!open} className="max-w-[70ch] pt-1.5">
+        {content}
+      </div>
+    </div>
   )
 }
 
@@ -139,7 +152,13 @@ export function PageHeader({
   const phoneHidden = phone === 'compact' ? 'max-md:hidden' : undefined
   const inRouter = useInRouterContext()
   return (
-    <header data-page-part="A" className={cn('flex flex-col gap-2', className)}>
+    <header
+      data-page-part="A"
+      className={cn(
+        'flex flex-col gap-1.5 border-b-[1.5px] border-foreground/20 pb-2.5',
+        className
+      )}
+    >
       {breadcrumb && breadcrumb.length > 0 && (
         <nav aria-label="Breadcrumb" className="type-small text-muted-foreground">
           <ol className="flex flex-wrap items-center gap-1">
@@ -222,27 +241,30 @@ export function PageHeader({
       )}
       {meta}
       {decision && (
-        <p data-page-part="decision" className="type-body font-bold text-foreground">
+        <p
+          data-page-part="decision"
+          className="type-body max-w-[70ch] font-semibold text-foreground"
+        >
           {typeof decision === 'string' ? renderInlineCode(decision) : decision}
         </p>
       )}
       {takeaway && (
         <p
           data-page-part="takeaway"
-          className="type-body border-l-2 border-primary pl-3 text-muted-foreground"
+          className="type-body max-w-[70ch] border-l-2 border-primary pl-3 text-muted-foreground"
         >
           {typeof takeaway === 'string' ? renderInlineCode(takeaway) : takeaway}
         </p>
       )}
       {summary && actions ? (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className={cn('type-body text-muted-foreground', phoneHidden)}>
+          <p className={cn('type-body max-w-[70ch] text-muted-foreground', phoneHidden)}>
             {typeof summary === 'string' ? renderInlineCode(summary) : summary}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
         </div>
       ) : summary ? (
-        <p className={cn('type-body text-muted-foreground', phoneHidden)}>
+        <p className={cn('type-body max-w-[70ch] text-muted-foreground', phoneHidden)}>
           {typeof summary === 'string' ? renderInlineCode(summary) : summary}
         </p>
       ) : actions ? (
@@ -800,17 +822,26 @@ export interface RecordRowProps {
   ladderOrder?: boolean
 }
 
-/** A free word (a topic) in the one chip shape: neutral tone, no glyph. Registry words use `Chip`. */
-export function TagChip({ children, className, ...rest }: React.HTMLAttributes<HTMLSpanElement>) {
+export interface TagChipProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /** A tone for a word the registry does not hold (a difficulty, "Relevant"); neutral by default. */
+  tone?: ChipTone
+  /** The word shown, when it is not given as children. */
+  word?: React.ReactNode
+}
+
+/** A free word (a topic) in the one chip shape: neutral tone unless given one, no glyph. Registry words use `Chip`. */
+export function TagChip({ children, className, tone = 'neutral', word, ...rest }: TagChipProps) {
   return (
     <span
       {...rest}
+      data-chip-tone={tone === 'neutral' ? undefined : tone}
       className={cn(
-        'type-chip inline-flex items-center gap-1 rounded-[6px] border-[1.5px] border-chip-neutral-border bg-chip-neutral-bg px-2.5 py-1 whitespace-nowrap text-chip-neutral-fg',
+        'type-chip inline-flex items-center gap-1 rounded-[6px] border-[1.5px] px-2.5 py-1 whitespace-nowrap',
+        TONE_CLASS[tone],
         className
       )}
     >
-      {children}
+      {word ?? children}
     </span>
   )
 }
@@ -857,7 +888,7 @@ export function RecordRow({
         (leading || trailing) && 'flex items-center gap-2',
         own &&
           cn(
-            'flex flex-wrap items-center rounded-2xl border bg-card text-card-foreground md:flex-nowrap',
+            'flex flex-wrap items-center rounded-[6px] border bg-card text-card-foreground md:flex-nowrap',
             hasMore && 'md:flex-wrap',
             selected ? 'border-2 border-highlight-border bg-highlight' : 'border-border'
           )

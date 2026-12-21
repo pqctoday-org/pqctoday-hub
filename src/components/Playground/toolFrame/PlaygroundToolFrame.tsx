@@ -425,6 +425,9 @@ export function PlaygroundToolFrame({
   if (!meta) throw new Error(`No Playground frame facts for "${routeKey}"`)
   const used = ARCHETYPE_SLOTS[meta.archetype]
   const has = (slot: ToolSlot) => used.includes(slot)
+  // The learning notes go in the side column beside a tool's controls, except on a full playground:
+  // a workbench needs its whole width, so its notes stay below it.
+  const notesBeside = has('T9') && meta.archetype !== 'fullPlayground'
 
   const panelParam = params.get('panel')
   const panelTab: 'calls' | 'keys' | null =
@@ -512,7 +515,7 @@ export function PlaygroundToolFrame({
   const capSpec = getPlaygroundCapabilityChecklist(toolId)
   const toolDecision =
     pilotHybrid?.decision ??
-    `Your decision: how ${name} behaves on sample inputs and what capabilities to require in your own tools.`
+    `How ${name} behaves on sample inputs and what capabilities to verify in your own tools.`
   const toolTakeaway = pilotHybrid?.takeaway ?? capSpec.productionToolRequirements[0] ?? ''
 
   const questions = toolCheckQuestions(toolId)
@@ -536,15 +539,15 @@ export function PlaygroundToolFrame({
       <NoticeLine text="Runs in an access-gated Docker container. Connect the sandbox runtime to launch it. No scenario inputs are sent until you connect." />
     )
   slots.T2 = (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-1.5">
       <ToolBrief
         brief={brief}
         routeKey={routeKey}
         toolId={toolId}
         module={module}
-        headerSaysFirst={false}
+        headerSaysFirst={true}
       />
-      <ToolRunContext toolId={toolId} />
+      {!notesBeside && has('T7') && <ToolRunContext toolId={toolId} />}
       {meta.archetype === 'sandboxScenario' && children}
     </div>
   )
@@ -768,37 +771,52 @@ export function PlaygroundToolFrame({
     })
   }
 
-  const frameAndNext = (
-    <>
-      <LearningFrame
-        shows={pilotHybrid ? pilotHybrid.learningFrame.shows : capSpec.whatCheckEstablishes}
-        limits={pilotHybrid ? pilotHybrid.learningFrame.limits : capSpec.sandboxLimitation}
-        withYourTools={
-          pilotHybrid
-            ? pilotHybrid.learningFrame.withYourTools
-            : (capSpec.productionToolRequirements[1] ?? capSpec.productionToolRequirements[0] ?? '')
-        }
-      />
-      <NextAction
-        hubStep={
-          pilotHybrid
-            ? pilotHybrid.nextAction.hubStep
-            : module
-              ? { label: `Continue ${module.title}`, href: module.to }
-              : { label: 'Compare PQC products in Migrate', href: '/migrate' }
-        }
-        ownToolsStep={
-          pilotHybrid
-            ? pilotHybrid.nextAction.ownToolsStep
-            : (capSpec.productionToolRequirements[2] ?? capSpec.productionToolRequirements[0] ?? '')
-        }
-      />
-    </>
+  const learningFrameNode = (
+    <LearningFrame
+      layout={notesBeside ? 'stack' : 'grid'}
+      shows={pilotHybrid ? pilotHybrid.learningFrame.shows : capSpec.whatCheckEstablishes}
+      limits={pilotHybrid ? pilotHybrid.learningFrame.limits : capSpec.sandboxLimitation}
+      withYourTools={
+        pilotHybrid
+          ? pilotHybrid.learningFrame.withYourTools
+          : (capSpec.productionToolRequirements[1] ?? capSpec.productionToolRequirements[0] ?? '')
+      }
+    />
   )
+  const nextActionNode = (
+    <NextAction
+      hubStep={
+        pilotHybrid
+          ? pilotHybrid.nextAction.hubStep
+          : module
+            ? { label: `Continue ${module.title}`, href: module.to }
+            : { label: 'Compare PQC products in Migrate', href: '/migrate' }
+      }
+      ownToolsStep={
+        pilotHybrid
+          ? pilotHybrid.nextAction.ownToolsStep
+          : (capSpec.productionToolRequirements[2] ?? capSpec.productionToolRequirements[0] ?? '')
+      }
+    />
+  )
+
+  // Place LearningFrame + RunContext contiguously in the right-hand side column (T9) on
+  // archetypes that have T9, so limits & own-tools guidance stay right beside the workbench.
+  const sidePanelSlot = notesBeside ? (
+    <div className="flex flex-col gap-4">
+      {slots.T9}
+      <ToolRunContext toolId={toolId} />
+      {learningFrameNode}
+    </div>
+  ) : (
+    slots.T9
+  )
+
   const outputSlot = has('T7') ? (
     <div className="flex flex-col gap-4">
       {slots.T7}
-      {frameAndNext}
+      {!notesBeside && learningFrameNode}
+      {nextActionNode}
     </div>
   ) : (
     slots.T7
@@ -806,7 +824,9 @@ export function PlaygroundToolFrame({
   const briefSlot = !has('T7') ? (
     <div className="flex flex-col gap-4">
       {slots.T2}
-      {frameAndNext}
+      {!notesBeside && <ToolRunContext toolId={toolId} />}
+      {!notesBeside && learningFrameNode}
+      {nextActionNode}
     </div>
   ) : (
     slots.T2
@@ -827,7 +847,7 @@ export function PlaygroundToolFrame({
         run={slots.T6}
         output={outputSlot}
         checks={slots.T8}
-        panel={slots.T9}
+        panel={sidePanelSlot}
         checkYourself={slots.T10}
         next={slots.T11}
         record={slots.T12}

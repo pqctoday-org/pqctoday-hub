@@ -55,7 +55,7 @@ describe('CcEuccCertification render parity', () => {
     expect(
       screen.getByRole('heading', { name: 'Common Criteria, EUCC & eIDAS Certification' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

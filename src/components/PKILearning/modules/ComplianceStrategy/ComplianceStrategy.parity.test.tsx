@@ -27,7 +27,7 @@ describe('ComplianceStrategy render parity', () => {
     ).toBeInTheDocument()
     // in-page <p> DIFFERS from the catalog description ("Map multi-jurisdiction
     // requirements, ...") — matching this proves the override slot.
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

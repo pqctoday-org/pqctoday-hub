@@ -6,7 +6,7 @@
  */
 
 export const PILOT_LIBRARY = {
-  decision: 'Your decision: which standards your architecture or policy must cite.',
+  decision: 'Which standards your architecture or policy must cite.',
   takeaway:
     'Cite the final NIST standards FIPS 203, 204 and 205 (August 2024) and NIST IR 8547; treat drafts as items to watch, not requirements.',
   learningFrame: {
@@ -23,7 +23,7 @@ export const PILOT_LIBRARY = {
 
 export const PILOT_HYBRID_ENCRYPT = {
   decision:
-    'Your decision: whether hybrid ML-KEM-768 + X25519 sizes and combiner steps fit your protocol messages.',
+    'Whether hybrid ML-KEM-768 + X25519 sizes and combiner steps fit your protocol messages.',
   takeaway:
     'ML-KEM-768 adds a 1,184-byte public key and a 1,088-byte ciphertext alongside X25519; both sides derive one 32-byte hybrid secret.',
   learningFrame: {
@@ -42,7 +42,7 @@ export const PILOT_HYBRID_ENCRYPT = {
 } as const
 
 export const PILOT_ASSESS = {
-  decision: 'Your decision: which PQC risks and compliance deadlines to prioritise first.',
+  decision: 'Which PQC risks and compliance deadlines to prioritise first.',
   takeaway:
     'Answer 6 questions (~3 min) for a scoped priority list, or 13 (~5 min) for per-domain scores; all inputs stay in your browser.',
   nextActionOwnTools:
@@ -51,7 +51,7 @@ export const PILOT_ASSESS = {
 
 export const PILOT_PQC_101 = {
   decision:
-    'Your decision: why post-quantum migration starts now rather than when a cryptographically relevant quantum computer arrives.',
+    'Why post-quantum migration starts now rather than when a cryptographically relevant quantum computer arrives.',
   takeaway:
     'Harvest-now, decrypt-later exposes long-lived confidential data today; transition lead times (Mosca theorem) make planning urgent even before a quantum computer exists.',
   nextAction: {
@@ -62,8 +62,7 @@ export const PILOT_PQC_101 = {
 } as const
 
 export const PILOT_COMPLIANCE = {
-  decision:
-    'Your decision: which binding rules, standards and deadlines apply to your sector and region.',
+  decision: 'Which binding rules, standards and deadlines apply to your sector and region.',
   takeaway:
     'Filter by Geography and Industry first to separate binding mandates from voluntary guidance before building controls.',
   learningFrame: {
@@ -79,7 +78,7 @@ export const PILOT_COMPLIANCE = {
 } as const
 
 export const PILOT_ALGORITHMS = {
-  decision: 'Your decision: which PQC algorithm replaces each classical primitive in your stack.',
+  decision: 'Which PQC algorithm replaces each classical primitive in your stack.',
   takeaway:
     'Plan around final NIST standards first: ML-KEM (FIPS 203) for key exchange, and ML-DSA (FIPS 204) or SLH-DSA (FIPS 205) for signatures.',
   learningFrame: {
@@ -96,8 +95,7 @@ export const PILOT_ALGORITHMS = {
 } as const
 
 export const PILOT_PLAYGROUND = {
-  decision:
-    'Your decision: which cryptographic operation, wire-size budget or protocol model to test first.',
+  decision: 'Which cryptographic operation, wire-size budget or protocol model to test first.',
   takeaway:
     'In-browser tools run immediately with test keys (no install); sandbox scenarios model containerised protocols and services.',
   learningFrame: {
@@ -113,7 +111,7 @@ export const PILOT_PLAYGROUND = {
 } as const
 
 export const PILOT_BUSINESS_TOOLS = {
-  decision: 'Your decision: which planning worksheet or governance template to draft next.',
+  decision: 'Which planning worksheet or governance template to draft next.',
   takeaway:
     'Follow the five-step sequence (Scope → Architecture → Cloud ownership → Transition → Verify); every tool starts with fictional sample data.',
   learningFrame: {
@@ -129,13 +127,13 @@ export const PILOT_BUSINESS_TOOLS = {
 } as const
 
 export const PILOT_HOME = {
-  decision: 'Your decision: which role’s decisions, lessons and tools to put first.',
+  decision: 'Which role’s decisions, lessons and tools to put first.',
   takeaway:
     'Picking a role orders the Hub around your job; nothing is hidden, and you can switch on any page.',
 } as const
 
 export const PILOT_LEARN = {
-  decision: 'Your decision: which modules to study first on your role path.',
+  decision: 'Which modules to study first on your role path.',
   takeaway:
     'Start with Essentials for your role before diving into the full track; every module pairs reading with hands-on workshop steps.',
   nextAction: {
@@ -151,16 +149,14 @@ export const PILOT_ROLE_BOARDS: Record<
   { decision: string; takeaway: string; ownToolsStep: string }
 > = {
   executive: {
-    decision:
-      'Your decision: what must be in the mandate to unlock budget and name an accountable owner.',
+    decision: 'What must be in the mandate to unlock budget and name an accountable owner.',
     takeaway:
       'Start with Phase 0: name a sponsor and standing committee before the first budget review, or the programme stalls.',
     ownToolsStep:
       'Identify your executive sponsor and schedule the Phase 0 charter review in your governance calendar.',
   },
   grc: {
-    decision:
-      'Your decision: which regulatory instruments and audit obligations actually bind your estate.',
+    decision: 'Which regulatory instruments and audit obligations actually bind your estate.',
     takeaway:
       'Scope the obligations register by country and sector first, with source-review gaps ranked ahead of controls.',
     ownToolsStep:
@@ -168,7 +164,7 @@ export const PILOT_ROLE_BOARDS: Record<
   },
   developer: {
     decision:
-      'Your decision: how to integrate hybrid ML-KEM + X25519 into your code without breaking protocol limits.',
+      'How to integrate hybrid ML-KEM + X25519 into your code without breaking protocol limits.',
     takeaway:
       'Run a real hybrid key exchange in the browser first, then audit your crypto APIs for algorithm-agility points.',
     ownToolsStep:
@@ -176,7 +172,7 @@ export const PILOT_ROLE_BOARDS: Record<
   },
   architect: {
     decision:
-      'Your decision: how to design a policy-driven crypto control plane that can re-key without rebuilding apps.',
+      'How to design a policy-driven crypto control plane that can re-key without rebuilding apps.',
     takeaway:
       'Agility is the deliverable; PQC is the first test of it. Separate key policy from application code.',
     ownToolsStep:
@@ -184,15 +180,14 @@ export const PILOT_ROLE_BOARDS: Record<
   },
   researcher: {
     decision:
-      'Your decision: whether a claim, standard date or algorithm status holds up against primary sources.',
+      'Whether a claim, standard date or algorithm status holds up against primary sources.',
     takeaway:
       'Every record carries its source tier and last-checked date; drift guards fail the build on silent data changes.',
     ownToolsStep:
       'Verify primary NIST, IETF and BSI documents and hashes directly against cited revisions.',
   },
   'cert-engineer': {
-    decision:
-      'Your decision: what level of evidence a vector pass establishes before engaging an accredited lab.',
+    decision: 'What level of evidence a vector pass establishes before engaging an accredited lab.',
     takeaway:
       'State a result at the level it reached, and no higher: browser vectors catch defects early, but are not an ACVTS/CAVP certificate.',
     ownToolsStep:
@@ -200,15 +195,14 @@ export const PILOT_ROLE_BOARDS: Record<
   },
   ops: {
     decision:
-      'Your decision: whether today’s HSMs and certificate pipelines clear tomorrow’s PQC signing and size load.',
+      'Whether today’s HSMs and certificate pipelines clear tomorrow’s PQC signing and size load.',
     takeaway:
       'Your next certificate renewal window is your migration window — size HSM signing throughput before hardware refresh.',
     ownToolsStep:
       'Measure current peak signing TPS and certificate chain sizes on your production HSMs.',
   },
   curious: {
-    decision:
-      'Your decision: whether post-quantum cryptography matters to you now, and how deep you want to go.',
+    decision: 'Whether post-quantum cryptography matters to you now, and how deep you want to go.',
     takeaway:
       'Harvest now, decrypt later: data that must stay private for years needs quantum-safe locks before a quantum computer exists.',
     ownToolsStep:
@@ -217,8 +211,7 @@ export const PILOT_ROLE_BOARDS: Record<
 }
 
 export const PILOT_THREATS = {
-  decision:
-    'Your decision: which quantum threat scenarios and sector exposures warrant immediate planning.',
+  decision: 'Which quantum threat scenarios and sector exposures warrant immediate planning.',
   takeaway:
     'Filter by record type and sector first to separate harvest-now-decrypt-later risks from policy milestones and implementation weaknesses.',
   learningFrame: {
@@ -234,7 +227,7 @@ export const PILOT_THREATS = {
 } as const
 
 export const PILOT_TIMELINE = {
-  decision: 'Your decision: which regulatory and standards milestones set your migration deadline.',
+  decision: 'Which regulatory and standards milestones set your migration deadline.',
   takeaway:
     'Compare published national and international timelines side by side; open any milestone to verify its source and binding status.',
   learningFrame: {
@@ -251,8 +244,7 @@ export const PILOT_TIMELINE = {
 } as const
 
 export const PILOT_MIGRATE = {
-  decision:
-    'Your decision: which PQC-capable products exist for your stack and what proof backs each claim.',
+  decision: 'Which PQC-capable products exist for your stack and what proof backs each claim.',
   takeaway:
     'Filter by layer and status to check documented PQC support and verification evidence before sequencing replacements.',
   learningFrame: {
@@ -269,8 +261,7 @@ export const PILOT_MIGRATE = {
 } as const
 
 export const PILOT_PATENTS = {
-  decision:
-    'Your decision: where post-quantum patent filings concentrate across algorithm families and offices.',
+  decision: 'Where post-quantum patent filings concentrate across algorithm families and offices.',
   takeaway:
     'Review sourced patent publications by algorithm family and filing office; treat counts as bibliography, not legal clearance.',
   learningFrame: {
@@ -287,7 +278,7 @@ export const PILOT_PATENTS = {
 
 export const PILOT_COMMUNITY = {
   decision:
-    'Your decision: which researchers, standards authors and practitioners publish in the areas you track.',
+    'Which researchers, standards authors and practitioners publish in the areas you track.',
   takeaway:
     'Browse people cited in post-quantum standards, research and implementation sources, filtered by sector and region.',
   learningFrame: {
@@ -304,8 +295,7 @@ export const PILOT_COMMUNITY = {
 
 export const PILOT_SITE_PAGES = {
   report: {
-    decision:
-      'Your decision: which PQC migration priorities, timelines and evidence gaps to act on first.',
+    decision: 'Which PQC migration priorities, timelines and evidence gaps to act on first.',
     takeaway:
       'Derived from your self-reported assessment answers and stated defaults; verify against your real asset inventory before presenting to stakeholders.',
     sampleDecision:
@@ -315,7 +305,7 @@ export const PILOT_SITE_PAGES = {
   },
   commandCenter: {
     decision:
-      'Your decision: how to sequence governance, discovery, mitigation and vendor workstreams across a PQC programme.',
+      'How to sequence governance, discovery, mitigation and vendor workstreams across a PQC programme.',
     takeaway:
       'Organised around the NIST CSWP.39 Fig 3 Crypto Agility Strategic Plan; use it as an educational reference to shape your own off-platform programme.',
     learningFrame: {
@@ -331,42 +321,39 @@ export const PILOT_SITE_PAGES = {
     },
   },
   explore: {
-    decision: 'Your decision: which post-quantum topic to explore first, with no prior background.',
+    decision: 'Which post-quantum topic to explore first, with no prior background.',
     takeaway:
       'Every topic opens directly to plain-language explanations, live examples and cited standards.',
   },
   changelog: {
-    decision:
-      'Your decision: what changed in the Hub’s data, tools and lessons since your last visit.',
+    decision: 'What changed in the Hub’s data, tools and lessons since your last visit.',
     takeaway:
       'Every release records its version, data refresh dates and content updates in chronological order.',
   },
   revisions: {
     decision:
-      'Your decision: whether a specific Hub record was updated, how it was approved, and what sources support it.',
+      'Whether a specific Hub record was updated, how it was approved, and what sources support it.',
     takeaway:
       'Inspect authorship, reviewer and approval metadata per change; open the cited source to verify claims independently.',
   },
   about: {
-    decision:
-      'Your decision: how PQC Today builds, verifies and governs its educational catalogues and tools.',
+    decision: 'How PQC Today builds, verifies and governs its educational catalogues and tools.',
     takeaway:
       'Free, open-source educational platform with transparent source tiers, trust scoring and browser-local privacy.',
   },
   faq: {
-    decision: 'Your decision: quick answers to common post-quantum cryptography and Hub questions.',
+    decision: 'Quick answers to common post-quantum cryptography and Hub questions.',
     takeaway:
       'Browse by topic or search directly; every answer links to the underlying standards, lessons or interactive tools.',
   },
   terms: {
     decision:
-      'Your decision: how you may use PQC Today, its educational content and its embedded cryptographic tools.',
+      'How you may use PQC Today, its educational content and its embedded cryptographic tools.',
     takeaway:
       'Educational use with AGPL-3.0 open-source licensing; browser labs use test keys and are not production security certifications.',
   },
   editorial: {
-    decision:
-      'Your decision: how sponsorship and editorial content are kept strictly separate at PQC Today.',
+    decision: 'How sponsorship and editorial content are kept strictly separate at PQC Today.',
     takeaway:
       'Binding policy: sponsors never review, approve or influence technical ratings, catalogues or recommendations.',
   },

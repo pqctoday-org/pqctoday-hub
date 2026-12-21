@@ -27,7 +27,7 @@ describe('SkillsTeamStructurePqc render parity', () => {
     // header title aligned with document <title> ("Skills & Team Structure")
     expect(screen.getByRole('heading', { name: 'Skills & Team Structure' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // reduced tab set (WS7: triggers expose role="tab")
     for (const name of ['Learn', 'Visual', 'Workshop', 'Exercises', 'References']) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()

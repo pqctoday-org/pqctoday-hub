@@ -2,7 +2,7 @@
 import { useNavigate } from 'react-router'
 import { Check, Circle, FlaskConical } from 'lucide-react'
 import clsx from 'clsx'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { MODULE_CATALOG } from './moduleData'
 import { ModuleCard } from './ModuleCard'
 import { Button } from '../ui/button'
@@ -107,12 +107,11 @@ export const PersonaPathPhase = ({
           return (
             <div key={id} className="relative">
               {isCommonGround && (
-                <span
-                  className="type-chip absolute top-2 right-2 z-10 font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 pointer-events-none"
-                  aria-label="Common Ground module"
-                >
-                  Common Ground
-                </span>
+                <TagChip
+                  tone="info"
+                  word="Common Ground"
+                  className="absolute top-2 right-2 z-10 pointer-events-none"
+                />
               )}
               <ModuleCard
                 module={mod}

@@ -318,6 +318,23 @@ describe('MigrationWorkbench (integration)', () => {
       expect(search()).toContain('productIds=')
     })
 
+    it('a listed product shows its Merkle Tree Certificate support behind the row expand', () => {
+      const [a, b] = productsForDomain('tls')
+      const before = a.mtcSupport
+      a.mtcSupport = ['verify-experimental']
+      try {
+        renderStandaloneAt(`/migrate?productIds=${a.productId},${b.productId}`)
+        // One badge: the second product has not been assessed, so it says nothing.
+        const badge = screen.getByText(/MTC/)
+        expect(badge).toHaveTextContent('Accepts MTCs (experimental)')
+        expect(badge).not.toBeVisible()
+        fireEvent.click(screen.getByRole('button', { name: `Show details of ${a.softwareName}` }))
+        expect(badge).toBeVisible()
+      } finally {
+        a.mtcSupport = before
+      }
+    })
+
     it('a second link while mounted re-hydrates, widening facets that hide it (with Undo)', () => {
       const target = productsForDomain('tls').find(
         (p) => (p.pqcStatusCanonical || '').toLowerCase() !== 'available'

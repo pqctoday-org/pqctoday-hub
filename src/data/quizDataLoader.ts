@@ -607,6 +607,23 @@ export const quizCategories: QuizCategoryMeta[] = (Object.keys(CATEGORY_CONFIG) 
   }))
   .filter((c) => c.questionCount > 0)
 
+/** First single-choice or true/false understanding-check question for a lesson category (prefers beginner/quick). */
+export function firstCheckQuestionForCategory(category: string): QuizQuestion | null {
+  const matching = questions.filter(
+    (q) =>
+      q.category === category &&
+      q.type !== 'multi-select' &&
+      typeof q.correctAnswer === 'string' &&
+      q.options.length >= 2
+  )
+  if (matching.length === 0) return null
+  return (
+    matching.find((q) => q.difficulty === 'beginner' && q.quizMode !== 'full') ??
+    matching.find((q) => q.difficulty === 'beginner') ??
+    matching[0]
+  )
+}
+
 // ─── Persona question counts (precomputed for awareness score) ───
 
 export const quizPersonaCounts: Record<string, number> = {}

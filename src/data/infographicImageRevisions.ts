@@ -76,7 +76,7 @@ export const INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
   'slh-dsa': '6ff5b44ad10c4f48',
   'soc-implementation-pqc': 'd21caec2257bb3f6',
   'software-supply-chain-pqc': '4c671dd65e2e0a0a',
-  'standards-bodies': '3bad156951dc8759',
+  'standards-bodies': '0a45d1d588ce3da8',
   'stateful-signatures': 'ef39b74735725798',
   'talking-about-pqc': '24c8aff6f4f80d64',
   'tls-basics': '71ce95da49e28a4c',

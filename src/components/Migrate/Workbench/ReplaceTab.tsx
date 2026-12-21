@@ -36,6 +36,7 @@ import { deprecatedProductCount, vendorMap } from '@/data/migrateData'
 import { AreaPicker } from './AreaPicker'
 import type { MigrateFrame } from './migrateFrame'
 import { HybridSupportBadges } from './HybridSupportBadges'
+import { MtcSupportBadges } from './MtcSupportBadges'
 import { proofFreshness } from './proofFreshness'
 import { MigrateRecordViewer } from './MigrateRecordViewer'
 import {
@@ -396,7 +397,8 @@ export function ReplaceTab({
           {isGrouped && <Chip family="category" word={`${entry.variants.length} CPU builds`} />}
         </>
       ),
-      // Behind the row's expand: how the claim is backed, hybrid support, the certificates, and grouped builds.
+      // Behind the row's expand: how the claim is backed, hybrid and Merkle Tree Certificate support,
+      // the certificates, and grouped builds.
       details: (
         <>
           <ChipRow
@@ -407,6 +409,7 @@ export function ReplaceTab({
           />
           <div className="flex flex-wrap items-center gap-1.5">
             <HybridSupportBadges product={p} />
+            <MtcSupportBadges product={p} />
             {certs > 0 && (
               <Chip family="category" word={`${certs} ${certs === 1 ? 'cert' : 'certs'}`} />
             )}

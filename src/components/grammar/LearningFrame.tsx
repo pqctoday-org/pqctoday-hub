@@ -21,6 +21,8 @@ export interface FullLearningFrameProps {
   limits: string
   /** Concrete verification or setup step(s) in the learner's own production tools. */
   withYourTools: string
+  /** 'grid' (default 3-column footer) or 'stack' (contiguous right-hand rail beside a tool). */
+  layout?: 'grid' | 'stack'
   className?: string
 }
 
@@ -84,7 +86,7 @@ export function LearningFrame(props: LearningFrameProps) {
         {open && (
           <div
             id={panelId}
-            className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3.5 text-card-foreground"
+            className="flex max-w-[72ch] flex-col gap-2 rounded-[6px] border border-border bg-card p-3 text-card-foreground"
           >
             <FrameRow eyebrow="Establishes" text={props.establishes} />
             <FrameRow eyebrow="Does not" text={props.doesNot} />
@@ -99,7 +101,9 @@ export function LearningFrame(props: LearningFrameProps) {
       aria-label="What this shows and its limits"
       data-learning-frame="full"
       className={cn(
-        'grid grid-cols-1 gap-4 border-t border-border bg-transparent pt-4 text-foreground md:grid-cols-3 md:gap-6',
+        props.layout === 'stack'
+          ? 'flex flex-col gap-3.5 border-t border-border bg-transparent pt-3 text-foreground lg:border-t-0 lg:pt-0'
+          : 'grid grid-cols-1 gap-4 border-t border-border bg-transparent pt-4 text-foreground md:grid-cols-3 md:gap-6',
         props.className
       )}
     >

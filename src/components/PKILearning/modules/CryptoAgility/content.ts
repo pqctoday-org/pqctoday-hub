@@ -17,7 +17,7 @@ export const content: ModuleContent = {
   moduleId: 'crypto-agility',
   version: '1.1.0',
   lastReviewed: '2026-08-18',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-20',
 
   standards: [
     getStandard('NIST SP 800-208'),

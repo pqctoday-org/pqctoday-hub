@@ -105,7 +105,7 @@ export function ImageLightbox({
         tabIndex={0}
         role="region"
         aria-label={`${label ?? alt}, scrollable`}
-        className="relative z-10 max-h-[90dvh] max-w-full overflow-auto rounded-2xl"
+        className="relative z-10 max-h-[90dvh] max-w-full overflow-auto rounded-[6px]"
         style={{ touchAction: 'pan-x pan-y pinch-zoom' }}
       >
         <img

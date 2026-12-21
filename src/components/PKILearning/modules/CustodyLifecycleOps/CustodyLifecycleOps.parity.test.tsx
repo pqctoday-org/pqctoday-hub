@@ -78,6 +78,6 @@ describe('CustodyLifecycleOps', () => {
   it('loads the plain-language summary for the Visual tab', () => {
     render(<ModuleVisualTab moduleId="custody-lifecycle-ops" />)
     expect(screen.queryByText('No visual summary yet')).not.toBeInTheDocument()
-    expect(screen.getAllByText('What this is about').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/: the core shift$/).length).toBeGreaterThan(0)
   })
 })

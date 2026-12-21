@@ -15,18 +15,18 @@ Think of post-quantum cryptography as an Olympic trial that never stops. FN-DSA 
 
 **What this means for you.** Don't bet on a single algorithm. Build your systems so you can swap crypto modules without rewriting your application. The phrase for this is _crypto-agility_ — and it's why this module exists.
 
-### What This Is About
+### PQC Candidates & Lifecycle: the core shift
 
 This lesson explains how new post-quantum cryptography algorithms are tested and chosen over time. It looks at how NIST evaluates backup digital signature candidates from different mathematical families through public rounds of attack and revision. It also maps the parallel national competitions and international standards bodies that together decide which algorithms end up in real software.
 
-### Why It Matters
+### Why PQC Candidates & Lifecycle matters now
 
 Picking the wrong algorithm can force an organisation to migrate twice. Even late in evaluation, public cryptanalysis can weaken or eliminate candidates, as seen with the 2025 wedge attack on multivariate schemes, the withdrawal of HAWK in July 2026, and the October 2026 BSI advisory against new use of Classic McEliece. At the same time, different countries and regulators follow different tracks, from FIPS and ISO/IEC to national selections in Korea and China. Knowing how these processes work helps teams avoid dead-end choices and plan for the standards their own jurisdiction will require.
 
-### The Key Takeaway
+### What to remember from PQC Candidates & Lifecycle
 
 Post-quantum standardisation is an ongoing process, not a one-time event. Public attacks are a healthy part of that work rather than a sign of failure: when flaws appear, weak schemes are dropped or revised, leaving the surviving portfolio stronger and better understood. Because no single mathematical family is immune to breakthroughs, keeping backup options across unrelated families protects against sudden breaks. Meanwhile, real-world deployments will be shaped by NIST standards, national tracks, and international protocol bodies, so systems must be ready to adopt new algorithms over time.
 
-### What's Happening
+### How PQC Candidates & Lifecycle is changing in practice
 
 NIST has finalised FIPS 203, FIPS 204, and FIPS 205, while FN-DSA (FIPS 206) remains in development and HQC was selected as an alternate KEM in March 2025. For additional signatures, eight candidates remain in Round 3 after HAWK withdrew on 29 July 2026, with no standardisation year set and the 7th NIST PQC Standardization Conference planned for 2027. Elsewhere, Korea's KpqC selected four winners in January 2025, ISO/IEC is integrating NIST algorithms, and Germany's BSI advised against new use of Classic McEliece in October 2026 pending its early 2027 guideline revision.
