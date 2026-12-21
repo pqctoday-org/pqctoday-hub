@@ -5,6 +5,7 @@ import { Shield, Key, Wallet, PenTool, GitBranch, ArrowRight } from 'lucide-reac
 import { HDWalletFlowDiagram } from './CryptoFlowDiagram'
 import { CryptoTerm, CryptoTermsNote } from './CryptoTerm'
 import { PQCThreatSummary } from './PQCThreatSummary'
+import { SchemeVariants } from './SchemeVariants'
 import { DERIVATION_PATH_EXPLANATIONS } from '../utils/cryptoConstants'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
@@ -301,6 +302,8 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
         </div>
         <CryptoTermsNote terms={['secp256k1', 'ed25519', 'shors']} />
       </section>
+
+      <SchemeVariants />
 
       <SourcedSectionPanel section={AIR_GAPPED_VAULT_SECTION} />
 

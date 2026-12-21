@@ -82,8 +82,8 @@ export const PQCThreatSummary: React.FC = () => {
                 <td className="p-3 font-medium text-foreground">Solana</td>
                 <td className="p-3 font-mono text-xs">Ed25519 EdDSA</td>
                 <td className="p-3">
-                  Shor's algorithm breaks Ed25519. All account public keys are the address itself
-                  (always exposed).
+                  Shor's algorithm breaks Ed25519. A keypair wallet's address is its public key, so
+                  it is always exposed.
                 </td>
                 <td className="p-3 space-y-1">
                   <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-warning/20 text-warning">
@@ -140,7 +140,7 @@ export const PQCThreatSummary: React.FC = () => {
               quantum-vulnerable key-spend path removed. Requires a soft fork. It contains no
               post-quantum signature: its authors say they intend to offer a separate proposal for
               that upon further research. SHRINCS, a draft hash-based signature scheme written for
-              Bitcoin (48 B public key; 548–4,619 B stateful or 5,777 B stateless signatures), is
+              Bitcoin (48 B public key; 548–4,615 B stateful or 5,777 B stateless signatures), is
               one candidate.
             </p>
             <a
@@ -227,7 +227,8 @@ export const PQCThreatSummary: React.FC = () => {
               Ed25519-PoKoS, a zero-knowledge proof of ownership for seed-derived keys that stays
               usable after a curve break. Quantumglow, a hash-based consensus upgrade replacing
               BLS12-381, is targeted for the end of 2027. An earlier Falcon syscall proposal,
-              SIMD-0461, was closed by its author on 2026-06-17.
+              SIMD-0461, was closed by its author on 2026-06-17. The recovery-key code is public but
+              is still an unaudited demo; the PQC Defense workshop step shows how it works.
             </p>
             <div className="flex flex-wrap gap-2">
               <a

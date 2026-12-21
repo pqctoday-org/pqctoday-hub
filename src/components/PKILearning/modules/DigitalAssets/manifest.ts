@@ -16,6 +16,7 @@ const manifest: ModuleManifest = {
     { id: 'signatures', label: 'Digital Signatures: ECDSA vs EdDSA' },
     { id: 'hd-wallets', label: 'HD Wallets and Key Management' },
     { id: 'pqc-blockchain', label: 'Post-Quantum Threats to Blockchains' },
+    { id: 'chain-scheme-variants', label: 'Chain Schemes vs. NIST Standards' },
     { id: 'air-gapped-vault-design', label: 'Air-Gapped Vault Design' },
   ],
   workshopSteps: [

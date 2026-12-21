@@ -368,6 +368,12 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
               'Because the seed is symmetric, the same mnemonic can also seed post-quantum keys. ERC-8517 (Draft) derives Ethereum validator leanXMSS and VRF seeds with the SLIP-0010 hardened step under its own master-key string, then HKDF-Expand. It covers validator and builder seeds only, not ML-DSA, Falcon or SLH-DSA keys for user wallets.',
           },
           {
+            label: 'Post-quantum keys for user wallets',
+            value: 'Solana key registry (demo)',
+            description:
+              "Solana's planned key registry derives ML-DSA, Falcon and SLH-DSA backup keys for a user wallet. It starts from the wallet's own 32 B Ed25519 seed, not from the mnemonic, so each address gets its own set. The existing backup still covers them, because it restores that seed.",
+          },
+          {
             label: 'HNFL Threat',
             value: '⚠ Harvest Now, Forge Later',
             description:
@@ -717,7 +723,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         '  • Bitcoin: BIP-360 (P2MR) removes the key-spend path;\n' +
         '    PQ signatures are a separate proposal; SHRINCS is a draft hash-based candidate.\n' +
         '  • Ethereum: EIP-7932 (Draft) proposes a registry of signature algorithms for native accounts (hard fork); ERC-4337 smart accounts can verify other schemes in contract code; the Ethereum Foundation plan targets the first half of 2027.\n' +
-        '  • Solana: a planned native program (target Q1 2027) lets holders pre-register post-quantum recovery keys.\n' +
+        '  • Solana: a planned native program (target Q1 2027) lets wallets pre-register post-quantum recovery keys.\n' +
         '  • All three require protocol-level changes (soft-fork or hard-fork).\n\n' +
         'HNFL Risk (Harvest Now, Forge Later):\n' +
         '  • Public keys are permanently on-chain.\n' +

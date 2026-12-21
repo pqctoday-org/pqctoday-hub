@@ -267,7 +267,10 @@ const sectionAdditions: Record<
   },
   'digital-assets': {
     after: 'pqc-blockchain',
-    sections: [{ id: 'air-gapped-vault-design', label: 'Air-Gapped Vault Design' }],
+    sections: [
+      { id: 'chain-scheme-variants', label: 'Chain Schemes vs. NIST Standards' },
+      { id: 'air-gapped-vault-design', label: 'Air-Gapped Vault Design' },
+    ],
     duration: '55 min',
   },
   'government-defense-pqc': {

@@ -389,6 +389,28 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <ClaimLine id="DA-15.8b" chip="Contrast · Algorand" />
         </div>
 
+        <ReadingNote title="Solana recovery keys: do not weaken the threshold">
+          <p>
+            Solana&apos;s planned key registry (public code, unaudited demo as of December 2026)
+            lets a wallet register several backup keys, and any one of them could then spend alone.
+            Registering one key per MPC party would turn a threshold wallet into a 1-of-n wallet.
+          </p>
+          <p>
+            The{' '}
+            <a
+              href="https://github.com/solana-program/pq-key-registry/blob/a1fb25a/docs/PROTOCOL.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              registry protocol
+            </a>{' '}
+            gives two ways to keep the threshold: use a multisig program in which each member
+            registers separately, or hold the backup key under a custody scheme that enforces the
+            threshold itself.
+          </p>
+        </ReadingNote>
+
         <ReadingNote title="Hybrid accounts & key-storage recursion (Rule G1)">
           <p>
             A hybrid smart account requiring both ECDSA and ML-DSA protects against a break of
