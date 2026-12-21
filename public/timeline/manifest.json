@@ -2,7 +2,7 @@
   "generated": "2026-12-21",
   "generatedBy": "manifest rebuild",
   "source": "timeline",
-  "csv": "timeline_12212026_r10.csv",
+  "csv": "timeline_12212026_r11.csv",
   "note": "Keyed by refId (the row's own id) because trustScoreData and libraryDocumentWeight both look entries up by that field. Status is derived from the file on disk, not copied from a past fetch run: a 'skipped: already-exists' entry describes the FETCH, not the document.",
   "entries": [
     {
@@ -3788,18 +3788,7 @@
       "admittedBy": "evidence admission"
     }
   ],
-  "archivedEntries": [
-    {
-      "refId": "european-union-ec-quantum-act-proposed-com-2026-965",
-      "label": "Quantum-Act-Proposed-COM-2026-965",
-      "url": "https://ec.europa.eu/newsroom/dae/redirection/document/135324",
-      "status": "pending-manual",
-      "file": "timeline/Quantum-Act-Proposed-COM-2026-965.html",
-      "sizeBytes": 0,
-      "contentType": "text/html",
-      "sha256": ""
-    }
-  ],
+  "archivedEntries": [],
   "archivedNote": "Entries no active row cites — superseded captures and rows since deprecated. Kept as download history; no consumer reads this key.",
-  "rebuiltAt": "2026-12-21T12:46:04.073323+00:00"
+  "rebuiltAt": "2026-12-21T12:46:43.237734+00:00"
 }
