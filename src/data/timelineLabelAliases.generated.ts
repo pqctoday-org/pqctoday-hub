@@ -363,6 +363,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'hong-kong-hkma-hkma-fintech-adoption-report-pqc-commitment': [
     'Hong Kong:HKMA — HKMA Fintech Adoption Report: PQC Commitment',
   ],
+  'hong-kong-hkma-hkma-issues-post-quantum-cryptography-pqc-too': [
+    'Hong Kong:HKMA — HKMA Issues Post-Quantum Cryptography (PQC) Toolkit Circular',
+  ],
   'hong-kong-hkma-pqc-readiness-assessment-required': [
     'Hong Kong:HKMA — PQC Readiness Assessment Required',
     'Hong Kong:HKMA — Quantum Preparedness Whitepaper and First Quantum Preparedness Index Launched',
@@ -545,6 +548,12 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'saudi-arabia-nca-saudi-national-cryptographic-standards': [
     'Saudi Arabia:NCA — Saudi National Cryptographic Standards',
   ],
+  'saudi-arabia-nca-saudi-nca-publishes-national-cryptographic': [
+    'Saudi Arabia:NCA — Saudi NCA Publishes National Cryptographic Standards (NCS-2:2026)',
+  ],
+  'saudi-arabia-sama-sama-circular-482021280-quantum-computing': [
+    'Saudi Arabia:SAMA — SAMA Circular 482021280: Quantum Computing Risk Asset Inventory (Dec 2026) and Assessment (Mar 2027)',
+  ],
   'saudi-arabia-stc-stc-quantum-safe-framework-launched': [
     'Saudi Arabia:STC — STC Quantum-Safe Framework Launched',
   ],
@@ -566,6 +575,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'singapore-mas-financial-sector-qkd-sandbox-completed': [
     'Singapore:MAS — Financial Sector QKD Sandbox Completed',
+  ],
+  'singapore-mas-mas-consultation-paper-p019-2026-quantum-safe': [
+    'Singapore:MAS — MAS Consultation Paper P019-2026: Quantum-Safe Migration Guidance and Timelines',
   ],
   'singapore-mas-quantum-resilience-supervisory-expectations-an': [
     'Singapore:MAS — Quantum-Resilience Supervisory Expectations Announced',
