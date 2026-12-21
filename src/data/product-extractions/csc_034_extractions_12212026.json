@@ -1,0 +1,53 @@
+[
+  {
+    "platform_name": "Renesas RH850/U2C",
+    "category": "Hardware Security & Semiconductors",
+    "product_name": "Renesas RH850/U2C",
+    "product_brief": "A 32-bit automotive MCU built on 28nm with four RH850 CPU cores, advanced security including post-quantum cryptography support, and ASIL D functional safety.",
+    "pqc_support": "Partial — press release only: claims the device \"supports cryptographic algorithms ranging from post-quantum cryptography (PQC) to those mandated by current Chinese and other international regulations\" without naming specific PQC algorithms.",
+    "pqc_capability_description": "The RH850/U2C MCU supports cryptographic algorithms \"ranging from post-quantum cryptography (PQC) to those mandated by current Chinese and other international regulations.\" Dedicated hardware accelerators offload cryptographic processing. No specific PQC algorithm families (e.g., ML-KEM, ML-DSA, Falcon) are named.",
+    "pqc_migration_priority": "Medium — the MCU targets broad automotive applications (chassis, safety, BMS, body control) with 4 billion+ RH850 units shipped, but PQC support is mentioned only in passing with no algorithm specifics or timeline.",
+    "crypto_primitives": "Unknown",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "32-bit automotive microcontroller (MCU) with four RH850 CPU cores (including two lockstep cores), up to 8 MB on-chip flash, dedicated hardware cryptographic accelerators",
+    "infrastructure_layer": "Hardware",
+    "license_type": "Commercial",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "2026-03-04",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Automotive E/E architectures; chassis and safety systems for passenger cars and motorcycles; battery management systems; body control functions",
+    "target_industries": "Automotive",
+    "regulatory_status": "Complies with ISO/SAE 21434 (cybersecurity) and ISO 26262 up to ASIL D (functional safety); supports cryptographic algorithms mandated by current Chinese and other international regulations",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "https://www.renesas.com/products/rh850-u2c",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "the device complies with the latest ISO/SAE 21434 standard and supports cryptographic algorithms ranging from post-quantum cryptography (PQC) to those mandated by current Chinese and other international regulations",
+      "PQC Capability Description": "supports cryptographic algorithms ranging from post-quantum cryptography (PQC) to those mandated by current Chinese and other international regulations. Its dedicated hardware accelerators provide high throughput",
+      "Release Date": "March 4, 2026",
+      "Authoritative Source URL": "https://www.renesas.com/products/rh850-u2c"
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "local",
+      "generated_at": "2026-12-21"
+    }
+  }
+]

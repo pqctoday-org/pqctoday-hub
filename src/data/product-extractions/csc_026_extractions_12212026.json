@@ -1,0 +1,59 @@
+[
+  {
+    "platform_name": "Renesas RA FSP MCUboot Port",
+    "category": "Secure Boot and Firmware Security",
+    "product_name": "Renesas RA Family MCUboot Port (with Post-Quantum Cryptography)",
+    "product_brief": "Application note demonstrating MCUboot secure bootloader with ML-DSA post-quantum firmware authentication on Renesas RA Family MCUs (RA8/RA6/RA4/RA2).",
+    "pqc_support": "Unknown",
+    "pqc_capability_description": "FSP provides native ML-DSA support (FIPS 204, based on CRYSTALS-Dilithium) for MCUboot firmware image signing/verification on RA MCUs. All three NIST parameter sets (ML-DSA-44, ML-DSA-65, ML-DSA-87) are supported. PQC is exposed via standalone PQC module and PSA Crypto (rm_psa_crypto). Currently supported in Compatibility Mode only, not Protected Mode. Implementation requires ≥32 KB RAM.",
+    "pqc_migration_priority": "High — The document emphasizes urgency of PQC migration for embedded systems with 10–20 year lifetimes and \"harvest now, decrypt later\" threats, and provides a complete working implementation for secure boot firmware authentication.",
+    "crypto_primitives": "ML-DSA (CRYSTALS-Dilithium), RSA, ECC/ECDSA, SHA-256, AES (mentioned as symmetric alternative)",
+    "key_management_model": "Hardware-backed key storage via on-chip Security Engine (Secure Crypto Engine/SCE or Renesas Secure IP/RSIP); MCUboot imgtool.py provides Root key creation, key management, and image signing/packaging.",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "MCU-based secure bootloader with hardware-accelerated cryptographic engine (SCE/RSIP on-chip Security Engine); supports Swap, Overwrite, and Direct XIP update modes.",
+    "infrastructure_layer": "Hardware",
+    "license_type": "Open Source (MCUboot is an open-source project under Trusted Firmware/Linaro Community Project)",
+    "license": "Unknown",
+    "latest_version": "FSP v6.6.0 (mentioned as required minimum); MCUboot integration available from FSP v3.0.0; Direct XIP mode from FSP v3.4.0; ML-DSA MCUboot support from FSP v6.4.0",
+    "release_date": "2026-10-10",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Renesas RA Family MCUs (RA8, RA6, RA4, RA2 Series); Windows 11 host OS for development",
+    "target_industries": "Embedded systems, IoT, Industrial, Automotive",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "ML-DSA (ML-DSA-44, ML-DSA-65, ML-DSA-87), ECDSA, RSA",
+    "authoritative_source_url": "renesas.com/ra/fsp",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "ML-DSA implementation requires at least 32 KB of RAM; devices with less than 32 KB RAM (RA2L2, RA2E1/E2/E3, RA2T1) are not supported. ML-DSA-44 is described as suitable for \"Resource-constrained devices.\"",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Capability Description": "PQC is currently supported in Compatibility Mode only and is not supported in Protected Mode.",
+      "Latest Version": "RA Family Flexible Software Package (FSP) v6.6.0 or later",
+      "Release Date": "Oct.10.26",
+      "Crypto Primitives": "The firmware image can be authenticated by hash (SHA-256) and digital signature validation.",
+      "Signature Schemes": "ML-DSA-44, ML-DSA-65, and ML-DSA-87 as signature verification options for firmware images",
+      "Authoritative Source URL": "available on the FSP webpage at renesas.com/ra/fsp"
+    },
+    "withheld_no_excerpt": [
+      "PQC Support",
+      "FIPS Validated",
+      "PQC Roadmap Details"
+    ],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "local",
+      "generated_at": "2026-12-21"
+    }
+  }
+]
