@@ -35,6 +35,17 @@ describe('routeEmbedsCrossOriginVideo', () => {
       '/learn/compliance-strategy',
       '/learn/migration-program',
       '/learn/hsm-pqc',
+      '/learn/pqc-business-case',
+      '/learn/data-asset-sensitivity',
+      '/learn/pqc-grc',
+      '/learn/verification-closure',
+      '/learn/talking-about-pqc',
+      '/learn/code-signing',
+      '/learn/crypto-dev-apis',
+      '/learn/crypto-mgmt-modernization',
+      '/learn/os-pqc',
+      '/learn/entropy-randomness',
+      '/learn/slh-dsa',
     ]) {
       expect({ p, embeds: routeEmbedsCrossOriginVideo(p) }).toEqual({ p, embeds: true })
     }
@@ -42,7 +53,6 @@ describe('routeEmbedsCrossOriginVideo', () => {
       '/',
       '/learn',
       '/learn/qkd',
-      '/learn/entropy-randomness',
       '/learn/5g-security',
       '/learn/vpn-pqc',
       '/playground',

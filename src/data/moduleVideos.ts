@@ -721,7 +721,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     durationSeconds: 510,
     chapters: [
       { startSeconds: 0, title: 'Why predictable randomness breaks even post-quantum math' },
-      { startSeconds: 94, title: 'PQC random inputs and why 32 bytes is not 256 bits of entropy' },
+      { startSeconds: 94, title: 'PQC random inputs and why 32 B is not 256 bits of entropy' },
       { startSeconds: 184, title: 'Entropy Testing, TRNG vs QRNG and ESV validation' },
       { startSeconds: 268, title: 'DRBG State Machine and Combining Sources safely' },
       { startSeconds: 342, title: 'Entropy Evidence Lab (SP 800-90B) on real device recordings' },
