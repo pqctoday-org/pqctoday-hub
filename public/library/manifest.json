@@ -31986,6 +31986,51 @@
       "unified": "converted",
       "admittedAt": "2026-12-20T09:10:18.488138+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "draft-ietf-kitten-pkinit-pqc-00",
+      "title": "draft-ietf-kitten-pkinit-pqc-00",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-kitten-pkinit-pqc/",
+      "status": "downloaded",
+      "filename": "draft-ietf-kitten-pkinit-pqc-00.html",
+      "sizeBytes": 94243,
+      "contentType": "text/html",
+      "sha256": "c3f79272bd65d037d1185ff49402804b4feedb3295b614053b4c91b781674f1a",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-21T09:01:13.137795+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "draft-ietf-lamps-cms-frodokem-01",
+      "title": "draft-ietf-lamps-cms-frodokem-01",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-cms-frodokem/",
+      "status": "downloaded",
+      "filename": "draft-ietf-lamps-cms-frodokem-01.html",
+      "sizeBytes": 71133,
+      "contentType": "text/html",
+      "sha256": "3ad82917d636f3ecf64a43e076c546751a997c2c346a6705ddd554806f070957",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-21T09:01:30.971647+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "draft-ietf-lamps-frodokem-certificates-01",
+      "title": "draft-ietf-lamps-frodokem-certificates-01",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-lamps-frodokem-certificates/",
+      "status": "downloaded",
+      "filename": "draft-ietf-lamps-frodokem-certificates-01.html",
+      "sizeBytes": 65017,
+      "contentType": "text/html",
+      "sha256": "82d8a0c68b7f0122a6c213f589f180c7a34dacf457c48aceaecb8015f5988b95",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-21T09:01:48.784852+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
