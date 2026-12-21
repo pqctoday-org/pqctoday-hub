@@ -29,6 +29,14 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.254.0] - 2026-12-21
+
+Each section of a lesson now shows its title once.
+
+### Fixed
+
+- **Lesson sections no longer repeat their title** [view:/learn] [persona:curious] [persona:executive] [persona:developer] [persona:architect] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: in 21 lessons some sections showed the same heading twice, sometimes squeezed onto one line. Every section now has one heading, and closing a section hides all of its text.
+
 ## [4.253.0] - 2026-12-21
 
 Migrate shows which products support Merkle Tree Certificates and gives ten products a FIPS 140 status checked against NIST's lists, and pages take less room.
