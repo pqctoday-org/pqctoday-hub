@@ -22,7 +22,12 @@ import Papa from 'papaparse'
 const DATA = path.join(process.cwd(), 'src/data')
 
 /** Rows whose who-it-binds wording is still under review, with the reason. */
-const PENDING: Record<string, string> = {}
+const PENDING: Record<string, string> = {
+  'SAUDI-NCA-NATIONAL-CRYPTOGRAPH':
+    'Added in 4.254.0; its notes say who is in scope, the quoted wording is under review.',
+  'SAMA-CIRCULAR-482021280-OPERAT':
+    'Added in 4.254.0; its notes say who is in scope, the quoted wording is under review.',
+}
 
 /**
  * Binding or scoped rows whose basis (the citation shown next to the binding label)
