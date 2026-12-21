@@ -32312,6 +32312,21 @@
       "replacedAt": "2026-12-21T12:45:25.012147+00:00",
       "replacedBy": "evidence replacement",
       "replaceReason": "First capture: the address serves a PDF, the stub expected a web page"
+    },
+    {
+      "refId": "GSMA-PQ-08-Post-Quantum-Cryptography-for-Automotive-Impact-A",
+      "title": "GSMA PQ.08 — Post-Quantum Cryptography for Automotive: Impact Assessment",
+      "url": "https://www.gsma.com/solutions-and-impact/technologies/security/wp-content/uploads/2026/10/PQ.08_Post-Quantum-Cryptography-for-Automotive-Impact-Assessment.pdf",
+      "status": "downloaded",
+      "filename": "GSMA-PQ-08-Post-Quantum-Cryptography-for-Automotive-Impact-A.pdf",
+      "sizeBytes": 10211165,
+      "contentType": "application/pdf",
+      "sha256": "988b92fbdae8d5d356629a29e9f4e5a648011e55dd4ea38ae29333ed0c69775a",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-21T16:15:20.777205+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
