@@ -31,10 +31,14 @@ first time (don't ship dev-speak and reformat later):
 
 ## [4.254.0] - 2026-12-21
 
-New quantum rules for banks in five places and ten new dates on the Timeline, a Digital Assets lesson that explains what blockchains really use, eleven more lesson videos, and five products from NIST's lists.
+New quantum rules for banks in five places and ten new dates on the Timeline, a Digital Assets lesson that explains what blockchains really use, eleven more lesson videos, five products from NIST's lists, and an easier start on the homepage, in search and in the assessment.
 
 ### Added
 
+- **Several countries at once** [view:/compliance] [view:/assess] [persona:grc] [persona:executive] [persona:architect]: Compliance lets you pick more than one country, and the assessment asks where else you are regulated and lists those rules too.
+- **Shelf life in the fast track** [view:/assess] [view:/report] [persona:executive] [persona:grc] [persona:architect]: an optional question asks how long your data must stay secret, and the report then shows whether it outlives the quantum planning date.
+- **Certificate filters** [view:/migrate] [persona:architect] [persona:ops] [persona:cert-engineer]: products can be narrowed to those with a FIPS 140-3, post-quantum CAVP/ACVP or Common Criteria certificate on record.
+- **Light, dark or system** [view:/learn] [persona:curious]: phones now have the appearance setting in the page menu.
 - **Eleven more lesson videos** [view:/learn] [view:/learn/pqc-business-case] [view:/learn/data-asset-sensitivity] [view:/learn/pqc-grc] [view:/learn/verification-closure] [view:/learn/talking-about-pqc] [view:/learn/code-signing] [view:/learn/crypto-dev-apis] [view:/learn/crypto-mgmt-modernization] [view:/learn/os-pqc] [view:/learn/entropy-randomness] [view:/learn/slh-dsa] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:curious]: PQC Business Case, Data and Asset Sensitivity, PQC GRC, Verification and Closure, Talking About PQC, Code Signing, Crypto Dev APIs, Crypto Management Modernization, OS PQC, Entropy and Randomness, and SLH-DSA now have a Video view next to their posters, 8 to 10 minutes each, with a list of chapters.
 - **Five products from NIST's lists** [view:/migrate] [persona:developer] [persona:architect] [persona:ops] [persona:grc] [persona:cert-engineer]: Intel Multi-Buffer Crypto for IPsec, NVIDIA Vera PSC Cryptographic Module, Phison PS5037-E37T, Western Digital's SoC10B cryptographic library and Green Hills' INTEGRITY Crypto Library. Each says which post-quantum algorithms NIST tested, and whether it has a full FIPS 140 validation or only algorithm tests.
 - **Four new financial and national rules** [view:/compliance] [view:/library] [persona:grc] [persona:executive] [persona:architect]: Switzerland's FINMA guidance, the joint effective practices from the Bank of England, the PRA and the FCA, Saudi Arabia's national cryptographic standards (NCS-2:2026), and the Saudi central bank's circular, whose first task is due on 31 December 2026.
@@ -46,6 +50,11 @@ New quantum rules for banks in five places and ten new dates on the Timeline, a 
 
 ### Changed
 
+- **A clearer first step** [view:/] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: the homepage says why this matters now and offers the PQC 101 lesson or the city tour first. A role stays selected until you pick another.
+- **Risk score while planning** [view:/assess] [view:/report] [persona:executive] [persona:grc] [persona:architect]: organisations that are planning their migration now get half of the extra urgency points that those not yet started get. Some scores go down.
+- **Search puts lessons and exact matches first** [view:/] [persona:curious] [persona:developer] [persona:researcher]: every lesson can be found as soon as search opens, and supporting passages come after the pages themselves.
+- **More room where it helps** [view:/openssl] [view:/migrate] [view:/navigate] [view:/algorithms] [persona:developer] [persona:architect] [persona:ops]: OpenSSL Studio uses the full width, Migrate areas fit in one row on phones, the knowledge graph starts still and has zoom buttons, and the algorithm table shows private key sizes.
+- **Quantum view of the city** [view:/world] [persona:curious] [persona:executive]: the ground around each building shows how exposed its services are.
 - **Kerberos now points to the working group's draft** [view:/algorithms] [view:/library] [persona:ops] [persona:architect] [persona:developer]: the IETF group for Kerberos has taken on the work that adds ML-KEM to public-key sign-in. The earlier authors' draft is marked as replaced and links to the new one.
 - **SLH-DSA for JOSE and COSE is approved** [view:/algorithms] [persona:developer] [persona:architect]: the protocol table says the draft is approved but not yet an RFC.
 - **Canada and Hong Kong now expect banks to prepare** [view:/compliance] [persona:grc] [persona:executive]: Canada's OSFI sent a letter on 11 December 2026 and Hong Kong's HKMA published a toolkit on 2 November 2026. Both entries changed from guidance to expected.
@@ -57,6 +66,9 @@ New quantum rules for banks in five places and ten new dates on the Timeline, a 
 
 ### Fixed
 
+- **Rules that were missing without an industry** [view:/compliance] [persona:grc] [persona:executive]: choosing a country alone now also lists its rules for one or two sectors.
+- **Simulation header in dark mode** [view:/simulation] [persona:executive] [persona:architect]: it follows the theme instead of turning bright.
+- **Report opens straight after the assessment** [view:/assess] [view:/report] [persona:executive] [persona:grc]: the extra screen in between is gone.
 - **A duplicate finance threat is gone** [view:/threats] [persona:grc] [persona:executive]: the finance list showed the same threat under two entries.
 - **Broken link on the Kerberos use case** [view:/algorithms] [persona:ops] [persona:architect]: its source now opens the current draft instead of a page that does not exist.
 - **Lesson sections no longer repeat their title** [view:/learn] [persona:curious] [persona:executive] [persona:developer] [persona:architect] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: in 21 lessons some sections showed the same heading twice, sometimes squeezed onto one line. Every section now has one heading, and closing a section hides all of its text.
