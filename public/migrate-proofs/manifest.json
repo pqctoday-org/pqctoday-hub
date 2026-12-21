@@ -36649,6 +36649,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "sonicwall-sonicos",
+      "refId": "sonicwall-sonicos",
+      "file": "sonicwall-sonicos-23b0e15e.html",
+      "sizeBytes": 447570,
+      "content_type": "text/html",
+      "url": "https://www.sonicwall.com/support/knowledge-base/post-quantum-cryptography-roadmap/kA1VN000002sYtB0AU",
+      "sha256": "2eb62d2673ab752566bc45eb071ea7348202026d186743edf946d78c9a9ba760",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-21T09:06:44.525273+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "playwright-stealth"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
