@@ -36604,6 +36604,51 @@
       "identity": "SKIPPED",
       "tier": "curl_cffi:chrome124",
       "superseded_file": "_superseded-12212026/migrate-proofs/PS5037-E37T-324f74df.html"
+    },
+    {
+      "product_id": "cloudflare-edge-network",
+      "refId": "cloudflare-edge-network",
+      "file": "cloudflare-edge-network-0ab6bb69.html",
+      "sizeBytes": 309852,
+      "content_type": "text/html",
+      "url": "https://blog.cloudflare.com/project-quantum-leap/",
+      "sha256": "c0f6e3f3d00e90e1b16712704ee180481e8b2a677526b028036f08a4f2721e1e",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "admittedAt": "2026-12-21T08:32:35.523762+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "ericsson-quantum-safe-5g",
+      "refId": "ericsson-quantum-safe-5g",
+      "file": "ericsson-quantum-safe-5g-b626e0aa-f8e5dc97.html",
+      "sizeBytes": 221550,
+      "content_type": "text/html",
+      "url": "https://www.ericsson.com/en/press-releases/3/2026/ericsson-and-telefonica-germany-achieve-interoperable-quantum-safe-5g-roaming",
+      "sha256": "f8e5dc97ca438021ddd6e6e16b16b589bae4f9f133667955bad1b97ae49c5028",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-21T08:32:35.955804+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "hashicorp-vault",
+      "refId": "hashicorp-vault",
+      "file": "hashicorp-vault-743ec44c-74464ba8.html",
+      "sizeBytes": 614270,
+      "content_type": "text/html",
+      "url": "https://raw.githubusercontent.com/hashicorp/vault/refs/heads/main/CHANGELOG.md",
+      "sha256": "74464ba8d6c9e45ac5d7b882c788129922f9248c38a81b0f1a5ff81ba5ff6d04",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "admittedAt": "2026-12-21T08:32:36.593378+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
