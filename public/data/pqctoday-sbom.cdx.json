@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:db97791a-1e74-5a1f-b04c-e2d88bb9a176",
+  "serialNumber": "urn:uuid:8f9c4573-daa1-5778-aa2d-0ff56c04ee88",
   "version": 1,
   "metadata": {
     "component": {
@@ -6999,8 +6999,8 @@
     {
       "type": "library",
       "name": "papaparse",
-      "version": "5.7.0",
-      "purl": "pkg:npm/papaparse@5.7.0",
+      "version": "5.7.2",
+      "purl": "pkg:npm/papaparse@5.7.2",
       "licenses": [
         {
           "license": {
@@ -7011,7 +7011,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a811b183fed0dca97d59f86bcf667be149ef9c74d72cd1ba8e628915e06f3f6fb2e2557b4a8fbb491eb6f99778ec9bddac2917fa70dc9ebd0e6cfcde93ffba44"
+          "content": "c913d2a0a7aebe775ac48c8aed8601434640f4ebc5ec3903207e0f601e51a3b9548b79c1f21421a842c7949d43c32ad36b6e63391ca1ca21b43ac37545b05d84"
         }
       ],
       "properties": [

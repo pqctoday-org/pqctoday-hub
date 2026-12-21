@@ -58,7 +58,7 @@ export const SBOM_PACKAGE_VERSIONS: Readonly<Record<string, string>> = {
   'lucide-react': '1.48.0',
   mermaid: '11.17.2',
   minisearch: '7.2.0',
-  papaparse: '5.7.0',
+  papaparse: '5.7.2',
   prettier: '3.9.9',
   pyodide: '314.0.8',
   react: '19.3.0',
