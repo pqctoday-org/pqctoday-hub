@@ -137,7 +137,7 @@ test('returning Finance executive sees ≤ 5 rows above the tab bar', async ({ p
   await expect(forYou).toContainText('For you, Executive / Business Leader')
   const note = forYou.getByTestId('persona-page-note')
   await expect(note).toBeHidden()
-  await forYou.locator('summary').click()
+  await forYou.getByRole('button', { name: /what this means/ }).click()
   await expect(note).toBeVisible()
   await expect(note).not.toBeEmpty()
   const noteAboveTabs = await page.evaluate(() => {

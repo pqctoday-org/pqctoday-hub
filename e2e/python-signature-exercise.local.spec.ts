@@ -68,8 +68,8 @@ for (const width of [1280, 390]) {
         const task = page.getByRole('link', { name: 'Edit and run a Python signature check' })
         await expect(async () => {
           const note = page.locator('[data-for-you]')
-          if ((await note.getAttribute('open')) === null)
-            await note.locator('summary').press('Enter')
+          const toggle = note.getByRole('button', { name: /what this means/ })
+          if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.press('Enter')
           await expect(task).toBeVisible({ timeout: 2_000 })
         }).toPass({ timeout: 20_000 })
         await page

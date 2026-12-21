@@ -24,6 +24,25 @@ describe('applyFocusableScrollRegions', () => {
     expect(el.getAttribute('aria-label')).toBe('Scrollable table')
   })
 
+  it('keeps the list role of an overflowing list so its items stay inside a list', () => {
+    const root = document.createElement('main')
+    const el = document.createElement('ul')
+    el.className = 'overflow-x-auto'
+    el.innerHTML = '<li><span>a</span></li><li><span>b</span></li>'
+    for (const [k, v] of [
+      ['scrollWidth', 900],
+      ['clientWidth', 300],
+      ['scrollHeight', 10],
+      ['clientHeight', 10],
+    ] as const)
+      Object.defineProperty(el, k, { value: v, configurable: true })
+    root.appendChild(el)
+    applyFocusableScrollRegions(root)
+    expect(el.getAttribute('tabindex')).toBe('0')
+    expect(el.hasAttribute('role')).toBe(false)
+    expect(el.getAttribute('aria-label')).toBe('Scrollable content')
+  })
+
   it('keeps generated landmark names distinct without replacing an authored name', () => {
     const root = document.createElement('main')
     const authored = box('overflow-x-auto', '<table></table>', 900, 300)
