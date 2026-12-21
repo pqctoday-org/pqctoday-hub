@@ -342,7 +342,7 @@ function ByteSize({
   field,
 }: {
   algo: AlgorithmDetail
-  field: 'publicKey' | 'signatureOrCiphertext'
+  field: 'publicKey' | 'privateKey' | 'signatureOrCiphertext'
 }) {
   const text = formatAlgorithmSize(algo, field)
   if (algorithmSizeState(algo, field) === 'stated') return <>{text}</>
@@ -457,7 +457,7 @@ function BrowseTable({
     },
     {
       key: 'type',
-      header: 'Family',
+      header: 'Type',
       sortable: true,
       phone: 'meta',
       phoneText: (a) => a.family,
@@ -470,6 +470,11 @@ function BrowseTable({
       phone: 'meta',
       phoneText: (a) => formatAlgorithmSize(a, 'publicKey'),
       render: (a) => <ByteSize algo={a} field="publicKey" />,
+    },
+    {
+      key: 'privkey',
+      header: 'Priv key',
+      render: (a) => <ByteSize algo={a} field="privateKey" />,
     },
     {
       key: 'sig',

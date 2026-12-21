@@ -1019,10 +1019,6 @@
     display: block;
   }
 
-  .dark .brand-logo {
-    outline: 1px solid hsl(var(--border));
-  }
-
   /* Page title (H1): 20px bold on phones, 26px bold from 768px up, upright Swiss sans in solid ink. */
   .page-title {
     font-family: var(--font-display);

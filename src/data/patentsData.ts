@@ -121,13 +121,13 @@ export function computeImpactParts(
 }
 
 /**
- * Titles harvested from Google Patents search results keep the snippet's
+ * Titles and snippets harvested from Google Patents search results keep HTML
  * match markup ("Cryptographic system for <b>post-quantum</b> …"). React
- * escapes it, so readers saw the tags. Strip the markup; the words stay.
+ * escapes it, so readers saw literal tags. Strip the markup; the words stay.
  */
 export function cleanPatentTitle(raw: string | undefined): string {
   return (raw ?? '')
-    .replace(/<\/?b>/gi, '')
+    .replace(/<\/?(?:b|i|em|strong|sub|sup|br|p|span)\b[^>]*>/gi, '')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -207,12 +207,12 @@ export function transformRow(row: RawPatentRow): PatentItem | null {
     issueDate: row.issue_date?.trim() ?? '',
     filingDate: row.filing_date?.trim() ?? '',
     cpcCodes: row.cpc_codes?.trim() ?? '',
-    summary: row.one_sentence_summary?.trim() ?? '',
-    primaryInventiveClaim: row.primary_inventive_claim?.trim() ?? '',
+    summary: cleanPatentTitle(row.one_sentence_summary),
+    primaryInventiveClaim: cleanPatentTitle(row.primary_inventive_claim),
     cryptoAgilityMode: (row.crypto_agility_mode?.trim() as CryptoAgilityMode) || 'unclear',
     migrationStrategy: (row.migration_strategy?.trim() as MigrationStrategy) || 'none',
     quantumRelevance: (row.quantum_relevance?.trim() as QuantumRelevance) || 'none',
-    quantumNotes: row.quantum_notes?.trim() ?? '',
+    quantumNotes: cleanPatentTitle(row.quantum_notes),
     quantumSafeBasis: (row.quantum_safe_basis?.trim() ?? '') as PatentItem['quantumSafeBasis'],
     protocols: splitSemicolon(row.protocols),
     classicalAlgorithms: splitSemicolon(row.classical_algorithms),

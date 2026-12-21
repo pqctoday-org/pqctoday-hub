@@ -149,9 +149,7 @@ async function currentStopIndex(page: Page): Promise<number | null> {
   return null
 }
 
-test('defaults to Spin, and the mode buttons visibly change what the scene does', async ({
-  page,
-}) => {
+test('starts still, and the mode buttons visibly change what the scene does', async ({ page }) => {
   const consoleErrors: string[] = []
   page.on('console', (msg) => {
     if (msg.type() === 'error') consoleErrors.push(msg.text())
@@ -163,6 +161,9 @@ test('defaults to Spin, and the mode buttons visibly change what the scene does'
   const spinButton = page.getByRole('button', { name: 'Spin', exact: true })
   const offButton = page.getByRole('button', { name: 'Off', exact: true })
   const tourButton = page.getByRole('button', { name: 'Tour', exact: true })
+  // Readers get a still graph first; Spin and Tour are one click away.
+  await expect(offButton).toHaveAttribute('aria-pressed', 'true')
+  await spinButton.click(SLOW_ACTION)
   await expect(spinButton).toHaveAttribute('aria-pressed', 'true')
 
   // Off actually stops the group from rotating — read the canvas pixels
@@ -257,6 +258,10 @@ async function readTypeLabelOffset(page: Page): Promise<{ x: number; y: number }
 test('speed slider changes the rotation rate', async ({ page }) => {
   await waitForGraph(page)
   const SAMPLE_WINDOW_MS = 2000
+
+  // The graph starts still, so turn rotation on before measuring its speed.
+  await openPanel(page)
+  await page.getByRole('button', { name: 'Spin', exact: true }).click(SLOW_ACTION)
 
   await setSpeed(page, '0.25')
   await page.waitForTimeout(200)

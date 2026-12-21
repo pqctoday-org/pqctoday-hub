@@ -618,7 +618,7 @@ export const MainLayout = () => {
   }, [])
   const { isOpen: paletteOpen, open: openPalette, close: closePalette } = useCommandPaletteStore()
 
-  // Global ⌘K / Ctrl+K shortcut
+  // Global ⌘K / Ctrl+K shortcut and cross-view role-switcher trigger
   React.useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -626,8 +626,13 @@ export const MainLayout = () => {
         openPalette()
       }
     }
+    const onOpenRoleSwitcher = () => setPersonaSwitchOpen(true)
     document.addEventListener('keydown', handler)
-    return () => document.removeEventListener('keydown', handler)
+    window.addEventListener('pqc:open-role-switcher', onOpenRoleSwitcher)
+    return () => {
+      document.removeEventListener('keydown', handler)
+      window.removeEventListener('pqc:open-role-switcher', onOpenRoleSwitcher)
+    }
   }, [openPalette])
 
   // Build timestamp - set at compile time ("Dec 11, 2026, 8:27 AM CST").
@@ -894,7 +899,7 @@ export const MainLayout = () => {
       .split('-')
       .filter(Boolean)
       .map((w) =>
-        /^(pqc|tls|ssh|vpn|kms|hsm|pki|jwt|api|apis|oid|cbom|kmip|tpm|5g|iot|ot|ai|cc|eucc|pci|acvp|dnssec|rpki|slh|dsa|mpc|fhe|tee|hw|emv|it|kem|aws|cnsa|qkd|rng)$/i.test(
+        /^(pqc|tls|ssh|vpn|kms|hsm|pki|jwt|api|apis|oid|cbom|kmip|tpm|5g|iot|ot|ai|cc|eucc|pci|acvp|dnssec|rpki|slh|dsa|mpc|fhe|tee|hw|emv|it|kem|aws|cnsa|qkd|rng|roi|faq)$/i.test(
           w
         )
           ? w
@@ -904,8 +909,18 @@ export const MainLayout = () => {
           : w.charAt(0).toUpperCase() + w.slice(1)
       )
       .join(' ')
+  const STATIC_ROUTE_LABELS: Record<string, string> = {
+    '/faq': 'FAQ',
+    '/changelog': 'Changelog',
+    '/revisions': 'Revisions',
+    '/terms': 'Terms',
+    '/editorial-independence': 'Editorial Independence',
+    '/sponsor': 'Sponsor',
+    '/glossary': 'Glossary',
+    '/about': 'About',
+  }
   const currentLabel = (() => {
-    const direct = NAV_PATH_LABELS[location.pathname]
+    const direct = NAV_PATH_LABELS[location.pathname] ?? STATIC_ROUTE_LABELS[location.pathname]
     if (direct) return direct
     if (location.pathname.startsWith('/learn/')) {
       return `Learn / ${formatSubPath(location.pathname.slice('/learn/'.length).split('/')[0] ?? '')}`
@@ -916,7 +931,11 @@ export const MainLayout = () => {
     if (location.pathname.startsWith('/business/tools/')) {
       return `Business Tools / ${formatSubPath(location.pathname.slice('/business/tools/'.length).split('/')[0] ?? '')}`
     }
-    return 'PQC Today'
+    if (location.pathname !== '/' && location.pathname.length > 1) {
+      const seg = location.pathname.slice(1).split('/')[0]
+      if (seg) return formatSubPath(seg)
+    }
+    return 'Home'
   })()
   const pageActions = usePageActionsStore((s) => s.current)
   // Merged persona + region/industry summary (2026-08-01 follow-up: "merge

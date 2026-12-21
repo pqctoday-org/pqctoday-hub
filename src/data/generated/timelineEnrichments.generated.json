@@ -36435,147 +36435,6 @@
   ],
   "successorDependencies": "Linked to work item FS_CryptoPQC (UID 1080045); responsible group SA 3; no parent or child specifications listed"
  },
- "Global:3GPP SA3 — Release 20 PQC Cryptographic Profiles Target (TS 33.210 and TS 33.310, SA#114)": {
-  "mainTopic": "A 3GPP SA3 work item description (PQCMigration-SEC, Rel-20) for migrating 3GPP security profiles to post-quantum cryptography: PQC key encapsulation in (D)TLS 1.3 and IKEv2, PQC in vendor certificate profiles, and phasing out TLS 1.2.",
-  "pqcAlgorithms": [],
-  "quantumThreats": [
-   "CRQC (Cryptographically Relevant Quantum Computers)",
-   "\"store now, decrypt later\"",
-   "long transition periods for PKIs and long-lifetime devices"
-  ],
-  "migrationTimeline": [
-   "2030 migration for high priority systems; 2035 for all systems; SA Stage 2 frozen December 2026; RAN and CT Stage 3 frozen mid-2027; Rel-21 completed beginning of 2029 at the earliest; TS 33.210 and TS 33.310 target SA#114 (Dec 2026)"
-  ],
-  "regionsAndBodies": {
-   "regions": [],
-   "bodies": [
-    "3GPP SA3",
-    "TSG SA",
-    "European Commission",
-    "UK NCSC",
-    "NSA",
-    "ANSSI",
-    "ASD",
-    "Canadian Centre for Cyber Security",
-    "Swedish NCSC",
-    "NSM",
-    "AIVD",
-    "NIST"
-   ]
-  },
-  "leadersContributions": [],
-  "pqcProducts": [],
-  "protocols": [
-   "(D)TLS 1.3",
-   "TLS 1.2",
-   "IKEv2",
-   "MOBIKE",
-   "JWE",
-   "COSE",
-   "JOSE",
-   "EAP-TLS",
-   "EAP-TTLS",
-   "OAuth",
-   "OCSP",
-   "ECIES (SUCI)",
-   "MIKEY-SAKKE"
-  ],
-  "infrastructureLayers": [
-   "PKI",
-   "Certificate profiles",
-   "Vendor root CA",
-   "Vendor CA",
-   "Base-station certificates",
-   "SEPP and NF certificates"
-  ],
-  "standardizationBodies": [
-   "3GPP",
-   "IETF",
-   "NIST"
-  ],
-  "complianceFrameworks": [
-   "NIST IR 8547",
-   "CNSA 2.0",
-   "EU Coordinated Implementation Roadmap for PQC transition"
-  ],
-  "classicalAlgorithms": [
-   "ECIES",
-   "IBS (MIKEY-SAKKE)"
-  ],
-  "keyTakeaways": [
-   "Introduce PQC KEMs in (D)TLS 1.3 and IKEv2 first to address store-now-decrypt-later",
-   "Update vendor certificate profiles in TS 33.310 for long-lived devices such as base stations",
-   "Phase out TLS 1.2 by enforcing TLS 1.3 while letting operators allow TLS 1.2 for specific use cases",
-   "Authentication and other certificate profile usages are deferred until IETF specifications progress",
-   "Both standalone and hybrid mechanisms are in scope"
-  ],
-  "securityLevels": [],
-  "hybridApproaches": [
-   "Both standalone and hybrid mechanisms in scope",
-   "phased migration prioritising KEMs and vendor certificates",
-   "operator-configurable TLS 1.2 fallback via supported_versions extension"
-  ],
-  "performanceConsiderations": [],
-  "targetAudience": [
-   "Security Architect",
-   "Policy Maker",
-   "Operations",
-   "Compliance Officer"
-  ],
-  "implementationPrereqs": [
-   "Updated TS 33.210 and TS 33.310 cryptographic profiles",
-   "stable vendor implementations ahead of deployment milestones",
-   "TLS 1.3 enforcement with configurable TLS 1.2 fallback",
-   "supported_versions extension configuration"
-  ],
-  "relevantFeatures": [
-   "5g-security",
-   "tls-basics",
-   "pki-workshop",
-   "hybrid-crypto",
-   "Timeline"
-  ],
-  "implementationAttackSurface": [],
-  "cryptoDiscovery": [
-   "TR 33.938 3GPP Cryptographic Inventory (completed June 2025) listing protocols using asymmetric cryptography potentially affected by quantum computing"
-  ],
-  "testingValidation": [],
-  "qkdProtocols": [],
-  "qrngEntropy": [],
-  "constrainedDeviceIoT": [],
-  "supplyChainRisk": [
-   "Vendors need sufficient lead time to implement, test and certify solutions",
-   "vendor credentials (vendor root CA, vendor CA, base-station certificates) are in scope"
-  ],
-  "deploymentComplexity": [
-   "Phased migration prioritising KEMs and vendor certificates",
-   "operator-controlled phased TLS 1.2 phase-out",
-   "different SDO, vendor and operator timelines",
-   "Rel-21 completion in early 2029 versus 2030 migration targets"
-  ],
-  "financialBusinessImpact": [],
-  "organizationalReadiness": [
-   "Operators decide which network elements may still negotiate TLS 1.2",
-   "high-priority system assessment by network operator"
-  ],
-  "phaseClassification": "This is a 3GPP work item description defining the normative standardization work (Stage 2) to introduce PQC algorithms into the TS 33.210 and TS 33.310 cryptographic profiles, with approval at TSG SA#112.",
-  "mandateLevel": null,
-  "sectorApplicability": [
-   "Telecommunications"
-  ],
-  "migrationUrgency": "Near-Term",
-  "phaseTransition": "Moves from the Study phase (TR 33.703, FS_CryptoPQC) and the cryptographic inventory (TR 33.938) to normative Standardization work in Rel-20, enabling later vendor implementation and operator deployment.",
-  "historicalSignificance": "Marks the start of normative PQC migration work in 3GPP security specifications, following the 2025 cryptographic inventory and transition study.",
-  "implementationDates": [
-   "2030: migration of high priority systems",
-   "2035: migration of all systems",
-   "December 2026: SA#114 target completion for TS 33.210 and TS 33.310 and SA Stage 2 freeze",
-   "mid-2027: RAN and CT Stage 3 freeze",
-   "beginning of 2029: earliest Rel-21 completion",
-   "June 2025: TR 33.938 completed and PQC study initiated"
-  ],
-  "successorDependencies": "Depends on TR 33.703 study outcomes, TR 33.938 inventory and IETF specifications for authentication; Enables later WID updates for (D)TLS and IKEv2 authentication, other certificate profiles (SEPP, NF, OAuth, CCA signing) and PQC for other 3GPP profiles"
- },
  "India:DST/NQM — Full PQC Adoption (Regular Enterprises)": {
   "mainTopic": "Milestone 3 (full PQC adoption) for regular enterprises in the DST National Quantum Mission roadmap: enterprise-wide PQC or hybrid adoption, PQC-only trust chains and quantum-safe digital signatures, recommended no later than 31 December 2033; Critical Information Infrastructure sectors are recommended to complete earlier, by 31 December 2029.",
   "pqcAlgorithms": [],
@@ -36953,5 +36812,1104 @@
    "December 31, 2031: CNSA 2.0 algorithms mandated for use"
   ],
   "successorDependencies": "Requires the 2024 NIST standardization of ML-KEM, ML-DSA, and SLH-DSA; Enables vendors to deploy compliance into commercial products; Drives the supply chain to adopt PQC algorithms."
+ },
+ "Global:OASIS — PKCS#11 v3.2 Approved as OASIS Standard": {
+  "mainTopic": "PKCS #11 Specification Version 3.2 defines the Cryptoki interface data types, functions, and mechanisms, including post-quantum algorithms ML-KEM, ML-DSA, and SLH-DSA.",
+  "pqcAlgorithms": [
+   "ML-KEM",
+   "ML-DSA",
+   "SLH-DSA"
+  ],
+  "quantumThreats": [],
+  "migrationTimeline": null,
+  "regionsAndBodies": null,
+  "leadersContributions": [
+   "Valerie Fenwick (TC Chair)",
+   "Robert Relyea (TC Chair)",
+   "Dieter Bong (Editor)",
+   "Greg Scott (Editor)",
+   "Tony Cox (Editor of v3.1)",
+   "Tim Hudson (Editor of Profiles)"
+  ],
+  "pqcProducts": [],
+  "protocols": [],
+  "infrastructureLayers": [
+   "HSM",
+   "Key Management"
+  ],
+  "standardizationBodies": [
+   "OASIS"
+  ],
+  "complianceFrameworks": [
+   "FIPS 140-2",
+   "FIPS PUB 197",
+   "FIPS PUB 81",
+   "FIPS PUB 186-4",
+   "FIPS 140-3"
+  ],
+  "classicalAlgorithms": [
+   "RSA",
+   "DSA",
+   "ECDSA",
+   "EdDSA",
+   "XEdDSA",
+   "Diffie-Hellman",
+   "AES",
+   "SHA-1"
+  ],
+  "keyTakeaways": [
+   "PKCS #11 v3.2 is finalized as an OASIS Standard with no substantive changes from the prior Committee Specification Draft",
+   "The specification adds explicit mechanism definitions for ML-KEM, ML-DSA, and SLH-DSA",
+   "Implementers must use separate plain text files for normative machine-readable content to resolve discrepancies",
+   "The specification supersedes PKCS #11 Version 3.1",
+   "Crypto agility is supported through the definition of new mechanism types and key pair generation functions."
+  ],
+  "securityLevels": [],
+  "hybridApproaches": [],
+  "performanceConsiderations": [],
+  "targetAudience": [
+   "Developer",
+   "Security Architect"
+  ],
+  "implementationPrereqs": [
+   "C or C++ compiler",
+   "pkcs11.h header files"
+  ],
+  "relevantFeatures": [
+   "Algorithms",
+   "hsm-pqc",
+   "kms-pqc",
+   "crypto-agility"
+  ],
+  "implementationAttackSurface": [],
+  "cryptoDiscovery": [],
+  "testingValidation": [],
+  "qkdProtocols": [],
+  "qrngEntropy": [],
+  "constrainedDeviceIoT": [],
+  "supplyChainRisk": [],
+  "deploymentComplexity": [],
+  "financialBusinessImpact": [],
+  "organizationalReadiness": [],
+  "phaseClassification": "PKCS #11 Specification Version 3.2 is published as an OASIS Standard, representing the formal standardization phase of the cryptographic token interface specification. The document incorporates ML-KEM, ML-DSA, and SLH-DSA mechanisms into the standard, replacing or superseding Version 3.1.",
+  "mandateLevel": "Voluntary (The document is an OASIS Standard, which provides optional specifications for implementation by vendors and consumers, rather than a legally binding mandate).",
+  "sectorApplicability": [
+   "All Sectors"
+  ],
+  "migrationUrgency": "Long-Term (The document establishes the standard for PQC mechanisms but does not specify a mandatory compliance deadline or transition timeline).",
+  "phaseTransition": "Moves from Draft to Standardization — the formal adoption of the PKCS #11 v3.2 specification as an OASIS Standard enables vendors to implement ML-KEM, ML-DSA, and SLH-DSA mechanisms in cryptographic tokens.",
+  "historicalSignificance": "This milestone marks the formal standardization of post-quantum cryptography mechanisms (ML-KEM, ML-DSA, SLH-DSA) within the widely adopted PKCS #11 cryptographic API, enabling hardware and software token vendors to integrate PQC.",
+  "implementationDates": [
+   "03 June 2026 (Publication date of the OASIS Standard)"
+  ],
+  "successorDependencies": "Requires FIPS 203, 204, and 205 finalization; Enables adoption of ML-KEM, ML-DSA, and SLH-DSA in cryptographic token stacks and applications."
+ },
+ "Saudi Arabia:NCA — Saudi NCA Publishes National Cryptographic Standards (NCS-2:2026)": {
+  "mainTopic": "Saudi Arabia's National Cryptographic Standards (NCS-2:2026) published by the National Cybersecurity Authority (NCA), defining mandatory cryptographic algorithm requirements at MODERATE and ADVANCED security levels including post-quantum algorithms.",
+  "pqcAlgorithms": [
+   "ML-KEM",
+   "FrodoKEM",
+   "ML-DSA",
+   "SLH-DSA",
+   "XMSS",
+   "LMS"
+  ],
+  "quantumThreats": [
+   "CRQC (implied by \"quantum-safe\" mandate)",
+   "Harvest Now Decrypt Later (implied by quantum-safety requirements)"
+  ],
+  "migrationTimeline": null,
+  "regionsAndBodies": {
+   "regions": [],
+   "bodies": [
+    "National Cybersecurity Authority (NCA)"
+   ]
+  },
+  "leadersContributions": [],
+  "pqcProducts": [],
+  "protocols": [
+   "TLS 1.3",
+   "IKEv2",
+   "SSH",
+   "IPsec",
+   "WPA3",
+   "Kerberos",
+   "X.509",
+   "DNSSEC",
+   "S/MIME",
+   "OpenPGP"
+  ],
+  "infrastructureLayers": [
+   "PKI",
+   "Key Management",
+   "HSM",
+   "Certificate Authority"
+  ],
+  "standardizationBodies": [
+   "NIST",
+   "ETSI",
+   "ISO",
+   "IETF",
+   "BSI"
+  ],
+  "complianceFrameworks": [
+   "FIPS 203",
+   "FIPS 204",
+   "FIPS 205",
+   "FIPS 140-3",
+   "ISO/IEC 18033-2",
+   "ISO/IEC 29192-2",
+   "ISO/IEC 29192-3",
+   "ETSI TS 103 744"
+  ],
+  "classicalAlgorithms": [
+   "RSA",
+   "DH",
+   "ECDH",
+   "ECDSA",
+   "AES",
+   "ChaCha20",
+   "SHA-2",
+   "SHA-3",
+   "HMAC",
+   "CMAC",
+   "KMAC",
+   "PRESENT",
+   "CLEFIA",
+   "Enocoro",
+   "CAMELLIA",
+   "Poly1305",
+   "GMAC",
+   "HKDF",
+   "PBKDF2",
+   "Scrypt",
+   "Argon2",
+   "RSA-OAEP",
+   "RSA-PSS",
+   "ECIES",
+   "HPKE",
+   "EdDSA",
+   "cSHAKE"
+  ],
+  "keyTakeaways": [
+   "All cryptographic systems in Saudi Arabia must be quantum-safe using PQC, PSK, or QKD",
+   "PQC algorithms must be used in hybrid schemes with approved classical asymmetric algorithms",
+   "ML-KEM-768 and ML-DSA-65 are the minimum accepted PQC parameter sets for MODERATE security level",
+   "ML-KEM-1024, ML-DSA-87, and FrodoKEM-1344 are required for ADVANCED security level",
+   "FFDH and RSA-OAEP are maintained for compatibility but will not be accepted in future versions"
+  ],
+  "securityLevels": [
+   "ML-KEM-768 (MODERATE)",
+   "ML-KEM-1024 (ADVANCED)",
+   "FrodoKEM-976 (MODERATE)",
+   "FrodoKEM-1344 (ADVANCED)",
+   "ML-DSA-65 (MODERATE)",
+   "ML-DSA-87 (ADVANCED)",
+   "SLH-DSA-SHA2-128 (MODERATE)",
+   "SLH-DSA-SHA2-256 (ADVANCED)",
+   "3072-bit DH modulus (MODERATE)",
+   "NIST P-384 and P-521 curves",
+   "2^64 message signing limit per key pair"
+  ],
+  "hybridApproaches": [
+   "Hybrid encryption schemes combining PQC with classical asymmetric algorithms",
+   "secure key combiners (CatKDF, CasKDF, domain-separated KDF) for hybrid key establishment",
+   "NIST SP 800-227 concatenation approach"
+  ],
+  "performanceConsiderations": [
+   "ML-KEM-768 and ML-KEM-1024 parameter sets",
+   "FrodoKEM-976 and FrodoKEM-1344 parameter sets",
+   "3072-bit minimum for DH modulus",
+   "2^64 message limit per SLH-DSA key pair",
+   "2^64 block limit per GMAC key"
+  ],
+  "targetAudience": [
+   "Security Architect",
+   "Compliance Officer",
+   "CISO",
+   "Policy Maker"
+  ],
+  "implementationPrereqs": [
+   "Cryptographic systems must be quantum-safe",
+   "hybrid schemes required for PQC deployment",
+   "certified hardware components (e.g. smart cards) for key protection",
+   "side-channel analysis in specialized laboratory during development"
+  ],
+  "relevantFeatures": [
+   "Algorithms",
+   "Compliance",
+   "Migrate",
+   "quantum-threats",
+   "pqc-governance"
+  ],
+  "implementationAttackSurface": [
+   "Side-channel attacks (differential power analysis)",
+   "key reuse prevention",
+   "nonce/IV uniqueness requirements",
+   "private key storage and tracking"
+  ],
+  "cryptoDiscovery": [],
+  "testingValidation": [
+   "Statistical testing of RNGs using NIST SP 800-22 and Dieharder test suites",
+   "side-channel analysis in specialized laboratory"
+  ],
+  "qkdProtocols": [
+   "Quantum Key Distribution (QKD) mentioned as acceptable quantum-safe solution",
+   "Group Specification QKD referenced"
+  ],
+  "qrngEntropy": [
+   "True Random Number Generators (TRNGs) including Quantum Random Number Generators (QRNGs)",
+   "Hybrid-PRNGs with nondeterministic entropy sources",
+   "NIST SP 800-90B for entropy source validation",
+   "128-bit minimum entropy for MODERATE, 256-bit for ADVANCED"
+  ],
+  "constrainedDeviceIoT": [
+   "Lightweight cryptographic algorithms accepted for resource-constrained systems",
+   "PRESENT (80/128-bit keys)",
+   "CLEFIA (128/192/256-bit keys)",
+   "Enocoro (80/128-bit keys)",
+   "ML-KEM-512 and ML-DSA-44 accepted as exception for resource-constrained systems"
+  ],
+  "supplyChainRisk": [],
+  "deploymentComplexity": [
+   "Two-tier security model (MODERATE and ADVANCED) with different algorithm requirements",
+   "FFDH and RSA-OAEP maintained for compatibility but deprecated for future versions",
+   "ECIES maintained for compatibility but will not be accepted in later version"
+  ],
+  "financialBusinessImpact": [],
+  "organizationalReadiness": [
+   "NCA mandated to draft national cryptographic policies and standards, ensure compliance, and review/update periodically",
+   "Royal Order number 6801 dated October 31, 2017 establishes NCA authority"
+  ],
+  "phaseClassification": "This document represents a published national cryptographic standard (NCS-2:2026) that establishes mandatory requirements for cryptographic systems in Saudi Arabia, including specific PQC algorithm mandates at MODERATE and ADVANCED security levels.",
+  "mandateLevel": "Mandatory (legally required, directive/mandate language)",
+  "sectorApplicability": [
+   "Government",
+   "Critical Infrastructure"
+  ],
+  "migrationUrgency": "Near-Term (active planning required)",
+  "phaseTransition": "Moves from policy framework to mandatory implementation — establishes binding requirements for all cryptographic systems to be quantum-safe, with specific algorithm mandates and security level requirements.",
+  "historicalSignificance": "Saudi Arabia's comprehensive national cryptographic standard mandating PQC adoption represents a significant Middle Eastern nation establishing quantum-resistant cryptographic requirements at the national level.",
+  "implementationDates": [],
+  "successorDependencies": "Requires implementation of accepted PQC algorithms (ML-KEM, ML-DSA, SLH-DSA, FrodoKEM, XMSS, LMS); enables quantum-safe cryptographic systems across Saudi government and critical infrastructure; contingent upon NIST FIPS 203, 204, 205 standardization and ISO/IEC algorithm specifications."
+ },
+ "Hong Kong:HKMA — HKMA Issues Post-Quantum Cryptography (PQC) Toolkit Circular": {
+  "mainTopic": "HKMA circular announcing the release of a PQC Toolkit jointly developed with HKUST to support Authorized Institutions in transitioning to quantum-resistant cryptography, with a sector-wide readiness target of 2030.",
+  "pqcAlgorithms": [],
+  "quantumThreats": [],
+  "migrationTimeline": [
+   "2030: sector-wide quantum readiness target (QPI score of 10 out of 10); Q2 2028: next QPI Survey with expected score of 5 to 6"
+  ],
+  "regionsAndBodies": {
+   "regions": [],
+   "bodies": [
+    "HKMA (Hong Kong Monetary Authority)"
+   ]
+  },
+  "leadersContributions": [
+   "Carmen Chu (Executive Director, Banking Supervision) — signed the circular announcing the PQC Toolkit"
+  ],
+  "pqcProducts": [],
+  "protocols": [],
+  "infrastructureLayers": [],
+  "standardizationBodies": [],
+  "complianceFrameworks": [],
+  "classicalAlgorithms": [],
+  "keyTakeaways": [
+   "AIs must develop prioritised transition roadmaps with milestones, resource needs, and key dependencies",
+   "AIs must assign clear accountability for quantum-related risks with senior management oversight",
+   "AIs should assess material exposures supported by a cryptographic inventory with progressively wider coverage",
+   "AIs should strengthen cryptographic agility to upgrade algorithms without material operational disruption",
+   "HKMA targets sector QPI score improvement from 2.3 to 5-6 by Q2 2028 and full readiness (10/10) by 2030"
+  ],
+  "securityLevels": [],
+  "hybridApproaches": [
+   "Crypto agility — developing the capability to upgrade cryptographic algorithms in a timely manner and without material operational disruption"
+  ],
+  "performanceConsiderations": [],
+  "targetAudience": [
+   "CISO",
+   "Security Architect",
+   "Compliance Officer",
+   "Operations"
+  ],
+  "implementationPrereqs": [
+   "Cryptographic inventory with progressively wider coverage of systems and critical operations",
+   "dependency assessment questionnaire for engagement with service providers and counterparties",
+   "reference architectures for target-state technical arrangements",
+   "project planning tool for structured transition roadmap"
+  ],
+  "relevantFeatures": [
+   "Timeline",
+   "Assess",
+   "Migrate",
+   "crypto-agility",
+   "pqc-risk-management"
+  ],
+  "implementationAttackSurface": [],
+  "cryptoDiscovery": [
+   "AIs expected to assess material exposures supported by a cryptographic inventory with progressively wider coverage of systems and critical operations"
+  ],
+  "testingValidation": [],
+  "qkdProtocols": [],
+  "qrngEntropy": [],
+  "constrainedDeviceIoT": [],
+  "supplyChainRisk": [
+   "Dependency assessment questionnaire to support engagement with service providers and other counterparties on PQC readiness and transition plans",
+   "readiness of critical suppliers and group service providers identified as a key dependency"
+  ],
+  "deploymentComplexity": [
+   "Structured framework supporting AIs with different levels of maturity and operational complexity",
+   "23 workstreams covering the PQC transition journey from awareness and planning to piloting and practical preparedness",
+   "four practical tools including data model, dependency assessment questionnaire, reference architectures, and project planning tool"
+  ],
+  "financialBusinessImpact": [],
+  "organizationalReadiness": [
+   "AIs expected to establish clear milestones under regular senior management review",
+   "assign clear accountability for quantum-related risks and transition decisions",
+   "initial QPI score of 2.3 out of 10 indicated early stage of quantum readiness",
+   "sector-wide readiness target by 2030"
+  ],
+  "phaseClassification": "This is a guidance and toolkit release circular rather than a specific migration phase event; it announces the availability of a structured framework and tools to support AIs in formulating and implementing PQC transition plans, representing an awareness-and-planning stage of the transition journey.",
+  "mandateLevel": "Mandatory — \"AIs are strongly encouraged to make use of the Toolkit\" and \"AIs are expected to establish clear milestones for their preparations\"",
+  "sectorApplicability": [
+   "Banking",
+   "Finance"
+  ],
+  "migrationUrgency": "Near-Term — active planning required with a 2030 sector-wide readiness target and Q2 2028 QPI Survey milestone",
+  "phaseTransition": "Moves from initial awareness (QPI 2.3/10) toward active planning and piloting — the Toolkit provides a structured framework to support AIs as they formulate and implement respective PQC transition plans, enabling progression toward full readiness by 2030.",
+  "historicalSignificance": "First dedicated PQC Toolkit jointly developed by a financial regulator and academic institution for the banking sector, establishing a structured 23-workstream transition framework with a measurable readiness index and 2030 deadline.",
+  "implementationDates": [
+   "2030: sector-wide quantum readiness target (QPI score of 10 out of 10)",
+   "Q2 2028: next QPI Survey scheduled, with expected score of 5 to 6"
+  ],
+  "successorDependencies": "Requires AIs to develop prioritised transition roadmaps; contingent on engagement with service providers and counterparties on PQC readiness; HKMA will continue to engage with the industry and update the Toolkit as needed"
+ },
+ "Singapore:MAS — MAS Consultation Paper P019-2026: Quantum-Safe Migration Guidance and Timelines": {
+  "mainTopic": "MAS consultation paper proposing a Circular on quantum-safe migration guidance and timelines for Singapore's financial sector, setting supervisory expectations and indicative milestones for FIs.",
+  "pqcAlgorithms": [],
+  "quantumThreats": [
+   "CRQC (cryptographically relevant quantum computer)"
+  ],
+  "migrationTimeline": [
+   "2027 (CIIOs/DSIBs/NETS submit migration plan by 30 June 2027; all FIs develop migration plan by 31 December 2027); 2029 (CIIOs complete migration of CII systems by 31 December 2029); 2030 (all FIs complete migration of critical systems by 31 December 2030); 2034 (all FIs complete migration of all remaining systems by 31 December 2034)"
+  ],
+  "regionsAndBodies": {
+   "regions": [],
+   "bodies": [
+    "Monetary Authority of Singapore (MAS)",
+    "Cyber Security Agency of Singapore (CSA)",
+    "NETS"
+   ]
+  },
+  "leadersContributions": [],
+  "pqcProducts": [],
+  "protocols": [],
+  "infrastructureLayers": [
+   "PKI",
+   "HSM",
+   "VPN",
+   "cryptographic libraries"
+  ],
+  "standardizationBodies": [],
+  "complianceFrameworks": [
+   "MAS Notice on Technology Risk Management (TRM)",
+   "Notice on Cyber Hygiene",
+   "TRM Guidelines",
+   "Outsourcing Guidelines"
+  ],
+  "classicalAlgorithms": [
+   "RSA",
+   "ECC"
+  ],
+  "keyTakeaways": [
+   "MAS sets a phased migration timeline requiring all Singapore FIs to complete migration of critical systems by 2030 and all remaining systems by 2034",
+   "CIIOs, DSIBs and NETS face earlier deadlines with migration plans due by 30 June 2027",
+   "FIs must establish comprehensive cryptographic asset inventories and risk-based migration plans approved by board-level management",
+   "FIs should assess whether existing hardware and software infrastructure can support increased computational overhead and key sizes of quantum-safe algorithms",
+   "MAS builds on its February 2024 advisory on cybersecurity risks associated with quantum and references CSA's Quantum-Safe Handbook"
+  ],
+  "securityLevels": [],
+  "hybridApproaches": [
+   "Phased migration approach maintaining security, resilience and operational continuity",
+   "interim risk mitigation controls for assets that cannot yet be migrated",
+   "new systems procured to either support quantum-safe algorithms or be capable of being upgraded"
+  ],
+  "performanceConsiderations": [],
+  "targetAudience": [
+   "CISO",
+   "Compliance Officer",
+   "Security Architect"
+  ],
+  "implementationPrereqs": [
+   "Comprehensive cryptographic asset inventory",
+   "board-level and senior management commitment",
+   "risk-based migration plan",
+   "vendor engagement to align third-party migration roadmaps",
+   "sufficient resourcing for multi-year migration"
+  ],
+  "relevantFeatures": [
+   "Timeline",
+   "Migration",
+   "Threats",
+   "Compliance",
+   "pqc-governance"
+  ],
+  "implementationAttackSurface": [],
+  "cryptoDiscovery": [
+   "FIs must establish and maintain a comprehensive inventory of cryptographic assets covering algorithms, key lengths, protocols, systems, functions, and associated dependencies"
+  ],
+  "testingValidation": [
+   "FIs should test proposed quantum-safe solutions prior to deployment covering performance and interoperability impacts"
+  ],
+  "qkdProtocols": [],
+  "qrngEntropy": [],
+  "constrainedDeviceIoT": [],
+  "supplyChainRisk": [
+   "Vendor engagements to align third-party migration roadmaps with the FI's timelines",
+   "procurement policies requiring new systems to support or be upgradeable to quantum-safe algorithms"
+  ],
+  "deploymentComplexity": [
+   "Migration is described as a complex, multi-year undertaking requiring sustained senior management commitment and resourcing",
+   "may entail major system change",
+   "FIs should adopt a phased migration approach maintaining security, resilience and operational continuity"
+  ],
+  "financialBusinessImpact": [],
+  "organizationalReadiness": [
+   "Board-level and/or senior management commitment required",
+   "quantum-related risks must be integrated into risk management frameworks, policies and procurement processes",
+   "regular progress reporting expected",
+   "capability gaps and training needs must be identified"
+  ],
+  "phaseClassification": "This is a consultation paper (Draft) proposing supervisory expectations and timelines for quantum-safe migration in Singapore's financial sector, representing a regulatory guidance development phase rather than a specific migration phase.",
+  "mandateLevel": "Recommended",
+  "sectorApplicability": [
+   "Finance",
+   "Banking",
+   "Critical Infrastructure"
+  ],
+  "migrationUrgency": "Critical Deadline",
+  "phaseTransition": "Moves from Advisory phase (February 2024 MAS advisory on quantum cybersecurity risks) to Regulatory Guidance phase with specific timelines and compliance expectations for financial institutions.",
+  "historicalSignificance": "This represents MAS's move from general advisory guidance to setting concrete migration deadlines and timelines for Singapore's financial sector, establishing specific compliance dates for quantum-safe migration.",
+  "implementationDates": [
+   "2027: CIIOs/DSIBs/NETS submit migration plan by 30 June 2027",
+   "all FIs develop migration plan by 31 December 2027",
+   "2029: CIIOs complete migration of CII systems by 31 December 2029",
+   "2030: all FIs complete migration of critical systems by 31 December 2030",
+   "2034: all FIs complete migration of all remaining systems by 31 December 2034"
+  ],
+  "successorDependencies": "Requires FIs to develop comprehensive cryptographic asset inventories; depends on vendor roadmap alignment; contingent on MAS communicating updates as quantum threat landscape and cryptographic standards evolve"
+ },
+ "Germany:BSI — National PQC Migration Guideline Published": {
+  "mainTopic": "Germany's national PQC migration guideline (jointly published by BMDS, BMI, and BSI) providing a risk-based timeline and structured steps for transitioning to post-quantum cryptography in alignment with the EU Roadmap.",
+  "pqcAlgorithms": [],
+  "quantumThreats": [
+   "CRQC (cryptographically relevant quantum computer)",
+   "Store Now Decrypt Later",
+   "Shor's Algorithm"
+  ],
+  "migrationTimeline": [
+   "End of 2026: PQC readiness and initial migration steps; End of 2030: all high-risk applications migrated to quantum-safe cryptography; End of 2035: migration completed for nearly all systems"
+  ],
+  "regionsAndBodies": {
+   "regions": [],
+   "bodies": [
+    "BSI",
+    "BMDS",
+    "BMI",
+    "European Union",
+    "NATO",
+    "NIST",
+    "ISO",
+    "IETF",
+    "IT-Planungsrat",
+    "UP KRITIS"
+   ]
+  },
+  "leadersContributions": [
+   "Peter Shor (published quantum algorithms in 1994 that threaten current cryptography)"
+  ],
+  "pqcProducts": [],
+  "protocols": [],
+  "infrastructureLayers": [
+   "PKI (Public-Key-Infrastrukturen)",
+   "Key Management",
+   "Cryptographic inventory (Krypto-Kataster)"
+  ],
+  "standardizationBodies": [
+   "NIST",
+   "ISO",
+   "IETF"
+  ],
+  "complianceFrameworks": [
+   "ISO 27005",
+   "BSI-Standard 200-3",
+   "BSI TR-02102",
+   "BSI IT-Grundschutz (Baustein CON.1)",
+   "BSIG §30",
+   "EU NIS-Workstream"
+  ],
+  "classicalAlgorithms": [],
+  "keyTakeaways": [
+   "High-risk applications must be migrated to quantum-safe cryptography by end of 2030",
+   "organizations should create a cryptographic inventory (Krypto-Kataster) by end of 2026",
+   "BSI recommends hybrid approaches combining classical and post-quantum methods",
+   "a quantum-relevant CRQC is likely achievable by 2040 or earlier",
+   "nearly 90% of surveyed organizations feel unprepared to address quantum threats in time"
+  ],
+  "securityLevels": [],
+  "hybridApproaches": [
+   "Hybrid procedures combining classical and post-quantum methods",
+   "lifecycle management for PQC transition",
+   "phased migration prioritized by risk level"
+  ],
+  "performanceConsiderations": [],
+  "targetAudience": [
+   "CISO",
+   "Security Architect",
+   "Compliance Officer",
+   "Operations",
+   "Policy Maker"
+  ],
+  "implementationPrereqs": [
+   "Cryptographic inventory (Krypto-Kataster)",
+   "coordination bodies or responsible persons designated",
+   "quantum risk assessment integrated into risk management",
+   "CBOMs (Cryptographic Bill of Materials) based on CycloneDX standard"
+  ],
+  "relevantFeatures": [
+   "Timeline",
+   "Migrate",
+   "Assess",
+   "pqc-risk-management",
+   "migration-program"
+  ],
+  "implementationAttackSurface": [],
+  "cryptoDiscovery": [
+   "Cryptographic inventory tools",
+   "repository scans",
+   "CBOMs (Cryptographic Bill of Materials) based on CycloneDX standard",
+   "Krypto-Kataster per BSI IT-Grundschutz"
+  ],
+  "testingValidation": [],
+  "qkdProtocols": [],
+  "qrngEntropy": [],
+  "constrainedDeviceIoT": [],
+  "supplyChainRisk": [
+   "Supply chain integration for PQC migration",
+   "early coordination with manufacturers and IT service providers",
+   "contractual CBOM provision",
+   "lifecycle management for product replacement decisions"
+  ],
+  "deploymentComplexity": [
+   "Phased migration prioritized by risk level (high/medium/low)",
+   "inventory, prioritization, and implementation as core approach",
+   "backward compatibility considerations for long-lived systems"
+  ],
+  "financialBusinessImpact": [],
+  "organizationalReadiness": [
+   "Governance prerequisites (coordination bodies or responsible persons)",
+   "adequate personnel and financial resources required",
+   "quantum risk assessment integrated into regular risk management",
+   "initial cryptographic inventory to be completed by end of 2026"
+  ],
+  "phaseClassification": "This is a national policy guideline document establishing a structured migration framework and timeline, not a technical specification of a specific migration phase. It represents the formal publication of Germany's coordinated approach to PQC transition.",
+  "mandateLevel": "Recommended",
+  "sectorApplicability": [
+   "Government",
+   "Critical Infrastructure",
+   "All Sectors"
+  ],
+  "migrationUrgency": "Critical Deadline",
+  "phaseTransition": "Moves from awareness and planning phase to active migration implementation — establishes the formal national framework requiring organizations to begin PQC transition with a readiness phase by end of 2026.",
+  "historicalSignificance": "This represents Germany's first comprehensive national PQC migration guideline, jointly issued by three federal authorities (BMDS, BMI, BSI), establishing binding timelines and a risk-based approach aligned with the EU Roadmap.",
+  "implementationDates": [
+   "2026: PQC readiness and initial migration steps",
+   "2030: high-risk applications migrated to quantum-safe cryptography",
+   "2035: migration completed for nearly all systems",
+   "2040: estimated latest date for cryptographically relevant quantum computer availability"
+  ],
+  "successorDependencies": "Requires EU Roadmap alignment; depends on NIST PQC standardization completion (2024); contingent on coordination bodies (IT-Planungsrat, UP KRITIS) adopting binding deadlines; enables synchronized PQC transition across German federal, state, and municipal administrations"
+ },
+ "Spain:CCN — Initial Cryptographic Inventories Due": {
+  "mainTopic": "Spain's national roadmap for transitioning to post-quantum cryptography, establishing a multi-stage framework with deadlines for cryptographic asset inventory, risk assessment, and migration of high-risk and medium-risk systems.",
+  "pqcAlgorithms": [
+   "ML-KEM",
+   "ML-DSA",
+   "SLH-DSA",
+   "FN-DSA",
+   "XMSS",
+   "LMS",
+   "HSS",
+   "FrodoKEM",
+   "Classic McEliece",
+   "BIKE",
+   "HQC",
+   "Falcon"
+  ],
+  "quantumThreats": [
+   "CRQC (Cryptographically Relevant Quantum Computer)",
+   "Harvest Now Decrypt Later (HNDL)",
+   "Q-Day",
+   "Shor's Algorithm",
+   "Grover's Algorithm"
+  ],
+  "migrationTimeline": [
+   "2027 (May 31): governance, policies, initial inventory, and classification of services must be established; 2030 (December 31): migration of high-risk services or use cases must be completed; 2035 (December 31): transition of medium-risk and, where technically and economically viable, low-risk systems"
+  ],
+  "regionsAndBodies": {
+   "regions": [],
+   "bodies": [
+    "NIST",
+    "IETF",
+    "ISO",
+    "ETSI",
+    "CCN (Centro Criptológico Nacional)",
+    "PCI-DSS"
+   ]
+  },
+  "leadersContributions": [
+   "Michele Mosca (2015 reference on quantum computing readiness)",
+   "P.W. Shor (polynomial-time algorithms for prime factorization)",
+   "L.K. Grover (quantum mechanics and search algorithms)"
+  ],
+  "pqcProducts": [
+   "OpenSSH",
+   "OpenSSL",
+   "BouncyCastle",
+   "oqs-provider",
+   "Nginx",
+   "Apache HTTP server",
+   "CycloneDX"
+  ],
+  "protocols": [
+   "SSH",
+   "TLS",
+   "X.509",
+   "PKI"
+  ],
+  "infrastructureLayers": [
+   "PKI",
+   "HSM",
+   "KMS",
+   "TLS termination proxies",
+   "CBOM inventory"
+  ],
+  "standardizationBodies": [
+   "NIST",
+   "IETF",
+   "ISO",
+   "ETSI",
+   "ECMA"
+  ],
+  "complianceFrameworks": [
+   "ENS (Esquema Nacional de Seguridad)",
+   "eIDAS",
+   "CSA",
+   "CRA",
+   "RGPD",
+   "NIS2",
+   "DORA",
+   "PCI-DSS",
+   "Real Decreto 311/2022"
+  ],
+  "classicalAlgorithms": [
+   "RSA",
+   "ECDH",
+   "ECDSA",
+   "EdDSA",
+   "ECIES",
+   "ElGamal",
+   "Paillier",
+   "AES",
+   "DES",
+   "3DES",
+   "Camellia",
+   "Blowfish",
+   "Twofish",
+   "IDEA",
+   "RC5",
+   "RC4",
+   "ChaCha20",
+   "Salsa20",
+   "Ascon",
+   "Trivium",
+   "A5/1",
+   "A5/2",
+   "MD5",
+   "SHA-1",
+   "SHA-2",
+   "SHA-3",
+   "Whirlpool",
+   "BLAKE2",
+   "BLAKE3",
+   "PBKDF2",
+   "HKDF",
+   "Argon2id",
+   "Scrypt",
+   "bcrypt",
+   "DH",
+   "X25519"
+  ],
+  "keyTakeaways": [
+   "Spain mandates completion of cryptographic inventory and governance framework by May 31, 2027",
+   "high-risk systems must complete PQC migration by December 31, 2030",
+   "medium-risk and low-risk systems have until December 31, 2035",
+   "organizations must use CBOM (CycloneDX format) for automated cryptographic asset discovery",
+   "OpenSSH 9.0+ and OpenSSL 3.5+ are required for PQC support in SSH and TLS infrastructure"
+  ],
+  "securityLevels": [
+   "AES-128 (vulnerability score 1)",
+   "AES-256 (score 0)",
+   "RSA (score 2)",
+   "ML-KEM (score 0)",
+   "ML-DSA (score 0)",
+   "SLH-DSA (score 0)",
+   "XMSS (score 0)",
+   "LMS (score 0)",
+   "HSS (score 0)",
+   "FrodoKEM (score 0)",
+   "Falcon/FN-DSA (score 0)",
+   "Classic McEliece (score 0)",
+   "BIKE (score 0)",
+   "HQC (score 0)",
+   "SIKE (score 2, vulnerable)",
+   "Rainbow (score 2, vulnerable)",
+   "SIDH (score 2, vulnerable)"
+  ],
+  "hybridApproaches": [
+   "Hybrid key exchange constructions sntrup761x25519-sha512 and mlkem768x25519-sha256 in OpenSSH",
+   "crypto-agility as transition strategy",
+   "phased migration by risk level (high/medium/low)"
+  ],
+  "performanceConsiderations": [],
+  "targetAudience": [
+   "CISO",
+   "Security Architect",
+   "Compliance Officer",
+   "Operations",
+   "Policy Maker"
+  ],
+  "implementationPrereqs": [
+   "OpenSSH 9.0+",
+   "OpenSSL 3.5+ (or oqs-provider for OpenSSL 3.0-3.4)",
+   "BouncyCastle Java 1.79+ or .NET 2.5.0+",
+   "CBOM inventory using CycloneDX format",
+   "cryptographic governance framework"
+  ],
+  "relevantFeatures": [
+   "Timeline",
+   "Migrate",
+   "Assess",
+   "Compliance",
+   "Migration-program"
+  ],
+  "implementationAttackSurface": [],
+  "cryptoDiscovery": [
+   "CBOM (CycloneDX format, ECMA-424 standard)",
+   "automated and semi-automated discovery of cryptographic assets",
+   "algorithm enumeration",
+   "certificate inventory",
+   "key material audit"
+  ],
+  "testingValidation": [],
+  "qkdProtocols": [],
+  "qrngEntropy": [],
+  "constrainedDeviceIoT": [],
+  "supplyChainRisk": [
+   "\"la cadena de suministro es una parte fundamental de la seguridad de las organizaciones\"",
+   "external providers must adapt to organizational cryptographic policies",
+   "evaluation criteria and agreements required for PQC implementation in vendor products and services"
+  ],
+  "deploymentComplexity": [
+   "Three-stage migration framework (preparation, planning, execution)",
+   "phased rollout by risk level (high/medium/low)",
+   "effort estimation analysis required",
+   "backward compatibility considerations for legacy systems"
+  ],
+  "financialBusinessImpact": [],
+  "organizationalReadiness": [
+   "Governance and policies must be established by May 2027",
+   "initial inventory and classification of services required",
+   "pilot projects must be planned for high and medium-risk systems",
+   "training and awareness programs mandated",
+   "internal governance structure required"
+  ],
+  "phaseClassification": "This document represents a national strategic roadmap establishing the complete transition framework from initial preparation through full migration, with specific deadlines for each phase rather than describing a single transitional event.",
+  "mandateLevel": "Mandatory (legally required, directive/mandate language)",
+  "sectorApplicability": [
+   "Government",
+   "All Sectors"
+  ],
+  "migrationUrgency": "Critical Deadline (specific compliance deadline with year)",
+  "phaseTransition": "Moves from Preparation (Stage 1: inventory, governance, risk assessment) to Planning (Stage 2: migration strategies and update plans) to Execution (Stage 3: actual migration implementation), with the entire transition spanning 2027-2035.",
+  "historicalSignificance": "Spain's national PQC roadmap represents a coordinated government mandate establishing binding deadlines for cryptographic migration, aligning with EU-level coordinated implementation efforts and positioning Spain within the broader European PQC transition framework.",
+  "implementationDates": [
+   "2027 (May 31): governance, policies, initial inventory, and classification must be established",
+   "2030 (December 31): migration of high-risk services or use cases must be completed",
+   "2035 (December 31): transition of medium-risk and low-risk systems"
+  ],
+  "successorDependencies": "Requires completion of cryptographic inventory and governance framework by 2027; contingent on NIST PQC standardization finalization; enables compliance with ENS high-level certification; requires alignment with EU NIS Cooperation Group coordinated implementation roadmap"
+ },
+ "European Union:EC — Quantum Act Proposed (COM(2026) 965)": {
+  "mainTopic": "European Commission proposal for a Regulation (the \"Quantum Act\") establishing a framework of measures to strengthen the Union's quantum ecosystem, including mandatory procurement requirements for post-quantum cryptography and crypto-agility.",
+  "pqcAlgorithms": [],
+  "quantumThreats": [
+   "CRQC (a sufficiently capable quantum computer could compromise widely used cryptographic algorithms or systems)"
+  ],
+  "migrationTimeline": [
+   "2026: Member States to establish national transition plans; 2030: complete transition for high-risk use cases; 2035: complete transition for medium-risk and, as much as feasible, low-risk use cases"
+  ],
+  "regionsAndBodies": {
+   "regions": [],
+   "bodies": [
+    "European Commission",
+    "European Parliament",
+    "Council of the European Union",
+    "European Cybersecurity Certification Group",
+    "ENISA",
+    "EuroHPC JU",
+    "NIS Cooperation Group"
+   ]
+  },
+  "leadersContributions": [],
+  "pqcProducts": [],
+  "protocols": [],
+  "infrastructureLayers": [
+   "PKI",
+   "Critical Communication System (EUCCS)",
+   "quantum computing infrastructure (EuroHPC)",
+   "quantum communication (EuroQCI)"
+  ],
+  "standardizationBodies": [
+   "European Commission",
+   "European Cybersecurity Certification Group",
+   "ENISA"
+  ],
+  "complianceFrameworks": [
+   "NIS2",
+   "NIS Cooperation Group roadmap",
+   "eIDAS",
+   "AI Act",
+   "GDPR",
+   "Commission Recommendation (EU) 2024/1101"
+  ],
+  "classicalAlgorithms": [],
+  "keyTakeaways": [
+   "Public administration entities must procure only products and services supporting post-quantum cryptography and crypto-agility",
+   "Member States must establish national PQC transition plans by end of 2026",
+   "high-risk use cases must complete PQC transition by end of 2030",
+   "medium-risk use cases by end of 2035",
+   "cost considerations alone shall not justify exceptional award of a contract without PQC support"
+  ],
+  "securityLevels": [],
+  "hybridApproaches": [
+   "Crypto-agility required in procurement",
+   "documented migration plans required where suitable PQC solutions are not yet available",
+   "limited exceptions for crypto-agility infeasibility with compensating security measures and time-bound milestones"
+  ],
+  "performanceConsiderations": [],
+  "targetAudience": [
+   "Policy Maker",
+   "CISO",
+   "Compliance Officer",
+   "Security Architect"
+  ],
+  "implementationPrereqs": [
+   "Member States must establish national transition plans by end of 2026",
+   "public administration entities must ensure procurement supports PQC and crypto-agility",
+   "Commission to adopt implementing acts setting technical requirements for PQC procurement"
+  ],
+  "relevantFeatures": [
+   "Timeline",
+   "Compliance",
+   "Migration",
+   "crypto-agility",
+   "pqc-governance"
+  ],
+  "implementationAttackSurface": [],
+  "cryptoDiscovery": [],
+  "testingValidation": [],
+  "qkdProtocols": [],
+  "qrngEntropy": [],
+  "constrainedDeviceIoT": [],
+  "supplyChainRisk": [
+   "Quantum value chains depend on specialised materials, components, software, equipment and services supplied by a limited number of providers",
+   "Commission monitors critical quantum components and entities",
+   "strategic intelligence and early warning on dependencies"
+  ],
+  "deploymentComplexity": [
+   "Phased migration approach with risk-based timelines (high-risk by 2030, medium-risk by 2035)",
+   "crypto-agility exceptions require documented technical and security-risk assessment",
+   "time-bound milestones for upgrading or replacement"
+  ],
+  "financialBusinessImpact": [
+   "Structural shortage of strategic growth capital and equity",
+   "dependence on third-country capital for scaling",
+   "Commission staffing scenario of 25 FTEs",
+   "total estimated budget of 28,385 (in FTEs) across 2028-2034"
+  ],
+  "organizationalReadiness": [
+   "Member States must establish national transition plans",
+   "public administration entities must integrate PQC procurement requirements",
+   "Commission to build on existing cybersecurity bodies and coordination structures"
+  ],
+  "phaseClassification": "This is a legislative proposal (COM(2026) 965) at the draft stage, requiring approval by the European Parliament and Council before becoming binding regulation.",
+  "mandateLevel": "Mandatory",
+  "sectorApplicability": [
+   "Government",
+   "Critical Infrastructure",
+   "Technology"
+  ],
+  "migrationUrgency": "Critical Deadline",
+  "phaseTransition": "Moves from research-driven quantum technology development to regulated deployment with mandatory PQC procurement requirements for public administration entities",
+  "historicalSignificance": "First comprehensive EU legislative framework specifically addressing quantum technology ecosystem and mandating PQC procurement for public administration entities across the Union",
+  "implementationDates": [
+   "2026: Member States establish national transition plans",
+   "2030: complete transition for high-risk use cases",
+   "2035: complete transition for medium-risk and low-risk use cases"
+  ],
+  "successorDependencies": "Requires European Parliament and Council approval; contingent on future MFF negotiations and programme legislation; enables coordinated PQC transition across Union institutions and Member States"
+ },
+ "Global:3GPP SA3 — Release 20 PQC Migration Work Item Approved (SP-260663: PQCMigration_Ph1-SEC, TS 33.210/33.310)": {
+  "mainTopic": "A 3GPP SA3 work item description (PQCMigration-SEC, Rel-20) for migrating 3GPP security profiles to post-quantum cryptography: PQC key encapsulation in (D)TLS 1.3 and IKEv2, PQC in vendor certificate profiles, and phasing out TLS 1.2.",
+  "pqcAlgorithms": [],
+  "quantumThreats": [
+   "CRQC (Cryptographically Relevant Quantum Computers)",
+   "\"store now, decrypt later\"",
+   "long transition periods for PKIs and long-lifetime devices"
+  ],
+  "migrationTimeline": [
+   "2030 migration for high priority systems; 2035 for all systems; SA Stage 2 frozen December 2026; RAN and CT Stage 3 frozen mid-2027; Rel-21 completed beginning of 2029 at the earliest; TS 33.210 and TS 33.310 target SA#114 (Dec 2026)"
+  ],
+  "regionsAndBodies": {
+   "regions": [],
+   "bodies": [
+    "3GPP SA3",
+    "TSG SA",
+    "European Commission",
+    "UK NCSC",
+    "NSA",
+    "ANSSI",
+    "ASD",
+    "Canadian Centre for Cyber Security",
+    "Swedish NCSC",
+    "NSM",
+    "AIVD",
+    "NIST"
+   ]
+  },
+  "leadersContributions": [],
+  "pqcProducts": [],
+  "protocols": [
+   "(D)TLS 1.3",
+   "TLS 1.2",
+   "IKEv2",
+   "MOBIKE",
+   "JWE",
+   "COSE",
+   "JOSE",
+   "EAP-TLS",
+   "EAP-TTLS",
+   "OAuth",
+   "OCSP",
+   "ECIES (SUCI)",
+   "MIKEY-SAKKE"
+  ],
+  "infrastructureLayers": [
+   "PKI",
+   "Certificate profiles",
+   "Vendor root CA",
+   "Vendor CA",
+   "Base-station certificates",
+   "SEPP and NF certificates"
+  ],
+  "standardizationBodies": [
+   "3GPP",
+   "IETF",
+   "NIST"
+  ],
+  "complianceFrameworks": [
+   "NIST IR 8547",
+   "CNSA 2.0",
+   "EU Coordinated Implementation Roadmap for PQC transition"
+  ],
+  "classicalAlgorithms": [
+   "ECIES",
+   "IBS (MIKEY-SAKKE)"
+  ],
+  "keyTakeaways": [
+   "Introduce PQC KEMs in (D)TLS 1.3 and IKEv2 first to address store-now-decrypt-later",
+   "Update vendor certificate profiles in TS 33.310 for long-lived devices such as base stations",
+   "Phase out TLS 1.2 by enforcing TLS 1.3 while letting operators allow TLS 1.2 for specific use cases",
+   "Authentication and other certificate profile usages are deferred until IETF specifications progress",
+   "Both standalone and hybrid mechanisms are in scope"
+  ],
+  "securityLevels": [],
+  "hybridApproaches": [
+   "Both standalone and hybrid mechanisms in scope",
+   "phased migration prioritising KEMs and vendor certificates",
+   "operator-configurable TLS 1.2 fallback via supported_versions extension"
+  ],
+  "performanceConsiderations": [],
+  "targetAudience": [
+   "Security Architect",
+   "Policy Maker",
+   "Operations",
+   "Compliance Officer"
+  ],
+  "implementationPrereqs": [
+   "Updated TS 33.210 and TS 33.310 cryptographic profiles",
+   "stable vendor implementations ahead of deployment milestones",
+   "TLS 1.3 enforcement with configurable TLS 1.2 fallback",
+   "supported_versions extension configuration"
+  ],
+  "relevantFeatures": [
+   "5g-security",
+   "tls-basics",
+   "pki-workshop",
+   "hybrid-crypto",
+   "Timeline"
+  ],
+  "implementationAttackSurface": [],
+  "cryptoDiscovery": [
+   "TR 33.938 3GPP Cryptographic Inventory (completed June 2025) listing protocols using asymmetric cryptography potentially affected by quantum computing"
+  ],
+  "testingValidation": [],
+  "qkdProtocols": [],
+  "qrngEntropy": [],
+  "constrainedDeviceIoT": [],
+  "supplyChainRisk": [
+   "Vendors need sufficient lead time to implement, test and certify solutions",
+   "vendor credentials (vendor root CA, vendor CA, base-station certificates) are in scope"
+  ],
+  "deploymentComplexity": [
+   "Phased migration prioritising KEMs and vendor certificates",
+   "operator-controlled phased TLS 1.2 phase-out",
+   "different SDO, vendor and operator timelines",
+   "Rel-21 completion in early 2029 versus 2030 migration targets"
+  ],
+  "financialBusinessImpact": [],
+  "organizationalReadiness": [
+   "Operators decide which network elements may still negotiate TLS 1.2",
+   "high-priority system assessment by network operator"
+  ],
+  "phaseClassification": "This is a 3GPP work item description defining the normative standardization work (Stage 2) to introduce PQC algorithms into the TS 33.210 and TS 33.310 cryptographic profiles, with approval at TSG SA#112.",
+  "mandateLevel": null,
+  "sectorApplicability": [
+   "Telecommunications"
+  ],
+  "migrationUrgency": "Near-Term",
+  "phaseTransition": "Moves from the Study phase (TR 33.703, FS_CryptoPQC) and the cryptographic inventory (TR 33.938) to normative Standardization work in Rel-20, enabling later vendor implementation and operator deployment.",
+  "historicalSignificance": "Marks the start of normative PQC migration work in 3GPP security specifications, following the 2025 cryptographic inventory and transition study.",
+  "implementationDates": [
+   "2030: migration of high priority systems",
+   "2035: migration of all systems",
+   "December 2026: SA#114 target completion for TS 33.210 and TS 33.310 and SA Stage 2 freeze",
+   "mid-2027: RAN and CT Stage 3 freeze",
+   "beginning of 2029: earliest Rel-21 completion",
+   "June 2025: TR 33.938 completed and PQC study initiated"
+  ],
+  "successorDependencies": "Depends on TR 33.703 study outcomes, TR 33.938 inventory and IETF specifications for authentication; Enables later WID updates for (D)TLS and IKEv2 authentication, other certificate profiles (SEPP, NF, OAuth, CCA signing) and PQC for other 3GPP profiles"
  }
 }

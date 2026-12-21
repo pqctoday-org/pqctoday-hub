@@ -33,6 +33,7 @@ import {
   READER_SCROLL_MARGIN_PX,
   SECTION_SELECTOR,
 } from './readerConfig'
+import { findReplacedHeadings } from '@/components/grammar/sectionHeading'
 import { idOf, readSections, sectionElement, type MapSection } from './readerDom'
 import { useDeepLinkTarget } from './useDeepLinkTarget'
 import { SECTION_SLOTS, sectionSlotsFor, type SectionSlotTable } from './sectionSlots'
@@ -41,33 +42,6 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** Finds the original top heading element inside a section so the fold header does not duplicate it. */
-function findOriginalHeading(el: HTMLElement): HTMLElement | null {
-  const marked = el.querySelector<HTMLElement>('[data-learn-section-heading] > h2')
-  if (marked) return marked
-  const inspectContainer = (container: HTMLElement): HTMLElement | null => {
-    for (const child of Array.from(container.children) as HTMLElement[]) {
-      if (child.hasAttribute('data-section-fold-header')) continue
-      if (child.hasAttribute('data-steps-host')) return inspectContainer(child)
-      if (/^H[1-4]$/.test(child.tagName)) return child
-      // Common pattern: a flex header row containing an icon + h2/h3 (no body content)
-      const heading = child.querySelector<HTMLElement>(':scope > h2, :scope > h3')
-      if (
-        heading &&
-        child.children.length <= 3 &&
-        !child.querySelector(
-          'p, ul, ol, table, button, [data-section-control], [data-section-slots]'
-        )
-      ) {
-        return child
-      }
-      break
-    }
-    return null
-  }
-  return inspectContainer(el)
-}
 
 export interface LearnReaderProps {
   moduleId: string
@@ -241,30 +215,47 @@ export function LearnReader({
       id: string
       host: HTMLElement
       el: HTMLElement
-      origHeading: HTMLElement | null
+      headings: HTMLElement[]
+      line: HTMLElement | null
     }[] = []
     for (const s of sections) {
       const el = sectionElement(root, s.id)
       if (!el) continue
-      const origHeading = findOriginalHeading(el)
-      if (origHeading) {
-        origHeading.setAttribute('data-fold-orig-heading', 'true')
-        origHeading.setAttribute('hidden', '')
+      // An id written on the heading line moves to the block that folds: the line is hidden below, and
+      // links, the current-section mark and the takeaways all look the section up by its id.
+      const line =
+        el.dataset.sectionId === undefined
+          ? el.querySelector<HTMLElement>(`[data-section-id="${CSS.escape(s.id)}"]`)
+          : null
+      if (line) {
+        line.removeAttribute('data-section-id')
+        el.setAttribute('data-section-id', s.id)
+      }
+      const headings = findReplacedHeadings(el, s.title)
+      for (const heading of headings) {
+        heading.setAttribute('data-fold-orig-heading', 'true')
+        heading.setAttribute('hidden', '')
       }
       el.setAttribute('data-section-fold-managed', 'true')
       const host = document.createElement('div')
       host.setAttribute('data-section-fold-header', s.id)
       el.insertBefore(host, el.firstChild)
-      made.push({ id: s.id, host, el, origHeading })
+      made.push({ id: s.id, host, el, headings, line })
     }
     setFoldHosts(made.map(({ id, host }) => ({ id, host })))
     return () => {
       for (const m of made) {
         m.host.remove()
+        if (m.line) {
+          m.el.removeAttribute('data-section-id')
+          m.line.setAttribute('data-section-id', m.id)
+        }
         m.el.removeAttribute('data-section-fold-managed')
         m.el.removeAttribute('data-section-open')
-        m.origHeading?.removeAttribute('data-fold-orig-heading')
-        m.origHeading?.removeAttribute('hidden')
+        for (const heading of m.headings) {
+          heading.removeAttribute('data-fold-orig-heading')
+          heading.removeAttribute('hidden')
+        }
         for (const child of Array.from(m.el.children)) {
           if (child.getAttribute('hidden') === 'until-found') {
             child.removeAttribute('hidden')
@@ -392,7 +383,9 @@ export function LearnReader({
     }
   }
 
-  const compactNav = rail && containerWidth > 0 && containerWidth < 860
+  // Collapse the 260px contents rail into a compact Section dropdown whenever the
+  // reading container drops below 980px (e.g. 1440px desktop with Assistant open).
+  const compactNav = rail && containerWidth > 0 && containerWidth < 980
   const foldControls = foldingActive ? (
     <>
       <p className="type-small text-muted-foreground">

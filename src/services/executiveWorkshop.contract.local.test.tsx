@@ -137,7 +137,6 @@ it('executes the published reset URL from previous answers through the real repo
   expect(state.infrastructureUnknown).toBe(false)
   expect(state.timelineUnknown).toBe(false)
   expect(state.assessmentMode).toBe('quick')
-  fireEvent.click(await screen.findByRole('button', { name: 'View my risk report' }))
   await waitFor(() =>
     expect(screen.getByRole('heading', { name: 'PQC Assessment Report' })).toBeVisible()
   )

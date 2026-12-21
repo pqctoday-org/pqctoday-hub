@@ -49,13 +49,7 @@ for (const width of [1280, 390]) {
     await expect(cryptoRow).not.toContainText('Recommended')
 
     await page.getByRole('button', { name: 'Generate my report', exact: true }).click()
-    // Before the report opens, the completion page says the inventory is needed and why.
-    const followup = page.getByRole('region', { name: 'Before you open the report' })
-    await expect(
-      followup.getByRole('heading', { name: 'Cryptographic inventory needed' })
-    ).toBeVisible()
-    await expect(followup).toContainText('conservative exposure assumptions')
-    await page.getByRole('button', { name: 'View my risk report', exact: true }).click()
+    // The report opens straight away; it says the inventory is unknown and why that matters.
     await expect(page).toHaveURL(/\/report$/)
     const start = page.getByRole('link', { name: 'Start a sample inventory', exact: true })
     // The report's sections sit in the closed section "The full report" on every width.

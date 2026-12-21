@@ -37,6 +37,7 @@ import { RoleToolsRow } from './RoleToolsRow'
 import { boardRelatedLinks } from '@/data/boardRelatedLinks'
 import { DeveloperPythonEntry } from './DeveloperPythonEntry'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { useModuleStore } from '@/store/useModuleStore'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
 import { useAssistantSessionStore } from '@/store/useAssistantSessionStore'
 import { useChatStore } from '@/store/useChatStore'
@@ -646,6 +647,14 @@ export function PersonaBoardView({
   // eslint-disable-next-line security/detect-object-injection -- personaId is a typed PersonaId
   const threadQuestion = latestTurn?.question ?? defaultAssistantQuestion[personaId]
 
+  const completedOrStartedModules = Object.values(useModuleStore((s) => s.modules)).some(
+    (m) => m?.status === 'completed' || m?.status === 'in-progress'
+  )
+  const continuityHeading =
+    completedOrStartedModules || assistantTurns.length > 0
+      ? 'Continue where you left off'
+      : 'Start your first step'
+
   return (
     <div data-testid={decision ? 'exec-decision-mode' : undefined}>
       <ListPage
@@ -679,12 +688,9 @@ export function PersonaBoardView({
         main={
           <div className="flex flex-col gap-6">
             {/* Editorial returning continuity block (Wave Equator Home-Light) */}
-            <section
-              aria-label="Continue where you left off"
-              className="border-t border-border pt-5"
-            >
+            <section aria-label={continuityHeading} className="border-t border-border pt-5">
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
-                <h2 className="type-editorial text-foreground">Continue where you left off</h2>
+                <h2 className="type-editorial text-foreground">{continuityHeading}</h2>
                 <Link
                   to="/learn?mode=journey&jview=my-work"
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-legible hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"

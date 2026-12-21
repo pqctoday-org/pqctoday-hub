@@ -1,6 +1,6 @@
 {
   "$schema": "internal: JOSE/COSE PQC draft snapshot. Refresh with npx tsx scripts/refresh-jose-drafts-snapshot.ts; the audit panel treats a snapshot older than max_age_days as expired.",
-  "generated_at": "2026-12-18",
+  "generated_at": "2026-12-21",
   "source": "datatracker.ietf.org doc.json, via scripts/refresh-jose-drafts-snapshot.ts",
   "drafts": {
     "draft-ietf-cose-dilithium": {
@@ -81,8 +81,8 @@
       ]
     },
     "draft-ietf-cose-sphincs-plus": {
-      "current_version": "12",
-      "current_date": "2026-12-13",
+      "current_version": "13",
+      "current_date": "2026-12-20",
       "url": "https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/",
       "alg_codes_introduced": ["SLH-DSA-SHA2-128s", "SLH-DSA-SHAKE-128s"],
       "covers": ["pureSig (SLH-DSA)"],

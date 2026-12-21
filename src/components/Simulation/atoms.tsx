@@ -237,18 +237,18 @@ export function Dial({
       onClick={onClick}
       title={`${title} — ${hint}`}
       aria-label={`${label}: ${valueLabel ?? value}. ${hint}. Activate to change.`}
-      className="h-auto flex-row items-center gap-1.5 whitespace-nowrap rounded-full border border-background/20 bg-background/10 px-3 py-1.5 hover:bg-background/20"
+      className="h-auto flex-row items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted/40 px-3 py-1.5 hover:bg-muted"
     >
-      <span className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
+      <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
         {label}
       </span>
-      <span aria-hidden="true" className="text-background/40">
+      <span aria-hidden="true" className="text-muted-foreground">
         ⟳
       </span>
       {/* aria-live so cycling the dial announces the new value to screen
           readers (07-29 review U7) — the button's aria-label alone is only
           read on focus, not on value change. */}
-      <span aria-live="polite" className="type-small font-bold text-background">
+      <span aria-live="polite" className="type-small font-bold text-foreground">
         {value}
       </span>
     </Button>

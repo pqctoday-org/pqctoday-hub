@@ -35,6 +35,22 @@ import type { EmbeddedStepProps } from '../redesign/assessFlowModel'
 // Tiers shown in the assess step — informational omitted (too noisy for selection).
 const TIER_ORDER: ApplicabilityTier[] = ['mandatory', 'recognized', 'cross-border', 'advisory']
 
+/** One row per framework: with several jurisdictions, the strongest applicability wins. */
+function strongestByFramework(
+  results: ApplicabilityResult<ComplianceFramework>[]
+): ApplicabilityResult<ComplianceFramework>[] {
+  const rank = (t: ApplicabilityTier) => {
+    const i = TIER_ORDER.indexOf(t)
+    return i < 0 ? TIER_ORDER.length : i
+  }
+  const byId = new Map<string, ApplicabilityResult<ComplianceFramework>>()
+  for (const row of results) {
+    const seen = byId.get(row.item.id)
+    if (!seen || rank(row.tier) < rank(seen.tier)) byId.set(row.item.id, row)
+  }
+  return [...byId.values()]
+}
+
 const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedStepProps = {}) => {
   const {
     complianceRequirements,
@@ -47,6 +63,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
     setImportComplianceSelection,
   } = useAssessmentStore()
   const country = useAssessmentStore((s) => s.country)
+  const additionalCountries = useAssessmentStore((s) => s.additionalCountries)
   const { selectedRegion } = usePersonaStore()
 
   const myFrameworks = useComplianceSelectionStore((s) => s.myFrameworks)
@@ -62,7 +79,11 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
 
     const results: ApplicabilityResult<ComplianceFramework>[] = isProfileEmpty(profile)
       ? complianceFrameworks.map((fw) => ({ item: fw, tier: 'advisory' as const, reason: '' }))
-      : applicableFrameworks(profile).filter((r) => r.tier !== 'informational')
+      : strongestByFramework(
+          [country, ...(country ? additionalCountries : [])].flatMap((c) =>
+            applicableFrameworks({ ...profile, country: c })
+          )
+        ).filter((r) => r.tier !== 'informational')
 
     const ids = new Set(results.map((r) => r.item.id))
 
@@ -88,7 +109,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
     }
 
     return { groupedByTier: groups, filteredFrameworkIds: ids }
-  }, [industry, country, selectedRegion])
+  }, [industry, country, additionalCountries, selectedRegion])
 
   // Bidirectional sync: when import ON, sync complianceRequirements from myFrameworks
   useEffect(() => {

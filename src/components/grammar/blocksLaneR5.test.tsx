@@ -236,7 +236,7 @@ describe('record viewer, sticker card', () => {
       </MemoryRouter>
     )
     const card = document.querySelector('[data-record-viewer]') as HTMLElement
-    expect(card).toHaveClass('border', 'border-border', 'md:rounded-[6px]')
+    expect(card).toHaveClass('border', 'border-border', 'md:rounded-l-[6px]')
     const actions = document.querySelector('[data-slot="V9"]') as HTMLElement
     const names = within(actions)
       .getAllByRole('button')

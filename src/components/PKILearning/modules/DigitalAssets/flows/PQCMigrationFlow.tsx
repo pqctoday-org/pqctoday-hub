@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { PQCLiveComparisonFlow } from './PQCLiveComparisonFlow'
+import { SHRINCS_REV } from '../utils/draftRevisions'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
 import { Button } from '@/components/ui/button'
@@ -84,6 +85,20 @@ const PARTS = [
 
 const VulnerabilityLandscape: React.FC = () => (
   <div className="space-y-6">
+    <div className="border-l-4 border-l-warning pl-3">
+      <p className="text-sm text-foreground leading-relaxed">
+        <strong>Before you start:</strong> the post-quantum proposals in this workshop are not
+        final, and several are not compatible with the FIPS versions of the same algorithms.{' '}
+        <a
+          href="/learn/digital-assets?section=chain-pqc-status"
+          className="text-primary hover:underline"
+        >
+          See the status of each one
+        </a>
+        .
+      </p>
+    </div>
+
     <p className="text-muted-foreground text-sm leading-relaxed">
       All three major blockchains face the same fundamental threat: Shor&apos;s algorithm running on
       a cryptographically relevant quantum computer (CRQC) can derive a private key from any exposed
@@ -136,7 +151,7 @@ const VulnerabilityLandscape: React.FC = () => (
           <tr>
             <td className="p-3 font-medium text-foreground">Solana</td>
             <td className="p-3 text-xs">
-              Every account — the Ed25519 public key IS the address; exposed from first use
+              Every keypair wallet: the Ed25519 public key IS the address, exposed from first use
             </td>
             <td className="p-3 font-medium text-status-warning">All SOL + SPL tokens</td>
             <td className="p-3 text-xs">Permanent — and unavoidable by design</td>
@@ -172,7 +187,9 @@ const VulnerabilityLandscape: React.FC = () => (
       <p className="text-xs text-muted-foreground mb-3">
         Post-quantum signatures are significantly larger than elliptic curve signatures. This
         directly increases transaction fees and block space requirements. On Bitcoin these sizes
-        apply to a future post-quantum signature scheme; BIP-360 itself does not include one.
+        apply to a future post-quantum signature scheme; BIP-360 itself does not include one. Some
+        chains propose changed versions of these schemes: see &ldquo;FIPS Standards vs. Blockchain
+        Versions&rdquo; in the Learn tab.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
@@ -372,11 +389,11 @@ const BitcoinP2QRH: React.FC = () => (
       <h4 className="type-block-title mb-2">A Candidate Signature Scheme: SHRINCS (Draft)</h4>
       <p className="text-sm text-muted-foreground leading-relaxed">
         SHRINCS (&ldquo;Shrunken SPHINCS&rdquo;) is a draft specification of a compact hash-based
-        signature scheme written for use in Bitcoin transaction authorisation. It has no BIP number
-        yet. It combines two parts under one 48 B public key: a small <em>stateful</em> signature
-        built from a tree of one-time signatures, and a <em>stateless</em> fallback that is SLH-DSA
-        (FIPS 205) with a non-standard parameter set. Its security target is NIST category 1, and it
-        uses only SHA-256.
+        signature scheme written for use in Bitcoin transaction authorisation. It was given the
+        number BIP 363 on 15 December 2026. It combines two parts under one 48 B public key: a small{' '}
+        <em>stateful</em> signature built from a tree of one-time signatures, and a{' '}
+        <em>stateless</em> fallback that is SLH-DSA (FIPS 205) with a non-standard parameter set.
+        Its security target is NIST category 1, and it uses only SHA-256.
       </p>
       <div className="overflow-x-auto mt-3">
         <table className="w-full text-xs">
@@ -390,7 +407,7 @@ const BitcoinP2QRH: React.FC = () => (
           <tbody className="text-muted-foreground">
             <tr className="border-b border-border/50">
               <td className="p-2 font-medium text-foreground">Stateful</td>
-              <td className="p-2 text-right font-mono">548–4,619 B</td>
+              <td className="p-2 text-right font-mono">548–4,615 B</td>
               <td className="p-2">
                 While the signer still holds a trusted counter of the one-time keys it has used
               </td>
@@ -411,11 +428,11 @@ const BitcoinP2QRH: React.FC = () => (
         must refuse stateful signing if its counter is lost, corrupted or uncertain, so a wallet
         restored from backup falls back to the larger stateless signature. The draft does not define
         how Bitcoin script would use SHRINCS: it names no opcode, no tapscript leaf version and no
-        link to BIP-360. Its test vectors are still to be written. It is a candidate for the
-        separate post-quantum signature proposal, not part of P2MR.
+        link to BIP-360. Its full set of test vectors is still to be written. It is a candidate for
+        the separate post-quantum signature proposal, not part of P2MR.
       </p>
       <a
-        href="https://github.com/SHRINCS/shrincs-bip/blob/f6ec72bce4835a4b881a759c464c34c1aeb6d7a8/SHRINCS.md"
+        href={`https://github.com/SHRINCS/shrincs-bip/blob/${SHRINCS_REV}/SHRINCS.md`}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-2"
@@ -561,12 +578,12 @@ const EthereumPQC: React.FC = () => (
           <span className="text-muted-foreground">
             <strong className="text-foreground">User accounts (ECDSA)</strong>: accounts would sign
             with leanSPHINCS, a stateless hash-based signature in the SPHINCS+ family, inside
-            EIP-8141 frame transactions. leanSPHINCS has a 36 B public key and a 5,646 B signature,
-            uses Keccak, and its EVM verifier costs at most 82,952 gas to execute in a warm call
-            (2,500 more when cold), while the calldata floor of 390,040 gas after Glamsterdam
-            absorbs that execution cost. It uses its own construction (WOTS+C one-time signatures
-            and an 18+5+5 hypertree), so it is not a FIPS 205 SLH-DSA parameter set, and its authors
-            say it is under audit and not for production use.
+            EIP-8141 frame transactions. leanSPHINCS has a 40 B public key and a 6,772 B signature,
+            uses Keccak, and its EVM verifier costs about 80,800 gas to execute in a warm call
+            (2,500 more when cold on today&apos;s network), while the calldata floor of 469,912 gas
+            after Glamsterdam absorbs that execution cost. It uses its own construction (WOTS+C
+            one-time signatures and a 20+5+5 hypertree), so it is not a FIPS 205 SLH-DSA parameter
+            set, and its authors say it is under audit and not for production use.
           </span>
         </div>
         <div className="flex items-start gap-2">
@@ -678,7 +695,9 @@ const SolanaHardProblem: React.FC = () => (
         hides the public key until a transaction is signed. In Solana, the 32 B Ed25519 public key
         is Base58-encoded and used directly as the account address. From the moment an account is
         created, its public key is permanently visible on-chain — there is no hash layer to provide
-        partial protection.
+        partial protection. Program-derived addresses are the exception: they are chosen so that no
+        private key exists for them. Their exposure sits with the wallets whose authority the
+        program checks.
       </p>
     </div>
 
@@ -724,10 +743,10 @@ const SolanaHardProblem: React.FC = () => (
           </thead>
           <tbody className="text-muted-foreground">
             <tr className="border-b border-border/50">
-              <td className="p-2 font-medium text-foreground">Falcon-512 (FN-DSA)</td>
+              <td className="p-2 font-medium text-foreground">Falcon-512 (round 3)</td>
               <td className="p-2">Lattice</td>
               <td className="p-2 text-right font-mono">897 B</td>
-              <td className="p-2 text-right font-mono">666 B</td>
+              <td className="p-2 text-right font-mono">666 B padded, up to 752 B compressed</td>
             </tr>
             <tr className="border-b border-border/50">
               <td className="p-2 font-medium text-foreground">ML-DSA-44</td>
@@ -736,7 +755,7 @@ const SolanaHardProblem: React.FC = () => (
               <td className="p-2 text-right font-mono">2,420 B</td>
             </tr>
             <tr>
-              <td className="p-2 font-medium text-foreground">SLH-DSA-128s</td>
+              <td className="p-2 font-medium text-foreground">SLH-DSA-SHA2-128s</td>
               <td className="p-2">Hash-based</td>
               <td className="p-2 text-right font-mono">32 B</td>
               <td className="p-2 text-right font-mono">7,856 B</td>
@@ -751,10 +770,11 @@ const SolanaHardProblem: React.FC = () => (
         seed phrase, which is how most wallets create keys (see the HD Wallet flow); a separate path
         for keys imported without a seed is still to be detailed. Supporting work already done:
         transaction format v1 went live on 15 September 2026 and raised the maximum transaction size
-        from 1,232 B to 4,096 B, room for post-quantum signatures; and a prototype cluster ran with
-        post-quantum signatures at 18.5k transactions per second on 11 October 2026. Still to come:
-        SIMD-0579, a Keccak-p1600 syscall written in July 2026 and targeted for the first quarter of
-        2027, which the Foundation says halves the cost of post-quantum signatures.
+        from 1,232 B to 4,096 B, room for some post-quantum signatures but not all (see the key
+        registry section); and a prototype cluster ran with post-quantum signatures at 18.5k
+        transactions per second on 11 October 2026. Still to come: SIMD-0579, a Keccak-p1600 syscall
+        written in July 2026 and targeted for the first quarter of 2027, which the Foundation says
+        halves the cost of post-quantum signatures.
       </p>
       <a
         href="https://solana.com/news/solana-is-going-post-quantum"
@@ -766,12 +786,27 @@ const SolanaHardProblem: React.FC = () => (
       </a>
     </div>
 
+    <div className="glass-panel p-4">
+      <h4 className="type-block-title mb-2">The Key Registry behind the Recovery Keys</h4>
+      <p className="text-sm text-muted-foreground leading-relaxed">
+        A public demo of this program already exists. Registering a key does not protect a wallet by
+        itself, and the hash-based backup signature does not fit in today&apos;s transactions. The
+        Learn tab explains the idea, the steps and the size limits.
+      </p>
+      <a
+        href="/learn/digital-assets?section=solana-key-registry"
+        className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-2"
+      >
+        Read how the key registry works <ArrowRight size={11} />
+      </a>
+    </div>
+
     {/* Migration steps */}
     <div className="glass-panel p-4">
       <h4 className="type-block-title mb-3">What a Manual Migration Would Require</h4>
       <p className="text-xs text-muted-foreground mb-3">
         For an account with no registered recovery key, moving to a new post-quantum account by hand
-        would take these steps:
+        would take these steps. The first is not possible at network level yet:
       </p>
       <div className="space-y-3">
         {[
@@ -779,7 +814,7 @@ const SolanaHardProblem: React.FC = () => (
             step: 1,
             label: 'Generate a new PQC-keyed account',
             detail:
-              'Create a new Solana account with a post-quantum keypair (e.g., ML-DSA). This account has a new, quantum-safe address.',
+              'Create a new Solana account controlled by a post-quantum key (e.g., ML-DSA-44). The network accepts only Ed25519 transaction signatures today; SIMD-0759 (status: Idea) proposes adding ML-DSA-44.',
           },
           {
             step: 2,
@@ -791,7 +826,7 @@ const SolanaHardProblem: React.FC = () => (
             step: 3,
             label: 'Migrate DeFi positions and staking',
             detail:
-              'Staking accounts, liquidity positions, and DeFi vault shares cannot simply be transferred. Each protocol must support migration or users must exit positions.',
+              'A stake account can be handed over by changing its stake and withdraw authorities. Liquidity positions and DeFi vault shares depend on each protocol: it must support migration, or users must exit the position.',
           },
           {
             step: 4,
@@ -839,9 +874,10 @@ const SolanaHardProblem: React.FC = () => (
         <li className="flex items-start gap-1.5">
           <ArrowRight size={12} className="text-primary mt-0.5 shrink-0" />
           <span>
-            <strong className="text-foreground">New PQC account type</strong>: A new account variant
-            that uses a PQC keypair, identified by a different program owner or account flag.
-            Requires validator client changes and new RPC methods.
+            <strong className="text-foreground">Post-quantum addresses (SIMD-0759)</strong>: a new
+            transaction format in which an address can sign with ML-DSA-44 instead of Ed25519. The
+            proposal text was accepted into the repository on 17 December 2026 with the status Idea.
+            It leaves out Falcon because FIPS 206 is not final.
           </span>
         </li>
         <li className="flex items-start gap-1.5">
@@ -902,7 +938,8 @@ const SolanaHardProblem: React.FC = () => (
             <td className="p-3 font-medium text-foreground">AA migration path?</td>
             <td className="p-3 text-status-success font-medium">Yes — ERC-4337 live today</td>
             <td className="p-3">
-              No direct equivalent. A recovery-key native program is planned for Q1 2027.
+              No direct equivalent. A recovery-key program is planned for Q1 2027; its public code
+              is a demo so far.
             </td>
           </tr>
           <tr className="border-b border-border/50">
@@ -925,15 +962,15 @@ const SolanaHardProblem: React.FC = () => (
             </td>
             <td className="p-3 text-status-warning">
               Solana Foundation plan (December 2026): recovery keys by 31 March 2027, SIMD-0579, and
-              Quantumglow consensus by the end of 2027. SIMD-0461 (Falcon syscall) closed in June
-              2026.
+              Quantumglow consensus by the end of 2027. SIMD-0759 (ML-DSA-44 addresses) has the
+              status Idea. SIMD-0461 (Falcon syscall) closed in June 2026.
             </td>
           </tr>
           <tr>
             <td className="p-3 font-medium text-foreground">Migration complexity</td>
             <td className="p-3 text-status-warning">Medium</td>
             <td className="p-3 text-destructive font-medium">
-              Very High without a recovery key; pre-registered recovery keys (any holder) and
+              Very High without a recovery key; pre-registered recovery keys (keypair wallets) and
               Ed25519-PoKoS proofs (seed-derived keys) are meant to lower it.
             </td>
           </tr>
@@ -944,11 +981,12 @@ const SolanaHardProblem: React.FC = () => (
     <div className="glass-panel p-4 bg-muted/30">
       <p className="text-xs text-muted-foreground leading-relaxed italic">
         <strong className="text-foreground not-italic">Key takeaway:</strong> Solana&apos;s quantum
-        risk is structurally higher than Ethereum&apos;s. Every account&apos;s public key is
+        risk is structurally higher than Ethereum&apos;s. Every keypair wallet&apos;s public key is
         permanently and irrevocably on-chain from the moment of first use. The announced answer is
         to let holders pre-register post-quantum recovery keys and, for seed-derived keys, prove
         ownership with a zero-knowledge proof even after Ed25519 is broken. Until that program ships
-        (target Q1 2027) and wallets and custodians support it, the exposure remains.
+        (target Q1 2027), wallets and custodians support it, and validators can use a registered key
+        in place of Ed25519, the exposure remains.
       </p>
     </div>
   </div>

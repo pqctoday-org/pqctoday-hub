@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:914834a9-c5d8-4237-97dc-d122a26fcac1",
+  "serialNumber": "urn:uuid:865f2aff-0b15-4b38-bf64-bfd0caef8e56",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-20T00:00:00.000Z",
+    "timestamp": "2026-12-21T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",
@@ -1859,9 +1859,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "3c24c81153270010",
+      "bom-ref": "df19ccaa41101339",
       "name": "HashiCorp Vault",
-      "version": "2.0.2",
+      "version": "2.2.2",
       "purl": "pkg:github/hashicorp/vault",
       "cpe": "cpe:2.3:a:hashicorp:vault:0.1.0:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -1871,7 +1871,7 @@
           "primitive": "signature"
         }
       },
-      "description": "Vault Enterprise 2.0.0+ adds experimental PQC signature support for both ML-DSA and SLH-DSA in the Transit secrets engine (2.0.1 switched to Trail of Bits libraries for the PQC signature implementation and fixed ML-DSA/SLH-DSA key-from-storage bugs). ML-DSA sign/verify available since 1.19. Community edition no PQC.",
+      "description": "Vault 2.2.0+ (2026-10-15) adds post-quantum signature support with ML-DSA keys in the PKI secrets engine. Vault Enterprise 2.0.0+ adds experimental PQC signature support for both ML-DSA and SLH-DSA in the Transit secrets engine (2.0.1 switched to Trail of Bits libraries for the PQC signature implementation and fixed ML-DSA/SLH-DSA key-from-storage bugs). ML-DSA sign/verify available since 1.19.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -3333,6 +3333,48 @@
         {
           "name": "pqctoday:fips_validated",
           "value": "Yes (Trusted) (classical algorithms only; PQC not in FIPS scope)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "75"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "1fe56619f6660953",
+      "name": "SonicWall NSa / TZ (SonicOS)",
+      "version": "8.2.2-8015",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "The cited SonicOS/X 7 IPsec VPN documentation (About Suite B Cryptography) states that SonicOS/X supports Suite B cryptography and lists AES with key sizes of 128 to 256 bits, ECDSA digital signatures, ECDH key agreement and SHA-2 message digests (SHA256, SHA384, SHA512). The page does not mention post-quantum algorithms, and neither does the SonicOS 8 release-notes document that the row cites for its version.",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://www.sonicwall.com/support/technical-documentation/docs/sonicos-7-0-0-0-ipsec_vpn/Content/ipsec-vpn-types-vpn-security-about-suite-b.htm/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "sonicwall-sonicos"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Security Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Yes (FIPS 140-3 CMVP #4995 and #5252 SonicWall NSa, Active) (classical algorithms only; PQC not in FIPS scope)"
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -5313,7 +5355,7 @@
           "primitive": "kem"
         }
       },
-      "description": "Deploys X25519MLKEM768 post-quantum hybrid key agreement across Cloudflare's edge network (default in major browsers since late 2024); ML-DSA (evaluating ML-DSA-44) is not yet deployed, only under evaluation. Supported via Cloudflare's fork of Go, OpenSSL 3.5.0+, Node.js, BoringSSL, GnuTLS, rustls, and NGINX. Cloudflare is becoming a certificate authority that will issue Merkle Tree Certificates (MTCs) for post-quantum website authentication, at no cost, targeting early 2027 for inclusion in Chrome's Quantum-resistant Root Store; in an earlier experiment with Chrome it served MTCs to 50% of Chrome Beta 146.",
+      "description": "Deploys X25519MLKEM768 post-quantum hybrid key agreement across Cloudflare's edge network (default in major browsers since late 2024); ML-DSA (evaluating ML-DSA-44) is not yet deployed, only under evaluation. Supported via Cloudflare's fork of Go, OpenSSL 3.5.0+, Node.js, BoringSSL, GnuTLS, rustls, and NGINX. Under Project Quantum Leap, Cloudflare plans to be ready to issue Merkle Tree Certificates (MTCs) in Q1 2027 and become fully post-quantum in 2027 (at no cost, targeting inclusion in Chrome's Quantum-resistant Root Store; in an earlier experiment with Chrome it served MTCs to 50% of Chrome Beta 146).",
       "externalReferences": [
         {
           "type": "website",
@@ -7398,7 +7440,7 @@
           "primitive": "other"
         }
       },
-      "description": "Ericsson notes 3GPP's expectation to standardize NIST's post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA) as a future replacement for RSA/ECC in 5G Core, as PQC migration moves from research into implementation and deployment.",
+      "description": "Ericsson notes 3GPP's expectation to standardize NIST's post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA) as a future replacement for RSA/ECC in 5G Core, as PQC migration moves from research into implementation and deployment. On 2026-12-21, Ericsson and Telefónica Germany announced a proof of concept demonstrating interoperable quantum-safe 5G roaming.",
       "externalReferences": [
         {
           "type": "website",
@@ -11451,11 +11493,11 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
-          "parameterSetIdentifier": "Falcon",
+          "parameterSetIdentifier": "ML-DSA, Falcon",
           "primitive": "signature"
         }
       },
-      "description": "On 2026-04-27 the Solana Foundation confirmed core teams (Anza and Jump's Firedancer) independently selected Falcon as the network's post-quantum signature scheme (compact signatures), with early implementations already on GitHub. A phased three-step roadmap was published: (1) continue research/evaluate Falcon, (2) adopt PQC for new wallets when quantum becomes a credible threat, (3) migrate existing wallets. Blueshift's Winternitz (WOTS) Vault has been live on mainnet >2 years and was cited by Google Quantum AI as a leading shipped quantum-resistant primitive.",
+      "description": "On 2026-04-27 the Solana Foundation confirmed core teams (Anza and Jump's Firedancer) independently selected Falcon as the network's post-quantum signature scheme (compact signatures), with early implementations already on GitHub. A phased three-step roadmap was published: (1) continue research/evaluate Falcon, (2) adopt PQC for new wallets when quantum becomes a credible threat, (3) migrate existing wallets. Blueshift's Winternitz (WOTS) Vault has been live on mainnet >2 years and was cited by Google Quantum AI as a leading shipped quantum-resistant primitive. A public key-registry program (December 2026) lets a wallet register backup post-quantum keys in advance; it is an unaudited demo with no fixed program ID. SIMD-0759, an early proposal with status Idea, would add ML-DSA-44 transaction signers.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -38699,7 +38741,7 @@
         },
         {
           "name": "pqctoday:layer",
-          "value": ""
+          "value": "AppServers"
         },
         {
           "name": "pqctoday:fips_validated",
@@ -40423,8 +40465,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "820caa49c4eb7447",
+      "bom-ref": "105d369abb4f229e",
       "name": "Renesas RA FSP MCUboot Port",
+      "version": "6.7.0",
       "manufacturer": {
         "name": "Renesas Electronics Corporation"
       },
@@ -40467,8 +40510,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "c0c58967ab5aadbf",
+      "bom-ref": "8108fb8ae1057bb8",
       "name": "Moodle LMS",
+      "version": "5.3.2",
       "manufacturer": {
         "name": "Moodle Pty Ltd"
       },
@@ -42766,7 +42810,7 @@
         },
         {
           "name": "pqctoday:layer",
-          "value": ""
+          "value": "Hardware"
         },
         {
           "name": "pqctoday:fips_validated",
@@ -44296,6 +44340,205 @@
         {
           "name": "pqctoday:fips_validated",
           "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "fe16605e62fde2d2",
+      "name": "Intel Multi-Buffer Crypto for IPsec",
+      "manufacturer": {
+        "name": "Intel Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Intel-Multi-Buffer-Crypto-for-IPsec"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "9adbfaca6cb04b4b",
+      "name": "NVIDIA Vera PSC Cryptographic Module",
+      "manufacturer": {
+        "name": "Nvidia Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "The module supports LMS signature verification (stateful hash-based signatures) as an approved algorithm under FIPS 140-3. It is a hardware-only bootloader performing ECDSA and LMS signature verification of the First Mutable Code (FMC) in the NVIDIA Vera CPU's PSC security sub-system secure-boot sequence.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "NVIDIA-Vera-PSC-Cryptographic-Module"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 Level 1 overall, Active, certificate #5600 (physical security Level 2; sunset 11/22/2031)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "b4cb764cce80bbbe",
+      "name": "PS5037-E37T",
+      "version": "PS5037-E37T Module V1.00",
+      "manufacturer": {
+        "name": "Phison Electronics Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "PS5037-E37T"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No FIPS 140 module validation stated; CAVP algorithm validation A9269 (first validated 11/18/2026)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "4f3810a4d505e602",
+      "name": "WDC SoC10B RoT PQC Cryptographic Library",
+      "manufacturer": {
+        "name": "Western Digital Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "The library implements FIPS 204 (ML-DSA) and SP 800-56Ar3 (KAS-ECC-SSC) algorithms. It is a firmware hybrid solution with hardware acceleration (ROM w/ HW acceleration) running on a RISC-V ELX21S architecture, validated under the CMVP/CAVP program.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "WDC-SoC10B-RoT-PQC-Cryptographic-Library"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No FIPS 140 module validation stated; CAVP algorithm validation A9292 (first validated 12/1/2026)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "32409d77f4bea4bf",
+      "name": "INTEGRITY Crypto Library (ICL)",
+      "version": "1.2",
+      "manufacturer": {
+        "name": "Green Hills Software"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "INTEGRITY-Crypto-Library-ICL"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No FIPS 140 module validation stated; CAVP algorithm validation A9297 (first validated 12/8/2026)"
         },
         {
           "name": "pqctoday:algorithm_source",

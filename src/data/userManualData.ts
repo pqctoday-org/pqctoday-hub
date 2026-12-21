@@ -578,7 +578,7 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
       {
         heading: 'After You Finish',
-        body: 'The completion screen offers View my risk report, Retake and, on the Fast track, a Continue button for the remaining questions. Your industry and country answers also feed the For You view on the Compliance page and the context line on the Command Center.',
+        body: 'Your report opens straight away. A Fast track report also offers the full track, which asks the remaining questions. To change an answer, go back to the assessment, edit it and generate the report again. Your industry and country answers also feed the For You view on the Compliance page and the context line on the Command Center.',
       },
     ],
     tips: [

@@ -934,9 +934,14 @@ export function BuildingPanel({
                   For your role ({rolePrompt.roleLabel}):{' '}
                 </span>
                 {rolePrompt.decision}{' '}
-                <Link to="/learn" className="font-semibold text-primary hover:underline">
+                {/* eslint-disable-next-line no-restricted-syntax -- inline text button opening global role switcher */}
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('pqc:open-role-switcher'))}
+                  className="font-semibold text-primary hover:underline"
+                >
                   Change role
-                </Link>
+                </button>
               </div>
             )}
             {tower ? (
@@ -1884,7 +1889,7 @@ export function TourCard({
 }) {
   return (
     <div
-      className="glass-panel absolute bottom-3 left-1/2 z-40 w-[min(560px,94vw)] -translate-x-1/2 p-3"
+      className="glass-panel absolute bottom-3 left-1/2 z-40 w-[min(560px,calc(100%-1.5rem))] -translate-x-1/2 p-3 max-md:bottom-[calc(var(--mobile-nav-height,64px)+0.75rem)]"
       role="region"
       aria-label="Critical threats tour"
     >

@@ -32,6 +32,9 @@ export const AssessmentProfileSummary = ({
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <ProfileField label="Industry" value={profile.industry} />
         <ProfileField label="Country" value={profile.country || 'Not specified'} />
+        {!!profile.additionalCountries?.length && (
+          <ProfileField label="Also regulated in" value={profile.additionalCountries.join(', ')} />
+        )}
         <ProfileField
           label="Algorithms"
           value={

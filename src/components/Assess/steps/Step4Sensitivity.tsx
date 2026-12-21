@@ -30,6 +30,9 @@ const Step4Sensitivity = ({ hideHeading = false, hideHints = false }: EmbeddedSt
     sensitivityUnknown,
     setSensitivityUnknown,
     industry,
+    assessmentMode,
+    dataRetention,
+    toggleDataRetention,
   } = useAssessmentStore()
 
   const persona = usePersonaStore((s) => s.selectedPersona)
@@ -188,6 +191,48 @@ const Step4Sensitivity = ({ hideHeading = false, hideHints = false }: EmbeddedSt
           </div>
         </div>
       </div>
+      {assessmentMode === 'quick' && (
+        <div className="rounded-xl border border-border bg-card p-3.5 space-y-2">
+          <p className="type-eyebrow font-mono text-muted-foreground">Shelf life (optional)</p>
+          <p className="type-small text-muted-foreground">
+            How long must your most sensitive records stay confidential?
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                { id: '1-5y', label: '1–5 years' },
+                { id: '5-10y', label: '5–10 years' },
+                { id: '10-25y', label: '10–25 years' },
+                { id: '25-plus', label: '25+ years' },
+              ] as const
+            ).map((opt) => {
+              const selected = dataRetention.includes(opt.id)
+              return (
+                <Button
+                  key={opt.id}
+                  type="button"
+                  variant={selected ? 'secondary' : 'outline'}
+                  size="sm"
+                  aria-pressed={selected}
+                  onClick={() => {
+                    // One answer: picking another period replaces the previous one.
+                    for (const other of dataRetention) {
+                      if (other !== opt.id) toggleDataRetention(other)
+                    }
+                    toggleDataRetention(opt.id)
+                  }}
+                  className={clsx(
+                    'min-h-touch type-small',
+                    selected && 'border-primary text-primary font-semibold'
+                  )}
+                >
+                  {opt.label}
+                </Button>
+              )
+            })}
+          </div>
+        </div>
+      )}
       <div className="flex justify-end">
         {inRouter ? (
           <Link

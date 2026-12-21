@@ -304,7 +304,23 @@ export function useSuggestions(): RankedSuggestion[] {
       role: persona ? { id: persona, label: PERSONAS[persona].label } : null,
       euBank,
     }
-    return rankSuggestions(state)
+    const ranked = rankSuggestions(state)
+    if (pathname.startsWith('/simulation')) {
+      const simPrompt = 'What should I prioritize in this migration simulation phase?'
+      if (!askedQuestions.includes(simPrompt) && !ranked.some((s) => s.question === simPrompt)) {
+        return [
+          {
+            question: simPrompt,
+            label: 'Simulation phase',
+            why: 'You are in the migration simulation — ask what to prioritize in this phase.',
+            rule: 6 as const,
+            basedOn: 'current page, Migration Simulation',
+          },
+          ...ranked,
+        ].slice(0, 5)
+      }
+    }
+    return ranked
   }, [
     euBank,
     now,

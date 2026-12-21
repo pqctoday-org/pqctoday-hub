@@ -17,7 +17,7 @@ export const content: ModuleContent = {
   moduleId: 'arch-quantum-impact',
   version: '1.1.0',
   lastReviewed: '2026-08-18',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-21',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Sampled at 0,1,3,5: FIPS 203 (the ML-KEM ciphertext sizes this module quotes),
@@ -39,7 +39,7 @@ export const content: ModuleContent = {
     getStandard('CISA-Bad-Practices-PQC-2025'),
     getStandard('COMMON-CRITERIA'),
     getStandard('RFC 9334'),
-    getStandard('draft-elekula-rats-pqc-attestation-00'),
+    getStandard('draft-elekula-rats-pqc-attestation-01'),
     getStandard('NIST CSWP 39'),
     getStandard('ETSI TR 103 619'),
     getStandard('EO-2026-06-22-Securing-the-Nation'),

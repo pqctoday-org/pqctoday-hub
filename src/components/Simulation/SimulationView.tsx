@@ -3812,7 +3812,7 @@ export function SimulationView() {
           appearing once row 1's content happens to overflow. */}
         <header
           aria-label="Simulation console"
-          className="flex shrink-0 flex-wrap items-center gap-3 bg-foreground px-4 py-2 text-background"
+          className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-card px-4 py-2 text-card-foreground"
         >
           <div className="flex shrink-0 items-center gap-2">
             <BrandLogo variant="emblem" size={60} />
@@ -3820,14 +3820,14 @@ export function SimulationView() {
               <div className="whitespace-nowrap type-body font-extrabold">PQC Today Sim</div>
               {/* 2026-08-02 — subtitle + framework attribution merged into one line
                 (was 2 lines); the version stays a real link, just compacted. */}
-              <div className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
+              <div className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
                 Migration Sim ·{' '}
                 <a
                   href={FRAMEWORK_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   title={`${FRAMEWORK_NAME} ${FRAMEWORK_VERSION} — ${FRAMEWORK_AUTHOR} (${FRAMEWORK_LICENSE})`}
-                  className="underline decoration-dotted underline-offset-2 hover:text-background/80"
+                  className="underline decoration-dotted underline-offset-2 hover:text-muted-foreground"
                 >
                   {FRAMEWORK_VERSION} ↗
                 </a>
@@ -3844,9 +3844,9 @@ export function SimulationView() {
             <div
               title={profileTitle}
               aria-label={`Profile: ${sizeOpt.label}, ${assessJurisdiction?.displayName ?? country}, ${sectorOpt.label}. ${ownAssessment ? 'From your assessment.' : 'Sample data, not your organisation.'}`}
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-background/20 bg-background/10 py-1.5 pl-3 pr-1.5"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted/40 py-1.5 pl-3 pr-1.5"
             >
-              <span className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
+              <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
                 Profile
               </span>
               {/* Executive journey remediation D3: say on every board screen whether
@@ -3854,12 +3854,12 @@ export function SimulationView() {
               <span data-testid="sim-data-source">
                 <TagChip>{ownAssessment ? 'Your assessment' : 'Sample data'}</TagChip>
               </span>
-              <span className="flex flex-wrap items-center gap-1.5 type-small font-bold text-background">
+              <span className="flex flex-wrap items-center gap-1.5 type-small font-bold text-foreground">
                 {sizeOpt.label}
-                <span className="text-background/30">·</span>
+                <span className="text-muted-foreground">·</span>
                 {assessJurisdiction?.displayName ?? country}
                 <MandateBadge country={country} />
-                <span className="text-background/30">·</span>
+                <span className="text-muted-foreground">·</span>
                 {sectorOpt.label}
                 <PlanningBadge
                   label="est."
@@ -3871,7 +3871,7 @@ export function SimulationView() {
                   // this header's own already-proven-readable palette (matches
                   // the sibling "Profile"/dial pill styling) rather than the
                   // badge's own light-on-dark defaults.
-                  className="border-background/40 bg-background/10 text-background decoration-background/60 hover:bg-background/20"
+                  className="border-border bg-muted/40 text-foreground decoration-muted-foreground hover:bg-muted"
                 />
               </span>
               <Link
@@ -3879,7 +3879,7 @@ export function SimulationView() {
                 onClick={() => markSimResume()}
                 title="Change your organization profile in the assessment"
                 aria-label="Change organization profile in the assessment"
-                className="grid size-touch shrink-0 place-items-center rounded-full text-background/70 hover:bg-background/20 hover:text-background"
+                className="grid size-touch shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <Pencil size={13} aria-hidden="true" />
               </Link>
@@ -3890,7 +3890,7 @@ export function SimulationView() {
                   title="Open your assessment report"
                   aria-label="Open your assessment report"
                   data-testid="sim-header-report-link"
-                  className="grid size-touch shrink-0 place-items-center rounded-full text-background/70 hover:bg-background/20 hover:text-background"
+                  className="grid size-touch shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <FileText size={13} aria-hidden="true" />
                 </Link>
@@ -3905,7 +3905,7 @@ export function SimulationView() {
                   size="sm"
                   onClick={leaveSample}
                   data-testid="sim-unload-sample"
-                  className="min-h-touch rounded-full px-2.5 font-mono text-sim-micro font-bold uppercase text-background/80 hover:bg-background/20 hover:text-background"
+                  className="min-h-touch rounded-full px-2.5 font-mono text-sim-micro font-bold uppercase text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   Leave sample
                 </Button>
@@ -4019,13 +4019,13 @@ export function SimulationView() {
             row. Folded into the header row itself (sized to the logo's own
             height) rather than a separate full-width ribbon below. Full
             explanatory sub-text lives in each segment's title tooltip. */}
-          <div className="flex items-stretch divide-x divide-background/15 overflow-hidden rounded-lg border border-background/20 bg-background/5">
+          <div className="flex items-stretch divide-x divide-border overflow-hidden rounded-lg border border-border bg-muted/40">
             {!suppressWinUI && (
               <div data-sim-kpi="maturity" className="flex flex-col gap-px px-2.5 py-1.5 text-left">
-                <span className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
+                <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
                   Maturity
                 </span>
-                <span className="flex items-center gap-1.5 type-small font-bold text-background">
+                <span className="flex items-center gap-1.5 type-small font-bold text-foreground">
                   {/* a11y (2026-08-24): text-success measured 2.96:1 against this
                       header's pale/dark pill in light theme (a fixed --success
                       value can't clear AA against BOTH the near-white bar dark
@@ -4051,19 +4051,19 @@ export function SimulationView() {
               }
               className="flex flex-col gap-px px-2.5 py-1.5 text-left"
             >
-              <span className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
+              <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
                 Gov L2
               </span>
               {/* a11y (2026-08-24): same text-success contrast issue as Maturity
                   above — this figure isn't state-conditional (always the
                   milestone count), so it just moves to the header's own
                   guaranteed-readable text color rather than gaining a dot. */}
-              <span className="type-small font-bold text-background">
+              <span className="type-small font-bold text-foreground">
                 {scoreboard.milestone.cleared}/{scoreboard.milestone.total}
               </span>
             </div>
             <div className="flex flex-col gap-px px-2.5 py-1.5 text-left">
-              <span className="type-eyebrow flex items-center gap-1 font-mono text-sim-micro font-bold text-background/70">
+              <span className="type-eyebrow flex items-center gap-1 font-mono text-sim-micro font-bold text-muted-foreground">
                 Q-Day
                 {/* The horizon is a SOFT figure and must carry a PlanningBadge, like
                     the sector shelf-life above. It regressed to a bare `title` on the
@@ -4087,10 +4087,10 @@ export function SimulationView() {
                     ' Mosca: migrate when shelf life (X) + migration time (Y) exceeds the time remaining (Z).'
                   }
                   // a11y: same fix as the shelf-life badge above.
-                  className="border-background/40 bg-background/10 text-background decoration-background/60 hover:bg-background/20"
+                  className="border-border bg-muted/40 text-foreground decoration-muted-foreground hover:bg-muted"
                 />
               </span>
-              <span className="flex items-center gap-1.5 type-small font-bold text-background">
+              <span className="flex items-center gap-1.5 type-small font-bold text-foreground">
                 {/* a11y (2026-08-24): text-destructive measured 2.3:1 here — the
                     token is tuned for the app's dark content areas, not this
                     header's pale pill. "At risk" now reads via a real dot
@@ -4109,11 +4109,11 @@ export function SimulationView() {
               title={`Illustrative game funds — ${availableBudgetM} available (earned ${budgetSecured}, spent ${spentBudgetM}, target ${budgetTarget}). Game units are not currency and do not represent programme funding.`}
               className="flex flex-col gap-px px-2.5 py-1.5 text-left"
             >
-              <span className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
+              <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
                 Game funds
               </span>
               {/* a11y (2026-08-24): same text-success contrast fix as Maturity. */}
-              <span className="flex items-center gap-1.5 type-small font-bold text-background">
+              <span className="flex items-center gap-1.5 type-small font-bold text-foreground">
                 {availableBudgetM > 0 && (
                   <span
                     className="h-1.5 w-1.5 shrink-0 rounded-full bg-success"
@@ -4148,7 +4148,7 @@ export function SimulationView() {
                 onClick={() => setPlayModalOpen(true)}
                 disabled={autoRunPlayer.running}
                 title="Start a different path instead of resuming"
-                className="h-auto rounded-md px-1.5 font-mono text-sim-micro text-background/60 hover:text-background hover:underline"
+                className="h-auto rounded-md px-1.5 font-mono text-sim-micro text-muted-foreground hover:text-foreground hover:underline"
               >
                 ↻ start a different path
               </Button>
@@ -4214,7 +4214,7 @@ export function SimulationView() {
             variant="ghost"
             onClick={commitPlan}
             title="Save this run as a draft roadmap in the Command Center"
-            className="h-auto rounded-md border border-background/30 px-2.5 py-1.5 font-mono text-sim-chip font-bold text-background hover:bg-background/10"
+            className="h-auto rounded-md border border-border px-2.5 py-1.5 font-mono text-sim-chip font-bold text-foreground hover:bg-muted"
           >
             Commit plan
           </Button>
@@ -4240,7 +4240,7 @@ export function SimulationView() {
             }}
             title="Exit to hub — leave the simulation and return to the hub"
             aria-label="Exit to hub"
-            className="grid min-h-touch min-w-touch place-items-center rounded-md border border-background/30 px-2.5 py-1.5 text-background hover:bg-background/10"
+            className="grid min-h-touch min-w-touch place-items-center rounded-md border border-border px-2.5 py-1.5 text-foreground hover:bg-muted"
           >
             ←
           </Button>

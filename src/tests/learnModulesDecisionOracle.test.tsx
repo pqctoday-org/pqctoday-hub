@@ -6,11 +6,9 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { MANIFESTS } from '@/components/PKILearning/manifest/registry'
 import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
-import { CryptoTamperExercise } from '@/components/shared/CryptoTamperExercise'
 import { PolicyScopeExercise } from '@/components/shared/PolicyScopeExercise'
 import { MODULE_CAPABILITY_CHECKLISTS } from '@/data/moduleCapabilityChecklists'
 import { MODULE_DECISION_SCENARIOS, evaluatePolicyScope } from '@/data/moduleDecisionScenarios'
-import { runTamperSample } from '@/utils/cryptoTamperVerifier'
 
 const RECEIPT_OUTPUT_PATH = resolve(
   process.cwd(),
@@ -63,47 +61,35 @@ describe('Learn Modules (+ Quiz) Tailored Failure, Recovery & Policy Decision Or
     expect(seenArtifacts.size).toBe(allModuleIds.length)
   })
 
-  it('renders tailored domain scenario copy in CryptoTamperExercise and PolicyScopeExercise without generic placeholder text', () => {
+  it('renders tailored domain scenario copy in PolicyScopeExercise without generic placeholder text', () => {
     const { unmount } = render(
       <div>
-        <CryptoTamperExercise moduleId="tls-basics" />
         <PolicyScopeExercise moduleId="tls-basics" />
       </div>
     )
     expect(
       screen.getAllByText(/TLS 1\.3 X25519MLKEM768 KeyShare Encapsulation/i).length
-    ).toBeGreaterThanOrEqual(2)
+    ).toBeGreaterThanOrEqual(1)
     expect(screen.queryByText(/Your workbench artifacts stay separate/i)).toBeNull()
 
-    const reveal = screen.getByRole('button', { name: /Compare your prediction/i })
+    fireEvent.click(screen.getByRole('button', { name: /Practice: policy scope/i }))
+    const reveal = screen.getByRole('button', { name: /Compare your reasoning/i })
     expect(reveal).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(reveal)
     expect(reveal).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getAllByText(/Transfer question:/i)).toHaveLength(2)
+    expect(screen.getAllByText(/Transfer question:/i)).toHaveLength(1)
     expect(reveal.closest('[data-fixed-line="expander"]')).toHaveTextContent(
       MODULE_DECISION_SCENARIOS['tls-basics'].transferQuestion.changedAssumptionOutcome
     )
     unmount()
   })
 
-  it('executes real cryptographic tamper/recovery (runTamperSample) and scoped policy/horizon evaluation across all registered modules and writes receipt JSON', async () => {
+  it('runs the scoped policy/horizon evaluation across all registered modules and writes receipt JSON', async () => {
     const receipts: Record<string, unknown>[] = []
 
     for (const moduleId of allModuleIds) {
       const scenario = MODULE_DECISION_SCENARIOS[moduleId]
       const checklist = MODULE_CAPABILITY_CHECKLISTS[moduleId]
-      const operation =
-        scenario.algorithmVariant.operation === 'kem' ? 'encapsulation' : 'signature'
-
-      const cryptoReceipt = await runTamperSample(operation, scenario.algorithmVariant.variant, 0)
-
-      expect(cryptoReceipt.baselineValid).toBe(true)
-      expect(cryptoReceipt.alteredAccepted).toBe(false)
-      expect(cryptoReceipt.restoredValid).toBe(true)
-      if (operation === 'encapsulation') {
-        expect(cryptoReceipt.confirmationRejected).toBe(true)
-      }
-
       const compliantPolicy = evaluatePolicyScope(moduleId, 'compliant')
       expect(compliantPolicy.findings).toHaveLength(0)
 
@@ -125,17 +111,6 @@ describe('Learn Modules (+ Quiz) Tailored Failure, Recovery & Policy Decision Or
         domainTitle: scenario.domainTitle,
         artifactLabel: scenario.artifactLabel,
         roleFocus: checklist.roleFocus,
-        cryptoOracle: {
-          algorithm: cryptoReceipt.algorithm,
-          operation: cryptoReceipt.operation,
-          byteIndex: cryptoReceipt.byteIndex,
-          beforeHex: cryptoReceipt.before.toString(16).padStart(2, '0'),
-          afterHex: cryptoReceipt.after.toString(16).padStart(2, '0'),
-          baselineValid: cryptoReceipt.baselineValid,
-          alteredAccepted: cryptoReceipt.alteredAccepted,
-          restoredValid: cryptoReceipt.restoredValid,
-          confirmationRejected: cryptoReceipt.confirmationRejected ?? null,
-        },
         policyOracle: {
           compliantStatus:
             compliantPolicy.findings.length === 0 ? 'no-contradiction' : 'contradiction',
@@ -159,15 +134,6 @@ describe('Learn Modules (+ Quiz) Tailored Failure, Recovery & Policy Decision Or
             version: '4.214.0',
             generatedAt: new Date().toISOString(),
             totalModulesVerified: receipts.length,
-            allBaselineValid: receipts.every(
-              (r) => (r.cryptoOracle as { baselineValid: boolean }).baselineValid === true
-            ),
-            allAlteredRejected: receipts.every(
-              (r) => (r.cryptoOracle as { alteredAccepted: boolean }).alteredAccepted === false
-            ),
-            allRestoredValid: receipts.every(
-              (r) => (r.cryptoOracle as { restoredValid: boolean }).restoredValid === true
-            ),
             receipts,
           },
           null,

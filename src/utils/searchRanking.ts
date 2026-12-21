@@ -133,7 +133,11 @@ export function formatSearchSnippet(content: string, maxLength = 120): string {
   while (LEADING_METADATA_HEADER_RE.test(cleaned)) {
     cleaned = cleaned.replace(LEADING_METADATA_HEADER_RE, '')
   }
-  return cleaned.replace(/\s+/g, ' ').trim().slice(0, maxLength)
+  return cleaned
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength)
 }
 
 /**

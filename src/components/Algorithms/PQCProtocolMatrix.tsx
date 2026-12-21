@@ -759,12 +759,21 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
         // "SSL 3.0" must find the deprecated row and its migration target rather
         // than "no protocols match".
         if (row.historical && !showHistorical && !search) return false
-        if (
-          search &&
-          !row.name.toLowerCase().includes(search) &&
-          !row.description.toLowerCase().includes(search)
-        ) {
-          return false
+        if (search) {
+          const refTexts = [
+            ...row.latestRelease.map((d) => `${d.id} ${d.title}`),
+            ...row.latestDraft.map((d) => `${d.id} ${d.title}`),
+            ...(row.dimensions.pureKem.refs ?? []).map((r) => `${r.id} ${r.title ?? ''}`),
+            ...(row.dimensions.hybridKem.refs ?? []).map((r) => `${r.id} ${r.title ?? ''}`),
+            ...(row.dimensions.pureSig.refs ?? []).map((r) => `${r.id} ${r.title ?? ''}`),
+            ...(row.dimensions.hybridSig.refs ?? []).map((r) => `${r.id} ${r.title ?? ''}`),
+          ]
+          const matchesText =
+            row.id.toLowerCase().includes(search) ||
+            row.name.toLowerCase().includes(search) ||
+            row.description.toLowerCase().includes(search) ||
+            refTexts.some((t) => t.toLowerCase().includes(search))
+          if (!matchesText) return false
         }
         if (!passesStatusFilter(row, status)) return false
         if (!passesAvailabilityFilter(row, availability)) return false

@@ -83,7 +83,7 @@ export function routeNeedsCrossOriginIsolation(pathname: string): boolean {
  * its Visual tab (`MODULE_VIDEOS`). Document navigations to these Learn lessons
  * omit `Cross-Origin-Embedder-Policy` so the YouTube iframe loads in Safari,
  * Firefox, and Chrome without COEP blocking, while every other route (including
- * `/learn/entropy-randomness` and `/playground`) keeps COEP enabled.
+ * `/learn/qkd` and `/playground`) keeps COEP enabled.
  */
 export function routeEmbedsCrossOriginVideo(pathname: string): boolean {
   const m = /^\/learn\/([^/]+)\/?$/.exec(pathname)

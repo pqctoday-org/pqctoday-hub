@@ -52,7 +52,7 @@ export interface MyWorkPanelProps {
 
 const TYPE_LABEL: Record<MyWorkItem['type'], string> = {
   comment: 'Comment',
-  'technical-artifact': 'Technical artifact',
+  'technical-artifact': 'Technical run record',
   'business-artifact': 'Business artifact',
   draft: 'Draft',
   'saved-answer': 'Saved answer',
@@ -104,14 +104,21 @@ export function MyWorkPanel({
   const workspaceSummary = useMemo(() => {
     const entries = Object.entries(modules).filter(([id]) => Boolean(MODULE_CATALOG[id]))
     const completed = entries.filter(([, m]) => m?.status === 'completed').length
-    const inProgress = entries.filter(([, m]) => m?.status === 'in-progress').length
+    const inProgressList = entries
+      .filter(([, m]) => m?.status === 'in-progress')
+      .map(([id, m]) => ({
+        id,
+        title: MODULE_CATALOG[id]?.title ?? id,
+        completedSteps: m?.completedSteps?.length ?? 0,
+      }))
     const plannedProducts = Object.values(migrateChoice).reduce(
       (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
       0
     )
     return {
       completed,
-      inProgress,
+      inProgress: inProgressList.length,
+      inProgressList,
       plannedAreas: migratePlan.length,
       plannedProducts,
     }
@@ -488,6 +495,39 @@ export function MyWorkPanel({
           </StoryButton>
         </div>
       </div>
+
+      {workspaceSummary.inProgressList.length > 0 && (
+        <div
+          data-testid="my-work-in-progress-lessons"
+          className="border-b border-border py-4 space-y-2.5"
+        >
+          <Eyebrow>Resume in-progress lessons</Eyebrow>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {workspaceSummary.inProgressList.map((mod) => (
+              <div
+                key={mod.id}
+                className="flex items-center justify-between gap-3 rounded-[6px] border border-border bg-card px-3 py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-foreground">{mod.title}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {mod.completedSteps > 0
+                      ? `${mod.completedSteps} step${mod.completedSteps === 1 ? '' : 's'} completed`
+                      : 'Started'}
+                  </p>
+                </div>
+                <StoryButton
+                  variant="secondary"
+                  onClick={() => open(`/learn/${mod.id}`)}
+                  className="shrink-0 text-xs"
+                >
+                  Resume →
+                </StoryButton>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {(primaryObjective || latestTurn) && (
         <div className="grid grid-cols-1 gap-6 border-b border-border py-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">

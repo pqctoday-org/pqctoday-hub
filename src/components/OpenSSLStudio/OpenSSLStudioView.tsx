@@ -411,13 +411,8 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
           </div>
         )}
 
-        <div
-          className={clsx(
-            !embedded &&
-              'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-0 lg:divide-x lg:divide-border'
-          )}
-        >
-          <div className={clsx('min-w-0', !embedded && 'lg:pr-6')}>
+        <div className={clsx(!embedded && 'flex flex-col gap-6')}>
+          <div className="min-w-0">
             <PageTabBar
               tabs={STUDIO_TAB_LABELS}
               value={studioTab}
@@ -715,12 +710,9 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
             )}
           </div>
           {!embedded && (
-            <aside
-              aria-label="Tool guidance and limits"
-              className="min-w-0 lg:pl-6 lg:sticky lg:top-20 self-start"
-            >
+            <aside aria-label="Tool guidance and limits" className="min-w-0">
               <LearningFrame
-                layout="stack"
+                layout="grid"
                 shows={getPlaygroundCapabilityChecklist('openssl-studio').whatCheckEstablishes}
                 limits={getPlaygroundCapabilityChecklist('openssl-studio').sandboxLimitation}
                 withYourTools={

@@ -118,7 +118,9 @@ describe('MigrationWorkbench (integration)', () => {
     // The plan's summary is on the Plan tab
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
     expect(screen.getByText(/Planning coverage, not readiness/)).toBeInTheDocument()
-    expect(screen.getByText(/^0% have a catalog example selected/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/0 of 1 planned assets have a catalog example selected \(0%/)
+    ).toBeInTheDocument()
     expect(screen.getByText(`1 / ${REPLACE_ASSETS.length}`)).toBeInTheDocument()
     expect(useMigrateSelectionStore.getState().plan).toContain('tls')
   })
@@ -523,6 +525,20 @@ describe('MigrationWorkbench (integration)', () => {
         unmount()
         renderStandaloneAt(reloaded)
         expect(tableRow(withoutTlsDefault.productId)).toBeNull()
+      })
+
+      it('a certificate scheme writes ?scheme=, survives a reload and clears again', () => {
+        const pill = () => screen.getByRole('button', { name: /^FIPS 140-3/ })
+        const { unmount } = renderStandaloneAt('/migrate')
+        fireEvent.click(pill())
+        expect(search()).toContain('scheme=fips140-3')
+        const reloaded = `/migrate${search()}`
+        unmount()
+        renderStandaloneAt(reloaded)
+        expect(pill()).toHaveAttribute('aria-pressed', 'true')
+        fireEvent.click(pill())
+        expect(search()).not.toContain('scheme=')
+        expect(pill()).toHaveAttribute('aria-pressed', 'false')
       })
 
       it('typing with a link active drops the link params and writes ?rq= in one go', () => {

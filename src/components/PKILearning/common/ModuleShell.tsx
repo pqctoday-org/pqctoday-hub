@@ -390,11 +390,6 @@ function WorkshopStepperBody({
   )
 }
 
-const CryptoTamperExercise = lazy(() =>
-  import('@/components/shared/CryptoTamperExercise').then((m) => ({
-    default: m.CryptoTamperExercise,
-  }))
-)
 const PolicyScopeExercise = lazy(() =>
   import('@/components/shared/PolicyScopeExercise').then((m) => ({
     default: m.PolicyScopeExercise,
@@ -883,7 +878,6 @@ export const ModuleShell = ({
     <div className="space-y-6">
       {primaryWorkshopBody}
       <Suspense fallback={null}>
-        <CryptoTamperExercise moduleId={manifest.id} />
         <PolicyScopeExercise moduleId={manifest.id} />
       </Suspense>
     </div>

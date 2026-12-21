@@ -1,0 +1,53 @@
+[
+  {
+    "platform_name": "OpenWay Riva",
+    "category": "Smart Metering Systems",
+    "product_name": "OpenWay Riva",
+    "product_brief": "Itron's OpenWay Riva is an end-to-end secure IoT solution for utilities and smart cities, providing multi-service IPv6 network with layered security controls.",
+    "pqc_support": "Unknown",
+    "pqc_capability_description": "Unknown",
+    "pqc_migration_priority": "Medium",
+    "crypto_primitives": "AES (network-layer and link-layer encryption), ECC 256-bit (asymmetric signing keys via HSM), IEEE 802.15.4g / IEEE 1901.2 link-layer encryption, IPsec with AES (WAN)",
+    "key_management_model": "HSM-backed key management via Itron Security Manager (ISM); HSM generates and secures asymmetric signing keys (ECC, 256-bit); ISM manages key exchanges and security state for endpoints and repeaters",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "IoT-based multi-service IPv6 field area network with dedicated security chip on each router motherboard, HSM for key management, and centralized AAA server",
+    "infrastructure_layer": "Hardware, Network, Application, Security Stack",
+    "license_type": "Commercial",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Smart metering infrastructure, field area routers, smart meters, water/gas/electricity distribution systems",
+    "target_industries": "Utilities (electricity, gas, water), Smart Cities",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Security validation and vulnerability testing including penetration testing of headend, field area routers, and meters; bench tests of physical attacks, port scanning, and system-wide penetration attempts; independent third-party testing by external organizations",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Entropy source with true randomization provided by dedicated security chip on each router motherboard",
+    "constrained_device_&_iot_suitability": "Designed for low-cost constrained nodes; supports IoT devices through standards-compliant distributed computing platform; multi-service IPv6 FAN architecture",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "Crypto Primitives": "Generates and secures asymmetric signing (command and revocation) keys (ECC, 256-bit)"
+    },
+    "withheld_no_excerpt": [
+      "Signature Schemes",
+      "Authoritative Source URL"
+    ],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "local",
+      "generated_at": "2026-12-21"
+    }
+  }
+]

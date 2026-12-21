@@ -32,6 +32,7 @@ export interface AssessmentData {
   assessmentMode: AssessmentMode | null
   industry: string
   country: string
+  additionalCountries?: string[]
   currentCrypto: string[]
   currentCryptoCategories: string[]
   cryptoUnknown: boolean

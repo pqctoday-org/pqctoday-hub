@@ -47,6 +47,18 @@ export interface PreparedAnswer {
 const filled = (s: string | null | undefined): s is string =>
   typeof s === 'string' && s.trim().length > 0
 
+/** Scrub duplicated "Classical Classical" phrasing and raw internal citation parentheticals `(PAGE:...)` / `(GL:...)`. */
+function sanitizeAssistantCopy(text: string): string {
+  return (
+    text
+      .replace(/\bClassical\s+Classical\b/gi, 'Classical')
+      .replace(/[ \t]*\((?:PAGE|GL|LM|TOOL|BT):[^)]+\)/g, '')
+      // Spaces only: the answer is shown with its line breaks.
+      .replace(/(\S)[ \t]{2,}/g, '$1 ')
+      .trim()
+  )
+}
+
 /** A direct answer needs a value and complete evidence. Otherwise it is not one. */
 export function validDirect(direct: AssistantDirect | undefined): AssistantDirect | null {
   if (!direct || !filled(direct.value)) return null
@@ -63,11 +75,14 @@ function strongGroups(groups: readonly AssistantGroup[] | undefined): AssistantG
 
 export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
   const groups = strongGroups(answer.groups)
-  const passage =
+  const rawPassage =
     (answer as { passage?: PassageBox }).passage &&
     filled((answer as { passage?: PassageBox }).passage?.text)
       ? ((answer as { passage?: PassageBox }).passage as PassageBox)
       : null
+  const passage = rawPassage
+    ? { ...rawPassage, text: sanitizeAssistantCopy(rawPassage.text) }
+    : null
   const common = {
     state: answer.state,
     question: answer.question,
@@ -122,17 +137,23 @@ export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
     choices.length === 0 &&
     (answer.state !== 'name' || Boolean(card && isRevisionTag(card.tag)))
 
+  const rawAnswerText = filled(answer.answerText)
+    ? answer.answerText
+    : nameCard
+      ? COPY.answerName
+      : COPY.answerDefault
   return {
     ...common,
-    answerText: filled(answer.answerText)
-      ? answer.answerText
-      : nameCard
-        ? COPY.answerName
-        : COPY.answerDefault,
-    note,
-    direct,
+    answerText: sanitizeAssistantCopy(rawAnswerText),
+    note: note ? sanitizeAssistantCopy(note) : note,
+    direct: direct ? { ...direct, value: sanitizeAssistantCopy(direct.value) } : null,
     source,
-    nameCard,
+    nameCard: nameCard
+      ? {
+          ...nameCard,
+          extract: nameCard.extract ? sanitizeAssistantCopy(nameCard.extract) : nameCard.extract,
+        }
+      : null,
     choices,
     held,
     downgraded,

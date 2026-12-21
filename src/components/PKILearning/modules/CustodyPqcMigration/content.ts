@@ -10,7 +10,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'custody-pqc-migration',
   version: '1.0.0',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-21',
 
   standards: [
     getStandard('ProjectEleven-Quantum-Threat-Blockchains-2026'),
@@ -41,7 +41,7 @@ export const content: ModuleContent = {
     getStandard('DMTF-DSP0274-SPDM-1.4.1'),
     getStandard('Caliptra-A-Datacenter-System-on-a-Chip-SoC-Root-of-Trust-RoT'),
     getStandard('TCG-EK-Credential-Profile-v2.7'),
-    getStandard('draft-elekula-rats-pqc-attestation-00'),
+    getStandard('draft-elekula-rats-pqc-attestation-01'),
     getStandard('RFC-9964'),
     getStandard('W3C WebAuthn'),
     getStandard('FIDO-Server-Requirements-v2.3-RD'),

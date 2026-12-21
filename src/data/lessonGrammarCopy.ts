@@ -513,9 +513,9 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'digital-assets': {
     decision:
-      'How elliptic-curve public-key exposure differs across Bitcoin, Ethereum, and Solana and what that means for institutional custody risk.',
+      'How elliptic-curve public-key exposure differs across Bitcoin, Ethereum, and Solana, and which post-quantum proposals are not final or not FIPS-compatible.',
     takeaway:
-      'Address reuse and exposed public keys create distinct quantum exposure windows across chains; understand each chain’s signature scheme and custody architecture before setting migration policy.',
+      'Post-quantum proposals for blockchains are not final, and several do not match the FIPS versions of the same algorithms. Check each chain’s status, address reuse and exposed public keys before setting migration policy.',
     nextAction: {
       hubStep: { label: 'Run the Bitcoin Flow playground', href: '/playground/bitcoin-flow' },
       ownToolsStep:
