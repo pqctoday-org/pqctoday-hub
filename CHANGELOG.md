@@ -31,18 +31,24 @@ first time (don't ship dev-speak and reformat later):
 
 ## [4.254.0] - 2026-12-21
 
-Eleven more lessons have a video, Migrate gains five products with NIST certificates, and each section of a lesson shows its title once.
+Eleven more lessons have a video, Migrate gains five products from NIST's lists, and each section of a lesson shows its title once.
 
 ### Added
 
 - **Eleven more lesson videos** [view:/learn] [view:/learn/pqc-business-case] [view:/learn/data-asset-sensitivity] [view:/learn/pqc-grc] [view:/learn/verification-closure] [view:/learn/talking-about-pqc] [view:/learn/code-signing] [view:/learn/crypto-dev-apis] [view:/learn/crypto-mgmt-modernization] [view:/learn/os-pqc] [view:/learn/entropy-randomness] [view:/learn/slh-dsa] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:curious]: PQC Business Case, Data and Asset Sensitivity, PQC GRC, Verification and Closure, Talking About PQC, Code Signing, Crypto Dev APIs, Crypto Management Modernization, OS PQC, Entropy and Randomness, and SLH-DSA now have a Video view next to their posters, 8 to 10 minutes each, with a list of chapters.
+- **Five products from NIST's lists** [view:/migrate] [persona:developer] [persona:architect] [persona:ops] [persona:grc] [persona:cert-engineer]: Intel Multi-Buffer Crypto for IPsec, NVIDIA Vera PSC Cryptographic Module, Phison PS5037-E37T, Western Digital's SoC10B cryptographic library and Green Hills' INTEGRITY Crypto Library. Each says which post-quantum algorithms NIST tested, and whether it has a full FIPS 140 validation or only algorithm tests.
+- **FrodoKEM drafts for certificates and for CMS messages** [view:/library] [view:/algorithms] [persona:developer] [persona:architect] [persona:researcher]: two IETF working group drafts are in the Library and linked from the protocol table.
 
 ### Changed
 
+- **Kerberos now points to the working group's draft** [view:/algorithms] [view:/library] [persona:ops] [persona:architect] [persona:developer]: the IETF group for Kerberos has taken on the work that adds ML-KEM to public-key sign-in. The earlier authors' draft is marked as replaced and links to the new one.
+- **SLH-DSA for JOSE and COSE is approved** [view:/algorithms] [persona:developer] [persona:architect]: the protocol table says the draft is approved but not yet an RFC.
+- **29 product entries checked again** [view:/migrate] [persona:architect] [persona:ops] [persona:grc]: among them SonicWall SonicOS, which now has a planned date for hybrid ML-KEM, HashiCorp Vault's current version, and Google Trust Services' plan for Merkle Tree Certificates.
 - **New VPN lesson video** [view:/learn/vpn-pqc] [persona:ops] [persona:architect]: an updated recording replaces the earlier one. It opens on YouTube.
 
 ### Fixed
 
+- **Broken link on the Kerberos use case** [view:/algorithms] [persona:ops] [persona:architect]: its source now opens the current draft instead of a page that does not exist.
 - **Lesson sections no longer repeat their title** [view:/learn] [persona:curious] [persona:executive] [persona:developer] [persona:architect] [persona:grc] [persona:ops] [persona:researcher] [persona:cert-engineer]: in 21 lessons some sections showed the same heading twice, sometimes squeezed onto one line. Every section now has one heading, and closing a section hides all of its text.
 
 ## [4.253.0] - 2026-12-21

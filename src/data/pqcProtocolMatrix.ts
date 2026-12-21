@@ -2176,7 +2176,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          'The KITTEN working group adopted draft-ietf-kitten-pkinit-pqc (2026-11-30); it has not yet reached working group last call.',
+          'The KITTEN working group adopted this work on 2026-11-03 and published it as draft-ietf-kitten-pkinit-pqc-00 on 2026-11-30; it has not yet reached working group last call.',
         note: "Core Kerberos (AS-REQ/AS-REP/TGS-REQ/TGS-REP without PKINIT) uses only symmetric long-term/session keys (RFC 3961 framework) — no KEM applies, and NIST/academic consensus treats symmetric crypto as already quantum-resistant (Grover gives only a quadratic speedup, already covered by AES-256/SHA-384+). PKINIT's key establishment is classical Diffie-Hellman with no PQC-safe path via existing agility mechanisms — this draft adds a new KDCKEMInfo structure carrying ML-KEM (RFC 9935 X.509 OIDs) alongside the existing DH fields. Red Hat is prototyping this under the EU-funded QARC consortium (2026–2028) against MIT krb5 + FreeIPA; no public code yet.",
         refs: [
           {
@@ -2199,7 +2199,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          "The KITTEN working group adopted draft-ietf-kitten-pkinit-pqc (2026-11-30); the IESG state remains 'I-D Exists'.",
+          "The KITTEN working group adopted this work on 2026-11-03 and published it as draft-ietf-kitten-pkinit-pqc-00 on 2026-11-30; the IESG state remains 'I-D Exists'.",
         note: 'Same draft as Pure KEM; hybrid mode composes with draft-ietf-lamps-pq-composite-kem, approved at the X.509 layer and in the RFC Editor queue since 2026-10-12 (see X.509 row). The Kerberos-side mechanism itself is a working group draft, not yet through working group last call.',
         refs: [
           {
@@ -2245,7 +2245,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'experimental',
         stage: 'identified',
         stageNote:
-          'No PKINIT composite-signature spec yet; draft-ietf-kitten-pkinit-pqc-00 (adopted by KITTEN WG 2026-11-30) scopes ML-KEM / composite KEM key establishment and notes composite ML-DSA (RFC 10073 / RFC 10082) via existing PKINIT agility (RFC 8636)',
+          'No PKINIT composite-signature spec yet; draft-ietf-kitten-pkinit-pqc-00 (adopted by the KITTEN WG on 2026-11-03, published 2026-11-30) scopes ML-KEM / composite KEM key establishment and notes composite ML-DSA (RFC 10073 / RFC 10082) via existing PKINIT agility (RFC 8636)',
         note: 'Same agility-based path as Pure Signature; draft-ietf-kitten-pkinit-pqc optionally mentions composite ML-DSA per RFC 10073 / RFC 10082, but no PKINIT composite-signature implementation exists.',
         refs: [
           {
