@@ -469,7 +469,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['Falcon', 'ML-DSA', 'ML-KEM', 'SLH-DSA'],
     taxonomyStandards: ['NIST SP 800-208', 'NIST SP 800-227', 'NSA CNSA 2.0', 'NIST IR 8547'],
-    contentVersion: 23,
+    contentVersion: 24,
     seoTitle: 'Architect Quantum Impact Guide — PQC System Design Decisions | PQC Today',
     seoDescription:
       'A 30-minute architect guide to post-quantum system design. Crypto agility patterns, hybrid deployment strategies, and infrastructure migration sequencing.',
@@ -3135,7 +3135,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     playgroundTool: 'pki-workshop',
     taxonomyAlgorithms: ['ML-DSA', 'ECDSA', 'RSA'],
     taxonomyStandards: ['X.509', 'FIPS 204'],
-    contentVersion: 27,
+    contentVersion: 28,
     seoTitle: 'PKI Workshop — Certificate Chains, X.509 & PQC Migration | PQC Today',
     seoDescription:
       'Hands-on PKI fundamentals: build certificate chains, explore X.509 extensions, and plan post-quantum PKI infrastructure migration.',

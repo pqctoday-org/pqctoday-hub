@@ -219,7 +219,12 @@ describe('the move changed nothing a page shows', () => {
   const REVISED_IN_4250 = ['hybrid-crypto', 'standards-bodies']
 
   // 4.254: how blockchain signatures differ from the NIST standards; the custody lesson follows.
-  const REVISED_IN_4254 = ['custody-pqc-migration', 'digital-assets']
+  const REVISED_IN_4254 = [
+    'arch-quantum-impact',
+    'custody-pqc-migration',
+    'digital-assets',
+    'pki-workshop',
+  ]
   // 4.253: the CBOM scanner text says nine layers; the standards bodies poster was redrawn.
   const REVISED_IN_4253 = ['crypto-agility', 'standards-bodies']
   // 4.252: both name the FIPS 140-3 Implementation Guidance of 3 December 2026.

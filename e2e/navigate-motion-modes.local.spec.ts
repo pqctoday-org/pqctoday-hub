@@ -259,6 +259,10 @@ test('speed slider changes the rotation rate', async ({ page }) => {
   await waitForGraph(page)
   const SAMPLE_WINDOW_MS = 2000
 
+  // The graph starts still, so turn rotation on before measuring its speed.
+  await openPanel(page)
+  await page.getByRole('button', { name: 'Spin', exact: true }).click(SLOW_ACTION)
+
   await setSpeed(page, '0.25')
   await page.waitForTimeout(200)
   const slowStart = await readTypeLabelOffset(page)

@@ -17,7 +17,7 @@ export const content: ModuleContent = {
   moduleId: 'arch-quantum-impact',
   version: '1.1.0',
   lastReviewed: '2026-08-18',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-21',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Sampled at 0,1,3,5: FIPS 203 (the ML-KEM ciphertext sizes this module quotes),
