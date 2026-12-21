@@ -41,6 +41,7 @@ import { useMigrationPlan } from './useMigrationPlan'
 import { ReplaceTab } from './ReplaceTab'
 import {
   REPLACE_FACET_PARAM,
+  REPLACE_SCHEME_PARAM,
   REPLACE_SUPPORT_PARAM,
   REPLACE_FILTER_PARAM,
   writeReplaceViewState,
@@ -370,6 +371,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
   const domainParam = embedded ? null : searchParams.get('domain')
   const urlReplaceFilter = embedded ? undefined : (searchParams.get(REPLACE_FILTER_PARAM) ?? '')
   const urlReplaceFacets = embedded ? undefined : (searchParams.get(REPLACE_FACET_PARAM) ?? '')
+  const urlReplaceScheme = embedded ? undefined : (searchParams.get(REPLACE_SCHEME_PARAM) ?? '')
   const urlReplaceSupport = embedded ? undefined : (searchParams.get(REPLACE_SUPPORT_PARAM) ?? '')
   const urlDomain = domainParam ? resolveDomainRef(domainParam) : null
   const urlProductId = useMemo(() => {
@@ -676,6 +678,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
           urlFilter={urlReplaceFilter}
           urlFacets={urlReplaceFacets}
           urlSupport={urlReplaceSupport}
+          urlScheme={urlReplaceScheme}
           onFilterStateChange={embedded ? undefined : onReplaceFilterStateChange}
           onProductOpen={embedded ? undefined : onProductOpen}
           onProductClose={embedded ? undefined : onProductClose}

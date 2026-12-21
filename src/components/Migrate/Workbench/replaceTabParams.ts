@@ -7,6 +7,8 @@
  *                                       Partial, Planned, PSK only, None or Not determined
  *   ?facet=certified:linked             population / certified / hybrid facets
  *                                       (only non-default facets are written)
+ *   ?scheme=fips140-3                   products with a certificate of one scheme on record:
+ *                                       fips140-3, cavp or cc
  *
  * An older `?facet=pqc:available` is still read; the next change writes it as ?support=.
  *
@@ -20,6 +22,15 @@ import { NO_FACETS, type ProductFacets } from './workbenchCatalog'
 export const REPLACE_FILTER_PARAM = 'rq'
 export const REPLACE_FACET_PARAM = 'facet'
 export const REPLACE_SUPPORT_PARAM = 'support'
+export const REPLACE_SCHEME_PARAM = 'scheme'
+
+/** The certificate schemes the list can be narrowed to. */
+export const CERT_SCHEMES = ['fips140-3', 'cavp', 'cc'] as const
+export type CertScheme = 'all' | (typeof CERT_SCHEMES)[number]
+
+/** `?scheme=` → certificate scheme. An unknown value degrades to 'all'. */
+export const parseCertScheme = (raw: string | null | undefined): CertScheme =>
+  CERT_SCHEMES.find((s) => s === raw) ?? 'all'
 
 /** The URL slug of each PQC status facet value: the slug of the support chip's word. */
 const SUPPORT_SLUG_BY_PQC: Record<Exclude<ProductFacets['pqc'], 'all'>, string> = {
@@ -80,6 +91,7 @@ export function parseFacets(
 export interface ReplaceViewState {
   filter?: string
   facets?: ProductFacets
+  certScheme?: CertScheme
 }
 
 /** Apply a ReplaceViewState to a mutable param set. */
@@ -95,5 +107,9 @@ export function writeReplaceViewState(sp: URLSearchParams, state: ReplaceViewSta
     const support = supportSlugOfPqc(state.facets.pqc)
     if (support) sp.set(REPLACE_SUPPORT_PARAM, support)
     else sp.delete(REPLACE_SUPPORT_PARAM)
+  }
+  if (state.certScheme !== undefined) {
+    if (state.certScheme !== 'all') sp.set(REPLACE_SCHEME_PARAM, state.certScheme)
+    else sp.delete(REPLACE_SCHEME_PARAM)
   }
 }

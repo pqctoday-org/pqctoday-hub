@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
 import {
+  parseCertScheme,
   parseFacets,
   serializeFacets,
   supportSlugOfPqc,
@@ -45,6 +46,17 @@ describe('replaceTabParams', () => {
       ...NO_FACETS,
       hybrid: 'tls-default',
     })
+  })
+
+  it('reads and writes the certificate scheme, ignoring unknown values', () => {
+    expect(parseCertScheme('cavp')).toBe('cavp')
+    expect(parseCertScheme('bogus')).toBe('all')
+    expect(parseCertScheme(null)).toBe('all')
+    const sp = new URLSearchParams('scheme=cc')
+    writeReplaceViewState(sp, { filter: 'x' })
+    expect(sp.get('scheme')).toBe('cc')
+    writeReplaceViewState(sp, { certScheme: 'all' })
+    expect(sp.has('scheme')).toBe(false)
   })
 
   it('writes rq/facet, deleting them at their defaults, leaving undefined fields alone', () => {

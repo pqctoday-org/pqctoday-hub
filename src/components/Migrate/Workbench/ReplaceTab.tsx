@@ -58,9 +58,12 @@ import { HYBRID_FACET_LABEL, type HybridFacet } from '@/data/hybridSupport'
 import { FilterDropdown } from '../../common/FilterDropdown'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
 import {
+  CERT_SCHEMES,
+  parseCertScheme,
   parseFacets,
   pqcOfSupportSlug,
   supportSlugOfPqc,
+  type CertScheme,
   type ReplaceViewState,
 } from './replaceTabParams'
 import { productFipsBadge, productSupportWord, productVerificationBadge } from './productStatus'
@@ -135,6 +138,8 @@ interface ReplaceTabProps {
   urlFacets?: string
   /** The support facet (?support=) from the URL, with the same rule. */
   urlSupport?: string
+  /** The certificate scheme (?scheme=) from the URL, with the same rule. */
+  urlScheme?: string
   /** The reader edited the text filter or facets while NO deep link is
    *  active — the parent mirrors them to ?rq= / ?facet= (replace). With a
    *  link active the same state rides on onViewChange instead, so both land
@@ -149,7 +154,6 @@ interface ReplaceTabProps {
   onProductClose?: (productId: string) => void
 }
 
-type CertScheme = 'all' | 'fips140-3' | 'cavp' | 'cc'
 const CERT_SCHEME_LABEL: Record<Exclude<CertScheme, 'all'>, string> = {
   'fips140-3': 'FIPS 140-3',
   cavp: 'CAVP / ACVP PQC',
@@ -183,6 +187,7 @@ export function ReplaceTab({
   urlFilter,
   urlFacets,
   urlSupport,
+  urlScheme,
   onFilterStateChange,
   openProductId,
   onProductOpen,
@@ -223,6 +228,11 @@ export function ReplaceTab({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- URL→state sync
     setFacets((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
   }, [urlFacets, urlSupport])
+  const [certScheme, setCertScheme] = useState<CertScheme>(() => parseCertScheme(urlScheme))
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL→state sync
+    if (urlScheme) setCertScheme(parseCertScheme(urlScheme))
+  }, [urlScheme])
   // Facets the reader had before a deep link widened them (Undo restores them).
   const [facetsBeforeLink, setFacetsBeforeLink] = useState<ProductFacets | null>(null)
   const facetsRef = useRef(facets)
@@ -278,12 +288,12 @@ export function ReplaceTab({
 
   // Any reader-driven change of domain / filter / facets ends the deep-linked view.
   // The reader's current filter/facets ride along so the URL stays in step.
-  const consumeDeepLink = (state: ReplaceViewState = { filter, facets }) => {
+  const consumeDeepLink = (state: ReplaceViewState = { filter, facets, certScheme }) => {
     if (deepLinkKey) onViewChange?.(selectedDomain, state)
   }
   // Filter/facet edit: one URL write either way (see onFilterStateChange).
   const reportFilterState = (state: ReplaceViewState) => {
-    if (deepLinkKey) consumeDeepLink({ filter, facets, ...state })
+    if (deepLinkKey) consumeDeepLink({ filter, facets, certScheme, ...state })
     else onFilterStateChange?.(state)
   }
 
@@ -293,20 +303,23 @@ export function ReplaceTab({
     if (d !== null) {
       // Opening a specific area starts with a clean in-area search.
       setFilter('')
-      onViewChange?.(d, { filter: '', facets })
+      onViewChange?.(d, { filter: '', facets, certScheme })
     } else {
       // Clearing an active area chip preserves the reader's search query (?rq=).
-      onViewChange?.(null, { filter, facets })
+      onViewChange?.(null, { filter, facets, certScheme })
     }
   }
-
-  const [certScheme, setCertScheme] = useState<CertScheme>('all')
 
   const setFacet = (next: (f: ProductFacets) => ProductFacets) => {
     const nextFacets = next(facets)
     setFacets(nextFacets)
     setFacetsBeforeLink(null)
     reportFilterState({ facets: nextFacets })
+  }
+
+  const chooseCertScheme = (next: CertScheme) => {
+    setCertScheme(next)
+    reportFilterState({ certScheme: next })
   }
 
   const asset = selectedDomain ? (ASSET_BY_ID.get(selectedDomain) ?? null) : null
@@ -395,7 +408,7 @@ export function ReplaceTab({
     setFacets(NO_FACETS)
     setCertScheme('all')
     setFacetsBeforeLink(null)
-    reportFilterState({ filter: '', facets: NO_FACETS })
+    reportFilterState({ filter: '', facets: NO_FACETS, certScheme: 'all' })
   }
 
   const productRow = (entry: ProductListEntry) => {
@@ -616,16 +629,16 @@ export function ReplaceTab({
       items: [
         choice3('certified', 'linked', 'Has a certification link'),
         choice3('certified', 'none', 'No certification link'),
-        ...([{ id: 'fips140-3' }, { id: 'cavp' }, { id: 'cc' }] as const).map((s) => ({
-          id: `scheme-${s.id}`,
-          label: CERT_SCHEME_LABEL[s.id],
+        ...CERT_SCHEMES.map((s) => ({
+          id: `scheme-${s}`,
+          label: CERT_SCHEME_LABEL[s],
           count: applyProductFacets(
             filterProducts(products, filter, productIdFilter),
             facets,
             hasCertLink
-          ).filter((p) => matchesCertScheme(p, s.id)).length,
-          pressed: certScheme === s.id,
-          onToggle: (on: boolean) => setCertScheme(on ? s.id : 'all'),
+          ).filter((p) => matchesCertScheme(p, s)).length,
+          pressed: certScheme === s,
+          onToggle: (on: boolean) => chooseCertScheme(on ? s : 'all'),
         })),
       ],
     },
@@ -678,7 +691,7 @@ export function ReplaceTab({
           {
             id: 'cert-scheme',
             label: `Certificate: ${CERT_SCHEME_LABEL[certScheme]}`,
-            onClear: () => setCertScheme('all'),
+            onClear: () => chooseCertScheme('all'),
           },
         ]
       : []),

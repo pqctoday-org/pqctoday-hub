@@ -527,6 +527,20 @@ describe('MigrationWorkbench (integration)', () => {
         expect(tableRow(withoutTlsDefault.productId)).toBeNull()
       })
 
+      it('a certificate scheme writes ?scheme=, survives a reload and clears again', () => {
+        const pill = () => screen.getByRole('button', { name: /^FIPS 140-3/ })
+        const { unmount } = renderStandaloneAt('/migrate')
+        fireEvent.click(pill())
+        expect(search()).toContain('scheme=fips140-3')
+        const reloaded = `/migrate${search()}`
+        unmount()
+        renderStandaloneAt(reloaded)
+        expect(pill()).toHaveAttribute('aria-pressed', 'true')
+        fireEvent.click(pill())
+        expect(search()).not.toContain('scheme=')
+        expect(pill()).toHaveAttribute('aria-pressed', 'false')
+      })
+
       it('typing with a link active drops the link params and writes ?rq= in one go', () => {
         renderStandaloneAt('/migrate?layer=Libraries')
         fireEvent.change(filterBox(), { target: { value: 'x' } })
