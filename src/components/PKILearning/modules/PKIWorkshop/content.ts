@@ -61,7 +61,7 @@ export const content: ModuleContent = {
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('Codes-for-the-representation-of-names-of-countries-and-their'), // m-pki-workshop: ISO 3166-1
     getStandard('Electronic-Signatures-and-Infrastructures-ESI-Certificate-Pr'), // m-pki-workshop: ETSI EN 319 412-2
-    getStandard('Lightweight-Directory-Access-Protocol-v3-UTF-8-String-Repres'), // m-pki-workshop: RFC2253
+    getStandard('RFC 4514'), // m-pki-workshop: RFC 4514 (obsoletes RFC 2253)
     getStandard('Network-Domain-Security-NDS-Authentication-Framework-AF'), // m-pki-workshop: 3GPP TS 33.310
     getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
     getStandard('RFC-9964'),

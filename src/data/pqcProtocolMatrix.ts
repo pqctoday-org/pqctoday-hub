@@ -1549,10 +1549,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-ietf-cose-falcon-05',
-        title: 'draft-ietf-cose-falcon-05 — FN-DSA for JOSE and COSE (WG draft)',
+        id: 'draft-ietf-cose-falcon-07',
+        title: 'draft-ietf-cose-falcon-07 — FN-DSA for JOSE and COSE (WG draft)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-cose-falcon/',
-        date: '2026-10',
+        date: '2026-12-11',
       },
       {
         id: 'draft-ietf-cose-hpke-27',

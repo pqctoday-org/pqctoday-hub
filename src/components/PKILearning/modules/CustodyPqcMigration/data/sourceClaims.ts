@@ -306,8 +306,8 @@ export const SOURCE_CLAIMS = {
   'DA-7.5g': {
     id: 'DA-7.5g',
     text: 'Post-quantum guidance for RATS Evidence and Attestation Results is currently an individual IETF Internet-Draft, not a finalised standard.',
-    sourceId: 'draft-elekula-rats-pqc-attestation-00',
-    edition: 'draft-elekula-rats-pqc-attestation-00 (2026-11-16)',
+    sourceId: 'draft-elekula-rats-pqc-attestation-01',
+    edition: 'draft-elekula-rats-pqc-attestation-01 (2026-11-25)',
     locator: '§1–§3 PQC Considerations for RATS',
     maturity: 'draft',
     lm045Overlap: 'NEW',
