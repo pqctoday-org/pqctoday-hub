@@ -36784,6 +36784,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "Moodle-LMS",
+      "refId": "Moodle-LMS",
+      "file": "Moodle-LMS-6424a669.html",
+      "sizeBytes": 129707,
+      "content_type": "text/html",
+      "url": "https://moodledev.io/general/releases",
+      "sha256": "9922ffaa73606ca95f1f523a70a60be2328ecff1a8fb4a56e9fa934355d1ed49",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-21T09:52:04.482619+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
