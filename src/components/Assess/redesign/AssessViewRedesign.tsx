@@ -323,8 +323,8 @@ export const AssessViewRedesign: React.FC<{
     setScreen('wizard')
   }
 
-  // Generate from review → mark complete + show the done screen (the upsell
-  // lives there). The report is opened from the done screen's button.
+  // Generate from review → mark complete and open the report, which carries the
+  // full-track offer. The done screen is only reached by its own address.
   const generate = () => {
     // Snapshot the live CSV facts for every assessed framework so the Report
     // can later detect if a deadline or label changed after this assessment.

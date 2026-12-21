@@ -285,18 +285,6 @@ export const RoleHomeView = ({ onSelectPersona, onSkip, onExploreWorld }: RoleHo
                         </span>
                       )}
                     </button>
-                    {isSelectedPreview && (
-                      <div className="hidden pr-3 lg:block">
-                        <RoleButton
-                          emphasis="primary"
-                          dense
-                          onClick={() => onSelectPersona(id)}
-                          aria-label={`Use this role — ${persona.label}`}
-                        >
-                          Use this role →
-                        </RoleButton>
-                      </div>
-                    )}
                   </div>
 
                   {/* Inline expansion on touch / sub-lg viewports */}
@@ -306,8 +294,7 @@ export const RoleHomeView = ({ onSelectPersona, onSkip, onExploreWorld }: RoleHo
                         personaId={id}
                         className="mb-3 rounded-[4px] bg-card px-3 py-2"
                       />
-                      <p className="type-small text-muted-foreground">{persona.subtitle}</p>
-                      <p className="mt-2 text-sm text-foreground">{copy.urgency}</p>
+                      <p className="text-sm text-foreground">{copy.urgency}</p>
                       <div className="my-3 border-t border-border" />
                       <p className="text-xs font-bold text-foreground">{copy.firstWin}</p>
                       <p className="mt-0.5 font-mono text-xs text-muted-foreground">
@@ -341,7 +328,6 @@ export const RoleHomeView = ({ onSelectPersona, onSkip, onExploreWorld }: RoleHo
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="type-section-title text-foreground">{activePersona.label}</h2>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{activePersona.subtitle}</p>
                 </div>
                 <RoleButton
                   emphasis="primary"
