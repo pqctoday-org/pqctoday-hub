@@ -118,7 +118,9 @@ describe('MigrationWorkbench (integration)', () => {
     // The plan's summary is on the Plan tab
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
     expect(screen.getByText(/Planning coverage, not readiness/)).toBeInTheDocument()
-    expect(screen.getByText(/^0% have a catalog example selected/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/0 of 1 planned assets have a catalog example selected \(0%/)
+    ).toBeInTheDocument()
     expect(screen.getByText(`1 / ${REPLACE_ASSETS.length}`)).toBeInTheDocument()
     expect(useMigrateSelectionStore.getState().plan).toContain('tls')
   })

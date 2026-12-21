@@ -14,7 +14,7 @@
  * directly instead.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, ChevronDown, Filter, Home, Search, X } from 'lucide-react'
+import { BookOpen, ChevronDown, Filter, Home, Minus, Plus, Search, X } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -435,8 +435,9 @@ interface MotionPrefs {
 }
 
 function defaultMotionMode(): MotionMode {
-  if (typeof window === 'undefined') return 'spin'
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'off' : 'spin'
+  // Start stationary by default so readers can inspect nodes without motion sickness;
+  // Spin and Tour remain one click away in MotionControls.
+  return 'off'
 }
 
 /** Reads persisted mode/speed from localStorage, falling back safely on anything malformed — a corrupt or hand-edited value must not wedge the page. */
@@ -1068,6 +1069,7 @@ export function ForceClusterView() {
 
   // And for the Home button: flies the camera back to the overview.
   const resetViewRef = useRef<(() => void) | null>(null)
+  const zoomByRef = useRef<((factor: number) => void) | null>(null)
 
   const motionModeRef = useRef<MotionMode>(motionMode)
   const motionSpeedRef = useRef<number>(motionSpeed)
@@ -1586,6 +1588,19 @@ export function ForceClusterView() {
       resetViewRef.current = () => {
         pauseTourIfRunning()
         flyToSpotlight(null) // null target = the default overview
+      }
+
+      zoomByRef.current = (factor: number) => {
+        if (!controls) return
+        pauseTourIfRunning()
+        const offset = camera.position.clone().sub(controls.target)
+        const nextLen = Math.max(
+          controls.minDistance,
+          Math.min(controls.maxDistance, offset.length() * factor)
+        )
+        offset.setLength(nextLen)
+        camera.position.copy(controls.target).add(offset)
+        controls.update()
       }
 
       const {
@@ -2346,6 +2361,7 @@ export function ForceClusterView() {
       tourControlRef.current = null
       focusNodeRef.current = null
       resetViewRef.current = null
+      zoomByRef.current = null
     }
   }, [loadAttempt])
 
@@ -2449,18 +2465,42 @@ export function ForceClusterView() {
           detailPanel
         )}
         {graphReady && (
-          <Button
-            variant="secondary"
-            size="icon"
-            className={`glass-panel absolute right-3 top-3 z-10 h-9 w-9 rounded-full ${
+          <div
+            className={`absolute right-3 top-3 z-10 flex flex-col gap-1.5 ${
               selectedNode ? 'sm:right-[372px]' : ''
             }`}
-            onClick={resetView}
-            aria-label="Reset view"
-            title="Reset view"
           >
-            <Home className="h-4 w-4" aria-hidden="true" />
-          </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="glass-panel h-9 w-9 rounded-full"
+              onClick={resetView}
+              aria-label="Reset view"
+              title="Reset view"
+            >
+              <Home className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="glass-panel h-9 w-9 rounded-full"
+              onClick={() => zoomByRef.current?.(0.78)}
+              aria-label="Zoom in"
+              title="Zoom in"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="glass-panel h-9 w-9 rounded-full"
+              onClick={() => zoomByRef.current?.(1.28)}
+              aria-label="Zoom out"
+              title="Zoom out"
+            >
+              <Minus className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </div>
         )}
         {guideVisible && (
           <NavigateGuide
@@ -2479,7 +2519,7 @@ export function ForceClusterView() {
           />
         )}
         {graphReady && !panelOpen && (
-          <div className="absolute bottom-4 left-4 z-10 flex gap-2">
+          <div className="absolute bottom-4 left-4 z-10 flex gap-2 max-md:bottom-[calc(var(--mobile-nav-height,64px)+0.75rem)]">
             <Button
               variant="secondary"
               size="sm"

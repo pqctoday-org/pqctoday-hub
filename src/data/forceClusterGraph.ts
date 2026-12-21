@@ -510,6 +510,23 @@ export function resolveGraphNodeId(graph: ForceClusterGraph, rawId: string): str
   if (lookup.found) {
     return resolveGraphEndpoint(lookup.record.id, graph.reader, nodeIds)
   }
+  // Bridge bare algorithm family aliases (e.g. `ALG:ML-KEM`, `ALG:ML-DSA`, `ALG:SLH-DSA`)
+  // to their canonical representative parameter-set node when the family itself has no node.
+  const algFamilyMatch = rawId.match(/^ALG:([A-Za-z0-9-]+)$/i)
+  if (algFamilyMatch) {
+    const fam = algFamilyMatch[1].toLowerCase()
+    const PREFERRED: Record<string, string> = {
+      'ml-kem': 'ml-kem-768',
+      'ml-dsa': 'ml-dsa-65',
+      'slh-dsa': 'slh-dsa-sha2-128s',
+      'fn-dsa': 'fn-dsa-512',
+    }
+    const targetPrefix = PREFERRED[fam] ?? fam
+    const match =
+      graph.nodes.find((n) => n.type === 'mechanism' && n.label.toLowerCase() === targetPrefix) ??
+      graph.nodes.find((n) => n.type === 'mechanism' && n.label.toLowerCase().startsWith(fam))
+    if (match) return match.id
+  }
   // Fallback for legacy `/navigate` prefix IDs (e.g. `mech-ml-kem-768`) not listed in `navigate-node` aliases.
   const legacyPrefixMatch = rawId.match(
     /^(std|mech|comp|cb|proto|vnd|ldr|gl|ind|uc|pat|prod-[mx])-(.+)$/i

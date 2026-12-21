@@ -449,9 +449,13 @@ function classifyMatch(profile: UserProfile, fields: ItemFields): ClassifyResult
   // Industry signals — direct match only counts when the item has at least one
   // explicit industry tag; empty industry lists are NOT treated as a match for
   // industry-specific tiers (only as universal qualifiers when country matches).
+  // When no industry is chosen (not even `Other`; e.g. Geography: United States +
+  // Industry: All), every domestic instrument for that country applies to the
+  // country scope (sector-scoped binding instruments land in cross-border with
+  // a prompt to check stated scope rather than being silently dropped).
   const directIndustryMatch =
     hasIndustry && (industries.includes(industry!) || sectorCodesOverlap(industries, industry!))
-  const industryApplies = directIndustryMatch || industryUniversal
+  const industryApplies = !industry || directIndustryMatch || industryUniversal
 
   // Authority signals establish relevance. They do not, by themselves, establish
   // that an instrument binds the reader.

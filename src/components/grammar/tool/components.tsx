@@ -965,7 +965,7 @@ export function OperationLog({
             )}
             <span className="min-w-0 flex-1 break-words">{e.label}</span>
             {e.durationMs !== undefined && (
-              <span className="type-code">{formatDuration(e.durationMs, 'ms')}</span>
+              <span className="type-code">{formatDuration(Math.round(e.durationMs), 'ms')}</span>
             )}
           </li>
         ))}
@@ -1101,7 +1101,17 @@ export function CheckYourself({
                 disabled={controller ? checked : false}
                 onChange={() => pick(o.id)}
               />
-              <span className="type-body">{o.label}</span>
+              <span className="type-body flex-1">{o.label}</span>
+              {checked && right && (
+                <span aria-hidden="true" className="shrink-0 font-bold text-chip-ok-fg">
+                  ✓
+                </span>
+              )}
+              {checked && on && !right && (
+                <span aria-hidden="true" className="shrink-0 font-bold text-chip-critical-fg">
+                  ✗
+                </span>
+              )}
               {controller && checked && right && <span className="sr-only">(right answer)</span>}
             </label>
           )

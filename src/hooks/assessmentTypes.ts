@@ -30,6 +30,8 @@ export interface AssessmentInput {
   /** When true, user indicated they don't know their migration status. */
   migrationUnknown?: boolean
   country?: string
+  /** Further jurisdictions whose frameworks also apply; `country` stays the main one. */
+  additionalCountries?: string[]
   cryptoUseCases?: string[]
   /** One or more retention periods — HNDL risk uses the longest selected. */
   dataRetention?: string[]
@@ -202,6 +204,8 @@ export interface CategoryDrivers {
 export interface AssessmentProfile {
   industry: string
   country?: string
+  /** Further jurisdictions whose frameworks also apply; `country` stays the main one. */
+  additionalCountries?: string[]
   algorithmsSelected: string[]
   /** Coarse-grained crypto families the user selected (Key Exchange, Signatures, …).
    *  Useful when specific algos aren't known; feeds quantum-exposure scoring

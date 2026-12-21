@@ -141,12 +141,14 @@ function ModuleVisualTabBody({
   const [quickCheckChoice, setQuickCheckChoice] = useState<{
     moduleId: string
     optionId: string
-  } | null>(null)
-  const quickCheck = useMemo(
-    () => firstCheckQuestionForCategory(resolveModuleQuizCategory(moduleId)),
-    [moduleId]
-  )
-  const chosenOptionId = quickCheckChoice?.moduleId === moduleId ? quickCheckChoice.optionId : null
+  } | null>(() => {
+    try {
+      const saved = sessionStorage.getItem(`pqc-visual-qc:${moduleId}`)
+      return saved ? { moduleId, optionId: saved } : null
+    } catch {
+      return null
+    }
+  })
 
   const activeView: VisualViewMode = (() => {
     if (override && override.moduleId === moduleId) {
@@ -163,6 +165,34 @@ function ModuleVisualTabBody({
 
   const activePosterVariant: PosterVariant =
     activeView === 'video' ? defaultPosterVariant : activeView
+  const quickCheck = useMemo(() => {
+    if (moduleId === 'pqc-101' && activePosterVariant === 'plain-language') {
+      return {
+        id: 'pqc-101-plain-hndl',
+        question:
+          'Why does "Harvest Now, Decrypt Later" matter before a large quantum computer exists?',
+        options: [
+          {
+            id: 'a',
+            text: 'Encrypted traffic stolen today can be stored and unlocked later if the data still needs to stay secret.',
+          },
+          {
+            id: 'b',
+            text: 'Current quantum computers already decrypt all HTTPS traffic in real time.',
+          },
+          {
+            id: 'c',
+            text: 'Symmetric encryption like AES-256 is completely broken by quantum computers.',
+          },
+        ],
+        correctAnswer: 'a',
+        explanation:
+          'Adversaries can record RSA/ECC-protected traffic today and decrypt it once a cryptographically relevant quantum computer arrives — so long-lived secrets need post-quantum protection well ahead of that date.',
+      }
+    }
+    return firstCheckQuestionForCategory(resolveModuleQuizCategory(moduleId))
+  }, [moduleId, activePosterVariant])
+  const chosenOptionId = quickCheckChoice?.moduleId === moduleId ? quickCheckChoice.optionId : null
   const showingVideo = activeView === 'video' && Boolean(video)
   const opensOnYouTube = Boolean(video?.opensOnYouTube)
 
@@ -375,7 +405,14 @@ function ModuleVisualTabBody({
                       key={opt.id}
                       type="button"
                       aria-pressed={picked}
-                      onClick={() => setQuickCheckChoice({ moduleId, optionId: opt.id })}
+                      onClick={() => {
+                        setQuickCheckChoice({ moduleId, optionId: opt.id })
+                        try {
+                          sessionStorage.setItem(`pqc-visual-qc:${moduleId}`, opt.id)
+                        } catch {
+                          // storage blocked
+                        }
+                      }}
                       className={cn(
                         'min-h-[2.25rem] max-md:min-h-touch w-full rounded-[4px] border px-2.5 py-1.5 text-left type-small transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                         showState && isRight

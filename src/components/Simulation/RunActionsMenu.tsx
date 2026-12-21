@@ -71,7 +71,7 @@ export function RunActionsMenu({
         onClick={() => setOpen((v) => !v)}
         className={
           triggerClassName ??
-          'h-auto rounded-md border border-background/20 px-2.5 py-1.5 font-mono text-sim-chip font-bold text-background/70 hover:bg-background/10'
+          'h-auto rounded-md border border-border px-2.5 py-1.5 font-mono text-sim-chip font-bold text-muted-foreground hover:bg-muted'
         }
       >
         ⋯

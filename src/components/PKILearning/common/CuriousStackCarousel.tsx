@@ -176,11 +176,11 @@ export const CuriousStackCarousel: React.FC<CuriousStackCarouselProps> = ({
         <div className="mt-8 p-6 glass-panel border border-primary/20 bg-primary/5 rounded-xl text-center">
           <h3 className="type-block-title mb-2">Want to learn more?</h3>
           <p className="text-muted-foreground mb-4">
-            Dive deeper into the details with an interactive beginner workshop for this module.
+            Explore the full lesson and interactive workshop for this module.
           </p>
           <Button
             variant="ghost"
-            onClick={() => navigate(`/learn/${currentModule.id}?diveDeeper=true&tab=workshop`)}
+            onClick={() => navigate(`/learn/${currentModule.id}?diveDeeper=true&tab=learn`)}
             className="px-6 py-2.5 bg-background border border-border hover:border-primary hover:text-primary transition-all rounded-lg font-medium shadow-sm"
           >
             Dive Deeper

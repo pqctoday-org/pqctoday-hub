@@ -29,6 +29,9 @@ export function runLegacyAssessmentMigrations(state: Record<string, any>, versio
   state.assessmentMode = state.assessmentMode ?? null
   state.industry = state.industry ?? ''
   state.country = state.country ?? ''
+  state.additionalCountries = Array.isArray(state.additionalCountries)
+    ? state.additionalCountries
+    : []
   state.currentCrypto = Array.isArray(state.currentCrypto) ? state.currentCrypto : []
   state.currentCryptoCategories = Array.isArray(state.currentCryptoCategories)
     ? state.currentCryptoCategories

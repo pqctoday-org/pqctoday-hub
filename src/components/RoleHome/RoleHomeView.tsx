@@ -3,7 +3,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import { Link, useInRouterContext } from 'react-router'
 import { PERSONAS, type PersonaId, type LearningPersona } from '@/data/learningPersonas'
-import { RoleButton } from '@/components/grammar'
+import { RoleButton, roleButtonClass } from '@/components/grammar'
 import { RoleOpticGraphic } from '@/components/Landing/RoleOpticGraphic'
 import { PILOT_HOME } from '@/data/pilotGrammarCopy'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
@@ -205,6 +205,35 @@ export const RoleHomeView = ({ onSelectPersona, onSkip, onExploreWorld }: RoleHo
       <p data-page-part="takeaway" className="mt-1 text-sm text-muted-foreground">
         {PILOT_HOME.takeaway}
       </p>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        Data encrypted with RSA or ECC today can be intercepted now and decrypted later once a
+        cryptographically relevant quantum computer arrives. Start with the 15-minute PQC 101
+        lesson, explore what breaks in PQC World, or preview the workspace tailored to your role.
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        {inRouter ? (
+          <Link to="/learn/pqc-101" className={roleButtonClass('primary')}>
+            Start PQC 101 (15 min) →
+          </Link>
+        ) : (
+          <a href="/learn/pqc-101" className={roleButtonClass('primary')}>
+            Start PQC 101 (15 min) →
+          </a>
+        )}
+        {onExploreWorld ? (
+          <RoleButton emphasis="secondary" onClick={onExploreWorld}>
+            See What Breaks in PQC World
+          </RoleButton>
+        ) : inRouter ? (
+          <Link to="/world?mode=quantum" className={roleButtonClass('secondary')}>
+            See What Breaks in PQC World
+          </Link>
+        ) : (
+          <a href="/world?mode=quantum" className={roleButtonClass('secondary')}>
+            See What Breaks in PQC World
+          </a>
+        )}
+      </div>
 
       {/* Two-column browse-before-committing split */}
       <div className="mt-7 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
@@ -217,35 +246,58 @@ export const RoleHomeView = ({ onSelectPersona, onSkip, onExploreWorld }: RoleHo
               const isSelectedPreview = previewId === id
               return (
                 <li key={id} className="border-b border-border" data-role-row={id}>
-                  {/* eslint-disable-next-line no-restricted-syntax -- full-width 1px-ruled role row with 3px left accent */}
-                  <button
-                    id={`role-preview-trigger-${id}`}
-                    type="button"
-                    aria-expanded={isSelectedPreview}
-                    aria-controls="role-home-preview-pane"
-                    onPointerEnter={(e) => {
-                      if (e.pointerType !== 'touch') setPreviewId(id)
-                    }}
-                    onClick={() => setPreviewId((curr) => (curr === id ? curr : id))}
-                    onKeyDown={(e) => handleRowKeyDown(e, index)}
+                  <div
                     className={cn(
-                      'flex min-h-[48px] w-full items-center justify-between gap-3 px-3 py-3 text-left type-body transition-colors duration-120 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                      'flex items-center gap-2 transition-colors duration-120',
                       isSelectedPreview
-                        ? 'border-l-[3px] border-l-highlight-border bg-muted font-bold text-primary-legible'
-                        : 'border-l-[3px] border-l-transparent font-normal text-foreground hover:bg-muted/50'
+                        ? 'border-l-[3px] border-l-primary bg-highlight'
+                        : 'border-l-[3px] border-l-transparent hover:bg-muted/50'
                     )}
                   >
-                    <span>{persona.label}</span>
-                    <span
-                      aria-hidden="true"
+                    {/* eslint-disable-next-line no-restricted-syntax -- full-width 1px-ruled role row with 3px left accent */}
+                    <button
+                      id={`role-preview-trigger-${id}`}
+                      type="button"
+                      aria-label={persona.label}
+                      aria-expanded={isSelectedPreview}
+                      aria-controls="role-home-preview-pane"
+                      onClick={() => setPreviewId(id)}
+                      onKeyDown={(e) => handleRowKeyDown(e, index)}
                       className={cn(
-                        'text-sm',
-                        isSelectedPreview ? 'text-primary-legible' : 'text-muted-foreground'
+                        'flex min-h-[52px] min-w-0 flex-1 items-center justify-between gap-3 px-3 py-2.5 text-left type-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                        isSelectedPreview
+                          ? 'font-bold text-primary-legible'
+                          : 'font-normal text-foreground'
                       )}
                     >
-                      →
-                    </span>
-                  </button>
+                      <span className="min-w-0">
+                        <span className="block truncate">{persona.label}</span>
+                        <span className="block truncate text-xs font-normal text-muted-foreground">
+                          {persona.subtitle}
+                        </span>
+                      </span>
+                      {!isSelectedPreview && (
+                        <span
+                          aria-hidden="true"
+                          className="shrink-0 text-base leading-none text-muted-foreground"
+                        >
+                          ›
+                        </span>
+                      )}
+                    </button>
+                    {isSelectedPreview && (
+                      <div className="hidden pr-3 lg:block">
+                        <RoleButton
+                          emphasis="primary"
+                          dense
+                          onClick={() => onSelectPersona(id)}
+                          aria-label={`Use this role — ${persona.label}`}
+                        >
+                          Use this role →
+                        </RoleButton>
+                      </div>
+                    )}
+                  </div>
 
                   {/* Inline expansion on touch / sub-lg viewports */}
                   {isSelectedPreview && (
@@ -282,23 +334,15 @@ export const RoleHomeView = ({ onSelectPersona, onSkip, onExploreWorld }: RoleHo
         <div
           id="role-home-preview-pane"
           aria-live="polite"
-          className="hidden lg:flex lg:flex-col rounded-[4px] bg-muted/55 p-6"
+          className="hidden lg:flex lg:flex-col rounded-[6px] border border-border bg-muted/45 p-6"
         >
           {activePersona && activeCopy && previewId ? (
             <>
-              <RoleOpticGraphic
-                personaId={previewId}
-                className="mb-5 rounded-[4px] bg-card px-4 py-3"
-              />
-              <h2 className="type-section-title text-foreground">{activePersona.label}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{activePersona.subtitle}</p>
-              <p className="mt-4 type-body leading-relaxed text-foreground">{activeCopy.urgency}</p>
-              <div className="my-5 border-t border-border" />
-              <p className="text-sm font-bold text-foreground">{activeCopy.firstWin}</p>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">
-                {trackLine(activePersona, activeCopy.track)}
-              </p>
-              <div className="mt-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="type-section-title text-foreground">{activePersona.label}</h2>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{activePersona.subtitle}</p>
+                </div>
                 <RoleButton
                   emphasis="primary"
                   onClick={() => onSelectPersona(previewId)}
@@ -307,6 +351,16 @@ export const RoleHomeView = ({ onSelectPersona, onSkip, onExploreWorld }: RoleHo
                   Use this role →
                 </RoleButton>
               </div>
+              <RoleOpticGraphic
+                personaId={previewId}
+                className="mt-4 rounded-[4px] bg-card px-4 py-3"
+              />
+              <p className="mt-4 type-body leading-relaxed text-foreground">{activeCopy.urgency}</p>
+              <div className="my-4 border-t border-border" />
+              <p className="text-sm font-bold text-foreground">{activeCopy.firstWin}</p>
+              <p className="mt-1 font-mono text-xs text-muted-foreground">
+                {trackLine(activePersona, activeCopy.track)}
+              </p>
             </>
           ) : (
             <div className="flex min-h-[340px] flex-col justify-between">
@@ -319,10 +373,10 @@ export const RoleHomeView = ({ onSelectPersona, onSkip, onExploreWorld }: RoleHo
                   Preview any role on the left
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Move across the eight roles with your pointer or arrow keys to inspect each
-                  role&apos;s starting win, recommended modules and focus. Nothing is saved until
-                  you choose{' '}
-                  <strong className="font-semibold text-foreground">Use this role</strong>.
+                  Click any of the eight roles on the left to inspect its starting win, recommended
+                  modules and focus. Your selection stays locked while you read — click{' '}
+                  <strong className="font-semibold text-foreground">Use this role →</strong> when
+                  ready.
                 </p>
               </div>
             </div>

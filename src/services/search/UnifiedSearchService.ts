@@ -600,7 +600,19 @@ export class UnifiedSearchService {
     }
     if (opts?.authoritativeOnly) {
       const allowed = new Set<TrustTier>(['Authoritative', 'High'])
-      narrowed = narrowed.filter(({ tier }) => tier !== null && allowed.has(tier))
+      const excludedNoiseSources = new Set([
+        'document-enrichment',
+        'governance-maturity',
+        'concept-xwalk',
+        'capability-checklist',
+      ])
+      narrowed = narrowed.filter(({ chunk, tier }) => {
+        if (!chunk) return false
+        if (excludedNoiseSources.has(chunk.source)) return false
+        if (/Document Status:\s*Unverified/i.test(chunk.content)) return false
+        if (chunk.source === 'protocol-matrix') return true
+        return tier !== null && allowed.has(tier)
+      })
     }
 
     const limit = opts?.limit ?? 50

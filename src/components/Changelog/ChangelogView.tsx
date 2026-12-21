@@ -60,6 +60,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { ListPageFrame } from '@/components/shared/ListPageFrame'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { PERSONAS } from '@/data/learningPersonas'
+import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 
 type FilterType = 'added' | 'changed' | 'fixed' | 'data' | 'security'
 
@@ -128,9 +129,26 @@ const PAGE_WORDS: Record<string, string> = {
 const pageWords = (path: string): string => {
   if (Object.hasOwn(VIEW_LABELS, path)) return VIEW_LABELS[path]
   if (Object.hasOwn(PAGE_WORDS, path)) return PAGE_WORDS[path]
+  if (path.startsWith('/learn/')) {
+    const slug = path.slice('/learn/'.length).split('/')[0] ?? ''
+    if (slug && Object.hasOwn(MODULE_CATALOG, slug)) {
+      // eslint-disable-next-line security/detect-object-injection
+      return MODULE_CATALOG[slug].title
+    }
+  }
   const last = path.split('/').filter(Boolean).pop() ?? path
-  const words = last.replace(/-/g, ' ')
-  return words.charAt(0).toUpperCase() + words.slice(1)
+  const words = last
+    .split('-')
+    .filter(Boolean)
+    .map((w) =>
+      /^(pqc|tls|ssh|vpn|kms|hsm|pki|jwt|api|oid|cbom|kmip|tpm|5g|iot|ai|cc|eucc|pci|acvp|dnssec|rpki|slh|dsa|kem|cnsa|qkd|roi|faq)$/i.test(
+        w
+      )
+        ? w.toUpperCase().replace(/^IOT$/, 'IoT')
+        : w.charAt(0).toUpperCase() + w.slice(1)
+    )
+    .join(' ')
+  return words || path
 }
 
 const monthOf = (date: string): string => date.slice(0, 7)

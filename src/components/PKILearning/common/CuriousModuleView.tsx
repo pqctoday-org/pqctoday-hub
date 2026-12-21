@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react'
+import React, { useMemo, useCallback, useState } from 'react'
 import { PersonaBlock } from '@/components/shared/PersonaBlock'
 import { useNavigate } from 'react-router'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
@@ -15,6 +15,96 @@ import { ModuleJourneyHeader } from '@/components/Journey/ModuleJourneyHeader'
 
 interface CuriousModuleViewProps {
   moduleId: string
+}
+
+function InlineMoscaCheck() {
+  const [shelfLife, setShelfLife] = useState(10)
+  const [migrationYears, setMigrationYears] = useState(4)
+  const [quantumHorizon, setQuantumHorizon] = useState(10)
+  const total = shelfLife + migrationYears
+  const urgent = total > quantumHorizon
+
+  return (
+    <section
+      aria-label="Interactive Mosca timeline check"
+      className="rounded-[6px] border border-border bg-card p-5 space-y-4"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <p className="type-eyebrow font-mono text-muted-foreground">
+            Try it yourself · Mosca check
+          </p>
+          <h2 className="type-section-title mt-0.5 text-foreground">
+            Does your data outlive the quantum timeline?
+          </h2>
+        </div>
+        <span
+          className={cn(
+            'rounded-[4px] border px-2.5 py-1 text-xs font-semibold',
+            urgent
+              ? 'border-chip-critical-border bg-chip-critical-bg text-chip-critical-fg'
+              : 'border-chip-ok-border bg-chip-ok-bg text-chip-ok-fg'
+          )}
+        >
+          {urgent
+            ? `Action needed now (${total}y > ${quantumHorizon}y)`
+            : `Window still open (${total}y ≤ ${quantumHorizon}y)`}
+        </span>
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <label className="space-y-1.5 text-xs text-muted-foreground">
+          <span className="flex justify-between font-medium text-foreground">
+            <span>Data shelf-life (X)</span>
+            <span className="font-mono">{shelfLife} yrs</span>
+          </span>
+          <input
+            type="range"
+            min={1}
+            max={30}
+            aria-label="Data shelf-life (X), years"
+            value={shelfLife}
+            onChange={(e) => setShelfLife(Number(e.target.value))}
+            className="w-full accent-primary"
+          />
+        </label>
+        <label className="space-y-1.5 text-xs text-muted-foreground">
+          <span className="flex justify-between font-medium text-foreground">
+            <span>Migration time (Y)</span>
+            <span className="font-mono">{migrationYears} yrs</span>
+          </span>
+          <input
+            type="range"
+            min={1}
+            max={15}
+            aria-label="Migration time (Y), years"
+            value={migrationYears}
+            onChange={(e) => setMigrationYears(Number(e.target.value))}
+            className="w-full accent-primary"
+          />
+        </label>
+        <label className="space-y-1.5 text-xs text-muted-foreground">
+          <span className="flex justify-between font-medium text-foreground">
+            <span>Quantum horizon (Z)</span>
+            <span className="font-mono">{quantumHorizon} yrs</span>
+          </span>
+          <input
+            type="range"
+            min={5}
+            max={25}
+            aria-label="Quantum horizon (Z), years"
+            value={quantumHorizon}
+            onChange={(e) => setQuantumHorizon(Number(e.target.value))}
+            className="w-full accent-primary"
+          />
+        </label>
+      </div>
+      <p className="type-small text-muted-foreground">
+        Illustrative rule of thumb (Mosca&apos;s inequality: X + Y &gt; Z). If confidentiality life
+        ({shelfLife}y) plus migration time ({migrationYears}y) exceeds your planning horizon (
+        {quantumHorizon}y), data encrypted today is already exposed to Harvest Now, Decrypt Later.
+      </p>
+    </section>
+  )
 }
 
 export const CuriousModuleView: React.FC<CuriousModuleViewProps> = ({ moduleId }) => {
@@ -124,6 +214,8 @@ export const CuriousModuleView: React.FC<CuriousModuleViewProps> = ({ moduleId }
 
       <ModuleVisualTab moduleId={moduleId} />
 
+      {moduleId === 'pqc-101' && <InlineMoscaCheck />}
+
       {isOffPath && (
         <p className="text-xs text-muted-foreground text-center px-4 mt-8">
           This module isn&apos;t on your Curious Explorer path. Head back to the dashboard to stay
@@ -172,11 +264,11 @@ export const CuriousModuleView: React.FC<CuriousModuleViewProps> = ({ moduleId }
         <div className="mt-8 p-6 glass-panel border border-primary/20 bg-primary/5 rounded-xl text-center">
           <h3 className="type-block-title mb-2">Want to learn more?</h3>
           <p className="text-muted-foreground mb-4">
-            Dive deeper into the details with an interactive beginner workshop for this module.
+            Explore the full lesson and interactive workshop for this module.
           </p>
           <Button
             variant="ghost"
-            onClick={() => navigate(`/learn/${moduleId}?diveDeeper=true&tab=workshop`)}
+            onClick={() => navigate(`/learn/${moduleId}?diveDeeper=true&tab=learn`)}
             className="px-6 py-2.5 bg-background border border-border hover:border-primary hover:text-primary transition-all rounded-lg font-medium shadow-sm"
           >
             Dive Deeper

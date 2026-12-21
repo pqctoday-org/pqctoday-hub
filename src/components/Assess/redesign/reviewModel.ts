@@ -11,6 +11,7 @@ import type { TimelineMilestone } from '@/hooks/assessmentTypes'
 export interface AssessReviewState {
   industry: string
   country: string
+  additionalCountries?: string[]
   currentCryptoCategories: string[]
   currentCrypto?: string[]
   cryptoUnknown: boolean
@@ -134,7 +135,9 @@ export function summarizeAnswer(key: AssessStepKey, s: AssessReviewState): Answe
     case 'industry':
       return val(s.industry || 'Not answered')
     case 'country':
-      return val(s.country || 'Not answered')
+      return val(
+        [s.country, ...(s.additionalCountries ?? [])].filter(Boolean).join(', ') || 'Not answered'
+      )
     case 'crypto':
       return s.cryptoUnknown
         ? val('Unknown — inventory needed')

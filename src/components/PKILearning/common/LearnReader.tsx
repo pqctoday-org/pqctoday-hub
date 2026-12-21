@@ -383,7 +383,9 @@ export function LearnReader({
     }
   }
 
-  const compactNav = rail && containerWidth > 0 && containerWidth < 860
+  // Collapse the 260px contents rail into a compact Section dropdown whenever the
+  // reading container drops below 980px (e.g. 1440px desktop with Assistant open).
+  const compactNav = rail && containerWidth > 0 && containerWidth < 980
   const foldControls = foldingActive ? (
     <>
       <p className="type-small text-muted-foreground">

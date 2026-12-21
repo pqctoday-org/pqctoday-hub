@@ -2,6 +2,7 @@
 import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react'
 import { Archive, Trash2 } from 'lucide-react'
 import { Eyebrow, StoryButton } from '@/components/storybook'
+import { Expander } from '@/components/grammar'
 import { useFocusedObjective } from '@/hooks/useJourney'
 import { cn } from '@/lib/utils'
 import type { AssistantRow } from '@/services/assistant/contract'
@@ -472,7 +473,17 @@ export function ResponseCard({
               </div>
             </div>
           )}
-          {shown && entityProfile && <EntityProfileCard profile={entityProfile} />}
+          {shown &&
+            entityProfile &&
+            (/\b(?:why|cannot|can't|vs\.?|versus|composite|intuition|difference|compare)\b/i.test(
+              turn.question
+            ) ? (
+              <Expander compact defaultOpen={false} title={`Key facts · ${entityProfile.label}`}>
+                <EntityProfileCard profile={entityProfile} />
+              </Expander>
+            ) : (
+              <EntityProfileCard profile={entityProfile} />
+            ))}
           {shown && !entityProfile && overviewCard && <OverviewCard overview={overviewCard} />}
           {shown && resources.tabs.length > 0 && (
             <>

@@ -28,7 +28,7 @@ export function ViewSwitch<T extends string>({
   label = 'View',
 }: ViewSwitchProps<T>) {
   return (
-    <span data-view-tool="switch" className="inline-flex">
+    <span data-view-tool="switch" className="inline-flex shrink-0 whitespace-nowrap">
       <SegmentedControl
         look="tool"
         ariaLabel={label}

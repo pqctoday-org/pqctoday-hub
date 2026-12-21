@@ -550,7 +550,7 @@ export function ProtocolDetail({ protocol, onSelectProtocol }: ProtocolDetailPro
           <h3 className="type-block-title mb-2">Open source ({protocol.ossLibraries.length})</h3>
           {protocol.ossLibraries.length === 0 ? (
             <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
-              <AlertTriangle size={12} /> None chipped
+              <AlertTriangle size={12} /> None shipped
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -566,7 +566,7 @@ export function ProtocolDetail({ protocol, onSelectProtocol }: ProtocolDetailPro
           </h3>
           {protocol.commercialLibraries.length === 0 ? (
             <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
-              <AlertTriangle size={12} /> None chipped
+              <AlertTriangle size={12} /> None shipped
             </div>
           ) : (
             <div className="space-y-1.5">

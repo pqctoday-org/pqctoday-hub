@@ -22,9 +22,7 @@ export function PageMeta() {
     document.title = meta.title
   }, [meta.title])
 
-  // The saved 404 page can also serve app-only routes. Keep its title element
-  // (clearing its static-404 marker), and remove the temporary description and
-  // robots tags once the app takes over.
+  // Deduplicate any static prerendered SEO tags when React hoists fresh route tags.
   useEffect(() => {
     for (const element of document.head.querySelectorAll('[data-static-404]')) {
       if (element.tagName === 'TITLE') {
@@ -33,7 +31,20 @@ export function PageMeta() {
         element.remove()
       }
     }
-  }, [])
+    const dedupe = (selector: string) => {
+      const nodes = Array.from(document.head.querySelectorAll(selector))
+      for (let i = 0; i < nodes.length - 1; i++) {
+        nodes[i].remove()
+      }
+    }
+    dedupe('meta[name="description"]')
+    dedupe('link[rel="canonical"]')
+    dedupe('meta[property="og:title"]')
+    dedupe('meta[property="og:description"]')
+    dedupe('meta[property="og:url"]')
+    dedupe('meta[name="twitter:title"]')
+    dedupe('meta[name="twitter:description"]')
+  }, [pathname])
 
   return (
     <>

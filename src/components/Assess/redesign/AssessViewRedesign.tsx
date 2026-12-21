@@ -354,7 +354,7 @@ export const AssessViewRedesign: React.FC<{
       navigate('/simulation')
       return
     }
-    setScreen('done')
+    navigate('/report')
   }
 
   // Retake from done → clear answers, back to the chooser.

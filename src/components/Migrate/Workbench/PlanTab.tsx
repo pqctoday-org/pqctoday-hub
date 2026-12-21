@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo, useState } from 'react'
-import { FileText, RotateCcw, X } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { ArrowRight, FileText, RotateCcw, X } from 'lucide-react'
 import { WAVES_FALLBACK } from './waves'
 import { DECISIONS, type DomainId } from '@/data/migrationAssets'
 import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
@@ -107,6 +108,7 @@ export function PlanTab({
   openRef,
   onOpenChange,
 }: PlanTabProps) {
+  const navigate = useNavigate()
   const choice = useMigrateSelectionStore((s) => s.choice)
   const nameToProductId = useMigrateSelectionStore((s) => s.nameToProductId)
   const removeFromPlan = useMigrateSelectionStore((s) => s.removeFromPlan)
@@ -386,6 +388,13 @@ export function PlanTab({
       >
         <RotateCcw size={13} /> Clear entire plan
       </ConfirmButton>
+      <RoleButton
+        emphasis="secondary"
+        dense
+        onClick={() => navigate('/business/tools/roadmap-builder')}
+      >
+        Send Plan to Command Center <ArrowRight size={14} aria-hidden="true" />
+      </RoleButton>
       <RoleButton
         emphasis="primary"
         dense

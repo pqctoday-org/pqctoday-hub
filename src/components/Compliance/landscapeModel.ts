@@ -225,7 +225,9 @@ export function filterFrameworks(
     }
   }
   if (f.country !== 'All') {
-    result = result.filter((fw) => fw.countries.some((c) => c.trim() === f.country))
+    // The lens can name several jurisdictions ("European Union,United States"): match any of them.
+    const wanted = f.country.split(',').map((c) => c.trim())
+    result = result.filter((fw) => fw.countries.some((c) => wanted.includes(c.trim())))
   }
   if (f.deadline !== 'All') {
     // Match on ANY stated date, so a phased framework is reachable from every bucket it belongs to.

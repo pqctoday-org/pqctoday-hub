@@ -803,8 +803,18 @@ export const ComplianceView = ({
     return lsIndustry !== 'All' && !list.includes(lsIndustry) ? [lsIndustry, ...list] : list
   }, [lsIndustry])
   const countries = useMemo(
-    () => ['All', ...ALL_JURISDICTIONS.map((j) => j.name).sort((a, b) => a.localeCompare(b))],
+    () => ALL_JURISDICTIONS.map((j) => j.name).sort((a, b) => a.localeCompare(b)),
     []
+  )
+  const selectedCountries = useMemo(
+    () =>
+      lsCountry === 'All'
+        ? []
+        : lsCountry
+            .split(',')
+            .map((c) => c.trim())
+            .filter(Boolean),
+    [lsCountry]
   )
   const lensFor = (roleNarrows: boolean) => (
     <LensBar
@@ -862,6 +872,10 @@ export const ComplianceView = ({
               items={countries}
               selectedId={lsCountry}
               onSelect={handleLsCountryChange}
+              multiSelectedIds={selectedCountries}
+              onMultiSelect={(ids) =>
+                handleLsCountryChange(ids.length === 0 ? 'All' : ids.join(','))
+              }
               defaultLabel="All"
               ariaLabel="Geography"
               searchable

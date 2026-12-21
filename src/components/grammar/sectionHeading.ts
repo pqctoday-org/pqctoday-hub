@@ -20,6 +20,7 @@ const titleKey = (text: string | null | undefined) =>
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^\d+[a-z]?\.\s+/i, '')
+    .replace(/^the\s+/i, '')
     .toLowerCase()
 
 /** A line that only introduces a section: one heading, with at most textless decoration beside it. */

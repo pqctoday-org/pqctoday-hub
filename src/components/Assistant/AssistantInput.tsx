@@ -93,6 +93,9 @@ export const AssistantInput = forwardRef<HTMLTextAreaElement, AssistantInputProp
             className="max-h-36 min-h-[38px] flex-1 resize-none border-0 bg-transparent px-2 py-1.5 focus-visible:outline-none"
             onChange={(e) => {
               if (empty) setEmpty(false)
+              const el = e.currentTarget
+              el.style.height = 'auto'
+              el.style.height = `${Math.min(el.scrollHeight, 144)}px`
               onChange(e.target.value)
             }}
             onKeyDown={(e) => {

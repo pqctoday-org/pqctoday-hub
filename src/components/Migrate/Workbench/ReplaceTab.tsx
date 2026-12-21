@@ -43,6 +43,7 @@ import {
   allCatalogProducts,
   domainOfProduct,
   domainProductCount,
+  productsInArea,
   productsForDomain,
   filterProducts,
   applyProductFacets,
@@ -146,6 +147,26 @@ interface ReplaceTabProps {
   onProductOpen?: (productId: string, domain?: DomainId) => void
   /** A row collapsed by hand (parent drops ?product= if it names it). */
   onProductClose?: (productId: string) => void
+}
+
+type CertScheme = 'all' | 'fips140-3' | 'cavp' | 'cc'
+const CERT_SCHEME_LABEL: Record<Exclude<CertScheme, 'all'>, string> = {
+  'fips140-3': 'FIPS 140-3',
+  cavp: 'CAVP / ACVP PQC',
+  cc: 'Common Criteria',
+}
+
+/** Only a certificate on record counts, and only of the scheme named: a FIPS 140-2 certificate is
+ * not FIPS 140-3, and an algorithm certificate without a post-quantum algorithm is not a PQC one. */
+function matchesCertScheme(p: SoftwareItem, scheme: CertScheme): boolean {
+  if (scheme === 'all') return true
+  return getCertsForProduct(p.productId, p.softwareName).some((c) =>
+    scheme === 'fips140-3'
+      ? c.certType === 'FIPS 140-3'
+      : scheme === 'cavp'
+        ? c.certType === 'ACVP' && !c.classicalOnly
+        : c.certType === 'Common Criteria'
+  )
 }
 
 export function ReplaceTab({
@@ -268,10 +289,18 @@ export function ReplaceTab({
 
   const onSelect = (d: DomainId | null) => {
     setSelectedDomain(d)
-    setFilter('')
     setProductIdFilter(undefined)
-    onViewChange?.(d, { filter: '' })
+    if (d !== null) {
+      // Opening a specific area starts with a clean in-area search.
+      setFilter('')
+      onViewChange?.(d, { filter: '', facets })
+    } else {
+      // Clearing an active area chip preserves the reader's search query (?rq=).
+      onViewChange?.(null, { filter, facets })
+    }
   }
+
+  const [certScheme, setCertScheme] = useState<CertScheme>('all')
 
   const setFacet = (next: (f: ProductFacets) => ProductFacets) => {
     const nextFacets = next(facets)
@@ -282,14 +311,19 @@ export function ReplaceTab({
 
   const asset = selectedDomain ? (ASSET_BY_ID.get(selectedDomain) ?? null) : null
   // The list: one area's products when an area is open, else the whole catalogue.
-  const products = useMemo(
-    () => (selectedDomain ? productsForDomain(selectedDomain) : allCatalogProducts),
-    [selectedDomain]
-  )
+  // Cryptographic hardware includes HSMs so searching "HSM" inside Hardware never returns 0.
+  const products = useMemo(() => {
+    if (!selectedDomain) return allCatalogProducts
+    return productsInArea(selectedDomain)
+  }, [selectedDomain])
   const filtered = useMemo(
     () =>
-      applyProductFacets(filterProducts(products, filter, productIdFilter), facets, hasCertLink),
-    [products, filter, productIdFilter, facets]
+      applyProductFacets(
+        filterProducts(products, filter, productIdFilter),
+        facets,
+        hasCertLink
+      ).filter((p) => matchesCertScheme(p, certScheme)),
+    [products, filter, productIdFilter, facets, certScheme]
   )
   const groupedEntries = useMemo<ProductListEntry[]>(
     () =>
@@ -359,6 +393,7 @@ export function ReplaceTab({
     setFilter('')
     setProductIdFilter(undefined)
     setFacets(NO_FACETS)
+    setCertScheme('all')
     setFacetsBeforeLink(null)
     reportFilterState({ filter: '', facets: NO_FACETS })
   }
@@ -577,9 +612,21 @@ export function ReplaceTab({
     {
       id: 'certification',
       title: 'Certification link',
+      active: facets.certified !== 'all' || certScheme !== 'all',
       items: [
         choice3('certified', 'linked', 'Has a certification link'),
         choice3('certified', 'none', 'No certification link'),
+        ...([{ id: 'fips140-3' }, { id: 'cavp' }, { id: 'cc' }] as const).map((s) => ({
+          id: `scheme-${s.id}`,
+          label: CERT_SCHEME_LABEL[s.id],
+          count: applyProductFacets(
+            filterProducts(products, filter, productIdFilter),
+            facets,
+            hasCertLink
+          ).filter((p) => matchesCertScheme(p, s.id)).length,
+          pressed: certScheme === s.id,
+          onToggle: (on: boolean) => setCertScheme(on ? s.id : 'all'),
+        })),
       ],
     },
     {
@@ -626,6 +673,15 @@ export function ReplaceTab({
               : `Hybrid: ${HYBRID_FACET_LABEL[facets.hybrid as HybridFacet]}`,
         onClear: () => setFacet((f) => ({ ...f, [k]: 'all' })),
       })),
+    ...(certScheme !== 'all'
+      ? [
+          {
+            id: 'cert-scheme',
+            label: `Certificate: ${CERT_SCHEME_LABEL[certScheme]}`,
+            onClear: () => setCertScheme('all'),
+          },
+        ]
+      : []),
   ]
 
   // Phone: one row, the Filters sheet and the search; the sheet holds the lens, the support pills

@@ -194,12 +194,8 @@ export function useAssessFlow({
 
     switch (stepKey) {
       case 'crypto':
-        if (
-          s.currentCryptoCategories.length === 0 &&
-          s.currentCrypto.length === 0 &&
-          !s.cryptoUnknown
-        )
-          s.setCryptoUnknown(true)
+        // Leave Step 3 cleanly unselected on entry so users never see "I'm not sure"
+        // pre-checked alongside algorithm selections.
         break
       case 'sensitivity':
         if (s.dataSensitivity.length === 0 && !s.sensitivityUnknown) s.setSensitivityUnknown(true)

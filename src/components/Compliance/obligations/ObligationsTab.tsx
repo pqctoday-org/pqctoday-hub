@@ -212,7 +212,7 @@ export function ObligationsTab({
             active: tier !== null,
             items: TIER_ORDER.filter((t) => (totals.byTier[t] ?? 0) > 0).map((t) => ({
               id: t,
-              label: TIER_META[t].label,
+              label: t === 'mandatory' ? 'Applies directly (binding)' : TIER_META[t].label,
               count: count((r) => r.tier === t, 'tier'),
               pressed: tier === t,
               detail: TIER_META[t].description,

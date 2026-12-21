@@ -41,6 +41,7 @@ function writeSuppressionExpiry(epochMs: number) {
  */
 export const PersonaSuggestionCard: React.FC = () => {
   const assessmentStatus = useAssessmentStore((s) => s.assessmentStatus)
+  const assessmentMode = useAssessmentStore((s) => s.assessmentMode)
   const teamSize = useAssessmentStore((s) => s.teamSize)
   const migrationStatus = useAssessmentStore((s) => s.migrationStatus)
   const cryptoAgility = useAssessmentStore((s) => s.cryptoAgility)
@@ -79,6 +80,8 @@ export const PersonaSuggestionCard: React.FC = () => {
   if (assessmentStatus !== 'complete') return null
   if (!inferred) return null
   if (inferred === selectedPersona) return null
+  if (assessmentMode === 'comprehensive' && selectedPersona && selectedPersona !== 'curious')
+    return null
   if (dismissed) return null
 
   // eslint-disable-next-line security/detect-object-injection
