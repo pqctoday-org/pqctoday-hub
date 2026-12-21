@@ -32279,6 +32279,21 @@
       "unified": "converted",
       "admittedAt": "2026-12-21T11:55:53.202103+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "HKMA-PQC-Toolkit-Circular-2026",
+      "title": "HKMA Circular: Post-Quantum Cryptography (PQC) Toolkit",
+      "url": "https://brdr.hkma.gov.hk/eng/doc-ldg/docId/getPdf/20261102-3-EN/20261102-3-EN.pdf",
+      "status": "downloaded",
+      "filename": "HKMA-PQC-Toolkit-Circular-2026.pdf",
+      "sizeBytes": 208230,
+      "contentType": "application/pdf",
+      "sha256": "9fd55009e6a1ab2fedce70d8335f4633fd7f99910e6b3f99b0245982ff72f33c",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-21T11:57:23.707420+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
