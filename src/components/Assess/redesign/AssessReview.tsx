@@ -15,9 +15,9 @@ import {
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { DOMAIN_META } from './tones'
 import {
+  hasAnswer,
   missingRequiredSteps,
   renderOrderFor,
-  requiredStepProgress,
   STEP_META,
   type AssessStepKey,
   type AssessTrack,
@@ -52,7 +52,8 @@ export const AssessReview: React.FC<AssessReviewProps> = ({
   const store = useAssessmentStore()
   const reviewState = store as unknown as AssessReviewState
   const renderOrder = renderOrderFor(mode)
-  const { answered, total: requiredTotal } = requiredStepProgress(mode, store)
+  const answeredTotal = renderOrder.filter((key) => hasAnswer(key, store)).length
+  const totalSteps = renderOrder.length
   // Required questions still blank (neither a value nor "not sure"). A report
   // built without them would score on missing inputs, so Generate waits.
   const missing = missingRequiredSteps(mode, store)
@@ -107,7 +108,7 @@ export const AssessReview: React.FC<AssessReviewProps> = ({
       step={
         <PageSection
           title="Review your answers"
-          description={`Edit anything before we generate your ${mode === 'quick' ? 'fast-track' : 'full'} report. ${answered} of ${requiredTotal} answered.`}
+          description={`Edit anything before we generate your ${mode === 'quick' ? 'fast-track' : 'full'} report. ${answeredTotal} of ${totalSteps} answered.`}
         >
           {firstMissing && (
             <p role="status" className="type-body font-semibold">

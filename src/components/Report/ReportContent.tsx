@@ -411,6 +411,22 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                       sample={sharedView?.sample}
                     />
 
+                    {/* Immediate executive / architect actions above the fold */}
+                    <div className="flex flex-wrap items-center gap-2 print:hidden">
+                      <RoleButton emphasis="primary" dense onClick={printReport}>
+                        <Printer size={14} aria-hidden="true" />
+                        Print / Export PDF
+                      </RoleButton>
+                      <RoleButton
+                        emphasis="secondary"
+                        dense
+                        onClick={() => navigate('/business/tools/roi-calculator')}
+                      >
+                        <Briefcase size={14} aria-hidden="true" />
+                        Model Budget &amp; Roadmap in Command Center
+                      </RoleButton>
+                    </div>
+
                     {/* Fast-track upgrade nudge (redesign) — quick assessments only; ties the
                       locked sections to one clear unlock path. Suppressed on shared/example
                       views — a recipient shouldn't be prompted to finish someone else's

@@ -28,6 +28,8 @@ export interface AssessmentFormState {
   scenarioEstateId: string | null
   industry: string
   country: string
+  /** Further jurisdictions that also regulate the organisation; `country` stays the main one. */
+  additionalCountries: string[]
   currentCrypto: string[]
   currentCryptoCategories: string[]
   cryptoUnknown: boolean
@@ -71,6 +73,7 @@ export interface AssessmentFormState {
   loadReferenceEstate: (estateId: string) => void
   setIndustry: (industry: string) => void
   setCountry: (country: string) => void
+  toggleAdditionalCountry: (country: string) => void
   toggleCrypto: (algo: string) => void
   toggleCryptoCategory: (cat: string) => void
   setCryptoUnknown: (val: boolean) => void
@@ -119,6 +122,7 @@ const INITIAL_STATE = {
   scenarioEstateId: null as string | null,
   industry: '',
   country: '',
+  additionalCountries: [] as string[],
   currentCrypto: [] as string[],
   currentCryptoCategories: [] as string[],
   cryptoUnknown: false,
@@ -308,6 +312,8 @@ export const useAssessmentFormStore = create<AssessmentFormState>()(
         const { selectedPersona: persona, experienceLevel } = usePersonaStore.getState()
         const updates: Record<string, unknown> = {
           country,
+          // The main jurisdiction is never also an additional one.
+          additionalCountries: state.additionalCountries.filter((c) => c !== country),
           complianceRequirements: [],
           complianceUnknown: false,
           lastWizardUpdate: new Date().toISOString(),
@@ -326,6 +332,14 @@ export const useAssessmentFormStore = create<AssessmentFormState>()(
         }
         set(updates)
       },
+
+      toggleAdditionalCountry: (country) =>
+        set((state) => ({
+          additionalCountries: state.additionalCountries.includes(country)
+            ? state.additionalCountries.filter((c) => c !== country)
+            : [...state.additionalCountries, country],
+          lastWizardUpdate: new Date().toISOString(),
+        })),
 
       toggleCrypto: (algo) =>
         set((state) => ({
@@ -746,6 +760,8 @@ export const useAssessmentFormStore = create<AssessmentFormState>()(
         if (state.cryptoUnknown) input.currentCryptoUnknown = true
         if (state.sensitivityUnknown) input.sensitivityUnknown = true
         if (state.country) input.country = state.country
+        if (state.additionalCountries.length > 0)
+          input.additionalCountries = state.additionalCountries
         if (state.complianceUnknown) input.complianceUnknown = true
         if (state.cryptoUseCases.length > 0) input.cryptoUseCases = state.cryptoUseCases
         if (state.useCasesUnknown) input.useCasesUnknown = true
@@ -841,6 +857,7 @@ export const useAssessmentFormStore = create<AssessmentFormState>()(
         scenarioEstateId: state.scenarioEstateId,
         industry: state.industry,
         country: state.country,
+        additionalCountries: state.additionalCountries,
         currentCrypto: state.currentCrypto,
         currentCryptoCategories: state.currentCryptoCategories,
         cryptoUnknown: state.cryptoUnknown,

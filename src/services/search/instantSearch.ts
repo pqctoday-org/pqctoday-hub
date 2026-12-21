@@ -15,6 +15,7 @@ import type { SearchResult as MiniSearchResult } from 'minisearch'
 import type { RAGChunk } from '@/types/ChatTypes'
 import { loadGlossary } from '@/data/glossary'
 import { loadPQCAlgorithmsData } from '@/data/pqcAlgorithmsData'
+import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import instantEntityTuples from '@/data/generated/instantSearchEntities.generated.json'
 import { toolSearchEntries } from './toolSearchEntries'
 import { pageSearchEntries } from './pageSearchEntries'
@@ -158,8 +159,24 @@ async function buildInstantState(): Promise<InstantIndexState> {
     metadata: acronym ? { acronym } : ({} as Record<string, string>),
   }))
 
+  const moduleChunks: RAGChunk[] = Object.values(MODULE_CATALOG)
+    .filter((mod) => mod.id !== 'quiz')
+    .map((mod) => ({
+      id: `instant:module:${mod.id}`,
+      source: 'modules',
+      title: mod.title,
+      content: [mod.description, mod.duration, mod.difficulty].filter(Boolean).join(' — '),
+      category: 'Learn Module',
+      deepLink: `/learn/${mod.id}`,
+      metadata: {
+        moduleId: mod.id,
+        ...(mod.difficulty ? { difficulty: mod.difficulty } : {}),
+      },
+    }))
+
   const chunks: RAGChunk[] = [
     ...pages,
+    ...moduleChunks,
     ...tools,
     ...glossaryChunks,
     ...algorithmChunks,

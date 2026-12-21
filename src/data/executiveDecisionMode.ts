@@ -25,10 +25,10 @@ export interface ExecutiveDecisionStep {
 
 export const EXECUTIVE_DECISION_STEPS: Readonly<Record<string, ExecutiveDecisionStep>> = {
   mandate: {
-    nextLabel: 'Draft the program charter',
-    nextHref: '/business/tools/program-charter',
-    afterLabel: 'Run the 3-minute assessment',
-    afterHref: '/assess',
+    nextLabel: 'Run the 3-minute exposure assessment',
+    nextHref: '/assess',
+    afterLabel: 'Model ROI & budget in Command Center',
+    afterHref: '/business/tools/roi-calculator',
   },
   deadlines: {
     nextLabel: 'Build your compliance timeline',

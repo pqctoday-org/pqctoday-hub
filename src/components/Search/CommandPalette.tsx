@@ -129,6 +129,8 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const [slowLoad, setSlowLoad] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [activeIdx, setActiveIdx] = useState(0)
+  const activeIdxRef = useRef(0)
+  activeIdxRef.current = activeIdx
   const [showAdvanced, setShowAdvanced] = useState(false)
   // §14.3 step 5 — restrict results to Authoritative + High tiers when on.
   // Persists across the session via localStorage so a compliance officer's
@@ -262,10 +264,9 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         if (cancelled) return
         fullDone = true
         const filteredFull = raw.filter(keep)
-        if (shownInstantResults && shownInstantResults.length > 0) {
-          // Never reorder or jump focus on already-visible instant entity results:
-          // preserve the displayed instant items in place and append only newly
-          // hydrated deep RAG results below them.
+        if (shownInstantResults && shownInstantResults.length > 0 && activeIdxRef.current > 0) {
+          // User already arrowed down into instant results: preserve their visible
+          // rows in place and append newly hydrated deep RAG results below them.
           const existingIds = new Set(shownInstantResults.map((r) => r.id))
           const existingKeys = new Set(
             shownInstantResults.map((r) => `${r.source}:${normalizeSearchKey(r.title)}`)
@@ -278,6 +279,8 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
           setResults([...shownInstantResults, ...appended])
           setResultsSearchKey(searchKey)
         } else {
+          // User has not arrowed down (still on row 0): promote the authoritative
+          // full-corpus ranking so exact matches (e.g. PQC 101, FIPS 203) take #1.
           setResults(filteredFull)
           setResultsSearchKey(searchKey)
           setExpanded(new Set())
@@ -662,7 +665,10 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                             />
                             <div className="min-w-0 flex-1">
                               <p className="type-body font-medium text-foreground truncate">
-                                {renderHighlighted(item.title, query)}
+                                {renderHighlighted(
+                                  item.title.replace(/\s*\(#\d+\)\s*$/, '').trim(),
+                                  query
+                                )}
                               </p>
                               <div className="mt-0.5 flex items-center gap-1.5 type-small text-muted-foreground">
                                 {/* B+ remediation 4.6 (2026-08-10): what

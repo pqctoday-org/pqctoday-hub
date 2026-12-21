@@ -493,7 +493,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
               ) : undefined
             }
             checkYourself={
-              checks.length > 0 ? (
+              checks.length > 0 && selectedPersona !== 'executive' ? (
                 <CheckYourself questions={checks} caption="Predict before you run it." />
               ) : undefined
             }

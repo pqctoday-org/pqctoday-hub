@@ -159,9 +159,18 @@ export function groupArchitectureVariants(items: readonly SoftwareItem[]): Produ
   })
 }
 
-/** Count of products per domain (for sidebar/section counts). */
+/** The products an area lists. Cryptographic hardware also lists the HSM products, so a search
+ * for "HSM" inside it is never empty. */
+export function productsInArea(domain: DomainId): SoftwareItem[] {
+  const own = INDEX.get(domain) ?? []
+  if (domain !== 'hardware') return own
+  const byId = new Map([...own, ...(INDEX.get('hsm') ?? [])].map((p) => [p.productId, p]))
+  return [...byId.values()]
+}
+
+/** Count of the products an area lists (for sidebar/section counts). */
 export function domainProductCount(domain: DomainId): number {
-  return INDEX.get(domain)?.length ?? 0
+  return productsInArea(domain).length
 }
 
 /** A query may include the exact version label alongside the name or vendor. */

@@ -254,7 +254,10 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
       chips: (
         <div className="flex flex-wrap items-center gap-1.5">
           {Icon && <Icon size={16} aria-hidden="true" />}
-          <Chip family="category" word={`${category.questionCount} questions`} />
+          <Chip
+            family="category"
+            word={`${category.questionCount} ${category.questionCount === 1 ? 'question' : 'questions'}`}
+          />
           {best !== undefined && <Chip family="category" word={`Best ${best}%`} />}
         </div>
       ),
@@ -368,7 +371,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           </p>
           {availableCount > 0 && (
             <FacetPill
-              label={`Full quiz (${availableCount} questions)`}
+              label={`Full quiz (${availableCount} ${availableCount === 1 ? 'question' : 'questions'})`}
               pressed={fullQuiz}
               onToggle={() => setFullQuiz((picked) => !picked)}
             />
@@ -501,7 +504,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
               <NoticeLine
                 compact
                 more={`Source file: ${quizMetadata.filename}`}
-                text={`About this content: questions from ${quizMetadata.filename.replace(/_?\d{8}.*$/, '')} · updated ${formatDate(quizMetadata.lastUpdate, 'day')}.`}
+                text={`About this content: questions from PQC Today Quiz Bank · updated ${formatDate(quizMetadata.lastUpdate, 'day')}.`}
               />
             )}
             {industryFilter && (

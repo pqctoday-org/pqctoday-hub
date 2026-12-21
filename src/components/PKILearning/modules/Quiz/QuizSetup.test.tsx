@@ -45,7 +45,7 @@ describe('Quiz setup: one panel, one question at a time (block 9)', () => {
     expect(line).not.toBeNull()
     const visibleLine = line?.querySelector('p')
     expect(visibleLine).toHaveTextContent(
-      `About this content: questions from pqcquiz · updated ${formatDate(quizMetadata!.lastUpdate, 'day')}.`
+      `About this content: questions from PQC Today Quiz Bank · updated ${formatDate(quizMetadata!.lastUpdate, 'day')}.`
     )
     expect(visibleLine?.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}|\.csv/)
     fireEvent.click(screen.getByRole('button', { name: /^More/ }))

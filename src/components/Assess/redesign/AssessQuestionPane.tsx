@@ -38,6 +38,8 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
 }) => {
   const { activeKey, stepIdx, total, canProceed } = flow
   const reset = useAssessmentStore((s) => s.reset)
+  const additionalCountries = useAssessmentStore((s) => s.additionalCountries)
+  const toggleAdditionalCountry = useAssessmentStore((s) => s.toggleAdditionalCountry)
   // The track-relative store index of the question on screen. The `?step=` link is
   // read back through this same index space, so it must not be the render position
   // (which differs from it on the full track).
@@ -102,6 +104,39 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
           }}
           intro={
             <div className="flex flex-col gap-2">
+              {activeKey === 'country' && single?.value && (
+                <div className="rounded-[6px] border border-border bg-muted/30 px-3 py-2 space-y-1.5">
+                  <p className="type-eyebrow font-mono text-muted-foreground">
+                    Also regulated in (optional multi-jurisdiction)
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      'European Union',
+                      'United States',
+                      'United Kingdom',
+                      'Canada',
+                      'Japan',
+                      'Singapore',
+                      'Australia',
+                      'Switzerland',
+                    ].map((jur) => {
+                      if (single.value === jur) return null
+                      const isAdded = additionalCountries.includes(jur)
+                      return (
+                        <RoleButton
+                          key={jur}
+                          emphasis={isAdded ? 'primary' : 'secondary'}
+                          dense
+                          aria-pressed={isAdded}
+                          onClick={() => toggleAdditionalCountry(jur)}
+                        >
+                          {isAdded ? `✓ ${jur}` : `+ ${jur}`}
+                        </RoleButton>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
               {/* B+ remediation 4.4 (2026-08-10): what THIS answer changes downstream. The review's
                   cheapest educational move: the wizard's real failure mode is people answering
                   "I don't know" to the questions that matter most, because nothing tells them the

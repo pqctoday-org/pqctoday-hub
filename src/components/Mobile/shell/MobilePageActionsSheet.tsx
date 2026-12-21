@@ -11,9 +11,13 @@ import {
   Sparkles,
   ChevronRight,
   Info,
+  Sun,
+  Moon,
+  Monitor,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
+import { useThemeStore } from '@/store/useThemeStore'
 import { getMobilePageActions, type MobilePageActionId } from './getMobilePageActions'
 import { useMobileWhatsNewStatus } from './mobileWhatsNew'
 import { useVersionStore } from '@/store/useVersionStore'
@@ -60,6 +64,11 @@ export function MobilePageActionsSheet({ open, onClose }: MobilePageActionsSheet
   const nextPanel = useRef<'chat' | 'bookmarks' | 'faq' | 'sources' | 'glossary' | null>(null)
   const { hasUnread, count } = useMobileWhatsNewStatus()
   const markAllSeen = useVersionStore((s) => s.markAllSeen)
+  const theme = useThemeStore((s) => s.theme)
+  const hasSetPreference = useThemeStore((s) => s.hasSetPreference)
+  const setTheme = useThemeStore((s) => s.setTheme)
+  const resetToSystem = useThemeStore((s) => s.resetToSystem)
+  const activeMode: 'system' | 'light' | 'dark' = !hasSetPreference ? 'system' : theme
 
   const { actions: rawActions } = getMobilePageActions(location.pathname)
   const actions = rawActions.map((action) =>
@@ -144,6 +153,38 @@ export function MobilePageActionsSheet({ open, onClose }: MobilePageActionsSheet
               </Button>
             )
           })}
+          <div className="py-3 px-1">
+            <p className="type-eyebrow font-mono text-muted-foreground mb-2">Appearance</p>
+            <div
+              role="radiogroup"
+              aria-label="Theme preference"
+              className="grid grid-cols-3 gap-1.5"
+            >
+              {(
+                [
+                  { id: 'system', label: 'System', Icon: Monitor, onClick: () => resetToSystem() },
+                  { id: 'light', label: 'Light', Icon: Sun, onClick: () => setTheme('light') },
+                  { id: 'dark', label: 'Dark', Icon: Moon, onClick: () => setTheme('dark') },
+                ] as const
+              ).map(({ id, label, Icon, onClick }) => {
+                const selected = activeMode === id
+                return (
+                  <Button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    variant={selected ? 'secondary' : 'outline'}
+                    onClick={onClick}
+                    className="min-h-touch gap-1.5 type-small font-medium"
+                  >
+                    <Icon size={14} aria-hidden="true" />
+                    {label}
+                  </Button>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </MobileSheet>
     </>

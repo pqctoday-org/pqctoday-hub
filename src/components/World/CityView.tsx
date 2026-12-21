@@ -659,10 +659,23 @@ export function CityView({
         const ringMesh = rings.get(b.id)
         const ringMat = ringMats.get(b.id)
         if (ringMesh && ringMat) {
+          // Quantum mode with nothing else picked: the ring shows how exposed the building is.
+          const showExposure =
+            curMode === 'quantum' && f === 'all' && hi === null && b.useCaseIds.length > 0
           ringMesh.visible =
-            !faded && ((f !== 'all' && (b.group === f || b.group === 'shared')) || hi !== null)
+            showExposure ||
+            (!faded && ((f !== 'all' && (b.group === f || b.group === 'shared')) || hi !== null))
           if (highlighted && activeFocusColor !== null) {
             ringMat.color.setHex(activeFocusColor)
+          } else if (showExposure) {
+            const share = facts.exposure.get(b.id) ?? 0
+            ringMat.color.set(
+              share >= 0.5 || facts.threats.get(b.id)?.hasCritical
+                ? PALETTE.quantum
+                : share > 0
+                  ? GROUP_RING_COLOR.support
+                  : PALETTE.protected
+            )
           } else {
             ringMat.color.set(GROUP_RING_COLOR[b.group])
           }
@@ -1016,11 +1029,11 @@ export function CityView({
         // Only use-case records turn a building red: a building without any stays protected.
         if (m === 'quantum' && b.useCaseIds.length) {
           const share = facts.exposure.get(b.id) ?? 0
-          const critical = facts.threats.get(b.id)?.hasCritical ? 0.1 : 0
+          const critical = facts.threats.get(b.id)?.hasCritical ? 0.15 : 0
           c = base.clone().lerp(
             new THREE.Color(PALETTE.quantum),
             // No floor: a building with nothing exposed is not reddened.
-            share > 0 ? Math.min(1, 0.3 + 0.6 * share + critical) : 0
+            share > 0 ? Math.min(1, 0.45 + 0.55 * share + critical) : 0
           )
         } else if (m !== 'ai') {
           c = base.clone().lerp(new THREE.Color(PALETTE.protected), 0.2)
