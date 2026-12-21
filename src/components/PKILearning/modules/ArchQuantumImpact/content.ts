@@ -39,7 +39,7 @@ export const content: ModuleContent = {
     getStandard('CISA-Bad-Practices-PQC-2025'),
     getStandard('COMMON-CRITERIA'),
     getStandard('RFC 9334'),
-    getStandard('draft-elekula-rats-pqc-attestation-00'),
+    getStandard('draft-elekula-rats-pqc-attestation-01'),
     getStandard('NIST CSWP 39'),
     getStandard('ETSI TR 103 619'),
     getStandard('EO-2026-06-22-Securing-the-Nation'),

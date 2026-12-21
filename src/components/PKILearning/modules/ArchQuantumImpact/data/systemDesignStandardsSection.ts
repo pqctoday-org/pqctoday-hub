@@ -51,12 +51,11 @@ export const SYSTEM_DESIGN_STANDARDS_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0769-08',
-          text: "The IETF Internet-Draft draft-elekula-rats-pqc-attestation-00 states that negotiating post-quantum or hybrid key establishment for TLS does not make RATS artifacts post-quantum authenticated, and a channel's cipher suite must not be treated as evidence of equivalent artifact protection.",
-          sourceId: 'draft-elekula-rats-pqc-attestation-00',
+          text: 'The IETF Internet-Draft draft-elekula-rats-pqc-attestation-01 states that a deployment must not infer that a RATS artifact has post-quantum signature protection merely because its transport channel uses post-quantum or hybrid key establishment; each independently protected artifact must be evaluated according to its own authentication mechanism, key, trust relationship, and cryptographic policy.',
+          sourceId: 'draft-elekula-rats-pqc-attestation-01',
           edition:
             'Post-Quantum Cryptographic Considerations for RATS Evidence and Attestation Results, 2026-11',
-          locator:
-            'Section 1 Introduction and Section 2.2 Key Establishment Versus Artifact Authentication',
+          locator: 'Section 2.6 Key Establishment and Artifact Authentication',
         },
       ],
     },
