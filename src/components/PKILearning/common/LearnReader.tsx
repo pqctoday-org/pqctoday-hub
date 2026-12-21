@@ -216,10 +216,21 @@ export function LearnReader({
       host: HTMLElement
       el: HTMLElement
       headings: HTMLElement[]
+      line: HTMLElement | null
     }[] = []
     for (const s of sections) {
       const el = sectionElement(root, s.id)
       if (!el) continue
+      // An id written on the heading line moves to the block that folds: the line is hidden below, and
+      // links, the current-section mark and the takeaways all look the section up by its id.
+      const line =
+        el.dataset.sectionId === undefined
+          ? el.querySelector<HTMLElement>(`[data-section-id="${CSS.escape(s.id)}"]`)
+          : null
+      if (line) {
+        line.removeAttribute('data-section-id')
+        el.setAttribute('data-section-id', s.id)
+      }
       const headings = findReplacedHeadings(el, s.title)
       for (const heading of headings) {
         heading.setAttribute('data-fold-orig-heading', 'true')
@@ -229,12 +240,16 @@ export function LearnReader({
       const host = document.createElement('div')
       host.setAttribute('data-section-fold-header', s.id)
       el.insertBefore(host, el.firstChild)
-      made.push({ id: s.id, host, el, headings })
+      made.push({ id: s.id, host, el, headings, line })
     }
     setFoldHosts(made.map(({ id, host }) => ({ id, host })))
     return () => {
       for (const m of made) {
         m.host.remove()
+        if (m.line) {
+          m.el.removeAttribute('data-section-id')
+          m.line.setAttribute('data-section-id', m.id)
+        }
         m.el.removeAttribute('data-section-fold-managed')
         m.el.removeAttribute('data-section-open')
         for (const heading of m.headings) {
@@ -291,12 +306,7 @@ export function LearnReader({
     const onBeforeMatch = (e: Event) => {
       const targetEl = e.target as HTMLElement | null
       const sec = targetEl?.closest<HTMLElement>(SECTION_SELECTOR)
-      // A section whose id sits on its heading line folds its wrapper, which carries the fold header.
-      const wrapperId = targetEl
-        ?.closest('[data-section-fold-managed]')
-        ?.querySelector(':scope > [data-section-fold-header]')
-        ?.getAttribute('data-section-fold-header')
-      const id = sec ? idOf(sec) : (wrapperId ?? '')
+      const id = sec ? idOf(sec) : ''
       if (id) openSection(id)
     }
     root.addEventListener('beforematch', onBeforeMatch, true)

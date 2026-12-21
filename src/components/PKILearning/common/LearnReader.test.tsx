@@ -427,6 +427,67 @@ describe('section folding (first open, Open all, hidden=until-found)', () => {
   })
 })
 
+describe('a section id written on the heading line', () => {
+  const Marked = () => (
+    <>
+      <section>
+        <div data-section-id="crqc">
+          <h2>First heading</h2>
+        </div>
+        <p>First body text.</p>
+      </section>
+      <section>
+        <div data-section-id="hndl">
+          <h2>Second heading</h2>
+        </div>
+        <p>Second body text.</p>
+      </section>
+    </>
+  )
+
+  it('names the block that folds, never the hidden line, and goes back when the reader closes', () => {
+    const { rerender } = renderReader(
+      <LearnReader moduleId={MODULE_ID}>
+        <Marked />
+      </LearnReader>
+    )
+    for (const id of ['crqc', 'hndl']) {
+      const found = document.querySelectorAll(`[data-section-id="${id}"]`)
+      expect(found).toHaveLength(1)
+      expect(found[0].tagName).toBe('SECTION')
+      expect(found[0]).not.toHaveAttribute('hidden')
+      expect(found[0]).toHaveTextContent('body text')
+    }
+    rerender(
+      <MemoryRouter>
+        <LearnReader moduleId={MODULE_ID} foldView={false}>
+          <Marked />
+        </LearnReader>
+      </MemoryRouter>
+    )
+    expect(document.querySelector('[data-section-id="hndl"]')?.tagName).toBe('DIV')
+  })
+
+  it('keeps every heading and slot of the lesson inside a named section', () => {
+    renderReader(
+      <LearnReader
+        moduleId={MODULE_ID}
+        slots={{ [MODULE_ID]: { hndl: { takeaway: 'Said once.' } } }}
+      >
+        <Marked />
+      </LearnReader>
+    )
+    const headings = [...document.querySelectorAll('h1, h2, h3, h4')]
+    const root = document.querySelector(`[${READER_ATTR}]`)!
+    expect(
+      headings.filter((h) => root.contains(h) && !h.closest('[data-section-id]'))
+    ).toHaveLength(0)
+    expect(
+      document.querySelector('[data-section-id="hndl"] [data-slot="takeaway"]')
+    ).toBeInTheDocument()
+  })
+})
+
 describe('subsections as steps (D2)', () => {
   beforeEach(() => {
     useModuleStore.getState().resetProgress()
