@@ -10,7 +10,7 @@
  * reachable statically from `main.tsx`, so everything it imports is eager
  * first-paint JS. It used to import ten data loaders (libraryData,
  * timelineData, migrateData, threatsData, leadersData, complianceData,
- * algorithmsData, authoritativeSourcesData, certificationXrefData,
+ * algorithmsData, trustedSourcesData, certificationXrefData,
  * quizDataLoader) purely to read `.filename` off each one's metadata export.
  * Every one of those loaders inlines its whole CSV as a raw string via
  * `import.meta.glob({ eager: true, query: '?raw' })`, so ten FILENAME lookups
@@ -93,11 +93,12 @@ const SOURCES: { id: string; re: RegExp; loader: string }[] = [
     re: /^algorithms_transitions_(\d{2})(\d{2})(\d{4})(?:_r(\d+))?\.csv$/,
     loader: 'algorithmsData',
   },
-  // authoritativeSourcesData.ts — glob './pqc_authoritative_sources_reference_*.csv'
+  // trustedSourcesData.ts — glob './trusted_sources_*.csv'
+  // Key stays 'authoritativeSources' to preserve persisted useVersionStore localStorage keys.
   {
     id: 'authoritativeSources',
-    re: /^pqc_authoritative_sources_reference_(\d{2})(\d{2})(\d{4})(?:_r(\d+))?\.csv$/,
-    loader: 'authoritativeSourcesData',
+    re: /^trusted_sources_(\d{2})(\d{2})(\d{4})(?:_r(\d+))?\.csv$/,
+    loader: 'trustedSourcesData',
   },
   // certificationXrefData.ts — glob './migrate_certification_xref_*.csv'
   {

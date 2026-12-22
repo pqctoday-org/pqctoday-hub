@@ -29,7 +29,6 @@ import { hasGraphEdges } from '@/utils/conceptXwalkGraph'
 import { maturityByRefId } from '@/data/maturityGovernanceData'
 import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import { getTrustedSource } from '@/data/trustedSourcesData'
-import { getAuthoritativeSource } from '@/data/authoritativeSourcesData'
 import { ReviewedBadge } from '@/components/ui/ReviewedBadge'
 import { RevisionDrilldownPanel } from '@/components/ui/RevisionDrilldownPanel'
 import { SourcePassagesDrawer } from '@/components/ui/SourcePassagesDrawer'
@@ -54,17 +53,13 @@ import {
 } from './pillarModel'
 
 /**
- * A compliance row's trustedSourceId resolves against EITHER of two registries that are
- * complementary, not one a subset of the other (113 of 167 active rows resolve in both, 26 only
- * in the trusted sources, 28 only in the authoritative sources, none in neither). Never show the
- * raw id: always resolve to a name.
+ * Resolves a compliance row's trustedSourceId against the canonical trusted-sources registry.
+ * Never show the raw id: always resolve to a human-readable source name.
  */
 function resolveTrustedSourceName(trustedSourceId?: string): { name: string; url?: string } | null {
   if (!trustedSourceId) return null
   const trusted = getTrustedSource(trustedSourceId)
   if (trusted) return { name: trusted.sourceName, url: trusted.primaryUrl }
-  const authoritative = getAuthoritativeSource(trustedSourceId)
-  if (authoritative) return { name: authoritative.sourceName, url: authoritative.primaryUrl }
   return null
 }
 

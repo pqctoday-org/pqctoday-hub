@@ -70,7 +70,6 @@
   "src/components/Playground/tabs/softhsm/SoftHsmUI.tsx",
   "src/components/ui/ShareButton.portal.test.tsx",
   "src/components/ui/ShareButton.timer.test.tsx",
-  "src/data/authoritativeSourcesData.test.ts",
   "src/data/certificationXrefData.test.ts",
   "src/data/complianceData.test.ts",
   "src/data/docEnrichments.duplicateIds.test.ts",
