@@ -129,7 +129,7 @@ VND-510,Kloudfuse Inc,Kloudfuse Inc,https://kloudfuse.com,Vendor,Commercial Vend
 VND-511,"HYCU, Inc.","HYCU, Inc.",https://hycu.com,Vendor,Commercial Vendor,US,,2026-07-27,,,,,2026-11-18,no_lei,,,,hycu-inc,,active,,
 VND-512,ExeQuantum,ExeQuantum,https://exequantum.com,Vendor,Commercial Vendor,AU,,2026-07-27,,,,,2026-11-18,no_lei,,,Corrected on review 2026-12-07.,exequantum,,active,,
 VND-513,ITE Tech. Inc.,ITE Tech. Inc.,https://ite.com.tw,Vendor,Commercial Vendor,TW,,2026-07-27,,,,,2026-11-18,no_lei,,,,ite-tech-inc,,active,,
-VND-514,Jmem Technology,Jmem Technology,https://www.jmemtek.com/,Vendor,Commercial Vendor,,,2026-07-27,,,,,2026-11-18,no_lei,,,Corrected on review 2026-12-22.,jmem-technology,,active,,
+VND-514,Jmem Technology,Jmem Technology,https://www.jmemtek.com/,Vendor,Commercial Vendor,TW,,2026-07-27,,,,,2026-11-18,no_lei,,,Corrected on review 2026-12-22.,jmem-technology,,active,,
 VND-515,Higher Ground LLC,Higher Ground LLC,https://highergroundcomms.com,Vendor,Commercial Vendor,US,,2026-07-27,,,,,2026-11-18,no_lei,,,,higher-ground-llc,,active,,
 VND-516,SecureMachines,SecureMachines,https://securemachines.io,Vendor,Commercial Vendor,,,2026-07-27,,,,,2026-11-18,no_lei,,,,securemachines,,active,,
 VND-517,Universidad Carlos III de Madrid,Universidad Carlos III de Madrid,https://uc3m.es,Research Project,Research Project,ES,,2026-07-27,959800YGD08ZKV5GZH46,,,https://search.gleif.org/#/record/959800YGD08ZKV5GZH46,2026-07-27,lei_not_applicable,,,,universidad-carlos-iii-de-madrid,,active,,
@@ -668,3 +668,4 @@ VND-666,Rosenpass e.V.,Rosenpass e.V.,https://rosenpass.eu,Open Source,Open Sour
 VND-667,ssh-audit Project,ssh-audit Project,https://github.com/jtesta/ssh-audit,Open Source,Open Source Project,US,,2026-12-22,,,,,,,,,,ssh-audit-project,,active,,
 VND-668,eBACS / VAMPIRE Project,eBACS / VAMPIRE Project,https://bench.cr.yp.to,Open Source,Research / Academic,,,2026-12-22,,,,,,,,,,ebacs-vampire-project,,active,,
 VND-669,SeQUeNCe Project,SeQUeNCe Project,https://sequence-toolbox.github.io,Open Source,Research / Academic,US,,2026-12-22,,,,,,,,,,sequence-project,,active,,
+VND-670,libsodium Project,libsodium Project,https://doc.libsodium.org,Open Source,Open Source Project,,,2026-12-22,,,,,,,,,,libsodium-project,,active,,
