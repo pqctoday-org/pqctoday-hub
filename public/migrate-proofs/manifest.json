@@ -36844,6 +36844,51 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "openssl-3-6",
+      "refId": "openssl-3-6",
+      "file": "openssl-3-6-c0b28c9c.html",
+      "sizeBytes": 1480368,
+      "content_type": "text/html",
+      "url": "https://github.com/openssl/openssl/blob/openssl-3.6/NEWS.md",
+      "sha256": "cf5f4d04f311bf6110ed4527f17bd0b2df3b874557ecb450e46021e76e0c1417",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T10:15:09.091110+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "openssl-3-6",
+      "refId": "openssl-3-6",
+      "file": "openssl-3-6-247916e3.html",
+      "sizeBytes": 108284,
+      "content_type": "text/html",
+      "url": "https://raw.githubusercontent.com/openssl/openssl/openssl-3.6/NEWS.md",
+      "sha256": "944ea9e455eccfd9dbf4f78fd7d7d5aa1948c9faca5d6a8694e779ba58d3d981",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T10:16:15.654805+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "openssl",
+      "refId": "openssl",
+      "file": "openssl-becdd2ba.html",
+      "sizeBytes": 120046,
+      "content_type": "text/html",
+      "url": "https://raw.githubusercontent.com/openssl/openssl/openssl-4.1/NEWS.md",
+      "sha256": "c9ad741f960b7ffa05fde4eb2be2c219e643f40aeffd91a7745a2184bd55cab3",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T10:16:16.183816+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
