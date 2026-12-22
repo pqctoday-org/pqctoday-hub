@@ -97,16 +97,23 @@ const loadWorldData = (): Promise<WorldCityData | null> =>
   })())
 
 function ensureWorkerWorld(w: Worker, data: WorldCityData): Promise<boolean> {
-  return (workerWorldTransfer ??= send(w, { kind: 'world-data', data }).then(
+  if (workerWorldTransfer) return workerWorldTransfer
+  const p = send(w, { kind: 'world-data', data }).then(
     (reply) => {
-      if (!reply.ok) workerWorldTransfer = null
+      if (!reply.ok && workerWorldTransfer === p) {
+        workerWorldTransfer = null
+      }
       return reply.ok
     },
     (err) => {
-      workerWorldTransfer = null
+      if (workerWorldTransfer === p) {
+        workerWorldTransfer = null
+      }
       throw err
     }
-  ))
+  )
+  workerWorldTransfer = p
+  return p
 }
 
 // ---------------------------------------------------------------- the page's own thread

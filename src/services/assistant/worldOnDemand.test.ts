@@ -9,6 +9,7 @@ import { CITY_STORIES } from '@/components/World/cityStories'
 import { worldLayers, worldRoutes, worldSites } from '@/data/worldSourcesData'
 import { validateDeepLink } from '@/services/search/deepLinkGrammar'
 import { answer, forgetAssistant, warmAssistant } from './adapter'
+import { setWorldCityData } from './engineHost'
 import { EXACT_NAMES, mayNeedWorldData } from './engine/worldGate'
 import { handleWorkerRequest, type WorkerReply, type WorkerRequest } from './engineWorkerProtocol'
 import { stubKnowledgeFetch } from './testSupport'
@@ -30,6 +31,8 @@ vi.mock('./worldCityData', async (importOriginal) => {
 class CloningWorker {
   static made: CloningWorker[] = []
   static breakNext = false
+  static failNextWorldData = false
+  static holdWorldData = false
   onmessage: ((e: { data: WorkerReply }) => void) | null = null
   onerror: (() => void) | null = null
   onmessageerror: (() => void) | null = null
@@ -43,6 +46,15 @@ class CloningWorker {
     if (CloningWorker.breakNext) {
       CloningWorker.breakNext = false
       queueMicrotask(() => this.onerror?.())
+      return
+    }
+    if (copy.kind === 'world-data' && CloningWorker.holdWorldData) {
+      CloningWorker.holdWorldData = false
+      return
+    }
+    if (copy.kind === 'world-data' && CloningWorker.failNextWorldData) {
+      CloningWorker.failNextWorldData = false
+      queueMicrotask(() => this.onmessage?.({ data: { id: copy.id, ok: false } }))
       return
     }
     void handleWorkerRequest(copy).then((data) => this.onmessage?.({ data }))
@@ -110,8 +122,11 @@ describe('the City and Globe records load only on demand when a question needs t
   })
   afterEach(() => {
     forgetAssistant()
+    setWorldCityData(null)
     CloningWorker.made = []
     CloningWorker.breakNext = false
+    CloningWorker.failNextWorldData = false
+    CloningWorker.holdWorldData = false
     control.failImport = false
     control.loads = 0
     vi.unstubAllGlobals()
@@ -204,6 +219,39 @@ describe('the City and Globe records load only on demand when a question needs t
     await answer(q)
     expect(control.loads).toBe(2)
     expect(kinds()).toContain('world-data')
+  }, 120_000)
+
+  it('re-sends world-data after ok: false or a replacement worker without stale-rejection races', async () => {
+    vi.stubGlobal('Worker', CloningWorker)
+    const q1 = `What is World Globe site ${worldSites[0].siteId}?`
+    const q2 = `Tell me about World route ${worldRoutes[0].routeId}`
+
+    // 1. Worker replies ok: false to world-data -> next World query re-sends world-data and recovers
+    CloningWorker.failNextWorldData = true
+    const firstTry = await answer(q1)
+    expect(CloningWorker.made[0].requests.filter((r) => r.kind === 'world-data')).toHaveLength(1)
+    expect(firstTry.state).not.toBe('direct')
+
+    const retried = await answer(q1)
+    expect(CloningWorker.made[0].requests.filter((r) => r.kind === 'world-data')).toHaveLength(2)
+    expect(retried.state).toBe('direct')
+    expect(JSON.stringify(retried)).toContain(worldSites[0].place)
+
+    // 2. Replacement worker after forgetAssistant() while an earlier world-data transfer was held in flight:
+    // the old transfer's rejection must not null the replacement worker's new in-flight transfer
+    forgetAssistant()
+    setWorldCityData(null)
+    CloningWorker.made = []
+    CloningWorker.holdWorldData = true
+    const staleAsk = answer(q1)
+    await vi.waitFor(() => expect(CloningWorker.made).toHaveLength(1))
+
+    forgetAssistant()
+    const [fresh1, fresh2] = await Promise.all([answer(q1), answer(q2), staleAsk])
+    expect(CloningWorker.made).toHaveLength(2)
+    expect(CloningWorker.made[1].requests.filter((r) => r.kind === 'world-data')).toHaveLength(1)
+    expect(JSON.stringify(fresh1)).toContain(worldSites[0].siteId)
+    expect(JSON.stringify(fresh2)).toContain(worldRoutes[0].routeId)
   }, 120_000)
 })
 
