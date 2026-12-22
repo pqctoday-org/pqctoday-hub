@@ -36,7 +36,7 @@ const pending = new Map<number, { done: (reply: WorkerReply) => void; broken: ()
 class WorkerUnavailable extends Error {}
 
 function dropWorker(): void {
-  workerHasWorld = false
+  workerWorldTransfer = null
   worker?.terminate()
   worker = null
   const waiting = [...pending.values()]
@@ -84,7 +84,7 @@ function send(w: Worker, request: WorkerBody): Promise<WorkerReply> {
  * answered as any other, without them, and the next question that can need them tries again.
  */
 let worldData: Promise<WorldCityData | null> | null = null
-let workerHasWorld = false
+let workerWorldTransfer: Promise<boolean> | null = null
 
 const loadWorldData = (): Promise<WorldCityData | null> =>
   (worldData ??= (async () => {
@@ -95,6 +95,19 @@ const loadWorldData = (): Promise<WorldCityData | null> =>
       return null
     }
   })())
+
+function ensureWorkerWorld(w: Worker, data: WorldCityData): Promise<boolean> {
+  return (workerWorldTransfer ??= send(w, { kind: 'world-data', data }).then(
+    (reply) => {
+      if (!reply.ok) workerWorldTransfer = null
+      return reply.ok
+    },
+    (err) => {
+      workerWorldTransfer = null
+      throw err
+    }
+  ))
+}
 
 // ---------------------------------------------------------------- the page's own thread
 let host: Promise<typeof import('./engineHost')> | null = null
@@ -112,8 +125,8 @@ export async function answer(
   const w = getWorker()
   if (w) {
     try {
-      if (world && !workerHasWorld) {
-        workerHasWorld = (await send(w, { kind: 'world-data', data: world })).ok
+      if (world) {
+        await ensureWorkerWorld(w, world)
       }
       const reply = await send(w, {
         kind: 'ask',
