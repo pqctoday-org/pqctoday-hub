@@ -36889,6 +36889,36 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "Quantum-Dice-QRNG",
+      "refId": "Quantum-Dice-QRNG",
+      "file": "Quantum-Dice-QRNG-e6252f37-9e630d6a.html",
+      "sizeBytes": 48893,
+      "content_type": "text/html",
+      "url": "https://quantum-dice.com/resources/randomness-in-pqc",
+      "sha256": "9e630d6a29dc69c16fdac69ac4f4a124836e9935a5e6bdcccdd93724188859aa",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T13:22:08.473028+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "Venari-Discovery-Visibility-Platform",
+      "refId": "Venari-Discovery-Visibility-Platform",
+      "file": "Venari-Discovery-Visibility-Platform-d55077bd-7606fa07.html",
+      "sizeBytes": 69404,
+      "content_type": "text/html",
+      "url": "https://www.venarisecurity.com/venari-partners-with-horizen-labs-to-help-organisations-achieve-post-quantum-readiness/",
+      "sha256": "7606fa078a3dedb4f98dc0a36786e324b43c2c9e7b0846bb6191927005366b8d",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T13:22:09.304667+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
