@@ -134,8 +134,12 @@ describe('LandingView wired end-to-end under the real MainLayout', () => {
     // Full reset, bypassing action side effects (setPersona also touches
     // viewAccess/niceTier) — this test cares only about these two fields.
     usePersonaStore.setState({ selectedPersona: null, hasSkippedPersonalization: false })
-    // The rail starts as icons; these checks read its expanded rows.
-    useShellChromeStore.setState({ railCompact: false })
+    // Reset rail chrome state so each check starts with expanded rows.
+    useShellChromeStore.setState({
+      railCompact: false,
+      railAutoCompact: false,
+      railManualOverride: null,
+    })
   })
 
   afterEach(() => {

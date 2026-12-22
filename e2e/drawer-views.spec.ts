@@ -96,7 +96,7 @@ const noSideScroll = (region: Locator) =>
     )
   }, CHIP_STRIP)
 
-/** Follows an in-app link of the left rail: the icons-only rail opens on the group that holds the link first. */
+/** Follows an in-app link of the left rail; when an open drawer compacts the rail to icons, opens its group button first. */
 async function followRailLink(page: Page, href: string, group: RegExp) {
   const rail = page.getByRole('complementary', { name: 'Site navigation rail' })
   const link = rail.locator(`a[href="${href}"]`)
