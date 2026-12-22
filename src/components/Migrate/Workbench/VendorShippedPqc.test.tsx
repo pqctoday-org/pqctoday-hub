@@ -6,15 +6,16 @@ import { VendorShippedPqc } from './VendorShippedPqc'
 import { vendorViewerRecord } from './migrateViewerRecords'
 import { productsForVendor, shippedAlgorithms, shippedPqcProducts } from './workbenchCatalog'
 
-// Botan (VND-069) ships ML-KEM, ML-DSA and more but publishes release notes, not a PQC roadmap:
-// its vendor record used to read "No roadmaps yet. Nothing has been recorded for this yet."
-const BOTAN = 'VND-069'
+// ResQuant (VND-665) ships ML-KEM, ML-DSA and SLH-DSA hardware cores but has no published PQC
+// roadmap. Botan, the earlier example, now has a roadmap row (its development roadmap lists HQC).
+// A vendor like this used to read "No roadmaps yet. Nothing has been recorded for this yet."
+const SHIPPING_NO_ROADMAP = 'VND-665'
 
 describe('vendor with no roadmap whose products ship PQC', () => {
   it('lists the products that ship PQC today, with their algorithms and proof', () => {
-    expect(roadmapByVendorId.get(BOTAN) ?? []).toHaveLength(0)
-    const shipped = shippedPqcProducts(BOTAN)
-    expect(shipped.map((p) => p.productId)).toContain('botan')
+    expect(roadmapByVendorId.get(SHIPPING_NO_ROADMAP) ?? []).toHaveLength(0)
+    const shipped = shippedPqcProducts(SHIPPING_NO_ROADMAP)
+    expect(shipped.map((p) => p.productId)).toContain('resquant-crypto-accelerator')
     render(<VendorShippedPqc products={shipped} />)
     const block = screen.getByTestId('migrate-vendor-shipped-pqc')
     expect(block.textContent).toMatch(/Ships PQC today/)
@@ -23,14 +24,14 @@ describe('vendor with no roadmap whose products ship PQC', () => {
   })
 
   it('takes the vendor record provenance from its verified products', () => {
-    const rec = vendorViewerRecord(BOTAN)
+    const rec = vendorViewerRecord(SHIPPING_NO_ROADMAP)
     expect(rec.provenance?.reviewed).toBe(true)
     expect(rec.provenance?.verified).toBeTruthy()
-    expect(rec.provenance?.sourceHref).toBe(shippedPqcProducts(BOTAN)[0].proofUrl)
+    expect(rec.provenance?.sourceHref).toBe(shippedPqcProducts(SHIPPING_NO_ROADMAP)[0].proofUrl)
   })
 
   it('never lists a product that does not ship PQC', () => {
-    for (const vendorId of new Set([...roadmapByVendorId.keys(), BOTAN])) {
+    for (const vendorId of new Set([...roadmapByVendorId.keys(), SHIPPING_NO_ROADMAP])) {
       const all = productsForVendor(vendorId).map((p) => p.productId)
       for (const p of shippedPqcProducts(vendorId)) {
         expect(all).toContain(p.productId)
