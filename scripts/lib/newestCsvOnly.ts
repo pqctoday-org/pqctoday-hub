@@ -27,7 +27,6 @@ export const NEWEST_CSV_ONLY_FAMILIES: readonly string[] = [
   'migrate_hsm_capability_xref',
   'migrate_purl_xref',
   'migrate_saas_xref',
-  'pqc_authoritative_sources_reference',
   'pqcassessment',
   'pqcquiz',
   'sector_vocabulary',

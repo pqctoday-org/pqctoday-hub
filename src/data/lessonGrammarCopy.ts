@@ -1040,5 +1040,5 @@ export const SPONSOR_GRAMMAR_COPY = {
   decision:
     'Whether and at what tier to support independent PQC education while understanding what sponsorship does and does not include.',
   takeaway:
-    'Sponsorship funds open educational resources and standards tracking; it never purchases catalogue placement, favorable assessments, or product validation.',
+    'Sponsorship funds open educational resources and standards tracking; it never purchases catalog placement, favorable assessments, or product validation.',
 } as const

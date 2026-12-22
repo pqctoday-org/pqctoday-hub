@@ -584,8 +584,8 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          Pick an industry and a primary jurisdiction to list the frameworks the compliance
-          catalogue records for them, then add the ones in scope. Frameworks added here stay in this
+          Pick an industry and a primary jurisdiction to list the frameworks the compliance catalog
+          records for them, then add the ones in scope. Frameworks added here stay in this
           checklist; frameworks starred on /compliance appear automatically.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -676,7 +676,7 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
-              The catalogue lists no framework for this combination. Try another industry, or Any
+              The catalog lists no framework for this combination. Try another industry, or Any
               industry.
             </p>
           )

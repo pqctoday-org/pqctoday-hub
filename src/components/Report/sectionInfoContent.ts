@@ -266,7 +266,7 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
       {
         label: 'Country (Step 2)',
         detail:
-          'Adds a separately labelled jurisdiction planning milestone when one is available. It does not change the site-wide CRQC planning assumption used by the HNDL/HNFL illustration.',
+          'Adds a separately labeled jurisdiction planning milestone when one is available. It does not change the site-wide CRQC planning assumption used by the HNDL/HNFL illustration.',
       },
       {
         label: 'Algorithms (Step 3)',
@@ -326,7 +326,7 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
   algorithmMigration: {
     title: 'Candidate Algorithm Transitions',
     summary:
-      'Maps each selected primitive to candidate PQC transitions and modelled complexity. The correct choice depends on function, protocol, security category, interoperability and authority.',
+      'Maps each selected primitive to candidate PQC transitions and modeled complexity. The correct choice depends on function, protocol, security category, interoperability and authority.',
     wizardInputs: [
       {
         label: 'Algorithms (Step 3)',
@@ -345,7 +345,7 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
       {
         label: 'Compliance (Step 5)',
         detail:
-          'Selected sources recorded with PQC requirements increase modelled urgency; applicability requires separate verification.',
+          'Selected sources recorded with PQC requirements increase modeled urgency; applicability requires separate verification.',
       },
     ],
     scoringPrinciples: [
@@ -662,12 +662,12 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
   qra: {
     title: 'Quantum Readiness Learning Worksheet',
     summary:
-      'Organizes your self-reported assessment answers into five planning views: executive summary, answer-derived attention map, program ownership, prioritised backlog with role owners, and regulatory source mapping.',
+      'Organizes your self-reported assessment answers into five planning views: executive summary, answer-derived attention map, program ownership, prioritized backlog with role owners, and regulatory source mapping.',
     wizardInputs: [
       {
         label: 'All completed wizard inputs',
         detail:
-          'Feeds the priority index, urgency tier, domain attention map (comprehensive track), prioritised backlog, and selected framework mapping.',
+          'Feeds the priority index, urgency tier, domain attention map (comprehensive track), prioritized backlog, and selected framework mapping.',
       },
       {
         label: 'Program Ownership fields',

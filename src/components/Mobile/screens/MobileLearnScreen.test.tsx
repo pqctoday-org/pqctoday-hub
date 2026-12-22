@@ -201,7 +201,7 @@ describe('MobileLearnScreen: Browse all and Guided are on the phone', () => {
       TOTAL_MODULE_COUNT
     )
     expect(screen.getByTestId('mobile-learn-nice-note')).toHaveTextContent(
-      'The workforce (NICE) view is on the desktop site. Here is the full module catalogue.'
+      'The workforce (NICE) view is on the desktop site. Here is the full module catalog.'
     )
     expect(
       screen.queryByText('Pick a role for a guided path tuned to you.')

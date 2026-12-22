@@ -30,7 +30,7 @@ export const KpiSampleBaselineControl: React.FC<KpiSampleBaselineControlProps> =
       )}
       <span role="status">
         {loaded
-          ? 'Sample baseline loaded: the KPIs you type in show fictional Hub sample values, labelled "Hub sample baseline value". Values you entered yourself are kept. Move a slider to replace a sample value with your own, then switch the persona lens to see the same values re-weighted.'
+          ? 'Sample baseline loaded: the KPIs you type in show fictional Hub sample values, labeled "Hub sample baseline value". Values you entered yourself are kept. Move a slider to replace a sample value with your own, then switch the persona lens to see the same values re-weighted.'
           : 'New worksheet? Load a fictional sample baseline for the KPIs you normally type in, so the Overall Score and the persona weights can be explored before you enter your own values. Values you entered yourself are kept.'}
       </span>
     </div>

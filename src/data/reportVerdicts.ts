@@ -74,7 +74,7 @@ function neutralSummary(result: AssessmentResult | null, sample = false): string
     )
   }
   parts.push(
-    'The NIST post-quantum standards (FIPS 203/204/205) are published; the prioritised actions below are where to start.'
+    'The NIST post-quantum standards (FIPS 203/204/205) are published; the prioritized actions below are where to start.'
   )
   return parts.join(' ')
 }

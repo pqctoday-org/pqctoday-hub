@@ -521,7 +521,7 @@ export function PatentDetail({
         <div className="glass-panel rounded-2xl p-3 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-foreground">
-              Hub catalogue analysis score
+              Hub catalog analysis score
             </span>
             <span className={`text-xs font-bold ${IMPACT_COLOR[patent.impactLevel]}`}>
               {patent.impactLevel}
@@ -542,7 +542,7 @@ export function PatentDetail({
             Half of this Hub score comes from what the record names (FIPS 203/204/205 standards,
             protocols, hardware, application domains and data types protected), half from its
             1&ndash;10 PQC migration score. High is 72 or more, Medium 35&ndash;71. It is a reading
-            aid for this catalogue: it does not establish patent validity, enforceability, licensing
+            aid for this catalog: it does not establish patent validity, enforceability, licensing
             terms or IP value.
           </p>
           {patent.pqcMigrationScore != null && (
@@ -818,7 +818,7 @@ export function PatentDetail({
           <ul className="mt-1 list-disc space-y-1 pl-4 leading-relaxed">
             <li>What does the current official record say about this application or grant?</li>
             <li>
-              Do the claims cover the standardised algorithm itself, or one implementation, protocol
+              Do the claims cover the standardized algorithm itself, or one implementation, protocol
               or hardware design that a product may or may not use?
             </li>
             <li>

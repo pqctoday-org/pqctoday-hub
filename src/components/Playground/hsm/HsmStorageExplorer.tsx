@@ -47,7 +47,7 @@ export function HsmStorageExplorer() {
           { header: 'Model version', accessor: () => '2' },
           { header: 'Assumptions', accessor: () => assumptions },
           {
-            header: 'Inputs (bytes unless labelled percent)',
+            header: 'Inputs (bytes unless labeled percent)',
             accessor: (r) => JSON.stringify(r.inputs),
           },
           { header: 'Results (bytes and object count)', accessor: (r) => JSON.stringify(r.result) },
@@ -144,7 +144,7 @@ export function HsmStorageExplorer() {
         </label>
       </div>
       <p className="text-sm">
-        Modelled object:{' '}
+        Modeled object:{' '}
         {result.effectivePerKeyBytes.toLocaleString(undefined, { maximumFractionDigits: 2 })} B
         including overhead. Estimated objects fitting in this byte budget:{' '}
         {result.numKeys.toLocaleString()}.

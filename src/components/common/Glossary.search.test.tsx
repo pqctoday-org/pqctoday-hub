@@ -142,4 +142,25 @@ describe('Glossary ranking, CSWP.39 matching, and duplicate acronym suppression'
     const firstCard = headings[0].closest('.glass-panel')
     expect(firstCard).toHaveTextContent(/beginner/i)
   })
+
+  it('renders plain-English math intuition ahead of formal definitions for LWE, Module-LWE, and SIS', async () => {
+    renderGlossary()
+    await screen.findByText(/terms?$/)
+
+    search('LWE')
+    const lweHeadings = await screen.findAllByRole('heading', { level: 3 })
+    expect(lweHeadings[0]).toHaveTextContent('Learning With Errors')
+    expect(screen.getAllByText('In plain English:')[0]).toBeVisible()
+    expect(
+      screen.getByText(/secret vector is multiplied by public random numbers modulo a prime/)
+    ).toBeVisible()
+
+    search('Module-LWE')
+    const mlweHeadings = await screen.findAllByRole('heading', { level: 3 })
+    expect(mlweHeadings[0]).toHaveTextContent('Module-LWE')
+
+    search('SIS')
+    const sisHeadings = await screen.findAllByRole('heading', { level: 3 })
+    expect(sisHeadings[0]).toHaveTextContent('Short Integer Solution')
+  })
 })

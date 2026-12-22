@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { motion } from 'framer-motion'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
 import { useTheme } from '@/hooks/useTheme'
@@ -8,12 +7,7 @@ export function AppearanceSection() {
   const { theme, setTheme } = useTheme()
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.5 }}
-      className="glass-panel p-4 md:p-6 flex flex-col items-center justify-center gap-4"
-    >
+    <div className="glass-panel p-4 md:p-6 flex flex-col items-center justify-center gap-4">
       <h2 className="type-section-title text-heading">Appearance</h2>
       <p className="text-sm text-muted-foreground text-center max-w-md">
         Choose your preferred color scheme.
@@ -43,6 +37,6 @@ export function AppearanceSection() {
           </Button>
         ))}
       </div>
-    </motion.div>
+    </div>
   )
 }

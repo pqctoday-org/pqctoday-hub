@@ -30,7 +30,7 @@ describe('unknown compliance answer discloses profile assumptions', () => {
     expect(useAssessmentFormStore.getState().complianceUnknown).toBe(true)
     expect(useAssessmentFormStore.getState().complianceRequirements.length).toBeGreaterThan(0)
     expect(screen.getByText(/framework selections above use assumptions/)).toHaveTextContent(
-      'can affect the modelled score and recommendations'
+      'can affect the modeled score and recommendations'
     )
     expect(screen.getByText(/framework selections above use assumptions/)).toHaveTextContent(
       'do not establish which obligations apply'

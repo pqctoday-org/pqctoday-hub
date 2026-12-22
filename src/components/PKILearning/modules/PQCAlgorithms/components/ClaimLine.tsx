@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Link } from 'react-router'
 import { Info } from 'lucide-react'
 import { getStandard } from '@/data/standardsRegistry'
 import { TagChip } from '@/components/grammar'
+import { InlineCitationBadge } from '@/components/PKILearning/common/SourcedSection'
 import { SOURCE_CLAIMS, type SourceClaimId } from '../data/sourceClaims'
 
 /** A sentence the lesson makes about a named document, with the document edition and place it rests on. */
@@ -12,15 +12,16 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
   const claim = SOURCE_CLAIMS[id]
   const std = getStandard(claim.sourceId)
   return (
-    <div className="p-3 rounded-lg bg-muted/50 border border-border" data-claim={id}>
+    <div className="py-1.5" data-claim={id}>
       {chip ? <TagChip className="mb-1">{chip}</TagChip> : null}
-      <p className="text-sm text-foreground">{claim.text}</p>
-      <p className="text-xs text-muted-foreground mt-1">
-        Source:{' '}
-        <Link to={std.deepLink} className="text-primary hover:underline">
-          {claim.edition}
-        </Link>
-        , {claim.locator}
+      <p className="type-body leading-relaxed text-foreground">
+        <span>{claim.text}</span>{' '}
+        <InlineCitationBadge
+          sourceId={claim.sourceId}
+          edition={claim.edition}
+          locator={claim.locator}
+          deepLink={std.deepLink}
+        />
       </p>
     </div>
   )

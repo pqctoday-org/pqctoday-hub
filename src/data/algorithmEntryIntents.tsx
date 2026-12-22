@@ -78,7 +78,7 @@ export const PERSONA_INTENTS: Partial<Record<PersonaId, Intent>> = {
   },
   developer: {
     label: 'Find a replacement and what changes',
-    description: 'Transition table with sizes, catalogue evidence, and publication status',
+    description: 'Transition table with sizes, catalog evidence, and publication status',
     icon: <Shuffle size={15} />,
     // ACCURACY-0705: 'Standardized' is not a value in STATUS_ITEMS
     // (AlgorithmFilters.tsx) — this was a zero-result dead end for every

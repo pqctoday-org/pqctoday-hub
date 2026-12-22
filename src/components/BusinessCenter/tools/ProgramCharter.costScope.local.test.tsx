@@ -17,7 +17,7 @@ describe('charter costing guidance stays within a scoped teaching example', () =
     expect(text).toContain(
       'system counts, supplier pricing, staffing, delivery schedule and stated assumptions'
     )
-    expect(text).toContain('not observed programme spending or a supplier quote')
+    expect(text).toContain('not observed program spending or a supplier quote')
     expect(text).not.toMatch(
       /firmware upgrades alone|typically runs|has run on the order|300M|500K|50 FTEs/
     )

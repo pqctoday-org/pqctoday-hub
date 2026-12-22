@@ -375,7 +375,7 @@ export const PERSONA_ABSENT_PATHS: Record<PersonaId, Record<string, PersonaAbsen
   curious: {
     '/business': {
       reason:
-        'The Command Center is a worked example of an organisation’s migration programme. It is most useful once you have assessment answers for a real organisation.',
+        'The Command Center is a worked example of an organization’s migration program. It is most useful once you have assessment answers for a real organization.',
       insteadPath: '/assess',
       insteadLabel: 'Assess',
     },
@@ -668,12 +668,11 @@ export const PERSONA_TIMELINE_REGION: Record<PersonaId, Region | 'All'> = {
 
 /**
  * Paths the rail and the phone's group menus show for every role even though
- * no PERSONA_NAV_PATHS list names them: railNav's computeGroupDisplayPaths
- * adds Business Tools to the Practice group unconditionally. They are not
- * "left out of your menus", so personaTradeSentence must not count them
- * (it did until 2026-11-14 — every role's sentence was one page too high).
+ * not every PERSONA_NAV_PATHS list names them: railNav's computeGroupDisplayPaths
+ * adds Business Tools to Practice and keeps Explore in Workflow across all roles.
+ * They are not "left out of your menus", so personaTradeSentence must not count them.
  */
-export const RAIL_GROUP_DISPLAY_ADDITIONS = ['/business/tools']
+export const RAIL_GROUP_DISPLAY_ADDITIONS = ['/business/tools', '/explore']
 
 /** Nav paths that are always shown regardless of persona. */
 export const ALWAYS_VISIBLE_PATHS = [
@@ -886,7 +885,7 @@ export const PERSONA_REPORT_CONFIG: Record<
   // researcher reads for METHOD before conclusions — what went in, how it was
   // scored, and what the evidence behind each claim is — so the inputs and the
   // threat corpus lead, the derived score keeps its working open beneath them,
-  // and the programme-management sections that assume you are running a
+  // and the program-management sections that assume you are running a
   // migration are demoted rather than hidden.
   researcher: {
     assessmentProfile: { state: 'open' },
@@ -900,7 +899,7 @@ export const PERSONA_REPORT_CONFIG: Record<
     executiveSummary: { state: 'collapsed' },
   },
   // cert-engineer (2026-09-29): the reader is scoping a module, not running a
-  // programme. Lead with the inputs and the algorithm inventory (what sits
+  // program. Lead with the inputs and the algorithm inventory (what sits
   // inside the boundary and what has to change); algorithm migration and
   // compliance impact are already open by default. Programme framing is
   // demoted, never hidden.
@@ -922,7 +921,7 @@ export const PERSONA_REPORT_CONFIG: Record<
     // B+ remediation 4.4 (2026-08-10): was 'hidden'. The roadmap was curious's
     // only "what happens next", and hiding it left the report ending on a score
     // with no follow-on. Collapsed (not open) and capped at three steps keeps it
-    // a simplified answer rather than a programme plan.
+    // a simplified answer rather than a program plan.
     migrationRoadmap: { state: 'collapsed', maxItems: 3 },
     migrationToolkit: { state: 'hidden' },
     recommendedActions: { state: 'open', maxItems: 3 },
@@ -985,7 +984,7 @@ export const BC_ZONE_EMPHASIS_BY_PERSONA: Partial<Record<PersonaId, BCZoneEmphas
     defaultActiveZone: 'governance',
     headline: 'Crypto Risk — Board View',
     tagline:
-      'Quantum-readiness scorecard organised around the NIST CSWP.39 strategic plan. Surface the artifacts your board needs first: ROI model, board deck, policy, KPIs.',
+      'Quantum-readiness scorecard organized around the NIST CSWP.39 strategic plan. Surface the artifacts your board needs first: ROI model, board deck, policy, KPIs.',
     featuredArtifacts: {
       governance: ['board-deck', 'roi-model', 'policy-draft', 'audit-checklist', 'program-charter'],
       'risk-management': ['kpi-dashboard', 'risk-register'],
@@ -999,14 +998,14 @@ export const BC_ZONE_EMPHASIS_BY_PERSONA: Partial<Record<PersonaId, BCZoneEmphas
     defaultActiveZone: 'governance',
     headline: 'Crypto Risk — Compliance View',
     tagline:
-      'Quantum-readiness scorecard organised around the NIST CSWP.39 strategic plan. Surface the artifacts an audit needs first: audit checklist, policy, vendor scorecard, risk register.',
+      'Quantum-readiness scorecard organized around the NIST CSWP.39 strategic plan. Surface the artifacts an audit needs first: audit checklist, policy, vendor scorecard, risk register.',
     featuredArtifacts: {
       governance: ['audit-checklist', 'policy-draft', 'vendor-scorecard'],
       'risk-management': ['risk-register', 'risk-treatment-plan'],
     },
   },
   // Architect: open with Governance — surface RACI, vendor scorecards, crypto
-  // architecture diagram first (architecture-of-organisation lens).
+  // architecture diagram first (architecture-of-organization lens).
   architect: {
     defaultActiveZone: 'governance',
     headline: 'Crypto Architecture — System View',
@@ -1324,7 +1323,7 @@ export const PERSONA_MILESTONES: Record<PersonaId, JourneyMilestoneConfig[]> = {
       afterPhase: 'res-cp-2',
       route: '/algorithms',
       label: 'Compare Algorithms',
-      purpose: 'Put the parameter sets side by side — sizes, levels and standardisation status.',
+      purpose: 'Put the parameter sets side by side — sizes, levels and standardization status.',
     },
     {
       afterPhase: 'res-cp-4',
@@ -1450,13 +1449,13 @@ export const PERSONA_WORKFLOW_LABELS: Record<PersonaId, Record<WorkflowPhaseId, 
   // B+ remediation 4.1 (2026-08-10): researcher was the only role given the
   // generic phase names while every other role got copy in its own language.
   // These read as a research workflow — characterise, corroborate, compare
-  // evidence, track the record — not as a migration programme the researcher
+  // evidence, track the record — not as a migration program the researcher
   // is not running.
   researcher: {
     assess: 'Characterise the Exposure',
     comply: 'Corroborate the Mandates',
     migrate: 'Compare Vendor Claims to Evidence',
-    timeline: 'Track the Standardisation Record',
+    timeline: 'Track the Standardization Record',
   },
   'cert-engineer': {
     assess: 'Scope the Module Under Test',

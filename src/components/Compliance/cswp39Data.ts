@@ -74,7 +74,7 @@ export const CSWP39_STEPS: CSWP39Step[] = [
     explainer:
       'Embed crypto policy into standards, mandates, supply chains, threats, business requirements, partner ecosystem, stakeholders, crypto policies, and crypto architecture.',
     requirements: [
-      'Documented organisation-wide crypto policy',
+      'Documented organization-wide crypto policy',
       'RACI (Responsible, Accountable, Consulted, Informed) across crypto decisions',
       'Standards-watch subscription (IETF, NIST, CA/B Forum, ETSI, BSI, ANSSI)',
       'Stakeholder and partner-ecosystem register',
@@ -111,17 +111,17 @@ export const CSWP39_STEPS: CSWP39Step[] = [
       'Asset management — CMDB / SBOM → CBOM pipelines',
       'Log management (SIEM) — crypto-drift events, cipher-suite anomalies',
       'Zero-Trust enforcement — policy engines that block disallowed cipher suites',
-      'Data classification — sensitivity tags that drive prioritisation',
+      'Data classification — sensitivity tags that drive prioritization',
     ],
     cpmPillar: 'Observability',
   },
   {
     id: 'prioritise',
     number: 4,
-    title: 'Prioritise',
+    title: 'Prioritize',
     sectionRef: '§5 (key activities, bullet 4)',
     explainer:
-      'Run a Risk Analysis Prioritisation Engine informed by crypto policy to produce a ranked asset list and KPIs the organisation can act on.',
+      'Run a Risk Analysis Prioritization Engine informed by crypto policy to produce a ranked asset list and KPIs the organization can act on.',
     requirements: [
       'Scoring model incorporating FIPS status, ESV status, PQC readiness, EoL, posture score',
       'Critical / High / Medium / Low queue with per-asset action guidance',
@@ -137,13 +137,13 @@ export const CSWP39_STEPS: CSWP39Step[] = [
     title: 'Implement — Mitigate or Migrate',
     sectionRef: '§5 (key activities, bullet 5); mitigation via §4.6',
     explainer:
-      'For each prioritised asset choose Migration (algorithm swap, preferred when agility allows) or Mitigation (crypto gateway / bump-in-the-wire, when direct modification is infeasible).',
+      'For each prioritized asset choose Migration (algorithm swap, preferred when agility allows) or Mitigation (crypto gateway / bump-in-the-wire, when direct modification is infeasible).',
     requirements: [
       'Crypto-agility assessment per asset (source available? modular API? update cadence?)',
       'Migration path with algorithm target (ML-KEM-768, ML-DSA-65, SLH-DSA) and timeline',
       'Mitigation gateway spec when migration blocked — with a suggested end (sunset) date; a Hub suggestion, not a CSWP.39 requirement',
       '§4.6 callout — a crypto gateway is framed as an architectural fix for legacy systems that cannot be modified directly, not a substitute for migrating the algorithm inside; decommission plan required',
-      'Evidence artefacts per change type — CMVP cert number, ACVP run, CVE-scan clean',
+      'Evidence artifacts per change type — CMVP cert number, ACVP run, CVE-scan clean',
     ],
     cpmPillar: 'Lifecycle',
   },
@@ -209,11 +209,11 @@ export const CSWP39_TIERS: CSWP39Tier[] = [
     level: 2,
     name: 'Risk-Informed',
     characteristics:
-      'Management-approved crypto policy exists but not organisation-wide; cryptographic architecture being developed; risk assessments drive prioritisation.',
+      'Management-approved crypto policy exists but not organization-wide; cryptographic architecture being developed; risk assessments drive prioritization.',
     howToReach: [
       'Publish a management-approved crypto policy',
       'Stand up initial cryptographic inventory (certificates + libraries)',
-      'Run first organisation-wide crypto-risk assessment',
+      'Run first organization-wide crypto-risk assessment',
     ],
     tone: 'warning',
   },

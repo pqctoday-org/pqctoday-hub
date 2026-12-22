@@ -325,14 +325,14 @@ export const STEP_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'media-drm-pqc/provenance-algorithm-check': {
     prompt:
-      'A media pipeline verifies a signed provenance record and also retrieves a valid decryption licence. What evidence checks whether the displayed asset is the one described by the provenance?',
+      'A media pipeline verifies a signed provenance record and also retrieves a valid decryption license. What evidence checks whether the displayed asset is the one described by the provenance?',
     options: [
-      'A successful licence request, by itself',
+      'A successful license request, by itself',
       'The codec and resolution displayed by the player',
       'The verified provenance claim’s binding to the bytes of the displayed asset',
     ],
     answer: 2,
-    why: 'The licence authorizes use under its rules. The provenance verifier separately checks that the authenticated claim binds to the actual asset.',
+    why: 'The license authorizes use under its rules. The provenance verifier separately checks that the authenticated claim binds to the actual asset.',
   },
   'pqc-candidates/lifecycle': {
     prompt:
@@ -347,7 +347,7 @@ export const STEP_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'standards-bodies/coverage-grid': {
     prompt:
-      'A project requires both an algorithm standard and a certificate for a specific tested module. The team already has the algorithm specification. Which authority’s record answers the second question in the FIPS 140-3 programme?',
+      'A project requires both an algorithm standard and a certificate for a specific tested module. The team already has the algorithm specification. Which authority’s record answers the second question in the FIPS 140-3 program?',
     options: [
       'The algorithm standard itself',
       'The Cryptographic Module Validation Program’s record for the exact module',

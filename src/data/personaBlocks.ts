@@ -110,9 +110,9 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     architect:
       'Read KBKDF vs HKDF — Choosing the Right KDF before the run: it says when SP 800-108 counter mode and when HKDF is the right choice for splitting one master secret into encryption, MAC and IV keys.',
     researcher:
-      'Open What runs live vs. simulated? to see that the QKD retrieval is a modelled REST exchange while the derivation runs in the PKCS#11 log; the QKD/HSM PQC Known Answer Tests panel runs the KDF checks and labels each result with its evidence class.',
+      'Open What runs live vs. simulated? to see that the QKD retrieval is a modeled REST exchange while the derivation runs in the PKCS#11 log; the QKD/HSM PQC Known Answer Tests panel runs the KDF checks and labels each result with its evidence class.',
     'cert-engineer':
-      'Follow the SP 800-108 counter-mode derivation in the PKCS#11 log, then run the QKD/HSM PQC Known Answer Tests panel: each KDF check carries its evidence class, and What runs live vs. simulated? says the QKD retrieval is modelled.',
+      'Follow the SP 800-108 counter-mode derivation in the PKCS#11 log, then run the QKD/HSM PQC Known Answer Tests panel: each KDF check carries its evidence class, and What runs live vs. simulated? says the QKD retrieval is modeled.',
   },
   '/playground/tee-channel': {
     architect:
@@ -233,7 +233,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
       'Pick a profile in Select Profile and read the constraints it applies, then compare the parsed certificate in Step 4: the fields and sizes are what a PQC key changes in a chain.',
     researcher:
       'Use the Console Output at each step to reproduce the CSR, CA, issuance and CRL outside the browser.',
-    ops: 'Run the five steps once with the default RSA key to see the full issue-and-revoke cycle, then note the Step 5 CRL: it is the artefact your revocation distribution has to carry.',
+    ops: 'Run the five steps once with the default RSA key to see the full issue-and-revoke cycle, then note the Step 5 CRL: it is the artifact your revocation distribution has to carry.',
     curious:
       'Follow the five steps in order: you make a request, create an authority, get a certificate issued, read what is inside it, and revoke it — the whole life of a certificate in one sitting.',
   },
@@ -333,7 +333,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   '/business/tools/board-pitch': {
     executive:
       'Fill the Executive Summary, Harvest-Now Risks, Migration Timeline and Budget Request sections in Edit, then Preview: one ask, one date, one consequence of missing it is the test the tool sets for the deck.',
-    grc: 'The Risk Assessment Summary, Governance Structure and Peer Benchmark sections are where the compliance position goes; the Recommended Actions section is what the board is asked to approve and later hold the programme to.',
+    grc: 'The Risk Assessment Summary, Governance Structure and Peer Benchmark sections are where the compliance position goes; the Recommended Actions section is what the board is asked to approve and later hold the program to.',
   },
   '/business/tools/breach-simulator': {
     executive:
@@ -367,7 +367,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/compliance-checklist': {
     executive:
-      'Pick the industry and primary jurisdiction and add the frameworks in scope (or star them on the Compliance page): each framework gets a checklist with a deadline and an owner, which is the compliance programme in one view.',
+      'Pick the industry and primary jurisdiction and add the frameworks in scope (or star them on the Compliance page): each framework gets a checklist with a deadline and an owner, which is the compliance program in one view.',
     grc: "Each per-framework checklist carries evidence items such as 'Crypto inventory mapped to this framework' with a compliance owner; complete Scope & context first so exclusions are recorded before the controls are.",
   },
   '/business/tools/audit-checklist': {
@@ -383,7 +383,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   '/business/tools/raci-builder': {
     executive:
       'Read the pre-filled matrix: each PQC activity has one Accountable role and the tool flags a row with two, because two Accountables means nobody owns it.',
-    grc: 'Set Accountable, Responsible and Consulted per activity, for example the Enterprise Architect as Accountable for Crypto Inventory; the RACI Matrix Export is the governance artefact the programme charter refers to.',
+    grc: 'Set Accountable, Responsible and Consulted per activity, for example the Enterprise Architect as Accountable for Crypto Inventory; the RACI Matrix Export is the governance artifact the program charter refers to.',
   },
   '/business/tools/policy-generator': {
     executive:
@@ -392,13 +392,13 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/kpi-dashboard': {
     executive:
-      'Switch View as to Executive and enter evidence for the three to five measures that would move if the programme stalled. The combined score stays hidden until evidence coverage is sufficient; catalog-wide figures remain a separate comparison.',
-    grc: "Enter the scores you can evidence, Customise Weights to your framework's priorities, and note which KPIs need assessment or compliance data to unlock; How this score is computed is the method to cite with the .csv export.",
+      'Switch View as to Executive and enter evidence for the three to five measures that would move if the program stalled. The combined score stays hidden until evidence coverage is sufficient; catalog-wide figures remain a separate comparison.',
+    grc: "Enter the scores you can evidence, Customize Weights to your framework's priorities, and note which KPIs need assessment or compliance data to unlock; How this score is computed is the method to cite with the .csv export.",
   },
   '/business/tools/vendor-scorecard': {
     executive:
       'Score each vendor on the six criteria, PQC Algorithm Support, FIPS 140-3 Validation, Published PQC Roadmap, Crypto Agility, SBOM/CBOM Delivery and Hybrid Mode Support: the weighted total ranks the vendors you depend on.',
-    grc: 'Set each score with the migrate catalogue as evidence and fill the Observability Tooling Notes (crypto scanner, CVE feed, SIEM rules, zero-trust enforcement): the export is the vendor-assurance record.',
+    grc: 'Set each score with the migrate catalog as evidence and fill the Observability Tooling Notes (crypto scanner, CVE feed, SIEM rules, zero-trust enforcement): the export is the vendor-assurance record.',
   },
   '/business/tools/contract-clause': {
     executive:
@@ -407,23 +407,23 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/supply-chain-matrix': {
     executive:
-      'The matrix maps the products you selected on Migrate across TLS, VPN, SSH, email and messaging by migration gap and impact: the suppliers you cannot replace inside your own deadline are the programme.',
-    grc: 'Read the Product Dependencies per domain with the catalogue evidence behind each cell; a product in the high-gap, high-impact corner is a third-party risk entry with its proof attached.',
+      'The matrix maps the products you selected on Migrate across TLS, VPN, SSH, email and messaging by migration gap and impact: the suppliers you cannot replace inside your own deadline are the program.',
+    grc: 'Read the Product Dependencies per domain with the catalog evidence behind each cell; a product in the high-gap, high-impact corner is a third-party risk entry with its proof attached.',
   },
   '/business/tools/roadmap-builder': {
     executive:
       'Track A (confidentiality, key exchange) and Track B (integrity, signatures and PKI) run in parallel on the eight-phase spine with gates G0 to G6: each phase needs an exit test, not only an end date.',
-    grc: "Add milestones against the regulatory dates listed for your countries and check the Mitigation Gateways: the Roadmap Export shows each gate's criterion, which is the evidence the programme review will ask for.",
+    grc: "Add milestones against the regulatory dates listed for your countries and check the Mitigation Gateways: the Roadmap Export shows each gate's criterion, which is the evidence the program review will ask for.",
   },
   '/business/tools/stakeholder-comms': {
     executive:
       'Write the Board / C-Suite message and set the reporting frequency and status-report format: the export is the communication plan that keeps the board informed without a second briefing.',
-    grc: 'List the stakeholders with their power and interest, set the engagement strategy per group and the escalation triggers and path: the plan documents who is told what, when, which an audit of programme governance expects.',
+    grc: 'List the stakeholders with their power and interest, set the engagement strategy per group and the escalation triggers and path: the plan documents who is told what, when, which an audit of program governance expects.',
   },
   '/business/tools/kpi-tracker': {
     executive:
       'Choose the Executive lens, select your products in Migrate and enter your own reviewed progress and compliance measures. A start year provides planning context; it does not measure progress. Missing values remain visible and the combined score requires sufficient evidence coverage.',
-    grc: 'Enter the scores you can evidence, note which measures use catalogue data for the products you selected and which need your own values, and export the .csv each period. Assessment-index history is context, not measured migration progress.',
+    grc: 'Enter the scores you can evidence, note which measures use catalog data for the products you selected and which need your own values, and export the .csv each period. Assessment-index history is context, not measured migration progress.',
   },
   '/business/tools/deployment-playbook': {
     executive:
@@ -449,7 +449,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   '/business/tools/crypto-architecture-diagram': {
     executive:
       'Add the applications, libraries, HSMs, protocols, key stores and certificate authorities with their dependencies: the diagram preview draws the chain and the detail lines say which components have post-quantum support yet.',
-    grc: "Capture each cryptographic component with its version and dependencies (for example an HSM's firmware and whether it has ML-DSA): the structured table and the Mermaid diagram are the inventory artefact, exportable as markdown or PDF.",
+    grc: "Capture each cryptographic component with its version and dependencies (for example an HSM's firmware and whether it has ML-DSA): the structured table and the Mermaid diagram are the inventory artifact, exportable as markdown or PDF.",
   },
   '/business/tools/management-tools-audit': {
     executive:
@@ -469,7 +469,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   '/business/tools/program-charter': {
     executive:
       'Name the sponsor, write the purpose and scope boundary, fill the Steering Committee seats and cadence, and enter the year-one budget and multi-year commitment: the export is the one-page charter that closes gate G0.',
-    grc: 'Record the mandate sign-off date, the QRPM appointment, the governance cadence and the success criteria: these are the Phase 0 records a programme review checks first.',
+    grc: 'Record the mandate sign-off date, the QRPM appointment, the governance cadence and the success criteria: these are the Phase 0 records a program review checks first.',
   },
   '/business/tools/initial-scoping': {
     executive:
@@ -488,8 +488,8 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/refresh-cycle-alignment': {
     executive:
-      'Set the planning horizon and list the refresh programmes with their years: the assets whose refresh lands after the deadline are named, and those need a decision now rather than later.',
-    grc: 'Add each funded refresh programme (data centre, SD-WAN, cloud, PKI, HSM, vendor renewals) with its year and the PQC task that rides it: the export shows which migration work has a budget line and which does not.',
+      'Set the planning horizon and list the refresh programs with their years: the assets whose refresh lands after the deadline are named, and those need a decision now rather than later.',
+    grc: 'Add each funded refresh program (data centre, SD-WAN, cloud, PKI, HSM, vendor renewals) with its year and the PQC task that rides it: the export shows which migration work has a budget line and which does not.',
   },
   '/business/tools/accelerated-execution-profile': {
     executive:
@@ -578,7 +578,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     developer:
       'Compare seven TEE architectures in Step 1, step through remote attestation for Intel DCAP, ARM CCA and AMD SEV in Step 2, then design the TEE-to-HSM trusted channel in Step 4: the same flow the TEE-HSM Secure Channel tool runs live.',
     architect:
-      "Step 4's TEE-HSM Trusted Channel designs mutual attestation and PQC key provisioning between an enclave and an HSM, and Step 5 assesses quantum risk per TEE component into a prioritised migration plan.",
+      "Step 4's TEE-HSM Trusted Channel designs mutual attestation and PQC key provisioning between an enclave and an HSM, and Step 5 assesses quantum risk per TEE component into a prioritized migration plan.",
     researcher:
       'Step 3 covers memory encryption engines, sealing-key derivation and the Grover margin on symmetric keys; the attestation flows in Step 2 are per vendor, which is where the differences live.',
     ops: "Step 5's per-component quantum risk assessment and migration plan is the operational output; Step 1's architecture comparison says which TEE features your platforms expose today.",
@@ -601,8 +601,8 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/crypto-agility': {
     executive:
-      'Score your organisation across four crypto-agility dimensions in the last step: the result says whether the next algorithm change is a configuration change or a rebuild.',
-    grc: 'The scan of a sample enterprise for quantum-vulnerable algorithms and the four-dimension agility score are the two artefacts a governance review wants: what is exposed and how fast it can change.',
+      'Score your organization across four crypto-agility dimensions in the last step: the result says whether the next algorithm change is a configuration change or a rebuild.',
+    grc: 'The scan of a sample enterprise for quantum-vulnerable algorithms and the four-dimension agility score are the two artifacts a governance review wants: what is exposed and how fast it can change.',
     developer:
       'The first step shows algorithm-agnostic APIs swapping backends without code changes; the scanner then finds the hardcoded algorithms in a sample enterprise, which is what your codebase would look like.',
     architect:
@@ -621,7 +621,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/crypto-mgmt-modernization': {
     executive:
-      'The CPM Maturity Self-Assessment scores five pillars and four asset classes, and the ROI step models quantum-happens and quantum-never-happens scenarios: certificate outages and forgotten keys pay for the programme either way.',
+      'The CPM Maturity Self-Assessment scores five pillars and four asset classes, and the ROI step models quantum-happens and quantum-never-happens scenarios: certificate outages and forgotten keys pay for the program either way.',
     developer:
       'The Library & Hardware CBOM Builder maps SBOMs into crypto-focused CBOMs and tracks library end of life: the inventory step where your dependencies show up.',
     architect:
@@ -649,8 +649,8 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/data-asset-sensitivity': {
     executive:
-      'Catalogue data assets by type, sensitivity tier and retention, score them across four weighted dimensions, and read the prioritised migration list: not every dataset moves on the same timeline.',
-    grc: 'The Classification Challenge scores ten real scenarios on the four-tier model and the conflict step resolves GDPR, HIPAA and CNSA obligations against each other; the output is a prioritised list with recommended algorithms.',
+      'Catalogue data assets by type, sensitivity tier and retention, score them across four weighted dimensions, and read the prioritized migration list: not every dataset moves on the same timeline.',
+    grc: 'The Classification Challenge scores ten real scenarios on the four-tier model and the conflict step resolves GDPR, HIPAA and CNSA obligations against each other; the output is a prioritized list with recommended algorithms.',
     researcher:
       'The four-dimension composite score and the multi-framework conflict resolution are explicit methods (NIST RMF, ISO 27005, FAIR), so the priority map is reproducible.',
     curious:
@@ -724,7 +724,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/exec-quantum-impact': {
     executive:
-      "Use the nine-question Organisational Evidence Scope to record Yes, No or Unknown, identify missing evidence and name who should supply it. Then explore the sample action plan; neither the checklist nor the plan measures your organisation's exposure or determines which obligations apply.",
+      "Use the nine-question Organisational Evidence Scope to record Yes, No or Unknown, identify missing evidence and name who should supply it. Then explore the sample action plan; neither the checklist nor the plan measures your organization's exposure or determines which obligations apply.",
   },
   '/learn/5g-security': {
     developer:
@@ -819,8 +819,8 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
       'Build the roadmap with milestones on the regulatory deadlines for your countries, the stakeholder communication plan and the KPI tracker: the operating model that turns a mandate into shipped systems.',
     grc: 'The roadmap overlays framework deadlines on your milestones and the KPI tracker pulls live data; the execution checklist covers pre-migration, migration and validation, which is the evidence trail.',
     researcher:
-      "The roadmap's deadlines come from the live compliance data and the KPI tracker scores from the migrate catalogue, so both are checkable against their sources.",
-    ops: 'The step-by-step execution checklist from pre-migration through validation is the runbook; the roadmap and KPI tracker are what the programme office reports from.',
+      "The roadmap's deadlines come from the live compliance data and the KPI tracker scores from the migrate catalog, so both are checkable against their sources.",
+    ops: 'The step-by-step execution checklist from pre-migration through validation is the runbook; the roadmap and KPI tracker are what the program office reports from.',
     curious:
       'A migration is a project with dates, people to tell and numbers to watch; the module builds each of the three in turn.',
   },
@@ -840,7 +840,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/network-security-pqc': {
     architect:
-      'Simulate TLS-intercept proxy behaviour with PQC certificate chains, design a quantum-safe zero-trust network access architecture, and analyse PQC payload sizes against TCP initial congestion windows.',
+      'Simulate TLS-intercept proxy behavior with PQC certificate chains, design a quantum-safe zero-trust network access architecture, and analyse PQC payload sizes against TCP initial congestion windows.',
     researcher:
       'The initcwnd analysis and the DPI-with-larger-certificates simulation quantify what PQC handshakes do to inspection appliances; the vendor comparison across Cisco, Palo Alto, Fortinet, Juniper and Check Point records the schedules.',
     ops: 'Analyse NGFW cipher suites and the impact of enabling PQC, configure IDS/IPS rule categories for PQC traffic, and read the vendor roadmaps: the appliances migrate on different schedules you plan around.',
@@ -894,14 +894,14 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   '/learn/pqc-governance': {
     executive:
       "Define roles and responsibilities, generate the policy templates and design the governance KPI dashboard for board reporting: without a policy naming owners, deadlines and exceptions, migration is everyone's job and no one's.",
-    grc: 'The RACI step, the policy generator and the escalation-tier step that evaluates exception requests are the governance controls a framework expects, each producing an exportable artefact.',
+    grc: 'The RACI step, the policy generator and the escalation-tier step that evaluates exception requests are the governance controls a framework expects, each producing an exportable artifact.',
     researcher:
       "The governance model's roles, policy structure and exception criteria are explicit and map to the Command Center tools the module hands off to.",
   },
   '/learn/pqc-risk-management': {
     executive:
       'Model when a cryptographically relevant quantum computer could arrive, build the risk register, assign treatments and read the residual risk: priority without waiting for a certainty that will never come.',
-    grc: 'The register with likelihood and impact, the treatment step with residual risk, and the Compliance Gap Analysis against CNSA 2.0 and NIST IR 8547 deadlines are the risk artefacts an audit expects.',
+    grc: 'The register with likelihood and impact, the treatment step with residual risk, and the Compliance Gap Analysis against CNSA 2.0 and NIST IR 8547 deadlines are the risk artifacts an audit expects.',
     researcher:
       'The CRQC timeline scenarios are parameterised and the register is built from real threat data on this site; the heatmap method is explicit.',
     curious:
@@ -911,7 +911,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     developer:
       'Run an active PQC readiness scan against simulated endpoints, build the interoperability matrix of client and server combinations and run the known-answer and functional tests against the SoftHSMv3 WASM engine.',
     architect:
-      "Design the performance test plan comparing classical, hybrid and PQC, then compose the complete validation programme from your migration scope: what 'PQC-working' rather than 'PQC-capable' has to prove.",
+      "Design the performance test plan comparing classical, hybrid and PQC, then compose the complete validation program from your migration scope: what 'PQC-working' rather than 'PQC-capable' has to prove.",
     researcher:
       'The TVLA side-channel assessment visualiser for ML-KEM and ML-DSA and the KAT runs against the WASM engine are the measurable parts; the passive tap classifier shows what discovery can see.',
     ops: 'The passive tap and SPAN classifier and the active endpoint scan are what you run on the network; the interoperability matrix says which client and server pairs complete.',
@@ -999,7 +999,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   '/learn/skills-team-structure': {
     executive:
       'Convert the estate size into an FTE estimate with the 1-FTE-per-500-instances heuristic, then build the Crypto Champion roster: who does the migration, by when.',
-    grc: "The Team Sizing Calculator and the champion roster with each champion's four readiness commitments are the staffing evidence behind the programme's training and ownership controls.",
+    grc: "The Team Sizing Calculator and the champion roster with each champion's four readiness commitments are the staffing evidence behind the program's training and ownership controls.",
   },
   '/learn/soc-implementation-pqc': {
     grc: 'The five detection use cases (hybrid downgrade, crypto drift, certificate-lifecycle anomalies, signature integrity, HNDL indicators) and the coverage planner are the monitoring controls to evidence; the readiness score across nine criteria is the gap.',
@@ -1009,13 +1009,13 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/standards-bodies': {
     executive:
-      'Classify twelve organisations by type, scope and authority, then trace the chain from algorithm standard to certification programme to compliance mandate: who requires what, where.',
+      'Classify twelve organizations by type, scope and authority, then trace the chain from algorithm standard to certification program to compliance mandate: who requires what, where.',
     grc: "The Standards, Certification and Compliance chain and the five-region by four-type coverage grid are the map of which body's requirement applies in each jurisdiction; the scored scenarios test it.",
     researcher:
       'Twelve bodies with founding, scope and authority, the standard-to-certification-to-compliance chain and the regional grid: the reference for citing the right body.',
-    ops: 'The regional coverage grid says which certification programme a product in a given region has to hold; the scenarios show how to pick the right body for a question.',
+    ops: 'The regional coverage grid says which certification program a product in a given region has to hold; the scenarios show how to pick the right body for a question.',
     curious:
-      'Who decides which cryptography is allowed, who checks products, and who makes rules: the module sorts the alphabet soup of organisations into three jobs and five regions.',
+      'Who decides which cryptography is allowed, who checks products, and who makes rules: the module sorts the alphabet soup of organizations into three jobs and five regions.',
     'cert-engineer':
       'Optional orientation for this role, placed first on your path: the standard-to-certification-to-compliance chain separates who writes a standard, who certifies against it and who mandates it — the order in which a certificate should be read. The FIPS 140-3, ACVP, Common Criteria and EUCC modules that follow go into each scheme in depth.',
   },
@@ -1067,17 +1067,17 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/vendor-risk': {
     executive:
-      'Select the products you run from the Migrate catalogue, score the vendors on PQC readiness from real product data, and read the three scenarios: a critical vendor without a roadmap is the one to act on.',
+      'Select the products you run from the Migrate catalog, score the vendors on PQC readiness from real product data, and read the three scenarios: a critical vendor without a roadmap is the one to act on.',
     grc: 'Score vendors from product data rather than marketing pages, generate the contract clauses, and map dependencies across infrastructure layers; the FIPS-validation-gap scenario is the audit finding to look for.',
     researcher:
-      "The scoring uses the migrate catalogue's product records, so every score can be traced to a row with its evidence.",
+      "The scoring uses the migrate catalog's product records, so every score can be traced to a row with its evidence.",
     ops: 'Map vendor dependencies across your infrastructure layers in Step 4: the appliance vendors on your critical path are the ones whose roadmaps decide your cutover dates.',
   },
   '/learn/verification-closure': {
     executive:
       'Retire one classical asset through deprecate, remove, verify removed and close, plan which systems to verify with what proof per tier, and hand standing capabilities to permanent owners: done means proven, not ticketed.',
     grc: 'The Verification Coverage Planner sets the proof per tier, and the Closure & Handover Register records the transfer of standing capabilities: the closure evidence the Migration Verification tool collects.',
-    ops: 'The Decommission Checklist is the runbook for retiring a classical asset; the coverage planner says which systems need observed-behaviour proof and which a lighter check.',
+    ops: 'The Decommission Checklist is the runbook for retiring a classical asset; the coverage planner says which systems need observed-behavior proof and which a lighter check.',
   },
   '/learn/web-gateway-pqc': {
     developer:

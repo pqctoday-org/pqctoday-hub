@@ -205,7 +205,7 @@ export function ProductsTab({
       if (!target) {
         setNotice({
           kind: 'not-found',
-          message: `No product with the ID “${openProductId}” has certification records here — it may have been renamed or removed from the catalogue.`,
+          message: `No product with the ID “${openProductId}” has certification records here — it may have been renamed or removed from the catalog.`,
         })
       } else {
         const hiddenByInventory = !rows.some((r) => productKey(r) === openProductId)
@@ -348,7 +348,7 @@ export function ProductsTab({
       items: [
         {
           id: 'catalogue',
-          label: 'All catalogue',
+          label: 'All catalog',
           count: allRows.length,
           pressed: showAll || !hasInventory,
           onToggle: () => setShowAll(true),
@@ -380,8 +380,8 @@ export function ProductsTab({
             title: 'Your products',
             children: (
               <p className="type-small text-muted-foreground">
-                You haven&apos;t marked anything as yours yet, so this shows the whole catalogue.
-                Pick your products on{' '}
+                You haven&apos;t marked anything as yours yet, so this shows the whole catalog. Pick
+                your products on{' '}
                 <Link to="/migrate" className="text-primary-legible underline underline-offset-2">
                   Migrate
                 </Link>{' '}
@@ -418,7 +418,7 @@ export function ProductsTab({
       title="At a glance"
       hideTitle={false}
       aside={formatProductsAside(totals, hasMultiSchemeOverlap)}
-      info="This Products view counts catalogue products cross-referenced to certificates; switch to Certificates for the full certificate register counted in the page header. Because a single product can hold certificates under multiple schemes (e.g. NIST CAVP plus Common Criteria), tile and register counts can sum to more than the unique product total."
+      info="This Products view counts catalog products cross-referenced to certificates; switch to Certificates for the full certificate register counted in the page header. Because a single product can hold certificates under multiple schemes (e.g. NIST CAVP plus Common Criteria), tile and register counts can sum to more than the unique product total."
       tiles={coverageTileCounts.map((c) => ({
         id: c.id,
         label: c.label,

@@ -97,7 +97,7 @@ export interface KpiDefinition {
 }
 
 // ── PQC readiness tiers (for weighted vendor readiness) ──────────────────
-/** The two catalogue fields that decide a product's PQC readiness. */
+/** The two catalog fields that decide a product's PQC readiness. */
 export interface PqcReadinessInput {
   pqcSupport?: string | null
   /** Normalised status: available | partial | psk | roadmap | none | unknown. */
@@ -114,9 +114,9 @@ const CANONICAL_READINESS: Record<Exclude<CatalogAvailability, 'unverified'>, nu
 }
 
 /**
- * Maps a catalogue product to a readiness weight in [0,1].
+ * Maps a catalog product to a readiness weight in [0,1].
  *
- * The normalised status (`pqcStatusCanonical`) decides when the catalogue
+ * The normalised status (`pqcStatusCanonical`) decides when the catalog
  * records one: available 1.0, partial 0.7, psk 0.4, roadmap 0.2, none 0. A
  * blank or unrecognised status (`unverified`) falls back to the free-text
  * `pqcSupport` rule, whose narrative values look like
@@ -175,7 +175,7 @@ export function isFips1403Validated(fipsValidated: string | undefined | null): b
 }
 
 /**
- * FIPS 140-3 track stage of a catalogue product, read from the source-backed
+ * FIPS 140-3 track stage of a catalog product, read from the source-backed
  * `hasCertification` field first (2026-09-26 stage rule: CAVP is the
  * prerequisite, "in process" only when NIST lists the module on MIP/IUT, a
  * certificate only when one exists). The free-text `fipsValidated` field is
@@ -215,7 +215,7 @@ export function fips1403Stage(item: {
   }
 }
 
-/** A catalogue product holds a FIPS 140-3 module certificate (see fips1403Stage). */
+/** A catalog product holds a FIPS 140-3 module certificate (see fips1403Stage). */
 export function isFips1403Certified(item: {
   hasCertification?: string | null
   fipsValidated?: string | null
@@ -276,7 +276,7 @@ const riskPostureAuto: KpiAutoScoreFn = (data) => {
   return clamp(100 - data.riskScore)
 }
 
-// Hybrid support in the selected catalogue entries, from the structured hybrid
+// Hybrid support in the selected catalog entries, from the structured hybrid
 // fields only. Products with no structured entry are not assessed and are left
 // out of the count (null when none is assessed); experimental-only counts half.
 const hybridCoverageAuto: KpiAutoScoreFn = (data) => {
@@ -357,9 +357,9 @@ export const KPI_CATALOG: readonly KpiDefinition[] = [
   },
   {
     id: 'hybrid-deployment',
-    label: 'Hybrid support in selected catalogue entries (structured fields)',
+    label: 'Hybrid support in selected catalog entries (structured fields)',
     description:
-      'Percentage of selected catalogue entries whose structured hybrid key-exchange and composite-signature fields show hybrid support; experimental-only support counts half. Entries with no structured entry are not assessed and left out. This sample measure does not establish deployment coverage or validated capability.',
+      'Percentage of selected catalog entries whose structured hybrid key-exchange and composite-signature fields show hybrid support; experimental-only support counts half. Entries with no structured entry are not assessed and left out. This sample measure does not establish deployment coverage or validated capability.',
     category: 'progress',
     surfaces: ['governance', 'migration'],
     weights: { architect: 0.1, researcher: 0.1, developer: 0.15 },
@@ -368,7 +368,7 @@ export const KPI_CATALOG: readonly KpiDefinition[] = [
     mappings: { csf2: 'PR.DS-2' },
     defaultTarget: 40,
     disabledReason:
-      'Select sample catalogue products in Migrate that have structured hybrid fields to calculate this measure.',
+      'Select sample catalog products in Migrate that have structured hybrid fields to calculate this measure.',
   },
 
   // ── Vendor / Layer Readiness ──────────────────────────────────────────

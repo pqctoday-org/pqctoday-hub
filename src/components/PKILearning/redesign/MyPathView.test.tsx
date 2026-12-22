@@ -165,6 +165,21 @@ describe('MyPathView — Essentials tier (A1)', () => {
     expect(items.length).toBeGreaterThan(0)
     expect(items.length).toBeLessThan(5)
   })
+
+  it('shows all 9 Developer Essentials grouped by stage on one screen without clicking stage pills (P2-3)', () => {
+    renderMyPath('developer')
+    const expectedIds = PERSONAS.developer.essentials
+    expect(expectedIds).toHaveLength(9)
+    const visibleTags = Array.from(document.querySelectorAll('[data-record-tag]')).map((el) =>
+      el.getAttribute('data-record-tag')
+    )
+    for (const id of expectedIds) {
+      expect(visibleTags, `Developer Essential ${id} should be visible immediately`).toContain(id)
+    }
+    expect(screen.getByRole('heading', { name: 'Basics' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Core concepts' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Practitioner' })).toBeInTheDocument()
+  })
 })
 
 describe('MyPathView — the Your objectives section', () => {

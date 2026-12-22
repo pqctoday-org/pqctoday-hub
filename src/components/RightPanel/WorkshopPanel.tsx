@@ -216,7 +216,7 @@ export const WorkshopPanel: React.FC = () => {
 
       {manifestError && !manifest && (
         <section className="rounded-lg border border-status-warning/40 bg-card p-3 space-y-2">
-          <p className="text-sm text-foreground">Couldn&apos;t load the workshop catalogue.</p>
+          <p className="text-sm text-foreground">Couldn&apos;t load the workshop catalog.</p>
           <p className="text-xs text-muted-foreground break-all">{manifestError.message}</p>
           <Button variant="outline" size="sm" onClick={retryManifest}>
             Retry
@@ -328,7 +328,7 @@ export const WorkshopPanel: React.FC = () => {
 
       {isLoading && !manifest ? (
         <section className="rounded-lg border border-border bg-card p-3 text-sm text-muted-foreground">
-          Loading workshop catalogue…
+          Loading workshop catalog…
         </section>
       ) : flowLoading ? (
         <section
@@ -907,7 +907,7 @@ const BrowseAllFlows: React.FC<BrowseAllFlowsProps> = ({
   if (!manifest || manifest.flows.length === 0) {
     return (
       <section className="rounded-lg border border-border bg-card p-3 text-sm text-muted-foreground">
-        No workshop flows in the catalogue yet.
+        No workshop flows in the catalog yet.
       </section>
     )
   }

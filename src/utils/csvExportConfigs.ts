@@ -99,7 +99,7 @@ export const LIBRARY_CSV_COLUMNS: CsvColumnConfig<LibraryItem>[] = [
   { header: 'Free Summary URL', accessor: (i) => i.freeSummaryUrl },
 ]
 
-const NOT_RECORDED = 'Not recorded in source catalogue'
+const NOT_RECORDED = 'Not recorded in source catalog'
 
 /**
  * Algorithm catalogue export. Every cell goes through the same helpers the

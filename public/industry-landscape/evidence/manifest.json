@@ -1578,7 +1578,11 @@
       "unified": "current",
       "admittedAt": "2026-09-11",
       "admittedBy": "admit.py --stamp-existing",
-      "stampedAt": "2026-09-17T12:58:41.190430+00:00"
+      "stampedAt": "2026-09-17T12:58:41.190430+00:00",
+      "ok": false,
+      "supersededAt": "2026-12-22T13:40:36.173774+00:00",
+      "supersededBy": "evidence replacement",
+      "superseded_reason": "Re-pointed it-kerberos to adopted WG draft-ietf-kitten-pkinit-pqc-00.html"
     },
     {
       "refId": "telco-routing",
@@ -2476,19 +2480,23 @@
     {
       "refId": "gov-dib-contractors",
       "filename": "gov-dib-contractors.html",
-      "sizeBytes": 288725,
+      "sizeBytes": 19685,
       "contentType": "text/html",
-      "url": "https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/",
-      "sha256": "4ba9fa300b59e7ee177a5e3b091af0d6a48cb82c47914ba312aef2f20e38bcb2",
+      "url": "https://www.govinfo.gov/content/pkg/DCPD-202600417/html/DCPD-202600417.htm",
+      "sha256": "4579becaf26f089f69aa3a89fe7d55b34579271146c1861ddf58cb936783157e",
       "artefact": "SOURCE",
       "unified": "converted",
-      "admittedAt": "2026-10-29T02:14:43.717628+00:00",
+      "admittedAt": "2026-12-22T13:07:33.861137+00:00",
       "admittedBy": "evidence admission",
-      "identity": "MATCH",
-      "file": "gov-dib-contractors.html",
+      "identity": "UNCONFIRMED",
+      "file": "industry/gov-dib-contractors.html",
       "status": "downloaded",
       "admittedFor": "Industry Landscape source documents",
-      "admittedOn": "2026-10-29T02:14:43.591211+00:00"
+      "admittedOn": "2026-10-29T02:14:43.591211+00:00",
+      "superseded_file": "_superseded-12222026/industry/gov-dib-contractors.html",
+      "replacedAt": "2026-12-22T13:07:33.723098+00:00",
+      "replacedBy": "evidence replacement",
+      "replaceReason": "Replaced White House summary page with official GPO govinfo signed order text (DCPD-202600417)"
     },
     {
       "refId": "hsm-entropy",
@@ -3092,6 +3100,21 @@
       "admittedBy": "evidence admission (existing copy)",
       "identity": "UNCONFIRMED",
       "admittedAt": "2026-12-12T03:41:16.781341+00:00"
+    },
+    {
+      "refId": "it-kerberos",
+      "filename": "draft-ietf-kitten-pkinit-pqc-00.html",
+      "sizeBytes": 94243,
+      "contentType": "text/html",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-kitten-pkinit-pqc/",
+      "sha256": "c3f79272bd65d037d1185ff49402804b4feedb3295b614053b4c91b781674f1a",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T13:40:36.079600+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "MATCH",
+      "file": "draft-ietf-kitten-pkinit-pqc-00.html",
+      "status": "downloaded"
     }
   ],
   "archivedEntries": [

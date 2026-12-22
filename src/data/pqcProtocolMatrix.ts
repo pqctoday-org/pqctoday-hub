@@ -943,6 +943,16 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       { productId: 'akamai-edge', name: 'Akamai Edge' },
       { productId: 'venafi-tls-protect', name: 'Venafi TLS Protect' },
+      {
+        productId: 'IPWorks',
+        name: 'IPWorks',
+        versionNote: 'ML-KEM + hybrid TLS 1.3 key exchange since Version 2026',
+      },
+      {
+        productId: 'SecureBlackbox',
+        name: 'SecureBlackbox',
+        versionNote: 'ML-KEM + ML-DSA in TLS 1.3 since Version 2026',
+      },
     ],
     playgrounds: [
       {

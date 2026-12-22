@@ -13,7 +13,7 @@ export const PILOT_LIBRARY = {
     establishes:
       'Which standards, drafts and guidance documents exist, who published them, their status (final or draft), and when PQC Today last checked each record.',
     doesNot:
-      'That a document applies to your organisation or jurisdiction, or that any vendor product complies with it.',
+      'That a document applies to your organization or jurisdiction, or that any vendor product complies with it.',
   },
   nextAction: {
     hubStep: { label: 'Open the lesson: Standards bodies', href: '/learn/standards-bodies' },
@@ -42,7 +42,7 @@ export const PILOT_HYBRID_ENCRYPT = {
 } as const
 
 export const PILOT_ASSESS = {
-  decision: 'Which PQC risks and compliance deadlines to prioritise first.',
+  decision: 'Which PQC risks and compliance deadlines to prioritize first.',
   takeaway:
     'Answer 6 questions (~3 min) for a scoped priority list, or 13 (~5 min) for per-domain scores; all inputs stay in your browser.',
   nextActionOwnTools:
@@ -68,7 +68,7 @@ export const PILOT_COMPLIANCE = {
   learningFrame: {
     establishes:
       'Published standards, regulatory guidance and validation certificates, with each entry’s source check date.',
-    doesNot: 'Legal applicability to your organisation or audit sign-off for any deployed system.',
+    doesNot: 'Legal applicability to your organization or audit sign-off for any deployed system.',
   },
   nextAction: {
     hubStep: { label: 'Open the obligations register', href: '/compliance?tab=rules-standards' },
@@ -97,7 +97,7 @@ export const PILOT_ALGORITHMS = {
 export const PILOT_PLAYGROUND = {
   decision: 'Which cryptographic operation, wire-size budget or protocol model to test first.',
   takeaway:
-    'In-browser tools run immediately with test keys (no install); sandbox scenarios model containerised protocols and services.',
+    'In-browser tools run immediately with test keys (no install); sandbox scenarios model containerized protocols and services.',
   learningFrame: {
     establishes:
       'How PQC algorithms behave on sample inputs, their key/signature sizes, and protocol message flows.',
@@ -122,7 +122,7 @@ export const PILOT_BUSINESS_TOOLS = {
   nextAction: {
     hubStep: { label: 'Open Initial Scoping Assessment', href: '/business/tools/initial-scoping' },
     ownToolsStep:
-      'Transfer your exported worksheet into your internal programme tracker and review it with system owners.',
+      'Transfer your exported worksheet into your internal program tracker and review it with system owners.',
   },
 } as const
 
@@ -151,7 +151,7 @@ export const PILOT_ROLE_BOARDS: Record<
   executive: {
     decision: 'What must be in the mandate to unlock budget and name an accountable owner.',
     takeaway:
-      'Start with Phase 0: name a sponsor and standing committee before the first budget review, or the programme stalls.',
+      'Start with Phase 0: name a sponsor and standing committee before the first budget review, or the program stalls.',
     ownToolsStep:
       'Identify your executive sponsor and schedule the Phase 0 charter review in your governance calendar.',
   },
@@ -213,7 +213,7 @@ export const PILOT_ROLE_BOARDS: Record<
 export const PILOT_THREATS = {
   decision: 'Which quantum threat scenarios and sector exposures warrant immediate planning.',
   takeaway:
-    'Filter by record type and sector first to separate harvest-now-decrypt-later risks from policy milestones and implementation weaknesses.',
+    'Opens on threat scenarios by default; use Record type or sector filters to include policy milestones and implementation weaknesses.',
   learningFrame: {
     establishes:
       'Documented threat scenarios, policy signals and implementation weaknesses linked to cited sources.',
@@ -232,9 +232,9 @@ export const PILOT_TIMELINE = {
     'Compare published national and international timelines side by side; open any milestone to verify its source and binding status.',
   learningFrame: {
     establishes:
-      'Published post-quantum migration milestones, deprecation targets and standardisation dates by jurisdiction.',
+      'Published post-quantum migration milestones, deprecation targets and standardization dates by jurisdiction.',
     doesNot:
-      'Determine legal enforcement dates for your specific organisation or replace legal counsel.',
+      'Determine legal enforcement dates for your specific organization or replace legal counsel.',
   },
   nextAction: {
     hubStep: { label: 'Open Compliance rules & standards', href: '/compliance' },
@@ -249,7 +249,7 @@ export const PILOT_MIGRATE = {
     'Filter by layer and status to check documented PQC support and verification evidence before sequencing replacements.',
   learningFrame: {
     establishes:
-      'Catalogued product PQC support claims, cited vendor documentation and illustrative migration sequences.',
+      'Cataloged product PQC support claims, cited vendor documentation and illustrative migration sequences.',
     doesNot:
       'Constitute product endorsement, procurement approval or verified interoperability in your environment.',
   },
@@ -261,18 +261,20 @@ export const PILOT_MIGRATE = {
 } as const
 
 export const PILOT_PATENTS = {
-  decision: 'Where post-quantum patent filings concentrate across algorithm families and offices.',
+  decision:
+    'USPTO PQC & hybrid patent filings — where post-quantum patent activity concentrates across algorithm families and assignees.',
   takeaway:
-    'Review sourced patent publications by algorithm family and filing office; treat counts as bibliography, not legal clearance.',
+    'Review sourced USPTO PQC and hybrid patent publications by algorithm family, filing year and assignee; treat counts as bibliography, not legal clearance.',
   learningFrame: {
     establishes:
-      'Sourced patent publication and application records grouped by algorithm family and filing office.',
-    doesNot: 'Provide legal advice, patent-validity analysis or freedom-to-operate clearance.',
+      'Sourced USPTO PQC and hybrid patent publication and application records grouped by algorithm family, filing year and assignee.',
+    doesNot:
+      'Provide multi-office global patent coverage, legal advice, patent-validity analysis or freedom-to-operate clearance.',
   },
   nextAction: {
     hubStep: { label: 'Compare algorithms & standards', href: '/algorithms' },
     ownToolsStep:
-      'Consult IP counsel before adopting non-standardised or encumbered post-quantum constructions.',
+      'Consult IP counsel before adopting non-standardized or encumbered post-quantum constructions.',
   },
 } as const
 
@@ -305,19 +307,19 @@ export const PILOT_SITE_PAGES = {
   },
   commandCenter: {
     decision:
-      'How to sequence governance, discovery, mitigation and vendor workstreams across a PQC programme.',
+      'How to sequence governance, discovery, mitigation and vendor workstreams across a PQC program.',
     takeaway:
-      'Organised around the NIST CSWP.39 Fig 3 Crypto Agility Strategic Plan; use it as an educational reference to shape your own off-platform programme.',
+      'Organized around the NIST CSWP.39 Fig 3 Crypto Agility Strategic Plan; use it as an educational reference to shape your own off-platform program.',
     learningFrame: {
       establishes:
-        'A worked-example programme structure mapped to NIST CSWP.39 Fig 3 zones, linking your saved Hub drafts, risk inputs and tracked obligations.',
+        'A worked-example program structure mapped to NIST CSWP.39 Fig 3 zones, linking your saved Hub drafts, risk inputs and tracked obligations.',
       doesNot:
         'Act as a production GRC console, verify deployed systems, or replace organizational approvals and audit evidence.',
     },
     nextAction: {
       hubStep: { label: 'Browse all Business tools', href: '/business/tools' },
       ownToolsStep:
-        'Transfer your exported drafts into your internal programme tracker and assign real system owners and review dates.',
+        'Transfer your exported drafts into your internal program tracker and assign real system owners and review dates.',
     },
   },
   explore: {
@@ -337,7 +339,7 @@ export const PILOT_SITE_PAGES = {
       'Inspect authorship, reviewer and approval metadata per change; open the cited source to verify claims independently.',
   },
   about: {
-    decision: 'How PQC Today builds, verifies and governs its educational catalogues and tools.',
+    decision: 'How PQC Today builds, verifies and governs its educational catalogs and tools.',
     takeaway:
       'Free, open-source educational platform with transparent source tiers, trust scoring and browser-local privacy.',
   },
@@ -355,6 +357,6 @@ export const PILOT_SITE_PAGES = {
   editorial: {
     decision: 'How sponsorship and editorial content are kept strictly separate at PQC Today.',
     takeaway:
-      'Binding policy: sponsors never review, approve or influence technical ratings, catalogues or recommendations.',
+      'Binding policy: sponsors never review, approve or influence technical ratings, catalogs or recommendations.',
   },
 } as const

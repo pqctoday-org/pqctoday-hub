@@ -334,7 +334,7 @@ export function RoadmapsTab({
                 id: 'committed',
                 value: String(COMMITTED_VENDOR_COUNT),
                 label: 'vendors with a stated PQC commitment',
-                hint: 'the field this catalogue measures roadmaps against',
+                hint: 'the field this catalog measures roadmaps against',
               },
             ]
           : []),

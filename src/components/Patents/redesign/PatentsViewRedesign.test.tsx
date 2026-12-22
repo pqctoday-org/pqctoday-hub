@@ -51,9 +51,12 @@ describe('PatentsViewRedesign', () => {
   /** The Corpus pill of the lens row: its choice follows the name. */
   const corpusPill = () => screen.getByRole('button', { name: 'Corpus scope' })
 
-  it('has one H1, the Corpus lens pill and four stat tiles', () => {
+  it('has one H1, USPTO PQC & hybrid patent filings framing, the Corpus lens pill and four stat tiles', () => {
     renderView()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(
+      /USPTO PQC & hybrid patent filings/
+    )
     expect(corpusPill()).toHaveTextContent('Corpus: PQC & hybrid')
     const tiles = within(screen.getByRole('region', { name: 'At a glance' })).getAllByRole(
       'listitem'

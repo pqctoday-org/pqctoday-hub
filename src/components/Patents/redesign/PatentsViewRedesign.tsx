@@ -622,7 +622,7 @@ export function PatentsViewRedesign({
   useEffect(() => {
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
     const details =
-      '**Page:** PQC Patents — cryptographic patents relevant to post-quantum migration.'
+      '**Page:** PQC Patents — USPTO PQC & hybrid patent filings relevant to post-quantum migration.'
     setPageActions({
       title: 'PQC Patents',
       dataSource: PATENTS_DATA_SOURCE,
@@ -737,7 +737,7 @@ export function PatentsViewRedesign({
       id: 'fips',
       label: 'Map to FIPS 203/4/5',
       value: kpis.fipsMapped.toLocaleString('en-GB'),
-      hint: 'standardised algorithms',
+      hint: 'standardized algorithms',
       action: 'See the list ›',
       onSelect: () => applyDrill({ fips: '1' }),
     },
@@ -1103,7 +1103,7 @@ export function PatentsViewRedesign({
           <RecordList
             title="Latest grants and publications"
             hideTitle
-            description={`${recentlyAdded.length} in the last 90 days of the catalogue · by date, not when added`}
+            description={`${recentlyAdded.length} in the last 90 days of the catalog · by date, not when added`}
             rows={recentlyAdded}
             total={recentlyAdded.length}
             toRow={(p) => patentRichRow(p)}

@@ -254,7 +254,7 @@ export const SkillsTeamPlan: React.FC<{
             },
             {
               id: 'total',
-              label: 'Programme total',
+              label: 'Program total',
               value: `${fteText(assessment.total)} FTE`,
               origin: { word: 'Model' },
             },

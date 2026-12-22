@@ -35,7 +35,7 @@ describe('PqcReadinessVerdict', () => {
     expect(screen.getByText(/do not establish production readiness/)).toBeInTheDocument()
     expect(
       screen.getByText(
-        new RegExp(`PQC · profile A: ${scenarios[1].requiredWithRedundancy} modelled devices`)
+        new RegExp(`PQC · profile A: ${scenarios[1].requiredWithRedundancy} modeled devices`)
       )
     ).toBeInTheDocument()
   })

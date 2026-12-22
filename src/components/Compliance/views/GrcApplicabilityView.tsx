@@ -78,7 +78,7 @@ export function GrcApplicabilityView({
           real engagement. PQC Today does not store or make that decision.
         </p>
         <p className="type-small text-muted-foreground">
-          Data confidence measures catalogue completeness and provenance. It is not legal certainty
+          Data confidence measures catalog completeness and provenance. It is not legal certainty
           and does not replace an applicability decision.
         </p>
       </BlockFrame>
@@ -96,7 +96,7 @@ export function GrcApplicabilityView({
       {/* ── Frameworks, weakest evidence first ── */}
       <FrameworkList
         title="Applicability review queue"
-        description="Sorted by data confidence (lowest first) — compare each catalogue summary with its source and identify what you would verify"
+        description="Sorted by data confidence (lowest first) — compare each catalog summary with its source and identify what you would verify"
         dataAttrs={{ 'data-section-id': 'grc-frameworks' }}
         className="scroll-mt-20"
         results={sorted}

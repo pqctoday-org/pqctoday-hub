@@ -32,7 +32,7 @@ describe('NiceCoveragePanel', () => {
     const toggle = screen.getByRole('button', { name: /NICE skills/ })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(toggle).toHaveTextContent(
-      `teaches ${lesson.niceStatementsTaught.length} · practise ${lesson.niceStatementsPractised.length}`
+      `teaches ${lesson.niceStatementsTaught.length} · practice ${lesson.niceStatementsPractised.length}`
     )
     const roles = lesson.niceWorkRoles.map((id) => NICE_WORK_ROLES[id].title)
     for (const title of roles.slice(0, 3)) expect(toggle).toHaveTextContent(title)
@@ -50,7 +50,7 @@ describe('NiceCoveragePanel', () => {
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByRole('heading', { name: 'Teaches' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Practise (in the Workshop)' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Practice (in the Workshop)' })).toBeInTheDocument()
     const [teaches, practise] = screen.getAllByRole('list')
     expect(within(teaches).getAllByRole('listitem')).toHaveLength(
       lesson.niceStatementsTaught.length

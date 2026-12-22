@@ -12,7 +12,7 @@ export const TRANSITION_GUIDANCE_NOTE =
   'These dates come from NIST IR 8547 (final, October 2026): quantum-vulnerable public-key algorithms at 112 bits of security or more are deprecated after 2030 and disallowed under NIST standards and guidelines after 2035. They apply to systems that follow NIST guidance; other jurisdictions set their own dates. Separately, Executive Order 14412 (June 2026) directs US federal agencies to move high-value assets and high-impact systems (not National Security Systems) to post-quantum key establishment by 31 December 2030 and post-quantum signatures by 31 December 2031.'
 
 export const DATE_SOURCE_NOT_RECORDED_NOTE =
-  'This row carries the same wording as the NIST IR 8547 dates, but its region is not NIST and the catalogue does not record which document sets this date for that body.'
+  'This row carries the same wording as the NIST IR 8547 dates, but its region is not NIST and the catalog does not record which document sets this date for that body.'
 
 export const IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE =
   '2035 (Disallowed) reflects NIST IR 8547 disallowance of the classical component after 2035 (not an IETF mandate); IETF RFC 10024 specifies the hybrid KEM construction without setting a deprecation deadline.'

@@ -21,8 +21,8 @@ export function NextDecisionCard() {
             <p className="type-small text-muted-foreground">
               Ask the accountable teams which sources and affected services support each milestone.
               Agree the evidence, dependencies and decision needed at the next gate. The assessment
-              is a learning exercise; it does not establish an organisation's obligations or approve
-              a programme.
+              is a learning exercise; it does not establish an organization's obligations or approve
+              a program.
             </p>
           ),
           action: { label: 'Take board assessment', href: '/assess' },

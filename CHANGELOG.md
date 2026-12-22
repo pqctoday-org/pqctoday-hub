@@ -29,6 +29,32 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.255.0] - 2026-12-22
+
+Vendor roadmaps and shipping post-quantum products across Migrate, hybrid TLS classifications on 95 more products, seven new product entries, inline source citations in Learn and math intuition in the Glossary, an adaptive navigation menu, faster Assistant startup, and OpenSSL Studio 4.1.1 labelling.
+
+### Added
+
+- **Vendors that ship post-quantum cryptography today** [view:/migrate] [persona:architect] [persona:ops] [persona:executive] [persona:grc]: vendors without a separate public roadmap now show a "Ships PQC today" section listing their shipping products, supported algorithms, and proof links, alongside 91 newly recorded vendor roadmaps and 183 verified roadmap checks.
+- **Hybrid key-exchange badges on 95 more products** [view:/migrate] [persona:architect] [persona:ops] [persona:developer]: 95 additional catalog entries now classify how they support hybrid post-quantum key exchange, such as default TLS 1.3, opt-in TLS 1.3, or library and API support.
+- **Seven new post-quantum products and two vendor updates** [view:/migrate] [persona:architect] [persona:ops] [persona:developer] [persona:grc] [persona:cert-engineer]: CertifyID PKI Core, IPWorks, SecureBlackbox, NoPorts, Canton Network, IBM AIX 7.3.5, and Veridify DOME join the catalog, along with ResQuant and Best PQC.
+- **Inline source citations and plain-language math intuition** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:researcher]: Learn lessons display inline source citation badges next to claims, and Glossary entries explain the underlying math intuition in plain words before formal definitions.
+- **US CMVP revision milestone under Executive Order 14412** [view:/timeline] [persona:executive] [persona:grc] [persona:cert-engineer]: the US Timeline includes Section 6(b)'s direction for NIST to update Cryptographic Module Validation Program procedures for post-quantum readiness.
+- **Eviden HSM site in Bezons on the Globe** [view:/world] [persona:curious] [persona:executive] [persona:architect]: the World Globe adds Eviden's post-quantum hardware security module engineering site in Bezons, France.
+
+### Changed
+
+- **Navigation rail adapts to screen width** [view:/] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: the left menu stays open with icons and labels down to 1360 px screens, folds to an icon rail on narrower laptops while remembering your manual choice, and shows scroll hints when items continue above or below.
+- **All nine Developer Essentials visible up front and clearer quiz feedback** [view:/learn] [view:/learn/quiz] [persona:developer] [persona:curious]: the Developer learning path shows all nine essential lessons without a hidden cutoff, and quiz checks pair explicit `✓ Correct` and `✗ Incorrect` badges with smooth keyboard focus transitions.
+- **Consistent US English and cleaner reference and mobile layouts** [view:/threats] [view:/patents] [view:/ai] [view:/faq] [view:/about] [view:/business] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher]: copy uses consistent US English spelling across pages, Patents notes its US Patent and Trademark Office scope in the subtitle, Threats opens with a cleaner default view, AI Security starts with its secondary sidebar collapsed, About and Business Tools fit cleanly on phones, and the duplicate quiz at the bottom of FAQ is gone.
+- **Faster Assistant startup outside World pages** [view:/] [view:/world] [persona:curious] [persona:executive] [persona:developer] [persona:architect]: the Assistant loads World City and Globe records on demand only when a question asks about them, speeding up startup across the rest of the site.
+- **Clearer descriptions and licence details across 204 products** [view:/migrate] [persona:architect] [persona:ops] [persona:developer] [persona:grc] [persona:cert-engineer]: 204 Migrate catalog entries read more clearly, with updated OpenSSL 4.1.1 and 3.6, Kong Gateway, BIND 9.21, SSLyze, Veeam, and Moodle licence and FIPS validation details.
+- **Sharper regulatory quotes, Kerberos draft links, NICE lesson coverage, and unified sources** [view:/compliance] [view:/timeline] [view:/algorithms] [view:/learn] [persona:grc] [persona:executive] [persona:architect] [persona:ops] [persona:developer]: eIDAS regulation quotes, Saudi NCA and SAMA scope wording, and ANSSI qualification details are consolidated, Kerberos points to the IETF working-group ML-KEM PKINIT draft, NICE framework statement mappings are updated across lessons and tools, and organization source drawers read from one unified trusted-source registry.
+
+### Fixed
+
+- **OpenSSL Studio shows the 4.1.1 version it actually runs** [view:/openssl] [persona:developer] [persona:ops] [persona:architect] [persona:cert-engineer]: OpenSSL Studio now labels its in-browser engine as OpenSSL 4.1.1 instead of 3.6 and links to the matching 4.1 manual options.
+
 ## [4.254.0] - 2026-12-21
 
 New quantum rules for banks in five places and ten new dates on the Timeline, a Digital Assets lesson that explains what blockchains really use, eleven more lesson videos, five products from NIST's lists, and an easier start on the homepage, in search and in the assessment.

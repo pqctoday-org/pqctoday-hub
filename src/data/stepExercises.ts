@@ -148,14 +148,14 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     why: 'CycloneDX 1.7 expresses algorithm, parameter set and quantum level per asset; SPDX 3.0.1 cannot carry them yet, though the PKIC profiles work aims at both.',
   },
   'cbom/cbom-verify': {
-    prompt: 'Why does the policy check normalise algorithm names before evaluating the Rego rules?',
+    prompt: 'Why does the policy check normalize algorithm names before evaluating the Rego rules?',
     options: [
       'So that the same algorithm written three ways matches one rule',
       'To shorten the CBOM file',
       'Because Rego cannot read strings',
     ],
     answer: 0,
-    why: 'Scanners, HSMs and certificates name the same mechanism differently; the rules match on the normalised name, which is the point of the Cryptography Registry.',
+    why: 'Scanners, HSMs and certificates name the same mechanism differently; the rules match on the normalized name, which is the point of the Cryptography Registry.',
   },
   'cbom/key-correlator': {
     prompt: 'Four artifacts collapse into one logical key. What correlates them?',
@@ -392,7 +392,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     options: [
       'Start with a certificate inventory and automate any remaining manual renewal processes',
       'Review your monitoring baselines now so you have a clean pre-migration benchmark',
-      'Prioritise building PQC operational playbooks and identifying which CA and VPN vendors have published timelines',
+      'Prioritize building PQC operational playbooks and identifying which CA and VPN vendors have published timelines',
     ],
     answer: 1,
     why: '25 of 100 points is below the 40% threshold, so the step reports Low Exposure and gives the monitoring-baseline advice; the inventory-and-automation advice is reserved for 70% and above, and the playbook advice for 40-69%.',
@@ -412,7 +412,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt:
       "In 'How this number is built', why does the model add no separate reputational-damage term on top of the IBM breach figure?",
     options: [
-      'Reputational damage is modelled in the Cost of Inaction step instead',
+      'Reputational damage is modeled in the Cost of Inaction step instead',
       'The GRI 2025 survey does not cover reputational loss',
       "IBM's figure already includes lost business and reputational damage, so adding it again would double-count",
     ],
@@ -554,7 +554,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   // standards-bodies
   'standards-bodies/coverage-grid': {
     prompt:
-      'Which cell of the coverage grid shows only a dash, meaning no organisation is listed there?',
+      'Which cell of the coverage grid shows only a dash, meaning no organization is listed there?',
     options: [
       'United States — Regulatory Agency',
       'European Union — Certification Body',
@@ -566,7 +566,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   // crypto-registry
   'crypto-registry/algorithm-normalizer': {
     prompt:
-      "You click the RSA2048 preset (labelled 'Vendor scanner (under-specified)'). What does the resolver report?",
+      "You click the RSA2048 preset (labeled 'Vendor scanner (under-specified)'). What does the resolver report?",
     options: [
       'Resolved to a canonical family: RSASSA-PKCS1',
       'No canonical family found — the registry has no bare RSA family',
@@ -767,7 +767,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt:
       'The solution adds an Allow on kms:CreateKey with kms:KeySpec limited to ML-DSA specs and kms:KeyUsage = SIGN_VERIFY. Which statement about this policy is true?',
     options: [
-      'It is an IAM policy, because kms:CreateKey is authorised by IAM, and it does nothing to make clients use post-quantum TLS',
+      'It is an IAM policy, because kms:CreateKey is authorized by IAM, and it does nothing to make clients use post-quantum TLS',
       'It is a key policy that forces every Decrypt call on the key to use hybrid post-quantum TLS',
       'It also lets administrators create ML-KEM keys, because KEY_AGREEMENT is implied by SIGN_VERIFY',
     ],
@@ -875,7 +875,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'LMS (H5/W8) and XMSS (H10) only — the device must track which one-time keys have been used and FN-DSA needs floating point on the device',
     ],
     answer: 0,
-    why: "The pacemaker only verifies, so the question is verification cost. In this module's model, hash-based verification fits in a few kilobytes, and FN-DSA verification is integer-only (its floating-point cost is in signing, which the signer bears; modelled from Cortex-M4F measurements, not measured on a Cortex-M0+). The module assumes ML-DSA-44 verification needs more RAM than the 32 KB, which depends on the implementation chosen. Hash-based signature state is the signer's concern (NIST SP 800-208), not the device's.",
+    why: "The pacemaker only verifies, so the question is verification cost. In this module's model, hash-based verification fits in a few kilobytes, and FN-DSA verification is integer-only (its floating-point cost is in signing, which the signer bears; modeled from Cortex-M4F measurements, not measured on a Cortex-M0+). The module assumes ML-DSA-44 verification needs more RAM than the 32 KB, which depends on the implementation chosen. Hash-based signature state is the signer's concern (NIST SP 800-208), not the device's.",
   },
   'healthcare-pqc/hospital-migration-planner': {
     prompt:
@@ -946,11 +946,11 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt: 'Expand IEC 61850 GOOSE. Which layer is marked quantum-exposed, and why?',
     options: [
       'The per-frame HMAC/GMAC tag, because a quantum computer breaks HMAC-SHA256',
-      'Group key management: the GDOI key distribution centre registration (IEC 62351-9 / RFC 8052) uses public-key authentication',
+      'Group key management: the GDOI key distribution center registration (IEC 62351-9 / RFC 8052) uses public-key authentication',
       'Nothing: GOOSE carries no cryptography at all',
     ],
     answer: 1,
-    why: 'The frame MAC is symmetric (HMAC-SHA256 or AES-GMAC per IEC 62351-6) and stays safe; the exposure is where group keys are handed out, because the GDOI registration with the key distribution centre is authenticated with classical public-key crypto.',
+    why: 'The frame MAC is symmetric (HMAC-SHA256 or AES-GMAC per IEC 62351-6) and stays safe; the exposure is where group keys are handed out, because the GDOI registration with the key distribution center is authenticated with classical public-key crypto.',
   },
   'ot-pqc/substation-migration-planner': {
     prompt:
@@ -977,11 +977,11 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt: 'Raise the number of sites from 50 to 400. What now ends after the 2033 planning year?',
     options: [
       'Nothing: every phase still ends before 2033',
-      'The site-rollout phase, which stretches to 192 months so the programme ends in 2043',
+      'The site-rollout phase, which stretches to 192 months so the program ends in 2043',
       'Only the inventory phase',
     ],
     answer: 1,
-    why: 'Site rollout scales with the number of sites; at 400 sites it runs 192 months, pushing the programme end to 2043, ten years past the planning year. This is a model estimate, not a forecast.',
+    why: 'Site rollout scales with the number of sites; at 400 sites it runs 192 months, pushing the program end to 2043, ten years past the planning year. This is a model estimate, not a forecast.',
   },
   'iot-pqc/lpwan-airtime': {
     prompt:
@@ -999,7 +999,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt: "Pick Class 1, role 'Device verifies' and the speed build. Which algorithms turn red?",
     options: ['ML-DSA-44, -65 and -87', 'LMS and XMSS', 'FN-DSA-512 only'],
     answer: 0,
-    why: 'The speed-optimised ML-DSA builds need several KB of stack plus key and signature buffers, more than a ~10 KiB Class 1 device has; hash-based and FN-DSA verifiers stay small. Switch to the stack build to see the difference.',
+    why: 'The speed-optimized ML-DSA builds need several KB of stack plus key and signature buffers, more than a ~10 KiB Class 1 device has; hash-based and FN-DSA verifiers stay small. Switch to the stack build to see the difference.',
   },
   'iot-pqc/firmware-signing': {
     prompt: 'Which algorithms does the step mark as accepted for CNSA 2.0 firmware signing?',
@@ -1200,7 +1200,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   // vendor-risk
   'vendor-risk/contract-clauses': {
     prompt:
-      'In the PQC Compliance Deadline Year dropdown, which year is labelled as the NSM-10 quantum-risk objective?',
+      'In the PQC Compliance Deadline Year dropdown, which year is labeled as the NSM-10 quantum-risk objective?',
     options: ['2030', '2031', '2035'],
     answer: 2,
     why: "The dropdown lists the three dates of NSA's CNSA 2.0 FAQ (2027 for new acquisitions, 2030 for the phase-out of equipment that cannot support CNSA 2.0, 2031 for the mandate), the 2025 step of NSA's 2022 category guidance marked as the older schedule, and 2035, which it labels the NSM-10 quantum-risk objective.",
@@ -1215,7 +1215,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'Intermediate',
     ],
     answer: 0,
-    why: 'The plan measures hands-on literacy by breadth across the NIST families: a lattice KEM, a lattice signature and a hash-based signature, so a researcher has touched each of the standardised approaches rather than just one.',
+    why: 'The plan measures hands-on literacy by breadth across the NIST families: a lattice KEM, a lattice signature and a hash-based signature, so a researcher has touched each of the standardized approaches rather than just one.',
   },
   'research-quantum-impact/self-assessment': {
     prompt:

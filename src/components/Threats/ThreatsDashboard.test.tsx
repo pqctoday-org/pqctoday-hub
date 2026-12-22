@@ -195,20 +195,29 @@ describe('ThreatsDashboard', () => {
       expect(root.querySelector(`[data-closed-section="${id}"]`)).not.toBeNull()
   })
 
-  it('renders the table with data', () => {
+  it('renders the table defaulted to threat scenarios, with All record types as a 1-click toggle', () => {
     render(
       <MemoryRouter>
         <ThreatsDashboard />
+        <LocationProbe />
       </MemoryRouter>
     )
     const table = screen.getByRole('table')
     expect(table).toBeInTheDocument()
 
-    // Check for row data (industry names appear in both the group header and data cell)
+    // Threat scenarios render by default; policy/deadline signal THR-002 is hidden until All record types is toggled.
     expect(within(table).getAllByText('Finance')[0]).toBeInTheDocument()
     expect(within(table).getByText('THR-001')).toBeInTheDocument()
-    expect(within(table).getAllByText('Healthcare')[0]).toBeInTheDocument()
+    expect(within(table).queryByText('THR-002')).not.toBeInTheDocument()
+
+    const column = within(screen.getByRole('complementary', { name: 'Filter the threats' }))
+    expect(column.getByRole('button', { name: /^Threat scenario/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    fireEvent.click(column.getByRole('button', { name: /^All record types/ }))
     expect(within(table).getByText('THR-002')).toBeInTheDocument()
+    expect(screen.getByTestId('probe').textContent).toContain('type=all')
   })
 
   it('filters by Industry using dropdown', () => {
@@ -236,9 +245,9 @@ describe('ThreatsDashboard', () => {
 
   it('filters by Criticality (severity filter, via its URL param)', () => {
     // The old ?criticality= link still filters (it is rewritten to ?severity=); assert the
-    // filtering behavior through that contract.
+    // filtering behavior through that contract under ?type=all so High policy row THR-002 is in scope.
     render(
-      <MemoryRouter initialEntries={['/threats?criticality=High']}>
+      <MemoryRouter initialEntries={['/threats?criticality=High&type=all']}>
         <ThreatsDashboard />
       </MemoryRouter>
     )
@@ -278,7 +287,7 @@ describe('ThreatsDashboard', () => {
 
   it('opens in severity order, most urgent first, and Industry is a sort choice (both ways)', () => {
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/threats?type=all']}>
         <ThreatsDashboard />
       </MemoryRouter>
     )
@@ -293,7 +302,7 @@ describe('ThreatsDashboard', () => {
 
   it('sorts by severity from the Sort control, least urgent first, and back', () => {
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/threats?type=all']}>
         <ThreatsDashboard />
       </MemoryRouter>
     )
@@ -344,7 +353,7 @@ describe('ThreatsDashboard', () => {
 
   it('a class or industry facet shows the rows it would leave, counted over the other filters', () => {
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/threats?type=all']}>
         <ThreatsDashboard />
       </MemoryRouter>
     )
@@ -372,7 +381,7 @@ describe('ThreatsDashboard', () => {
 
     it('pressing a severity tile filters to it, writes ?severity=, and pressing it again clears it', () => {
       render(
-        <MemoryRouter>
+        <MemoryRouter initialEntries={['/threats?type=all']}>
           <ThreatsDashboard />
         </MemoryRouter>
       )
@@ -387,7 +396,7 @@ describe('ThreatsDashboard', () => {
 
     it('?severity= filters, and the tiles count over the other filters', () => {
       render(
-        <MemoryRouter initialEntries={['/threats?severity=critical']}>
+        <MemoryRouter initialEntries={['/threats?severity=critical&type=all']}>
           <ThreatsDashboard />
         </MemoryRouter>
       )
@@ -455,7 +464,7 @@ describe('ThreatsDashboard', () => {
       expect(within(viewer).getByText('THR-002')).toBeInTheDocument()
     })
 
-    it('accepts the old ?id= and ?threat= keys, and rewrites them to ?open=', async () => {
+    it('accepts the old ?id= and ?threat= keys, rewrites them to ?open=, and widens record-type when needed', async () => {
       for (const key of ['id', 'threat']) {
         const { unmount } = render(
           <MemoryRouter initialEntries={[`/threats?${key}=THR-002`]}>
@@ -465,9 +474,11 @@ describe('ThreatsDashboard', () => {
         )
         const viewer = await screen.findByLabelText(/^Record:/, {}, LAZY_DIALOG)
         expect(within(viewer).getByText('THR-002')).toBeInTheDocument()
-        await vi.waitFor(() =>
-          expect(screen.getByTestId('probe').textContent).toBe('?open=THR-002')
-        )
+        await vi.waitFor(() => {
+          const qs = new URLSearchParams(screen.getByTestId('probe').textContent ?? '')
+          expect(qs.get('open')).toBe('THR-002')
+          expect(qs.get('type')).toBe('all')
+        })
         unmount()
       }
     })
@@ -560,9 +571,9 @@ describe('ThreatsDashboard', () => {
     })
 
     it('includes a semantic-only threat in the result set via union', () => {
-      // THR-002 (Healthcare) does not match 'paraphrase-only' lexically.
+      // THR-003 (Automotive, threat scenario) does not match 'paraphrase-only' lexically.
       vi.mocked(useSemanticSearchModule.useSemanticSearch).mockReturnValue({
-        hits: [{ id: 'THR-002', score: 0.88 }],
+        hits: [{ id: 'THR-003', score: 0.88 }],
         mode: 'semantic',
         loading: false,
       })
@@ -574,7 +585,7 @@ describe('ThreatsDashboard', () => {
       const searchInput = screen.getByRole('searchbox', { name: 'Search threats' })
       fireEvent.change(searchInput, { target: { value: 'paraphrase-only' } })
       // The semantic-only row should render in the table or card view.
-      expect(screen.getAllByText('THR-002').length).toBeGreaterThan(0)
+      expect(screen.getAllByText('THR-003').length).toBeGreaterThan(0)
     })
   })
 

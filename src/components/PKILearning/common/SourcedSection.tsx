@@ -2,9 +2,10 @@
 import React from 'react'
 import { Link } from 'react-router'
 import { getStandard } from '@/data/standardsRegistry'
-import { slugify } from '@/components/grammar'
+import { Expander, slugify } from '@/components/grammar'
 import { LearnSection } from './LearnSection'
 import { ReaderSection, ReaderSubsection } from './ReaderSection'
+import { formatInlineCitationLabel } from './inlineCitationFormat'
 
 /** One lesson sentence that reports what a named Library document says, with the place it rests on. */
 export interface SourcedSentence {
@@ -44,44 +45,128 @@ export interface SourcedSectionData {
   blocks: SourcedBlock[]
 }
 
-export const SourcedLine: React.FC<{ sentence: SourcedSentence }> = ({ sentence }) => {
+export const InlineCitationBadge: React.FC<{
+  sourceId: string
+  edition: string
+  locator: string
+  deepLink: string
+  footnoteNumber?: number
+}> = ({ sourceId, edition, locator, deepLink, footnoteNumber }) => {
+  const baseLabel = formatInlineCitationLabel(sourceId, edition, locator).trim() || 'Source'
+  const visibleLabel = footnoteNumber !== undefined ? `[${footnoteNumber}] ${baseLabel}` : baseLabel
+  const fullCitation = [edition.trim(), locator.trim()].filter(Boolean).join(', ')
+  const accessibleLabel = fullCitation ? `${visibleLabel} — Source: ${fullCitation}` : visibleLabel
+  const hoverTitle = fullCitation ? `Source: ${fullCitation}` : visibleLabel
+
+  return (
+    <Link
+      to={deepLink}
+      data-citation-badge={sourceId || 'source'}
+      aria-label={accessibleLabel}
+      title={hoverTitle}
+      className="inline-flex items-center gap-1 rounded-full border border-chip-info-border bg-chip-info-bg px-2 py-0.5 align-baseline type-code font-medium text-chip-info-fg hover:underline"
+    >
+      <span>{visibleLabel}</span>
+      <span aria-hidden="true">↗</span>
+    </Link>
+  )
+}
+
+export const SourcedLine: React.FC<{
+  sentence: SourcedSentence
+  footnoteNumber?: number
+}> = ({ sentence, footnoteNumber }) => {
   const std = getStandard(sentence.sourceId)
   return (
-    <li className="p-3 rounded-lg bg-muted/50 border border-border" data-claim={sentence.id}>
-      <p className="text-sm text-foreground">{sentence.text}</p>
-      <p className="text-xs text-muted-foreground mt-1">
-        Source:{' '}
-        <Link to={std.deepLink} className="text-primary hover:underline">
-          {sentence.edition}
-        </Link>
-        , {sentence.locator}
-      </p>
+    <li className="type-body leading-relaxed text-foreground" data-claim={sentence.id}>
+      <span>{sentence.text}</span>{' '}
+      <InlineCitationBadge
+        sourceId={sentence.sourceId}
+        edition={sentence.edition}
+        locator={sentence.locator}
+        deepLink={std.deepLink}
+        footnoteNumber={footnoteNumber}
+      />
     </li>
   )
 }
 
 /** The body of a lesson section built only from sourced sentences: a lead, then blocks under headings. */
-export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ section }) => (
-  <div className="space-y-5" data-sourced-section={section.id}>
-    <p className="text-sm text-foreground/80">{section.lead}</p>
-    {section.blocks.map((block) => (
-      // Each block is a subsection: it has an anchor, and a section too tall for one screen shows them as steps.
-      <ReaderSubsection
-        key={block.heading}
-        subsectionId={`${section.id}--${slugify(block.heading)}`}
-        className="space-y-2"
-      >
-        <h3 className="type-block-title">{block.heading}</h3>
-        {block.bridge ? <p className="text-sm text-foreground/80">{block.bridge}</p> : null}
-        <ul className="space-y-2">
-          {block.sentences.map((s) => (
-            <SourcedLine key={s.id} sentence={s} />
-          ))}
-        </ul>
-      </ReaderSubsection>
-    ))}
-  </div>
-)
+export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ section }) => {
+  const { footnotes, indexByKey } = React.useMemo(() => {
+    const map = new Map<string, number>()
+    const list: {
+      key: string
+      number: number
+      sourceId: string
+      edition: string
+      locator: string
+      deepLink: string
+    }[] = []
+    for (const block of section.blocks) {
+      for (const s of block.sentences) {
+        const key = `${s.sourceId}|${s.edition}|${s.locator}`
+        if (map.has(key)) continue
+        const number = list.length + 1
+        map.set(key, number)
+        list.push({
+          key,
+          number,
+          sourceId: s.sourceId,
+          edition: s.edition,
+          locator: s.locator,
+          deepLink: getStandard(s.sourceId).deepLink,
+        })
+      }
+    }
+    return { footnotes: list, indexByKey: map }
+  }, [section.blocks])
+
+  return (
+    <div className="space-y-5" data-sourced-section={section.id}>
+      <p className="text-sm text-foreground/80">{section.lead}</p>
+      {section.blocks.map((block) => (
+        // Each block is a subsection: it has an anchor, and a section too tall for one screen shows them as steps.
+        <ReaderSubsection
+          key={block.heading}
+          subsectionId={`${section.id}--${slugify(block.heading)}`}
+          className="space-y-2"
+        >
+          <h3 className="type-block-title">{block.heading}</h3>
+          {block.bridge ? <p className="text-sm text-foreground/80">{block.bridge}</p> : null}
+          <ul className="space-y-2.5">
+            {block.sentences.map((s) => (
+              <SourcedLine
+                key={s.id}
+                sentence={s}
+                footnoteNumber={indexByKey.get(`${s.sourceId}|${s.edition}|${s.locator}`)}
+              />
+            ))}
+          </ul>
+        </ReaderSubsection>
+      ))}
+      {footnotes.length > 0 && (
+        <Expander
+          compact
+          printOpen
+          title={`Sources cited in this section (${footnotes.length})`}
+          className="border-t border-border pt-2"
+        >
+          <ol className="mt-1 list-decimal space-y-1 pl-5 type-small text-muted-foreground">
+            {footnotes.map((fn) => (
+              <li key={fn.key} value={fn.number}>
+                <Link to={fn.deepLink} className="text-primary hover:underline">
+                  {fn.edition}
+                </Link>
+                , {fn.locator}
+              </li>
+            ))}
+          </ol>
+        </Expander>
+      )}
+    </div>
+  )
+}
 
 /** A sourced section as a standalone panel, for modules whose learn tab is a stack of plain `<section data-section-id>` blocks. */
 export const SourcedSectionPanel: React.FC<{

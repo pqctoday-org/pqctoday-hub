@@ -1160,7 +1160,7 @@ export function LibraryViewRedesign({
       {displayedItems.length < libraryData.length && (
         <span className="type-small text-muted-foreground">
           {displayedItems.length.toLocaleString('en-GB')} of{' '}
-          {libraryData.length.toLocaleString('en-GB')} in catalogue
+          {libraryData.length.toLocaleString('en-GB')} in catalog
         </span>
       )}
       <SortControl value={sortBy} onChange={(s) => setParam('sort', s)} options={sortOptions} />
@@ -1464,7 +1464,7 @@ export function LibraryViewRedesign({
               body: pick.blurb ? (
                 <>
                   <span className="font-semibold text-card-foreground">
-                    {pick.derived ? 'Most referenced in this catalogue: ' : 'Why start here: '}
+                    {pick.derived ? 'Most referenced in this catalog: ' : 'Why start here: '}
                   </span>
                   {pick.blurb}
                 </>

@@ -176,7 +176,7 @@ export function RevisionsView() {
                   { id: 'All', label: 'Show all in date order' },
                   {
                     id: selectedPersona,
-                    label: `Prioritised for ${PERSONAS[selectedPersona].label}`,
+                    label: `Prioritized for ${PERSONAS[selectedPersona].label}`,
                   },
                 ]}
                 selectedId={prioritised ? selectedPersona : 'All'}
@@ -212,7 +212,7 @@ export function RevisionsView() {
               emphasis: prioritised && personaDomains.includes(f.slug),
               title:
                 prioritised && personaDomains.includes(f.slug)
-                  ? `Prioritised for ${PERSONAS[selectedPersona!].label}`
+                  ? `Prioritized for ${PERSONAS[selectedPersona!].label}`
                   : undefined,
               onToggle: (on: boolean) => setDomain(on ? f.slug : null),
             })),

@@ -1,13 +1,13 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:8f9c4573-daa1-5778-aa2d-0ff56c04ee88",
+  "serialNumber": "urn:uuid:16377a19-80b4-51d2-ac59-a9e98a48fe1e",
   "version": 1,
   "metadata": {
     "component": {
       "type": "application",
       "name": "pqctoday-hub",
-      "version": "4.254.0"
+      "version": "4.255.0"
     },
     "properties": [
       {
@@ -3856,8 +3856,8 @@
     {
       "type": "library",
       "name": "es-toolkit",
-      "version": "1.45.1",
-      "purl": "pkg:npm/es-toolkit@1.45.1",
+      "version": "1.54.0",
+      "purl": "pkg:npm/es-toolkit@1.54.0",
       "licenses": [
         {
           "license": {
@@ -3868,7 +3868,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "fe38683a3fc5c7e03e208c8334ebcedd322d1a694c2a1b57f084801ca13dd1ce1bfe4d6da9aa8467eb94a9fa54f033275b9720349bfad3acd2e798c6bf36b45f"
+          "content": "1491a2ddba115a3dfbc8f5e48cbc52267cf4359a03ac165b996173d4406ee1b8b9ee87a23ae6d4aee70fc26e13105e33e46e1121f0f6f2eb6a32b5dafdebd335"
         }
       ],
       "properties": [

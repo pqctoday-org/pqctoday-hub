@@ -183,7 +183,7 @@ export const USE_CASES: UseCase[] = [
   example(
     'ssh',
     'SSH session example',
-    'Fictional HSM-resident host signing and hybrid exchange. The classical curve rate is a modelling proxy, not a measured X25519 rate or an SSH configuration recipe.',
+    'Fictional HSM-resident host signing and hybrid exchange. The classical curve rate is a modeling proxy, not a measured X25519 rate or an SSH configuration recipe.',
     { 'ecdsa-p256': 1, 'ecdh-p256': 1 },
     { 'ml-dsa-65': 1, 'ml-kem-768': 1, 'ecdh-p256': 1 },
     { 'ecdsa-p256': 1, 'ml-kem-768': 1, 'ecdh-p256': 1 },

@@ -263,6 +263,51 @@
     bottom: var(--mobile-nav-height);
     max-height: calc(70dvh - var(--mobile-nav-height));
   }
+  /* Compact docked bottom Save bar on phone tool pages: 44 px touch target, translucent card surface,
+     and matching scroll-padding + footer clearance so body prose, controls, and footer lines are
+     never occluded behind the fixed bar. */
+  [data-pinned-save] {
+    padding: 0.375rem 0.75rem;
+    background-color: hsl(var(--card) / 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  [data-pinned-save] > button {
+    height: var(--spacing-touch, 2.75rem);
+    min-height: var(--spacing-touch, 2.75rem);
+  }
+  html:has([data-pinned-save]),
+  body:has([data-pinned-save]),
+  .overflow-y-auto:has([data-pinned-save]) {
+    scroll-padding-bottom: calc(var(--mobile-nav-height, 0px) + 4.25rem);
+  }
+  body:has([data-pinned-save]) footer {
+    padding-bottom: 5rem;
+  }
+  /* Visible disclosure chevron on mobile Contents <details><summary> (ProseBlock / ContentsNav). */
+  nav[aria-label='Contents'] > details > summary {
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  nav[aria-label='Contents'] > details > summary::after {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-right: 2px solid hsl(var(--muted-foreground));
+    border-bottom: 2px solid hsl(var(--muted-foreground));
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 150ms ease;
+  }
+  nav[aria-label='Contents'] > details[open] > summary::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+  /* Wrap the 4 short summary tiles on mobile /about so "656 vendors" never clips at the right edge. */
+  [data-about-tiles] ul {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
 }
 
 @layer base {

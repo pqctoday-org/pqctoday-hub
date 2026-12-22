@@ -479,20 +479,20 @@ export function AlgorithmsView({
           <div className="flex flex-col gap-2">
             <section aria-label="Educational boundary">
               <strong className="text-foreground">Educational boundary.</strong> This explorer
-              compares algorithm standards, catalogue records, protocol maturity, and tests included
+              compares algorithm standards, catalog records, protocol maturity, and tests included
               in PQC Today. It does not certify an algorithm, validate a product, establish
               compliance, or predict performance on your system. Follow each source and measure your
               own implementation before making a deployment decision.
             </section>
-            <section aria-label="Catalogue evidence health" className="text-muted-foreground">
+            <section aria-label="Catalog evidence health" className="text-muted-foreground">
               <p>
-                <strong className="text-foreground">Catalogue evidence health:</strong>{' '}
+                <strong className="text-foreground">Catalog evidence health:</strong>{' '}
                 {catalogueFreshness.label}. This is the imported file date, not proof that every row
                 was reviewed on that date. The source file does not yet record a row reviewer,
                 verification method, source locator, or next-review date.
               </p>
               <p className="mt-1" data-testid="catalogue-row-counts">
-                {algorithmData.length} catalogue rows shown
+                {algorithmData.length} catalog rows shown
                 {withheldTotal > 0 &&
                   `; ${withheldTotal} withheld (${withheldParts.join(', ')}) because they cannot support a defensible comparison yet`}
                 . Of the rows shown, {catalogueQuality.missingSource} lack either a source
@@ -629,8 +629,8 @@ export function AlgorithmsView({
         defaultOpen: true,
         content: (
           <p className="type-body">
-            These are NIST Additional Signatures Round 3 candidates, not yet standardised. To
-            understand the standardisation lifecycle — the four math families, the cryptanalysis
+            These are NIST Additional Signatures Round 3 candidates, not yet standardized. To
+            understand the standardization lifecycle — the four math families, the cryptanalysis
             events, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC) — see the{' '}
             <Link
               to="/learn/pqc-candidates"
@@ -652,7 +652,7 @@ export function AlgorithmsView({
         shell={{ ...shell, tabs: undefined }}
         main={
           <CardGrid
-            title={`${algorithmData.length || 'Dozens of'} catalogue entries — three common starting points`}
+            title={`${algorithmData.length || 'Dozens of'} catalog entries — three common starting points`}
             hideTitle={false}
             columns={1}
             cards={[
@@ -665,7 +665,7 @@ export function AlgorithmsView({
                       NIST published its first three post-quantum standards in August 2024 (FIPS 203
                       / 204 / 205): one for key establishment (ML-KEM), one for general-purpose
                       signatures (ML-DSA), and a hash-based backup (SLH-DSA). The rest of this page
-                      also covers hash-based signatures already standardised for firmware (LMS /
+                      also covers hash-based signatures already standardized for firmware (LMS /
                       XMSS), algorithms selected but not yet published (FN-DSA, HQC), other
                       countries&apos; standards, and the classical algorithms being retired.
                     </p>

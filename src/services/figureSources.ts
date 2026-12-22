@@ -195,7 +195,7 @@ export function buildFigureSourcesIndex(input: FigureSourcesInput): FigureSource
     value: `${result.riskScore} / 100 (${result.riskLevel})`,
     kind: 'estimate',
     method: riskScoreMethod(result, profile.industry),
-    scope: profile.industry ? `This organisation's answers (${profile.industry})` : undefined,
+    scope: profile.industry ? `This organization's answers (${profile.industry})` : undefined,
     asOf: reportDate,
     caveat: joinCaveats(NO_PUBLISHED_SOURCE, 'a model score from self-reported answers'),
   })
