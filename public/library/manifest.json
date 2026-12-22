@@ -32389,7 +32389,28 @@
       "identity": "SKIPPED",
       "unified": "converted",
       "admittedAt": "2026-12-21T13:42:22.310955+00:00",
-      "admittedBy": "evidence admission"
+      "admittedBy": "evidence admission",
+      "ok": false,
+      "superseded_file": "_superseded-12222026/library/NIST-FIPS-206-Status-Update-2025.pdf",
+      "supersededAt": "2026-12-22T13:11:07.010806+00:00",
+      "supersededBy": "evidence replacement",
+      "superseded_reason": "Renamed capture to NIST-FN-DSA-Status-Talk-2025.pdf to match reference_id"
+    },
+    {
+      "refId": "NIST-FN-DSA-Status-Talk-2025",
+      "filename": "NIST-FN-DSA-Status-Talk-2025.pdf",
+      "sizeBytes": 546943,
+      "contentType": "application/pdf",
+      "url": "https://csrc.nist.gov/csrc/media/presentations/2025/fips-206-fn-dsa-(falcon)/images-media/fips_206-perlner_2.1.pdf",
+      "sha256": "ee10fa43f377ed82f438657c7e33d96f21e90075ca608f488e3c1ce611fb9f36",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T13:11:07.534478+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "UNCONFIRMED",
+      "file": "NIST-FN-DSA-Status-Talk-2025.pdf",
+      "status": "downloaded",
+      "title": "FIPS 206: FN-DSA (Falcon) — FIPS 206 Status Update"
     }
   ],
   "archivedEntries": [
