@@ -3,6 +3,7 @@
  * The optional props the Learn tabs and quiz added to the shared parts. Each is new and optional:
  * without it a part renders as it did, so these also pin the default.
  */
+import { useState } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
@@ -361,6 +362,49 @@ describe('CheckYourself', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Correct.')
     fireEvent.click(screen.getByRole('button', { name: 'See results' }))
     expect(onFinish).toHaveBeenCalled()
+  })
+  it('renders monochrome-distinguishable ✓ Correct and ✗ Incorrect badges and transfers focus on Next question', () => {
+    const second: CheckQuestion = {
+      id: 'q-next',
+      prompt: 'Second question prompt?',
+      options: [
+        { id: 'a', label: 'First option' },
+        { id: 'b', label: 'Second option' },
+      ],
+      correctId: 'b',
+      explanation: 'Second explanation.',
+    }
+    const ControlledQuiz = () => {
+      const [idx, setIdx] = useState(0)
+      const [picked, setPicked] = useState<Record<string, string[]>>({})
+      const [checked, setChecked] = useState<Record<string, boolean>>({})
+      return (
+        <CheckYourself
+          questions={[single, second]}
+          controller={{
+            index: idx,
+            onIndexChange: setIdx,
+            picked,
+            onPick: (q, ids) => setPicked((p) => ({ ...p, [q.id]: ids })),
+            checked,
+            onCheck: (q) => setChecked((c) => ({ ...c, [q.id]: true })),
+          }}
+        />
+      )
+    }
+    render(<ControlledQuiz />)
+    const wrongRadio = screen.getByRole('radio', { name: 'B' })
+    fireEvent.click(wrongRadio)
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+
+    expect(wrongRadio).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByText('✓ Correct')).toBeInTheDocument()
+    expect(screen.getByText('✗ Incorrect')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
+    expect(screen.getByText('Question 2 of 2')).toBeInTheDocument()
+    expect(document.activeElement).toHaveAttribute('data-question-focus')
+    expect(document.activeElement).toHaveTextContent('Second question prompt?')
   })
 })
 

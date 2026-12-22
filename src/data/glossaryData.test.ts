@@ -184,4 +184,24 @@ describe('glossary quality guards (duplicates, editorial meta-text, retired alia
       id: 'digital-signatures',
     })
   })
+
+  it('includes two-sentence plain-English math intuition on core PQC math glossary entries (P2-3)', async () => {
+    const mathIds = [
+      'learning-with-errors',
+      'module-lwe',
+      'short-integer-solution',
+      'hash-based-signatures',
+      'code-based-cryptography',
+      'lattice-based-cryptography',
+    ]
+    for (const id of mathIds) {
+      const term = await loadGlossaryTermById(id)
+      expect(term, id).toBeDefined()
+      expect(term?.plainIntuition?.trim().length ?? 0, id).toBeGreaterThan(80)
+      const sentences = (term?.plainIntuition ?? '')
+        .split(/(?<=[.!?])\s+/)
+        .filter((s) => s.trim().length > 0)
+      expect(sentences.length, `${id} should provide concise 2-sentence intuition`).toBe(2)
+    }
+  })
 })

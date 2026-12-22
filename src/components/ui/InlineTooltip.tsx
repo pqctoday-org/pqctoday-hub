@@ -248,6 +248,12 @@ export const InlineTooltip: React.FC<InlineTooltipProps> & { displayName?: strin
                 <span className="type-code font-mono text-muted-foreground">({entry.acronym})</span>
               )}
             </div>
+            {entry.plainIntuition && (
+              <p className="mb-1.5 rounded-[4px] border-l-2 border-primary bg-muted/40 px-2 py-1.5 text-xs leading-relaxed text-foreground">
+                <span className="font-semibold text-primary">In plain English: </span>
+                {entry.plainIntuition}
+              </p>
+            )}
             <p className="text-xs text-muted-foreground leading-relaxed">{entry.definition}</p>
             {entry.relatedModule && (
               <Link

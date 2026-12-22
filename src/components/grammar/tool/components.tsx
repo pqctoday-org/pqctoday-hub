@@ -1034,10 +1034,23 @@ export function CheckYourself({
 }) {
   const [ownIndex, setOwnIndex] = React.useState(0)
   const [chosen, setChosen] = React.useState<Record<string, string>>({})
+  const questionFocusRef = React.useRef<HTMLDivElement>(null)
+  const pendingFocusRef = React.useRef(false)
   const index = controller ? controller.index : ownIndex
   const setIndex = (i: number) => (controller ? controller.onIndexChange(i) : setOwnIndex(i))
   const q = questions[index]
+
+  React.useEffect(() => {
+    if (!pendingFocusRef.current || !q) return
+    pendingFocusRef.current = false
+    questionFocusRef.current?.focus()
+  }, [index, q])
+
   if (!q) return null
+  const goQuestion = (nextIndex: number) => {
+    pendingFocusRef.current = true
+    setIndex(nextIndex)
+  }
   const several = q.correctIds !== undefined
   const pickedIds = controller
     ? (controller.picked[q.id] ?? [])
@@ -1065,12 +1078,19 @@ export function CheckYourself({
       aria-label="Check yourself"
       className={cn('rounded-[6px] border border-border bg-card p-4', className)}
     >
-      <p className="type-eyebrow">
-        Question {index + 1} of {questions.length}
-      </p>
-      {index === 0 && caption && <p className="type-small text-muted-foreground">{caption}</p>}
-      {q.eyebrow && <p className="type-small text-muted-foreground">{q.eyebrow}</p>}
-      <p className="type-body font-semibold mt-1">{q.prompt}</p>
+      <div
+        ref={questionFocusRef}
+        tabIndex={-1}
+        data-question-focus
+        className="rounded-[4px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <p className="type-eyebrow">
+          Question {index + 1} of {questions.length}
+        </p>
+        {index === 0 && caption && <p className="type-small text-muted-foreground">{caption}</p>}
+        {q.eyebrow && <p className="type-small text-muted-foreground">{q.eyebrow}</p>}
+        <p className="type-body font-semibold mt-1">{q.prompt}</p>
+      </div>
       {several && <p className="type-small text-muted-foreground">Select all that apply</p>}
       <div
         role={several ? 'group' : 'radiogroup'}
@@ -1084,14 +1104,14 @@ export function CheckYourself({
             <label
               key={o.id}
               className={cn(
-                'flex min-h-touch cursor-pointer items-center gap-3 rounded-[6px] border border-border px-3 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight',
+                'flex min-h-touch cursor-pointer items-center gap-3 rounded-[6px] border border-border px-3',
+                !checked && 'has-[:checked]:border-highlight-border has-[:checked]:bg-highlight',
                 controller && checked && 'cursor-default',
-                controller && checked && right && 'border-chip-ok-border bg-chip-ok-bg',
-                controller &&
-                  checked &&
+                checked && right && 'border-2 border-chip-ok-border bg-chip-ok-bg',
+                checked &&
                   on &&
                   !right &&
-                  'border-chip-critical-border bg-chip-critical-bg'
+                  'border-2 border-dashed border-chip-critical-border bg-chip-critical-bg'
               )}
             >
               <input
@@ -1099,17 +1119,26 @@ export function CheckYourself({
                 name={q.id}
                 checked={on}
                 disabled={controller ? checked : false}
+                aria-invalid={checked && on && !right ? true : undefined}
                 onChange={() => pick(o.id)}
               />
               <span className="type-body flex-1">{o.label}</span>
               {checked && right && (
-                <span aria-hidden="true" className="shrink-0 font-bold text-chip-ok-fg">
-                  ✓
+                <span
+                  aria-hidden="true"
+                  data-answer-mark="correct"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-chip-ok-border bg-card px-2 py-0.5 type-small font-semibold text-chip-ok-fg"
+                >
+                  ✓ Correct
                 </span>
               )}
               {checked && on && !right && (
-                <span aria-hidden="true" className="shrink-0 font-bold text-chip-critical-fg">
-                  ✗
+                <span
+                  aria-hidden="true"
+                  data-answer-mark="incorrect"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-chip-critical-border bg-card px-2 py-0.5 type-small font-semibold text-chip-critical-fg"
+                >
+                  ✗ Incorrect
                 </span>
               )}
               {controller && checked && right && <span className="sr-only">(right answer)</span>}
@@ -1128,7 +1157,7 @@ export function CheckYourself({
       )}
       <div className="mt-3 flex flex-wrap gap-2">
         {index > 0 && (
-          <RoleButton onClick={() => setIndex(index - 1)}>{verbLabel('back')}</RoleButton>
+          <RoleButton onClick={() => goQuestion(index - 1)}>{verbLabel('back')}</RoleButton>
         )}
         {controller && !checked && (
           <RoleButton
@@ -1140,7 +1169,7 @@ export function CheckYourself({
           </RoleButton>
         )}
         {!last && (!controller || checked) && (
-          <RoleButton emphasis="primary" disabled={!checked} onClick={() => setIndex(index + 1)}>
+          <RoleButton emphasis="primary" disabled={!checked} onClick={() => goQuestion(index + 1)}>
             {verbLabel('nextQuestion')}
           </RoleButton>
         )}
