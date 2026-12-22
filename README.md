@@ -109,11 +109,11 @@ None of those labels turns a local demonstration into an ACVP, CAVP, CMVP, Commo
 
 ### Current committed snapshot
 
-Release **4.254.0** · source-data snapshot through **2026-12-21**. These figures are derived from the committed registries and current CSV lineages; they are not live counts.
+Release **4.254.0** · source-data snapshot through **2026-12-22**. These figures are derived from the committed registries and current CSV lineages; they are not live counts.
 
 - **Learn:** 87 instructional modules and 1,341 quiz questions.
-- **Core references:** 140 algorithm records, 210 timeline events and 1,456 active Library records.
-- **Educational catalogues:** 1,006 active products, 193 active compliance references, 81 active threat records and 369 active community profiles.
+- **Core references:** 140 algorithm records, 211 timeline events and 1,456 active Library records.
+- **Educational catalogues:** 1,012 active products, 193 active compliance references, 81 active threat records and 369 active community profiles.
 - **Main glossary:** 718 terms.
 - **Assistant corpus:** 20,753 chunks across 51 source collections; 99.98% carry a Hub deep link.
 
