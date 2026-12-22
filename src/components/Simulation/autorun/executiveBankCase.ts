@@ -61,7 +61,7 @@ export function bankRoadmapMilestones(): RoadmapMilestone[] {
     },
     {
       id: 'bank-risk',
-      label: 'Planned: prioritise exposures and compare scoped cost ranges',
+      label: 'Planned: prioritize exposures and compare scoped cost ranges',
       year: start,
       phaseId: 'p3',
       track: 'program',
@@ -69,7 +69,7 @@ export function bankRoadmapMilestones(): RoadmapMilestone[] {
     },
     {
       id: 'bank-approval',
-      label: 'Proposed: programme approval with conditional funding releases',
+      label: 'Proposed: program approval with conditional funding releases',
       year: start,
       phaseId: 'p4',
       track: 'program',

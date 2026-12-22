@@ -65,7 +65,7 @@ export const LIBRARY_OPS_PICKS: readonly LibraryOpsPick[] = [
     referenceId: 'CMVP-MGMT-MANUAL',
     label: 'CMVP Management Manual',
     blurb:
-      'Explains CMVP roles, submission, review, certificate issuance and maintenance. It describes the validation programme process; it is not an algorithm specification or a validation result.',
+      'Explains CMVP roles, submission, review, certificate issuance and maintenance. It describes the validation program process; it is not an algorithm specification or a validation result.',
   },
   {
     referenceId: 'NIST-FIPS140-3-IG-PQC',

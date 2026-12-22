@@ -2436,7 +2436,7 @@ export function ForceClusterView() {
             className="absolute inset-0 space-y-3 overflow-y-auto bg-background p-4"
           >
             <p role="status" className="text-sm text-muted-foreground">
-              3D graphics are unavailable. Search the catalogue and follow the same relationships
+              3D graphics are unavailable. Search the catalog and follow the same relationships
               here.
             </p>
             <NavigateSearch

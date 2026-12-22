@@ -272,7 +272,7 @@ export function RiskScoreWorking({
                 {working.weightSource === 'industry'
                   ? 'weighting for your industry'
                   : 'default weighting'}
-                : modelling choices, not measured values.
+                : modeling choices, not measured values.
               </p>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">

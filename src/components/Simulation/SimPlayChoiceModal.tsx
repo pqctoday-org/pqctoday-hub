@@ -321,7 +321,7 @@ export function SimPlayChoiceModal({
         />
         <PlayCard
           title="Full Migration Journey"
-          scope="Every required step across the sample programme — repeated maturity passes, worked-example documents and scenario gates."
+          scope="Every required step across the sample program — repeated maturity passes, worked-example documents and scenario gates."
           deepScope="Full Migration Journey, plus every optional practice/reading extra along the way."
           audience="Practitioners, technical evaluators, trainers"
           standardMin={durations.climbStandard}

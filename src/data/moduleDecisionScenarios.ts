@@ -128,7 +128,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
         'Those texts belong in the accounting and banking-permissibility context band — not key-management control cells — so cryptographic controls, segregation, and Rule G1 authority assumptions must still be evaluated separately.',
     },
     productionToolCheck:
-      'Verify primary regulatory articles by entity licence, inspect SOC/ISAE system descriptions and CSOC carve-outs, review insurer exclusion schedules (collusion, social engineering, hot-wallet sub-limits), and test Q1–Q6 authority assumptions.',
+      'Verify primary regulatory articles by entity license, inspect SOC/ISAE system descriptions and CSOC carve-outs, review insurer exclusion schedules (collusion, social engineering, hot-wallet sub-limits), and test Q1–Q6 authority assumptions.',
   },
   'energy-utilities-pqc': {
     moduleId: 'energy-utilities-pqc',
@@ -222,9 +222,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
   'ai-crypto-attacks': {
     moduleId: 'ai-crypto-attacks',
     domainTitle:
-      'Evidence-Bounded AI Threat Assessment & PQC Library Patch / Key-Policy Prioritisation',
+      'Evidence-Bounded AI Threat Assessment & PQC Library Patch / Key-Policy Prioritization',
     roleDecisionPrompt:
-      'Decide whether a reported AI cryptanalysis benchmark or an AI-discovered implementation flaw (such as a digest/OID check omission in a PQC-enabled library build) warrants delaying PQC migration or prioritising immediate library patching and secret/key-policy hardening.',
+      'Decide whether a reported AI cryptanalysis benchmark or an AI-discovered implementation flaw (such as a digest/OID check omission in a PQC-enabled library build) warrants delaying PQC migration or prioritizing immediate library patching and secret/key-policy hardening.',
     artifactLabel: 'Fictional AI-threat executive verdict & ML-DSA-65 release signature artifact',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:

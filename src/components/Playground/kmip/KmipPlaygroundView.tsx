@@ -821,7 +821,7 @@ export function KmipPlaygroundView() {
       steps: [
         {
           title: 'Why crypto-agility?',
-          body: 'A "harvest-now, decrypt-later" attacker is already recording your encrypted traffic, betting a future quantum computer will crack it. The defence isn\'t a one-time swap to PQC — it\'s changing algorithms by policy, so a key-management caller that looks keys up by a stable name can keep making the same calls. Anyone who verifies signatures or holds public keys still needs the new public keys, reissued certificates and algorithm support, rolled out together. Watch the policy change live.',
+          body: 'A "harvest-now, decrypt-later" attacker is already recording your encrypted traffic, betting a future quantum computer will crack it. The defense isn\'t a one-time swap to PQC — it\'s changing algorithms by policy, so a key-management caller that looks keys up by a stable name can keep making the same calls. Anyone who verifies signatures or holds public keys still needs the new public keys, reissued certificates and algorithm support, rolled out together. Watch the policy change live.',
         },
         {
           title: 'Start on the "before"',
@@ -1015,7 +1015,7 @@ export function KmipPlaygroundView() {
           body: 'Walkthroughs 7–9 in the Learn tab run the new capabilities live: split a key 3-of-5 and watch 2 shares honestly fail to recover it; queue a background job and redeem its correlation value; try to sneak a read-only attribute past the server.',
         },
         {
-          title: 'Every operation, honestly labelled',
+          title: 'Every operation, honestly labeled',
           plane: 'operate',
           target: '[data-tour="kmip-operate-mode"] button',
           targetText: 'Single Request',

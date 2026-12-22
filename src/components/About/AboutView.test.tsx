@@ -150,7 +150,7 @@ describe('AboutView', () => {
     expect(screen.getByText('AI Security References')).toBeInTheDocument()
     expect(screen.getByText('Quantum Computing Papers')).toBeInTheDocument()
     expect(screen.getByText('Business Planning Tools')).toBeInTheDocument()
-    expect(screen.getByText(/Catalogue data last updated/)).toBeInTheDocument()
+    expect(screen.getByText(/Catalog data last updated/)).toBeInTheDocument()
   })
 
   it('places ExecutiveAboutSummary before the prose sections for executives', () => {
@@ -231,7 +231,7 @@ describe('AboutView', () => {
     if (typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__)
       expect(sourceLink).toHaveTextContent(`v${__APP_VERSION__}`)
 
-    expect(screen.getByRole('link', { name: /Open-source licences/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Open-source licenses/i })).toHaveAttribute(
       'href',
       '/licenses/'
     )

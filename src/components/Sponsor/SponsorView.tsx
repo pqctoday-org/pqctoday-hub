@@ -28,7 +28,7 @@ const GITHUB_SPONSORS_URL = 'https://github.com/sponsors/pqctoday-org'
  * address and, when a tier is chosen, its name in the subject. Nothing is collected or stored.
  */
 export function sponsorEnquiryHref(tierName?: string): string {
-  const subject = tierName ? `Sponsorship enquiry - ${tierName} tier` : 'Sponsorship enquiry'
+  const subject = tierName ? `Sponsorship inquiry - ${tierName} tier` : 'Sponsorship inquiry'
   return `mailto:${SPONSORSHIP_EMAIL}?subject=${encodeURIComponent(subject)}`
 }
 
@@ -180,7 +180,7 @@ function Hero() {
       />
       <NoticeLine
         compact
-        text="Sponsorship does not change catalogue positions or algorithm assessments."
+        text="Sponsorship does not change catalog positions or algorithm assessments."
         more={
           <>
             <p className="type-small max-w-3xl text-muted-foreground">
@@ -234,7 +234,7 @@ function MarketContext() {
         Sponsorship funds educational resources that help CISOs, architects, compliance officers and
         PKI engineers compare vendors, libraries, HSMs and migration capabilities. It does not
         purchase a favorable listing or prove a product capability. Readers can inspect sources in
-        the Migrate catalogue and use the editorial-independence policy to understand this boundary.
+        the Migrate catalog and use the editorial-independence policy to understand this boundary.
       </p>
     </StickerCard>
   )

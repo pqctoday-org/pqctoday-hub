@@ -11,11 +11,11 @@ export const DOCUMENT_TYPE_DESCRIPTIONS: Record<string, string> = {
   'Internet-Draft':
     'IETF work in progress, not yet an RFC. Content can change or be abandoned outright; cite it for direction of travel, not as a stable requirement.',
   Regulation:
-    'Binding law or regulation. Non-compliance carries legal consequence, and the deadline is set by the instrument, not by your programme.',
+    'Binding law or regulation. Non-compliance carries legal consequence, and the deadline is set by the instrument, not by your program.',
   'Government Guidance':
     'Non-binding advice from a government body or regulator. Carries real weight with auditors and is often the precursor to a rule, but is not itself enforceable.',
   'Compliance Framework':
-    'A scheme, certification programme or control set organisations are assessed against — the thing an auditor holds you to, as distinct from the standard it draws on.',
+    'A scheme, certification program or control set organizations are assessed against — the thing an auditor holds you to, as distinct from the standard it draws on.',
   'Research Paper':
     'Academic paper or preprint. Check the stated review process, methods and limitations; a research finding is distinct from a deployment recommendation.',
   'Industry Report':

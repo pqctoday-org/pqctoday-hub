@@ -216,7 +216,7 @@ const PASS_META: Record<number, { name: string; goal: string }> = {
     goal: 'Drive the migration: critical / high-value assets onto post-quantum cryptography, harvest-now (HNDL) first, then forge-later (TNFL).',
   },
   4: {
-    name: 'Optimise',
+    name: 'Optimize',
     goal: 'Complete the migration across the general estate and make crypto-agility business-as-usual.',
   },
 }
@@ -267,7 +267,7 @@ export function passIntroFor(level: number, scenario: SimScenario): PassIntro {
     summary: meta.goal + anchor,
     effortMinutes: estimatedMinutes(steps),
     evidence: parts.length ? parts.join(', ') : 'no recorded evidence',
-    reflection: PASS_REFLECTION[level] ?? 'What changed in the programme during this chapter?',
+    reflection: PASS_REFLECTION[level] ?? 'What changed in the program during this chapter?',
   }
 }
 
@@ -279,7 +279,7 @@ export const passIntroForTest = passIntroFor
  *  teaches sequence, not reasoning. */
 const PASS_REFLECTION: Record<number, string> = {
   1: 'Which part of the estate turned out to be exposed in a way you would not have guessed at the start?',
-  2: 'Who now owns this programme, and what did they have to accept to fund it?',
+  2: 'Who now owns this program, and what did they have to accept to fund it?',
   3: 'Which asset moved up the priority order in this chapter, and what evidence moved it?',
   4: 'What would have to change in the scenario for this plan to stop being the right one?',
 }

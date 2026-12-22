@@ -20,10 +20,10 @@ const TREE: PhaseTree = {
         {
           id: '6.1-infra-awareness',
           adaptationOf: '6.1',
-          title: 'Recognise the infrastructure constraints before planning',
+          title: 'Recognize the infrastructure constraints before planning',
           decision:
             'Understand what PQC does to PKI, HSMs and the network path before committing to any modernization plan.',
-          do: 'Identify which PKI, HSM/KMS and network components the migration touches, and explain the constraint each one imposes — larger keys and signatures, hardware support, middlebox behaviour. Awareness only: no plans yet.',
+          do: 'Identify which PKI, HSM/KMS and network components the migration touches, and explain the constraint each one imposes — larger keys and signatures, hardware support, middlebox behavior. Awareness only: no plans yet.',
           output: 'Stated infrastructure constraints',
           steps: [
             {
@@ -338,7 +338,7 @@ const TREE: PhaseTree = {
     },
     {
       title: 'Neglect capacity planning for high-volume TLS termination',
-      why: 'At CDN edge and load-balancer aggregate scale, PQC handshake/bandwidth growth swamps capacity you never modelled — the outage shows up under peak load.',
+      why: 'At CDN edge and load-balancer aggregate scale, PQC handshake/bandwidth growth swamps capacity you never modeled — the outage shows up under peak load.',
     },
     {
       title: 'Issue the new PQC root and assume it is usable',

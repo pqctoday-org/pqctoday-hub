@@ -254,7 +254,7 @@ describe('extended step kinds and optional assistant steps', () => {
       },
       o
     )
-    expect(unknownTool.groupLabel).toBe('Not in the catalogue')
+    expect(unknownTool.groupLabel).toBe('Not in the catalog')
     expect(unknownTool.to).toBe('/learn?mode=journey&objective=obj-t&step=u1')
   })
 

@@ -275,7 +275,7 @@ export const CONFORMANCE_TIER_LABELS: Record<
     label: 'Error-path probe',
     short: 'Error-path probe',
     source:
-      'PQC Today-authored PKCS#11 v3.2 error-path / required-operation probe (WS-G G-8/G-2): asserts the exact CK_RV the cited specification section requires — behaviour only, not an OASIS test case',
+      'PQC Today-authored PKCS#11 v3.2 error-path / required-operation probe (WS-G G-8/G-2): asserts the exact CK_RV the cited specification section requires — behavior only, not an OASIS test case',
     evidenceClass: 'product-mechanism-probe',
   },
 }

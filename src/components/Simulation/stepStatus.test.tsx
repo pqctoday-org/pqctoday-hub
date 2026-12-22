@@ -67,6 +67,6 @@ describe('RecurrenceProgressBanner', () => {
 describe('OtherWorldNote', () => {
   it('says why a saved document does not count for this run', () => {
     render(<OtherWorldNote />)
-    expect(screen.getByRole('note')).toHaveTextContent(/different organisation profile/)
+    expect(screen.getByRole('note')).toHaveTextContent(/different organization profile/)
   })
 })

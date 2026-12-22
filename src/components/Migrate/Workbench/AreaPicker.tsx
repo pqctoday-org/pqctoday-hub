@@ -50,7 +50,7 @@ export function AreaPicker({
         <span>
           {asset.classical} → {asset.target}
         </span>
-        <span>{domainProductCount(asset.id).toLocaleString('en-GB')} catalogue products</span>
+        <span>{domainProductCount(asset.id).toLocaleString('en-GB')} catalog products</span>
         <RoleButton
           dense
           aria-label={

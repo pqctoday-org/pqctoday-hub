@@ -685,9 +685,9 @@ describe('selected catalogue hybrid support (structured fields)', () => {
   })
 
   it('is labelled as a structured-field measure of the selected entries', () => {
-    expect(hybrid.label).toBe('Hybrid support in selected catalogue entries (structured fields)')
+    expect(hybrid.label).toBe('Hybrid support in selected catalog entries (structured fields)')
     expect(hybrid.description).toContain('structured hybrid')
     expect(hybrid.description).toContain('does not establish deployment coverage')
-    expect(hybrid.disabledReason).toContain('Select sample catalogue products')
+    expect(hybrid.disabledReason).toContain('Select sample catalog products')
   })
 })

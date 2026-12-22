@@ -315,7 +315,7 @@ export const POLICY_SCENARIOS: PolicyTestScenario[] = [
     policyFile: 'migration-pqc.yaml',
     title: 'Verify a legacy ECDSA-P256 signature',
     description:
-      'Verify/Decrypt of existing artefacts stays open — only the producing ops (Sign/Encrypt/Encapsulate) drive the migration.',
+      'Verify/Decrypt of existing artifacts stays open — only the producing ops (Sign/Encrypt/Encapsulate) drive the migration.',
     path: 'positive',
     request: { op: 'SignatureVerify', algorithm: 'ECDSA-P256', state: 'Active' },
     expect: 'Allow',
@@ -440,7 +440,7 @@ export const POLICY_SCENARIOS: PolicyTestScenario[] = [
     id: 'bsi-allow-frodo',
     policyFile: 'bsi-tr-02102.yaml',
     title: 'FrodoKEM-1344 key (with hybrid partner)',
-    description: 'BSI recognises FrodoKEM for long-term confidentiality — the opposite of FIPS.',
+    description: 'BSI recognizes FrodoKEM for long-term confidentiality — the opposite of FIPS.',
     path: 'positive',
     request: {
       op: 'CreateKeyPair:KeyAgreement',
@@ -548,7 +548,7 @@ export const POLICY_SCENARIOS: PolicyTestScenario[] = [
     id: 'hybrid-allow-verify',
     policyFile: 'hybrid-migration-window.yaml',
     title: 'Verify a legacy classical signature',
-    description: 'SignatureVerify is never restricted — legacy artefacts stay verifiable.',
+    description: 'SignatureVerify is never restricted — legacy artifacts stay verifiable.',
     path: 'positive',
     request: { op: 'SignatureVerify', algorithm: 'ECDSA-P256', date: '2027-06-01' },
     expect: 'Allow',
@@ -1079,7 +1079,7 @@ export const POLICY_SCENARIOS: PolicyTestScenario[] = [
     policyFile: 'cnsa-2.0.yaml',
     title: 'Decrypt with a legacy AES-256 key',
     description:
-      'Decrypt stays open so legacy artefacts remain recoverable — exactly what the policy description promises.',
+      'Decrypt stays open so legacy artifacts remain recoverable — exactly what the policy description promises.',
     path: 'positive',
     request: { op: 'Decrypt', algorithm: 'AES-256', state: 'Active' },
     expect: 'Allow',
@@ -1298,7 +1298,7 @@ export const POLICY_SCENARIOS: PolicyTestScenario[] = [
     policyFile: 'pqc-migration-2030.yaml',
     title: 'Verify with an untagged ML-DSA-87 key',
     description:
-      'The purpose tag is required at key creation only — verification of legacy artefacts is never gated (gap audit).',
+      'The purpose tag is required at key creation only — verification of legacy artifacts is never gated (gap audit).',
     path: 'positive',
     request: { op: 'SignatureVerify', algorithm: 'ML-DSA-87', date: '2031-06-01' },
     expect: 'Allow',

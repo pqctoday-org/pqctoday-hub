@@ -386,7 +386,7 @@ export const TOOL_EXERCISES: Record<string, StepExercise[]> = {
       prompt:
         'In the Workbench, change the key algorithm and watch the Command Preview. What is the studio teaching?',
       options: [
-        'That the openssl invocation is the real artefact; the form only writes it',
+        'That the openssl invocation is the real artifact; the form only writes it',
         'That the form replaces the command line',
         'That keys are generated on a server',
       ],

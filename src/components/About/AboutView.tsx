@@ -220,9 +220,10 @@ export function AboutView() {
             {isExecutive && !isEmbedded && <ExecutiveAboutSummary />}
             <StatTiles
               title="What the hub holds"
-              aside="from the Hub catalogues"
+              aside="from the Hub catalogs"
               phoneLayout="two-column-actions"
               hideTitle={false}
+              dataAttrs={{ 'data-about-tiles': 'true' }}
               tiles={[
                 {
                   id: 'sources',

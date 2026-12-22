@@ -42,7 +42,7 @@ import { worldMechanismHref } from '@/components/World/worldHref'
 /** The knowledge-file tag of an algorithm. */
 export const algorithmTag = (algo: Pick<AlgorithmDetail, 'id'>) => `ALG:${algo.id}`
 
-const NOT_RECORDED = 'Not recorded in the source catalogue'
+const NOT_RECORDED = 'Not recorded in the source catalog'
 
 /** The size rows with the words the standards use: a KEM has keys, a ciphertext and a shared secret. */
 function sizeFacts(algo: AlgorithmDetail) {
@@ -83,10 +83,10 @@ function provenanceRows(algo: AlgorithmDetail): FieldRow[] {
     row(
       'Confidence',
       algo.confidenceScore !== undefined ? String(algo.confidenceScore) : NOT_RECORDED,
-      'The catalogue’s own confidence score for the row'
+      'The catalog’s own confidence score for the row'
     ),
     row(
-      'Catalogue snapshot',
+      'Catalog snapshot',
       snapshot
         ? `${snapshot.filename}${formatSnapshotDate(snapshot.date) ? `, ${formatSnapshotDate(snapshot.date)}` : ''}`
         : NOT_RECORDED,
@@ -177,7 +177,7 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
               field: 'Stack RAM',
               value: formatStackRam(algo),
               meaning:
-                'A coarse family-level estimate from the catalogue, not measured per parameter set',
+                'A coarse family-level estimate from the catalog, not measured per parameter set',
             },
             {
               field: 'Optimized for',
@@ -188,7 +188,7 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
               field: 'Speed estimates',
               value: 'Withheld',
               meaning:
-                'Legacy catalogue speed estimates are omitted because their platforms and measurement methods are not comparable.',
+                'Legacy catalog speed estimates are omitted because their platforms and measurement methods are not comparable.',
             },
           ]}
         />
@@ -246,7 +246,7 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
     sourceAndTrust: (
       <div className="flex flex-col gap-2">
         <p className="type-small text-muted-foreground">
-          This describes the catalogue record, not a validation of the algorithm.
+          This describes the catalog record, not a validation of the algorithm.
         </p>
         <FieldTable title="Evidence provenance" rows={provenanceRows(algo)} />
       </div>

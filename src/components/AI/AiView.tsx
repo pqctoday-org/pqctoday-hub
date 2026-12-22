@@ -23,7 +23,7 @@ import {
 import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import {
   Chip,
-  FacetColumn,
+  FacetPill,
   FilterRow,
   ListPage,
   NoticeLine,
@@ -32,12 +32,10 @@ import {
   RecordStrip,
   RecordViewer,
   StatTiles,
-  type FacetColumnGroup,
   type ShapeSection,
   type ViewerRecord,
 } from '@/components/grammar'
 import { formatLibDate } from '@/components/Library/redesign/libraryPills'
-import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { logSourceOpened } from '@/utils/analytics'
 import { AiDocExtractionView, relayedCount } from './AiDocExtractionView'
 import { WorldLinkPill } from '@/components/World/WorldLinkPill'
@@ -129,7 +127,6 @@ const REVIEWED = new Map(AI_DOCUMENTS.map((d) => [d.referenceId, reviewedOf(d.re
 const reviewedFor = (tag: string) => REVIEWED.get(tag.slice(3))
 
 export function AiView() {
-  const phone = useIsMobileShell()
   const phoneGutter = usePhoneGutter()
   const [tags, setTags] = useState<AiTag[]>([])
   const [withFindings, setWithFindings] = useState(false)
@@ -170,22 +167,6 @@ export function AiView() {
   }
 
   const withReviewed = rows.filter((r) => reviewedFor(r.tag)).length
-  const facets: FacetColumnGroup[] = [
-    {
-      id: 'findings',
-      title: 'Findings',
-      active: withFindings,
-      items: [
-        {
-          id: 'with-findings',
-          label: 'With reviewed findings',
-          count: withReviewed,
-          pressed: withFindings,
-          onToggle: setWithFindings,
-        },
-      ],
-    },
-  ]
 
   const filterRow = (
     <FilterRow
@@ -198,6 +179,14 @@ export function AiView() {
       }))}
       value={tags.length === 1 ? tags[0] : null}
       onFacetChange={(slug) => setTags(slug ? [slug as AiTag] : [])}
+      extra={
+        <FacetPill
+          label="With reviewed findings"
+          count={withReviewed}
+          pressed={withFindings}
+          onToggle={setWithFindings}
+        />
+      }
       search={{
         value: query,
         onChange: setQuery,
@@ -301,7 +290,7 @@ export function AiView() {
       title: 'Most recent',
       summary: 'The newest documents on this page',
       count: `${newest.length} docs`,
-      defaultOpen: true,
+      defaultOpen: false,
       content: (
         <RecordStrip
           title="Most recent"
@@ -445,7 +434,7 @@ export function AiView() {
     <PageHeader
       title="AI in cybersecurity"
       titleClassName="page-title"
-      decision="Which AI threats and AI defences your PQC plan must account for."
+      decision="Which AI threats and AI defenses your PQC plan must account for."
       takeaway="Threats, detection, remediation, protecting AI and governance, newest first."
       count={{ value: rows.length, unit: 'documents' }}
       actions={
@@ -480,8 +469,6 @@ export function AiView() {
       filters={filterRow}
       activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
       tiles={query.trim().length > 0 ? null : tiles}
-      facets={phone ? undefined : <FacetColumn groups={facets} />}
-      facetsLabel="Filter the documents"
       main={documentsBlock}
       sections={sections}
       viewer={viewer}

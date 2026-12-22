@@ -52,7 +52,7 @@ export const LINK_DEFINITIONS: Readonly<Record<string, string>> = {
   intersects_with: 'The two records overlap; neither contains the other.',
   scheme_under: 'A national scheme that operates under the umbrella scheme the arrow points to.',
   part_of_series: 'A volume or companion of the main document the arrow points to.',
-  published_by: 'The document comes from the organisation the arrow points to.',
+  published_by: 'The document comes from the organization the arrow points to.',
   supersedes:
     'The newer edition replaces the older edition the arrow points to. A draft is never shown as replacing anything.',
   not_related: 'The source states the two records are unrelated.',

@@ -24,7 +24,7 @@ import { QC_FIRST_YEAR, QC_BROAD_YEAR } from './quantumTimeline'
 
 /** One line the UI must show next to any figure derived from this module. */
 export const ILLUSTRATIVE_NOTE =
-  'Illustrative scenario figures — modelled from the assessment catalogue at a default org scale, not measured values for your organisation.'
+  'Illustrative scenario figures — modeled from the assessment catalog at a default org scale, not measured values for your organization.'
 
 export type OrgSize = 'small' | 'mid' | 'large' | 'global'
 export type SensitivityTier = 'critical' | 'high' | 'medium' | 'low'

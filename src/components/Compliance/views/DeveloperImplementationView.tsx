@@ -185,7 +185,7 @@ function DevModuleCertSummary() {
   return (
     <ModuleCertificationStatus
       records={data ?? []}
-      closingNote="These catalogue records are not your dependency inventory. The CI example reviews only the structured algorithm-family evidence supplied in its sample input."
+      closingNote="These catalog records are not your dependency inventory. The CI example reviews only the structured algorithm-family evidence supplied in its sample input."
     />
   )
 }

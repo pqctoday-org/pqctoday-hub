@@ -228,7 +228,7 @@ const UNESTABLISHED_LABEL: Record<UnestablishedKind, string> = {
   pending: 'its check is pending',
   heuristic: 'it is matched by name only',
   flag: 'it carries a bare flag',
-  'unlisted-name': 'its algorithm name is not recognised',
+  'unlisted-name': 'its algorithm name is not recognized',
 }
 
 /**

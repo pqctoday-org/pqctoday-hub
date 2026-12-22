@@ -144,7 +144,7 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
 
         {shared && (
           <p className="type-small mb-4 text-muted-foreground">
-            Shared assessment: programme ownership and interactive ROI scenarios are not included.
+            Shared assessment: program ownership and interactive ROI scenarios are not included.
             Saved work from this browser has not been added to this brief.
           </p>
         )}

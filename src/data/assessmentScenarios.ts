@@ -4,14 +4,14 @@
  *
  * "Add a scenario mode for researcher — assess a documented reference estate
  * rather than your own." The wizard asks a researcher to describe an
- * organisation and an estate they very often do not have, so they answer "I
+ * organization and an estate they very often do not have, so they answer "I
  * don't know" to the questions that carry the most weight, and the report they
  * get is correspondingly weak. That is the review's own diagnosis, and it
  * applies to anyone evaluating the tool rather than using it on themselves.
  *
  * WHAT THESE ARE, AND ARE NOT. Each entry is a COMPOSITE reference profile
  * assembled from publicly documented sector characteristics — not a real
- * organisation, not a claim about any particular one, and not survey data.
+ * organization, not a claim about any particular one, and not survey data.
  * `basis` states, per estate, what the shape is drawn from, so a researcher can
  * judge it rather than trust it. `caveat` is the sentence the report carries so
  * a reader who did not run it cannot mistake the output for a real assessment.
@@ -66,9 +66,9 @@ export const REFERENCE_ESTATES: ReferenceEstate[] = [
     summary:
       'A regional retail bank: card payments, long-lived customer records, a regulator with a published date, and a large vendor-supplied core.',
     basis:
-      'Shaped from publicly stated finance-sector characteristics — PCI DSS 4.0 and DORA applicability, the sector’s typical multi-decade record retention, and the well-documented dependence on vendor core-banking platforms. Not modelled on any named institution.',
+      'Shaped from publicly stated finance-sector characteristics — PCI DSS 4.0 and DORA applicability, the sector’s typical multi-decade record retention, and the well-documented dependence on vendor core-banking platforms. Not modeled on any named institution.',
     caveat:
-      'This report was produced from a reference estate, not from your own systems. The numbers are correct for the profile described; they are not a finding about any real organisation.',
+      'This report was produced from a reference estate, not from your own systems. The numbers are correct for the profile described; they are not a finding about any real organization.',
     answers: {
       industry: 'Finance & Banking',
       country: 'United States',
@@ -99,9 +99,9 @@ export const REFERENCE_ESTATES: ReferenceEstate[] = [
     summary:
       'A multi-site healthcare provider: patient records that stay sensitive for a lifetime, connected medical devices nobody can patch quickly.',
     basis:
-      'Shaped from publicly stated healthcare characteristics — HIPAA applicability, lifetime-of-patient record sensitivity, and the documented difficulty of updating certified medical devices. Not modelled on any named provider.',
+      'Shaped from publicly stated healthcare characteristics — HIPAA applicability, lifetime-of-patient record sensitivity, and the documented difficulty of updating certified medical devices. Not modeled on any named provider.',
     caveat:
-      'This report was produced from a reference estate, not from your own systems. The numbers are correct for the profile described; they are not a finding about any real organisation.',
+      'This report was produced from a reference estate, not from your own systems. The numbers are correct for the profile described; they are not a finding about any real organization.',
     answers: {
       industry: 'Healthcare',
       country: 'United States',

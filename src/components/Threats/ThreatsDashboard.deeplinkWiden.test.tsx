@@ -11,6 +11,7 @@ import { render, screen, act, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import '@testing-library/jest-dom'
 import { draftThreatIndustries, threatsData } from '@/data/threatsData'
+import { DEFAULT_THREAT_RECORD_TYPE, getThreatRecordType } from '@/data/threatRecordTypes'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { PERSONA_THREATS_DEFAULT_INDUSTRIES, INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
@@ -167,7 +168,9 @@ describe('ThreatsDashboard ?id= deep links', () => {
 
   it('scrolls to the linked row once the dialog closes', async () => {
     // The list is sorted by criticality and shows 25 rows at first; a row that is not shown cannot be scrolled to.
-    const t = threatsData.find((x) => x.criticality === 'Critical')!
+    const t = threatsData.find(
+      (x) => x.criticality === 'Critical' && getThreatRecordType(x) === DEFAULT_THREAT_RECORD_TYPE
+    )!
     renderAt(`?id=${t.threatId}`)
     fireEvent.click(
       await screen.findByRole('button', { name: 'close dialog' }, { timeout: 15_000 })
@@ -179,5 +182,19 @@ describe('ThreatsDashboard ?id= deep links', () => {
         )
       ).toBe(true)
     )
+  })
+
+  it('widens record-type to ?type=all when deep-linking to a non-scenario record, and Undo restores threat scenarios', async () => {
+    const nonScenario = threatsData.find(
+      (x) => getThreatRecordType(x) !== DEFAULT_THREAT_RECORD_TYPE
+    )!
+    renderAt(`?id=${nonScenario.threatId}`)
+    expect(await screen.findByTestId('deeplink-notice-widened')).toHaveTextContent(
+      /cleared the record-type filter/
+    )
+    await waitFor(() => expect(param('type')).toBe('all'))
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(() => expect(param('type')).toBeNull())
+    expect(param('open')).toBeNull()
   })
 })

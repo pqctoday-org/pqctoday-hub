@@ -80,7 +80,7 @@ export function SimExecWalkthroughComplete({
             <>You followed the phone brief. Use the desktop overview for full resource pages. </>
           )}
           {intro
-            ? 'Continue with the Executive Overview or use the board to practise sample decisions. '
+            ? 'Continue with the Executive Overview or use the board to practice sample decisions. '
             : 'You’ve explored the migration decisions, from the initial mandate to future verification and handover. '}
           {!intro && !brief && (
             <>
@@ -95,11 +95,11 @@ export function SimExecWalkthroughComplete({
           className="mb-5"
           shows={
             intro
-              ? 'How the threat horizon, asset sensitivity, and early governance choices frame a PQC migration programme.'
-              : 'An end-to-end sample walkthrough of PQC migration decisions, artefacts, and gates from scoping to closure.'
+              ? 'How the threat horizon, asset sensitivity, and early governance choices frame a PQC migration program.'
+              : 'An end-to-end sample walkthrough of PQC migration decisions, artifacts, and gates from scoping to closure.'
           }
-          limits="Fictional sample organisation and pre-filled walkthrough artefacts — completing this overview does not verify or certify your live estate."
-          withYourTools="Map each phase gate to your organisation's own discovery scanners, PKI/HSM inventory, vendor contracts, and governance sign-off process."
+          limits="Fictional sample organization and pre-filled walkthrough artifacts — completing this overview does not verify or certify your live estate."
+          withYourTools="Map each phase gate to your organization's own discovery scanners, PKI/HSM inventory, vendor contracts, and governance sign-off process."
         />
         <div className="flex flex-wrap gap-2">
           <Link

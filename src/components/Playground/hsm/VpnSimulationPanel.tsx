@@ -5480,7 +5480,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
                         ) : compositeRun ? (
                           <>
                             <span className="font-semibold text-status-warning">
-                              Composite ML-DSA: use in IKEv2 is not yet standardised.
+                              Composite ML-DSA: use in IKEv2 is not yet standardized.
                             </span>{' '}
                             Generate Certs makes a{' '}
                             {authKeyLabel(clientAlg, clientSize, clientClassAlg)} key and
@@ -5818,7 +5818,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
                             { id: 'SLH-DSA', label: 'SLH-DSA (PQC, hash-based)' },
                             {
                               id: 'COMPOSITE',
-                              label: 'Composite ML-DSA (use in IKEv2 not yet standardised)',
+                              label: 'Composite ML-DSA (use in IKEv2 not yet standardized)',
                             },
                             { id: 'RSA', label: 'RSA (Classical)' },
                           ]}
@@ -5907,7 +5907,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
                             <p>
                               Composite ML-DSA signs with an ML-DSA key and a classical key
                               together; the certificate format is RFC 10073. Using it for IKEv2
-                              authentication is not yet standardised (the IETF work is{' '}
+                              authentication is not yet standardized (the IETF work is{' '}
                               <em>draft-ietf-ipsecme-pq-hybrid-auth</em>, an early working-group
                               draft). This workshop shows only what the daemon logs and does not
                               claim to follow that draft.
@@ -6008,7 +6008,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
                             { id: 'SLH-DSA', label: 'SLH-DSA (PQC, hash-based)' },
                             {
                               id: 'COMPOSITE',
-                              label: 'Composite ML-DSA (use in IKEv2 not yet standardised)',
+                              label: 'Composite ML-DSA (use in IKEv2 not yet standardized)',
                             },
                             { id: 'RSA', label: 'RSA (Classical)' },
                           ]}
@@ -6097,7 +6097,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({
                             <p>
                               Composite ML-DSA signs with an ML-DSA key and a classical key
                               together; the certificate format is RFC 10073. Using it for IKEv2
-                              authentication is not yet standardised (the IETF work is{' '}
+                              authentication is not yet standardized (the IETF work is{' '}
                               <em>draft-ietf-ipsecme-pq-hybrid-auth</em>, an early working-group
                               draft). This workshop shows only what the daemon logs and does not
                               claim to follow that draft.

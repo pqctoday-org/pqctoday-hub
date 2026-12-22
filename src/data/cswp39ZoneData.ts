@@ -47,7 +47,7 @@ export interface CSWP39ZoneDetail {
 export const CSWP39_ZONE_DETAILS: Record<ZoneId, CSWP39ZoneDetail> = {
   governance: {
     title: 'Governance',
-    what: 'The policy and compliance layer that shapes all crypto decisions across the organisation.',
+    what: 'The policy and compliance layer that shapes all crypto decisions across the organization.',
     contains: [
       'Standards',
       'Regulations/Mandates',
@@ -89,7 +89,7 @@ export const CSWP39_ZONE_DETAILS: Record<ZoneId, CSWP39ZoneDetail> = {
   },
   'risk-management': {
     title: 'Data-Centric Risk Management',
-    what: 'The intelligence layer — aggregates tool output and produces a prioritised action list with KPIs for executives.',
+    what: 'The intelligence layer — aggregates tool output and produces a prioritized action list with KPIs for executives.',
     contains: [
       'Information Repository',
       'Risk Analysis Engine',

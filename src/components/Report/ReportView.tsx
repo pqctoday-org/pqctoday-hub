@@ -501,8 +501,8 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       {sharedView && (
         <p>
           This shared assessment includes the sender&apos;s result and provided profile. Saved
-          CBOMs, Simulation runs, assessment history, programme ownership, product selections and
-          interactive ROI scenarios are not included. Current Hub catalogue examples are reference
+          CBOMs, Simulation runs, assessment history, program ownership, product selections and
+          interactive ROI scenarios are not included. Current Hub catalog examples are reference
           context, not the sender&apos;s inventory.
         </p>
       )}

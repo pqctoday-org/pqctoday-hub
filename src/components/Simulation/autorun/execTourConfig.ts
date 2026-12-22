@@ -76,7 +76,7 @@ export const EXEC_TOUR_STAGES: readonly TourStage[] = [
   {
     phase: 'p0',
     executiveSummary:
-      'Where do we start? Authorise discovery and planning, name an accountable sponsor and define the next decision. The sample is not asking for a full migration budget before the estate and its risks are understood.',
+      'Where do we start? Authorize discovery and planning, name an accountable sponsor and define the next decision. The sample is not asking for a full migration budget before the estate and its risks are understood.',
     depth: 'deep',
     // Begin with discovery authority. Programme estimates follow inventory and risk.
     revealArtifacts: ['program-charter'],
@@ -94,7 +94,7 @@ export const EXEC_TOUR_STAGES: readonly TourStage[] = [
     depth: 'light',
     lightStep: { kind: 'learn', ref: 'data-asset-sensitivity' },
     executiveSummary:
-      'For the fictional bank, examine three services: the customer portal, records archiving and retrieval, and software signing. Sample discovery finds a portal candidate for piloting, legacy dependencies in archiving and supplier dependencies in signing. These are teaching findings, not results inferred from catalogue selections.',
+      'For the fictional bank, examine three services: the customer portal, records archiving and retrieval, and software signing. Sample discovery finds a portal candidate for piloting, legacy dependencies in archiving and supplier dependencies in signing. These are teaching findings, not results inferred from catalog selections.',
   },
   // cbom-fields (07182026, completeness gap-closing): the 5-field CBOM record
   // (algorithm, key size, protocol, library, owner) was named in 2.2's `do`
@@ -112,12 +112,12 @@ export const EXEC_TOUR_STAGES: readonly TourStage[] = [
     depth: 'deep',
     revealArtifacts: ['risk-register'],
     executiveSummary:
-      'Prioritise the three services by business impact, confidentiality lifetime, signature trust and migration lead time. Long-lived records, customer connections and software authenticity have different exposures. Ask which assumptions and dependencies could change the priorities.',
+      'Prioritize the three services by business impact, confidentiality lifetime, signature trust and migration lead time. Long-lived records, customer connections and software authenticity have different exposures. Ask which assumptions and dependencies could change the priorities.',
   },
   {
     phase: 'p4',
     executiveSummary:
-      'Use discovery and risk findings to scope options and refine a preliminary cost range. Compare assumptions, uncertainty, supplier costs and dependencies before a five-year programme proposal. The sample annual IT budget is context, not migration funding. ROI, breach and delay models are optional further study.',
+      'Use discovery and risk findings to scope options and refine a preliminary cost range. Compare assumptions, uncertainty, supplier costs and dependencies before a five-year program proposal. The sample annual IT budget is context, not migration funding. ROI, breach and delay models are optional further study.',
     depth: 'deep',
     revealArtifacts: ['cost-model-comparison', 'migration-roadmap', 'kpi-dashboard'],
     revealSources: { 'cost-model-comparison': 'p0' },
@@ -173,12 +173,12 @@ export const EXEC_TOUR_STAGES: readonly TourStage[] = [
     depth: 'light',
     lightStep: { kind: 'learn', ref: 'vendor-risk' },
     executiveSummary:
-      'Future delivery requirement: challenge supplier claims with named products, versions, supported platforms, delivery commitments and test evidence. A catalogue label is a starting point for evaluation, not proof that the bank can deploy it. Tie unresolved dependencies to funding gates and alternatives.',
+      'Future delivery requirement: challenge supplier claims with named products, versions, supported platforms, delivery commitments and test evidence. A catalog label is a starting point for evaluation, not proof that the bank can deploy it. Tie unresolved dependencies to funding gates and alternatives.',
   },
   {
     phase: 'verify-close',
     executiveSummary:
-      'Before programme approval, define how future delivery and closure will be judged for the portal, archive and software signing service. A recorded evidence reference is not a successful technical check. Review the sample board proposal with conditional funding gates; deployment and closure remain planned work, followed by continuing crypto-agility.',
+      'Before program approval, define how future delivery and closure will be judged for the portal, archive and software signing service. A recorded evidence reference is not a successful technical check. Review the sample board proposal with conditional funding gates; deployment and closure remain planned work, followed by continuing crypto-agility.',
     depth: 'deep',
     revealArtifacts: ['migration-verification', 'board-deck'],
     revealSources: { 'board-deck': 'p0' },
@@ -195,14 +195,14 @@ export function executiveSummaryForPhase(phase: PhaseId, sector: string): string
   if (phase === 'p1')
     return 'Ask which business services and protected assets are in scope, who owns their dependencies and which inventory gaps or supplier constraints remain. Separate declared planning inputs from findings supported by evidence.'
   if (phase === 'p3')
-    return 'Prioritise the services in scope by business impact, confidentiality lifetime, signature trust and migration lead time. Ask which assumptions, inventory gaps and supplier dependencies could change the priorities.'
+    return 'Prioritize the services in scope by business impact, confidentiality lifetime, signature trust and migration lead time. Ask which assumptions, inventory gaps and supplier dependencies could change the priorities.'
   if (phase === 'p5')
     return 'Future delivery requirement: release pilot funding against agreed compatibility, performance, security and rollback criteria. Success for one service does not establish readiness across the estate. Ask what evidence would justify scaling or stopping.'
   if (phase === 'verify-close')
-    return 'Before programme approval, define future service-specific verification, retirement and closure requirements. A recorded evidence reference is not a successful technical check. Treat delivery and handover as planned work, followed by continuing crypto-agility.'
+    return 'Before program approval, define future service-specific verification, retirement and closure requirements. A recorded evidence reference is not a successful technical check. Treat delivery and handover as planned work, followed by continuing crypto-agility.'
   return summary
     ?.replace('the three services', 'the services in scope')
-    .replaceAll('the bank', 'the organisation')
+    .replaceAll('the bank', 'the organization')
     .replace(
       'The bank has not completed deployment.',
       'This overview does not establish completed deployment.'
@@ -302,7 +302,7 @@ export const EXEC_TOUR_CONCEPTS: Record<TourConceptId, TourConcept> = {
  */
 export const EXEC_TOUR_REVEAL_BLURBS: Partial<Record<ExecutiveDocumentType, string>> = {
   'kpi-dashboard':
-    'An illustrative future board reporting pack. Use it to ask how indicators will be defined and evidenced; these sample figures are not the organisation’s current delivery progress or measured readiness.',
+    'An illustrative future board reporting pack. Use it to ask how indicators will be defined and evidenced; these sample figures are not the organization’s current delivery progress or measured readiness.',
 }
 
 /** Every artifact type the tour reveals (for the queue-builder invariant + tests). */

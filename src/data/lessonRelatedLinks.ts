@@ -446,7 +446,7 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
       {
         to: '/assess',
         title: 'Risk Assessment',
-        reason: "Assess your organisation's quantum readiness",
+        reason: "Assess your organization's quantum readiness",
       },
     ],
   },
@@ -477,7 +477,7 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
       {
         to: '/assess',
         title: 'Risk Assessment',
-        reason: "Assess your organisation's quantum readiness",
+        reason: "Assess your organization's quantum readiness",
       },
       {
         to: '/timeline?country=European%20Union',
@@ -1008,7 +1008,7 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
       {
         to: '/learn/migration-program',
         title: 'Migration Program',
-        reason: 'Multi-year programme governance for critical infrastructure',
+        reason: 'Multi-year program governance for critical infrastructure',
       },
     ],
     pages: [],
@@ -1101,7 +1101,7 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
       {
         to: '/assess',
         title: 'Risk Assessment',
-        reason: "Assess your organisation's quantum readiness",
+        reason: "Assess your organization's quantum readiness",
       },
     ],
   },

@@ -555,7 +555,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
         {allowWeightEditing && Math.abs(intendedWeight - 1) > 0.01 && (
           <p className="text-xs text-status-warning">
             Configured weights sum to {(intendedWeight * 100).toFixed(0)}% — overall score
-            auto-normalises.
+            auto-normalizes.
           </p>
         )}
       </div>
@@ -569,7 +569,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
             onClick={() => setShowWeights((v) => !v)}
             className="w-full flex items-center justify-between"
           >
-            <span className="text-sm font-medium">Customise Weights</span>
+            <span className="text-sm font-medium">Customize Weights</span>
             {showWeights ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </Button>
           {showWeights && (
@@ -814,7 +814,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                             scope: event.target.value,
                           })
                         }
-                        placeholder="Fictional programme or service"
+                        placeholder="Fictional program or service"
                         className="block w-full rounded border border-border bg-background p-2"
                       />
                     </label>

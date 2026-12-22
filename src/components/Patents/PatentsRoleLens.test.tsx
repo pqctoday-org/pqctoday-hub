@@ -88,7 +88,7 @@ describe('patent role lens: filing-era algorithm names', () => {
     expect(screen.getByText(/filing-era names Kyber, Dilithium, SPHINCS\+/)).toBeInTheDocument()
     // Two of the three records name a counted algorithm; the generic "lattice-based" one is not counted.
     expect(container.textContent).toMatch(/2 of the\s*patents below name ML-KEM, ML-DSA, SLH-DSA/)
-    expect(screen.getByText(/catalogue records only/)).toBeInTheDocument()
+    expect(screen.getByText(/catalog records only/)).toBeInTheDocument()
     expect(screen.getByText(/not a complete search of patent offices/)).toBeInTheDocument()
     expect(screen.getByText(/lower bound/)).toBeInTheDocument()
   })

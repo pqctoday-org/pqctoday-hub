@@ -662,8 +662,8 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
             uplift; testing environments; program management overhead. Build an estimate from scoped
             work, system counts, supplier pricing, staffing, delivery schedule and stated
             assumptions. Explain what is included, what remains uncertain and when the estimate will
-            be reviewed. The sample budget fields are editable teaching inputs, not observed
-            programme spending or a supplier quote.
+            be reviewed. The sample budget fields are editable teaching inputs, not observed program
+            spending or a supplier quote.
           </p>
         </div>
       </section>

@@ -83,7 +83,7 @@ export function describeStep(step: Step, objective: Objective): StepView {
     }
     return {
       title: step.resourceTag,
-      groupLabel: 'Not in the catalogue',
+      groupLabel: 'Not in the catalog',
       kindLabel: 'Workshop',
       to: journeyHref({ objective: objective.id, step: step.id }),
     }
@@ -105,7 +105,7 @@ export function describeStep(step: Step, objective: Objective): StepView {
     }
     return {
       title: step.resourceTag,
-      groupLabel: 'Not in the catalogue',
+      groupLabel: 'Not in the catalog',
       kindLabel: step.kind === 'business-tool' ? 'Business tool' : 'Tool',
       to: journeyHref({ objective: objective.id, step: step.id }),
     }
@@ -127,7 +127,7 @@ export function describeStep(step: Step, objective: Objective): StepView {
     }
     return {
       title: step.resourceTag,
-      groupLabel: 'Not in the catalogue',
+      groupLabel: 'Not in the catalog',
       kindLabel: 'Quiz',
       to: journeyHref({ objective: objective.id, step: step.id }),
     }
@@ -154,7 +154,7 @@ export function describeStep(step: Step, objective: Objective): StepView {
   // A tag the lessons data no longer holds: say so plainly and keep the step reachable.
   return {
     title: step.resourceTag,
-    groupLabel: 'Not in the catalogue',
+    groupLabel: 'Not in the catalog',
     kindLabel: 'Answer',
     to: journeyHref({ objective: objective.id, step: step.id }),
   }

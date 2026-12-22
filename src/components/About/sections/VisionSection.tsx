@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { Info, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
@@ -31,11 +30,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
   const [isJourneyModalOpen, setIsJourneyModalOpen] = useState(false)
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="glass-panel p-4 md:p-6"
-    >
+    <div className="glass-panel p-4 md:p-6">
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
           <Info className="text-primary" size={24} />
@@ -60,7 +55,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
           the question is whether the world will be ready.
         </p>
         <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-          We are not ready. Most organisations do not know which systems are vulnerable. Most
+          We are not ready. Most organizations do not know which systems are vulnerable. Most
           practitioners have never practiced post-quantum cryptography hands-on. The tools to learn,
           assess, and migrate exist &mdash; but they are scattered, vendor-biased, or inaccessible
           to the people who need them most.
@@ -168,7 +163,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
           <div>
             <h3 className="type-block-title mb-2 text-heading">Who this is for</h3>
             <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-              Every organisation that processes sensitive data has a quantum exposure problem
+              Every organization that processes sensitive data has a quantum exposure problem
               &mdash; whether they know it yet or not. Governments. Banks. Hospitals. Telecoms.
               Manufacturers. The practitioner who needs to understand ML-KEM before their next
               architecture review. The CISO who needs to explain quantum risk to their board. The
@@ -195,7 +190,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed">
               We believe the infrastructure for PQC migration training should be open, auditable,
-              and independent of any single organisation&apos;s interests. That belief is not a
+              and independent of any single organization&apos;s interests. That belief is not a
               marketing position. It is the architecture.
             </p>
           </div>
@@ -214,7 +209,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
               about it later&rdquo; has closed.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-              The organisations that begin their cryptographic inventory, upskill their teams, and
+              The organizations that begin their cryptographic inventory, upskill their teams, and
               start their migration planning now will complete the transition on their terms. Those
               that wait will complete it under regulatory pressure, in crisis mode, with less time
               and more risk.
@@ -255,6 +250,6 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
         </Button>
       </div>
       <CareerJourneySection open={isJourneyModalOpen} onOpenChange={setIsJourneyModalOpen} />
-    </motion.div>
+    </div>
   )
 }

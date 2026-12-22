@@ -132,7 +132,7 @@ export function softwareItemToCbomInput(
     {
       name: 'pqctoday:algorithmBasis',
       value:
-        'Extracted mentions from catalogue support/capability text and associated certificate text; not a product or module validation conclusion or an installed inventory. Certificate algorithm scope remains specific to each associated record.',
+        'Extracted mentions from catalog support/capability text and associated certificate text; not a product or module validation conclusion or an installed inventory. Certificate algorithm scope remains specific to each associated record.',
     }
   )
   properties.push(...extraProperties)

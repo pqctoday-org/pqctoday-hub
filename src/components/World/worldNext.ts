@@ -152,7 +152,7 @@ export function learningFrameForUseCase(u: IndustryUseCase, broken: boolean): Us
     : 'no single protocol mechanism (governance or category scope)'
   const pqc = u.pqcMechanisms.length
     ? u.pqcMechanisms.join(', ')
-    : 'post-quantum replacements under standardisation'
+    : 'post-quantum replacements under standardization'
   const constructions = u.pqcConstructions.length ? ` (${u.pqcConstructions.join(', ')})` : ''
 
   let shows: string
@@ -161,7 +161,7 @@ export function learningFrameForUseCase(u: IndustryUseCase, broken: boolean): Us
   } else if (verdict === 'production-full' || (!broken && u.migrationStatus === 'production')) {
     shows = `Maps ${u.useCaseLabel} (${subjectKind.toLowerCase()}) as already offering post-quantum ${pqc}${constructions} in production, superseding ${classical}.`
   } else if (verdict === 'policy-or-unmapped') {
-    shows = `Summarises ${u.useCaseLabel} as a ${subjectKind.toLowerCase()} record from published Hub sources${u.pqcMechanisms.length ? `, targeting ${pqc}` : ''} rather than a single wire-protocol handshake.`
+    shows = `Summarizes ${u.useCaseLabel} as a ${subjectKind.toLowerCase()} record from published Hub sources${u.pqcMechanisms.length ? `, targeting ${pqc}` : ''} rather than a single wire-protocol handshake.`
   } else if (verdict === 'legacy-symmetric') {
     shows = `Maps ${u.useCaseLabel} (${subjectKind.toLowerCase()}) using symmetric primitives (${classical}) with no Shor-vulnerable public-key step, but carrying legacy cipher or 128-bit key-length constraints.`
   } else if (broken || verdict === 'exposed') {
@@ -175,7 +175,7 @@ export function learningFrameForUseCase(u: IndustryUseCase, broken: boolean): Us
   }
 
   const limitClauses: string[] = [
-    'This summarises published standards and Hub catalogue records; it does not inspect your deployed systems, firmware versions, or key lifecycles.',
+    'This summarizes published standards and Hub catalog records; it does not inspect your deployed systems, firmware versions, or key lifecycles.',
   ]
   if (verdict === 'production-hybrid-kem') {
     limitClauses.push(
@@ -218,7 +218,7 @@ export function learningFrameForUseCase(u: IndustryUseCase, broken: boolean): Us
     const proto = u.protocolsCurrent.length
       ? `Use your CBOM or network-discovery tools to locate ${u.protocolsCurrent.slice(0, 3).join(', ')} endpoints`
       : `Inventory which production systems and vendors deliver ${u.useCaseLabel}`
-    withYourTools = `${proto}, benchmark ${pqc} handshake/signature sizes and rollback behaviour in your test environment, ${certCheck ? `and ${certCheck}` : 'and request dated vendor PQC support evidence'}.`
+    withYourTools = `${proto}, benchmark ${pqc} handshake/signature sizes and rollback behavior in your test environment, ${certCheck ? `and ${certCheck}` : 'and request dated vendor PQC support evidence'}.`
   }
 
   return { shows, limits, withYourTools }
@@ -300,7 +300,7 @@ export function learningFrameForBuilding(
   const shows = `Aggregates ${cases.length} published ${sector} record${cases.length === 1 ? '' : 's'}${mixNote} for ${buildingName}: ${brokenCount} still exposed to a future CRQC and ${prodCount} offering post-quantum support in production.`
 
   const limits = [
-    `Summarises representative ${sector} standards and Hub records; it does not inspect your organisation’s deployed infrastructure, vendor firmware, or compliance scope.`,
+    `Summarizes representative ${sector} standards and Hub records; it does not inspect your organization’s deployed infrastructure, vendor firmware, or compliance scope.`,
     hasHybridKemProd
       ? 'Production hybrid KEM adoption protects recorded session confidentiality but leaves certificate/host authentication signatures to migrate separately.'
       : 'A vendor roadmap or CBOM scan alone does not establish live PQC negotiation or side-channel resistance.',

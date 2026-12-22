@@ -89,7 +89,7 @@ describe('QRASection', () => {
     expect(
       screen.getByRole('heading', { name: 'Answer-derived attention map' })
     ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Prioritised Backlog' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Prioritized Backlog' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Requirements to verify' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Selected source mapping' })).toBeInTheDocument()
   })

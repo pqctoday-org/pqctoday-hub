@@ -10,6 +10,7 @@ import { render, screen, act } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router'
 import '@testing-library/jest-dom'
 import { knownThreatIndustries, threatsData } from '@/data/threatsData'
+import { DEFAULT_THREAT_RECORD_TYPE, getThreatRecordType } from '@/data/threatRecordTypes'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { INDUSTRY_TO_THREATS_MAP } from '@/data/personaConfig'
 import { ThreatsDashboard } from './ThreatsDashboard'
@@ -35,6 +36,10 @@ const shownCount = () => {
   return Number(/of ([\d,]+)$/.exec(el.textContent ?? '')?.[1]?.replace(/,/g, '') ?? NaN)
 }
 
+const scenarioThreats = threatsData.filter(
+  (t) => getThreatRecordType(t) === DEFAULT_THREAT_RECORD_TYPE
+)
+
 describe('ThreatsDashboard ?industry= sync (NAV-1)', () => {
   afterEach(() => {
     act(() => {
@@ -44,8 +49,8 @@ describe('ThreatsDashboard ?industry= sync (NAV-1)', () => {
   })
 
   it('clears the industry filter when a same-route navigation drops ?industry=', async () => {
-    const industry = threatsData[0].industry
-    const inIndustry = threatsData.filter((t) => t.industry === industry).length
+    const industry = scenarioThreats[0].industry
+    const inIndustry = scenarioThreats.filter((t) => t.industry === industry).length
     render(
       <MemoryRouter initialEntries={[`/threats?industry=${encodeURIComponent(industry)}`]}>
         <ThreatsDashboard />
@@ -56,7 +61,7 @@ describe('ThreatsDashboard ?industry= sync (NAV-1)', () => {
     await act(async () => {
       navigate?.('/threats')
     })
-    expect(shownCount()).toBe(threatsData.length)
+    expect(shownCount()).toBe(scenarioThreats.length)
   })
 })
 
@@ -76,14 +81,14 @@ describe('ThreatsDashboard sectors awaiting a source (NAV-2)', () => {
       expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent(
         `No published threats for ${awaiting[0]} yet`
       )
-      expect(shownCount()).toBe(threatsData.length)
+      expect(shownCount()).toBe(scenarioThreats.length)
     }
   )
 
   it('a link to a sector with published threats shows no such notice', () => {
     render(
       <MemoryRouter
-        initialEntries={[`/threats?industry=${encodeURIComponent(threatsData[0].industry)}`]}
+        initialEntries={[`/threats?industry=${encodeURIComponent(scenarioThreats[0].industry)}`]}
       >
         <ThreatsDashboard />
       </MemoryRouter>
@@ -93,9 +98,10 @@ describe('ThreatsDashboard sectors awaiting a source (NAV-2)', () => {
 })
 
 describe('ThreatsDashboard Cross-Industry toggle (UX-4)', () => {
-  const sector = threatsData.find((t) => t.industry !== 'Cross-Industry')!.industry
-  const inSector = threatsData.filter((t) => t.industry === sector).length
+  const sector = scenarioThreats.find((t) => t.industry !== 'Cross-Industry')!.industry
+  const inSector = scenarioThreats.filter((t) => t.industry === sector).length
   const cross = threatsData.filter((t) => t.industry === 'Cross-Industry').length
+  const crossScenarios = scenarioThreats.filter((t) => t.industry === 'Cross-Industry').length
 
   it.runIf(cross > 0)(
     'adds the Cross-Industry records to a sector view, and ?cross=1 keeps it',
@@ -109,7 +115,7 @@ describe('ThreatsDashboard Cross-Industry toggle (UX-4)', () => {
       act(() => {
         screen.getByRole('button', { name: new RegExp(`Include ${cross} Cross-Industry`) }).click()
       })
-      expect(shownCount()).toBe(inSector + cross)
+      expect(shownCount()).toBe(inSector + crossScenarios)
     }
   )
 
@@ -119,22 +125,22 @@ describe('ThreatsDashboard Cross-Industry toggle (UX-4)', () => {
         <ThreatsDashboard />
       </MemoryRouter>
     )
-    expect(shownCount()).toBe(inSector + cross)
+    expect(shownCount()).toBe(inSector + crossScenarios)
   })
 })
 
 describe('ThreatsDashboard follows the top-bar sector (UX-2)', () => {
   it('narrows to a sector picked in the store after load', () => {
     const [sector, mapped] = Object.entries(INDUSTRY_TO_THREATS_MAP).find(([, inds]) =>
-      inds.some((ind) => threatsData.some((t) => t.industry === ind))
+      inds.some((ind) => scenarioThreats.some((t) => t.industry === ind))
     )!
-    const expected = threatsData.filter((t) => mapped.includes(t.industry)).length
+    const expected = scenarioThreats.filter((t) => mapped.includes(t.industry)).length
     render(
       <MemoryRouter initialEntries={['/threats']}>
         <ThreatsDashboard />
       </MemoryRouter>
     )
-    expect(shownCount()).toBe(threatsData.length)
+    expect(shownCount()).toBe(scenarioThreats.length)
     act(() => usePersonaStore.getState().setIndustries([sector]))
     expect(shownCount()).toBe(expected)
   })
@@ -148,7 +154,7 @@ describe('ThreatsDashboard review fixes', () => {
       (ind) => !threatsData.some((t) => t.industry === ind)
     )
     if (!awaiting) return
-    const published = threatsData[0].industry
+    const published = scenarioThreats[0].industry
     render(
       <MemoryRouter
         initialEntries={[`/threats?industry=${encodeURIComponent(`${published},${awaiting}`)}`]}
@@ -157,12 +163,12 @@ describe('ThreatsDashboard review fixes', () => {
       </MemoryRouter>
     )
     expect(screen.queryByTestId('deeplink-notice-not-found')).toBeNull()
-    expect(shownCount()).toBe(threatsData.filter((t) => t.industry === published).length)
+    expect(shownCount()).toBe(scenarioThreats.filter((t) => t.industry === published).length)
   })
 
   it('a ?cross=1 link to a Cross-Industry threat is not "widened"', () => {
-    const crossThreat = threatsData.find((t) => t.industry === 'Cross-Industry')
-    const sector = threatsData.find((t) => t.industry !== 'Cross-Industry')!.industry
+    const crossThreat = scenarioThreats.find((t) => t.industry === 'Cross-Industry')
+    const sector = scenarioThreats.find((t) => t.industry !== 'Cross-Industry')!.industry
     if (!crossThreat) return
     render(
       <MemoryRouter
@@ -178,10 +184,10 @@ describe('ThreatsDashboard review fixes', () => {
 
   it('Undo after a deep-link widen keeps a sector seeded from the store', async () => {
     const [sector, mapped] = Object.entries(INDUSTRY_TO_THREATS_MAP).find(([, inds]) =>
-      inds.some((ind) => threatsData.some((t) => t.industry === ind))
+      inds.some((ind) => scenarioThreats.some((t) => t.industry === ind))
     )!
-    const outside = threatsData.find((t) => !mapped.includes(t.industry))!
-    const seeded = threatsData.filter((t) => mapped.includes(t.industry)).length
+    const outside = scenarioThreats.find((t) => !mapped.includes(t.industry))!
+    const seeded = scenarioThreats.filter((t) => mapped.includes(t.industry)).length
     act(() => usePersonaStore.getState().setIndustries([sector]))
     render(
       <MemoryRouter initialEntries={[`/threats?id=${outside.threatId}`]}>
