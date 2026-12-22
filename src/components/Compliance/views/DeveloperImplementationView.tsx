@@ -253,7 +253,7 @@ const ALG_LINK: Record<string, { algo: string } | { highlight: string }> = {
 const IMPLEMENTATION_LINKS = [
   {
     label: 'OpenSSL Studio',
-    desc: 'Live OpenSSL 3.6 CLI with PQC providers loaded',
+    desc: 'Live OpenSSL 4.1 CLI with PQC providers loaded',
     to: '/openssl',
   },
   {
