@@ -38,6 +38,8 @@ import { hasCertOrMipCue, queryCertsAndMip } from './engine/certMipReader'
 import { hasCveCue, queryCves } from './engine/cveReader'
 import { queryProductList } from './engine/productListReader'
 import { queryLinks } from './engine/linkReader'
+import { notStatable, offTopic } from './engine/answerFit'
+import { UNCHECKED } from './engine/statementReader'
 import { queryWorldAndCity, type WorldCityData } from './engine/worldCityReader'
 
 /**
@@ -305,6 +307,21 @@ function toGroups(
 
 /** Records added per group for checking the answer, beside the rows the group already shows. */
 const CHECKS = 1
+/** Statements of further records a group shows on top of its own rows. */
+const STATEMENTS = 2
+/** The least score at which a statement is listed. */
+const STATEMENT_MIN = 0.45
+/** The same when nothing else was found for the question. */
+const ALONE_MIN = 0.5
+/** A technical name of the Hub written as one ("IND-CCA2", "SP 800-90B"): the question is on the subject. */
+const namesHubTerm = (
+  question: string,
+  names: readonly { text: string; ids: readonly string[] }[]
+) =>
+  /\b(?:[A-Z]{2,}[-\s]?[A-Z]*\d|[A-Z]{3,}-[A-Z]{2,})/.test(question) &&
+  names.some(
+    (n) => n.ids.some((id) => /^(?:GL|ALG|CMP|LIB):/.test(id)) && /[\d-]|\b\w{2,}\s\w/.test(n.text)
+  )
 /** Rows a group shows before "show more". */
 const SHOWN = 3
 /**
@@ -316,15 +333,25 @@ function withSources(
   rows: AssistantRow[],
   namedTagSet: ReadonlySet<string> = new Set(),
   allowKats = false,
-  priorityLinks: ReadonlySet<string> = new Set()
+  priorityLinks: ReadonlySet<string> = new Set(),
+  statementLinks: ReadonlySet<string> = new Set()
 ): AssistantGroup[] {
   if (!rows.length) return groups
   const names = [...new Set([...groups.map((g) => g.name), ...rows.map((r) => r.group)])]
   const merged = names.map((name) => {
     const g = groups.find((x) => x.name === name)
-    const shown = g?.rows ?? []
-    const links = new Set(shown.map((r) => r.link))
     const inGroup = rows.filter((r) => r.group === name)
+    // a listed record shows what it says about the question; a statement of another record follows the leading row
+    const says = new Map(inGroup.filter((r) => statementLinks.has(r.link)).map((r) => [r.link, r]))
+    const led = (g?.rows ?? []).map((r) => {
+      const own = says.get(r.link)
+      return own ? { ...r, extract: own.extract } : r
+    })
+    const said = [...says.values()]
+      .filter((r) => !led.some((x) => x.link === r.link))
+      .slice(0, STATEMENTS)
+    const shown = [...led.slice(0, 2), ...said, ...led.slice(2)]
+    const links = new Set(shown.map((r) => r.link))
     // the page the question asks for comes first, also when the group already lists it further down
     const priority = inGroup.filter((r) => priorityLinks.has(r.link)).slice(0, SHOWN)
     const add = inGroup
@@ -334,8 +361,8 @@ function withSources(
       shown.length >= SHOWN &&
       (shown.every((r) => namedTagSet.has(r.tag)) ||
         shown.some((r) => r.type === 'patent' || r.tag.startsWith('PAT:')))
-        ? SHOWN
-        : 2
+        ? SHOWN + said.length
+        : 2 + said.length
     const combined = priority.length
       ? [...priority, ...shown, ...add]
       : [...shown.slice(0, keepNamedCount), ...add, ...shown.slice(keepNamedCount)]
@@ -345,7 +372,8 @@ function withSources(
       seen.add(r.link)
       return true
     })
-    const top = Math.min(SHOWN, new Set(combined.map((r) => r.link)).size)
+    // statements add rows; they do not push another resource out of sight
+    const top = Math.min(SHOWN + said.length, new Set(combined.map((r) => r.link)).size)
     return {
       name,
       rows: unique.slice(0, top),
@@ -406,6 +434,8 @@ const LOOSE = new Set([
   'requires_pqc',
 ])
 /** Readers of the data tables: they answer the exact question, so they come first. */
+/** Readers that found the record by the name in the question. */
+const NAMED = new Set(['definition', 'compareTerms'])
 const TABLES = new Set(['timing', 'qubits', 'sizes', 'compare', 'replacement'])
 const OUTSIDE = /outside what the hub states/i
 
@@ -523,7 +553,8 @@ export async function answerOnThisThread(
       !(
         CRYPTO_QUERY_RE.test(question) ||
         PATENT_NUMBER_RE.test(question) ||
-        loaded.hub.known(question)
+        loaded.hub.known(question) ||
+        namesHubTerm(question, questionRead.names)
       ))
   ) {
     return {
@@ -568,7 +599,8 @@ export async function answerOnThisThread(
     asksRoleOrLessonList ||
     asksFutureBreakByYear ||
     (intent === 'broad' && !isQuestionPhrase && !specialHit)
-  const found = specialHit
+  const unstatable = !listHit && notStatable(question)
+  const candidate = specialHit
     ? {
         reader: 'special' as const,
         id: specialHit.id,
@@ -581,6 +613,42 @@ export async function answerOnThisThread(
     : suppressDirect
       ? null
       : (exactFaqHit ?? loaded.hub.answer(question, scope))
+  // a quoted text about something else is worse than no answer: the closest statements are listed instead
+  const fits = (value: string, id: string, match?: number) =>
+    !offTopic(
+      value,
+      loaded.hub.coverOf(question, `${loaded.labelOf(id)?.title ?? ''} ${value}`),
+      match
+    )
+  const found =
+    candidate &&
+    (unstatable ||
+      (!specialHit &&
+        candidate !== exactFaqHit &&
+        !('exact' in candidate && candidate.exact) &&
+        !TABLES.has(candidate.reader) &&
+        !NAMED.has(candidate.reader) &&
+        !fits(
+          candidate.value,
+          candidate.id,
+          candidate.reader.startsWith('need') && 'score' in candidate ? candidate.score : undefined
+        )))
+      ? null
+      : candidate
+  // a withdrawn text is still listed, as what its record says and not as the answer
+  const withdrawn = candidate && !found && !unstatable ? candidate : null
+  const olderFits =
+    !unstatable &&
+    (!raw.direct ||
+      !LOOSE.has(String(raw.direct.field ?? '')) ||
+      fits(String(raw.direct.value), String(raw.direct.tag)))
+  // when a record was last checked is the Hub's own upkeep, not something its statements tell
+  const asksUpkeep = /\blast\s+(?:verified|updated|reviewed|checked|refreshed)\b/i.test(question)
+  const closest =
+    unstatable || (asksUpkeep && !had.length) ? [] : loaded.hub.closestStatements(question, 5)
+  const near = closest.filter((x) => x.score >= STATEMENT_MIN)
+  // where the engine found nothing at all, only a clearly close statement shows that the Hub covers the question
+  const statements = had.length ? near : near.filter((x) => x.score >= ALONE_MIN)
   // a question the Hub does not cover gets no resources of its own, unless it is a known gap with a reading list or answered by HubAnswers
   const checks =
     (intent === 'name' && !suppressNameCard) ||
@@ -602,6 +670,22 @@ export async function answerOnThisThread(
     return rawRow ? [toRow(rawRow, loaded)] : []
   })
   const priorityLinks = new Set<string>()
+  // what the closest records say about the question, each with its own words
+  const statementLinks = new Set<string>()
+  if (!(intent === 'name' && !suppressNameCard)) {
+    const say = (id: string, text: string) => {
+      const rawRow = loaded.rowOf(id, clip(text, 340))
+      if (!rawRow) return
+      const row = toRow(rawRow, loaded)
+      if (statementLinks.has(row.link)) return
+      const at = checkRows.findIndex((x) => x.link === row.link)
+      if (at >= 0) checkRows.splice(at, 1)
+      statementLinks.add(row.link)
+      checkRows.push(row)
+    }
+    for (const st of statements) say(st.id, `${st.summary ? UNCHECKED : ''}${st.text}`)
+    if (withdrawn) say(withdrawn.id, readable(withdrawn.value))
+  }
   if (specialHit) {
     const baseRaw =
       loaded.rowOf(specialHit.id, clip(specialHit.rowExtract)) ??
@@ -779,7 +863,7 @@ export async function answerOnThisThread(
     answerText: String(raw.answerText),
     note: String(raw.note),
     groups: withListedProducts(
-      withSources(had, checkRows, new Set(namedTags), allowKats, priorityLinks),
+      withSources(had, checkRows, new Set(namedTags), allowKats, priorityLinks, statementLinks),
       listedRows,
       listHit?.deepLink ?? ''
     ),
@@ -855,7 +939,7 @@ export async function answerOnThisThread(
     }
   }
   const read =
-    !suppressDirect && raw.direct && raw.source && base.groups.length
+    !suppressDirect && olderFits && raw.direct && raw.source && base.groups.length
       ? String(raw.direct.field ?? '')
       : null
   if (
@@ -902,7 +986,8 @@ export async function answerOnThisThread(
   )
     return older()
   if (intent === 'broad' && base.groups.length) return { ...base, state: 'broad' }
-  if (intent === 'not_fact' && base.groups.length) return { ...base, state: 'not-a-fact' }
+  if ((intent === 'not_fact' || unstatable) && base.groups.length)
+    return { ...base, state: 'not-a-fact' }
   if (!base.groups.length) {
     return {
       state: 'not-held',

@@ -226,14 +226,14 @@ function supportOf(g: Graph, p: KnowledgeRecord, algs: Set<string>): Support {
 const deepProducts = (q: string) => (q ? `/migrate?q=${encodeURIComponent(q)}` : '/migrate')
 const LIMITED = 'Planned or limited'
 
-function productList(g: Graph, kind: Kind, parts: NamedPart[], algs: Set<string>[], platform: string, what: string, asked: string, left: string[], count: boolean): LinkHit | null {
+function productList(g: Graph, kind: Kind, parts: NamedPart[], algs: Set<string>[], platforms: string[], what: string, asked: string, left: string[], count: boolean): LinkHit | null {
   const makers = new Set(parts.flatMap((p) => p.ids).filter((i) => g.rec.get(i)?.type === 'vendor'))
   let pool = g.products.filter((p) => !kind.categories || kind.categories.includes(field(p, 'category_name')))
   if (makers.size)
     pool = pool.filter((p) => (g.near.get(p.id) ?? []).some(([rel, b]) => rel === 'made_by' && makers.has(b)))
-  if (platform) {
-    const rx = new RegExp(`(?<![a-z0-9])${platform.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`, 'i')
-    pool = pool.filter((p) => rx.test(`${p.label} ${p.extract ?? ''} ${field(p, 'pqc_support')} ${field(p, 'purl')}`))
+  if (platforms.length) {
+    const rx = platforms.map((x) => new RegExp(`(?<![a-z0-9])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`, 'i'))
+    pool = pool.filter((p) => rx.some((x) => x.test(`${p.label} ${p.extract ?? ''} ${field(p, 'pqc_support')} ${field(p, 'purl')}`)))
   }
   if (!pool.length) return null
   // with several algorithms a product is only as good as its weakest statement
@@ -242,7 +242,7 @@ function productList(g: Graph, kind: Kind, parts: NamedPart[], algs: Set<string>
   const pick = (s: Support) => pool.filter((p) => state.get(p.id) === s).sort(byName)
   const yes = pick('yes'), limited = pick('limited')
   const maker = makers.size ? ` from ${g.rec.get([...makers][0])?.label}` : ''
-  const total = `${pool.length} ${pool.length === 1 ? kind.one : kind.many}${maker} in the Hub's product catalogue${platform ? ` whose entry names ${platform}` : ''}`
+  const total = `${pool.length} ${pool.length === 1 ? kind.one : kind.many}${maker} in the Hub's product catalogue${platforms.length ? ` whose entry names ${platforms.join(' or ')}` : ''}`
   const rows = [
     ...yes.slice(0, CAP).map((p) => ['Yes', p] as const),
     ...limited.slice(0, yes.length > CAP ? 5 : CAP).map((p) => [LIMITED, p] as const),
@@ -563,7 +563,7 @@ export function queryLinks(
     parts = parts.filter((p) => !/^legal/i.test(p.text))
   }
   // the noun of the kind ("lessons") is not a name, even where a section is titled that way
-  const noun = (t: string) => KINDS.some((k) => k.rx.exec(t)?.[0].length === t.length && !k.types.includes('product'))
+  const noun = (t: string) => KINDS.some((k) => k.rx.exec(t)?.[0].length === t.length)
   const known = parts.filter((p) => p.ids.some((i) => g.rec.has(i)) && !noun(p.text.trim()))
   const nameWords = known.map((p) => p.text)
   // the question without its names: "open source" in "Caliptra (Open-source Root of Trust)" asks for nothing
@@ -619,16 +619,16 @@ export function queryLinks(
   }
   if (kind.types[0] === 'product') {
     if (!algs.size && !PQC.test(q)) return null
-    // two languages are two lists
-    if (new Set(q.match(/\b(?:python|java|rust|golang|javascript|typescript|swift|kotlin|php|ruby|c\+\+|c#)(?![a-z0-9])/gi)?.map((x) => x.toLowerCase())).size > 1) return null
     const m = PLATFORM.exec(q)
-    const platform = m?.[1] ?? m?.[2] ?? ''
-    const left = unused(q, [...usedWords, platform, ...kinds.map((x) => x.m[0])])
+    const LANGUAGE = /\b(?:python|java|rust|golang|javascript|typescript|swift|kotlin|php|ruby|c\+\+|c#)(?![a-z0-9])/gi
+    const several = [...new Set(q.match(LANGUAGE)?.map((x) => x.toLowerCase()))]
+    const platforms = several.length > 1 ? (q.match(LANGUAGE) ?? []) : [m?.[1] ?? m?.[2] ?? ''].filter(Boolean)
+    const left = unused(q, [...usedWords, ...platforms, ...kinds.map((x) => x.m[0])])
     if (left.length > 2) return null
     // a named product or document beside the kind is a condition the catalogue does not state
     const other = known.filter((p) => !algParts.includes(p) && !p.ids.some((i) => ['vendor', 'term'].includes(g.rec.get(i)?.type ?? '')))
     if (other.length) return null
-    return productList(g, kind, known, either ? [algs] : algParts.map((p) => algorithmsOf(g, p.ids)), platform, what, algLabel, left, count)
+    return productList(g, kind, known, either ? [algs] : algParts.map((p) => algorithmsOf(g, p.ids)), platforms, what, algLabel, left, count)
   }
   const left = unused(q, [...usedWords, 'validated', 'certified'])
   if (left.length > 1 || !known.length) return null

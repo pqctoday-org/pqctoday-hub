@@ -185,14 +185,14 @@ describe('the Assistant answers from the Hub knowledge files', () => {
     })
   }
 
-  it('every answer follows the row contract (up to three rows, tags that resolve, short links, no NICE labels)', () => {
+  it('every answer follows the row contract (up to three rows and two statements, tags that resolve, short links, no NICE labels)', () => {
     for (const [id, a] of got) {
       expect(a.groups.length, id).toBeGreaterThan(0)
       expect(new Set(a.groups.map((g) => g.name)).size, id).toBe(a.groups.length)
       for (const g of a.groups) {
         expect(ASSISTANT_GROUPS, id).toContain(g.name)
         expect(g.rows.length, id).toBeGreaterThan(0)
-        expect(g.rows.length, id).toBeLessThanOrEqual(ASSISTANT_ROWS_PER_GROUP)
+        expect(g.rows.length, id).toBeLessThanOrEqual(ASSISTANT_ROWS_PER_GROUP + 2)
       }
       for (const r of allRows(a)) {
         expect(r.goLink).toBe(assistantGoLink(r.tag))

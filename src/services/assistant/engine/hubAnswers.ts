@@ -4,6 +4,7 @@ import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
 import type { AssistantComparison } from '../contract'
 import { actOf, clean, Folder, lead, sentences, substance, type Act } from './hubText'
 import { HybridNeedMatcher, type NeedVectorData } from './needMatcher'
+import { Statements, type Statement } from './statementReader'
 
 /**
  * Answers built from Hub records when the question is asked. Nothing here holds an answer, a product name or an algorithm
@@ -141,6 +142,9 @@ export class HubAnswers {
   private readonly nameWords = new Set<string>()
   private readonly hybrid: HybridNeedMatcher | null
 
+  private statements: Statements | null = null
+  private readonly text: KnowledgeTextFile
+
   constructor(
     core: KnowledgeCore,
     text: KnowledgeTextFile,
@@ -150,6 +154,7 @@ export class HubAnswers {
     vecData?: NeedVectorData | null
   ) {
     this.quantum = quantum
+    this.text = text
     const entries = text.entries ?? {}
     this.needs = needs
     this.hybrid =
@@ -692,6 +697,22 @@ export class HubAnswers {
       out.set(x.u.id, { id: x.u.id, extract: x.u.kind === 'text' ? lead(body, 260) : `${x.u.title} ${body}` })
     }
     return [...out.values()]
+  }
+  /** The statements of the Hub closest to a question; the index is built at the first question that needs it. */
+  closestStatements(question: string, limit = 5): Statement[] {
+    const q = this.read(question)
+    if (!q) return []
+    this.statements ??= new Statements(this.byId.values(), this.text, this.faq, this.folder)
+    const hits = this.statements.closest(q.toks, this.namesIn(question), limit)
+    // a name written another way must not leave the visitor with nothing
+    return hits.length ? hits : this.statements.closest(q.toks, [], limit)
+  }
+  /** How much of a question's words, weighted by rarity, a text holds (0 to 1). */
+  coverOf(question: string, text: string): number {
+    const q = this.read(question)
+    if (!q) return 0
+    this.statements ??= new Statements(this.byId.values(), this.text, this.faq, this.folder)
+    return this.statements.coverOf(q.toks, text)
   }
   private read(question: string): Q | null {
     const toks = uniq(this.folder.tokens(question, true))
