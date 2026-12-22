@@ -257,7 +257,7 @@ function generateExecNarrative(
       )
     } else if (quickWins > 0) {
       parts.push(
-        `${quickWins} modelled quick-win migration${quickWins > 1 ? 's' : ''} may lower the educational priority index; verify effort and impact before planning.`
+        `${quickWins} modeled quick-win migration${quickWins > 1 ? 's' : ''} may lower the educational priority index; verify effort and impact before planning.`
       )
     }
   }
@@ -319,7 +319,7 @@ function generateGrcNarrative(
       )
     } else if (quickWins > 0) {
       parts.push(
-        `${quickWins} modelled quick-win migration${quickWins > 1 ? 's' : ''} may be useful evidence candidates; verify effort, deployment and acceptance criteria first.`
+        `${quickWins} modeled quick-win migration${quickWins > 1 ? 's' : ''} may be useful evidence candidates; verify effort, deployment and acceptance criteria first.`
       )
     }
   }

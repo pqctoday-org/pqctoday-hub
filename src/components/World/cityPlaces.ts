@@ -18,7 +18,7 @@ export const PLACE_PICTURES: Record<string, string> = {
   'office-tower-every-organisation':
     'Drawing: an ordinary office where people email, call and browse, and an engineer at the firewall rack, with protected links leaving for the cloud and other offices.',
   'data-centre':
-    'Drawing: a technician slides a hardware security module into a rack in a data centre while an operator watches a dashboard.',
+    'Drawing: a technician slides a hardware security module into a rack in a data center while an operator watches a dashboard.',
   'government-defence-building':
     'Drawing: an official unlocks a door with an identity card, analysts work at secure terminals, and a technician updates a field radio.',
   'hospital-pharmacy':

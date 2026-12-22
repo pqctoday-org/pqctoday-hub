@@ -145,7 +145,7 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
               side-channel leakage, fault injection, RNG failures, and API misuse. These are{' '}
               <span className="font-medium text-foreground">implementation vulnerabilities</span>,
               not weaknesses in the underlying mathematics. Each tile links to peer-reviewed
-              research and authoritative sources. The catalogue is not exhaustive: “no recorded
+              research and authoritative sources. The catalog is not exhaustive: “no recorded
               evidence” means this reviewed corpus has no entry, not that an implementation is safe.
             </p>
           </div>

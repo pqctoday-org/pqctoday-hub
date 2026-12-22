@@ -553,7 +553,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
           <p className="font-semibold mb-1 text-foreground">Known-answer and functional tests</p>
           <p className="text-muted-foreground">
             Run pinned test vectors in-browser against a WebAssembly PKCS#11 implementation. Each
-            test is labelled with its evidence class: a public NIST ACVP-Server reference sample, a
+            test is labeled with its evidence class: a public NIST ACVP-Server reference sample, a
             published standard&apos;s own example, an OpenSSL-oracle comparison, or a functional
             round-trip with no external expected value. Every tile runs a single sampled case per
             operation, not a full ACVP test matrix.

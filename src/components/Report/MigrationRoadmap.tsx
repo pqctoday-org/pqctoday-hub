@@ -243,7 +243,7 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
                   ))}
                 </ul>
                 <p className="mt-2 type-small text-muted-foreground">
-                  Each date applies only to the systems or organisations its issuing body covers.
+                  Each date applies only to the systems or organizations its issuing body covers.
                 </p>
               </div>
             )}

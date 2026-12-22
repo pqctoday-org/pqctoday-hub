@@ -108,9 +108,9 @@ describe('KPIDashboardBuilder', () => {
     expect(screen.getByTestId('kpi-target-algorithms-migrated')).toBeInTheDocument()
   })
 
-  it('exposes a weight customisation panel', () => {
+  it('exposes a weight customization panel', () => {
     render(<KPIDashboardBuilder />)
-    expect(screen.getByText(/Customise Weights/i)).toBeInTheDocument()
+    expect(screen.getByText(/Customize Weights/i)).toBeInTheDocument()
   })
 
   it('stores evidence lineage with the saved dashboard and local snapshot', () => {

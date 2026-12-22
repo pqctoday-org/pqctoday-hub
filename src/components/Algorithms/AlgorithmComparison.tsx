@@ -149,7 +149,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
       {
         key: 'standard',
         label: t.statusTier === 'final' ? 'Standard published' : 'Standards status',
-        value: t.standardizationDate || 'not recorded in this catalogue',
+        value: t.standardizationDate || 'not recorded in this catalog',
         full: true,
       },
     ].filter((f) => f.value),
@@ -432,7 +432,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
               <span className="hidden flex-col items-start gap-1 md:flex">
                 <Chip
                   {...tierChip(single.statusTier)}
-                  title={`Catalogue status: ${single.status}`}
+                  title={`Catalog status: ${single.status}`}
                 />
               </span>
             )
@@ -455,11 +455,11 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
                 rel="noopener noreferrer"
                 className="hidden md:inline-flex"
               >
-                <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
+                <Chip {...tierChip(r.t.statusTier)} title={`Catalog status: ${r.t.status}`} />
               </a>
             </>
           ) : (
-            <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
+            <Chip {...tierChip(r.t.statusTier)} title={`Catalog status: ${r.t.status}`} />
           )
         ) : null
       },
@@ -507,7 +507,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
             )}
             <span className="type-small text-muted-foreground">
               {r.t.statusTier === 'final' ? 'Standard published:' : 'Standards status:'}{' '}
-              {r.t.standardizationDate || 'not recorded in this catalogue'}
+              {r.t.standardizationDate || 'not recorded in this catalog'}
             </span>
           </span>
         )

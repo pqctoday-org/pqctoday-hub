@@ -247,11 +247,11 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-053/s:families':
     "Third-round candidates span four math families with distinct hardness assumptions, strengths, and open concerns, though HAWK's withdrawal left the lattice family empty.",
   'LM-053/s:rolling-process':
-    'PQC standardisation is ongoing across NIST, national tracks, and international bodies, making how quickly your stack can adopt arriving algorithms the main operational question.',
+    'PQC standardization is ongoing across NIST, national tracks, and international bodies, making how quickly your stack can adopt arriving algorithms the main operational question.',
   'LM-053/s:validation':
     'Public cryptanalysis and four evaluation criteria test candidates over time, sometimes leading authors to withdraw schemes or national bodies to advise against new use.',
   'LM-053/s:whats-next':
-    'With no NIST standardisation year set, SQIsign and MPCitH are the most mature candidates, HAWK was withdrawn, and multivariate schemes need another round.',
+    'With no NIST standardization year set, SQIsign and MPCitH are the most mature candidates, HAWK was withdrawn, and multivariate schemes need another round.',
   'LM-053/s:worldwide':
     'Beyond NIST, national tracks, international standards bodies, and regional regulators issue separate algorithm selections, protocol bindings, and deployment guidance across jurisdictions.',
   'LM-058/s:appetite':
@@ -281,7 +281,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-061/s:verify-coverage':
     'Verifying a large estate means choosing proof per tier, checking business-critical systems fully and applying practitioner-guided wave sampling that widens on failure.',
   'LM-061/s:verify-evidence':
-    'Under practitioner guidance, proving migration depends on observed ML-KEM/ML-DSA handshake behaviour from scanning and passive capture, not change tickets or vendor claims.',
+    'Under practitioner guidance, proving migration depends on observed ML-KEM/ML-DSA handshake behavior from scanning and passive capture, not change tickets or vendor claims.',
   'LM-065/s:agility-latency':
     'Cryptographic changes alter evaluated baselines, so agile releases must keep certified artifacts distinct and clearly show what is covered, under evaluation, or outside scope.',
   'LM-065/s:change-routes-detail':
@@ -303,13 +303,13 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-066/s:capability-registration':
     'ACVP registrations commit an implementation to answer test groups for value combinations, so they must match what the test harness can drive.',
   'LM-066/s:contributing-tests':
-    'Contributing vectors to the Hub requires an immutable primary source, licence note, manifest entry, and two reviewers, while keeping ACVTS session data local.',
+    'Contributing vectors to the Hub requires an immutable primary source, license note, manifest entry, and two reviewers, while keeping ACVTS session data local.',
   'LM-066/s:cross-implementation-limits':
     'Engine agreement is not independent validation when code is shared, and results cover only the tested operational environment and confirmed execution path.',
   'LM-066/s:deterministic-randomized':
     'Hedged signing allows differing signatures that still verify, whereas deterministic variants and ACVP tests injecting randomness via internal interfaces require byte-exact matches.',
   'LM-066/s:pkcs11-adapter-boundaries':
-    'When standard interfaces lack required ACVP fields, the Hub uses labelled test inputs outside the standard and records answered, unsupported, or error outcomes.',
+    'When standard interfaces lack required ACVP fields, the Hub uses labeled test inputs outside the standard and records answered, unsupported, or error outcomes.',
   'LM-066/s:prompt-response-lifecycle':
     'ACVP runs from capability registration through prompts, responses, disposition, and certification to validation retrieval, and a passed disposition is not itself validation.',
   'LM-067/s:fips-acvp-bridge':

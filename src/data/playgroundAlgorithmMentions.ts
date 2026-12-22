@@ -37,15 +37,15 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
     },
     'cacp-kmip:SLH-DSA': {
       coverage: 'models',
-      reason: 'Policy/capability modelling, not an advertised operation in this tool.',
+      reason: 'Policy/capability modeling, not an advertised operation in this tool.',
     },
     'cacp-kmip:LMS': {
       coverage: 'models',
-      reason: 'Policy/capability modelling, not an advertised operation in this tool.',
+      reason: 'Policy/capability modeling, not an advertised operation in this tool.',
     },
     'cacp-kmip:XMSS': {
       coverage: 'models',
-      reason: 'Policy/capability modelling, not an advertised operation in this tool.',
+      reason: 'Policy/capability modeling, not an advertised operation in this tool.',
     },
     'email-signing:LMS': {
       coverage: 'teaches',
@@ -144,15 +144,15 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
     },
     'digital-id:ML-KEM': {
       coverage: 'models',
-      reason: 'Future wallet migration scenario, not the modelled current credential operation.',
+      reason: 'Future wallet migration scenario, not the modeled current credential operation.',
     },
     'digital-id:ML-DSA': {
       coverage: 'models',
-      reason: 'Future wallet migration scenario, not the modelled current credential operation.',
+      reason: 'Future wallet migration scenario, not the modeled current credential operation.',
     },
     'digital-id:SLH-DSA': {
       coverage: 'models',
-      reason: 'Future wallet migration scenario, not the modelled current credential operation.',
+      reason: 'Future wallet migration scenario, not the modeled current credential operation.',
     },
     'openssl-studio:LMS': {
       coverage: 'teaches',

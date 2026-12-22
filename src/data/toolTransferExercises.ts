@@ -464,7 +464,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'business/compliance-timeline': {
     prompt:
-      'The fictional programme schedules a migration milestone before the chosen reference year. The delivery owner has provided no completion record. How should the date comparison be reported?',
+      'The fictional program schedules a migration milestone before the chosen reference year. The delivery owner has provided no completion record. How should the date comparison be reported?',
     options: [
       'Delivery is complete and the obligation is satisfied.',
       'The milestone is planned before the reference year, with delivery evidence still required.',
@@ -530,7 +530,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'business/skills-team-plan': {
     prompt:
-      'A programme still has four delivery FTE. An extra half-time coordinator is assigned to the updated plan. What should the staffing comparison show?',
+      'A program still has four delivery FTE. An extra half-time coordinator is assigned to the updated plan. What should the staffing comparison show?',
     options: [
       'Delivery rises to 4.5 FTE and the coordination entry stays unchanged.',
       'Delivery stays at four FTE and coordination and the total each increase by 0.5 FTE.',

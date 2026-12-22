@@ -134,7 +134,7 @@ export function ResearcherFieldWatchCard() {
 
       {hasFollowedFields && corpus.windowStartMs === null && (
         <p className="text-sm text-muted-foreground" data-testid="field-watch-window-unavailable">
-          The catalogue reporting window is unavailable. Counts are not assessed.
+          The catalog reporting window is unavailable. Counts are not assessed.
         </p>
       )}
 
@@ -158,7 +158,7 @@ export function ResearcherFieldWatchCard() {
               which promised a corpus-wide total the value never was. */}
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <dt className="text-muted-foreground">
-              Unique Hub catalogue records marked deprecated
+              Unique Hub catalog records marked deprecated
             </dt>
             <dd
               className="text-right font-semibold text-foreground"
@@ -177,7 +177,7 @@ export function ResearcherFieldWatchCard() {
 
       {hasCountedSelection && (
         <p className="mt-1 text-base font-bold text-foreground" data-testid="field-watch-punchline">
-          Unique Hub catalogue records marked deprecated: {summary.totalDeprecatedInWindow}.
+          Unique Hub catalog records marked deprecated: {summary.totalDeprecatedInWindow}.
         </p>
       )}
 
@@ -189,7 +189,7 @@ export function ResearcherFieldWatchCard() {
       )}
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Hub catalogue status is not evidence of a scientific retraction. Deprecation can record
+        Hub catalog status is not evidence of a scientific retraction. Deprecation can record
         editorial replacement or supersession; check the publication and publisher notices for
         scientific withdrawal or correction information.
       </p>
@@ -219,7 +219,7 @@ export function ResearcherFieldWatchCard() {
             <p className="mb-2 text-xs text-muted-foreground" data-testid="field-watch-other-share">
               {corpus.otherShare.percent}% of the {corpus.otherShare.total.toLocaleString('en-US')}{' '}
               active documents ({corpus.otherShare.other.toLocaleString('en-US')}) have no
-              recognised algorithm family and count under Other / Uncategorized.
+              recognized algorithm family and count under Other / Uncategorized.
             </p>
           )}
           <p className="mb-1 text-xs font-semibold text-foreground">Algorithm families</p>

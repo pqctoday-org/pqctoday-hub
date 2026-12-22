@@ -102,7 +102,7 @@ export function TrustEngineSection({ openFromLink = false }: { openFromLink?: bo
               where two independent readers agree and the quote is verified word for word may be
               accepted automatically (anything doubtful goes to a person), and the
               maintainer&rsquo;s own hand-curated edits skip the queue but still pass the checks
-              below and are labelled as such in the audit trail.
+              below and are labeled as such in the audit trail.
             </span>
           </li>
           <li className="flex items-start gap-3">
@@ -216,7 +216,7 @@ export function TrustEngineSection({ openFromLink = false }: { openFromLink?: bo
         <h3 className="type-block-title mt-5 text-heading">How to verify a claim yourself</h3>
         <ol className="mt-3 space-y-2.5 text-sm text-muted-foreground list-decimal pl-5">
           <li>
-            Click the trust badge on any record. The tooltip itemises the eight dimensions and what
+            Click the trust badge on any record. The tooltip itemizes the eight dimensions and what
             each one contributed to the score.
           </li>
           <li>

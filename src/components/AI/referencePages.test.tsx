@@ -30,6 +30,13 @@ describe('AI and Quantum pages', () => {
     expect(screen.getAllByText('Not yet reviewed').length).toBeGreaterThanOrEqual(
       Math.min(1, AI_DOCUMENTS.length - reviewed)
     )
+    // P3-1: no 200px left facet sidebar on /ai, inline "With reviewed findings" pill in FilterRow, and Most recent starts collapsed.
+    expect(screen.queryByRole('complementary', { name: 'Filter the documents' })).toBeNull()
+    expect(
+      screen.getByRole('group', { name: 'Filter' }).textContent
+    ).toContain('With reviewed findings')
+    const recentBtn = screen.getByRole('button', { name: /Most recent/ })
+    expect(recentBtn).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('the Quantum page counts every Quantum document and nothing unreviewed', () => {

@@ -340,7 +340,7 @@ const CLAIM_BASIS_LABEL: Record<PqcClaimBasis, { label: string; tone: string; he
     help: 'Published standard, and this sector is running it in production.',
   },
   standardised: {
-    label: 'Standardised',
+    label: 'Standardized',
     tone: 'border-primary/40 bg-primary/10 text-primary',
     help: 'A published standard exists, but no reviewed evidence shows this sector running it in production yet.',
   },
@@ -730,7 +730,7 @@ function UseCaseCard({
 
       {uc.protocolsCurrent.length === 0 && uc.noProtocolReason && (
         <div className="mt-2 type-small leading-snug text-muted-foreground">
-          <span className="type-eyebrow">No standardised protocol</span> — {uc.noProtocolReason}
+          <span className="type-eyebrow">No standardized protocol</span> — {uc.noProtocolReason}
         </div>
       )}
 
@@ -1633,7 +1633,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                         className="mt-1.5 text-xs text-muted-foreground"
                         data-testid="lens-no-replacement"
                       >
-                        No standardised PQC successor. {mechanismDef.noReplacementReason}
+                        No standardized PQC successor. {mechanismDef.noReplacementReason}
                       </p>
                     )
                   }

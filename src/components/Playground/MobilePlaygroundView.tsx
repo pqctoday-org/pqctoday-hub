@@ -36,7 +36,7 @@ const FEATURES = [
   {
     title: 'Cryptographic Validation Workbench',
     description:
-      'Run selected public NIST ACVP-Server reference samples, published-standard KATs, oracle comparisons and functional round-trips against the WASM crypto backends — each row labelled with its evidence class.',
+      'Run selected public NIST ACVP-Server reference samples, published-standard KATs, oracle comparisons and functional round-trips against the WASM crypto backends — each row labeled with its evidence class.',
   },
 ]
 

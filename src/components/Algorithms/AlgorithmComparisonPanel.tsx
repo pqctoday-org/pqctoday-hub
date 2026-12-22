@@ -168,7 +168,7 @@ export function AlgorithmComparisonPanel({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="type-small text-muted-foreground">
-          Size values can be compared for the named parameter sets. Legacy catalogue performance
+          Size values can be compared for the named parameter sets. Legacy catalog performance
           estimates are withheld because their platforms and measurement methods are not comparable.
           Use the live benchmark below for a same-browser observation, or the measured hardware case
           study in Browse for a controlled shared-harness dataset.

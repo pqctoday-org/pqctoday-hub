@@ -27,7 +27,7 @@ import type { PatentItem } from '@/types/PatentTypes'
 import { expandAlgorithmAliases } from '@/data/algorithmNameAliases'
 import { vendorIdForPatentHolder } from '@/data/patentHolderVendor'
 
-/** The three NIST-standardised algorithms every migration depends on. */
+/** The three NIST-standardized algorithms every migration depends on. */
 const STANDARDISED = ['ML-KEM', 'ML-DSA', 'SLH-DSA']
 
 /**
@@ -40,7 +40,7 @@ export function relevantAlgorithmFamilies(): string[] {
   return [...STANDARDISED]
 }
 
-/** Lower-case a catalogue algorithm name and drop the "CRYSTALS-" prefix some filings use. */
+/** Lower-case a catalog algorithm name and drop the "CRYSTALS-" prefix some filings use. */
 function normalizeAlgorithmName(name: string): string {
   return name
     .trim()
@@ -49,7 +49,7 @@ function normalizeAlgorithmName(name: string): string {
 }
 
 /**
- * True when one catalogue algorithm name belongs to a family. The family's filing-era
+ * True when one catalog algorithm name belongs to a family. The family's filing-era
  * aliases come from the shared alias table (Kyber for ML-KEM, Dilithium for ML-DSA,
  * SPHINCS+ for SLH-DSA, Falcon for FN-DSA), so a patent filed before the FIPS names existed
  * still counts. The name must equal the family or continue it with a parameter ("-768",
@@ -117,12 +117,12 @@ export function PatentsRoleLens({
         <span className="font-semibold text-foreground">{summary.relevantCount}</span> of the
         patents below name {families.join(', ')}
         {filingEraNames.length > 0 && <> (or the filing-era names {filingEraNames.join(', ')})</>} —
-        the three NIST-standardised algorithms every migration depends on — and they are held by{' '}
-        <span className="font-semibold text-foreground">{summary.holderCount}</span> organisations.
-        This counts catalogue records only: a record that names just a general class such as
-        &ldquo;lattice-based&rdquo;, or that lists no algorithm, is not counted, and the catalogue
+        the three NIST-standardized algorithms every migration depends on — and they are held by{' '}
+        <span className="font-semibold text-foreground">{summary.holderCount}</span> organizations.
+        This counts catalog records only: a record that names just a general class such as
+        &ldquo;lattice-based&rdquo;, or that lists no algorithm, is not counted, and the catalog
         is not a complete search of patent offices, so read the figure as a lower bound for this
-        catalogue.
+        catalog.
       </p>
 
       <p className="type-body text-muted-foreground">
@@ -158,7 +158,7 @@ export function PatentsRoleLens({
                 {/* The review's "cross-link to the vendors in the migration
                     catalog": if this holder also supplies something you run,
                     that is a single conversation, not two. Shown only when
-                    the holder IS a catalogue vendor — a bank or an inventor
+                    the holder IS a catalog vendor — a bank or an inventor
                     gets no link rather than a "no vendor matching" page. */}
                 {vendorIds.get(assignee) && (
                   <Link

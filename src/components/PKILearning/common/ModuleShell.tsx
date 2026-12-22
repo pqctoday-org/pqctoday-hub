@@ -1029,7 +1029,7 @@ export const ModuleShell = ({
                     {tryItCards.length > 0 && (
                       <CardGrid
                         title="Try it"
-                        aside="workshop steps that practise this lesson"
+                        aside="workshop steps that practice this lesson"
                         cards={tryItCards}
                       />
                     )}

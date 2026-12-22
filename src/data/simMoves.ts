@@ -312,7 +312,7 @@ export const SIM_MOVES: Partial<Record<PhaseId, SimMove[]>> = {
     },
     {
       label: 'Skip capacity planning for high-volume TLS termination',
-      desc: 'Roll PQC to the CDN/load-balancer edge without modelling load.',
+      desc: 'Roll PQC to the CDN/load-balancer edge without modeling load.',
       evaluate: trap(
         'Fails. Common failure: neglected capacity planning. PQC bandwidth/CPU growth at aggregate edge scale swamps unmodelled capacity, and the outage surfaces under peak load. Model CDN/LB capacity before broad rollout.'
       ),

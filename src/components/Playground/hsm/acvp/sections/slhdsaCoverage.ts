@@ -306,7 +306,7 @@ export async function runSlhdsaCoverageSection(ctx: MldsaAcvpSectionCtx): Promis
           (ok
             ? `pk[${pk.length} B] and sk[${sk.length} B] byte-equal to NIST expected`
             : `mismatch — ${observed}`) +
-            ' · seed supplied in the private-key template (§6.69.4 lists CKA_SEED as mechanism-contributed; accepting it as input is engine behaviour)' +
+            ' · seed supplied in the private-key template (§6.69.4 lists CKA_SEED as mechanism-contributed; accepting it as input is engine behavior)' +
             ` · ${srcTag(KG)}`,
           { ...meta, observed }
         )

@@ -23,7 +23,7 @@ export function LearningFrameBanner() {
         text={`${DATA_QUALITY.sourceCheckRecorded} of ${DATA_QUALITY.total} active entries have a source check from the past year; ${DATA_QUALITY.bindingRows - DATA_QUALITY.bindingRowsMissingBasis} of ${DATA_QUALITY.bindingRows} binding-classified entries state a legal basis.`}
         more={
           <p data-testid="catalogue-coverage">
-            <span className="font-semibold">Catalogue coverage:</span>{' '}
+            <span className="font-semibold">Catalog coverage:</span>{' '}
             {DATA_QUALITY.sourceCheckRecorded.toLocaleString()} of{' '}
             {DATA_QUALITY.total.toLocaleString()} active entries have a source check recorded within
             the last 12 months; {DATA_QUALITY.sourceCheckOlderThanYear.toLocaleString()} have an

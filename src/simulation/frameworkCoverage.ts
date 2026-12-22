@@ -219,7 +219,7 @@ export const FRAMEWORK_COVERAGE: FrameworkCoverageCell[] = [
   cell('p3', 2, {
     activityIds: ['3.2', '3.3', '3.4'],
     adaptedTaskIds: [],
-    evidence: 'Score and sequence Tier-1 entries and produce the QRA with a prioritised backlog.',
+    evidence: 'Score and sequence Tier-1 entries and produce the QRA with a prioritized backlog.',
     status: 'proxy',
     note: "W2.5 NOT MEASURABLE: 'Formal risk scoring model applied to Tier-1 CBOM entries; prioritized migration backlog exists'. The run holds no per-entry scoring or backlog state - the risk register is a document, not a scored inventory.",
   }),

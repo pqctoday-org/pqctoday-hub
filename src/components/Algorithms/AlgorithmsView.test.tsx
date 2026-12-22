@@ -283,7 +283,7 @@ describe('AlgorithmsView', () => {
       )
       // Teaser card heading is unique to the curious-preview branch.
       expect(
-        await screen.findByText(/catalogue entries — three common starting points/)
+        await screen.findByText(/catalog entries — three common starting points/)
       ).toBeInTheDocument()
       // Tabs and comparison-table mocks must NOT render in preview mode.
       expect(screen.queryByText('Transition Guide')).not.toBeInTheDocument()
@@ -309,7 +309,7 @@ describe('AlgorithmsView', () => {
       // After unlock the teaser disappears and the tabs return.
       await waitFor(() => {
         expect(
-          screen.queryByText(/catalogue entries — three common starting points/)
+          screen.queryByText(/catalog entries — three common starting points/)
         ).not.toBeInTheDocument()
       })
       expect(await screen.findByText('Transition Guide')).toBeInTheDocument()
@@ -324,7 +324,7 @@ describe('AlgorithmsView', () => {
       )
       await screen.findByText('Transition Guide')
       expect(
-        screen.queryByText(/catalogue entries — three common starting points/)
+        screen.queryByText(/catalog entries — three common starting points/)
       ).not.toBeInTheDocument()
     })
   })
@@ -403,7 +403,7 @@ describe('AlgorithmsView', () => {
       )
       const counts = await screen.findByTestId('catalogue-row-counts')
       expect(counts).toHaveTextContent(
-        /0 catalogue rows shown; 5 withheld \(3 unclassified, 2 placeholders\)/
+        /0 catalog rows shown; 5 withheld \(3 unclassified, 2 placeholders\)/
       )
       expect(counts).not.toHaveTextContent(/published catalogue rows/)
     })

@@ -662,7 +662,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
       'A size budget for public keys, ciphertexts and signatures in every place they travel (HTTP headers, cookies, tokens, storage), checked before the change ships.',
     ],
     evaluationMethod:
-      'Run the same encapsulate/decapsulate and sign/verify test vectors through the native path and the fallback in each supported runtime, and compare outputs byte for byte; measure each artefact against the size limits of the place it is stored or sent.',
+      'Run the same encapsulate/decapsulate and sign/verify test vectors through the native path and the fallback in each supported runtime, and compare outputs byte for byte; measure each artifact against the size limits of the place it is stored or sent.',
     evidenceRequired:
       'Per-runtime feature-detection results, the lockfile entry pinning the fallback version, the known-answer test log for both paths, and the size-budget check.',
   },
@@ -1166,7 +1166,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     roleFocus: 'GRC Leads, Executives & Certification / Assurance Engineers',
     productionCapabilities: [
       'Structured custody-design evaluation across all six signing-boundary questions (Q1–Q6) with explicit Rule G1 authority assumptions for policy edits, approver enrolment, replay counters, and recovery.',
-      'Jurisdiction-scoped regulatory mapping that applies entity/licence applicability gates first, distinguishes binding statutory verbs ("shall") from guidance ("should"), and separates accounting/permissibility texts into a context band.',
+      'Jurisdiction-scoped regulatory mapping that applies entity/license applicability gates first, distinguishes binding statutory verbs ("shall") from guidance ("should"), and separates accounting/permissibility texts into a context band.',
       'Independent scoping review of custody insurance policies (cold specie vs hot crime sub-limits and exclusions), SOC 1/ISAE 3402, SOC 2, ISAE 3000 (Revised), and proof-of-reserves boundaries.',
     ],
     evaluationMethod:

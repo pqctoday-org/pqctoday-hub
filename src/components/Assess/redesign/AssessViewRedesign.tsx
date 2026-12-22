@@ -436,7 +436,7 @@ export const AssessViewRedesign: React.FC<{
     screen === 'wizard' && currentStep === 0 && assessmentStatus !== 'complete' && !industry ? (
       <>
         <p className="type-small text-muted-foreground">
-          Assess a documented example organisation instead — every question pre-answered, and the
+          Assess a documented example organization instead — every question pre-answered, and the
           report says on its face that it came from a reference estate.
         </p>
         <div className="mt-2 flex flex-col border-t border-border">

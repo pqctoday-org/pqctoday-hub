@@ -12,7 +12,7 @@ export const patentsHeading = {
   eyebrow: 'Patents',
   title: 'PQC Patents',
   summary:
-    'Cryptographic patents relevant to post-quantum migration, enriched across 25 technical dimensions.',
+    'USPTO PQC & hybrid patent filings relevant to post-quantum migration, enriched across 25 technical dimensions.',
 }
 export const patentsNoticeSubject = 'legal, IP, or freedom-to-operate (FTO) advice'
 export const patentsTabs = [

@@ -504,7 +504,7 @@ export function GlobalRevisionsFeed({
                 aria-label="Persona ranking active"
               >
                 <span>
-                  Prioritised for{' '}
+                  Prioritized for{' '}
                   <span className="capitalize text-foreground">{selectedPersona}</span>:{' '}
                   <span className="text-foreground">{personaDomains.join(' · ')}</span>
                 </span>

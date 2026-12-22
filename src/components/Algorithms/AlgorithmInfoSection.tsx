@@ -33,7 +33,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
             <div className="flex items-start gap-3">
               <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
               <p className="text-xs text-muted-foreground leading-relaxed">
-                The catalogue contains historical relative estimates from several sources. They do
+                The catalog contains historical relative estimates from several sources. They do
                 not share one implementation, platform, compiler, operation, or measurement method,
                 so they are shown only as{' '}
                 <span className="font-medium text-foreground">illustrative source text</span>
@@ -54,13 +54,13 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
               <p className="text-xs text-muted-foreground leading-relaxed">
                 The Hardware Acceleration learn module contains PQC Today measurements that do meet
                 a shared-harness boundary. Those results remain a platform-specific case study and
-                are visually separated from catalogue estimates.
+                are visually separated from catalog estimates.
               </p>
             </div>
             <div className="flex items-start gap-3">
               <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Stack RAM entries are coarse catalogue estimates. Some are family-level and lack an
+                Stack RAM entries are coarse catalog estimates. Some are family-level and lack an
                 operation qualifier; do not treat them as device requirements.
               </p>
             </div>
@@ -100,7 +100,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
               <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Where the cited standard or parameter table defines a serialized object, sizes are
-                shown in bytes. Blank or incomplete catalogue fields are reported as unavailable
+                shown in bytes. Blank or incomplete catalog fields are reported as unavailable
                 rather than converted to zero.
               </p>
             </div>

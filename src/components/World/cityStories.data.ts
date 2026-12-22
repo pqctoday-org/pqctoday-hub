@@ -1043,7 +1043,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       "The cryptography holds, but an attacker puts code into an update before the maker's genuine key signs it.",
     gain: {
       actor: 'Saboteur',
-      gain: 'They get a way into the networks of organisations that install the update.',
+      gain: 'They get a way into the networks of organizations that install the update.',
     },
     steps: [
       {
@@ -1267,7 +1267,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The shop makes sure only authorised, unaltered scripts run on its payment page and watches that page for tampering.',
+        text: 'The shop makes sure only authorized, unaltered scripts run on its payment page and watches that page for tampering.',
         role: 'developer',
         lesson: 'pci-certification',
         image: 'retail_checkout-fix.webp',
@@ -1668,7 +1668,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       'AI finds and exploits weaknesses in servers, letting the attacker take their databases.',
     gain: {
       actor: 'Criminal group',
-      gain: "They take private data from the organisation's servers.",
+      gain: "They take private data from the organization's servers.",
     },
     steps: [
       {
@@ -1692,7 +1692,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The data is in their hands',
-        text: "Private data from the organisation's servers is in the attacker's hands.",
+        text: "Private data from the organization's servers is in the attacker's hands.",
         image: 'server-ai-impact.webp',
       },
       {
@@ -1890,7 +1890,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'A demand for money',
-        text: 'At least 17 organisations were targeted, including in healthcare. Some ransom demands passed $500,000.',
+        text: 'At least 17 organizations were targeted, including in healthcare. Some ransom demands passed $500,000.',
         image: 'hospital-ai-impact.webp',
       },
       {
@@ -1922,7 +1922,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'normal',
         title: 'My company uses a software service',
-        text: 'The service keeps data for many customer organisations.',
+        text: 'The service keeps data for many customer organizations.',
         image: 'software-ai-normal.webp',
       },
       {
@@ -1940,13 +1940,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'Their customers are hit too',
-        text: "Data belonging to roughly 200 of the provider's customer organisations is taken.",
+        text: "Data belonging to roughly 200 of the provider's customer organizations is taken.",
         image: 'software-ai-impact.webp',
       },
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The provider gives every account the least access it needs and sets its defences as if attackers are already inside.',
+        text: 'The provider gives every account the least access it needs and sets its defenses as if attackers are already inside.',
         role: 'architect',
         lesson: 'ai-security-pqc',
         image: 'software-ai-fix.webp',
@@ -2113,13 +2113,13 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       "A future quantum computer recovers the RSA private key of a receiver brand's certificate, letting pirates sign device certificates that modules accept.",
     gain: {
       actor: 'Broadcast pirate',
-      gain: 'Their own receivers pass as genuine, so a module hands them protected programmes until their IDs are found and revoked.',
+      gain: 'Their own receivers pass as genuine, so a module hands them protected programs until their IDs are found and revoked.',
     },
     steps: [
       {
         phase: 'normal',
         title: "A module and a receiver check each other's certificates",
-        text: "Before a conditional-access module passes a programme to a receiver, the two exchange certificates and each verifies the other's signature. The certificates carry RSA signatures made with 2048-bit keys.",
+        text: "Before a conditional-access module passes a program to a receiver, the two exchange certificates and each verifies the other's signature. The certificates carry RSA signatures made with 2048-bit keys.",
         image: 'broadcast_ca-normal.webp',
       },
       {
@@ -2137,7 +2137,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'The pirate receiver is on no revocation list',
-        text: 'A module checks each Host ID against a revocation list. A pirate receiver with a new ID is not listed, so it gets the programme. The operator can revoke the whole brand instead, but that also cuts off every genuine receiver of that brand.',
+        text: 'A module checks each Host ID against a revocation list. A pirate receiver with a new ID is not listed, so it gets the program. The operator can revoke the whole brand instead, but that also cuts off every genuine receiver of that brand.',
         image: 'broadcast_ca-impact.webp',
       },
       {

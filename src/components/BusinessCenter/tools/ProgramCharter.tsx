@@ -663,7 +663,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
             work, system counts, supplier pricing, staffing, delivery schedule and stated
             assumptions. Explain what is included, what remains uncertain and when the estimate will
             be reviewed. The sample budget fields are editable teaching inputs, not observed
-            programme spending or a supplier quote.
+            program spending or a supplier quote.
           </p>
         </div>
       </section>

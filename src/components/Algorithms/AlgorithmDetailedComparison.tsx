@@ -54,7 +54,7 @@ import { SpacedMissingAwareText } from './MissingValueCue'
  * a reader comparing two rows with the same value deserves to know why.
  */
 const RAM_CAVEAT =
-  'Coarse family-level estimates from the algorithm catalogue, not measured per parameter set — ' +
+  'Coarse family-level estimates from the algorithm catalog, not measured per parameter set — ' +
   'some parameter sets within a family share a single figure. They carry no sign/verify ' +
   'qualifier, and for lattice signatures those differ by roughly an order of magnitude. ' +
   'Measure on your own target before sizing hardware.'
@@ -546,14 +546,14 @@ function BrowseTable({
       info={
         <>
           <strong>How to compare responsibly.</strong> Start with function and security level, then
-          compare serialized sizes and protocol fit. Catalogue performance text is historical and
+          compare serialized sizes and protocol fit. Catalog performance text is historical and
           heterogeneous; it is not a fair ranking. Use a shared-harness dataset or measure the exact
           operation and implementation on your target. <strong>RAM figures are approximate.</strong>{' '}
           {RAM_CAVEAT} All filters apply to both views.
         </>
       }
       dataAttrs={{ 'data-workshop-target': 'section-algorithm-detailed' }}
-      caption="Algorithm catalogue: sizes, security level and maturity for the rows matching the current filters"
+      caption="Algorithm catalog: sizes, security level and maturity for the rows matching the current filters"
       columns={columns}
       rows={sorted}
       getTag={algorithmTag}

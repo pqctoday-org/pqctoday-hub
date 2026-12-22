@@ -53,7 +53,7 @@ export const START_BRANCHES: readonly StartBranch[] = [
     id: 'inventory-no-priorities',
     question: 'Have an inventory, but no risk priorities',
     rationale:
-      'You are at Risk Scoring. Produce a prioritised, two-track backlog from your inventory.',
+      'You are at Risk Scoring. Produce a prioritized, two-track backlog from your inventory.',
     to: '/learn/pqc-risk-management',
     cta: 'Start: PQC Risk Management',
     phase: 'p3',

@@ -644,7 +644,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
               {
                 id: 'vendor-commitment',
                 title: 'Supplier commitment',
-                summary: 'Whether the vendors in the catalogue have committed',
+                summary: 'Whether the vendors in the catalog have committed',
                 content: <VendorCommitmentPanel />,
               },
             ]
@@ -654,7 +654,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
               {
                 id: 'claims-and-evidence',
                 title: 'Claims and evidence',
-                summary: 'What the catalogue claims and what backs each claim',
+                summary: 'What the catalog claims and what backs each claim',
                 content: <ClaimsAndEvidencePanel />,
               },
             ]

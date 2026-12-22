@@ -22,7 +22,7 @@ const TONE: Record<FipsState, string> = {
 }
 
 const LIMITED_CERT_TEXT =
-  'At least one active FIPS 140-3 certificate does not cover the catalogue release or the whole product; see the certificate details for what each covers.'
+  'At least one active FIPS 140-3 certificate does not cover the catalog release or the whole product; see the certificate details for what each covers.'
 
 const BOUNDARY_TEXT = {
   yes: 'PQC algorithms are inside the validated module boundary.',

@@ -180,7 +180,7 @@ export function PqcCertificationTrendChart({
               aria-pressed={view === v}
               onClick={() => setView(v)}
             >
-              {v === 'products' ? 'Catalogue products' : 'NIST listings'}
+              {v === 'products' ? 'Catalog products' : 'NIST listings'}
             </RoleButton>
           ))}
         </div>
@@ -203,7 +203,7 @@ export function PqcCertificationTrendChart({
       <p className="mb-2 type-small text-muted-foreground">
         {view === 'products' ? (
           <>
-            Catalogue evidence scope: catalogue products, their certification cross-references and
+            Catalog evidence scope: catalog products, their certification cross-references and
             matched in-process listings. The surrounding current/historical record filter does not
             restrict this product evidence set. Open the underlying evidence to check the specific
             module and configuration scope.
@@ -275,7 +275,7 @@ export function PqcCertificationTrendChart({
       <p className="mt-1.5 type-small text-muted-foreground" data-testid="fips-stage-note">
         {view === 'products' ? (
           <>
-            How many of the {productTimeline?.universe.toLocaleString() ?? '…'} catalogue products
+            How many of the {productTimeline?.universe.toLocaleString() ?? '…'} catalog products
             that ship PQC had reached each stage that month; the rest have no PQC validation yet —
             dated from the product&apos;s own first PQC CAVP validation, NIST listing and
             PQC-covering certificate. A CAVP validation is the prerequisite for FIPS 140-3, not a

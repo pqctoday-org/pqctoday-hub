@@ -119,7 +119,7 @@ export function MeasureStatus({
   )
 }
 
-/** A saved document of the right type that belongs to a different organisation
+/** A saved document of the right type that belongs to a different organization
  *  profile (size, country, sector) — e.g. one made while the sample was loaded. */
 export function OtherWorldNote({ compact = false }: { compact?: boolean }) {
   return (
@@ -130,9 +130,9 @@ export function OtherWorldNote({ compact = false }: { compact?: boolean }) {
         compact ? 'mt-2 type-small' : 'mb-3 text-xs'
       }`}
     >
-      A document of this type is already saved, but for a different organisation profile (for
-      example the sample organisation, including documents the guided run saved), so it does not
-      count for this run. Save it again here for this organisation.
+      A document of this type is already saved, but for a different organization profile (for
+      example the sample organization, including documents the guided run saved), so it does not
+      count for this run. Save it again here for this organization.
     </p>
   )
 }

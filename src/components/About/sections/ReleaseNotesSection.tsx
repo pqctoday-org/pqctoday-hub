@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { motion } from 'framer-motion'
 import { Link } from 'react-router'
 import { FileText, ChevronRight } from 'lucide-react'
 import { getCurrentVersion } from '@/store/useVersionStore'
@@ -10,11 +9,7 @@ export function ReleaseNotesSection() {
   const version = getCurrentVersion()
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="glass-panel p-4 md:p-6"
-    >
+    <div className="glass-panel p-4 md:p-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2 md:p-0 rounded-full bg-primary/10 md:bg-transparent text-primary shrink-0">
@@ -41,6 +36,6 @@ export function ReleaseNotesSection() {
           </Link>
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }

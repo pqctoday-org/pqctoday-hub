@@ -87,7 +87,7 @@ export const CLOUD_MATRIX_SAMPLE: ArtifactFormData = {
 }
 
 export const BOARD_SAMPLE_SUMMARY =
-  'Fictional learning example. The initial mandate funds discovery and planning; the programme proposal follows inventory, risk analysis and option comparison. These are proposed decisions, not approvals already obtained.'
+  'Fictional learning example. The initial mandate funds discovery and planning; the program proposal follows inventory, risk analysis and option comparison. These are proposed decisions, not approvals already obtained.'
 export const BOARD_SAMPLE_SCOPE =
   'use the customer portal, records archiving and retrieval service, and software signing service to explain different confidentiality and trust requirements. Identify which services can pilot and which depend on legacy or supplier changes. Record unknowns rather than assuming estate-wide readiness.'
 export const BOARD_PITCH_SAMPLE: ArtifactFormData = {

@@ -143,7 +143,7 @@ describe("ReportSummary (the mockup's four blocks)", () => {
 
   it('a fast-track report says what the full assessment adds: no backlog yet, with a way to finish', () => {
     renderSummary()
-    const backlog = within(screen.getByRole('region', { name: 'Prioritised backlog' }))
+    const backlog = within(screen.getByRole('region', { name: 'Prioritized backlog' }))
     expect(backlog.getByText('No backlog yet.')).toBeInTheDocument()
     expect(backlog.getByRole('link', { name: 'Finish the assessment' })).toHaveAttribute(
       'href',
@@ -153,7 +153,7 @@ describe("ReportSummary (the mockup's four blocks)", () => {
 
   it('a full report has no backlog box, and a shared one no link to finish', () => {
     renderSummary(result({ assessmentProfile: profile({ mode: 'comprehensive' }) }))
-    expect(screen.queryByRole('region', { name: 'Prioritised backlog' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Prioritized backlog' })).not.toBeInTheDocument()
   })
 
   it("a shared fast-track report shows the box without a link to finish someone else's assessment", () => {

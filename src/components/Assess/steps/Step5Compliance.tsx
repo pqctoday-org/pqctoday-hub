@@ -230,7 +230,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
       {complianceUnknown && (
         <p className="type-small text-muted-foreground italic">
           The framework selections above use assumptions from your current profile. These
-          assumptions can affect the modelled score and recommendations; they do not establish which
+          assumptions can affect the modeled score and recommendations; they do not establish which
           obligations apply to an organization. Review the selections and their sources.
         </p>
       )}
@@ -368,7 +368,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
                   <Link to="/compliance" className="text-primary hover:underline">
                     Compliance page
                   </Link>{' '}
-                  to search the full catalogue.
+                  to search the full catalog.
                 </p>
               )}
               {contextSuggestions.length > 0 && (

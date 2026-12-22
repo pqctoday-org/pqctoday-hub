@@ -70,7 +70,7 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
         'Agreement means the missing systems cannot materially affect the budget',
       ],
       answer: 0,
-      why: 'Method spread describes disagreement conditional on the chosen inputs, not all uncertainty. A shared incomplete inventory can make both estimates wrong in the same direction: their errors are correlated. Correct that inventory, rerun the estimates, vary uncertain assumptions and examine costs the models omit. The Monte Carlo P10–P90 band is conditional on its selected inputs and sampling assumptions; it is not by itself a calibrated confidence interval for the actual programme cost. Reconcile method differences separately from common-input and unmodeled uncertainty.',
+      why: 'Method spread describes disagreement conditional on the chosen inputs, not all uncertainty. A shared incomplete inventory can make both estimates wrong in the same direction: their errors are correlated. Correct that inventory, rerun the estimates, vary uncertain assumptions and examine costs the models omit. The Monte Carlo P10–P90 band is conditional on its selected inputs and sampling assumptions; it is not by itself a calibrated confidence interval for the actual program cost. Reconcile method differences separately from common-input and unmodeled uncertainty.',
     },
   ],
   'crqc-scenario': [
@@ -108,7 +108,7 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
         'In the risk register as a new row',
       ],
       answer: 0,
-      why: 'The heatmap visualises the register; the treatment and its rationale become the plan, and the priority order is where you argue sequence.',
+      why: 'The heatmap visualizes the register; the treatment and its rationale become the plan, and the priority order is where you argue sequence.',
     },
   ],
   'compliance-checklist': [
@@ -117,7 +117,7 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
         "Add a framework from 'Add frameworks to this checklist' (or star one on the Compliance page). What does each framework gain here?",
       options: [
         'Its own checklist with a deadline, an owner and evidence items',
-        'A colour',
+        'A color',
         'A link to the FAQ',
       ],
       answer: 0,
@@ -220,14 +220,14 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
   ],
   'supply-chain-matrix': [
     {
-      prompt: 'Which products does the tool say are the programme rather than logistics?',
+      prompt: 'Which products does the tool say are the program rather than logistics?',
       options: [
         'The suppliers you cannot replace inside your own deadline',
         'Every product with a CVE',
         'The cheapest to replace',
       ],
       answer: 0,
-      why: 'The matrix maps migration gap against impact from catalogue data; the high-gap, high-impact, hard-to-replace corner is where the deadline risk sits.',
+      why: 'The matrix maps migration gap against impact from catalog data; the high-gap, high-impact, hard-to-replace corner is where the deadline risk sits.',
     },
   ],
   'roadmap-builder': [
@@ -254,14 +254,14 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
   'kpi-tracker': [
     {
       prompt:
-        'Select your products in Migrate, then open the KPI Tracker. Which measures can it prefill from the catalogue?',
+        'Select your products in Migrate, then open the KPI Tracker. Which measures can it prefill from the catalog?',
       options: [
         'Vendor and FIPS measures for the products you selected',
         'Compliance gaps closed',
         'Pace-to-Deadline',
       ],
       answer: 0,
-      why: 'Only vendor and FIPS measures use the catalogue, and only for products you select. Progress, compliance closure and pace are values you enter, and missing values stay unscored. A start year is planning context, not a measurement.',
+      why: 'Only vendor and FIPS measures use the catalog, and only for products you select. Progress, compliance closure and pace are values you enter, and missing values stay unscored. A start year is planning context, not a measurement.',
     },
     {
       prompt:
@@ -272,7 +272,7 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
         'It stays identical because sample values ignore persona weights',
       ],
       answer: 0,
-      why: 'Loading the sample baseline fills the manual KPIs with fictional values labelled Hub sample baseline value (crossing the 70% scored-weight coverage threshold), and switching the lens re-weights those same values.',
+      why: 'Loading the sample baseline fills the manual KPIs with fictional values labeled Hub sample baseline value (crossing the 70% scored-weight coverage threshold), and switching the lens re-weights those same values.',
     },
   ],
   'deployment-playbook': [
@@ -334,7 +334,7 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
   'crypto-architecture-diagram': [
     {
       prompt:
-        'Add an app, a library, an HSM and a CA with dependencies. What does the artefact store?',
+        'Add an app, a library, an HSM and a CA with dependencies. What does the artifact store?',
       options: [
         'Both the structured table and the Mermaid diagram',
         'Only the picture',
@@ -407,7 +407,7 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
       prompt: 'Which gate does a signed charter close?',
       options: ['G0: charter, budget and QRPM approved', 'G3', 'G6'],
       answer: 0,
-      why: 'Phase 0 ends when the sponsor signs, the steering committee is seated, the programme manager is appointed and the multi-year budget is committed.',
+      why: 'Phase 0 ends when the sponsor signs, the steering committee is seated, the program manager is appointed and the multi-year budget is committed.',
     },
   ],
   'initial-scoping': [
@@ -455,7 +455,7 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
         'Cloud assets only',
       ],
       answer: 0,
-      why: 'PQC work rides funded refresh programmes where it can; an asset whose cycle misses the deadline cannot, so it needs its own budget line.',
+      why: 'PQC work rides funded refresh programs where it can; an asset whose cycle misses the deadline cannot, so it needs its own budget line.',
     },
   ],
   'accelerated-execution-profile': [

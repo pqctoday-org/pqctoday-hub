@@ -13,7 +13,7 @@ export const BREACH_SCENARIO_READER_METHOD = {
 } as const
 
 export const BREACH_SCENARIO_EARLY_ACTION =
-  'Compare conditional avoided-loss estimates with initial migration work and recurring testing, operation and refresh costs. This model does not establish realized annual cash savings or that a programme pays for itself. Earlier action does not retroactively protect ciphertext already harvested.'
+  'Compare conditional avoided-loss estimates with initial migration work and recurring testing, operation and refresh costs. This model does not establish realized annual cash savings or that a program pays for itself. Earlier action does not retroactively protect ciphertext already harvested.'
 
 export function breachScenarioMethodMarkdown(): string {
   return `## Assumptions and calculation method\n\n${Object.values(BREACH_SCENARIO_READER_METHOD)

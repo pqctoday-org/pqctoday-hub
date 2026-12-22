@@ -43,28 +43,28 @@ describe('FipsStatusBadge certificate coverage line', () => {
   it('adds one line when an active FIPS 140-3 certificate covers an earlier release', () => {
     const { container } = withCerts([cert({ certRelationship: 'earlier_release' })])
     const title = (container.firstChild as HTMLElement).getAttribute('title') ?? ''
-    expect(title).toMatch(/does not cover the catalogue release or the whole product/)
-    expect(title.match(/does not cover the catalogue release/g)).toHaveLength(1)
+    expect(title).toMatch(/does not cover the catalog release or the whole product/)
+    expect(title.match(/does not cover the catalog release/g)).toHaveLength(1)
   })
 
   it.each(['platform_specific', 'module_of_product'] as const)('adds the line for %s', (rel) => {
     const { container } = withCerts([cert({ certRelationship: rel })])
     expect((container.firstChild as HTMLElement).getAttribute('title')).toMatch(
-      /does not cover the catalogue release/
+      /does not cover the catalog release/
     )
   })
 
   it('adds nothing for a same-release certificate', () => {
     const { container } = withCerts([cert({ certRelationship: 'same_release' })])
     expect((container.firstChild as HTMLElement).getAttribute('title')).not.toMatch(
-      /does not cover the catalogue release/
+      /does not cover the catalog release/
     )
   })
 
   it('adds nothing when no relationship is recorded', () => {
     const { container } = withCerts([cert({})])
     expect((container.firstChild as HTMLElement).getAttribute('title')).not.toMatch(
-      /does not cover the catalogue release/
+      /does not cover the catalog release/
     )
     expect(screen.getByText(/FIPS/)).toBeInTheDocument()
   })
@@ -74,7 +74,7 @@ describe('FipsStatusBadge certificate coverage line', () => {
       cert({ certType: 'Common Criteria', certId: 'CC-1', certRelationship: 'earlier_release' }),
     ])
     expect((container.firstChild as HTMLElement).getAttribute('title')).not.toMatch(
-      /does not cover the catalogue release/
+      /does not cover the catalog release/
     )
   })
 })

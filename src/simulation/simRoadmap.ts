@@ -38,7 +38,7 @@ export interface SimRoadmapInput {
 export function serializeSimRoadmap(r: SimRoadmapInput): string {
   const lines: string[] = []
   lines.push('# PQC Migration Roadmap (draft — from the Simulation)')
-  lines.push(`**Organisation:** ${r.sector} · ${r.size} · ${r.country} — **mode:** ${r.difficulty}`)
+  lines.push(`**Organization:** ${r.sector} · ${r.size} · ${r.country} — **mode:** ${r.difficulty}`)
   lines.push(
     `**Progress:** ${r.clearedCount}/${r.totalPhases} phases cleared · readiness ${r.readinessPct}%`
   )

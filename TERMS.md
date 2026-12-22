@@ -7,11 +7,11 @@
 
 These Terms of Service ("Terms") apply to your use of the PQC Today website at [www.pqctoday.com](https://www.pqctoday.com/) (the "Platform"). If you do not agree to these Terms, do not use the website.
 
-The source code in the Platform's GitHub repositories is not governed by these Terms. Your rights to use, copy, modify and distribute it come from its licence (section 2), and these Terms add no conditions to it.
+The source code in the Platform's GitHub repositories is not governed by these Terms. Your rights to use, copy, modify and distribute it come from its license (section 2), and these Terms add no conditions to it.
 
 ## 2. License
 
-The Platform's source code is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)**, with a commercial licence on request; see [COPYRIGHT.md](./COPYRIGHT.md). The full license text is available in the [LICENSE](./LICENSE) file. Nothing in these Terms restricts rights granted under the AGPL-3.0.
+The Platform's source code is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)**, with a commercial license on request; see [COPYRIGHT.md](./COPYRIGHT.md). The full license text is available in the [LICENSE](./LICENSE) file. Nothing in these Terms restricts rights granted under the AGPL-3.0.
 
 ## 3. Educational Purpose and Cryptographic Disclaimer
 
@@ -27,7 +27,7 @@ In short: this is a demo, not a certified crypto library — never use keys it g
 
 ## 4. Export Compliance and Sanctions
 
-Encryption export controls depend on the item, its distribution and the parties and destinations involved. An open-source licence and export authorization are separate questions.
+Encryption export controls depend on the item, its distribution and the parties and destinations involved. An open-source license and export authorization are separate questions.
 
 ### 4.1 Classification and public availability
 
@@ -39,7 +39,7 @@ The Platform includes real cryptographic software. Encryption software may fall 
 
 ### 4.3 Your responsibility for export and sanctions law
 
-Users are responsible for the laws applicable to their activities. Check current item, destination, end-use and restricted-party rules with [BIS](https://www.bis.gov/) and the [OFAC sanctions programs](https://ofac.treasury.gov/sanctions-programs-and-country-information). Comprehensive US sanctions on Syria ended effective July 1, 2025; targeted restrictions can still apply. See [OFAC’s current Syria-related program information](https://ofac.treasury.gov/sanctions-programs-and-country-information/paarss). This section is a notice about the law, not a condition of the software licence.
+Users are responsible for the laws applicable to their activities. Check current item, destination, end-use and restricted-party rules with [BIS](https://www.bis.gov/) and the [OFAC sanctions programs](https://ofac.treasury.gov/sanctions-programs-and-country-information). Comprehensive US sanctions on Syria ended effective July 1, 2025; targeted restrictions can still apply. See [OFAC’s current Syria-related program information](https://ofac.treasury.gov/sanctions-programs-and-country-information/paarss). This section is a notice about the law, not a condition of the software license.
 
 ## 5. Acceptable Use
 
@@ -78,7 +78,7 @@ The Platform is not affiliated with, endorsed by, or sponsored by any of these o
 
 ## 9. Intellectual Property
 
-- The Platform's source code is licensed under AGPL-3.0-only (see COPYRIGHT.md for the third-party parts that keep their own licences).
+- The Platform's source code is licensed under AGPL-3.0-only (see COPYRIGHT.md for the third-party parts that keep their own licenses).
 - Original educational content, data compilations, and visualizations are copyright of the PQC Today maintainers.
 - Third-party standards, specifications, and documents referenced by the Platform are subject to their respective licenses and copyright terms.
 

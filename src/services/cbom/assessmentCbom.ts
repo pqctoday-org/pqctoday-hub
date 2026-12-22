@@ -116,7 +116,7 @@ export function buildAssessmentCbom(
     'bom-ref': cbomBomRef('migrate-product', `migrate:${encodeURIComponent(p.softwareName)}`),
     name: p.softwareName,
     description:
-      'Selected from /migrate catalogue; deployment, version and configuration in your environment are not verified by this record.',
+      'Selected from /migrate catalog; deployment, version and configuration in your environment are not verified by this record.',
     properties: [
       { name: 'pqctoday:source', value: 'migrate-selection' },
       ...(p.categoryName ? [{ name: 'pqctoday:category', value: p.categoryName }] : []),

@@ -10,7 +10,7 @@ const CATEGORY_WHY: Record<string, string> = {
   Government:
     'Find people associated with public policy and agency guidance, then read the cited source.',
   Standards:
-    'Find contributors associated with standards work; applicability still depends on your system and programme.',
+    'Find contributors associated with standards work; applicability still depends on your system and program.',
   'Industry Vendor':
     'Explore supplier and implementation perspectives without treating inclusion as a readiness rating.',
   'Industry Adopter':
