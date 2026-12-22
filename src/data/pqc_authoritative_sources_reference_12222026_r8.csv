@@ -180,7 +180,7 @@ oscca-cn,State Cryptography Administration (OSCCA),Government,APAC,http://www.os
 fca,Financial Conduct Authority,Government,EMEA,https://www.fca.org.uk/,FCA Operational Resilience Requirements,No,No,No,No,No,Yes,No,No,2026-06-26,url_authoritative,active,,,financial-conduct-authority
 occ,Office of the Comptroller of the Currency (OCC),Government,Americas,https://www.occ.gov/,OCC Bulletin 2024-23: Cybersecurity Risk Management Related to Post-Quantum Cryptography,No,No,No,No,No,Yes,No,No,2026-06-26,url_authoritative,active,,,office-of-the-comptroller-of-t
 rbi,Reserve Bank of India,Government,APAC,https://www.rbi.org.in/,RBI Cyber Security Framework in Banks,No,No,No,No,No,Yes,No,No,2026-06-26,url_authoritative,active,,,rbi-india
-us-white-house,White House/NSC,Government,Americas,https://bidenwhitehouse.archives.gov/,NSM-10,No,No,No,No,No,Yes,No,No,2026-06-26,url_authoritative,active,,,
+us-white-house,White House/NSC,Government,Americas,https://www.whitehouse.gov/,NSM-10,No,No,No,No,No,Yes,No,No,2026-06-26,url_authoritative,active,,,
 boi-israel,Bank of Israel — Banking Supervision Department,Government,EMEA,https://www.boi.org.il/,BOI Quantum Risk Directive (Directive Letter 202501EN),No,No,No,No,No,Yes,No,No,2026-06-26,url_authoritative,active,,,
 usenix-security,USENIX Security Symposium,Academic,Americas,https://www.usenix.org/conferences/byname/108,Leading peer-reviewed systems-security conference; publishes practical cryptographic-implementation attack research (e.g. Dual EC DRBG backdoor exploitability),No,Yes,No,No,No,No,No,No,2026-07-04,url_authoritative,active,,,
 f5-inc,"F5, Inc.",Industry_Workgroup,Americas,https://www.f5.com/,"Application delivery / security platform vendor, publishes PQC cipher support for BIG-IP",No,No,No,No,No,No,Yes,No,2026-07-07,url_authoritative,active,,,
@@ -848,3 +848,4 @@ sequence-project,SeQUeNCe Project,Vendor,,https://sequence-toolbox.github.io,,No
 libsodium-project,libsodium Project,Vendor,,https://doc.libsodium.org,,No,No,No,No,No,No,No,No,2026-12-22,url_needs_review,,,,
 n-software-inc,/n software Inc.,Vendor,,https://www.nsoftware.com,,No,No,No,No,No,No,No,No,2026-12-22,url_needs_review,,,,
 atsign,Atsign,Vendor,,https://www.atsign.com,,No,No,No,No,No,No,No,No,2026-12-22,url_needs_review,,,,
+canton-foundation,Canton Foundation,Vendor,,https://canton.foundation,,No,No,No,No,No,No,No,No,2026-12-22,url_needs_review,,,,
