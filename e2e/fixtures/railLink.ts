@@ -2,9 +2,10 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
 /**
- * A link in the left rail, opened the way a learner opens it. The rail starts as 68 px of icons,
- * where Workflow, Practice and Reference are single buttons; the "Expand navigation rail" button
- * widens it, and a collapsed group opens from its "Show …" header.
+ * A link in the left rail, opened the way a learner opens it. The rail starts expanded (220 px
+ * with icons and labels) from 1360 px up and auto-compacts to 68 px of icons below 1360 px or
+ * when a side drawer opens; when compact, the "Expand navigation rail" button widens it, and a
+ * collapsed group opens from its "Show …" header.
  */
 export async function railLink(page: Page, name: string | RegExp): Promise<Locator> {
   const rail = page.getByRole('complementary', { name: 'Site navigation rail' })

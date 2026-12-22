@@ -36,7 +36,7 @@ import { ShareButton } from '../ui/ShareButton'
 import { DrawerToggleButton } from './DrawerToggleButton'
 import { TopBarDensityProvider, useTopBarDensityFor } from './topBarDensity'
 import { useDrawerPageStore } from '@/store/useDrawerPageStore'
-import { selectEffectiveRailCompact, useShellChromeStore } from '@/store/useShellChromeStore'
+import { BELOW_EXPANDED_RAIL_QUERY, useShellChromeStore } from '@/store/useShellChromeStore'
 import { useThemeStore } from '@/store/useThemeStore'
 import { useEffectiveTheme } from '@/hooks/useTheme'
 
@@ -191,8 +191,6 @@ const ROW_TREATMENT_CLASS: Record<RailRowTreatment, string> = {
   plain:
     'border-l-[3px] border-l-transparent text-foreground/85 hover:text-foreground hover:bg-muted/50',
 }
-
-const BELOW_EXPANDED_RAIL_QUERY = '(max-width: 1439px)'
 
 function useIsBelowExpandedRailViewport(): boolean {
   const [isBelow, setIsBelow] = React.useState<boolean>(() =>
@@ -697,7 +695,8 @@ export const MainLayout = () => {
       ),
     [selectedPersona]
   )
-  const railCompact = useShellChromeStore(selectEffectiveRailCompact)
+  const storedRailCompact = useShellChromeStore((s) => s.railCompact)
+  const railManualOverride = useShellChromeStore((s) => s.railManualOverride)
   const focusMode = useShellChromeStore((s) => s.focusMode)
   const toggleRailCompact = useShellChromeStore((s) => s.toggleRailCompact)
   const setRailCompact = useShellChromeStore((s) => s.setRailCompact)
@@ -1085,18 +1084,34 @@ export const MainLayout = () => {
     openRecordViewer !== null || new URLSearchParams(location.search).has('open')
 
   // Default the desktop left rail to expanded (220px with icons + labels) at
-  // >=1440px when right-side drawers are closed; auto-collapse to the 68px icon
-  // rail on narrower desktop viewports (1024px..1439px) or whenever the side-
-  // docked Assistant or a RecordViewer detail drawer opens. Manual user clicks
-  // on the rail toggle still override the current auto-compact state.
+  // >=1360px when right-side drawers are closed; auto-collapse to the 68px icon
+  // rail on narrower desktop viewports (1024px..1359px) or whenever the side-
+  // docked Assistant or a RecordViewer detail drawer opens. Computed
+  // synchronously during render so 1024px..1359px screens never flash expanded
+  // on first paint, while persisted manual toggle overrides survive reload.
   const isCompactDesktopViewport = !isBelowLg && isBelowExpandedRail
-  const shouldAutoCompactRail =
-    isCompactDesktopViewport ||
-    (isPanelOpen && assistantDockPosition === 'side') ||
-    hasOpenRecordViewer
+  const hasOpenRightDrawer =
+    (isPanelOpen && assistantDockPosition === 'side') || hasOpenRecordViewer
+  const shouldAutoCompactRail = isCompactDesktopViewport || hasOpenRightDrawer
+  const railCompact =
+    shouldAutoCompactRail && railManualOverride !== null
+      ? railManualOverride
+      : storedRailCompact || shouldAutoCompactRail
+  const didSyncAutoCompactRef = useRef(false)
+  const prevHasOpenRightDrawerRef = useRef(hasOpenRightDrawer)
   useEffect(() => {
-    setRailAutoCompact(shouldAutoCompactRail)
-  }, [shouldAutoCompactRail, setRailAutoCompact])
+    const isFirstSync = !didSyncAutoCompactRef.current
+    didSyncAutoCompactRef.current = true
+    const drawerJustOpened = !prevHasOpenRightDrawerRef.current && hasOpenRightDrawer
+    prevHasOpenRightDrawerRef.current = hasOpenRightDrawer
+    if (drawerJustOpened) {
+      setRailAutoCompact(shouldAutoCompactRail, { resetOverride: true })
+      return
+    }
+    setRailAutoCompact(shouldAutoCompactRail, {
+      preserveOverride: isFirstSync && shouldAutoCompactRail,
+    })
+  }, [shouldAutoCompactRail, hasOpenRightDrawer, setRailAutoCompact])
 
   const railNavRef = useRef<HTMLElement>(null)
   const [railScrollState, setRailScrollState] = React.useState({
@@ -1623,7 +1638,7 @@ export const MainLayout = () => {
 
               {/* Grouped destinations: Workflow, Practice, Reference */}
               {forYouGroups.map((group) => {
-                const displayPaths = computeGroupDisplayPaths(group, effectiveForYou).filter(
+                const displayPaths = computeGroupDisplayPaths(group).filter(
                   (path) => path !== RAIL_TOP_PATH
                 )
                 const hasPythonSignatureLab =

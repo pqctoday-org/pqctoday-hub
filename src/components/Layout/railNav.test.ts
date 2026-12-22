@@ -283,9 +283,9 @@ describe('computeGroupDisplayPaths — Explore stays in Workflow for every role'
       const practice = groups.find((g) => g.id === 'practice')
 
       expect(workflow).toBeDefined()
-      expect(computeGroupDisplayPaths(workflow!, effectiveForYou)[0]).toBe('/explore')
+      expect(computeGroupDisplayPaths(workflow!)[0]).toBe('/explore')
       if (practice) {
-        const practicePaths = computeGroupDisplayPaths(practice, effectiveForYou)
+        const practicePaths = computeGroupDisplayPaths(practice)
         expect(practicePaths).toContain('/business/tools')
         expect(practicePaths).not.toContain('/explore')
       }

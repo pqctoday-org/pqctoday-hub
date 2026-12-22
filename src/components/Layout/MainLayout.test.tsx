@@ -182,7 +182,7 @@ describe('MainLayout top bar: the Assistant drawer and Bookmarks', () => {
 
 describe('MainLayout', () => {
   beforeEach(() => {
-    // Tests below exercise the expanded 220px rail groups & labels; global default is icon-only (68px).
+    // Reset rail chrome state before each test (expanded 220px rail is the >=1360px default).
     useShellChromeStore.setState({
       railCompact: false,
       railAutoCompact: false,
@@ -1071,9 +1071,10 @@ describe('MainLayout', () => {
     )
   })
 
-  describe('Adaptive desktop rail: icons, >=1440px default, auto-collapse, Explore in Workflow, and scroll indicators', () => {
+  describe('Adaptive desktop rail: icons, >=1360px default, auto-collapse, persisted override, Explore in Workflow, and scroll indicators', () => {
     afterEach(() => {
       vi.unstubAllGlobals()
+      localStorage.removeItem('pqc-shell-chrome-v4')
       useRightPanelStore.setState({ isOpen: false, activeTab: 'chat' })
       useShellChromeStore.setState({
         railCompact: false,
@@ -1082,11 +1083,15 @@ describe('MainLayout', () => {
       })
     })
 
-    it('defaults to expanded at >=1440px and migrates persisted v2 compact state to expanded', () => {
+    it('defaults to expanded at >=1360px and migrates persisted v2 compact state to expanded', () => {
       const migrate = useShellChromeStore.persist.getOptions().migrate
       expect(migrate).toBeDefined()
       const migrated = migrate?.({ railCompact: true, assistantDockPreference: 'side' }, 2)
-      expect(migrated).toMatchObject({ railCompact: false, assistantDockPreference: 'side' })
+      expect(migrated).toMatchObject({
+        railCompact: false,
+        railManualOverride: null,
+        assistantDockPreference: 'side',
+      })
 
       renderLayout('/')
       const aside = screen.getByLabelText('Site navigation rail')
@@ -1136,13 +1141,13 @@ describe('MainLayout', () => {
       expect(activeBarLinks[0]).toHaveAttribute('aria-label', 'Migrate view')
     })
 
-    it('auto-collapses on <1440px desktop viewports, honors manual toggle override, and restores expanded at >=1440px', () => {
+    it('auto-collapses synchronously on <1360px desktop viewports without an expanded flash, persists manual override across reload, and restores expanded at >=1360px', async () => {
       const listeners = new Map<string, Set<(e: MediaQueryListEvent) => void>>()
-      let below1440 = true
+      let below1360 = true
       vi.stubGlobal(
         'matchMedia',
         vi.fn((query: string) => {
-          const matches = query === '(max-width: 1439px)' ? below1440 : false
+          const matches = query === '(max-width: 1359px)' ? below1360 : false
           return {
             matches,
             media: query,
@@ -1157,26 +1162,53 @@ describe('MainLayout', () => {
         })
       )
 
-      renderLayout('/')
-      const aside = screen.getByLabelText('Site navigation rail')
+      const { unmount } = renderLayout('/')
+      let aside = screen.getByLabelText('Site navigation rail')
+      // Compact on initial render at <1360px even while store railAutoCompact started false.
       expect(aside).toHaveAttribute('data-rail-compact', 'true')
 
-      // Manual user click overrides auto-compact and expands the rail.
+      // Manual user click overrides auto-compact, expands the rail, and persists to localStorage.
       fireEvent.click(within(aside).getByRole('button', { name: 'Expand navigation rail' }))
       expect(aside).not.toHaveAttribute('data-rail-compact')
+      expect(localStorage.getItem('pqc-shell-chrome-v4')).toContain('"railManualOverride":false')
 
-      // Clicking collapse re-compacts while still <1440px.
+      // Simulate a page reload on the same <1360px screen: reset in-memory railAutoCompact to false
+      // while keeping the persisted railManualOverride: false — mount sync must NOT wipe it.
+      unmount()
+      useShellChromeStore.setState({ railAutoCompact: false })
+      renderLayout('/')
+      aside = screen.getByLabelText('Site navigation rail')
+      expect(aside).not.toHaveAttribute('data-rail-compact')
+      expect(useShellChromeStore.getState().railManualOverride).toBe(false)
+
+      // Clicking collapse re-compacts while still <1360px and persists true.
       fireEvent.click(within(aside).getByRole('button', { name: 'Collapse navigation rail' }))
       expect(aside).toHaveAttribute('data-rail-compact', 'true')
+      expect(localStorage.getItem('pqc-shell-chrome-v4')).toContain('"railManualOverride":true')
 
-      // Widening back to >=1440px clears auto-compact and restores expanded rail.
-      below1440 = false
-      for (const cb of listeners.get('(max-width: 1439px)') ?? []) {
-        cb({ matches: false, media: '(max-width: 1439px)' } as MediaQueryListEvent)
+      // Widening back to >=1360px clears auto-compact and restores expanded rail.
+      below1360 = false
+      for (const cb of listeners.get('(max-width: 1359px)') ?? []) {
+        cb({ matches: false, media: '(max-width: 1359px)' } as MediaQueryListEvent)
       }
-      return waitFor(() => {
+      await waitFor(() => {
         expect(aside).not.toHaveAttribute('data-rail-compact')
       })
+    })
+
+    it('keeps 1360px-1439px laptops (e.g. 1366x768) expanded by default when drawers are closed', () => {
+      vi.stubGlobal(
+        'matchMedia',
+        vi.fn((query: string) => ({
+          matches: false,
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }))
+      )
+      renderLayout('/')
+      const aside = screen.getByLabelText('Site navigation rail')
+      expect(aside).not.toHaveAttribute('data-rail-compact')
     })
 
     it('auto-collapses when a RecordViewer (?open=) or side-docked Assistant opens, and re-expands when closed', async () => {

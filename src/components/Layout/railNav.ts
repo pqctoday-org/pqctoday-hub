@@ -390,11 +390,7 @@ const REFERENCE_DISPLAY_ORDER = [
  * confirmed via a real usage report that mobile's Practice panel was missing
  * Business Tools entirely because of that gap.
  */
-export function computeGroupDisplayPaths(
-  group: Pick<ForYouGroup, 'id' | 'paths'>,
-  forYou: string[] = []
-): string[] {
-  void forYou
+export function computeGroupDisplayPaths(group: Pick<ForYouGroup, 'id' | 'paths'>): string[] {
   if (group.id === 'workflow') {
     return [
       ...WORKFLOW_DISPLAY_ORDER.filter((p) => group.paths.includes(p) || p === '/explore'),
