@@ -37,6 +37,7 @@ import type { Reading } from './engine/engine'
 import { hasCertOrMipCue, queryCertsAndMip } from './engine/certMipReader'
 import { hasCveCue, queryCves } from './engine/cveReader'
 import { queryProductList } from './engine/productListReader'
+import { queryLinks } from './engine/linkReader'
 import { queryWorldAndCity, type WorldCityData } from './engine/worldCityReader'
 
 /**
@@ -496,7 +497,19 @@ export async function answerOnThisThread(
     !keepDirectNameCard && !worldHit && !cveHit && !certMipHit
       ? queryProductList(question, loaded.core, loaded.coreIdSet)
       : null
-  const specialHit = worldHit ?? cveHit ?? certMipHit ?? productListHit
+  // a list, a yes or no, or a side-by-side table read from the links between the Hub's records
+  const questionRead = loaded.answerer.engine.read(question)
+  const linkRead =
+    !worldHit && !cveHit && !certMipHit
+      ? queryLinks(question, loaded.core, questionRead.names, questionRead.filters)
+      : null
+  // one value of one record: the reader that already answers from the record's own field goes first
+  const linkHit = linkRead?.single && raw.direct?.value ? null : linkRead
+  // the catalogue opened at the kind asked about, where the page can filter by it
+  if (linkHit?.field === 'linked_products' && productListHit)
+    linkHit.deepLink = productListHit.deepLink
+  const listHit = linkHit ?? productListHit
+  const specialHit = worldHit ?? cveHit ?? certMipHit ?? listHit
 
   const REVISION_QUERY_RE =
     /\b(?:what\s+changed\s+in|changelog|release\s+notes?|version\s+4\.\d+|v?4\.\d{3})\b/i
@@ -561,8 +574,8 @@ export async function answerOnThisThread(
         id: specialHit.id,
         field: specialHit.field,
         value: specialHit.value,
-        ...(productListHit && specialHit === productListHit
-          ? { comparison: productListHit.comparison }
+        ...(listHit?.comparison && specialHit === listHit
+          ? { comparison: listHit.comparison }
           : {}),
       }
     : suppressDirect
@@ -751,12 +764,13 @@ export async function answerOnThisThread(
     }
   }
   // a list's products: each linked to its own place on the Migrate page, the first few shown and the rest behind "more"
-  const listedRows: AssistantRow[] = productListHit
-    ? productListHit.moreRows.flatMap((m) => {
-        const rawRow = loaded.rowOf(m.id, clip(m.extract))
-        return rawRow ? [toRow(rawRow, loaded)] : []
-      })
-    : []
+  const listedRows: AssistantRow[] =
+    listHit && specialHit === listHit
+      ? listHit.moreRows.flatMap((m) => {
+          const rawRow = loaded.rowOf(m.id, clip(m.extract))
+          return rawRow ? [toRow(rawRow, loaded)] : []
+        })
+      : []
   const base = {
     question,
     intent,
@@ -767,7 +781,7 @@ export async function answerOnThisThread(
     groups: withListedProducts(
       withSources(had, checkRows, new Set(namedTags), allowKats, priorityLinks),
       listedRows,
-      productListHit?.deepLink ?? ''
+      listHit?.deepLink ?? ''
     ),
     ...(namedTags.length ? { namedTags } : {}),
   }

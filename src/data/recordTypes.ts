@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The single record-type table (UX grammar v2.1, section 2.10, I1). For each of the 46
+ * The single record-type table (UX grammar v2.1, section 2.10, I1). For each of the 50
  * `record.type` values in knowledge-core.json it holds the grammar group, the Assistant tab
  * (`tab`, a TAB_ORDER key), where the record really opens (`route`, from `record.link`: owner
  * decision D9 keeps today's landings), the icon (the rail icon where a rail path exists), the
@@ -204,6 +204,16 @@ export const recordTypes = {
     'ExerciseRow',
     'GraduationCap'
   ), // hands-on module practice exercises: the Tools tab
+  practice: rt(
+    'practice',
+    'learning',
+    'learn',
+    ['/learn/<module>'],
+    'ExerciseRow',
+    'GraduationCap'
+  ), // one exercise of a lesson: the Learn tab
+  worldsite: rt('worldsite', 'timeline', 'pages', ['/world'], 'PageRow', 'Globe'),
+  worldroute: rt('worldroute', 'timeline', 'pages', ['/world'], 'PageRow', 'Globe'),
   event: rt('event', 'timeline', 'timeline', ['/timeline'], 'TimelineEventRow', 'Globe'),
   guidance: rt(
     'guidance',

@@ -53,13 +53,13 @@
       "expect": {
         "state": "direct",
         "intent": "dates",
-        "directTag": "country:eu",
-        "directField": "definition",
+        "directTag": "PAGE:compliance",
+        "directField": "scoped_rules",
         "sourceLabel": "Answer drawn from",
-        "sourceTag": "country:eu",
+        "sourceTag": "PAGE:compliance",
         "firstRow": {
           "group": "Data pages",
-          "tag": "CMP:DORA"
+          "tag": "PAGE:compliance"
         }
       }
     },
