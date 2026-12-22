@@ -37414,6 +37414,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "NoPorts",
+      "refId": "NoPorts",
+      "file": "NoPorts-ae9cf428.html",
+      "sizeBytes": 97892,
+      "content_type": "text/html",
+      "url": "https://www.atsign.com/platform/post-quantum-readiness",
+      "sha256": "0a4035d9fa8fc2514c94acf2a3b9eccf02bfa4a43e525ebd7777cd674aa53f00",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T13:58:35.849509+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
