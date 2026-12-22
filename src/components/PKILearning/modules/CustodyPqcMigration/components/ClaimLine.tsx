@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Link } from 'react-router'
 import { Info } from 'lucide-react'
 import { getStandard } from '@/data/standardsRegistry'
+import { InlineCitationBadge } from '@/components/PKILearning/common/SourcedSection'
 import {
   SOURCE_CLAIMS,
   type ClaimMaturity,
@@ -66,13 +66,14 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boo
           </TagChip>
         ) : null}
       </div>
-      <p className="text-sm text-foreground">{claim.text}</p>
-      <p className="text-xs text-muted-foreground mt-1">
-        Source:{' '}
-        <Link to={std.deepLink} className="text-primary hover:underline">
-          {claim.edition}
-        </Link>
-        , {claim.locator}
+      <p className="type-body leading-relaxed text-foreground">
+        <span>{claim.text}</span>{' '}
+        <InlineCitationBadge
+          sourceId={claim.sourceId}
+          edition={claim.edition}
+          locator={claim.locator}
+          deepLink={std.deepLink}
+        />
       </p>
     </div>
   )
