@@ -11,7 +11,7 @@ import { softwareData, softwareMetadata } from '@/data/migrateData'
 import { threatsData, threatsMetadata } from '@/data/threatsData'
 import { leadersData, leadersMetadata } from '@/data/leadersData'
 import { quizQuestions } from '@/data/quizDataLoader'
-import { authoritativeSources, sourcesMetadata } from '@/data/authoritativeSourcesData'
+import { trustedSources, sourcesMetadata } from '@/data/trustedSourcesData'
 import { patentsData, patentsMetadata } from '@/data/patentsData'
 import { loadPQCAlgorithmsData } from '@/data/pqcAlgorithmsData'
 import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
@@ -96,7 +96,7 @@ export function DataFoundationSection() {
       threats: threatsData.length,
       leaders: leadersData.length,
       quiz: quizQuestions.length,
-      sources: authoritativeSources.length,
+      sources: trustedSources.length,
       modules: MODULE_COUNT,
       patents: patentsData.length,
       vendors: vendors.length,

@@ -7,7 +7,7 @@
  */
 import { create } from 'zustand'
 import type { PageId } from '@/data/userManualData'
-import type { ViewType } from '@/data/authoritativeSourcesData'
+import type { ViewType } from '@/data/trustedSourcesData'
 
 interface DrawerPageState {
   guidePageId: PageId | null

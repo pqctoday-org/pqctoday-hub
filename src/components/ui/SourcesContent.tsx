@@ -1,22 +1,53 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react'
 import { ExternalLink } from 'lucide-react'
-import {
-  getSourcesForView,
-  type ViewType,
-  type AuthoritativeSource,
-} from '../../data/authoritativeSourcesData'
+import { getSourcesForView, type ViewType, type TrustedSource } from '@/data/trustedSourcesData'
 import { CategoryBadge } from './category-badge'
 
-const regionToBadgeCategory: Record<
-  AuthoritativeSource['region'],
-  'americas' | 'emea' | 'apac' | 'global'
-> = {
-  Americas: 'americas',
-  EMEA: 'emea',
-  APAC: 'apac',
-  Global: 'global',
+const SOURCE_TYPE_ORDER: readonly TrustedSource['sourceType'][] = [
+  'Government',
+  'Standards_Body',
+  'Academic',
+  'Industry_Workgroup',
+  'Industry_Analyst',
+  'Open_Source_Project',
+  'Vendor',
+]
+
+const SOURCE_TYPE_LABELS = new Map<string, string>([
+  ['Government', 'Government'],
+  ['Standards_Body', 'Standards Body'],
+  ['Industry_Workgroup', 'Industry Workgroup'],
+  ['Academic', 'Academic'],
+  ['Industry_Analyst', 'Industry Analyst'],
+  ['Vendor', 'Vendor'],
+  ['Open_Source_Project', 'Open Source Project'],
+])
+
+function formatSourceTypeHeading(sourceType: string): string {
+  return SOURCE_TYPE_LABELS.get(sourceType) ?? sourceType.replace(/_/g, ' ')
 }
+
+const REGION_TO_BADGE_CATEGORY = new Map<string, 'americas' | 'emea' | 'apac' | 'global'>([
+  ['Americas', 'americas'],
+  ['North_America', 'americas'],
+  ['US', 'americas'],
+  ['United States', 'americas'],
+  ['EMEA', 'emea'],
+  ['Europe', 'emea'],
+  ['European Union', 'emea'],
+  ['Switzerland', 'emea'],
+  ['United Arab Emirates', 'emea'],
+  ['Africa', 'emea'],
+  ['APAC', 'apac'],
+  ['Asia-Pacific', 'apac'],
+  ['Asia', 'apac'],
+  ['Japan', 'apac'],
+  ['China', 'apac'],
+  ['Hong Kong', 'apac'],
+  ['China; Hong Kong', 'apac'],
+  ['Global', 'global'],
+])
 
 /**
  * The authoritative sources a page lists, grouped by type, with the data file the page is built from.
@@ -34,16 +65,18 @@ export const SourcesContent = ({
 
   // Group sources by type
   const groupedSources = useMemo(() => {
-    const groups: Record<string, AuthoritativeSource[]> = {
-      Government: [],
-      Academic: [],
-      'Industry Workgroup': [],
-    }
+    const groups = new Map<string, TrustedSource[]>(
+      SOURCE_TYPE_ORDER.map((type) => [type, [] as TrustedSource[]])
+    )
     sources.forEach((source) => {
-      if (!groups[source.sourceType]) groups[source.sourceType] = []
-      groups[source.sourceType].push(source)
+      const existing = groups.get(source.sourceType)
+      if (existing) {
+        existing.push(source)
+      } else {
+        groups.set(source.sourceType, [source])
+      }
     })
-    return groups
+    return Array.from(groups.entries())
   }, [sources])
 
   return (
@@ -57,16 +90,16 @@ export const SourcesContent = ({
 
       {/* Sources grouped by type */}
       <div className="space-y-6">
-        {Object.entries(groupedSources).map(([type, typeSources]) => {
+        {groupedSources.map(([type, typeSources]) => {
           if (typeSources.length === 0) return null
 
           return (
             <div key={type}>
-              <h3 className="type-block-title mb-3">{type}</h3>
+              <h3 className="type-block-title mb-3">{formatSourceTypeHeading(type)}</h3>
               <div className="grid gap-3">
-                {typeSources.map((source, idx) => (
+                {typeSources.map((source) => (
                   <div
-                    key={idx}
+                    key={source.sourceId}
                     className="glass-panel p-4 hover:border-primary/30 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -88,10 +121,12 @@ export const SourcesContent = ({
                         <p className="text-sm text-muted-foreground mt-1">{source.description}</p>
                       </div>
                       <div className="flex flex-col items-end gap-2">
-                        <CategoryBadge
-                          category={regionToBadgeCategory[source.region]}
-                          label={source.region}
-                        />
+                        {source.region && (
+                          <CategoryBadge
+                            category={REGION_TO_BADGE_CATEGORY.get(source.region) ?? 'global'}
+                            label={source.region.replace(/_/g, ' ')}
+                          />
+                        )}
                         <span className="text-xs text-muted-foreground whitespace-nowrap">
                           Verified: {source.lastVerifiedDate}
                         </span>
