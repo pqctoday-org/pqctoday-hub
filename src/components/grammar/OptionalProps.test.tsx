@@ -363,7 +363,7 @@ describe('CheckYourself', () => {
     fireEvent.click(screen.getByRole('button', { name: 'See results' }))
     expect(onFinish).toHaveBeenCalled()
   })
-  it('renders monochrome-distinguishable ✓ Correct and ✗ Incorrect badges and transfers focus on Next question', () => {
+  it('renders monochrome-distinguishable ✓ Correct and ✗ Incorrect badges, announces wrong picks, and transfers focus on Check answer and Next question', () => {
     const second: CheckQuestion = {
       id: 'q-next',
       prompt: 'Second question prompt?',
@@ -394,17 +394,30 @@ describe('CheckYourself', () => {
     }
     render(<ControlledQuiz />)
     const wrongRadio = screen.getByRole('radio', { name: 'B' })
+    const rightRadio = screen.getByRole('radio', { name: 'A' })
     fireEvent.click(wrongRadio)
     fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
 
-    expect(wrongRadio).toHaveAttribute('aria-invalid', 'true')
+    // Do not place unsupported aria-invalid on role="radio"; expose accessible descriptions + live status instead.
+    expect(wrongRadio).not.toHaveAttribute('aria-invalid')
+    expect(wrongRadio).toHaveAccessibleDescription('Selected, incorrect answer')
+    expect(rightRadio).toHaveAccessibleDescription('Correct answer')
     expect(screen.getByText('✓ Correct')).toBeInTheDocument()
     expect(screen.getByText('✗ Incorrect')).toBeInTheDocument()
 
+    const status = screen.getByRole('status')
+    expect(status).toHaveTextContent('Not quite. Because. You selected B; correct answer: A.')
+    // Focus transfers cleanly to feedback banner after "Check answer" unmounts (never drops to document.body).
+    expect(document.body).not.toHaveFocus()
+    expect(status).toHaveFocus()
+
     fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
     expect(screen.getByText('Question 2 of 2')).toBeInTheDocument()
-    expect(document.activeElement).toHaveAttribute('data-question-focus')
-    expect(document.activeElement).toHaveTextContent('Second question prompt?')
+    expect(document.body).not.toHaveFocus()
+    const nextHeader = screen.getByTestId('check-question-header')
+    expect(nextHeader).toHaveAttribute('data-question-focus')
+    expect(nextHeader).toHaveTextContent('Second question prompt?')
+    expect(nextHeader).toHaveFocus()
   })
 })
 

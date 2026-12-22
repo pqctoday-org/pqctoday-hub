@@ -152,7 +152,7 @@ describe('Glossary ranking, CSWP.39 matching, and duplicate acronym suppression'
     expect(lweHeadings[0]).toHaveTextContent('Learning With Errors')
     expect(screen.getAllByText('In plain English:')[0]).toBeVisible()
     expect(
-      screen.getByText(/Imagine trying to pinpoint a secret coordinate from hundreds/)
+      screen.getByText(/secret vector is multiplied by public random numbers modulo a prime/)
     ).toBeVisible()
 
     search('Module-LWE')

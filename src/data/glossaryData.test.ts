@@ -185,7 +185,7 @@ describe('glossary quality guards (duplicates, editorial meta-text, retired alia
     })
   })
 
-  it('includes two-sentence plain-English math intuition on core PQC math glossary entries (P2-3)', async () => {
+  it('includes cryptographically accurate two-sentence plain-English math intuition on core PQC math glossary entries (P2-3)', async () => {
     const mathIds = [
       'learning-with-errors',
       'module-lwe',
@@ -193,6 +193,9 @@ describe('glossary quality guards (duplicates, editorial meta-text, retired alia
       'hash-based-signatures',
       'code-based-cryptography',
       'lattice-based-cryptography',
+      'isogeny-based-cryptography',
+      'ntru-lattice',
+      'multivariate-cryptography',
     ]
     for (const id of mathIds) {
       const term = await loadGlossaryTermById(id)
@@ -203,5 +206,21 @@ describe('glossary quality guards (duplicates, editorial meta-text, retired alia
         .filter((s) => s.trim().length > 0)
       expect(sentences.length, `${id} should provide concise 2-sentence intuition`).toBe(2)
     }
+
+    const lattice = await loadGlossaryTermById('lattice-based-cryptography')
+    expect(lattice?.plainIntuition).toMatch(/short secret vector/)
+    expect(lattice?.plainIntuition).not.toMatch(/perpendicular steps|good basis/i)
+
+    const sis = await loadGlossaryTermById('short-integer-solution')
+    expect(sis?.plainIntuition).toMatch(/needs no hidden trapdoor/i)
+    expect(sis?.plainIntuition).not.toMatch(/without a secret short basis/i)
+
+    const code = await loadGlossaryTermById('code-based-cryptography')
+    expect(code?.plainIntuition).toMatch(/Classic McEliece.*Goppa/)
+    expect(code?.plainIntuition).toMatch(/HQC.*quasi-cyclic/)
+
+    const isogeny = await loadGlossaryTermById('isogeny-based-cryptography')
+    expect(isogeny?.plainIntuition).toMatch(/SIKE.*broken classically/i)
+    expect(isogeny?.plainIntuition).not.toMatch(/resists known quantum shortcuts/i)
   })
 })

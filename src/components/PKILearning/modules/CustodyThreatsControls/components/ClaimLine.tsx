@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Link } from 'react-router'
 import { Info } from 'lucide-react'
 import { getStandard } from '@/data/standardsRegistry'
+import { InlineCitationBadge } from '@/components/PKILearning/common/SourcedSection'
 import { SOURCE_CLAIMS, type SourceClaimId } from '../data/sourceClaims'
 import { TagChip } from '@/components/grammar'
 
@@ -12,19 +12,20 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
   const claim = SOURCE_CLAIMS[id]
   const std = getStandard(claim.sourceId)
   return (
-    <div className="py-3 first:pt-0 last:pb-0" data-claim={id}>
+    <div className="py-2.5 first:pt-0 last:pb-0" data-claim={id}>
       {chip ? (
         <TagChip className="inline-block px-2 py-0.5 rounded border mb-1 bg-primary/10 text-primary border-primary/30">
           {chip}
         </TagChip>
       ) : null}
-      <p className="text-sm text-foreground">{claim.text}</p>
-      <p className="text-xs text-muted-foreground mt-1">
-        Source:{' '}
-        <Link to={std.deepLink} className="text-primary hover:underline">
-          {claim.edition}
-        </Link>
-        , {claim.locator}
+      <p className="type-body leading-relaxed text-foreground">
+        <span>{claim.text}</span>{' '}
+        <InlineCitationBadge
+          sourceId={claim.sourceId}
+          edition={claim.edition}
+          locator={claim.locator}
+          deepLink={std.deepLink}
+        />
       </p>
     </div>
   )

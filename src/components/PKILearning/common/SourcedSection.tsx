@@ -50,22 +50,32 @@ export const InlineCitationBadge: React.FC<{
   edition: string
   locator: string
   deepLink: string
-}> = ({ sourceId, edition, locator, deepLink }) => {
-  const label = formatInlineCitationLabel(sourceId, edition, locator)
+  footnoteNumber?: number
+}> = ({ sourceId, edition, locator, deepLink, footnoteNumber }) => {
+  const baseLabel = formatInlineCitationLabel(sourceId, edition, locator).trim() || 'Source'
+  const visibleLabel = footnoteNumber !== undefined ? `[${footnoteNumber}] ${baseLabel}` : baseLabel
+  const fullCitation = [edition.trim(), locator.trim()].filter(Boolean).join(', ')
+  const accessibleLabel = fullCitation ? `${visibleLabel} — Source: ${fullCitation}` : visibleLabel
+  const hoverTitle = fullCitation ? `Source: ${fullCitation}` : visibleLabel
+
   return (
     <Link
       to={deepLink}
-      data-citation-badge={sourceId}
-      aria-label={`Source: ${edition}, ${locator}`}
+      data-citation-badge={sourceId || 'source'}
+      aria-label={accessibleLabel}
+      title={hoverTitle}
       className="inline-flex items-center gap-1 rounded-full border border-chip-info-border bg-chip-info-bg px-2 py-0.5 align-baseline type-code font-medium text-chip-info-fg hover:underline"
     >
-      <span>{label}</span>
+      <span>{visibleLabel}</span>
       <span aria-hidden="true">↗</span>
     </Link>
   )
 }
 
-export const SourcedLine: React.FC<{ sentence: SourcedSentence }> = ({ sentence }) => {
+export const SourcedLine: React.FC<{
+  sentence: SourcedSentence
+  footnoteNumber?: number
+}> = ({ sentence, footnoteNumber }) => {
   const std = getStandard(sentence.sourceId)
   return (
     <li className="type-body leading-relaxed text-foreground" data-claim={sentence.id}>
@@ -75,6 +85,7 @@ export const SourcedLine: React.FC<{ sentence: SourcedSentence }> = ({ sentence 
         edition={sentence.edition}
         locator={sentence.locator}
         deepLink={std.deepLink}
+        footnoteNumber={footnoteNumber}
       />
     </li>
   )
@@ -82,10 +93,11 @@ export const SourcedLine: React.FC<{ sentence: SourcedSentence }> = ({ sentence 
 
 /** The body of a lesson section built only from sourced sentences: a lead, then blocks under headings. */
 export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ section }) => {
-  const footnotes = React.useMemo(() => {
-    const seen = new Set<string>()
+  const { footnotes, indexByKey } = React.useMemo(() => {
+    const map = new Map<string, number>()
     const list: {
       key: string
+      number: number
       sourceId: string
       edition: string
       locator: string
@@ -94,10 +106,12 @@ export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ 
     for (const block of section.blocks) {
       for (const s of block.sentences) {
         const key = `${s.sourceId}|${s.edition}|${s.locator}`
-        if (seen.has(key)) continue
-        seen.add(key)
+        if (map.has(key)) continue
+        const number = list.length + 1
+        map.set(key, number)
         list.push({
           key,
+          number,
           sourceId: s.sourceId,
           edition: s.edition,
           locator: s.locator,
@@ -105,7 +119,7 @@ export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ 
         })
       }
     }
-    return list
+    return { footnotes: list, indexByKey: map }
   }, [section.blocks])
 
   return (
@@ -122,7 +136,11 @@ export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ 
           {block.bridge ? <p className="text-sm text-foreground/80">{block.bridge}</p> : null}
           <ul className="space-y-2.5">
             {block.sentences.map((s) => (
-              <SourcedLine key={s.id} sentence={s} />
+              <SourcedLine
+                key={s.id}
+                sentence={s}
+                footnoteNumber={indexByKey.get(`${s.sourceId}|${s.edition}|${s.locator}`)}
+              />
             ))}
           </ul>
         </ReaderSubsection>
@@ -136,7 +154,7 @@ export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ 
         >
           <ol className="mt-1 list-decimal space-y-1 pl-5 type-small text-muted-foreground">
             {footnotes.map((fn) => (
-              <li key={fn.key}>
+              <li key={fn.key} value={fn.number}>
                 <Link to={fn.deepLink} className="text-primary hover:underline">
                   {fn.edition}
                 </Link>
