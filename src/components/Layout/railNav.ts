@@ -159,17 +159,18 @@ export function getRailSections(persona: PersonaId | null): RailSections {
 export type RailRowTreatment = 'featured' | 'marked' | 'active' | 'plain'
 
 /**
- * Which visual treatment a FOR YOU rail row gets. `isActive` only matters for
- * the default case — a "marked" row stays dashed even while active, and
- * executive's '/simulation' row stays "featured" (green) regardless, per the
- * persona-journeys A-grade spec (§3.1 special cases).
+ * Which visual treatment a FOR YOU rail row gets. A "marked" row stays dashed
+ * even while active, while executive's '/simulation' row is 'featured' when
+ * inactive (carrying its Executive Overview tooltip without a competing left
+ * bar) and switches to 'active' when it is the current route so only the
+ * active route displays an active rail bar.
  */
 export function getRowTreatment(
   persona: PersonaId | null,
   path: string,
   isActive: boolean
 ): RailRowTreatment {
-  if (persona === 'executive' && path === '/simulation') return 'featured'
+  if (persona === 'executive' && path === '/simulation') return isActive ? 'active' : 'featured'
   // eslint-disable-next-line security/detect-object-injection
   if (persona && PERSONA_MARKED_NAV_PATHS[persona]?.includes(path)) return 'marked'
   return isActive ? 'active' : 'plain'
@@ -391,21 +392,18 @@ const REFERENCE_DISPLAY_ORDER = [
  */
 export function computeGroupDisplayPaths(
   group: Pick<ForYouGroup, 'id' | 'paths'>,
-  forYou: string[]
+  forYou: string[] = []
 ): string[] {
+  void forYou
   if (group.id === 'workflow') {
     return [
-      ...WORKFLOW_DISPLAY_ORDER.filter(
-        (p) => group.paths.includes(p) || (p === '/explore' && forYou.includes(p))
-      ),
+      ...WORKFLOW_DISPLAY_ORDER.filter((p) => group.paths.includes(p) || p === '/explore'),
       ...group.paths.filter((p) => !WORKFLOW_DISPLAY_ORDER.includes(p)),
     ]
   }
   if (group.id === 'practice') {
-    const candidates = [
-      ...group.paths.filter((p) => p !== '/explore'),
-      ...RAIL_GROUP_DISPLAY_ADDITIONS,
-    ]
+    const practiceAdditions = RAIL_GROUP_DISPLAY_ADDITIONS.filter((p) => p !== '/explore')
+    const candidates = [...group.paths.filter((p) => p !== '/explore'), ...practiceAdditions]
     return [
       ...PRACTICE_DISPLAY_ORDER.filter((p) => candidates.includes(p)),
       ...candidates.filter((p) => !PRACTICE_DISPLAY_ORDER.includes(p)),

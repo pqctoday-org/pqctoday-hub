@@ -29,7 +29,7 @@ function readPersistedShellChrome(persisted: unknown): PersistedShellChrome {
       ? raw.assistantDockPreference
       : 'auto'
   return {
-    railCompact: raw.railCompact !== false,
+    railCompact: raw.railCompact === true,
     assistantDockPreference: dock,
     assistantBottomHeight:
       typeof raw.assistantBottomHeight === 'number'
@@ -40,7 +40,7 @@ function readPersistedShellChrome(persisted: unknown): PersistedShellChrome {
 
 interface ShellChromeState extends PersistedShellChrome {
   focusMode: boolean
-  /** Non-persisted: true when the active route or docked side Assistant requests a compact 68px rail. */
+  /** Non-persisted: true when a narrower desktop viewport or open right-side drawer requests a compact 68px rail. */
   railAutoCompact: boolean
   /** Non-persisted: explicit user click override for the current auto-compact context. */
   railManualOverride: boolean | null
@@ -61,7 +61,7 @@ export function selectEffectiveRailCompact(state: ShellChromeState): boolean {
 export const useShellChromeStore = create<ShellChromeState>()(
   persist(
     (set) => ({
-      railCompact: true,
+      railCompact: false,
       focusMode: false,
       railAutoCompact: false,
       railManualOverride: null,
@@ -94,7 +94,7 @@ export const useShellChromeStore = create<ShellChromeState>()(
     }),
     {
       name: 'pqc-shell-chrome-v4',
-      version: 2,
+      version: 3,
       storage: guardedJSONStorage(),
       partialize: (s) => ({
         railCompact: s.railCompact,
@@ -103,7 +103,7 @@ export const useShellChromeStore = create<ShellChromeState>()(
       }),
       migrate: (persisted, version) => {
         const parsed = readPersistedShellChrome(persisted)
-        return version < 2 ? { ...parsed, railCompact: true } : parsed
+        return version < 3 ? { ...parsed, railCompact: false } : parsed
       },
       merge: (persisted, current) => ({
         ...current,

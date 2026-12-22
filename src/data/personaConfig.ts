@@ -668,12 +668,11 @@ export const PERSONA_TIMELINE_REGION: Record<PersonaId, Region | 'All'> = {
 
 /**
  * Paths the rail and the phone's group menus show for every role even though
- * no PERSONA_NAV_PATHS list names them: railNav's computeGroupDisplayPaths
- * adds Business Tools to the Practice group unconditionally. They are not
- * "left out of your menus", so personaTradeSentence must not count them
- * (it did until 2026-11-14 — every role's sentence was one page too high).
+ * not every PERSONA_NAV_PATHS list names them: railNav's computeGroupDisplayPaths
+ * adds Business Tools to Practice and keeps Explore in Workflow across all roles.
+ * They are not "left out of your menus", so personaTradeSentence must not count them.
  */
-export const RAIL_GROUP_DISPLAY_ADDITIONS = ['/business/tools']
+export const RAIL_GROUP_DISPLAY_ADDITIONS = ['/business/tools', '/explore']
 
 /** Nav paths that are always shown regardless of persona. */
 export const ALWAYS_VISIBLE_PATHS = [

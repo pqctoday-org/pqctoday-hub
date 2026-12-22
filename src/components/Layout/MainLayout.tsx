@@ -65,6 +65,7 @@ import {
   drawerPaddingClass,
   drawerPaddingStyle,
 } from '../Assistant/useAssistantLayout'
+import { useRecordViewer } from '../Assistant/usePageModal'
 import { useAssistantReturnStore } from '../../store/useAssistantReturnStore'
 import { RouteNextStep } from './RouteNextStep'
 import { RoutePageExercise } from './RoutePageExercise'
@@ -179,16 +180,37 @@ const COPYRIGHT_YEAR = new Date().getFullYear()
 // §5.4) so the mobile shell's page-actions selector can read the same
 // tables this top bar reads.
 
-// Left-border + tint per FOR YOU row treatment. MORE rows never use these —
-// they get a fixed, smaller/muted style regardless of treatment (see RailRow).
+// Left-border + tint per FOR YOU row treatment. Inactive featured rows keep a
+// transparent left border so only the active route displays an active rail bar.
 const ROW_TREATMENT_CLASS: Record<RailRowTreatment, string> = {
   featured:
-    'border-l-[3px] border-l-accent bg-accent/10 font-bold text-accent-legible hover:bg-accent/15',
+    'border-l-[3px] border-l-transparent text-foreground/85 hover:text-foreground hover:bg-muted/50',
   marked:
     'border-l-[3px] border-dashed border-l-warning/70 text-muted-foreground hover:text-foreground',
   active: 'border-l-[3px] border-l-primary bg-muted font-bold text-foreground',
   plain:
     'border-l-[3px] border-l-transparent text-foreground/85 hover:text-foreground hover:bg-muted/50',
+}
+
+const BELOW_EXPANDED_RAIL_QUERY = '(max-width: 1439px)'
+
+function useIsBelowExpandedRailViewport(): boolean {
+  const [isBelow, setIsBelow] = React.useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(BELOW_EXPANDED_RAIL_QUERY).matches
+      : false
+  )
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    const mql = window.matchMedia(BELOW_EXPANDED_RAIL_QUERY)
+    setIsBelow(mql.matches)
+    const onChange = (event: MediaQueryListEvent) => setIsBelow(event.matches)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
+
+  return isBelow
 }
 
 /**
@@ -395,10 +417,10 @@ const LibraryRailRow: React.FC<{
         aria-haspopup="true"
         aria-expanded={pos !== null}
         className={cn(
-          'flex items-center min-h-[34px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+          'flex items-center transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
           compact
             ? 'mx-auto h-10 w-10 justify-center rounded-[6px] border-l-0'
-            : 'w-full justify-between px-3 py-1.5 rounded-none text-sm',
+            : 'w-full justify-between min-h-[30px] px-2.5 py-1 rounded-none text-sm',
           recommended && !active ? 'font-bold text-foreground' : 'font-normal',
           treatmentClass,
           active && (compact ? 'bg-muted text-foreground' : 'bg-muted font-bold text-foreground')
@@ -413,12 +435,20 @@ const LibraryRailRow: React.FC<{
           })
         ) : (
           <>
-            <span className="truncate">{label}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              {React.createElement(icon, {
+                size: 16,
+                strokeWidth: 1.6,
+                'aria-hidden': true,
+                className: 'shrink-0 opacity-80',
+              })}
+              <span className="truncate">{label}</span>
+            </span>
             {recommended && (
               <>
                 <span
                   aria-hidden="true"
-                  className="ml-auto mr-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary"
+                  className="ml-2 mr-1 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary"
                 />
                 <span className="sr-only"> (recommended for your role)</span>
               </>
@@ -520,7 +550,7 @@ const RailRow: React.FC<RailRowProps> = ({
         'flex items-center transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         compact
           ? 'mx-auto h-10 w-10 justify-center rounded-[6px] border-l-0'
-          : 'w-full justify-between min-h-[34px] px-3 py-1.5 rounded-none',
+          : 'w-full justify-between min-h-[30px] px-2.5 py-1 rounded-none',
         'text-sm',
         active || topLevel || recommended ? 'font-bold text-foreground' : 'font-normal',
         treatmentClass,
@@ -538,12 +568,20 @@ const RailRow: React.FC<RailRowProps> = ({
         })
       ) : (
         <>
-          <span className="truncate">{label}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            {React.createElement(Icon, {
+              size: 16,
+              strokeWidth: 1.6,
+              'aria-hidden': true,
+              className: 'shrink-0 opacity-80',
+            })}
+            <span className="truncate">{label}</span>
+          </span>
           {recommended && (
             <>
               <span
                 aria-hidden="true"
-                className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-secondary"
+                className="ml-2 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary"
               />
               <span className="sr-only"> (recommended for your role)</span>
             </>
@@ -1041,15 +1079,58 @@ export const MainLayout = () => {
   const isChatOpen = isPanelOpen && panelTab === 'chat'
   const assistantDockPosition = useAssistantDockPosition(assistantLayout, panelTab)
   const assistantBottomHeight = useShellChromeStore((s) => s.assistantBottomHeight)
+  const isBelowExpandedRail = useIsBelowExpandedRailViewport()
+  const openRecordViewer = useRecordViewer(true)
+  const hasOpenRecordViewer =
+    openRecordViewer !== null || new URLSearchParams(location.search).has('open')
 
-  // Auto-collapse the desktop left rail to the 68px icon rail whenever a dense
-  // reading/tool sub-route or the side-docked Assistant needs horizontal space.
-  // The left rail defaults to icon-only (68px) across all pages; if the user expands it,
-  // opening the side-docked Assistant still temporarily collapses it to preserve reading width.
-  const shouldAutoCompactRail = isPanelOpen && assistantDockPosition === 'side'
+  // Default the desktop left rail to expanded (220px with icons + labels) at
+  // >=1440px when right-side drawers are closed; auto-collapse to the 68px icon
+  // rail on narrower desktop viewports (1024px..1439px) or whenever the side-
+  // docked Assistant or a RecordViewer detail drawer opens. Manual user clicks
+  // on the rail toggle still override the current auto-compact state.
+  const isCompactDesktopViewport = !isBelowLg && isBelowExpandedRail
+  const shouldAutoCompactRail =
+    isCompactDesktopViewport ||
+    (isPanelOpen && assistantDockPosition === 'side') ||
+    hasOpenRecordViewer
   useEffect(() => {
     setRailAutoCompact(shouldAutoCompactRail)
   }, [shouldAutoCompactRail, setRailAutoCompact])
+
+  const railNavRef = useRef<HTMLElement>(null)
+  const [railScrollState, setRailScrollState] = React.useState({
+    canScrollUp: false,
+    canScrollDown: false,
+  })
+  const updateRailScrollState = React.useCallback(() => {
+    const el = railNavRef.current
+    if (!el) return
+    const hasOverflow = el.scrollHeight > el.clientHeight + 1
+    const nextUp = hasOverflow && el.scrollTop > 1
+    const nextDown = hasOverflow && el.scrollTop < el.scrollHeight - el.clientHeight - 1
+    setRailScrollState((prev) =>
+      prev.canScrollUp === nextUp && prev.canScrollDown === nextDown
+        ? prev
+        : { canScrollUp: nextUp, canScrollDown: nextDown }
+    )
+  }, [])
+  useEffect(() => {
+    if (focusMode) return
+    const el = railNavRef.current
+    if (!el) return
+    updateRailScrollState()
+    el.addEventListener('scroll', updateRailScrollState, { passive: true })
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateRailScrollState) : null
+    ro?.observe(el)
+    window.addEventListener('resize', updateRailScrollState, { passive: true })
+    return () => {
+      el.removeEventListener('scroll', updateRailScrollState)
+      ro?.disconnect()
+      window.removeEventListener('resize', updateRailScrollState)
+    }
+  }, [focusMode, railCompact, selectedPersona, collapsedForYouGroups, updateRailScrollState])
   const isMyWorkRoute =
     location.pathname === '/my-work' ||
     (location.pathname.startsWith('/learn') &&
@@ -1464,22 +1545,32 @@ export const MainLayout = () => {
             aria-label="Site navigation rail"
             data-rail-compact={railCompact ? 'true' : undefined}
             className={cn(
-              'hidden lg:flex lg:flex-col lg:shrink-0 border-r border-border bg-card print:hidden transition-[width] duration-150',
+              'relative hidden lg:flex lg:flex-col lg:shrink-0 border-r border-border bg-card print:hidden transition-[width] duration-150',
               railCompact ? 'lg:w-[68px]' : 'lg:w-[220px]'
             )}
           >
-            <nav
+            <div
+              data-testid="rail-scroll-indicator-top"
+              data-visible={railScrollState.canScrollUp ? 'true' : 'false'}
+              aria-hidden="true"
               className={cn(
-                'flex-1 overflow-y-auto py-3 flex flex-col',
-                railCompact ? 'items-center gap-1.5 px-2' : 'gap-0.5 px-2.5'
+                'pointer-events-none absolute inset-x-0 top-0 z-10 h-5 border-t-2 border-edge bg-gradient-to-b from-card via-card/85 to-transparent transition-opacity duration-150',
+                railScrollState.canScrollUp ? 'opacity-100' : 'opacity-0'
+              )}
+            />
+            <nav
+              ref={railNavRef}
+              className={cn(
+                'flex-1 overflow-y-auto flex flex-col',
+                railCompact ? 'items-center gap-1.5 px-2 py-2.5' : 'gap-0.5 px-2 py-2'
               )}
               aria-label="Primary navigation"
             >
               {/* Compact / expand rail toggle */}
               <div
                 className={cn(
-                  'mb-1 flex w-full',
-                  railCompact ? 'justify-center' : 'justify-end px-1'
+                  'flex w-full',
+                  railCompact ? 'mb-1 justify-center' : 'mb-0.5 justify-end px-1'
                 )}
               >
                 {/* eslint-disable-next-line no-restricted-syntax -- compact 32px rail width toggle control */}
@@ -1578,7 +1669,7 @@ export const MainLayout = () => {
                 return (
                   <div
                     key={group.id}
-                    className="mt-2 border-t border-border pt-2 flex flex-col gap-0.5"
+                    className="mt-1.5 border-t border-border pt-1.5 flex flex-col gap-0.5"
                   >
                     {/* eslint-disable-next-line no-restricted-syntax -- structural rail group disclosure header */}
                     <button
@@ -1588,7 +1679,7 @@ export const MainLayout = () => {
                       aria-controls={groupContentId}
                       aria-label={`${groupExpanded ? 'Hide' : 'Show'} ${group.label} (${renderedLinkCount})`}
                       title={`${FOR_YOU_GROUP_BLURBS[group.id]} — click to ${groupExpanded ? 'hide' : 'show'}`}
-                      className="flex min-h-[30px] w-full items-center justify-between gap-1 rounded-[4px] px-3 py-1 text-left type-small font-bold text-primary-legible transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                      className="flex min-h-[26px] w-full items-center justify-between gap-1 rounded-[4px] px-2.5 py-0.5 text-left type-small font-bold text-primary-legible transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                     >
                       <span>{group.label}</span>
                       {groupExpanded ? (
@@ -1608,21 +1699,27 @@ export const MainLayout = () => {
                                 ? 'page'
                                 : undefined
                             }
-                            className="flex min-h-[34px] items-center gap-2 px-3 py-1.5 text-sm font-medium text-primary-legible hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                            className="flex min-h-[30px] items-center gap-2 px-2.5 py-1 text-sm font-medium text-primary-legible hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                           >
-                            <Terminal size={14} aria-hidden="true" className="shrink-0" />
-                            <span>Python signature lab</span>
+                            <Terminal
+                              size={16}
+                              strokeWidth={1.6}
+                              aria-hidden="true"
+                              className="shrink-0 opacity-80"
+                            />
+                            <span className="truncate">Python signature lab</span>
                           </Link>
                         )}
                         {displayPaths.map((path) => {
                           const active = isPathActive(path)
                           const treatment = getRowTreatment(selectedPersona, path, active)
-                          const title =
-                            treatment === 'featured'
-                              ? 'Executive Overview — a guided walk through the program'
-                              : treatment === 'marked'
-                                ? `${labelFor(path)} — in progress, not yet fully tailored to this role`
-                                : undefined
+                          const isExecutiveSimulation =
+                            selectedPersona === 'executive' && path === '/simulation'
+                          const title = isExecutiveSimulation
+                            ? 'Executive Overview — a guided walk through the program'
+                            : treatment === 'marked'
+                              ? `${labelFor(path)} — in progress, not yet fully tailored to this role`
+                              : undefined
                           return (
                             <RailRow
                               key={path}
@@ -1654,7 +1751,7 @@ export const MainLayout = () => {
               {/* About stays last */}
               <div
                 className={cn(
-                  'mt-auto border-t border-border pt-2',
+                  'mt-auto border-t border-border pt-1.5',
                   railCompact ? 'w-full flex justify-center' : 'w-full'
                 )}
               >
@@ -1667,6 +1764,15 @@ export const MainLayout = () => {
                 />
               </div>
             </nav>
+            <div
+              data-testid="rail-scroll-indicator-bottom"
+              data-visible={railScrollState.canScrollDown ? 'true' : 'false'}
+              aria-hidden="true"
+              className={cn(
+                'pointer-events-none absolute inset-x-0 bottom-0 z-10 h-5 border-b-2 border-edge bg-gradient-to-t from-card via-card/85 to-transparent transition-opacity duration-150',
+                railScrollState.canScrollDown ? 'opacity-100' : 'opacity-0'
+              )}
+            />
           </aside>
         )}
 
