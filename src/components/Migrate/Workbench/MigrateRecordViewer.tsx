@@ -25,6 +25,8 @@ import {
 import { VendorRoadmapPanel } from '../VendorRoadmapPanel'
 import { ProductDetail } from './ProductDetail'
 import { ProductDocumentsList } from './ProductDocumentsList'
+import { VendorShippedPqc } from './VendorShippedPqc'
+import { shippedPqcProducts } from './workbenchCatalog'
 import { documentsForProduct, documentsForVendor } from '@/data/productDocumentsData'
 import { productViewerRecord, vendorViewerRecord } from './migrateViewerRecords'
 import { WorldLinkPill } from '@/components/World/WorldLinkPill'
@@ -72,9 +74,15 @@ function recordFor(
   const website = vendorMap.get(tag)?.website
   const vendorInWorld = hasWorldVendor(tag)
   const vendorDocuments = documentsForVendor(tag)
+  // No roadmap and no analysis: show what the vendor's products ship today, if anything.
+  const shipped = roadmaps.length === 0 && analyses.length === 0 ? shippedPqcProducts(tag) : []
   return vendorViewerRecord(tag, {
     detail:
-      roadmaps.length > 0 || analyses.length > 0 || vendorInWorld || vendorDocuments.length > 0 ? (
+      roadmaps.length > 0 ||
+      analyses.length > 0 ||
+      shipped.length > 0 ||
+      vendorInWorld ||
+      vendorDocuments.length > 0 ? (
         <div className="flex flex-col gap-4">
           {vendorInWorld && (
             <div>
@@ -97,6 +105,8 @@ function recordFor(
             ))
           ) : analyses.length > 0 ? (
             <VendorRoadmapPanel roadmap={undefined} enrichment={analyses[0]} />
+          ) : shipped.length > 0 ? (
+            <VendorShippedPqc products={shipped} />
           ) : (
             <EmptyState thing="roadmaps" reason="not-recorded" />
           )}
