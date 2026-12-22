@@ -37444,6 +37444,36 @@
       "admittedBy": "evidence admission",
       "identity": "SKIPPED",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "smallstep-certificate-authority",
+      "refId": "smallstep-certificate-authority",
+      "file": "smallstep-certificate-authority-41bcaedc-5dd95adc.html",
+      "sizeBytes": 291637,
+      "content_type": "text/html",
+      "url": "https://smallstep.com/blog/post-quantum-cryptography-at-smallstep/",
+      "sha256": "5dd95adc16834bfb849ac2275eeb68166203a897ea10e27a10ed4d8e5466a2ca",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T14:44:36.335771+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "webpqc",
+      "refId": "webpqc",
+      "file": "webpqc-f08f3a99.html",
+      "sizeBytes": 9372,
+      "content_type": "text/html",
+      "url": "https://raw.githubusercontent.com/dajiaji/webpqc/main/packages/hybridkem/README.md",
+      "sha256": "7f04bdf13fbce26a838daa42ae7a196f4874985d9659822a3770fb8f80b141bc",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T14:44:39.977030+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
