@@ -10,7 +10,7 @@ export const SITE_ID_RE = /\b(WS-\d{4})\b/i
 export const ROUTE_ID_RE = /\b(WR-\d{3})\b/i
 
 export const WORLD_OR_CITY_CUE_RE =
-  /\b(?:pqc\s+city|3d\s+city|world\s+city|city\s+view|city\s+stor(?:y|ies)|city\s+building|city\s+tour|control\s+room|world\s+globe|infrastructure\s+globe|on\s+the\s+globe|in\s+the\s+city|world\s+map|world\s+layer|world\s+site|world\s+route|submarine\s+cables?|undersea\s+cables?|ixps?|internet\s+exchange\s+points?)\b/i
+  /\b(?:pqc\s+city|3d\s+city|world\s+city|city\s+views?|city\s+stor(?:y|ies)|city\s+buildings?|city\s+tours?|control\s+rooms?|world\s+globe|infrastructure\s+globe|on\s+the\s+globe|in\s+the\s+city|world\s+maps?|world\s+layers?|world\s+sites?|world\s+routes?|submarine\s+cables?|undersea\s+cables?|ixps?|internet\s+exchange\s+points?)\b/i
 
 /**
  * A site's old name ("device-sony", "ai-doe-ornl-oak-ridge-tennessee-usa") starts with the id of its layer. A test checks
