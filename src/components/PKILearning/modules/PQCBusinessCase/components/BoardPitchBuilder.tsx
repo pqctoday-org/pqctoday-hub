@@ -94,7 +94,7 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
               ? `${Math.round(effectiveRoiOutput.paybackMonths)} months`
               : 'N/A'
             parts.push(
-              `Migration investment: ${formatCurrency(effectiveRoiOutput.totalCostUSD)}${countNote ? ` (${countNote})` : ''} | Modeled ROI: ${effectiveRoiOutput.roiPercent.toFixed(0)}% | Payback: ${paybackLabel} | Annual breach cost savings: ${formatCurrency(effectiveRoiOutput.breachCostSavingsUSD)}`
+              `Migration investment: ${formatCurrency(effectiveRoiOutput.totalCostUSD)}${countNote ? ` (${countNote})` : ''} | Modeled ROI: ${effectiveRoiOutput.roiPercent.toFixed(0)}% | Payback: ${paybackLabel} | Annual avoided quantum breach loss (scenario): ${formatCurrency(effectiveRoiOutput.breachCostSavingsUSD)}`
             )
           }
           if (effectiveInactionOutput) {

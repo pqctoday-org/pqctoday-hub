@@ -27,7 +27,7 @@ it('keeps the six scenario methods and workshop navigation while rejecting indep
     'Probabilistic (Monte Carlo)',
     'Judgemental / scenario',
     'Analogical / historical',
-    'Risk / cost-of-inaction (ALE)',
+    'Risk / expected breach loss (ALE)',
   ]) {
     expect(screen.getByText(method)).toBeInTheDocument()
   }

@@ -343,7 +343,7 @@ export function buildPeerBenchmarkDefault(data: Data): string {
     )
   }
   parts.push(
-    `Early-mover advantage: PQC-ready vendor status is increasingly a procurement filter for defense, finance, and regulated healthcare contracts.`
+    `Early-mover advantage: PQC-ready vendor status may become a procurement filter for defense, finance, and regulated healthcare contracts.`
   )
   return parts.join('\n\n')
 }
