@@ -193,7 +193,7 @@ function SelfAssessmentStep() {
             ? 'High architectural exposure. Prioritise adding a cryptographic abstraction layer and auditing your PKI and KMS designs now.'
             : pct >= 40
               ? 'Moderate exposure. Focus on identifying which system boundaries carry the most cryptographic coupling.'
-              : 'Lower direct exposure. Review your dependency graph for transitive crypto assumptions and document current choices as ADRs.'}
+              : 'Lower direct exposure. Review your dependency graph for cryptography that your dependencies rely on, and document current choices as ADRs.'}
         </p>
       </div>
     </div>

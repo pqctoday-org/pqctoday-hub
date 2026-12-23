@@ -811,7 +811,7 @@ export const GRID_ROWS: GridRow[] = [
       ),
       'cloud-hsm': C(
         'varies',
-        'Azure Cloud HSM states 140-3 Level 3; Google Cloud HSM cited 140-2 Level 3 (140-2 certificates moved to the CMVP Historical List on 22 Sep 2026). AWS cites cert 4703 for hsm2m.medium in FIPS mode (NIST: Marvell LS2 HSM Family, approved mode).',
+        'Azure Cloud HSM states 140-3 Level 3; Google Cloud HSM states 140-3 Level 3 or 140-2 Level 3 (140-2 certificates moved to the CMVP Historical List on 22 Sep 2026). AWS cites cert 4703 for hsm2m.medium in FIPS mode (NIST: Marvell LS2 HSM Family, approved mode).',
         AZ_CLOUD_HSM,
         GOOGLE_HSM,
         AWS_FAQ,
@@ -894,8 +894,8 @@ export const GRID_FINDINGS: (Sourced & { heading: string })[] = [
     sources: [TPM_P1, CAL_HW, TESSERA_CHIP, SECUROSYS_X2, AZ_CLOUD_HSM, NIST_CC, OCTEON, NITRO],
   },
   {
-    heading: 'The biggest split',
-    text: 'Who holds long-term keys. HSMs keep them, Tessera specifies a cache and a clustered service, and confidential computing fetches them when it runs.',
+    heading: 'The biggest difference',
+    text: 'Where long-term keys are kept. HSMs keep them, Tessera specifies a cache and a clustered service, and confidential computing fetches them when it runs.',
     sources: [TESSERA_DEPLOY, NIST_CC, AZ_CLOUD_HSM],
   },
   {
@@ -1027,7 +1027,7 @@ export const SCENARIOS: Scenario[] = [
     lessWell: [
       {
         category: 'tpm',
-        text: 'In this module’s reading, it attests the host platform’s boot, not the VM’s own state, though the two can be used together.',
+        text: 'As we read the sources, it attests the host platform’s boot, not the VM’s own state, though the two can be used together.',
         sources: [TPM_P1, RATS],
       },
       {
@@ -1146,7 +1146,7 @@ export const COMBINE_CASES: CombineCase[] = [
       },
     ],
     takeaway: {
-      text: 'In this module’s reading, the two attest different things, the host platform and the VM; a verifier can ask for both. Whether a given product combines them is a product decision to check.',
+      text: 'As we read the sources, the two attest different things, the host platform and the VM; a verifier can ask for both. Whether a given product combines them is a product decision to check.',
       sources: [RATS, TPM_P1, NIST_CC],
     },
   },
