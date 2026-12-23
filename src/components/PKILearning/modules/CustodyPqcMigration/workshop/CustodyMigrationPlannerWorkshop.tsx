@@ -445,14 +445,17 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
               RSA/ECDH recovery envelopes face HNDL exposure today and classical timelocked heir
               keys risk being broken before the timelock expires. Re-wrap backups under hybrid
               KEM-DEM now and plan key rotation inside the timelock window (or via PQ smart-account
-              guardian rotation).
+              guardian rotation). Re-wrapping does not protect an envelope already copied: if that
+              may have happened, make new keys or shares and move the funds.
             </p>
           ) : (
             <p>
               Even when the timelock ({recoveryWindowYears} years) is shorter than your{' '}
               {assumedCrqcYears}-year assumption, encrypted recovery archives stored today remain
               HNDL targets if retained after rotation — re-wrap them under hybrid KEM-DEM and
-              destroy retired classical envelopes once superseded.
+              destroy retired classical envelopes once superseded. Neither step protects an envelope
+              someone has already copied: if that may have happened, make new keys or shares and
+              move the funds.
             </p>
           )}
         </ReadingNote>

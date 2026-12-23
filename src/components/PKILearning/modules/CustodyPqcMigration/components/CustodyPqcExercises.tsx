@@ -65,7 +65,7 @@ export const CustodyPqcExercises: React.FC<ExercisesProps> = ({
       badge: 'W8 · Seeds & Envelopes',
       badgeColor: 'bg-status-info/15 text-status-info border-status-info/40',
       observe:
-        'A single share in an ideal 2-of-3 Shamir split leaves every secret byte information-theoretically uniform, whereas real backup schemes add digest checks and transport/storage wrappers that can introduce classical HNDL exposure if wrapped with bare RSA or ECDH.',
+        'A single share in an ideal 2-of-3 Shamir split leaves every secret byte information-theoretically uniform, whereas SLIP-39 adds a digest that lets someone with t−1 shares test guesses, and real backup schemes add transport and storage wrappers that can introduce classical HNDL exposure if wrapped with bare RSA or ECDH.',
       config: { step: 2 },
     },
     {

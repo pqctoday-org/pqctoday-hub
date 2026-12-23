@@ -331,7 +331,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <ClaimLine id="DA-14.2" chip="Part 2 · Announced" />
           <ClaimLine id="DA-14.3" chip="Part 4 · Sig Sizes" />
           <ClaimLine id="DA-14.4a" chip="MCU Timings" />
-          <ClaimLine id="DA-14.4b" chip="SE Side Channels" />
+          <ClaimLine id="DA-14.4b" chip="MCU Side Channels · ML-KEM" />
           <ClaimLine id="DA-14.5a" chip="SE Announcement" />
           <ClaimLine id="DA-14.5b" chip="ANSSI Scope Check" />
         </div>
@@ -392,8 +392,9 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         <ReadingNote title="Solana recovery keys: do not weaken the threshold">
           <p>
             Solana&apos;s planned key registry (public code, unaudited demo as of December 2026)
-            lets a wallet register several backup keys, and any one of them could then spend alone.
-            Registering one key per MPC party would turn a threshold wallet into a 1-of-n wallet.
+            lets a wallet register several backup keys. If the network later switches to those keys
+            after a quantum break, any one of them could spend alone. Registering one key per MPC
+            party would turn a threshold wallet into a 1-of-n wallet.
           </p>
           <p>
             The{' '}
@@ -466,7 +467,10 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             <strong>Phase 1 — No-Regret Now (Platform-Controlled, HNDL First):</strong> Enable RFC
             10024 hybrid TLS on HSM/MPC/enclave channels; re-wrap stored backups under hybrid
             KEM-DEM; upgrade to CAVP/CMVP-scoped ML-KEM/ML-DSA HSM firmware; move backend approvals
-            and audit archives to ML-DSA + RFC 4998 renewal; enforce address hygiene.
+            and audit archives to ML-DSA + RFC 4998 renewal; enforce address hygiene. Hygiene cannot
+            hide a key that is already public: Bitcoin P2PK, P2MS, Taproot and reused addresses,
+            Ethereum accounts that have sent a transaction, and every Solana address. Unused Bitcoin
+            hash addresses (P2PKH, P2WPKH, P2SH, P2WSH) keep the key hidden until the first spend.
           </li>
           <li>
             <strong>Phase 2 — Chain-Dependent (Track &amp; Prepare):</strong> Maintain per-chain
@@ -533,11 +537,12 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             <h3 className="type-block-title">Recovery &amp; Inheritance (Module A2 §5f)</h3>
             <p>
               Recovery envelopes are long-lived HNDL targets — re-wrap them under hybrid KEM-DEM now
-              (§5c). A classical heir key behind a multi-year timelock may outlive CRQC arrival; a
-              hidden Taproot script leaf does not help if the tweaked key-path public key is broken
-              by Shor, whereas P2WSH/P2SH or draft BIP-360 P2MR hide keys only until first spend
-              (mempool race). PQ smart accounts can rotate guardians without moving funds (Section
-              8d).
+              (§5c). That protects copies taken from now on; if an old envelope may already have
+              been copied, make new keys or shares and move the funds. A classical heir key behind a
+              multi-year timelock may outlive CRQC arrival; a hidden Taproot script leaf does not
+              help if the tweaked key-path public key is broken by Shor, whereas P2WSH/P2SH or draft
+              BIP-360 P2MR hide keys only until first spend (mempool race). PQ smart accounts can
+              rotate guardians without moving funds (Section 8d).
             </p>
           </div>
           <div className="border-t border-border pt-4 space-y-1.5">
@@ -578,7 +583,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
               FIDO2/WebAuthn hardware PQ deployment is not yet established despite RFC 9964 COSE IDs
               (Section 8). Destroying a classical private key does not protect funds behind an
               already exposed on-chain public key, and retired classical encrypted backups stay HNDL
-              targets until destroyed.
+              targets: destroying them removes only the copies you hold.
             </p>
           </div>
         </div>

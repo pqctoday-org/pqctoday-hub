@@ -54,7 +54,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A 2-of-3 secret split over GF(256) on a fictional 16-byte secret, why one share leaves every secret byte equally likely, and how a bare RSA or ECDH share wrapper differs from a hybrid KEM-DEM envelope.',
       limits:
-        'The 4-byte check value is a toy checksum standing in for the SLIP-39 digest, and the envelope comparison is a written side-by-side with no encryption run. It is not a wallet-grade implementation and must not touch a real seed.',
+        'The SLIP-39 digest is described, not computed, and the envelope comparison is a written side-by-side with no encryption run. It is not a wallet-grade implementation and must not touch a real seed.',
       withYourTools:
         'Read how your own backup scheme wraps each share, and write down whether the wrapper is classical only, and whether each share is signed together with its ceremony and holder details.',
     },
