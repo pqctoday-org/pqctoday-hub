@@ -48,7 +48,8 @@ const Step1SmimeCmsKem: React.FC = () => (
               <div className="text-xs font-bold text-primary mb-1">S/MIME Signing</div>
               <p className="text-xs text-muted-foreground">
                 Creates a CMS <code className="text-foreground/70">SignedData</code> structure: the
-                sender&apos;s private key signs a hash of the message, and recipients verify using
+                sender&apos;s private key signs a hash of the message (or, with extra signed
+                attributes, a set of fields that contains that hash), and recipients verify using
                 the sender&apos;s certificate.
               </p>
             </div>
@@ -377,18 +378,18 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           </div>
           <p>
             A conformant implementation <strong>MUST</strong> implement ML-DSA-65+Ed25519 and
-            ML-KEM-768+X25519; the 1024/448 pair is SHOULD. Deployment detail that bites: the PQ
-            algorithms are for <strong>v6 keys only</strong>, with one exception — ML-KEM-768+X25519
-            (ID 35) is also allowed in <strong>v4 encryption-capable subkeys</strong>, so an
-            existing v4 key can gain a post-quantum encryption subkey without a full key rollover,
-            while PQ signing waits for a v6 primary key.
+            ML-KEM-768+X25519; the 1024/448 pair is SHOULD. One practical catch: the PQ algorithms
+            are for <strong>v6 keys only</strong>, with one exception — ML-KEM-768+X25519 (ID 35) is
+            also allowed in <strong>v4 encryption-capable subkeys</strong>, so an existing v4 key
+            can gain a post-quantum encryption subkey without a full key rollover, while PQ signing
+            waits for a v6 primary key.
           </p>
           <p>
-            Compare with S/MIME: same primitives (ML-KEM, ML-DSA, SLH-DSA), same key-exchange →
-            signature split, but OpenPGP mandates the hybrid pairing that LAMPS leaves to the
-            deployment, and it has no X.509 certificate profile to update, because it does not use
-            X.509 certificates. The Industry Landscape tracks this as the cross-industry use case
-            &ldquo;OpenPGP email &amp; file encryption&rdquo;.
+            Compare with S/MIME: same primitives (ML-KEM, ML-DSA, SLH-DSA), the same separation
+            between encryption and signing, but OpenPGP mandates the hybrid pairing that LAMPS
+            leaves to the deployment, and it has no X.509 certificate profile to update, because it
+            does not use X.509 certificates. The Industry Landscape tracks this as the
+            cross-industry use case &ldquo;OpenPGP email &amp; file encryption&rdquo;.
           </p>
         </div>
       </section>
@@ -431,7 +432,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <div className="space-y-2">
             {[
               {
-                t: 'Dual-Algorithm Certificates',
+                t: 'Two certificates during the transition',
                 d: 'While some correspondents can only use classical algorithms, a user may need both a classical and a PQC certificate, which adds certificate management work.',
               },
               {

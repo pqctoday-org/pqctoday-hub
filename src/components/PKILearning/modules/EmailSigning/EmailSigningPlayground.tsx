@@ -23,7 +23,7 @@ const SECTIONS: Omit<SectionSpec, 'render'>[] = [
   {
     id: 'cms-encryption',
     title: 'Step 3 — CMS Encryption Protocol',
-    description: 'CMS AuthEnvelopedData with KEMRecipientInfo key transport',
+    description: 'CMS AuthEnvelopedData with KEM recipient information',
   },
   {
     id: 'live-hsm',

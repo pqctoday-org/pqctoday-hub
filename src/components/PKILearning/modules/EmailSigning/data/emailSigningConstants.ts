@@ -254,7 +254,7 @@ export const RECIPIENT_INFO_COMPARISON: RecipientInfoField[] = [
   {
     field: 'Ciphertext Field',
     classicalValue: 'encryptedKey (RSA ciphertext)',
-    pqcValue: 'kemct (KEM ciphertext / encapsulated key)',
+    pqcValue: 'kemct (KEM ciphertext) and encryptedKey (the wrapped CEK)',
   },
   {
     field: 'Algorithm ID',

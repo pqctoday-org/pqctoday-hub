@@ -75,7 +75,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
       id: 'recipient-info',
       title: '4. KEMRecipientInfo Deep Dive',
       description:
-        'Study the RecipientInfo comparison table in the encryption demo. Understand every field of KEMRecipientInfo (RFC 9629) and how it differs from the classical KeyTransRecipientInfo.',
+        'Study the RecipientInfo comparison table in the encryption demo. Understand the main fields of KEMRecipientInfo (RFC 9629) and how they differ from the classical KeyTransRecipientInfo.',
       badge: 'RFC 9629',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:

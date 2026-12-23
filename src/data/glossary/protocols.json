@@ -425,8 +425,8 @@
   {
     "id": "envelopeddata",
     "term": "EnvelopedData",
-    "definition": "A CMS structure for encrypted content using key transport (RSA) or key agreement (ECDH). Being superseded by AuthEnvelopedData with KEM-based encryption for PQC.",
-    "technicalNote": "Traditional EnvelopedData uses RSA key transport, which is vulnerable to quantum attacks. RFC 9629 defines KEMRecipientInfo as the PQC replacement.",
+    "definition": "A CMS structure for encrypted content using key transport (RSA) or key agreement (ECDH). For post-quantum use, recipients are added with key encapsulation (KEM) instead.",
+    "technicalNote": "Classical recipients use RSA key transport or ECDH key agreement, both vulnerable to quantum attacks. RFC 9629 adds KEMRecipientInfo, a new recipient type that ML-KEM can use (RFC 9936).",
     "relatedModule": "/learn/email-signing",
     "complexity": "intermediate",
     "category": "protocol"
