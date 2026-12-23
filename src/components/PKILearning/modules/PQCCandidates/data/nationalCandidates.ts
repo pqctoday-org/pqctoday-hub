@@ -111,7 +111,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Lattice (Ring-LWE)',
     summary:
-      'CACR national competition winner (as LAC.KEX, ~2018-2020). Also a NIST Round 2 KEM candidate, not advanced to Round 3 (concerns included non-constant-time error-correction routines). No evidence it was subsequently adopted as an official OSCCA/GB national standard — a competition win, not a deployed design.',
+      'CACR national competition winner (as LAC.PKE; results announced January 2020). Also a NIST Round 2 KEM candidate, not advanced to Round 3 (concerns included non-constant-time error-correction routines). No evidence it was subsequently adopted as an official OSCCA/GB national standard — a competition win, not a deployed design.',
     alsoInNistOnRamp: false,
   },
   {
@@ -120,8 +120,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     track: 'cacr',
     kind: 'Signature',
     family: 'Lattice (Module-LWE)',
-    summary:
-      'CACR signature track winner. Dilithium-family construction adapted for Chinese national standardisation; baseline for an expected SM-series PQC signature.',
+    summary: 'CACR signature track winner. A Dilithium-family lattice construction.',
     alsoInNistOnRamp: false,
   },
   {
@@ -130,8 +129,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     track: 'cacr',
     kind: 'KEM',
     family: 'Lattice (Module-LWE/LWR)',
-    summary:
-      'CACR KEM track winner. Kyber-family construction adapted for Chinese national standardisation.',
+    summary: 'CACR KEM track winner. A Kyber-family lattice construction.',
     alsoInNistOnRamp: false,
   },
   {
@@ -146,10 +144,8 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
   },
 
   // ── CRYPTREC (Japan) ───────────────────────────────────────────────────
-  // Japan does not run its own PQC competition; instead CRYPTREC monitors
-  // and is expected to adopt NIST PQC outputs once domestic deployment
-  // guidance is mature. Listed here for completeness but with no domestic
-  // finalists to enumerate.
+  // Japan does not run its own PQC competition; CRYPTREC studies PQC. Listed
+  // here for completeness but with no domestic finalists to enumerate.
 ]
 
 export const KPQC_CANDIDATES = NATIONAL_CANDIDATES.filter((c) => c.track === 'kpqc')

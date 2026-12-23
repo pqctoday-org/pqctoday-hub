@@ -33,22 +33,22 @@ export const CandidatesExercises: React.FC<CandidatesExercisesProps> = ({
       id: 'uov-wedge',
       title: '1. UOV under the 2025 wedge attack',
       description:
-        'Open the Lifecycle Simulator and advance UOV through Round 2. Watch the Ran wedge-attack and Furue–Ikematsu small-field events fire and see three of four parameter sets drop below their security target.',
+        'Open the Lifecycle Simulator and advance UOV through Round 2. Watch the Ran wedge-attack and Furue–Ikematsu small-field events fire and see three of the four Round 2 parameter sets drop below their security target.',
       badge: 'Cryptanalysis',
       badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
       observe:
-        'UOV-Ip, UOV-III, and UOV-V all lose security in characteristic-2 fields. QR-UOV (odd characteristic) is untouched — this is exactly why algorithmic diversity within a family matters.',
+        'In Round 2, uov-Ip, uov-III and uov-V all lost security. QR-UOV (odd characteristic) was untouched — this is exactly why algorithmic diversity within a family matters. The August 2026 Round 3 update changed those three sets and kept characteristic 2.',
       config: { step: 0, candidateId: 'uov' },
     },
     {
       id: 'sqisign-vs-faest',
       title: '2. SQIsign vs FAEST — bandwidth vs CPU',
       description:
-        'Open the Candidate Comparator and compare the retained SQIsign example (148 B signature) with FAEST v3.0 FAEST-128f (5,170 B signature). Compare each sample’s public key plus signature bytes, then consider the different assumptions and implementation costs.',
+        'Open the Candidate Comparator and compare the SQIsign NIST-I example (200 B signature) with FAEST v3.0 FAEST-128f (5,170 B signature). Compare each sample’s public key plus signature bytes, then consider the different assumptions and implementation costs.',
       badge: 'Compare',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'The SQIsign example has 65 + 148 = 213 B of public key plus signature; FAEST v3.0 FAEST-128f has 32 + 5,170 = 5,202 B. This does not measure CPU cost. FAEST’s serialized private key is 16 B x plus 16 B k = 32 B, larger than MAYO’s retained 24 B compact seed. Compare declared versions and representations rather than calling the 16 B AES secret the complete serialized private key.',
+        'The SQIsign example has 83 + 200 = 283 B of public key plus signature; FAEST v3.0 FAEST-128f has 32 + 5,170 = 5,202 B. This does not measure CPU cost. FAEST’s serialized private key is 16 B x plus 16 B k = 32 B, larger than MAYO1’s 24 B compact seed. Compare declared versions and representations rather than calling the 16 B AES secret the complete serialized private key.',
       config: { step: 2, candidateId: 'sqisign' },
     },
     {

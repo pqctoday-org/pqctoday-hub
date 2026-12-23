@@ -10,12 +10,12 @@ const PHASES = [
   {
     id: 'now',
     label: 'Now (2025–2026)',
-    body: 'Round 3 evaluation of the on-ramp candidates (nine selected in May 2026; HAWK withdrawn in July). ML-KEM, ML-DSA and SLH-DSA in production deployment; FN-DSA (FIPS 206) and HQC not yet published as standards. ISO/IEC SC 27 drafts in progress.',
+    body: 'Round 3 evaluation of the on-ramp candidates (nine selected in May 2026; HAWK withdrawn in July). ML-KEM, ML-DSA and SLH-DSA in production deployment; FN-DSA (FIPS 206) and HQC not yet published as standards. ISO/IEC published a first post-quantum KEM amendment (18033-2 Amd 2) in June 2026.',
   },
   {
     id: 'near',
     label: 'Near (2027–2028)',
-    body: 'Round 3 started on 14 May 2026. The 7th NIST PQC Standardization Conference is planned for late spring/early summer 2027. NIST has set no standardisation year; HAWK, the only lattice candidate, was withdrawn in July 2026.',
+    body: 'Round 3 started on 14 May 2026. The 7th NIST PQC Standardization Conference is scheduled for 9–11 June 2027 in Gaithersburg. NIST has set no standardisation year; HAWK, the only lattice candidate, was withdrawn in July 2026.',
   },
   {
     id: 'mid',
@@ -70,10 +70,10 @@ export const FutureRoundsForecaster: React.FC = () => {
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <ForecastBucket
-            label="Most mature so far"
+            label="Further along (our guess)"
             tone="border-status-success/40 bg-status-success/5 text-status-success"
             items={forecast.fastTrack}
-            hint="Most-mature parameter sets so far; NIST has set no standardisation year."
+            hint="Our guess, not a NIST ranking. NIST has set no standardisation year."
           />
           <ForecastBucket
             label="Extended track"
