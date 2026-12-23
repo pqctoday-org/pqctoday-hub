@@ -12,4 +12,4 @@ A holistic Post-Quantum Cryptography (PQC) strategy must secure the entire AI li
 
 ### How AI Security & PQC is changing in practice
 
-AI organizations are beginning to audit their data pipelines for quantum exposure, migrating model signing to ML-DSA for long-term provenance guarantees, and designing quantum-safe authentication protocols for autonomous AI agents entering agentic commerce ecosystems.
+The practical steps for an AI organization are to audit its data pipelines for quantum exposure, plan the move of model signing to ML-DSA for long-term provenance, and design quantum-safe authentication for autonomous AI agents that make purchases.

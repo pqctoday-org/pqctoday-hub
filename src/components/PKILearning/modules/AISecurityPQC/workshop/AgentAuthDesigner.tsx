@@ -75,7 +75,7 @@ export const AgentAuthDesigner: React.FC = () => {
             <p className="text-muted-foreground">Credential Lifetime</p>
             <p className="text-foreground font-medium mt-1">
               {agentProfile.typicalCredentialLifetimeHours >= 24
-                ? `${(agentProfile.typicalCredentialLifetimeHours / 24).toFixed(0)} days`
+                ? `${(agentProfile.typicalCredentialLifetimeHours / 24).toFixed(0)} ${agentProfile.typicalCredentialLifetimeHours === 24 ? 'day' : 'days'}`
                 : `${agentProfile.typicalCredentialLifetimeHours} ${agentProfile.typicalCredentialLifetimeHours === 1 ? 'hour' : 'hours'}`}
             </p>
           </div>

@@ -11,7 +11,7 @@ export const AGENT_IDENTITY_PROFILES: AgentIdentityProfile[] = [
     description:
       'A fully autonomous agent that operates independently — monitoring systems, executing trades, or managing infrastructure. Has its own long-lived identity (X.509 cert or API key) not tied to a specific user session.',
     typicalCredentialLifetimeHours: 8760, // 1 year
-    renewalStrategy: 'Certificate rotation via ACME/EST with 90-day renewal cycle',
+    renewalStrategy: '1-year certificate, renewed through ACME or EST before it expires',
     hndlExposureNotes:
       "Long-lived credentials are exposed once a CRQC exists: it could forge the agent's identity and impersonate it. That is a forgery risk, not harvest-now-decrypt-later, which concerns encrypted data (NIST IR 8547). High priority for PQC migration.",
   },
