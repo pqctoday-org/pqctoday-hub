@@ -240,10 +240,12 @@ const Step1WhyAndMerkle: React.FC = () => (
                 H&sup2;(sk). The same holds for every chain, so the attacker can forge messages
                 whose digits sit at or beyond the lowest revealed position in every chain, a set
                 that grows with each further reuse. Two signatures do not guarantee that the whole
-                private key or the seed is recovered, or that any chosen message can be forged, but
-                nothing bounds the damage once a key has signed twice, so treat reuse as a{' '}
-                <strong>compromise of the key</strong>. The checksum field prevents attackers from
-                simply &ldquo;advancing&rdquo; the chain to forge messages with higher digit values.
+                private key or the seed is recovered, or that any chosen message can be forged. SP
+                800-208 &sect;1.2 nevertheless says that forging signatures on arbitrary messages
+                then becomes computationally feasible, and nothing bounds the damage once a key has
+                signed twice, so treat reuse as a <strong>compromise of the key</strong>. The
+                checksum field prevents attackers from simply &ldquo;advancing&rdquo; the chain to
+                forge messages with higher digit values.
               </p>
             </div>
           </div>
@@ -365,9 +367,11 @@ const Step2LmsXmss: React.FC = () => (
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             The <strong>eXtended Merkle Signature Scheme (XMSS)</strong> is defined in RFC 8391. It
-            shares the same Merkle tree approach as LMS but adds features like a bitmask-based tree
-            hash construction (for multi-target attack resistance) and a different OTS scheme
-            (WOTS+). <strong>XMSS^MT</strong> is the multi-tree variant, analogous to HSS.
+            shares the same Merkle tree approach as LMS but uses a bitmask-based tree hash
+            construction and a different OTS scheme (WOTS+). Both guard against attacks on many
+            targets at once by giving every hash call its own input: LMS with a prefix, XMSS with a
+            prefix and a bitmask. <strong>XMSS^MT</strong> is the multi-tree variant, analogous to
+            HSS.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">LMS vs XMSS Comparison</div>
@@ -394,13 +398,18 @@ const Step2LmsXmss: React.FC = () => (
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">Tree Hash</td>
-                    <td className="py-2 pr-4">Simple iterative</td>
-                    <td className="py-2">Bitmask-based (multi-target resistant)</td>
+                    <td className="py-2 pr-4">Own prefix per hash call (multi-target resistant)</td>
+                    <td className="py-2">
+                      Prefix and bitmask per hash call (multi-target resistant)
+                    </td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">Implementation</td>
                     <td className="py-2 pr-4">Simpler, fewer parameters</td>
-                    <td className="py-2">More complex, stronger security proof</td>
+                    <td className="py-2">
+                      More complex; security assumptions substantially similar to LMS (SP 800-208
+                      App. C)
+                    </td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">Key Generation</td>
@@ -417,7 +426,7 @@ const Step2LmsXmss: React.FC = () => (
                       <InlineTooltip term="Forward Secrecy">Forward Security</InlineTooltip>
                     </td>
                     <td className="py-2 pr-4 text-muted-foreground">No</td>
-                    <td className="py-2 text-muted-foreground">Not covered in this module</td>
+                    <td className="py-2 text-muted-foreground">No, as standardised</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 font-medium text-foreground">Adoption</td>
@@ -438,9 +447,11 @@ const Step2LmsXmss: React.FC = () => (
               (67 hash values for the 256-bit parameter sets, 131 for RFC 8391&rsquo;s 512-bit sets)
               into a single leaf via an unbalanced binary tree. <strong>RAND_HASH</strong>{' '}
               randomizes each internal node by XOR&rsquo;ing inputs with PRF-derived bitmasks before
-              hashing, providing domain separation and multi-target attack resistance. These add
-              ~4&times; the hash computations of LMS but yield a security proof that does not rely
-              on the collision resistance of the hash functions (RFC 8391).
+              hashing, providing domain separation and multi-target attack resistance (LMS gets
+              these from a different prefix on every hash call). These add ~4&times; the hash
+              computations of LMS but yield a security proof that does not rely on the collision
+              resistance of the hash functions (RFC 8391). LMS does not need collision resistance
+              either (BSI TR-02102-1 &sect;5.3.4.3).
             </p>
             <p>
               Both LMS and XMSS are approved by NIST SP 800-208. NSA CNSA 2.0 allows only the
@@ -489,6 +500,13 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
               . There is no recovery; the entire key must be revoked.
             </p>
           </div>
+          <p>
+            So plan for a failed signing module before you need to. SP 800-208 &sect;7 forbids
+            exporting private keys, so there is no key backup to restore. Instead, create separate
+            keys on several modules and have verifiers trust all of their public keys, or use HSS or
+            XMSS^MT with the lower trees on separate modules. CNSA 2.0 does not allow HSS or
+            XMSS^MT, so national security systems need several single-tree public keys.
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">State Must Be...</div>
@@ -510,7 +528,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">Mitigation Strategies</div>
               <ul className="text-xs text-muted-foreground space-y-1">
-                <li>&bull; Use HSMs with built-in monotonic counters</li>
+                <li>&bull; Use an HSM, with a monotonic counter where the module has one</li>
                 <li>&bull; Reserve leaf ranges (batch allocation)</li>
                 <li>&bull; Write-ahead logging for state updates</li>
                 <li>&bull; Dedicated signing servers with no VM snapshots</li>
@@ -543,7 +561,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">State required</td>
                     <td className="py-2 pr-4 text-destructive font-medium">
-                      Yes &mdash; monotonic counter
+                      Yes &mdash; leaf index
                     </td>
                     <td className="py-2 text-success font-medium">No &mdash; fully stateless</td>
                   </tr>
@@ -583,8 +601,8 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
             </div>
             <p className="text-xs text-muted-foreground mt-3">
               LMS/XMSS and SLH-DSA are <strong>complementary</strong>, not competing. Stateful
-              schemes are typically more compact in signature and key sizes than stateless
-              alternatives like SLH-DSA.
+              schemes have much smaller signatures than stateless alternatives like SLH-DSA; public
+              keys are similarly small.
             </p>
           </div>
         </div>
@@ -604,7 +622,9 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
           <p>
             A <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip> certificate for a module
             that signs with LMS or XMSS rests on four different kinds of check. The algorithm tests
-            are only the first.
+            are only the first. Today, of the SP 800-208 schemes, only LMS has a CAVP algorithm
+            test, and HSS can be vendor-affirmed (claimed by the vendor under FIPS 140-3 IG C.O,
+            without its own test). So a module cannot yet claim XMSS or XMSS^MT as validated.
           </p>
           <div className="divide-y divide-border">
             <div className="py-3">

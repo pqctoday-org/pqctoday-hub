@@ -502,6 +502,12 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                 {formatBytes(selected.signatureSize)}
               </span>
             </div>
+            <div className="flex justify-between text-xs items-center mb-2">
+              <span className="text-muted-foreground">Public Key</span>
+              <span className="font-bold text-foreground block">
+                {`${selected.publicKeySize} B (HSS; ${selected.publicKeySize - 4} B bare LMS)`}
+              </span>
+            </div>
             <div className="flex justify-between text-xs items-center">
               <span className="text-muted-foreground">Max Signatures</span>
               <span className="font-bold text-foreground block">
