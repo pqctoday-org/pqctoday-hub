@@ -376,7 +376,7 @@ export const OAUTH_MIGRATION_ITEMS: OAuthMigrationItem[] = [
     component: 'JWKS Endpoints',
     description: 'JSON Web Key Sets published by the authorization server',
     impact:
-      'ML-DSA public keys are 1,312–2,592 B (about 1.7–3.5 KB as base64url in an AKP JWK) vs 32–65 B for EdDSA/EC keys. JWKS payloads grow significantly during key rotation, when old and new keys are both published.',
+      'ML-DSA public keys are 1,312–2,592 B (about 1.7–3.5 KB as base64url in an AKP JWK) vs 32–65 B for Ed25519 and P-256 keys. JWKS payloads grow significantly during key rotation, when old and new keys are both published.',
     priority: 'medium',
   },
   {

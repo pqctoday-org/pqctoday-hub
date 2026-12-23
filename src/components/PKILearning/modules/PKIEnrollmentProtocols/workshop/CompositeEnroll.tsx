@@ -193,8 +193,8 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
         <div className="rounded border border-status-warning/30 bg-status-warning/10 p-3 text-sm text-status-warning flex items-start gap-2">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <span>
-            Run <strong>Step 2 (CMP Initial Request)</strong> first to also see the post-quantum certificate
-            side-by-side. You can also issue the ECDSA certificate on its own.
+            Run <strong>Step 2 (CMP Initial Request)</strong> first to also see the post-quantum
+            certificate side-by-side. You can also issue the ECDSA certificate on its own.
           </span>
         </div>
       )}
