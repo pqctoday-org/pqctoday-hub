@@ -41644,6 +41644,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "google-cloud-hsm",
+      "refId": "google-cloud-hsm",
+      "file": "google-cloud-hsm-3df18317-4c220a71.html",
+      "sizeBytes": 529480,
+      "content_type": "text/html",
+      "url": "https://docs.cloud.google.com/kms/docs/hsm",
+      "sha256": "4c220a714cd5e5951f381a5758d54eaffa4eb93404545ff98ca60eb77f002796",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-23T23:07:35.347775+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
