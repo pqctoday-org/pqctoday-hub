@@ -513,7 +513,10 @@ export const DrbgArchitectureDemo: React.FC = () => {
             <Expander compact title="How reseed_counter works">
               reseed_counter: 1 after instantiate (§10.1.2.3) or reseed (§10.1.2.4); +1 per
               generate. Generate refuses once it exceeds reseed_interval (§10.1.2.5 step 1). SP
-              800-90A Rev. 1 Table 2 maximum: 2^48.
+              800-90A Rev. 1 Table 2 maximum: 2^48. Inside an SP 800-90C RBG2 or RBG3(XOR)
+              construction the limit is far lower: once the DRBG has produced 2^17 bits of output
+              since it was last seeded, it is reseeded (RBG2 may instead re-instantiate it) before
+              it produces more.
             </Expander>
 
             {!instantiated && (

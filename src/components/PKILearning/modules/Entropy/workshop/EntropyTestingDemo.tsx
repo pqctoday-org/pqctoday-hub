@@ -587,17 +587,8 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
             <Link to="/compliance?tab=records&rtab=esv" className="text-primary underline">
               Compliance, Entropy (ESV)
             </Link>
-            . No standalone entropy-source products are currently cataloged; contributions welcome
-            via the{' '}
-            <a
-              href="https://github.com/pqctoday-org/pqctoday-hub/issues"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary underline"
-            >
-              issue tracker
-            </a>
-            .
+            . Quantum random number generator products are listed in the Migrate catalog under
+            Quantum Random Number Generator (QRNG).
           </p>
         </div>
       </div>

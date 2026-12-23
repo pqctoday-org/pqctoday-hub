@@ -112,7 +112,8 @@ export const DRBG_MECHANISMS = [
   {
     name: 'CTR_DRBG',
     section: 'SP 800-90A Rev. 1 §10.2.1',
-    basis: 'Block cipher (AES; Rev. 1 also allows TDEA)',
+    basis:
+      'Block cipher (AES; Rev. 1 also lists three-key TDEA, which SP 800-131A Rev. 2 disallows after 2023)',
     description: 'Uses an approved block cipher in counter mode for state update and output.',
     strengths:
       'Engineering note: fast where the platform has AES hardware support; widely implemented.',
@@ -166,7 +167,7 @@ export const RNG_COMPARISON = [
   },
   {
     property: 'Example Entropy Validation Certificates',
-    trng: 'E19 SUSE Kernel CPU Time Jitter RNG; E280 AWS-LC CPU Jitter RNG Entropy Source',
+    trng: 'E19 SUSE Kernel CPU Time Jitter RNG; E280 AWS-LC CPU Jitter RNG Entropy Source (both classified non-physical)',
     qrng: 'E63 IDQ Quantis IID QRNG (QRNG chips); E145 QuintessenceLabs qStream 100',
   },
   {

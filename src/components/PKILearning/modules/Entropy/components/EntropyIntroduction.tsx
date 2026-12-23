@@ -161,8 +161,8 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           SP 800-90A defines approved DRBG mechanisms built on symmetric primitives: hash functions,
           HMAC and block ciphers. Engineering judgment, not a NIST statement: Shor's algorithm does
           not apply to these primitives, so a DRBG's resistance to quantum attack depends on the
-          primitive and security strength chosen — Rev. 1 CTR_DRBG still allows three-key TDEA
-          alongside AES.
+          primitive and security strength chosen — Rev. 1 also lists three-key TDEA for CTR_DRBG,
+          but SP 800-131A Rev. 2 disallows it after 2023; use AES.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
           {DRBG_MECHANISMS.map((mech) => (
@@ -453,11 +453,12 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </table>
         </div>
         <p className="text-xs text-muted-foreground mt-3">
-          <strong>NIST, BSI, and ANSSI guidance on QRNG vs. DRBG:</strong> Neither NIST (SP
-          800-90B/90C), Germany&apos;s BSI (AIS 20/31), nor France&apos;s ANSSI treats a
-          &quot;quantum&quot; label as a substitute for a vetted DRBG or entropy-source evaluation.
-          All three require a justified stochastic/noise model for the physical source, raw entropy
-          assessment, online health tests, and a cryptographic post-processing or DRBG boundary.
+          <strong>NIST, BSI and ANSSI on quantum sources:</strong> NIST (SP 800-90B) and
+          Germany&apos;s BSI (AIS 20/31) judge a quantum source like any other physical source: it
+          needs a noise or stochastic model and health or online tests. BSI counts quantum RNGs as
+          physical RNGs. France&apos;s ANSSI (PG-083) does not single out quantum sources: for any
+          physical generator it requires algorithmic post-processing, a functional description and
+          statistical tests, and recommends justifying its quality.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           A certificate covers the implementation and versions it lists, not a vendor&apos;s whole

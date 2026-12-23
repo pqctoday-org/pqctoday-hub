@@ -317,9 +317,10 @@ export const QRNGDemo: React.FC = () => {
           SP 800-90B specifies the requirements and validation tests for entropy sources; it does
           not certify anything. CMVP issues Entropy Validation Certificates after an accredited
           testing lab submits the source&apos;s SP 800-90B conformance justification. Statistical
-          tests on output are not that evidence. Similarly, BSI AIS 20/31 and ANSSI guidance treat a
-          QRNG as a physical noise source (PTRNG) whose raw output must still be conditioned and fed
-          into a validated DRBG or hybrid construction rather than replacing DRBG post-processing.
+          tests on output are not that evidence. Germany&apos;s BSI (AIS 20/31) likewise counts a
+          QRNG as a physical noise source (PTRNG), judged by a stochastic model and online tests.
+          France&apos;s ANSSI (PG-083) does not single out quantum sources: any physical generator
+          needs algorithmic post-processing.
         </p>
       </WhyThisMatters>
 
