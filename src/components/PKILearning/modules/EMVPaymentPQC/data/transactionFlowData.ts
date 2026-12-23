@@ -9,7 +9,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
     description:
       'Standard EMV chip transaction with real-time issuer authorization. The card generates an ARQC cryptogram using symmetric keys, sent through the acquirer and network to the issuer for verification.',
     totalLatencyMs: 1200,
-    quantumVulnerableSteps: 2,
+    quantumVulnerableSteps: 3,
     steps: [
       {
         id: 'online-1',
@@ -34,10 +34,10 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         toActor: 'terminal',
         description:
           'In this CDA example the terminal uses the payment-system CA public key to verify the issuer and card certificates. This prepares the card key for the dynamic signature check on the card response.',
-        cryptoUsed: ['RSA-2048 signature verification (3 levels)'],
+        cryptoUsed: ['RSA signature verification (3 levels)'],
         quantumVulnerable: true,
         pqcReplacement: 'ML-DSA-44 or FN-DSA-512 certificate chain',
-        dataSize: '~0.8 KB (issuer and ICC certificates from the card)',
+        dataSize: '~0.5 KiB (issuer and ICC certificates from the card)',
         latencyMs: 80,
       },
       {
@@ -81,7 +81,8 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         description:
           'Acquirer routes the authorization message (ISO 8583) to the appropriate card network switch. Network applies fraud rules and forwards to issuer.',
         cryptoUsed: ['TLS 1.2/1.3 (network-to-network)', 'ISO 8583 MAC (3DES/AES)'],
-        quantumVulnerable: false,
+        quantumVulnerable: true,
+        pqcReplacement: 'Hybrid ML-KEM TLS 1.3 (the ISO 8583 MAC stays symmetric)',
         dataSize: '~1 KB',
         latencyMs: 200,
       },
@@ -152,10 +153,10 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         toActor: 'terminal',
         description:
           'Terminal recovers and verifies the ICC public key from the chain: payment-system CA public key (in the terminal) \u2192 Issuer certificate \u2192 ICC certificate. All RSA.',
-        cryptoUsed: ['RSA-2048 signature verification (3 levels)'],
+        cryptoUsed: ['RSA signature verification (3 levels)'],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 certificate chain (compact signatures)',
-        dataSize: '~0.8 KB',
+        dataSize: '~0.5 KiB',
         latencyMs: 80,
       },
       {
@@ -167,10 +168,10 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         toActor: 'terminal',
         description:
           'Card signs a challenge (terminal unpredictable number + card data) with its ICC private key. This proves the card has the private key and is not a clone.',
-        cryptoUsed: ['RSA-2048 signature generation (ICC private key)'],
+        cryptoUsed: ['RSA signature generation (ICC private key)'],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 signature',
-        dataSize: '~256 B (signature)',
+        dataSize: 'up to 248 B (signature)',
         latencyMs: 120,
       },
       {
@@ -182,7 +183,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         toActor: 'terminal',
         description:
           'Terminal verifies the dynamic signature using the recovered ICC public key. If valid, card is authenticated as genuine.',
-        cryptoUsed: ['RSA-2048 signature verification'],
+        cryptoUsed: ['RSA signature verification'],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 verification',
         dataSize: '~0 B (local)',
@@ -235,10 +236,10 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         toActor: 'terminal',
         description:
           'Terminal verifies the ICC public key certificate chain. Same 3-level RSA chain as DDA.',
-        cryptoUsed: ['RSA-2048 signature verification (3 levels)'],
+        cryptoUsed: ['RSA signature verification (3 levels)'],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 certificate chain',
-        dataSize: '~0.8 KB',
+        dataSize: '~0.5 KiB',
         latencyMs: 80,
       },
       {
@@ -252,7 +253,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
           'Card generates the Application Cryptogram (TC or ARQC) with a symmetric key, then signs dynamic data with its ICC private key to produce the Signed Dynamic Application Data (SDAD). In EMV Book 2 v4.3 the signed data includes the cryptogram, the Cryptogram Information Data, an ICC dynamic number and a hash of the transaction data, and the terminal\u2019s Unpredictable Number is hashed in too. This binds card authentication to the specific transaction. SDA is different: its Signed Static Application Data is signed once by the issuer and is the same on every transaction.',
         cryptoUsed: [
           '3DES/AES-CMAC (AC generation, symmetric)',
-          'RSA-2048 signature (SDAD, asymmetric)',
+          'RSA signature (SDAD, asymmetric)',
         ],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 combined signature',
@@ -268,7 +269,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         toActor: 'terminal',
         description:
           'Terminal recovers the Signed Dynamic Application Data with the ICC public key, then checks the hash, the Cryptogram Information Data and the transaction data hash, verifying both card authenticity and transaction integrity in one step.',
-        cryptoUsed: ['RSA-2048 signature verification'],
+        cryptoUsed: ['RSA signature verification'],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 verification',
         dataSize: '~0 B (local)',
@@ -322,7 +323,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         toActor: 'terminal',
         description:
           'Abbreviated DDA optimized for speed: card signs an unpredictable number with its ICC private key. Terminal verifies using cached or pre-loaded CA public keys.',
-        cryptoUsed: ['RSA-2048 or ECC P-256 signature (fDDA)'],
+        cryptoUsed: ['RSA or ECC P-256 signature (fDDA)'],
         quantumVulnerable: true,
         pqcReplacement: 'FN-DSA-512 fDDA signature',
         dataSize: '~256 B',
@@ -369,7 +370,7 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
     description:
       'Apple Pay, Google Pay, or Samsung Pay: the phone presents a payment token (not the real PAN) via NFC. The token is detokenized at the network level. Uses device-bound cryptographic keys in a Secure Element.',
     totalLatencyMs: 550,
-    quantumVulnerableSteps: 3,
+    quantumVulnerableSteps: 2,
     steps: [
       {
         id: 'mob-1',
@@ -393,8 +394,8 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         fromActor: 'mobile-wallet',
         toActor: 'terminal',
         description:
-          'Secure Element generates a per-transaction dynamic cryptogram using AES key bound to the token. The token (not PAN) and cryptogram are transmitted via NFC.',
-        cryptoUsed: ['AES-256 cryptogram generation (symmetric, SE-bound)'],
+          'Secure Element generates a per-transaction dynamic cryptogram using a symmetric key bound to the token. The token (not PAN) and cryptogram are transmitted via NFC.',
+        cryptoUsed: ['Cryptogram generation (symmetric 3DES or AES, SE-bound)'],
         quantumVulnerable: false,
         dataSize: '~128 B',
         latencyMs: 20,
@@ -437,10 +438,9 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         toActor: 'tsp',
         description:
           'Network sends token to TSP (Token Service Provider) which maps it back to the real PAN in the token vault. Uses TLS + HSM-secured vault.',
-        cryptoUsed: ['TLS (TSP API)', 'HSM key wrapping (RSA-2048)'],
+        cryptoUsed: ['TLS (TSP API)'],
         quantumVulnerable: true,
-        pqcReplacement:
-          'ML-KEM-768 key establishment + KDF + authenticated key wrap in the HSM (conceptual) + PQC TLS',
+        pqcReplacement: 'Hybrid ML-KEM TLS 1.3',
         dataSize: '~256 B',
         latencyMs: 80,
       },
@@ -453,9 +453,8 @@ export const TRANSACTION_FLOWS: TransactionFlow[] = [
         toActor: 'issuer',
         description:
           'Issuer receives the real PAN + cryptogram, verifies the dynamic cryptogram using the token cryptographic key, and approves/declines.',
-        cryptoUsed: ['AES cryptogram verification (symmetric)', 'ECDSA device attestation check'],
-        quantumVulnerable: true,
-        pqcReplacement: 'ML-DSA device attestation',
+        cryptoUsed: ['Cryptogram verification (symmetric 3DES or AES)'],
+        quantumVulnerable: false,
         dataSize: '~256 B',
         latencyMs: 190,
       },

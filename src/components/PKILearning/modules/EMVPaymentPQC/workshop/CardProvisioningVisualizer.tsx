@@ -56,7 +56,7 @@ const AUTH_METHODS: AuthMethod[] = ['sda', 'dda', 'cda']
 const CHAIN_ALGORITHMS: CertChainAlgorithm[] = ['rsa-2048', 'ml-dsa-44', 'fn-dsa-512']
 
 const ALGORITHM_BUTTON_LABELS: Record<CertChainAlgorithm, string> = {
-  'rsa-2048': 'RSA-2048',
+  'rsa-2048': 'RSA (1984-bit)',
   'ml-dsa-44': 'ML-DSA-44',
   'fn-dsa-512': 'FN-DSA-512',
 }

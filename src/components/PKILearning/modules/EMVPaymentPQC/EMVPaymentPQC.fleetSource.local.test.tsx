@@ -27,7 +27,7 @@ describe('dated fleet context and distinct payment key roles', () => {
     expect(source.parentElement).toHaveTextContent('over 15.6 billion')
     expect(source.parentElement).toHaveTextContent('end of 2025')
     expect(source.parentElement).toHaveTextContent(
-      'not a count of cards using RSA-2048 or offline authentication'
+      'not a count of cards using RSA or offline authentication'
     )
     expect(source.parentElement).not.toHaveTextContent(/largest deployed PKI|14\.7/)
   })

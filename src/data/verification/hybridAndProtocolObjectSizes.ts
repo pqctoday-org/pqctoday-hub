@@ -329,15 +329,17 @@ export function verifyInventoriedClaim(claim: InventoriedClaim): VerifiedClaimRe
     }
   }
 
-  // 5. Classical RSA-1024 / RSA-2048 / RSA-3072 / RSA-4096
+  // 5. Classical RSA-1024 / RSA-1984 (EMV maximum) / RSA-2048 / RSA-3072 / RSA-4096
   if (joinedLabels.includes('RSA-')) {
-    const rsaKey = joinedLabels.includes('RSA-1024')
-      ? 'RSA-1024'
-      : joinedLabels.includes('RSA-3072')
-        ? 'RSA-3072'
-        : joinedLabels.includes('RSA-4096')
-          ? 'RSA-4096'
-          : 'RSA-2048'
+    const rsaKey = joinedLabels.includes('RSA-1984')
+      ? 'RSA-1984'
+      : joinedLabels.includes('RSA-1024')
+        ? 'RSA-1024'
+        : joinedLabels.includes('RSA-3072')
+          ? 'RSA-3072'
+          : joinedLabels.includes('RSA-4096')
+            ? 'RSA-4096'
+            : 'RSA-2048'
     const spec = CLASSICAL_RSA_SIZES[rsaKey]
     let expected: number
     let encodingScope: string
@@ -540,7 +542,7 @@ export function verifyInventoriedClaim(claim: InventoriedClaim): VerifiedClaimRe
   }
 
   // 12. SoftwareSupplyChainPQC/data/transitionData.ts line 96 (reduce initial accumulator 0)
-  if (claim.file.endsWith('transitionData.ts') && claim.line === 96) {
+  if (claim.file.endsWith('transitionData.ts') && claim.line === 104) {
     const spec = PROTOCOL_AND_ENCODED_OBJECT_SIZES['Reduce-Accumulator-Identity']
     const expected = isPubField ? spec.publicKeyBytes : spec.signatureBytes
     return {

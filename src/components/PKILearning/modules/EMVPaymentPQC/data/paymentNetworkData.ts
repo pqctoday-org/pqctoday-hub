@@ -43,9 +43,9 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     tokenizationPlatform: 'Visa Token Service (VTS)',
     emvcoMember: true,
     currentCrypto: {
-      offlineAuth: ['RSA-2048 (CDA)', 'RSA-1024 (legacy DDA)'],
+      offlineAuth: ['RSA, up to 1984 bits (CDA)', 'RSA-1024 (legacy DDA)'],
       onlineAuth: ['3DES DUKPT', 'AES DUKPT (migration)'],
-      keyManagement: ['RSA-2048 key transport', 'ECDSA P-256 (newer terminals)'],
+      keyManagement: ['RSA-2048 key transport'],
       ecommerce: [
         'TLS 1.2/1.3 ((EC)DHE key exchange, RSA/ECDSA certificate signatures)',
         '3-D Secure 2.x (signing details unverified)',
@@ -140,9 +140,9 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     tokenizationPlatform: 'Mastercard Digital Enablement Service (MDES)',
     emvcoMember: true,
     currentCrypto: {
-      offlineAuth: ['RSA-2048 (CDA)', 'RSA-1024 (legacy DDA)'],
+      offlineAuth: ['RSA, up to 1984 bits (CDA)', 'RSA-1024 (legacy DDA)'],
       onlineAuth: ['3DES DUKPT', 'AES DUKPT (adoption growing)'],
-      keyManagement: ['RSA-2048 key transport', 'ECDSA P-256'],
+      keyManagement: ['RSA-2048 key transport'],
       ecommerce: [
         'TLS 1.2/1.3 ((EC)DHE key exchange, RSA/ECDSA certificate signatures)',
         '3-D Secure 2.x (signing details unverified)',
@@ -260,7 +260,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     tokenizationPlatform: 'American Express Token Service (EST)',
     emvcoMember: true,
     currentCrypto: {
-      offlineAuth: ['RSA-2048 (CDA)'],
+      offlineAuth: ['RSA, up to 1984 bits (CDA)'],
       onlineAuth: ['3DES DUKPT', 'AES DUKPT'],
       keyManagement: ['RSA-2048 key transport'],
       ecommerce: [
@@ -347,7 +347,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     tokenizationPlatform: 'UnionPay Online Payment (UPOP) Token Service',
     emvcoMember: true,
     currentCrypto: {
-      offlineAuth: ['RSA-2048 (CDA)', 'SM2 (China national standard)'],
+      offlineAuth: ['RSA, up to 1984 bits (CDA)', 'SM2 (China national standard)'],
       onlineAuth: ['3DES DUKPT', 'SM4 (China national standard)'],
       keyManagement: ['RSA-2048 key transport', 'SM2 key exchange'],
       ecommerce: ['TLS 1.2/1.3 RSA/SM2', 'UnionPay 3DS-like protocol'],
@@ -433,7 +433,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     tokenizationPlatform: 'Discover Network Token Service',
     emvcoMember: true,
     currentCrypto: {
-      offlineAuth: ['RSA-2048 (DDA primarily)'],
+      offlineAuth: ['RSA, up to 1984 bits (DDA primarily)'],
       onlineAuth: ['3DES DUKPT'],
       keyManagement: ['RSA-2048 key transport'],
       ecommerce: [

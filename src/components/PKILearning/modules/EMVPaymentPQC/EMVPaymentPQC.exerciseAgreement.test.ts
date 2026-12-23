@@ -47,12 +47,12 @@ describe('exercise answers agree with the workshop data', () => {
     ).toEqual([])
   })
 
-  it('online flow has exactly the two vulnerable steps exercise 2 names', () => {
+  it('online flow has exactly the three vulnerable steps exercise 2 names', () => {
     const online = TRANSACTION_FLOWS.find((f) => f.id === 'online')!
     const vulnerable = online.steps.filter((s) => s.quantumVulnerable)
-    expect(vulnerable).toHaveLength(2)
-    // Exercise 2 names card authentication and the terminal->acquirer TLS hop.
-    expect(vulnerable.map((s) => s.id)).toEqual(['online-2', 'online-4'])
+    expect(vulnerable).toHaveLength(3)
+    // Exercise 2 names card authentication and both TLS hops.
+    expect(vulnerable.map((s) => s.id)).toEqual(['online-2', 'online-4', 'online-5'])
     expect(vulnerable[0].label).toMatch(/Card Authentication/i)
     expect(vulnerable[1].label).toMatch(/Acquirer/i)
   })

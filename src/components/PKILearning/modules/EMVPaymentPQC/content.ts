@@ -96,6 +96,9 @@ export const content: ModuleContent = {
     // SECTOR_BODIES as a recommended roadmap only; add it here once its library row is reviewed.
     getStandard('RFC-10024'),
     getStandard('EMVCo-Quantum-Position-Statement'),
+    getStandard('EMVCo-JCF-Webinar-2024'),
+    getStandard('EMV-Break-Fix-Verify-2021'),
+    getStandard('EMV-Key-Management-Explained'),
     getStandard('Post-Quantum-Protocols-for-Banking-Applications'),
     getStandard('Mastercard-Migration-to-Post-Quantum-Cryptography-White-Pape'),
     getStandard('PKCS11-V32-OS-OASIS'),
