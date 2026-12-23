@@ -86,7 +86,7 @@ export const content: ModuleContent = {
     },
     {
       label:
-        'US federal civilian PQC key establishment (31 Dec 2030) and digital signatures (31 Dec 2031)',
+        'US federal civilian high value assets and high-impact systems: PQC key establishment (31 Dec 2030) and digital signatures (31 Dec 2031)',
       year: EO_14412.keyEstablishment ?? 2030,
       source: 'EO 14412 (22 Jun 2026) & OMB M-26-15 (24 Jun 2026)',
     },
@@ -101,9 +101,9 @@ export const content: ModuleContent = {
     overview:
       'The Skills & Team Structure module teaches leaders how to staff a PQC migration program. PQC migration requires a combination of skills that rarely coexists in one team: deep cryptographic knowledge, enterprise program management at scale, and domain-specific technical expertise (network, application, OT, cloud). The realistic approach is not to hire a complete team of PQC specialists but to build a small core of cryptographic expertise, supplement it with upskilled existing security and IT staff, and augment with external specialists for capabilities that cannot be developed internally in time.',
     coreRoles:
-      'Seven core roles carry the program (our estimate of a typical team): Quantum-Readiness Program Manager (1.0 FTE), Cryptographic Architect (0.5–1.0), Security Engineers (PQC) (2–4), Application Security Lead (1.0), OT Security Specialist (0.5–1.0 if OT in scope), Vendor/Procurement Lead (0.5), and PMO Analyst (0.5–1.0). Each role lists required skills and a recommended source (internal upskilling vs. specialized hire). The QRPM, Cryptographic Architect, and PMO Analyst are dedicated overhead regardless of estate size.',
+      'Seven core roles carry the program (roles and FTE figures from the Applied Quantum framework): Quantum-Readiness Program Manager (1.0 FTE), Cryptographic Architect (0.5–1.0), Security Engineers (PQC) (2–4), Application Security Lead (1.0), OT Security Specialist (0.5–1.0 if OT in scope), Vendor/Procurement Lead (0.5), and PMO Analyst (0.5–1.0). Each role lists required skills and a recommended source (internal upskilling vs. specialized hire). The QRPM, Cryptographic Architect, and PMO Analyst are dedicated overhead: needed whatever the estate size, although below 1,000 instances the program manager can be part-time.',
     teamSizing:
-      'Team size depends on the cryptographic estate complexity more than on revenue or headcount. Sizing heuristic: one dedicated FTE per 500 cryptographic instances in the CBOM for the first two years (discovery, CBOM, risk scoring, pilot), dropping to one per 1,000 during production rollout as tooling matures. Below 1,000 instances, a part-time QRPM with consulting augmentation for the Cryptographic Architect is viable. Above 10,000 instances, plan a dedicated program office of 8–12 FTEs at peak.',
+      'Team size depends on the cryptographic estate complexity more than on revenue or headcount. Sizing heuristic: one dedicated FTE per 500 cryptographic instances in the CBOM for the first two years (discovery, CBOM, risk scoring, pilot), dropping to one per 1,000 during production rollout as tooling matures. Below 1,000 instances, a part-time QRPM with consulting augmentation for the Cryptographic Architect is viable. Above 10,000 instances, plan a dedicated program office of 8–12 FTEs at peak; the framework does not say which staff that counts, and it is not the total from the ratio. One instance is one record in your cryptographic inventory; the framework gives no counting rule, so choose one and keep it.',
     buildBorrowBuy:
       'Build, borrow, or buy guidance per capability: Program management — Build (internal QRPM; borrow up to 6 months while identifying one). Cryptographic architecture — Build if possible, borrow for design. Discovery & inventory — Buy the tool, run it internally. PKI modernization — Build, augmented as needed. Vendor governance — Build (internal procurement). Strategic quantum CTI — Borrow for most organizations (specialized, scarce skill; contract quarterly assessments).',
     trainingApproach:

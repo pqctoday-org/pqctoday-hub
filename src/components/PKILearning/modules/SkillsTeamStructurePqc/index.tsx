@@ -13,15 +13,15 @@ const PARTS: WorkshopPart[] = [
     id: 'team-sizing',
     title: 'Step 1: Team Sizing Calculator',
     description:
-      'Convert your cryptographic estate size into a program FTE estimate using the 1-FTE-per-500-instances heuristic.',
+      'Convert your cryptographic estate size into a program FTE estimate: one delivery FTE per 500 instances, plus coordination roles this site adds on top.',
     icon: Calculator,
     frame: {
       shows:
-        'The program FTE total for an estate of cryptographic instances, at one FTE per 500 instances in the first two years or per 1,000 in production, split into delivery and coordination.',
+        'The program FTE total for an estate of cryptographic instances: one delivery FTE per 500 instances in the first two years or per 1,000 in production, plus coordination roles that this site adds on top.',
       limits:
         'The framework ratios are planning references, not measured staffing requirements. The delivery and coordination split, fractional defaults and role weights are the Hub’s own teaching assumptions.',
       withYourTools:
-        'Count your cryptographic instances with the same definition your CBOM tool uses, enter that number in the calculator, and compare the FTE total with the staff your program actually has.',
+        'Count one instance for each record in your cryptographic inventory, keeping one counting rule. Enter that number in the calculator and compare the FTE total with the staff your program actually has.',
     },
   },
   {
