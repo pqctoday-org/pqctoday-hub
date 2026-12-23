@@ -1,6 +1,6 @@
 ### ACVP Lab Workflow: the core shift
 
-Before a cryptographic product can be sold to many governments and regulated buyers, its algorithms are tested by an automated NIST system and the whole product is examined by an accredited laboratory. This module explains, step by step, how that algorithm testing works and what each kind of test result does — and does not — prove.
+Before a cryptographic product can be sold to many governments and regulated buyers, its algorithms are tested by an automated NIST system and the cryptographic module inside the product is examined by an accredited laboratory. This module explains, step by step, how that algorithm testing works and what each kind of test result does — and does not — prove.
 
 ### Why ACVP Lab Workflow matters now
 
@@ -15,4 +15,4 @@ Every test result is evidence only for the exact test, settings, software build 
 
 ### How ACVP Lab Workflow is changing in practice
 
-As of November 2026, NIST's ACVP protocol specification (`draft-ietf-acvp-spec-01`, 30 October 2026) and algorithm sub-specifications cover ML-KEM, ML-DSA and SLH-DSA using seed-driven `AFT` and `VAL` vector groups (distinct from classical `GDT` key-generation groups and SHA `MCT`/`LDT` groups). The PQC Today owner reviewed and signed off this module on 1 November 2026. No accredited laboratory or certification body has reviewed it. It explains how laboratory testing works; it is not laboratory training material.
+NIST's ACVP protocol specification (`draft-ietf-acvp-spec-01`, an Internet-Draft) and algorithm sub-specifications cover ML-KEM, ML-DSA and SLH-DSA with `AFT` groups (seed-driven for key generation), plus `VAL` groups for ML-KEM decapsulation and key checks. SHA adds `MCT` and `LDT` groups. The PQC Today owner reviewed and signed off this module on 1 November 2026. Content updated 23 December 2026 since that review; these changes are not covered by that recorded review. No accredited laboratory or certification body has reviewed it. It explains how laboratory testing works; it is not laboratory training material.
