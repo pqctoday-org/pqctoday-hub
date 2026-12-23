@@ -36,9 +36,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
         <p className="text-foreground/80 leading-relaxed">
           Blockchains are fundamentally cryptographic systems. Every transaction is authorized by a{' '}
           <InlineTooltip term="Digital Signature">digital signature</InlineTooltip>, every address
-          is derived from a public key through hash functions, and every wallet generates its keys
-          from elliptic curve mathematics. There is no central authority — cryptography alone
-          establishes ownership and prevents fraud.
+          is derived from a public key (Bitcoin and Ethereum hash it; Solana uses the key itself),
+          and every wallet generates its keys from elliptic curve mathematics. There is no central
+          authority — cryptography alone establishes ownership and prevents fraud.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
           <div className="py-3 first:pt-0 sm:py-0 sm:px-3 sm:first:pl-0">
@@ -60,7 +60,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
             <div className="type-block-title text-warning mb-1">Address Derivation</div>
             <ul className="text-xs text-muted-foreground space-y-1">
-              <li>Addresses are hashes of public keys</li>
+              <li>Bitcoin and Ethereum hash the public key; Solana&apos;s address is the key</li>
               <li>Each chain uses a different derivation pipeline</li>
               <li>HD wallets generate unlimited addresses from one seed</li>
             </ul>

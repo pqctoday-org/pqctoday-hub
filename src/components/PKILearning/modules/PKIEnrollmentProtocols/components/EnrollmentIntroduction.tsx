@@ -145,7 +145,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             <strong>Composite &amp; parallel enrollment.</strong> RFC 10073 defines Composite ML-DSA
             algorithms for X.509/PKIX, combining a classical signature with ML-DSA under composite
             identifiers. It does not require every CA or validator to support them. The separate
-            Composite ML-KEM document is still an Internet-Draft: revision 23, dated October 14,
+            Composite ML-KEM document is still an Internet-Draft: revision 24, dated December 4,
             2026, submitted to the RFC Editor queue as a Proposed Standard. Its status is not an
             assigned RFC number. Before adopting Composite ML-DSA, review RFC 10073&apos;s security
             caveat: it provides EUF-CMA but not SUF-CMA security against quantum adversaries, and is

@@ -724,7 +724,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         '    PQ signatures are a separate proposal; SHRINCS is a draft hash-based candidate.\n' +
         '  • Ethereum: EIP-7932 (Draft) proposes a registry of signature algorithms for native accounts (hard fork); ERC-4337 smart accounts can verify other schemes in contract code; the Ethereum Foundation plan targets the first half of 2027.\n' +
         '  • Solana: a planned native program (target Q1 2027) lets wallets pre-register post-quantum recovery keys.\n' +
-        '  • All three require protocol-level changes (soft-fork or hard-fork).\n\n' +
+        '  • Native support needs protocol-level changes (soft-fork or hard-fork); Ethereum smart accounts can start without one.\n\n' +
         'HNFL Risk (Harvest Now, Forge Later):\n' +
         '  • Public keys are permanently on-chain.\n' +
         '  • Bitcoin hashed-key (P2PKH, P2WPKH) and Ethereum addresses that have never sent are safer.\n' +

@@ -22,7 +22,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     deploymentModel: 'both',
     cloudProviders: ['Azure DCsv3/DCdsv3', 'Alibaba Cloud', 'OVHcloud', 'Equinix Metal'],
     maturityLevel: 'mature',
-    pqcReadiness: 'planned',
+    pqcReadiness: 'module-estimate',
     pqcNotes:
       "We found no published Intel date for PQC attestation key migration in DCAP; the module's own estimate is 2027, for Xeon data center deployments only. Intel documents ECDSA-based DCAP attestation, which is quantum-vulnerable. The module assumes SGX sealing uses AES-128 (Grover-halved to 64-bit effective).",
     strengths: [
@@ -59,7 +59,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     deploymentModel: 'cloud',
     cloudProviders: ['Azure DCesv5', 'GCP C3 (GA, Sep 2024)', 'Alibaba Cloud g8i'],
     maturityLevel: 'emerging',
-    pqcReadiness: 'planned',
+    pqcReadiness: 'module-estimate',
     pqcNotes:
       "Shares DCAP attestation infrastructure with SGX — the module's own estimate puts its PQC migration around 2027, aligned with SGX; no Intel date is published. TME-MK supports 128- or 256-bit AES-XTS keys depending on processor generation and selection (prefer 256-bit where enumerated). The module expects future CPUs to add ML-KEM-based memory sealing; we found no published Intel plan for it.",
     strengths: [
@@ -136,7 +136,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Emerging availability: no cloud-provider GA dates are published in the sources we hold; verify current cloud announcements for ARM v9.2 CCA silicon availability',
     ],
     maturityLevel: 'emerging',
-    pqcReadiness: 'planned',
+    pqcReadiness: 'module-estimate',
     pqcNotes:
       "We found no published Arm roadmap for PQC support in CCA attestation tokens. The module's own estimate is ML-DSA attestation around 2028, and it assumes initial CCA implementations use ECDSA P-384.",
     strengths: [
@@ -178,7 +178,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     deploymentModel: 'both',
     cloudProviders: ['Azure DCasv5/ECasv5', 'GCP N2D', 'AWS (EPYC-based instances)'],
     maturityLevel: 'mature',
-    pqcReadiness: 'planned',
+    pqcReadiness: 'module-estimate',
     pqcNotes:
       'AMD VCEK uses ECDSA P-384 (quantum-vulnerable). We found no published AMD date or plan for PQC attestation signing (ML-DSA). AMD documents AES-128 XEX and AES-256 XTS memory encryption modes (check your EPYC generation and guest policy for 256-bit support).',
     strengths: [

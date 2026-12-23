@@ -14,6 +14,6 @@ EST and CMP offer different enrollment workflows; SCEP and ACME address other de
 
 ## How PKI Enrollment Protocols (EST & CMP) is changing in practice
 
-Keyfactor's EJBCA 9.4.2 PQC guide says CMP `encrCert` proof-of-possession for ML-KEM is supported as of EJBCA 9.1; the EJBCA 9.6.2 algorithm table lists ML-DSA support via ACME, EST, and CMP. Verify version, edition, CA profile, and HSM support for a real deployment. Composite ML-DSA is specified by RFC 10073, with its security caveats. Composite ML-KEM remains an Internet-Draft at revision 23 (October 14, 2026), submitted to the RFC Editor queue as a Proposed Standard; it is not yet an RFC.
+Keyfactor's EJBCA 9.4.2 PQC guide says CMP `encrCert` proof-of-possession for ML-KEM is supported as of EJBCA 9.1; the EJBCA 9.6.2 algorithm table lists ML-DSA support via ACME, EST, and CMP. Verify version, edition, CA profile, and HSM support for a real deployment. Composite ML-DSA is specified by RFC 10073, with its security caveats. Composite ML-KEM remains an Internet-Draft at revision 24 (December 4, 2026), submitted to the RFC Editor queue as a Proposed Standard; it is not yet an RFC.
 
 Sources: [RFC 10073](https://www.rfc-editor.org/rfc/rfc10073.html), [Composite ML-KEM draft status](https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/), [EJBCA 9.4.2 PQC guide](https://docs.keyfactor.com/ejbca/9.4.2/post-quantum-cryptography-keys-and-signatures), and [EJBCA 9.6.2 supported algorithms](https://docs.keyfactor.com/ejbca/9.6.2/supported-algorithms).

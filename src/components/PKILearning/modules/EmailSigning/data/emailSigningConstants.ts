@@ -164,7 +164,7 @@ export const SMIME_CERT_EXTENSIONS: CertExtension[] = [
     name: 'keyUsage',
     oid: '2.5.29.15',
     critical: true,
-    signingValue: 'digitalSignature, nonRepudiation',
+    signingValue: 'digitalSignature (nonRepudiation optional)',
     encryptionValue:
       'keyEncipherment (RSA) / keyAgreement (ECDH); for ML-KEM, keyEncipherment only, if keyUsage is present (RFC 9935 §5)',
     description:

@@ -27,7 +27,7 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
       'Intel root CA → PCK certificate (ECDSA P-256) → attestation key (AK) that signs the quote',
     signingAlgorithm: 'ECDSA P-256',
     hashAlgorithm: 'SHA-256',
-    pqcMigrationStatus: 'planned',
+    pqcMigrationStatus: 'module-estimate',
     pqcMigrationNotes:
       "We found no published Intel date or plan for moving DCAP attestation, which Intel documents as ECDSA based, to post-quantum algorithms. The module's own estimate is 2027, which would require PCK certificate chain re-issuance with ML-DSA keys.",
     steps: [
@@ -121,7 +121,7 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
       'CCA platform root of trust (hardware-enforced security) signing the platform token with the CCA Platform Attestation Key (CPAK)',
     signingAlgorithm: 'Not mandated (draft examples: ECDSA P-384)',
     hashAlgorithm: 'Per token claims (draft examples: SHA-256)',
-    pqcMigrationStatus: 'planned',
+    pqcMigrationStatus: 'module-estimate',
     pqcMigrationNotes:
       "We found no published Arm roadmap or date for PQC support in CCA attestation tokens. The token profile leaves the signing algorithm open, so the PQC question is which algorithm a given platform and verifier choose. The module's own estimate is ML-DSA around 2028, and it assumes initial implementations use ECDSA P-384.",
     steps: [
@@ -198,7 +198,7 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
     rootOfTrust: 'AMD Root Key (RSA-4096) → AMD SEV Key → VCEK certificate (ECDSA P-384 key)',
     signingAlgorithm: 'ECDSA P-384',
     hashAlgorithm: 'SHA-384',
-    pqcMigrationStatus: 'planned',
+    pqcMigrationStatus: 'module-estimate',
     pqcMigrationNotes:
       'AMD VCEK uses ECDSA P-384 — quantum-vulnerable. We found no published AMD date or plan for post-quantum report signing.',
     steps: [

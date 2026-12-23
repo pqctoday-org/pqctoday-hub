@@ -713,9 +713,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { vendor: 'Intel (SGX/TDX)', year: '2027', status: 'planned' as const },
-                  { vendor: 'ARM (CCA)', year: '2028', status: 'planned' as const },
-                  { vendor: 'AMD (SEV-SNP)', year: '2028', status: 'planned' as const },
+                  { vendor: 'Intel (SGX/TDX)', year: '2027', status: 'module-estimate' as const },
+                  { vendor: 'ARM (CCA)', year: '2028', status: 'module-estimate' as const },
+                  { vendor: 'AMD (SEV-SNP)', year: '2028', status: 'module-estimate' as const },
                   { vendor: 'AWS (Nitro)', year: 'TBD', status: 'none' as const },
                 ].map((v) => (
                   <div

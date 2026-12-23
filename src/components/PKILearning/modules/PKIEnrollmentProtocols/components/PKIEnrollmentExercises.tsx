@@ -55,7 +55,7 @@ const SCENARIOS: Scenario[] = [
     prompt:
       'After issuing a post-quantum leaf in Step 2 or Step 3, run Step 5 (Parallel certificate issuance) to issue a separate ECDSA P-256 leaf under the sample ML-DSA-65 CA, then compare the two certificates and their chain checks in Step 5. Decide what your relying parties must support before deploying parallel chains versus waiting for composite standards.',
     selfCheck:
-      'Step 5 issues two independent leaves—an ECDSA P-256 leaf and an ML-DSA leaf—chained to an ML-DSA-65 CA root; it does not create a composite certificate or cryptographically bind the two leaves together. Even the classical ECDSA leaf requires every validator in the path to verify the ML-DSA-65 CA signature, so inventory verifier support and run openssl verify -CAfile ca.pem leaf.pem on every target platform.',
+      'Step 5 issues an ECDSA P-256 leaf and shows it beside the post-quantum leaf from Step 2 or Step 3, both chained to an ML-DSA-65 CA root; it does not create a composite certificate or cryptographically bind the two leaves together. Even the classical ECDSA leaf requires every validator in the path to verify the ML-DSA-65 CA signature, so inventory verifier support and run openssl verify -CAfile ca.pem leaf.pem on every target platform.',
   },
 ]
 
