@@ -170,9 +170,10 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 A signed JWT is not encrypted &mdash; anyone holding it can already read its claims,
                 so there is nothing to &quot;decrypt later&quot;. The quantum risk is{' '}
                 <strong>forgery</strong>: a CRQC could recover a signing key from its public key and
-                mint new tokens that any verifier still trusting that key accepts. What matters is
-                how long verifiers trust a key (JWKS rotation, pinned keys, signatures kept as
-                long-term evidence), not how long one token lives.
+                mint new tokens that any verifier still trusting that key accepts. The public key is
+                often published, and with ES256 it can also be calculated from a signed token. What
+                matters is how long verifiers trust a key (JWKS rotation, pinned keys, signatures
+                kept as long-term evidence), not how long one token lives.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">

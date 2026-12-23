@@ -632,7 +632,7 @@ export const IOT_PROTOCOLS: IoTProtocol[] = [
     publicKeyCrypto:
       'ECDH P-256 provisioning with OOB authentication; 1.1 adds certificate-based provisioning (X.509 device certificates)',
     pqcPath:
-      'No PQC provisioning algorithm is defined (not sourced in the Library); a FIPS 203 key would need tens of segments.',
+      'Mesh Protocol 1.1 defines no PQC provisioning algorithm; a FIPS 203 key would need tens of segments.',
     status: 'spec-change',
   },
   {

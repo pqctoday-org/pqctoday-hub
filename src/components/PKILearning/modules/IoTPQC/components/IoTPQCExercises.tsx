@@ -58,7 +58,7 @@ export const SCENARIOS: Scenario[] = [
       'Constrained Handshake opens on ML-KEM-768 with ML-DSA-44. Compare the two panels, then switch to X25519 + ECDSA P-256 for the classical baseline.',
     badge: 'Protocols',
     observe:
-      'DTLS 1.3 with an ML-DSA-44 chain is about 13,146 B: 13 IPv6 datagrams and 171 IEEE 802.15.4 frames, 9.6× the 1,374 B classical handshake. EDHOC with credentials by reference needs about 7,141 B (92 frames) because no certificate chain is sent. Classically EDHOC is about 216 B against 1,374 B. Tick "send credentials by value" to see EDHOC lose that advantage.',
+      'DTLS 1.3 with an ML-DSA-44 chain is about 13,146 B: 13 IPv6 datagrams and 171 IEEE 802.15.4 frames, 9.6× the 1,374 B classical handshake. EDHOC with credentials by reference needs about 7,141 B (92 frames) because no certificate chain is sent. The EDHOC draft has no ML-KEM-768 suite, so that figure is an illustration. Classically EDHOC is about 216 B against 1,374 B. Tick "send credentials by value" to see EDHOC lose that advantage.',
     config: { step: 2, view: 'handshake', kemId: 'ml-kem-768', sigId: 'ml-dsa-44' },
   },
   {
@@ -68,7 +68,7 @@ export const SCENARIOS: Scenario[] = [
       'Certificate Chain opens with all three levels on ML-DSA-65 and a 10 KiB RAM budget. Then try each delivery mode. Finally set the root to ML-DSA-87 and the other two to ML-DSA-44.',
     badge: 'Certificates',
     observe:
-      'The full chain sends 11,122 B (leaf + intermediate; the root stays on the device) — more than the 10 KiB budget. In this model, compression saves only about 300 B (the model assumes half of the non-key, non-signature bytes in each certificate compress; RFC 8879 states no fraction, and PQC keys and signatures are high-entropy, which limits how much compression can help) and C509 320 B. A raw public key needs 1,982 B, an MTC with a 20-level proof 2,892 B — each with its own trust caveat — and resumption sends nothing. With an ML-DSA-87 root the intermediate grows to 6,239 B, because it carries the root’s 4,627 B signature.',
+      'The full chain sends 11,122 B (leaf + intermediate; the root stays on the device) — more than the 10 KiB budget. In this model, compression saves only about 300 B (the model assumes half of the non-key, non-signature bytes in each certificate compress; RFC 8879 states no fraction, and PQC keys and signatures are high-entropy, which limits how much compression can help) and C509 320 B. A raw public key needs 1,982 B, an MTC with a 20-level proof 2,892 B — each works only under certain trust conditions — and resumption sends nothing. With an ML-DSA-87 root the intermediate grows to 6,239 B, because it carries the root’s 4,627 B signature.',
     config: {
       step: 3,
       rootAlg: 'ml-dsa-65',
@@ -85,7 +85,7 @@ export const SCENARIOS: Scenario[] = [
       'Constrained Handshake opens on the BLE Mesh & Matter provisioning view with ML-KEM-768 and ML-DSA-44. Compare with X25519 + ECDSA P-256, and try the X25519MLKEM768 hybrid.',
     badge: 'BLE Mesh · Matter',
     observe:
-      'Today a P-256 provisioning key is 3 PB-ADV segments. An ML-KEM-768 public key would take 52 segments and its ciphertext 48 (the hybrid: 54 and 49), close to the 64-segment, 1,469 B transaction limit — and the Library has no source for a PQC provisioning algorithm in Mesh Protocol 1.1. For Matter, an ML-DSA-44 DAC + PAI chain is 8,064 B (about 7 IPv6-MTU messages) versus 856 B with ECDSA. ',
+      'Today a P-256 provisioning key is 3 PB-ADV segments. An ML-KEM-768 public key would take 52 segments and its ciphertext 48 (the hybrid: 54 and 49), close to the 64-segment, 1,469 B transaction limit — and Mesh Protocol 1.1 defines no PQC provisioning algorithm. For Matter, an ML-DSA-44 DAC + PAI chain is 8,064 B (about 7 IPv6-MTU messages) versus 856 B with ECDSA. ',
     config: { step: 2, view: 'provisioning', kemId: 'ml-kem-768', sigId: 'ml-dsa-44' },
   },
   {

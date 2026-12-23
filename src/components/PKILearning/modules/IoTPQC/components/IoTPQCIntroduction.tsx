@@ -412,7 +412,9 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             it grows to about {n(F.dtlsPq.totalBytes)} B: {F.dtlsPq.datagrams} IPv6 datagrams and{' '}
             {n(F.dtlsPq.radioFrames)} IEEE 802.15.4 frames. EDHOC with credentials sent by reference
             moves {n(F.edhocClassical.totalBytes)} B classically and about {n(F.edhocPq.totalBytes)}{' '}
-            B with the same PQC algorithms — no certificate chain crosses the air.
+            B with the same PQC algorithms, because no certificate chain is sent. That last figure
+            is an illustration: the EDHOC draft defines suites for ML-KEM-512 and ML-KEM-1024, not
+            for ML-KEM-768.
           </p>
         </Callout>
         <ul className="list-disc pl-5 space-y-1 text-xs">
@@ -424,9 +426,8 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             <strong>Matter</strong> commissions with PASE (SPAKE2+ over P-256), checks a DAC → PAI →
             PAA attestation chain, then uses CASE (ECDH + ECDSA). A PQC Matter needs new CASE suites
             and PQC attestation certificates. Matter 1.6 does not define them yet, but a note in its
-            onboarding payload table says that PQC Phase 1 will likely soon replace the
-            AttestationCryptoInfo mechanism in the onboarding payload with an equivalent mechanism
-            using the Operational Credentials cluster.
+            onboarding payload table says that a first PQC phase will probably change how a device
+            tells the network which attestation cryptography it uses.
           </li>
           <li>
             <strong>Bluetooth Mesh</strong> provisioning exchanges P-256 keys in PB-ADV segments;
@@ -530,8 +531,8 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           incomplete comparison that leaves out signature bytes).
         </p>
         <p>
-          Smart-meter data is a harvest-now-decrypt-later target (not sourced in the Library):
-          interval readings reveal when a home is occupied, and meters stay installed.
+          Smart-meter data is worth recording now to decrypt later: interval readings reveal when a
+          home is occupied, and meters stay installed.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Callout title="Wi-SUN FAN 1.1">
@@ -575,10 +576,11 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             its TEGRION SLC27 security controller is Common Criteria EAL6+ certified and includes a
             cryptographic library with ML-KEM and ML-DSA, and that in January 2025 it received the
             first Common Criteria EAL6+ certificate for a security controller comprising a
-            post-quantum algorithm (ML-KEM); Samsung&apos;s S3SSE2A received an ANSSI Common
-            Criteria certificate in 2025 (its published Security Target Lite lists an optional
-            ML-DSA library among the functions included in the TOE). Check each certificate&apos;s
-            scope — it covers one target of evaluation, not &quot;PQC&quot; in general.
+            post-quantum algorithm (ML-KEM); Samsung&apos;s S3SSE2A was first certified under Common
+            Criteria by ANSSI in 2024 and certified again in 2025 (its published Security Target
+            Lite lists an optional ML-DSA library among the functions included in the TOE). Check
+            each certificate&apos;s scope — it covers one target of evaluation, not &quot;PQC&quot;
+            in general.
           </li>
           <li>
             <strong>Hash-based firmware protection is also in hardware.</strong> Infineon says two
