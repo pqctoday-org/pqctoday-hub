@@ -38,6 +38,7 @@ import {
   hsmToCbomInput,
   libraryToCbomInput,
   matchLibrary,
+  componentValidation,
   eolLabel,
   isPastEol,
   type CbomRow,
@@ -297,17 +298,18 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       const name = component.name
       const version = (component.version as string | undefined) ?? ''
       const lib = matchLibrary(name, version)
+      const validation = lib ? componentValidation(lib, version) : undefined
       rows.push({
         name,
         version,
         matched: Boolean(lib),
         // A component with no catalogue record has no known validation status; saying
         // "not-validated" would state a fact the record cannot support.
-        fipsStatus: lib?.fipsStatus ?? 'unknown',
+        fipsStatus: validation?.fipsStatus ?? 'unknown',
         esvStatus: lib?.esvStatus ?? 'unknown',
         pqcSupport: lib?.pqcSupport ?? '—',
         posture: lib?.posture ?? 'yellow',
-        notes: lib?.notes ?? 'No posture record — add to inventory and research.',
+        notes: validation?.notes ?? 'No posture record — add to inventory and research.',
         eolDate: lib ? lib.eolDate : undefined,
       })
     }
@@ -896,7 +898,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             <thead>
               <tr className="bg-muted/60 text-left">
                 <th className="p-2 font-bold">Library</th>
-                <th className="p-2 font-bold">Latest</th>
+                <th className="p-2 font-bold">Version</th>
                 <th className="p-2 font-bold">EoL</th>
                 <th className="p-2 font-bold">Reported FIPS status</th>
                 <th className="p-2 font-bold">ESV (SP 800-90B)</th>

@@ -40,14 +40,14 @@ const HSM_VENDOR_SCENARIOS: Omit<HsmVendorRecord, 'pqcSupport'>[] = [
     product: 'Luna Network HSM 7',
     firmwareRev: '7.13.3',
     fipsLevel: 3,
-    fipsStatus: 'active',
+    fipsStatus: 'unknown',
     cmvpCertNumber: '#4684 (Luna K7 module; firmware 7.8.4 and 7.8.5 only)',
     esvStatus: 'active',
     platformBinding: 'Luna Network appliance; K7 crypto module',
     lastVerified: '2026-09-24',
     posture: 'green',
     notes:
-      'Certificate #4684 (Luna K7 module, FIPS 140-3 Level 3, Active) covers firmware 7.8.4 and 7.8.5 only and lists no PQC algorithm; this record’s firmware 7.13.3 is not named on it. ML-KEM and ML-DSA are available from firmware 7.9.0, which that certificate does not cover. The Luna T7 is a different module: its certificate #5450 (29 Jul 2026) does list ML-KEM and ML-DSA as approved, so check which module certificate your appliance and firmware map to. A firmware upgrade needs its own re-validation path.',
+      'Certificate #4684 (Luna K7 module, FIPS 140-3 Level 3, Active) covers firmware 7.8.4 and 7.8.5 only and lists no PQC algorithm; this record’s firmware 7.13.3 is not named on it, so its status is shown as Unknown. ML-KEM and ML-DSA are available from firmware 7.9.0, which that certificate does not cover. The Luna T7 is a different module: its certificate #5450 (29 Jul 2026) does list ML-KEM and ML-DSA as approved, so check which module certificate your appliance and firmware map to. A firmware upgrade needs its own re-validation path.',
   },
   {
     id: 'entrust-nshield-5',
@@ -56,14 +56,14 @@ const HSM_VENDOR_SCENARIOS: Omit<HsmVendorRecord, 'pqcSupport'>[] = [
     product: 'nShield 5c',
     firmwareRev: '13.6.2',
     fipsLevel: 3,
-    fipsStatus: 'active',
+    fipsStatus: 'unknown',
     cmvpCertNumber: '#5329 (nShield 5s; replaces #4765, now historical)',
     esvStatus: 'active',
     platformBinding: 'nShield 5c network appliance / nShield 5s PCIe',
     lastVerified: '2026-09-24',
     posture: 'green',
     notes:
-      "Entrust documents SLH-DSA (all twelve FIPS 205 parameter sets) in the nShield PKCS #11 API from Security World v13.9.5; the Thales Luna pages the Hub holds do not mention SLH-DSA. Entrust's PQC Option Pack (LMS) is deployed as CodeSafe machines. CMVP cert #5329 (nShield 5s, FIPS 140-3 Level 3, Active, replacing #4765) lists no PQC mechanism; another nShield 5s entry is on the NIST CMVP Modules In Process (MIP) List (Review, 30 Jul 2026), which is not evidence of the outcome. Verify 5c cert status separately at csrc.nist.gov.",
+      "Entrust documents SLH-DSA (all twelve FIPS 205 parameter sets) in the nShield PKCS #11 API from Security World v13.9.5; the Thales Luna pages the Hub holds do not mention SLH-DSA. Entrust's PQC Option Pack (LMS) is deployed as CodeSafe machines. CMVP cert #5329 (nShield 5s, FIPS 140-3 Level 3, Active, replacing #4765) lists no PQC mechanism; another nShield 5s entry is on the NIST CMVP Modules In Process (MIP) List (Review, 30 Jul 2026), which is not evidence of the outcome. The #5329 Security Policy covers the 5c but names firmware 13.2.4 and 13.4.5, not this record’s 13.6.2, so its status is shown as Unknown.",
   },
   {
     id: 'utimaco-cp5',
@@ -86,7 +86,7 @@ const HSM_VENDOR_SCENARIOS: Omit<HsmVendorRecord, 'pqcSupport'>[] = [
     catalogName: 'Crypto4A QxHSM',
     vendor: 'Crypto4A',
     product: 'QxHSM (QASM core)',
-    firmwareRev: 'QxOS 5 (v5.0)',
+    firmwareRev: '5.0.1.158',
     fipsLevel: 3,
     fipsStatus: 'active-pqc',
     cmvpCertNumber:
@@ -118,7 +118,7 @@ const HSM_VENDOR_SCENARIOS: Omit<HsmVendorRecord, 'pqcSupport'>[] = [
     catalogName: 'Yubico YubiHSM 2',
     vendor: 'Yubico',
     product: 'YubiHSM 2',
-    firmwareRev: '2.4.0',
+    firmwareRev: '2.4.1',
     fipsLevel: 3,
     fipsStatus: 'active',
     cmvpCertNumber: '#5302 (YubiHSM 2; FIPS 140-3 L3). #3916 (FIPS 140-2) is historical',
@@ -168,14 +168,14 @@ const HSM_VENDOR_SCENARIOS: Omit<HsmVendorRecord, 'pqcSupport'>[] = [
     product: 'Cloud HSM (Marvell LiquidSecurity)',
     firmwareRev: 'LS2 fw 3.4.5',
     fipsLevel: 3,
-    fipsStatus: 'active',
+    fipsStatus: 'unknown',
     cmvpCertNumber: '#4703 / #5502 (Marvell LS2 HSM Family; confirm with Google which applies)',
     esvStatus: 'active',
     platformBinding: 'Marvell LiquidSecurity 2 HSM',
     lastVerified: '2026-09-24',
     posture: 'yellow',
     notes:
-      'GCP Cloud HSM uses Marvell LS2 (LiquidSecurity 2) hardware; Marvell\u2019s LS2 certificates are #4703 and #5502, neither listing a PQC algorithm as approved (#5220 is a JISA Softech LS2 certificate). #5502\u2019s Security Policy cites ESV E231 (Marvell OCTEON TRNG). PQC integration pending.',
+      'GCP Cloud HSM uses Marvell LS2 (LiquidSecurity 2) hardware; Marvell\u2019s LS2 certificates are #4703 and #5502, neither listing a PQC algorithm as approved (#5220 is a JISA Softech LS2 certificate). #5502\u2019s Security Policy cites ESV E231 (Marvell OCTEON TRNG). Neither Security Policy names this record’s firmware 3.4.5 (both list 10.x builds), so its status is shown as Unknown. PQC integration pending.',
   },
 ]
 

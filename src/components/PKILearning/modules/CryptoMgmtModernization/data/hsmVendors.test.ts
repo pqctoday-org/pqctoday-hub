@@ -13,6 +13,12 @@ describe('HSM_VENDORS catalog integrity', () => {
     ).toHaveLength(0)
   })
 
+  it('does not show a certificate as active for firmware it does not name', () => {
+    for (const id of ['thales-luna-7', 'entrust-nshield-5', 'gcp-cloud-hsm']) {
+      expect(HSM_VENDORS.find((v) => v.id === id)?.fipsStatus, id).toBe('unknown')
+    }
+  })
+
   it('records without catalogName must have an explicit posture (EOL/deprecated path)', () => {
     const unlinked = HSM_VENDORS.filter((v) => !v.catalogName)
     const noPosture = unlinked.filter((v) => !v.posture)

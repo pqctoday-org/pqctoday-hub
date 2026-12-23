@@ -69,10 +69,10 @@ const SAMPLE_ASSETS: CbomExportItem[] = [
   },
   {
     name: 'wolfCrypt FIPS',
-    version: '5.6.4',
+    version: '5.2.1',
     type: 'library',
     fipsStatus: 'active',
-    esvStatus: 'not-validated',
+    esvStatus: 'active',
     pqcSupport: 'PQC available but outside FIPS boundary per CMVP #4718',
     posture: 'yellow',
     notes: 'PQC APIs exist but not inside FIPS boundary.',
@@ -81,18 +81,19 @@ const SAMPLE_ASSETS: CbomExportItem[] = [
     name: 'OpenSSL FIPS Provider',
     version: '3.0.9',
     type: 'library',
-    fipsStatus: 'in-mip',
-    esvStatus: 'in-mip',
-    pqcSupport: 'None in 3.0.9; ML-KEM, ML-DSA, SLH-DSA are native in OpenSSL 3.5',
+    fipsStatus: 'historical',
+    esvStatus: 'not-validated',
+    pqcSupport: 'None in 3.0.9; FIPS provider 3.5.9 (#5586) lists ML-KEM, ML-DSA and SLH-DSA',
     posture: 'yellow',
-    notes: 'In MIP queue; use 3.5.x FIPS provider when validated.',
+    notes:
+      'CMVP #4282 (3.0.8 and 3.0.9, FIPS 140-2) is Historical since its sunset date. Active provider certificates are #4985 (3.1.2) and #5586 (3.5.9).',
   },
   {
     name: 'AWS-LC 3 Cryptographic Module (dynamic)',
     version: '3.1.0',
     type: 'library',
     fipsStatus: 'active',
-    esvStatus: 'not-validated',
+    esvStatus: 'active',
     pqcSupport: 'ML-KEM approved on CMVP #5298; ML-DSA not listed on it',
     posture: 'yellow',
     notes:
@@ -151,7 +152,11 @@ function computeRisk(item: CbomExportItem): { score: number; factors: string[]; 
     item.pqcSupport === '—' ||
     item.pqcSupport.toLowerCase().startsWith('none') ||
     item.pqcSupport.toLowerCase().startsWith('no pqc')
-  const pqcOutsideBoundary = !noPqc && item.pqcSupport.toLowerCase().includes('outside fips')
+  const pqcOutsideBoundary =
+    !noPqc &&
+    /outside (the )?fips|not yet inside|non-fips path|no pqc algorithm in the approved/i.test(
+      item.pqcSupport
+    )
   if (noPqc) {
     score += 2
     factors.push('No PQC support')
@@ -229,9 +234,10 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        CSWP.39 §5 step 4 (Prioritise) requires a Risk Analysis Engine that scores assets from the
-        Information Repository and produces a prioritised remediation queue. This engine scores each
-        CBOM asset on FIPS validation status, ESV status, PQC readiness, posture, and EoL.
+        CSWP.39 §5 (Prioritise) says a risk assessment engine informed by cryptographic policy
+        should be used to analyse the inventory and recommend actions. This is a simple teaching
+        version: it scores each CBOM asset on FIPS validation status, ESV status, PQC readiness,
+        posture, and EoL.
       </p>
 
       {/* Data source banner */}
