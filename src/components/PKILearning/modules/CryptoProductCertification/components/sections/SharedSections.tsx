@@ -688,8 +688,8 @@ export const AgilityLatency = () => (
     </div>
     <p className="text-xs text-muted-foreground">
       Route definitions: CMVP Management Manual v2.8 (20 November 2026) §7.1; CCDB-015 v3.1 (29
-      February 2024) and CIR (EU) 2025/2462 (checked 24 September 2026). Link to the live documents
-      rather than memorising the tables — they change.
+      February 2024) and CIR (EU) 2025/2462 (these two checked 24 September 2026). Link to the live
+      documents rather than memorising the tables — they change.
     </p>
 
     <H3>What “keeping the certificate valid” means, by scheme</H3>
@@ -863,9 +863,12 @@ export const NewPlatform = () => (
       not meet the stated assumptions, the change is “Always major regardless of the assurance level
       – requires re-evaluation”. A move between near-identical operating system releases is rated
       Minor; a change from Intel to Arm hardware is rated Major because of “Changes in boot chain,
-      memory model, crypto acceleration”. And a migration that causes “measurable changes to timing
-      or resource behaviour” is “Always major at AVA_VAN.4 and 5, due to side-channel attacks”; at
-      lower assurance levels it “may be minor if no impact is shown”.
+      memory model, crypto acceleration”. For a platform outside the TOE (the product being
+      evaluated), a migration that causes “measurable changes to timing or resource behaviour” is
+      “Always major at AVA_VAN.4 and 5, due to side-channel attacks”; at lower assurance levels it
+      “may be minor if no impact is shown”. Where the platform is inside the TOE, as an HSM’s own
+      hardware normally is, a change in timing or resource behaviour is “Always major from AVA_VAN.2
+      upward”.
     </p>
 
     <p>

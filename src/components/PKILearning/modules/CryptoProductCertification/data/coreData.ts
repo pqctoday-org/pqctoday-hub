@@ -13,7 +13,7 @@ import type { AnchorComponentId, AnchorCustomerId } from './anchorScenario'
 
 /** The date every version-sensitive claim in this module was checked. */
 export const AS_OF_ISO = '2026-09-24'
-export const AS_OF_LABEL = 'as of 24 September 2026'
+export const AS_OF_LABEL = 'as of 24 September 2026, unless a newer date is shown'
 
 /** Library rows the core cites (build spec §6.2). */
 export const CORE_SOURCES = {
@@ -366,7 +366,7 @@ export const SHORTCUTS: Shortcut[] = [
     wrong:
       'A FIPS Level 3 HSM automatically satisfies PCI PTS HSM, or an eIDAS / QSCD Protection Profile.',
     right:
-      'PTS HSM approval and PP certification are separate evaluations. But see the nuance below: some PCI entity requirements accept a FIPS Level 3 HSM.',
+      'PTS HSM approval and PP certification are separate evaluations. A PCI operational standard sets its own HSM evidence rule: see the nuance below.',
   },
   {
     wrong:

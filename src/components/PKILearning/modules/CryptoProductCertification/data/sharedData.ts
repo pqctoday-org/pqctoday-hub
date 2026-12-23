@@ -1802,7 +1802,7 @@ export function capstoneMarkdown(s: CapstoneState, generatedAt: string): string 
   const lines: string[] = [
     `# Capstone — One product, four markets (${ANCHOR_DISPLAY_NAME})`,
     '',
-    `> Practitioner orientation — not laboratory training. ${NOT_LAB_REVIEWED} Product and versions are fictional. Generated ${generatedAt}; module facts as of ${AS_OF_ISO}.`,
+    `> Practitioner orientation — not laboratory training. ${NOT_LAB_REVIEWED} Product and versions are fictional. Generated ${generatedAt}; module facts as of ${AS_OF_ISO}, unless a newer date is shown.`,
     '',
     `**Chosen scheme:** ${PATH_LABEL[s.path]}`,
     '',

@@ -340,8 +340,9 @@ export const FourQuestions = () => (
         production site — whether its evaluator accepts it is a question to ask.
       </li>
       <li>
-        <strong>Payment processor:</strong> not device approval. Possibly enough for its PIN or P2PE
-        HSM requirement. Its own operations still need their own assessment.
+        <strong>Payment processor:</strong> not device approval. Whether it meets a PIN Security or
+        P2PE HSM requirement is set in that standard’s own text, so read the current version. Its
+        own operations still need their own assessment.
       </li>
     </ul>
     <p>
