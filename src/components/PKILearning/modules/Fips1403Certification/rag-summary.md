@@ -20,7 +20,7 @@ One timed ~80-minute route. Deeper material is kept as optional reference sectio
 
 ## Workshop / Interactive Activities
 
-_Level and boundary planner_: choose the FIPS 140-3 security level and module boundary for the anchor HSM's appliance and cloud-partition variants (where security-relevant partitioning firmware stays inside the hardware boundary under ISO/IEC 19790 §7.2 while a tenant partition receives no separate FIPS level).
+_Level and boundary planner_: choose the FIPS 140-3 security level and module boundary for the anchor HSM's appliance and cloud-partition variants (where security-relevant partitioning firmware stays inside the hardware boundary in this teaching model, while a tenant partition has no certificate or FIPS level of its own).
 
 _Read the algorithm records_ (about 15 minutes): read the records of two real modules, certificates #5497 (QASM Cryptographic Module, records as of 23 October 2026) and #5450 (Luna T7, records as of 24 October 2026), for the same operations. For each row the learner marks whether it is listed on the algorithm validation and whether it is listed in the Security Policy's Approved Algorithms table; the two deterministic-setting rows add a third mark for the Policy's function table (Security Function Implementations), because the Policy's two tables can differ. A last single-choice question asks what an algorithm validation can and cannot show. The step uses short quotes with page numbers and links to NIST's copies, names each vendor only as the source of its records, and does not rate or compare the modules.
 

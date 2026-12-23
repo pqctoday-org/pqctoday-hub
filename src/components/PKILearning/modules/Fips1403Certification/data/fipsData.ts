@@ -708,11 +708,11 @@ export const BOUNDARY_NOTES: Readonly<
   },
   'tenant-partition': {
     missing:
-      'In a multi-tenant cloud HSM, partitioning is enforced by security-relevant firmware inside the hardware enclosure (ISO/IEC 19790 §7.2). Excluding it leaves tenant role and SSP separation outside the validated boundary — and a partition never gets a FIPS level of its own.',
+      'In this teaching model of a multi-tenant cloud HSM, partitioning is enforced by security-relevant firmware inside the hardware enclosure. Excluding it leaves tenant role and SSP separation outside the validated boundary — and a partition has no certificate or level of its own.',
     wronglyIn:
       'Tenant partitions live in HSM firmware inside an appliance enclosure, not inside a host software library.',
     widened:
-      'Partitioning is implemented by firmware inside the hardware enclosure (ISO/IEC 19790 §7.2) and described under §7.4 roles/services and §7.9 SSP access in the Security Policy. If a single-tenant appliance firmware build omits partitioning, omit it; if compiled into the firmware image, it stays inside the hardware boundary.',
+      'In this teaching model, partitioning is implemented by firmware inside the hardware enclosure and described under §7.4 roles/services and §7.9 SSP access in the Security Policy. If a single-tenant appliance firmware build omits partitioning, omit it; if compiled into the firmware image, it stays inside the hardware boundary.',
   },
 }
 
