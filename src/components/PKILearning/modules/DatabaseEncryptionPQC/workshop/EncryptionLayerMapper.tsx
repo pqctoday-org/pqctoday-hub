@@ -48,7 +48,7 @@ const LAYER_INFO: LayerInfo[] = [
     classicalAlgorithm:
       'MongoDB FLE 2.0: HMAC-SHA-256 tokens + AES-CBC. SQL Server AE: RSA-OAEP (CMK) + AES-256 (CEK).',
     pqcUpgradePath:
-      'CMK/DEK wrapping: replace RSA-OAEP with ML-KEM-1024 (cloud KMS upgrade required). Token MAC: HMAC-SHA-256 is already quantum-safe, so no change is needed. Range query schemes under PQC standardization review.',
+      'CMK/DEK wrapping: where it uses RSA (SQL Server Always Encrypted), replace it with ML-KEM-1024 (key store and provider support required). For MongoDB, check what your KMS provider uses. Token MAC: HMAC-SHA-256 is already quantum-safe, so no change is needed. Range query schemes under PQC standardization review.',
     depth: 'Upper-middle',
   },
   {
@@ -60,9 +60,9 @@ const LAYER_INFO: LayerInfo[] = [
     whatItEncrypts:
       'Sensitive columns (PAN, SSN, PHI) — encrypted with per-column keys (CEK) wrapped by a Column Master Key (CMK).',
     classicalAlgorithm:
-      'AES-256-CBC or AES-256-GCM for data; RSA-2048/4096 OAEP for CMK wrapping. SQL Server Always Encrypted, Oracle TCE.',
+      'AES-256-CBC or AES-256-GCM for data. SQL Server Always Encrypted wraps the column encryption key with RSA-OAEP. Oracle TDE column encryption uses a symmetric TDE master key.',
     pqcUpgradePath:
-      'This module’s projection, not a Microsoft statement: CMK wrapping algorithm: RSA-OAEP → ML-KEM-1024. Requires CMK rotation which triggers CEK re-wrapping. Data encryption (AES-256) unchanged.',
+      'This module’s projection, not a Microsoft statement: CMK wrapping algorithm: RSA-OAEP → ML-KEM-1024. Requires CMK rotation which triggers CEK re-wrapping. Data encryption (AES-256) unchanged. Oracle TDE has no RSA wrap to replace at this layer.',
     depth: 'Middle',
   },
   {
@@ -74,9 +74,9 @@ const LAYER_INFO: LayerInfo[] = [
     whatItEncrypts:
       'Individual document fields (MongoDB FLE 1.0/2.0) or row cells. Key material managed entirely by the client.',
     classicalAlgorithm:
-      'AES-256-CBC (deterministic) or AES-256-AEAD (random). DEK wrapped by Customer Master Key using RSA-OAEP.',
+      'AES-256-CBC (deterministic) or AES-256-AEAD (random). DEK wrapped by a Customer Master Key; the wrapping method depends on the KMS provider.',
     pqcUpgradePath:
-      'CMK/DEK wrapping: migrate to ML-KEM-1024. Client encryption library must support PQC wrapping.',
+      'Check how your KMS provider wraps DEKs. An RSA wrap needs a post-quantum replacement such as ML-KEM-1024, and the client encryption library must support it.',
     depth: 'Inner',
   },
   {
@@ -88,7 +88,7 @@ const LAYER_INFO: LayerInfo[] = [
     whatItEncrypts:
       'Entire database files (data pages, log files, backups) at the storage I/O layer. Protects against physical theft.',
     classicalAlgorithm:
-      'AES-based encryption of data files (cipher and mode vary by product; for example AES-CBC in pg_tde). In the products this module models, the DEK is wrapped by a master key; where that wrap uses RSA-OAEP, it is the part that needs a post-quantum replacement.',
+      'AES-based encryption of data files (cipher and mode vary by product; for example AES-CBC in pg_tde). The DEK is wrapped by a higher key. In SQL Server TDE that is an RSA certificate or asymmetric key, which needs a post-quantum replacement. Oracle TDE, pg_tde and MongoDB encrypted storage use a symmetric master or principal key there.',
     pqcUpgradePath:
       'A sufficiently strong symmetric data cipher such as AES-256 is not broken by Shor’s algorithm. Review asymmetric key establishment and key wrapping across the database/KMS path. ML-KEM-1024 via an external KMS/HSM is a design proposal unless the named product documents support. Oracle online tablespace rekey and SQL Server DEK regeneration change/re-encrypt data keys; they are not simple protector re-wraps.',
     depth: 'Innermost (storage)',

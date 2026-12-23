@@ -83,7 +83,7 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
       badge: 'Readiness',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        'The two Critical inventory items (crypto audit, DEK hierarchy documentation) are prerequisites for all technical work. Oracle 23ai and SQL Server are rated "High" complexity — they require firmware upgrades and external KMS setup. MySQL rates "Medium" due to lack of HSM integration.',
+        'The two Critical inventory items (crypto audit, DEK hierarchy documentation) are prerequisites for all technical work. Oracle 23ai and SQL Server are rated "High" complexity — the sample rating assumes firmware and KMS work. MySQL rates "Medium" due to lack of HSM integration.',
       config: { step: 4 },
     },
   ]

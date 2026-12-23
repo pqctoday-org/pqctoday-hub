@@ -236,7 +236,9 @@ export const QueryableEncryptionLab: React.FC = () => {
                   <div className="p-2 rounded bg-muted text-foreground text-xs">
                     Customer Master Key (CMK) in KMS
                   </div>
-                  <div className="text-muted-foreground text-xs">&darr; RSA-OAEP wrap</div>
+                  <div className="text-muted-foreground text-xs">
+                    &darr; wraps (method set by the KMS provider)
+                  </div>
                   <div className="p-2 rounded bg-primary/10 text-primary text-xs">
                     Data Encryption Key (DEK) per collection
                   </div>
