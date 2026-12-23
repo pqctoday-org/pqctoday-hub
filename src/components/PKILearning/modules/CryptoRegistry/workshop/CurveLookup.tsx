@@ -74,7 +74,7 @@ export function CurveLookup() {
                 <div>
                   <div className="type-eyebrow text-primary mb-0.5">OID</div>
                   <p className="font-mono text-xs text-muted-foreground">
-                    {match.curve.oid ?? 'Not assigned'}
+                    {match.curve.oid ?? 'Not listed in this copy'}
                   </p>
                 </div>
                 <div>

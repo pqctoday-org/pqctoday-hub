@@ -16,7 +16,7 @@ const PARTS: WorkshopPart[] = [
     icon: Search,
     frame: {
       shows:
-        "How one mechanism's many names, such as CKM_ECDSA_SHA256 from PKCS#11, ES256 from JOSE or id-ml-dsa-65, resolve to a family in the bundled CycloneDX v1.7 cryptography registry with its standards references.",
+        'How names from different tools, such as CKM_ECDSA_SHA256 from PKCS#11, ES256 from JOSE or id-ml-dsa-65 from a certificate, resolve to a family in the bundled CycloneDX v1.7 cryptography registry with its standards references.',
       limits:
         'It is a name and alias lookup over a bundled copy of the registry, not a parser of real tool output, so unusual spellings can miss. A bare RSA2048, a scheme the registry does not list, or a name that combines separate algorithms returns no match. The deployment policy is fictional, and a family match is not deployment approval.',
       withYourTools:

@@ -155,9 +155,9 @@ export function AlgorithmNormalizer() {
                 &ldquo;RSA&rdquo; family because it splits signature (RSASSA-PKCS1/PSS) from
                 encryption (RSAES-PKCS1/OAEP) from other uses. A scanner reporting just
                 &ldquo;RSA2048&rdquo; hasn&apos;t told you which one it found; that ambiguity is
-                exactly what a fully-qualified name is supposed to remove. There is also no single
-                family for a scheme the registry does not list (such as FN-DSA or HQC) or for a name
-                that combines separate algorithms (a hybrid or a TLS cipher suite). This tool
+                exactly what a fully-qualified name is supposed to remove. A scheme the registry
+                does not list (such as FN-DSA or HQC) has no family here, and a name that combines
+                separate algorithms (a hybrid or a TLS cipher suite) has no single one. This tool
                 matches family names and aliases only: algorithm OIDs and TLS code points are not
                 indexed here.
               </p>
