@@ -12,4 +12,4 @@ The attestation signatures used today can be broken by a large quantum computer.
 
 ### How Confidential Computing & TEEs is changing in practice
 
-Intel, AMD and AWS sign attestation evidence with ECDSA; Arm's token format leaves the algorithm open (its examples use ECDSA). We found no published date from a chip vendor for post-quantum attestation. Intel and AMD already document 256-bit memory encryption modes.
+Intel, AMD and AWS sign attestation evidence with ECDSA; Arm's token format leaves the algorithm open (its examples use ECDSA). Intel says TDX will get post-quantum attestation from its Diamond Rapids Xeon on, with no launch date, and that SGX will not. We found no published plan from AMD, Arm or AWS. Intel and AMD already document 256-bit memory encryption modes.

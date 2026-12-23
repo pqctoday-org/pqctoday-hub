@@ -27,9 +27,9 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
       'Intel root CA → PCK certificate (ECDSA P-256) → attestation key (AK) that signs the quote',
     signingAlgorithm: 'ECDSA P-256',
     hashAlgorithm: 'SHA-256',
-    pqcMigrationStatus: 'module-estimate',
+    pqcMigrationStatus: 'announced',
     pqcMigrationNotes:
-      "We found no published Intel date or plan for moving DCAP attestation, which Intel documents as ECDSA based, to post-quantum algorithms. The module's own estimate is 2027, which would require PCK certificate chain re-issuance with ML-DSA keys.",
+      'Intel says SGX will not move to post-quantum attestation. For TDX, a new DICE-based attestation with ML-DSA will start with the Diamond Rapids Xeon, which has no announced launch date; Xeons already on sale will not be upgraded (Intel staff, Intel Community forum, October and November 2026).',
     steps: [
       {
         id: 'dcap-1',
@@ -429,7 +429,7 @@ export const TEE_HSM_INTEGRATIONS: TEEHSMIntegration[] = [
       'HSM generates PQC keypair → Wrapped export via TLS 1.3 channel → Enclave receives wrapped key → Unwrapped with the session-derived key → Key loaded into enclave memory (may then be sealed with an EGETKEY-derived key for storage)',
     migrationComplexity: 'high',
     notes:
-      'Luna HSM firmware v7.9 has ML-KEM (FIPS 203) and ML-DSA (FIPS 204) in the core firmware (Thales). The module assumes this integration also needs the Intel DCAP attestation keys to move from ECDSA to ML-DSA, PKCS#11 v3.2 mechanisms on both sides, and a PQC-enabled Luna partition configured by the Partition Owner. The module applies it to Xeon data center deployments.',
+      'Luna HSM firmware v7.9 has ML-KEM (FIPS 203) and ML-DSA (FIPS 204) in the core firmware (Thales). SGX itself keeps ECDSA attestation (Intel plans post-quantum attestation for TDX only), so a fully post-quantum version needs TDX on Diamond Rapids or later. The module also assumes PKCS#11 v3.2 mechanisms on both sides, and a PQC-enabled Luna partition configured by the Partition Owner. The module applies it to Xeon data center deployments.',
   },
   {
     id: 'sev-snp-nshield',
@@ -503,7 +503,7 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     pqcSolution:
       'ML-DSA-65/87 for attestation key signing. Hybrid ECDSA+ML-DSA during transition period. Certificate chain re-issuance from vendor root CAs.',
     vendorTimeline:
-      'Intel: 2027 (assumed), ARM: 2028 (assumed), AMD: 2028 (assumed), AWS: none announced',
+      'Intel: TDX from Diamond Rapids (no launch date), ARM: 2028 (assumed), AMD: 2028 (assumed), AWS: none announced',
     hndlExposure: false,
     migrationEffort: 4,
   },
@@ -519,7 +519,7 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     pqcSolution:
       'Check the processor’s documented sealing interface, the root-key protection and the applicable security profile. Use a supported 256-bit sealing option when the platform and policy call for it.',
     vendorTimeline:
-      "Requires next-generation CPU silicon; no Intel or AMD dates are published in the sources we hold (the module's own estimate is Intel 2027+, AMD 2028+)",
+      'Requires next-generation CPU silicon; no Intel or AMD date for post-quantum sealing is published in the sources we hold',
     hndlExposure: false,
     migrationEffort: 5,
   },
@@ -567,7 +567,7 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     pqcSolution:
       'ML-DSA-65/87 or SLH-DSA for firmware signing. Dual-signature (classical + PQC) during transition. Hardware root of trust must support PQC verification.',
     vendorTimeline:
-      "Requires a silicon refresh; no vendor dates are published in the sources we hold (the module's own estimate is Intel 2027+, AMD 2028+; Arm depends on the SoC vendor)",
+      "CPU firmware signing with CNSA 2.0 algorithms was near completion at Intel in March 2026. We hold no AMD date (the module's own estimate is 2028+), and Arm depends on the SoC vendor",
     hndlExposure: false,
     migrationEffort: 4,
   },

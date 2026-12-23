@@ -11,7 +11,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Software Guard Extensions create hardware-isolated enclaves within user-space processes. Code and data inside an enclave are encrypted in memory and inaccessible to the OS, hypervisor, or other processes.',
     isolationMechanism: 'Enclave Page Cache (EPC) with hardware-enforced access control',
     memoryEncryption:
-      'Memory Encryption Engine (MEE); mode and key size depend on the processor generation',
+      'Memory Encryption Engine (MEE) on earlier processors; multi-key total memory encryption on current server Xeons, without the replay-protection tree of the MEE',
     attestationType: 'both',
     attestationRoot: 'Intel DCAP PCK Certificate (ECDSA P-256)',
     maxEnclaveSize:
@@ -20,11 +20,11 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Sealing key derived from MRSIGNER + MRENCLAVE + CPU SVN via EGETKEY instruction',
     sideChannelProtection: ['AEX-Notify (SGX2)', 'LFENCE serialization'],
     deploymentModel: 'both',
-    cloudProviders: ['Azure DCsv3/DCdsv3', 'Alibaba Cloud', 'OVHcloud', 'Equinix Metal'],
+    cloudProviders: ['Azure DCsv3/DCdsv3', 'Alibaba Cloud', 'OVHcloud'],
     maturityLevel: 'mature',
-    pqcReadiness: 'module-estimate',
+    pqcReadiness: 'none',
     pqcNotes:
-      "We found no published Intel date for PQC attestation key migration in DCAP; the module's own estimate is 2027, for Xeon data center deployments only. Intel documents ECDSA-based DCAP attestation, which is quantum-vulnerable. The module assumes SGX sealing uses AES-128 (Grover-halved to 64-bit effective).",
+      'Intel says SGX will not move to post-quantum attestation: Diamond Rapids will be the last Xeon platform with SGX, and Intel points to TDX instead (Intel staff, Intel Community forum, October and November 2026). SGX keeps its ECDSA-based DCAP attestation, which is quantum-vulnerable. The module assumes SGX sealing uses AES-128 (Grover-halved to 64-bit effective).',
     strengths: [
       'Smallest TCB of any TEE (CPU, Intel-signed attestation enclaves and your enclave code)',
       'Process-level isolation — no hypervisor in trust boundary',
@@ -59,9 +59,9 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     deploymentModel: 'cloud',
     cloudProviders: ['Azure DCesv5', 'GCP C3 (GA, Sep 2024)', 'Alibaba Cloud g8i'],
     maturityLevel: 'emerging',
-    pqcReadiness: 'module-estimate',
+    pqcReadiness: 'announced',
     pqcNotes:
-      "Shares DCAP attestation infrastructure with SGX — the module's own estimate puts its PQC migration around 2027, aligned with SGX; no Intel date is published. TME-MK supports 128- or 256-bit AES-XTS keys depending on processor generation and selection (prefer 256-bit where enumerated). The module expects future CPUs to add ML-KEM-based memory sealing; we found no published Intel plan for it.",
+      'Today TDX uses the same ECDSA-based DCAP attestation as SGX. Intel says post-quantum attestation, based on DICE and ML-DSA, will start with the Diamond Rapids Xeon, which has no announced launch date, and that Sapphire, Emerald and Granite Rapids will not be upgraded (Intel staff, Intel Community forum, October and November 2026). TME-MK supports 128- or 256-bit AES-XTS keys depending on processor generation and selection (prefer 256-bit where enumerated). The module expects future CPUs to add ML-KEM-based memory sealing; we found no published Intel plan for it.',
     strengths: [
       'Full VM isolation — run unmodified OS and applications',
       'No EPC size limitation — full VM memory encrypted',
@@ -256,7 +256,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'No operator access',
     ],
     deploymentModel: 'cloud',
-    cloudProviders: ['AWS (all Nitro-based instance families)'],
+    cloudProviders: ['AWS (most Nitro-based instance types)'],
     maturityLevel: 'mature',
     pqcReadiness: 'none',
     pqcNotes:

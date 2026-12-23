@@ -73,7 +73,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Integration',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'The PQC channel replaces ECDSA P-256 with ML-DSA-65 for attestation and ECDH P-256 with ML-KEM-768 for key exchange. ML-KEM-768 ciphertext (1,088 B) is ~17x larger than an ECDH P-256 public key share (65 B uncompressed, as sent in TLS 1.3). Migration requires both Intel DCAP PQC update and Luna HSM firmware v7.9+.',
+        'The PQC channel replaces ECDSA P-256 with ML-DSA-65 for attestation and ECDH P-256 with ML-KEM-768 for key exchange. ML-KEM-768 ciphertext (1,088 B) is ~17x larger than an ECDH P-256 public key share (65 B uncompressed, as sent in TLS 1.3). Luna HSM firmware v7.9 supports both algorithms. Intel says SGX will not get post-quantum attestation, so in production this design needs TDX on Diamond Rapids or later.',
       config: { step: 3 },
     },
     {

@@ -13,7 +13,8 @@ export type TEEVendor =
 
 export type TEEScope = 'process' | 'vm' | 'hardware-partition'
 
-export type PQCReadiness = 'production' | 'preview' | 'module-estimate' | 'community-only' | 'none'
+export type PQCReadiness =
+  'production' | 'preview' | 'announced' | 'module-estimate' | 'community-only' | 'none'
 
 export type MaturityLevel = 'mature' | 'emerging' | 'experimental'
 
@@ -157,6 +158,7 @@ export const SCOPE_LABELS: Record<TEEScope, string> = {
 export const PQC_READINESS_COLORS: Record<PQCReadiness, string> = {
   production: 'bg-status-success/20 text-status-success border-status-success/50',
   preview: 'bg-primary/20 text-primary border-primary/50',
+  announced: 'bg-primary/20 text-primary border-primary/50',
   'module-estimate': 'bg-status-warning/20 text-status-warning border-status-warning/50',
   'community-only': 'bg-secondary/20 text-foreground border-secondary/50',
   none: 'bg-muted text-muted-foreground border-border',

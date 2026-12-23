@@ -708,12 +708,16 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Cpu size={16} className="text-primary" />
-                Vendor PQC Attestation Timeline (the module's expectation; no vendor has published
-                these dates)
+                Vendor PQC attestation timeline (Intel&apos;s plan is published; the Arm and AMD
+                years are this module&apos;s own expectation)
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { vendor: 'Intel (SGX/TDX)', year: '2027', status: 'module-estimate' as const },
+                  {
+                    vendor: 'Intel (TDX, from Diamond Rapids)',
+                    year: 'No date',
+                    status: 'announced' as const,
+                  },
                   { vendor: 'ARM (CCA)', year: '2028', status: 'module-estimate' as const },
                   { vendor: 'AMD (SEV-SNP)', year: '2028', status: 'module-estimate' as const },
                   { vendor: 'AWS (Nitro)', year: 'TBD', status: 'none' as const },
