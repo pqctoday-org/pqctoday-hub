@@ -14,6 +14,6 @@ Check first, then fall back, and test the fallback. If a web app brings its own 
 
 ## How Web Crypto & PQC is changing in practice
 
-Secure connections are already moving: browsers and Apple's latest operating systems support a hybrid post-quantum key exchange for them. For the tools inside the browser, Chrome's version 155 beta lists post-quantum algorithms, Mozilla is neutral, and Apple's WebKit team says it is looking at them. Some server-side JavaScript platforms (Node.js, Deno, Bun) already offer several of these algorithms.
+Secure connections are already moving: browsers and Apple's latest operating systems support a hybrid post-quantum key exchange for them. For the tools inside the browser, Chrome's version 155, now released, listed post-quantum algorithms in its test (beta) announcement, Firefox has one of them switched on only in its Nightly test builds, Mozilla is neutral, and Apple's WebKit team says it is looking at them. Some server-side JavaScript platforms (Node.js, Deno, Bun) already offer several of these algorithms, although Node.js still marks its browser-style version as experimental.
 
 Post-quantum keys and signatures are also much bigger than today's. One post-quantum signature is too big to fit in a browser cookie, so web apps may need to store or send such values differently.
