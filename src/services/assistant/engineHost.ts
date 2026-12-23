@@ -545,6 +545,8 @@ export async function answerOnThisThread(
     /\b(?:what\s+changed\s+in|changelog|release\s+notes?|version\s+4\.\d+|v?4\.\d{3})\b/i
   const CRYPTO_QUERY_RE =
     /\b(?:known[- ]answer|kats?|acvp|pqc|post-quantum|quantum|ml-kem|ml-dsa|slh-dsa|fn-dsa|kyber|dilithium|sphincs|falcon|hqc|mceliece|sike|frodo|bike|lms|xmss|sntrup\w*|mlkem\w*|rsa|ecc|ecdsa|ecdh|ed25519|x25519|diffie-hellman|aes|sha-\d+|sha3|tls|ssh|openssh|ipsec|ikev2|wireguard|jwt|x\.?509|pki|certificates?|signatures?|ciphertexts?|encrypt\w*|decrypt\w*|cryptograph\w*|cbom|hsms?|tpm|kms|fips|cnsa|nist|anssi|bsi|dora|nis2|clienthello|middlebox\w*|mtu|lattice\w*|lwe|mlwe|qkd|qrng|shor|grover|hndl|hashes|hashing|esv|eucc|cspn|cmvp|mip|iut|cve-\d{4}-\d+)\b/i
+  // what the lessons say to this question in their own sentences
+  const lesson = specialHit || notStatable(question) ? null : loaded.hub.lessonAnswer(question)
   // Decline non-crypto out-of-scope or Hub-revision-log questions whenever the core engine and specialised readers returned zero matches!
   if (
     !had.length &&
@@ -554,6 +556,7 @@ export async function answerOnThisThread(
         CRYPTO_QUERY_RE.test(question) ||
         PATENT_NUMBER_RE.test(question) ||
         loaded.hub.known(question) ||
+        lesson?.near.length ||
         namesHubTerm(question, questionRead.names)
       ))
   ) {
@@ -620,7 +623,7 @@ export async function answerOnThisThread(
       loaded.hub.coverOf(question, `${loaded.labelOf(id)?.title ?? ''} ${value}`),
       match
     )
-  const found =
+  const chosen =
     candidate &&
     (unstatable ||
       (!specialHit &&
@@ -635,8 +638,26 @@ export async function answerOnThisThread(
         )))
       ? null
       : candidate
+  // a lesson's answer comes before a loose match, never before a table or an exact answer
+  const firm =
+    chosen &&
+    (specialHit ||
+      candidate === exactFaqHit ||
+      ('exact' in chosen && chosen.exact) ||
+      TABLES.has(chosen.reader) ||
+      NAMED.has(chosen.reader))
+  const taught =
+    lesson?.answer && !firm && !suppressDirect
+      ? {
+          reader: 'lesson' as const,
+          id: lesson.answer.id,
+          field: 'lesson_answer',
+          value: `“${lesson.answer.asked}”\n${lesson.answer.value}`,
+        }
+      : null
+  const found = taught ?? chosen
   // a withdrawn text is still listed, as what its record says and not as the answer
-  const withdrawn = candidate && !found && !unstatable ? candidate : null
+  const withdrawn = candidate && !chosen && !unstatable ? candidate : null
   const olderFits =
     !unstatable &&
     (!raw.direct ||
@@ -683,6 +704,7 @@ export async function answerOnThisThread(
       statementLinks.add(row.link)
       checkRows.push(row)
     }
+    for (const x of lesson?.near ?? []) if (x.id !== found?.id) say(x.id, `“${x.asked}” ${x.value}`)
     for (const st of statements) say(st.id, `${st.summary ? UNCHECKED : ''}${st.text}`)
     if (withdrawn) say(withdrawn.id, readable(withdrawn.value))
   }

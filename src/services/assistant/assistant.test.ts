@@ -392,7 +392,8 @@ describe('lessons under their own name, plain matches, and questions nothing is 
       'pci dss quantum requirements',
     ]) {
       for (const r of allRows(held(await answer(q)))) {
-        expect(Array.from(r.extract).length).toBeLessThanOrEqual(241)
+        // a listed statement is longer than a record's first lines (240)
+        expect(Array.from(r.extract).length).toBeLessThanOrEqual(341)
         expect(r.extract).not.toMatch(/\*\*|^#|\bIndex: \d+/)
       }
     }

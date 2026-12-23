@@ -4,6 +4,7 @@ import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
 import type { AssistantComparison } from '../contract'
 import { actOf, clean, Folder, lead, sentences, substance, type Act } from './hubText'
 import { HybridNeedMatcher, type NeedVectorData } from './needMatcher'
+import { LessonAnswers, type LessonAnswer } from './lessonAnswerReader'
 import { Statements, type Statement } from './statementReader'
 
 /**
@@ -143,6 +144,7 @@ export class HubAnswers {
   private readonly hybrid: HybridNeedMatcher | null
 
   private statements: Statements | null = null
+  private lessons: LessonAnswers | null = null
   private readonly text: KnowledgeTextFile
 
   constructor(
@@ -697,6 +699,22 @@ export class HubAnswers {
       out.set(x.u.id, { id: x.u.id, extract: x.u.kind === 'text' ? lead(body, 260) : `${x.u.title} ${body}` })
     }
     return [...out.values()]
+  }
+  /** What the lessons say to this question in their own sentences; read at the first question that needs them. */
+  lessonAnswer(question: string): { answer: LessonAnswer | null; near: LessonAnswer[] } {
+    // a name, or a word with a figure in it, must be in the answer
+    const names = uniq([...this.namesIn(question), ...this.folder.tokens(question, true).filter((t) => /\d/.test(t) && t.length > 1)])
+    this.lessons ??= new LessonAnswers(
+      this.text,
+      (id) => {
+        const r = this.byId.get(id)
+        return r ? `${this.byId.get(id.split('/')[0])?.label ?? ''} ${r.label}` : null
+      },
+      this.folder,
+      (t) => this.idf(t),
+      (text) => this.hybrid?.meaning(text) ?? null
+    )
+    return this.lessons.read(question, names)
   }
   /** The statements of the Hub closest to a question; the index is built at the first question that needs it. */
   closestStatements(question: string, limit = 5): Statement[] {
