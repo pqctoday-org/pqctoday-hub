@@ -25,7 +25,7 @@ const SCENARIOS: Scenario[] = [
     prompt:
       'In the TreeKEM Ratchet Tree Visualizer, start from Alice and Bob, add members up to 8, trigger an Update, and then remove a member. Count how many nodes re-key on each Commit to inform how you model epoch update cost and post-compromise recovery in large RFC 9420 groups.',
     selfCheck:
-      'Each Add, Remove, or Update only re-keys nodes along the direct path from the affected leaf to the root—growing logarithmically with group size rather than touching every member. Remember that this visualizer draws tree positions and path indices only; no real HPKE ciphertexts or Commit messages are produced here, so confirm actual Commit sizes in your MLS library.',
+      'A Commit with a path re-keys the committer’s leaf and its filtered direct path (nodes with nobody on the other side are skipped), so the count grows with the logarithm of the group size rather than touching every member. In this visualizer Alice commits each Add and Remove. A Commit that only adds members may carry no path, and a removed leaf and the nodes above it are blanked before the committer’s path is refreshed. Remember that this visualizer draws tree positions and path indices only; no real HPKE ciphertexts or Commit messages are produced here, so confirm actual Commit sizes in your MLS library.',
   },
   {
     id: 'hsm-custody-boundary',
@@ -33,9 +33,9 @@ const SCENARIOS: Scenario[] = [
     step: 1,
     stepLabel: 'Open Step 2',
     prompt:
-      'In the OpenMLS ↔ PKCS#11 Provider Architecture table, compare the operations marked HSM-resident against those still marked Phase 2.1, and inspect the HsmKeyHandle wire format. Use this breakdown to define which key-custody guarantees you must ask for when evaluating an MLS library and PKCS#11 v3.2 provider.',
+      'In the OpenMLS ↔ PKCS#11 Provider Architecture table, compare the operations marked HSM-resident with the one marked software fallback, and inspect the HsmKeyHandle wire format. Use this breakdown to define which key-custody guarantees you must ask for when evaluating an MLS library and PKCS#11 v3.2 provider.',
     selfCheck:
-      'Long-term signature keys generated with CKA_SENSITIVE=TRUE and CKA_EXTRACTABLE=FALSE are referenced by an opaque handle ("PQTH" header + cka_id) so raw private bytes are not returned over PKCS#11. However, operations marked Phase 2.1 are not yet HSM-resident, and the workshop uses a software token (softhsmv3) in the same process—not a certified hardware module.',
+      'Long-term signature keys generated with CKA_SENSITIVE=TRUE and CKA_EXTRACTABLE=FALSE are referenced by an opaque handle ("PQTH" header + cka_id) so raw private bytes are not returned over PKCS#11. However, HPKE for P-384, P-521 and X448 falls back to software outside the token, and the workshop uses a software token (softhsmv3) in the same process—not a certified hardware module.',
   },
   {
     id: 'mls-crypto-primitives',
@@ -55,7 +55,7 @@ const SCENARIOS: Scenario[] = [
     prompt:
       'In Check a proposed group reinitialization, keep the target set to the hybrid ML-KEM-768 + X25519 + Ed25519 suite while Bob still holds a classical KeyPackage, then upgrade Bob’s KeyPackage and toggle "Require post-quantum signatures". Use the preflight status to plan a staged RFC 9420 §11.2 ReInit rollout.',
     selfCheck:
-      'Reinitialization must hold until every existing member has a KeyPackage for the target suite—after committing ReInit, the old group can no longer send messages. Even when both members support the hybrid Ed25519 suite, enabling "Require post-quantum signatures" blocks it because Ed25519 only protects confidentiality against passive attacks, not post-quantum authentication. In production, verify real KeyPackage signatures, credentials, and lifetimes before committing ReInit.',
+      'Reinitialization must hold until every existing member has a KeyPackage for the target suite—after committing ReInit, the old group can no longer send messages. Even when both members support the hybrid Ed25519 suite, enabling "Require post-quantum signatures" blocks it because that suite signs with Ed25519: its post-quantum confidentiality holds only against passive attackers, and its authentication is not post-quantum. In production, verify real KeyPackage signatures, credentials, and lifetimes before committing ReInit.',
   },
 ]
 

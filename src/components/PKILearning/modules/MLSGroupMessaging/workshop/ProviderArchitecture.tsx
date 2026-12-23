@@ -18,24 +18,20 @@ export const ProviderArchitecture: React.FC = () => {
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
               OpenMLS expects a single <code>OpenMlsProvider</code> trait combining crypto,
-              randomness, and storage. Our provider routes each crypto trait method through PKCS#11
-              v3.2 against softhsmv3. The table below reflects the v0.2 implementation (Phase 1 +
-              Phase 2 of the provider roadmap).
+              randomness, and storage. Our provider routes the crypto trait methods to PKCS#11 v3.2
+              on softhsmv3. The table below shows where each operation runs, including the one that
+              falls back to software.
             </p>
           </div>
         </div>
 
         {/* Without this, the table reads as a description of what the browser
-            workshop executes. It isn't: the table documents the real Rust
-            provider crate, while the workshop is a JS reimplementation of the
-            same PKCS#11 primitives. Both drive real softhsmv3 crypto, so the
-            distinction is easy to miss and worth stating outright. */}
+            workshop executes. It isn't: the table documents the Rust provider crate. */}
         <p className="mt-4 text-xs text-muted-foreground">
-          <strong className="text-foreground">What this table describes:</strong> the real{' '}
-          <code>openmls_pqctoday_crypto</code> Rust crate, which runs server-side. The workshop in
-          this module is a JavaScript reimplementation of the same PKCS#11 calls against the same
-          softhsmv3 software token — the crypto runs in that same token either way, but the steps
-          you run here are not literally this crate executing.
+          <strong className="text-foreground">What this table describes:</strong> the{' '}
+          <code>openmls_pqctoday_crypto</code> Rust crate, which is not run in your browser. Only
+          the crypto-primitives step of the workshop runs cryptography: in softhsmv3 when HSM mode
+          is on, otherwise in a JavaScript library. It does not reproduce this crate&apos;s calls.
         </p>
 
         <div
@@ -68,7 +64,7 @@ export const ProviderArchitecture: React.FC = () => {
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-status-warning">
-                        <AlertCircle size={14} /> Phase 2.1
+                        <AlertCircle size={14} /> software fallback
                       </span>
                     )}
                   </td>

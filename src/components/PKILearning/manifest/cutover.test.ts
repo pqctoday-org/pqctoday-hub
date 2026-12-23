@@ -540,6 +540,14 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       // Release 4.229.0 (the Learn reader): every heading sits inside a section, new sections carry their
       // own id, and a section is named by its first heading. These are the whole lists for those lessons.
       ...withoutSplit(readerSections4229),
+      'mls-group-messaging': readerSections4229['mls-group-messaging'].map((s) =>
+        s.id === 'group-messaging-at-scale'
+          ? { ...s, label: 'Group messaging at scale, with PKCS#11 key custody' }
+          : s
+      ),
+      qkd: readerSections4229['qkd'].map((s) =>
+        s.id === 'limitations-nist-position' ? { ...s, label: 'Limitations & Agency Positions' } : s
+      ),
       'pqc-governance': readerSections4229['pqc-governance'].map((s) =>
         s.id === 'kpi' ? { ...s, optional: true } : s
       ),

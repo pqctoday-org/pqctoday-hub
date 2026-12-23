@@ -40,7 +40,9 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
               <Network size={28} />
             </div>
             <div className="flex-1">
-              <h2 className="type-section-title">Group messaging at scale, with PQC custody</h2>
+              <h2 className="type-section-title">
+                Group messaging at scale, with PKCS#11 key custody
+              </h2>
               <p className="mt-2 text-muted-foreground">
                 The Messaging Layer Security protocol (RFC 9420) provides asynchronous group key
                 establishment with forward secrecy and, conditionally, post-compromise security

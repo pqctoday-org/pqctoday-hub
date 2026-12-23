@@ -81,7 +81,7 @@ export const MLS_LIBRARY_REFS = [
 
 /**
  * Where each `OpenMlsCrypto` operation runs in the
- * `openmls_pqctoday_crypto` provider (Phase 2 status, 2026-05-16).
+ * `openmls_pqctoday_crypto` provider.
  */
 export interface CryptoRouting {
   op: string
@@ -111,15 +111,16 @@ export const CRYPTO_ROUTING: CryptoRouting[] = [
   },
   {
     op: 'aead_encrypt / aead_decrypt',
-    pkcs11Mechanism: 'CKM_AES_GCM',
+    pkcs11Mechanism: 'CKM_AES_GCM / CKM_CHACHA20_POLY1305',
     hsmResident: true,
-    notes: 'Session-only AES key for each operation',
+    notes: 'AES-GCM, or ChaCha20-Poly1305 for suite 0x0003 and X-Wing',
   },
   {
     op: 'signature_key_gen',
     pkcs11Mechanism: 'CKM_EC_EDWARDS_KEY_PAIR_GEN / CKM_EC_KEY_PAIR_GEN',
     hsmResident: true,
-    notes: 'Token object with CKA_SENSITIVE=TRUE, CKA_EXTRACTABLE=FALSE',
+    notes:
+      'Ed25519 or P-256, no ML-DSA. Token object with CKA_SENSITIVE=TRUE, CKA_EXTRACTABLE=FALSE',
   },
   {
     op: 'sign / verify_signature',
@@ -128,15 +129,22 @@ export const CRYPTO_ROUTING: CryptoRouting[] = [
     notes: 'Provider returns an opaque HsmKeyHandle, not key material',
   },
   {
-    op: 'HPKE (DhKem25519 + SHA-256 + AES-128-GCM)',
-    pkcs11Mechanism: 'CKM_ECDH1_DERIVE + CKM_SHA256_HMAC + CKM_AES_GCM',
+    op: 'HPKE (suites 0x0001, 0x0002, 0x0003)',
+    pkcs11Mechanism: 'CKM_ECDH1_DERIVE + CKM_SHA256_HMAC + CKM_AES_GCM or CKM_CHACHA20_POLY1305',
     hsmResident: true,
     notes: 'RFC 9180 reimplementation over PKCS#11 primitives',
   },
   {
-    op: 'HPKE (other suites)',
-    pkcs11Mechanism: 'hpke-rs-rust-crypto (fallback)',
+    op: 'HPKE (X-Wing: ML-KEM-768 + X25519)',
+    pkcs11Mechanism:
+      'CKM_ML_KEM_KEY_PAIR_GEN / ENCAPSULATE / DECAPSULATE + CKM_ECDH1_DERIVE + CKM_CHACHA20_POLY1305',
+    hsmResident: true,
+    notes: 'The ML-KEM and combiner steps call the softhsmv3 Rust engine directly',
+  },
+  {
+    op: 'HPKE (P-384, P-521, X448)',
+    pkcs11Mechanism: 'hpke-rs-rust-crypto',
     hsmResident: false,
-    notes: 'Phase 2.1 — generalise PKCS#11 path to P-256/P-384/P-521/ChaCha20',
+    notes: 'Runs in software outside the token',
   },
 ]

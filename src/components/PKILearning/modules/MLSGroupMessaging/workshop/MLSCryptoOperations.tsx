@@ -188,7 +188,7 @@ function CredentialKeyStep({ hsm }: { hsm: UseHSMResult }) {
   return (
     <StepPanel
       title="Credential signing key — ML-DSA-65"
-      subtitle="Each MLS leaf node carries an identity credential. The leaf_node is signed with ML-DSA-65 before being committed to the tree."
+      subtitle="Each MLS leaf node carries an identity credential and is signed. The cipher suite sets the algorithm: in a suite that uses ML-DSA-65, the leaf node is signed with it."
       result={result}
       onRun={handleRun}
     />
@@ -463,9 +463,11 @@ export const MLSCryptoOperations: React.FC = () => {
       <div>
         <h2 className="type-section-title">Live MLS crypto primitives</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Three in-browser operations that underpin every MLS session. Run each step to see real key
-          material and verify the cryptographic invariants. Enable HSM mode below to route all steps
-          through <code className="text-primary">softhsmv3</code> (PKCS#11 v3.2) —{' '}
+          Three in-browser operations of the kinds MLS uses: a signature, a key encapsulation and
+          authenticated encryption. ML-DSA-65 and ML-KEM-768 appear only in draft post-quantum
+          suites; the seven suites in RFC 9420 use elliptic-curve algorithms. Run each step to see
+          real key material and verify the cryptographic invariants. Enable HSM mode below to route
+          all steps through <code className="text-primary">softhsmv3</code> (PKCS#11 v3.2) —{' '}
           <code className="text-primary">C_SignMessage</code>,{' '}
           <code className="text-primary">C_EncapsulateKey</code>, and{' '}
           <code className="text-primary">C_EncryptInit</code>. All crypto executes client-side — no
