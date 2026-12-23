@@ -238,7 +238,7 @@ export const JWTAttackLab: React.FC = () => {
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <p className="text-xs text-muted-foreground">
           <strong>Key insight:</strong> moving from ES256 to ML-DSA protects the signature against a
-          quantum computer, but none of these attacks touch the signature algorithm. They exploit
+          quantum computer, but none of these attacks breaks the signature algorithm. They exploit
           what the API forgets to check. Explicit typing (<code>{`"typ": "${LAB_TYP}"`}</code>, RFC
           9068) is what stops an ID token being replayed as an access token.
         </p>

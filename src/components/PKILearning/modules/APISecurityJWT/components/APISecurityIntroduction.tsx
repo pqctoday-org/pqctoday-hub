@@ -222,10 +222,9 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             Editor queue, plus the PQ suites in{' '}
             <code className="text-foreground/70">draft-ietf-jose-hpke-pq-pqt-02</code>, which
             entered JOSE Working Group Last Call on 4 December 2026), which the workshop&apos;s JWE
-            tab implements. An earlier direct-KEM draft for JWE (
-            <code className="text-foreground/70">draft-ietf-jose-pqc-kem-06</code>) was narrowed to
-            COSE in its revision <code className="text-foreground/70">-06</code>. Track live JOSE
-            specification and library maturity in the{' '}
+            tab implements. An earlier draft put ML-KEM straight into JWE; its latest revision (
+            <code className="text-foreground/70">draft-ietf-jose-pqc-kem-06</code>) covers COSE
+            only. Track live JOSE specification and library maturity in the{' '}
             <Link to="/algorithms?tab=protocol-support" className="text-primary hover:underline">
               PQC Protocol Support Matrix
             </Link>

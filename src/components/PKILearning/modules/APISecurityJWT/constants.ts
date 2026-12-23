@@ -369,7 +369,7 @@ export const OAUTH_MIGRATION_ITEMS: OAuthMigrationItem[] = [
     component: 'DPoP Proofs (JWS)',
     description: 'Proof of possession for sender-constrained tokens (RFC 9449)',
     impact:
-      'A DPoP-protected resource request carries the access token and a separately signed proof. The public JWK is inside the proof header: its base64url public key is included in JSON, and that complete header is base64url-encoded again. Use the worked full-proof measurement above for the actual serialized proof and both HTTP field lines; the 3,309 B signature alone is not the proof size.',
+      'A DPoP-protected resource request carries the access token and a separately signed proof. The public JWK is inside the proof header: its base64url public key is included in JSON, and then the whole header is base64url-encoded, so the key is encoded twice. Use the worked full-proof measurement above for the actual serialized proof and both HTTP field lines; the 3,309 B signature alone is not the proof size.',
     priority: 'medium',
   },
   {

@@ -1,4 +1,4 @@
-Whenever apps talk to each other over the internet, they use special digital ID badges called "Tokens" (specifically JWTs) to prove who they are. These ID badges show that you are logged in and allowed to access certain information. Right now, these badges are sealed with standard digital signatures.
+When apps talk to each other over the internet, they often use special digital ID badges called "Tokens" (specifically JWTs) to prove who they are. These ID badges show that you are logged in and allowed to access certain information. Right now, these badges are sealed with standard digital signatures.
 
 In the future, a powerful enough quantum computer could break the math that seals these ID badges. If that happens, an attacker could create fake ID badges that look perfectly real. This would let them disguise themselves as anyone—even a system administrator—and access whatever data they want.
 

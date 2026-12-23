@@ -93,14 +93,14 @@ export const APISecurityExercises: React.FC<APISecurityExercisesProps> = ({
     },
     {
       id: 'matrix-audit',
-      title: '6. Audit the JOSE Protocol Matrix and evidence scope',
+      title: '6. Audit the JOSE Protocol Matrix and check what each source proves',
       description:
         'Inspect the JOSE row of the PQC Protocol Matrix against primary IETF references (RFC 9964, RFC 9864, and active JOSE/COSE drafts). Identify which claims are backed by finalized RFCs versus working-group drafts.',
       badge: 'Matrix Audit',
       observe:
         'ML-DSA for JOSE is finalized in RFC 9964, while SLH-DSA, composite signatures, and HPKE PQ JWE remain IETF drafts. Standardizing a format does not prove library or gateway interoperability.',
       productionCheck:
-        'Decision & evidence: Separate specification maturity from vendor deployment readiness in procurement and architecture reviews; require versioned library release notes and live interop test results rather than draft citations alone.',
+        'Decision & evidence: Separate specification maturity from vendor deployment readiness in procurement and architecture reviews; require versioned library release notes and live interop test results. A draft citation is not enough.',
       config: { step: 5 },
     },
     {
