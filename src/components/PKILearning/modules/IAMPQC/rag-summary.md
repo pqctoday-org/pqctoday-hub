@@ -25,7 +25,7 @@ Module covering PQC migration for enterprise IAM systems including JWT/SAML toke
 - ML-DSA-44 (FIPS 204, NIST Level 2) — short-lived tokens, OAuth2 access tokens
 - ML-DSA-65 (FIPS 204, NIST Level 3) — enterprise IAM, SAML, OIDC ID tokens
 - ML-DSA-87 (FIPS 204, NIST Level 5) — government/NSS, CNSA 2.0
-- ML-KEM-768 (FIPS 203) — hybrid TLS for LDAPS, MSAL, Kerberos PKINIT
+- ML-KEM-768 (FIPS 203) — hybrid TLS for LDAPS and MSAL where both ends support it; this does not change Kerberos PKINIT, whose post-quantum key delivery is still an IETF draft (CNSA 2.0 calls for ML-KEM-1024)
 - SLH-DSA (FIPS 205) — stateless audit log signing
 
 ## Regulatory Context

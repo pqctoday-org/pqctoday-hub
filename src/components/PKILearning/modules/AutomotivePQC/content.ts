@@ -77,6 +77,8 @@ export const content: ModuleContent = {
     getStandard('RFC 9019'),
     getStandard('ETSI-TS-103-097-V2-2-1-ITS-Security-Header-and-Certificate-Formats'),
     getStandard('PKI-Consortium-Post-Quantum-Cryptography-Conference-2025-Kua'),
+    getStandard('AUTOSAR-CP-SWS-SecureOnboardCommunication-R25-11'),
+    getStandard('GSMA-PQ-08-Post-Quantum-Cryptography-for-Automotive-Impact-A'),
   ],
 
   algorithms: [

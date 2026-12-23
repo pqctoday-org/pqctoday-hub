@@ -34,14 +34,15 @@ const USE_CASES = [
   {
     id: 'tls',
     label: 'TLS / web certificates',
-    pickerHint: 'Minimise signature — handshake bandwidth budget',
-    score: (_pk: number, sig: number) => sig,
+    pickerHint:
+      'A certificate carries a public key as well as a signature; minimise combined pk + sig',
+    score: (pk: number, sig: number) => pk + sig,
     lowerIsBetter: true,
   },
   {
     id: 'long-lived',
     label: 'Long-lived offline keys',
-    pickerHint: 'Minimise public key — small certs that travel everywhere',
+    pickerHint: 'Minimise public key — the key you store and distribute',
     score: (pk: number) => pk,
     lowerIsBetter: true,
   },

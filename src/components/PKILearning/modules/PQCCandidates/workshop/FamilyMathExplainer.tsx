@@ -611,8 +611,9 @@ const MultivariateVisual: React.FC = () => (
         The verifier sees only the public map P — designed to look random. The signer knows where
         the oil subspace sits inside the variable space; substituting random vinegar collapses the
         quadratic system to a linear one in the oil coordinates, which Gaussian elimination solves
-        in milliseconds. Wedge attacks broke that secrecy in some characteristic-2 instances,
-        driving the move to odd-characteristic fields (QR-UOV survived unscathed).
+        in milliseconds. Wedge attacks weakened that secrecy in some characteristic-2 parameter
+        sets; UOV and MAYO answered in 2026 by changing parameters and kept characteristic 2
+        (QR-UOV, over odd-characteristic fields, was unaffected).
       </p>
     </div>
   </MotionConfig>
@@ -764,7 +765,7 @@ const IsogenyVisual: React.FC = () => {
               textAnchor="middle"
               className="fill-foreground text-[10px] font-bold"
             >
-              σ (148 B)
+              σ (200 B)
             </text>
             <text x={502} y={112} textAnchor="middle" className="fill-muted-foreground text-[8px]">
               φ compactly
@@ -775,7 +776,7 @@ const IsogenyVisual: React.FC = () => {
           The signer knows a secret isogeny <em>φ</em> from E₀ to E_pub — equivalently, a path
           through the supersingular graph. The signature is a compact algebraic representation of
           that morphism (an ideal in a quaternion order, not a literal node list), so it stays at
-          148 B even though the underlying graph has astronomic size. SQIsign avoids SIKE's pitfall
+          200 B even though the underlying graph has astronomic size. SQIsign avoids SIKE's pitfall
           by not revealing auxiliary torsion points to the verifier.
         </p>
       </div>

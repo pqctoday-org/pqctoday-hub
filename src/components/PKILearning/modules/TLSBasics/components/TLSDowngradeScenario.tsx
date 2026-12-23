@@ -59,7 +59,7 @@ const SCENARIO_STEPS: Record<ScenarioMode, Step[]> = {
       actor: 'client',
       label: 'Compatibility fallback retry',
       detail:
-        'After the failure, the client retries in "maximum compatibility" mode: a fresh ClientHello with no ML-KEM key_share — classical X25519 only. This retry is the client\'s own genuine message, so the new handshake is fully self-consistent. TLS has nothing left to detect.',
+        "This client is set to fall back for compatibility, so after the failure it retries with a fresh ClientHello with no ML-KEM key_share — classical X25519 only. This retry is the client's own genuine message, so the new handshake is fully self-consistent. TLS has nothing left to detect.",
       isCompromised: true,
     },
     {
@@ -89,7 +89,7 @@ const SCENARIO_STEPS: Record<ScenarioMode, Step[]> = {
       actor: 'client',
       label: 'ClientHello (hybrid)',
       detail:
-        'Client has PQ Lock cached from a prior session: server previously signalled PQC support. ClientHello includes the X25519MLKEM768 key_share as before.',
+        'Client is set never to retry without ML-KEM. Its ClientHello includes the X25519MLKEM768 key_share as before.',
     },
     {
       actor: 'attacker',
@@ -100,16 +100,16 @@ const SCENARIO_STEPS: Record<ScenarioMode, Step[]> = {
     },
     {
       actor: 'client',
-      label: 'PQ Lock check before fallback',
+      label: 'Policy check before retry',
       detail:
-        'The client is about to retry without ML-KEM, but PQ Lock is cached for this server. The cached signal says: "this server supports PQC." Downgrading the retry to classical-only would be inconsistent with that promise.',
+        "The client's setting allows no classical-only retry. A server that refuses classical-only groups would also stop such a retry from succeeding.",
       isBlocked: true,
     },
     {
       actor: 'system',
       label: 'Fallback refused',
       detail:
-        'Client refuses the classical retry and surfaces a connection error instead of a silently-downgraded session. The attacker can deny service but cannot force a quantum-vulnerable session. PQC Continuity (draft-sheffer-tls-pqc-continuity, an individual Internet-Draft, not adopted by the TLS working group) addresses a related certificate rollback: it defines a TLS extension by which a server declares, for a stated duration (for example one year), a commitment to present PQC or composite certificates, which the client caches and then uses to reject traditional-only certificates. Like PQ Lock, it needs one earlier successful PQC connection, so neither can protect the very first visit.',
+        'The client reports a connection error instead of opening a silently downgraded session. The attacker can deny service but cannot force a quantum-vulnerable key exchange. The cost: this client also cannot connect to servers that offer no post-quantum key exchange.',
       isBlocked: true,
     },
   ],
@@ -169,16 +169,12 @@ export function TLSDowngradeScenario() {
           <div>
             <h2 className="type-section-title">Quantum Downgrade Attack Scenario</h2>
             <p className="text-sm text-muted-foreground mt-1">
-              An active adversary blocks every TLS connection that offers a PQC key_share, pushing
-              the client into its classical "maximum compatibility" fallback retry — so both
-              endpoints end up on a classical-only session even though both support PQC. TLS 1.3
-              transcript integrity prevents in-flight tampering with the ClientHello, but it cannot
-              stop the client from downgrading itself on retry. This is distinct from passive HNDL
-              harvesting: the attack actively prevents PQC from being used.
-            </p>
-            <p className="text-xs text-muted-foreground mt-2 italic">
-              Analysis by Bas Westerbaan (Cloudflare Research) · PQCrypto 2025 · Root Causes Podcast
-              ep. 614
+              An active adversary blocks every TLS connection that offers a PQC key_share. If the
+              client is set to retry without ML-KEM after a failure, both endpoints end up on a
+              classical-only session even though both support PQC. TLS 1.3 transcript integrity
+              prevents in-flight tampering with the ClientHello, but it cannot stop the client from
+              downgrading itself on retry. This is distinct from passive HNDL harvesting: the attack
+              actively prevents PQC from being used.
             </p>
           </div>
         </div>
@@ -211,7 +207,7 @@ export function TLSDowngradeScenario() {
           className="gap-2"
         >
           <Shield className="w-4 h-4" />
-          With PQ Lock + Continuity
+          Classical Retry Refused
         </RoleButton>
       </div>
 
@@ -224,8 +220,8 @@ export function TLSDowngradeScenario() {
           </div>
           <p className="text-xs text-muted-foreground">
             Both client and server negotiate X25519MLKEM768. The session is quantum-safe: an
-            adversary recording the ciphertext cannot break it without both a classical compute
-            break of X25519 AND a quantum break of ML-KEM-768.
+            adversary recording the traffic cannot read it unless both are broken: X25519 (which a
+            large quantum computer could do) and ML-KEM-768 (no efficient attack is known).
           </p>
         </div>
       )}
@@ -239,11 +235,13 @@ export function TLSDowngradeScenario() {
             </span>
           </div>
           <p className="text-xs text-muted-foreground">
-            The attacker exploits <span className="font-semibold">maximum compatibility mode</span>:
-            when a handshake fails, the client retries with a more conservative ClientHello that
-            omits the ML-KEM key_share. The attacker only has to make PQC attempts fail (drop,
-            reset, timeout) — the client downgrades itself, and the resulting classical retry is
-            self-consistent, so neither endpoint can detect it. The session is quantum-vulnerable.
+            The attack needs a client that is set to use a{' '}
+            <span className="font-semibold">compatibility fallback</span>: when a handshake fails,
+            it retries with a more conservative ClientHello that omits the ML-KEM key_share. The
+            attacker only has to make PQC attempts fail (drop, reset, timeout) — the client
+            downgrades itself, and the resulting classical retry is self-consistent, so neither
+            endpoint can detect it. The session is quantum-vulnerable. Check whether your clients
+            retry this way.
           </p>
         </div>
       )}
@@ -252,19 +250,21 @@ export function TLSDowngradeScenario() {
         <div className="rounded-xl border border-border bg-card p-4 border-l-4 border-l-status-success">
           <div className="flex items-center gap-2 mb-1">
             <Lock className="w-4 h-4 text-status-success" />
-            <span className="text-sm font-semibold">
-              PQ Lock + proposed PQC Continuity — attack blocked after a prior PQC visit
-            </span>
+            <span className="text-sm font-semibold">No classical retry — the downgrade fails</span>
           </div>
           <p className="text-xs text-muted-foreground">
-            <span className="font-semibold">PQ Lock</span> (HTTP-layer, Chromium): browser caches
-            that this server supports PQC; future classical-only negotiations are rejected.{' '}
+            Against a forced classical key exchange, the client refuses to retry without ML-KEM, or
+            the server refuses classical-only groups. This works from the first visit. Certificates
+            have a separate rollback risk: a site that keeps a classical certificate for old clients
+            could later be impersonated with a forged one. Proposals against that include &quot;PQ
+            HSTS&quot; (named in Cloudflare&apos;s roadmap) and{' '}
             <span className="font-semibold">PQC Continuity</span> (
-            <code>draft-sheffer-tls-pqc-continuity</code>, an individual Internet-Draft by Sheffer
-            et al., not adopted by the TLS working group): a TLS extension that allows a TLS client
-            to cache a server&apos;s declared commitment to present PQC or composite certificates
-            for a specified duration, for TLS clients other than browsers too. Both need one earlier
-            successful PQC connection; neither protects the first visit.
+            <code>draft-sheffer-tls-pqc-continuity</code>, an individual Internet-Draft that expired
+            in December 2026 without working-group adoption), a TLS extension that lets a client
+            cache a server&apos;s declared commitment to present PQC or composite certificates. It
+            needs one earlier successful connection. Chrome announced in February 2026 that a later
+            phase of its quantum-resistant root program, planned for Q3 2027, will let sites opt in
+            to downgrade protection for certificates.
           </p>
         </div>
       )}
@@ -301,32 +301,48 @@ export function TLSDowngradeScenario() {
             <tbody className="divide-y divide-border/50">
               <tr>
                 <td className="py-2 pr-4 font-medium text-foreground">
-                  Maximum Compatibility Mode
+                  Compatibility fallback (retry without ML-KEM)
                 </td>
-                <td className="py-2 pr-4 text-muted-foreground">TLS negotiation</td>
+                <td className="py-2 pr-4 text-muted-foreground">Client behaviour</td>
                 <td className="py-2 pr-4 text-status-error">✗ No protection</td>
-                <td className="py-2 text-muted-foreground">Current default</td>
-              </tr>
-              <tr>
-                <td className="py-2 pr-4 font-medium text-foreground">PQ Lock / PQC HSTS</td>
-                <td className="py-2 pr-4 text-muted-foreground">HTTP header (browser cache)</td>
-                <td className="py-2 pr-4 text-status-warning">⚠ Only after first success</td>
-                <td className="py-2 text-muted-foreground">Chromium (in-progress)</td>
+                <td className="py-2 text-muted-foreground">
+                  A risk where a client is set to do it
+                </td>
               </tr>
               <tr>
                 <td className="py-2 pr-4 font-medium text-foreground">
-                  PQC Continuity (cached commitment)
+                  Refuse classical-only key exchange
+                </td>
+                <td className="py-2 pr-4 text-muted-foreground">Client or server setting</td>
+                <td className="py-2 pr-4 text-status-success">✓ Yes</td>
+                <td className="py-2 text-muted-foreground">
+                  Local policy; shuts out peers without PQC
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4 font-medium text-foreground">
+                  Site opt-in to downgrade protection (certificates)
+                </td>
+                <td className="py-2 pr-4 text-muted-foreground">Browser root program</td>
+                <td className="py-2 pr-4 text-status-warning">⚠ Not yet specified</td>
+                <td className="py-2 text-muted-foreground">Chrome plan for Q3 2027</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4 font-medium text-foreground">
+                  PQC Continuity (certificates)
                 </td>
                 <td className="py-2 pr-4 text-muted-foreground">
                   TLS extension (cached server commitment)
                 </td>
                 <td className="py-2 pr-4 text-status-warning">⚠ Only after first success</td>
                 <td className="py-2 text-muted-foreground">
-                  Individual Internet-Draft (Sheffer et al.; not WG-adopted)
+                  Expired individual Internet-Draft (not WG-adopted)
                 </td>
               </tr>
               <tr>
-                <td className="py-2 pr-4 font-medium text-foreground">MTC public log audit</td>
+                <td className="py-2 pr-4 font-medium text-foreground">
+                  MTC public log audit (certificates)
+                </td>
                 <td className="py-2 pr-4 text-muted-foreground">PKI transparency layer</td>
                 <td className="py-2 pr-4 text-status-warning">⚠ Detection, not prevention</td>
                 <td className="py-2 text-muted-foreground">IETF PLANTS WG (draft)</td>

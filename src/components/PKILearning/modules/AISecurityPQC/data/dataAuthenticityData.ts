@@ -14,12 +14,12 @@ export const VERIFICATION_LAYERS: VerificationLayerProfile[] = [
     description:
       'Coalition for Content Provenance and Authenticity standard. Embeds cryptographically signed metadata (signer identity, creation tool and edit assertions) in content files. A valid signature shows which signer vouched for which bytes and assertions; it does not show how the content was made or that it is accurate. For example, the C2PA specification gives a generative-AI video whose manifest declares it AI-generated; a manifest like that can carry a perfectly valid signature, so a valid signature does not mean the content is human-made.',
     cryptoInvolved:
-      'X.509 certificate chains; COSE_Sign1 claim signatures using ECDSA, RSASSA-PSS or Ed25519, written into the claim signature box of a JUMBF manifest',
+      'X.509 certificate chains; COSE_Sign1 claim signatures using ECDSA, RSASSA-PSS or Ed25519 (or ML-DSA from C2PA 2.5), written into the claim signature box of a JUMBF manifest',
     pqcRelevance:
       'C2PA 2.4 allows seven signature algorithms: ES256, ES384 and ES512 (ECDSA on P-256, P-384 or P-521), PS256, PS384 and PS512 (RSASSA-PSS) ' +
-      'and Ed25519. All are quantum-vulnerable, and the allowed list holds no post-quantum algorithm; the specification says implementations shall not support ' +
-      'additional algorithms on an optional basis, so adding one such as ML-DSA would take a revision of the specification. Provenance signed today with any of ' +
-      'these can be forged after a CRQC, undermining the provenance chain.',
+      'and Ed25519, all quantum-vulnerable. C2PA 2.5 (October 2026) adds ML-DSA-44, ML-DSA-65 and ML-DSA-87. The specification says implementations ' +
+      'shall not support additional algorithms on an optional basis. Provenance signed with a classical algorithm can be forged after a CRQC, ' +
+      'undermining the provenance chain.',
     accuracy:
       'Not a synthetic-data detector and not a quality score. Signature validity is a yes/no check of the signed bytes and the signer\u2019s certificate. Whether the signer is trusted, what the signed claims say about origin, and whether the content is good are separate questions, and unsigned content simply carries no claim',
     performanceOverhead: 'Illustrative estimate: metadata signing adds <10ms per content item',

@@ -15,7 +15,7 @@ The PQC Algorithms: How They Work and How to Choose module reads the standardise
 - NIST SP 800-227 explains that after a KEM establishes a shared secret key, an application may use key derivation to produce multiple symmetric keys from that initial key.
 - NIST SP 800-227 states that when an application needs a different amount of keying material than a KEM outputs, the shared secret key may be supplied to an approved key-derivation method from SP 800-108 or SP 800-56C.
 - NIST SP 800-56C Rev. 2 requires that derived keying material be computed in full before output and used only as secret keying material, such as symmetric keys for data encryption or message integrity.
-- NIST SP 800-108 Rev. 1 specifies approved pseudorandom-function key-derivation families—including counter mode and feedback mode using HMAC, CMAC, or KMAC—for deriving additional symmetric keys from a shared key-derivation key.
+- NIST SP 800-108 Rev. 1 specifies approved pseudorandom-function key-derivation families—including counter mode and feedback mode using HMAC or CMAC, and a separate KDF using KMAC—for deriving additional symmetric keys from a shared key-derivation key.
 
 **Authentication and digital signatures**
 
@@ -176,14 +176,15 @@ The PQC Algorithms: How They Work and How to Choose module reads the standardise
 **BSI**
 
 - BSI TR-02102-1 identifies itself as Version 2026-01, dated January 23, 2026, and its version-history table lists 23.01.2026 in the Date column for version 2026-01.
-- BSI TR-02102-1 recommends ML-KEM with the parameter sets ML-KEM-768 and ML-KEM-1024, corresponding to NIST Security Strength Categories 3 and 5, for long-term protection of confidential information.
-- BSI TR-02102-1 recommends the hedged variant of ML-DSA with parameter sets ML-DSA-65 and ML-DSA-87, corresponding to NIST Security Strength Categories 3 and 5.
+- BSI TR-02102-1 recommends ML-KEM with the parameter sets ML-KEM-768 and ML-KEM-1024, corresponding to NIST Security Strength Categories 3 and 5, for long-term protection of confidential information. BSI recommends it only in hybrid form, combined with a classical method.
+- BSI TR-02102-1 recommends the hedged variant of ML-DSA with parameter sets ML-DSA-65 and ML-DSA-87, corresponding to NIST Security Strength Categories 3 and 5. BSI recommends it only in a hybrid signature together with a classical scheme.
 
 **ANSSI**
 
 - ANSSI's follow-up paper, titled ANSSI views on the Post-Quantum Cryptography transition, states a date of December 21, 2023 on its first page.
 - ANSSI's 2023 follow-up paper does not give a closed list of recommended algorithms, and names CRYSTALS-Kyber (ML-KEM) and FrodoKEM as appropriate post-quantum KEMs, preferring NIST security level 5 or level 3.
 - In its non-exhaustive list of post-quantum digital signatures, ANSSI's 2023 follow-up paper names CRYSTALS-Dilithium (ML-DSA), Falcon (FN-DSA), XMSS/LMS, and SPHINCS+ (SLH-DSA) as appropriate choices.
+- ANSSI’s guide ANSSI-PG-083 (version 3.00, March 2026) states that ML-KEM and ML-DSA used without hybridisation do not meet its security rules, whatever the parameter set, so each must be combined with a classical mechanism; SLH-DSA may be used on its own.
 
 **UK NCSC**
 
@@ -220,4 +221,4 @@ ML-KEM Round Trip: generate a key pair, encapsulate, decapsulate, then change on
 
 ML-DSA Sign and Verify: generate a key pair, sign in the hedged or deterministic mode with or without a context string, and verify against the same or a changed message or context.
 
-Size Comparator: compare key, signature and ciphertext sizes from the algorithm registry across ML-KEM-512/768/1024, ML-DSA-44/65/87, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-256f, single-tree LMS-SHA256 (H20/W8), RSA-2048, and ECDSA P-256 next to the primary-source sentences that state them.
+Size Comparator: compare key, signature and ciphertext sizes from the algorithm registry across ML-KEM-512/768/1024, ML-DSA-44/65/87, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-256f, single-tree LMS-SHA256 (H20/W8), RSA-2048, and ECDSA P-256, with source sentences for the ML-KEM, ML-DSA and SLH-DSA rows. The LMS public key and signature sizes include HSS framing (56 and 1,772 bytes without it); RSA key sizes are typical DER-encoded lengths; the LMS private key length depends on the implementation.

@@ -358,8 +358,9 @@ export const FipsWhatItIs = () => (
       </li>
       <li>
         QASM (<CertLink cert="5497" />, HSM): the certificate covers the QASM module. The appliances
-        it goes into add an x86 single-board computer running hardened Linux, which the Security
-        Policy describes as a separate part of the product.
+        it goes into add an x86 single-board computer running hardened Linux. The Security Policy
+        draws the module’s boundary at the aluminum housing around the HSM device, so that computer
+        is outside it.
       </li>
     </ul>
 
@@ -742,9 +743,9 @@ export const FipsAttackEvidence = () => (
     <p>
       A FIPS 140-3 certificate tells you the module met the requirements the CMVP can test.
       Resistance to side-channel and fault attacks is, today, mostly not among them. The nearest
-      tested feature is physical security: at Level 3 and above the lab tests environmental failure
-      protection or testing, with “EFP temperature or voltage response parameters” (IG 7.A and
-      9.7.B).
+      tested feature is physical security: at Level 3 the module needs environmental failure
+      protection or must pass environmental failure testing, and at Level 4 it needs the protection
+      (IG 7.4.A).
     </p>
 
     <p>

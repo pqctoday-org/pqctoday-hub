@@ -144,7 +144,7 @@ const Step2WhatsChanging: React.FC = () => {
       description:
         'Based on the hardness of decoding error-correcting codes. Among the oldest PQC proposals.',
       algorithms:
-        'HQC (NIST Round 4 selection, IR 8545); Classic McEliece (Round 4 finalist, not selected by NIST)',
+        'HQC (NIST Round 4 selection, IR 8545); Classic McEliece (Round 4 candidate, not selected by NIST)',
       strengths: 'Decades of cryptanalysis, very conservative',
       color: 'border-l-accent',
     },

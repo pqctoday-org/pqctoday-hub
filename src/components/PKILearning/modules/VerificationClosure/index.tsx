@@ -21,7 +21,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'The inventory and the observation records are fictional, and nothing is scanned or changed. An absent reading means the sample record says the copy is gone, not that a real system has been retired.',
       withYourTools:
-        'For one retired endpoint, run openssl s_client -connect host:443 -tls1_2 -cipher ECDHE-RSA-AES128-GCM-SHA256 </dev/null with a handshake that offers only the retired cipher, confirm the server refuses it, and log the result with the date.',
+        'For one endpoint that should accept only hybrid key exchange, run openssl s_client -connect host:443 -groups X25519MLKEM768 </dev/null (OpenSSL 3.5 or later) and confirm it connects. Then run it with -tls1_3 -groups X25519:secp256r1:secp384r1, and again with -tls1_2 (the hybrid groups need TLS 1.3), and confirm the server refuses both. Add any other classical group your server supports, check that each failure is a refusal and not a network error, and log the results with the date. This checks key exchange only, not the certificate’s signature key.',
     },
   },
   {

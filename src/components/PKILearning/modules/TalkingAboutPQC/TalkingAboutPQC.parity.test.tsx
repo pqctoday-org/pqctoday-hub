@@ -113,4 +113,16 @@ describe('drill data', () => {
       expect(hrefs, `expected link to ${href}`).toContain(href)
     }
   })
+
+  it('limits certificate and hybrid claims to what each one covers', () => {
+    const all = [...CLAIMS, ...QUESTIONS]
+    const item = (id: string) => all.find((i) => i.id === id)
+    const answer = (id: string) => item(id)?.options.find((o) => o.correct)?.text
+
+    expect(item('nist-approved')?.why).toMatch(/the algorithms it lists/)
+    expect(answer('fips-for-pqc')).toMatch(/post-quantum algorithm as approved/)
+    expect(answer('what-is-hybrid')).toMatch(/shared key stays secret/)
+    expect(item('replace-now')?.why).not.toMatch(/longest/)
+    expect(item('quantum-proof')?.why).not.toMatch(/standards bodies/)
+  })
 })

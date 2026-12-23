@@ -9,7 +9,7 @@ import { SbomModule } from '../index'
 describe('SBOM format explorer examples', () => {
   it('uses the declared license field and labels relationship scope', () => {
     render(<SbomFormatExplorer />)
-    const spdx = screen.getByText(/SPDX package entry/).parentElement?.querySelector('pre')
+    const spdx = screen.getByText(/SPDX 2\.3 package entry/).parentElement?.querySelector('pre')
     expect(spdx?.textContent).toContain('"licenseDeclared": "MIT"')
     expect(spdx?.textContent).not.toContain('licenseConcluded')
   })
@@ -17,8 +17,15 @@ describe('SBOM format explorer examples', () => {
   it('labels the mapping as an example rather than a conformance result', () => {
     render(<SbomFormatExplorer />)
     expect(
-      screen.getByRole('heading', { name: /Example mappings for nine minimum elements/ })
+      screen.getByRole('heading', { name: /Example mappings for ten minimum elements/ })
     ).toBeVisible()
+  })
+
+  it('names an organization as SBOM author and the generator as the tool', () => {
+    render(<SbomFormatExplorer />)
+    expect(screen.getByText(/^Author:/)).toHaveTextContent('Example Payments Ltd')
+    expect(screen.getByText(/^Author:/)).not.toHaveTextContent('cdxgen')
+    expect(screen.getByText(/^cdxgen/)).toHaveTextContent('cdxgen, 10.4.0')
   })
 
   it('carries the excerpt and conformance limits in the step frame', async () => {

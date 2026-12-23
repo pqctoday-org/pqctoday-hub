@@ -44,7 +44,7 @@ export const SshExercises: React.FC<SshExercisesProps> = ({
       badge: 'SSH',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'X25519 produces 32 B public keys and a 32 B shared secret. The total handshake is under 1,000 B. This is the most widely deployed SSH KEX but is quantum-vulnerable.',
+        'X25519 produces 32 B public keys and a 32 B shared secret. The total handshake is under 1,000 B. This is a classical method that OpenSSH still offers by default, but it is quantum-vulnerable.',
       config: { step: 0, sshKex: 'curve25519-sha256' },
     },
     {

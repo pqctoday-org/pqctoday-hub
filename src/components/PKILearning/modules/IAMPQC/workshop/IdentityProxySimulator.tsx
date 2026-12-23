@@ -100,7 +100,8 @@ export const IdentityProxySimulator: React.FC = () => {
             <p className="text-sm text-muted-foreground mt-1">
               The Identity Proxy successfully validated the ML-DSA-65 signature from the IdP,
               stripped it, and re-signed the SAML assertion with an RSA-2048 key. The legacy
-              application authenticated the user without needing a software update.
+              application authenticated the user without needing a software update. Illustration: no
+              cryptography runs.
             </p>
           </div>
         </div>

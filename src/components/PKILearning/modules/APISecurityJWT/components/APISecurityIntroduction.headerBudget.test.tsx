@@ -14,7 +14,7 @@ describe('JWT size teaching: header budget and DPoP header', () => {
     return (container.textContent ?? '').replace(/\s+/g, ' ')
   }
 
-  it('labels the 8 KB bar as an example budget, not a default limit', () => {
+  it('labels the 8 KiB bar as an example budget, not a default limit', () => {
     const text = t()
     expect(text).toContain('Example header budget (varies by server)')
     expect(text).not.toContain('HTTP Header Limit (default)')

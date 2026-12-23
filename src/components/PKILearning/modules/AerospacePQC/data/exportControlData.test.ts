@@ -96,3 +96,10 @@ describe('sample products are labelled hypothetical', () => {
     expect(unit.classification).not.toMatch(/XI\(b\)(?!I)/)
   })
 })
+
+describe('destination requirements', () => {
+  it('does not present the Essential Eight as a cryptography requirement', () => {
+    const all = EXPORT_DESTINATIONS.flatMap((d) => d.sovereignMandates).join(' ')
+    expect(all).not.toMatch(/Essential Eight/)
+  })
+})

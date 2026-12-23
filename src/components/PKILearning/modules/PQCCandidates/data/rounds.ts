@@ -40,8 +40,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
     kind: 'cryptanalysis',
     title: 'Rainbow broken — Beullens attack',
     detail:
-      "A classical attack on the Rainbow multivariate signature scheme breaks all parameter sets. Rainbow eliminated. UOV (Rainbow's ancestor) was re-submitted in the on-ramp call.",
-    affects: ['uov'],
+      "A classical attack on the Rainbow multivariate signature scheme breaks all parameter sets. Rainbow eliminated. UOV (Rainbow's ancestor) was submitted to the additional-signature call.",
   },
   {
     id: 'first-pqc-winners-2022',
@@ -58,7 +57,6 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
     title: 'SIKE broken — Castryck–Decru attack',
     detail:
       'A classical attack on Supersingular Isogeny Key Encapsulation recovers private keys in under an hour using a single core. SIKE eliminated. SQIsign is built on a different problem and is not affected.',
-    affects: ['sqisign'],
   },
   {
     id: 'sig-on-ramp-call-2022',
@@ -93,12 +91,21 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
   },
   {
     id: 'wedge-attack-2025',
-    date: '2025-01-01',
+    date: '2025',
     kind: 'cryptanalysis',
     title: 'Ran wedge attack on UOV (char 2)',
     detail:
-      'Exterior-product attack exposes hidden oil subspace in characteristic-2 UOV instances. Security margins drop on 3 of 4 UOV parameter sets; MAYO-2 loses ~30 bits. (A later small-field attack pushes the UOV sets below target; a wedge variant breaks most SNOVA sets.)',
-    affects: ['uov', 'mayo', 'snova'],
+      'Exterior-product attack exposes hidden oil subspace in characteristic-2 UOV instances. Security margins drop on 3 of 4 UOV parameter sets; MAYO-2 loses ~30 bits. (A later small-field attack pushes the UOV sets below target.)',
+    affects: ['uov', 'mayo'],
+  },
+  {
+    id: 'hawk-omsvp-refinement',
+    date: '2025-02',
+    kind: 'reparameterisation',
+    title: 'HAWK omSVP refinement',
+    detail:
+      "HAWK team addresses an omSVP-definition discrepancy with a refined formulation. smLIP advances do not currently apply to HAWK's cyclotomic number fields.",
+    affects: ['hawk'],
   },
   {
     id: 'hqc-kem-alternate-2025',
@@ -110,30 +117,30 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
   },
   {
     id: 'snova-reparam-2025',
-    date: '2025-06-01',
+    date: '2025-09',
     kind: 'reparameterisation',
     title: 'SNOVA odd-characteristic proposal',
     detail:
-      'SNOVA team proposes modified parameters using odd-characteristic fields. Resulting Category-1 PK and signature are both smaller than FN-DSA.',
+      'SNOVA team proposes modified parameters using odd-characteristic fields. In that preliminary Category 1 set, the public key and the signature are each smaller than those of FN-DSA (Falcon).',
     affects: ['snova'],
   },
   {
-    id: 'hawk-omsvp-refinement',
-    date: '2025-07-15',
-    kind: 'reparameterisation',
-    title: 'HAWK omSVP refinement',
-    detail:
-      "HAWK team addresses an omSVP-definition discrepancy with a refined formulation. smLIP advances do not currently apply to HAWK's cyclotomic number fields.",
-    affects: ['hawk'],
-  },
-  {
     id: 'furue-ikematsu-2026',
-    date: '2026-01-01',
+    date: '2026',
     kind: 'cryptanalysis',
     title: 'Furue–Ikematsu small-field attack',
     detail:
       'Independent attack exploiting small-field characteristics in UOV pushes uov-Ip, uov-III, uov-V further below their advertised security strengths.',
     affects: ['uov'],
+  },
+  {
+    id: 'snova-wedge-2026',
+    date: '2026',
+    kind: 'cryptanalysis',
+    title: 'Wedge-attack variant against SNOVA',
+    detail:
+      "A variant of the wedge attack that exploits SNOVA's structure breaks most of its proposed parameter sets, often by a large margin (NIST IR 8610).",
+    affects: ['snova'],
   },
   {
     id: 'sig-round-3-selection',

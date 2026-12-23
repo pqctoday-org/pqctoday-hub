@@ -497,7 +497,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 <span className="text-muted-foreground">
                   Example header budget (varies by server)
                 </span>
-                <span className="font-mono text-destructive">8 KB</span>
+                <span className="font-mono text-destructive">8 KiB</span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">
                 <div

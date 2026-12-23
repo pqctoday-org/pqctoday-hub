@@ -70,4 +70,13 @@ describe('CRQC scenario compliance overlays', () => {
       /Falls 2 yr after the assumed CRQC year, for systems in the scope above/
     )
   })
+
+  it('offers only a signature replacement for ECDSA', () => {
+    const ecdsa = text.split('\n').filter((l) => l.startsWith('| ECDSA'))
+    expect(ecdsa).toHaveLength(2)
+    for (const row of ecdsa) {
+      expect(row).toContain('post-quantum signature scheme')
+      expect(row).not.toMatch(/KEM|key establishment/)
+    }
+  })
 })

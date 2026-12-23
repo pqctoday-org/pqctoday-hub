@@ -86,7 +86,7 @@ export const content: ModuleContent = {
     // unverifiable "900 bytes" approximation.
     mtcOverhead: '736 B (landmark) / 384 B (standalone)',
     // Single sig+key for ML-DSA-65 — the default CA algorithm in CTLogSimulator.tsx,
-    // illustrating MTC's "one signature covers the whole batch" model (vs. the 3x sums above).
+    // illustrating that one CA signature can cover many certificates (vs. the 3x sums above).
     mlDsa65Chain: `${(
       (1 * getAlgorithm('ML-DSA-65').signatureOrCiphertextBytes +
         1 * getAlgorithm('ML-DSA-65').publicKeyBytes) /

@@ -23,7 +23,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 1537,
     status: 'broken',
     notes:
-      "Shor's algorithm factors N in polynomial time. Current best published estimate: Gidney 2025 (Google Quantum AI, arXiv:2505.15917) — 1,409 logical qubits active at peak, 1,537 including idle patches (“fewer than 1600”), factoring RSA-2048 in under a week on fewer than 1M noisy physical qubits. Supersedes Chevignard–Fouque–Schrottenloher (ePrint 2024/222, published at CRYPTO 2025), which reached 1,730 logical qubits but at 2^36 Toffoli gates, and the older 2016-era estimate, where 2n+2 gives 4,098 (arXiv:1611.07995) — matches CRQC_QUBIT_THRESHOLDS.rsa2048.",
+      "Shor's algorithm factors N in polynomial time. The estimate used here: Gidney 2025 (Google Quantum AI, arXiv:2505.15917) — 1,409 logical qubits active at peak, 1,537 including idle patches (“fewer than 1600”), factoring RSA-2048 in under a week on fewer than 1M noisy physical qubits. Supersedes Chevignard–Fouque–Schrottenloher (ePrint 2024/222, published at CRYPTO 2025), which reached 1,730 logical qubits but at 2^36 Toffoli gates, and the older 2016-era estimate, where 2n+2 gives 4,098 (arXiv:1611.07995). A November 2026 preprint (Pappalardo et al., arXiv:2610.37839) compiles RSA-2048 with 1,433 logical qubits for cat-qubit hardware, using repeated runs (about 9.6 on average).",
   },
   {
     name: 'RSA-3072',
@@ -35,13 +35,13 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 2043,
     status: 'broken',
     notes:
-      "Larger key does not help — Shor's scales polynomially with key size, and the revised circuits scale as n/2 + o(n). Gidney 2025 estimates 2,043 logical qubits for RSA-3072, as reported by Chevignard et al. (EUROCRYPT 2026) — down from the older 2016-era 2n+2 estimate, which gives 6,146 (arXiv:1611.07995). At comparable 128-bit classical security, 2026 256-bit elliptic-curve discrete-log estimates require even fewer logical qubits (\u22641,200 on secp256k1 per Google Quantum AI Mar 2026, or 1,193 at higher gate cost per Chevignard et al., EUROCRYPT 2026), whereas earlier general 256-bit ECC circuits required ~2,330+ (Roetteler et al. 2017).",
+      "Larger key does not help — Shor's scales polynomially with key size, and the revised circuits scale as n/2 + o(n). Gidney 2025 estimates 2,043 logical qubits for RSA-3072, as reported by Chevignard et al. (EUROCRYPT 2026) — down from the older 2016-era 2n+2 estimate, which gives 6,146 (arXiv:1611.07995). At comparable 128-bit classical security, 2026 256-bit elliptic-curve discrete-log estimates require even fewer logical qubits (\u22641,200 on secp256k1 per Google Quantum AI Mar 2026, with far fewer gates than the alternative, or 1,193 on P-256 at a much higher gate cost per Chevignard et al., EUROCRYPT 2026); the 2017 circuit for P-256 used 2,330 (Roetteler et al.).",
   },
   {
     name: 'RSA-4096',
     type: 'classical',
     category: 'asymmetric',
-    classicalBits: 140,
+    classicalBits: 152,
     quantumBits: 0,
     quantumAttack: 'shor',
     estimatedQubits: 2692,
@@ -56,10 +56,10 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     classicalBits: 128,
     quantumBits: 0,
     quantumAttack: 'shor',
-    estimatedQubits: 1200,
+    estimatedQubits: 1193,
     status: 'broken',
     notes:
-      'Google Quantum AI (Mar 2026) gives \u22641,200 logical qubits (or \u22641,450) for the 256-bit ECDLP on secp256k1; its paper gives no estimate for P-256, and this module applies the secp256k1 figure to P-256 as its own approximation. Fewer qubits needed than RSA at equivalent security. Low-end estimate; other published work puts 256-bit ECC at ~2,330+ logical qubits (Roetteler et al. 2017, arXiv:1706.06752).',
+      'Chevignard, Fouque and Schrottenloher (EUROCRYPT 2026, ePrint 2026/280) need 1,193 logical qubits for P-256. The price is far more gates: 2^38.98 Toffoli gates per run, and 22 runs on average. Roetteler et al. (2017, arXiv:1706.06752) needed 2,330 logical qubits for P-256, with about 1.26 \u00d7 10^11 Toffoli gates. Google Quantum AI\u2019s \u22641,200 figure (Mar 2026) is for secp256k1, a different curve. Still fewer qubits than the 2,043 estimated for RSA-3072, which has comparable classical strength.',
   },
   {
     name: 'ECDSA P-384',
@@ -83,7 +83,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 1200,
     status: 'broken',
     notes:
-      "Curve25519 ECDH falls to Shor's just like NIST curves. This module applies Google Quantum AI’s Mar 2026 secp256k1 estimate (\u22641,200 logical qubits) to Curve25519 as its own approximation; the paper gives no estimate for it. Low-end estimate; other published work puts 256-bit ECC at ~2,330+ logical qubits.",
+      "Curve25519 ECDH falls to Shor's just like NIST curves. This module applies Google Quantum AI’s Mar 2026 secp256k1 estimate (\u22641,200 logical qubits) to Curve25519 as its own approximation; the paper gives no estimate for it.",
   },
   {
     name: 'Ed25519',
@@ -95,7 +95,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 1200,
     status: 'broken',
     notes:
-      "EdDSA signatures rely on discrete log — vulnerable to Shor's. This module applies Google Quantum AI’s Mar 2026 secp256k1 estimate (\u22641,200 logical qubits) to Ed25519 as its own approximation; the paper gives no estimate for it. Low-end estimate; other published work puts 256-bit ECC at ~2,330+ logical qubits.",
+      "EdDSA signatures rely on discrete log — vulnerable to Shor's. This module applies Google Quantum AI’s Mar 2026 secp256k1 estimate (\u22641,200 logical qubits) to Ed25519 as its own approximation; the paper gives no estimate for it.",
   },
   {
     name: 'ECDSA secp256k1',
@@ -107,7 +107,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 1200,
     status: 'broken',
     notes:
-      'Google Quantum AI & Ethereum Foundation (Mar 2026): \u22641,200 logical qubits + \u226490M Toffoli gates breaks secp256k1 ECDLP via Shor\u2019s algorithm. Used in Bitcoin, Ethereum, and most blockchain protocols. Low-end estimate; other published work puts 256-bit ECC at ~2,330+ logical qubits.',
+      'Google Quantum AI & Ethereum Foundation (Mar 2026): \u22641,200 logical qubits + \u226490M Toffoli gates breaks secp256k1 ECDLP via Shor\u2019s algorithm. Used in Bitcoin, Ethereum, and most blockchain protocols. Fewer qubits are possible at a higher gate cost: a July 2026 preprint (Luo et al., arXiv:2607.13816) reports 835 logical qubits for secp256k1 with about 2^30.88 (2 billion) Toffoli gates, more than twenty times Google\u2019s 90 million.',
   },
   // Symmetric (weakened by Grover's)
   {
@@ -601,9 +601,10 @@ export const CURRENT_QUANTUM_COMPUTERS: QuantumComputerRecord[] = [
     vendor: 'Quantinuum',
     year: 2024,
     physicalQubits: 56,
-    estimatedLogicalQubits: 10,
+    estimatedLogicalQubits: 12,
     qubitType: 'Trapped ion',
-    notes: 'Superseded by Helios (2025).',
+    notes:
+      'Up to 12 logical qubits in a 2024 preprint (arXiv:2409.04628, tesseract code). Superseded by Helios (2025).',
   },
   {
     name: 'Nighthawk',
@@ -623,7 +624,7 @@ export const CURRENT_QUANTUM_COMPUTERS: QuantumComputerRecord[] = [
     estimatedLogicalQubits: 48,
     qubitType: 'Trapped ion',
     notes:
-      'Nov 2025: 98 fully connected ¹³⁷Ba⁺ qubits at ~99.92% two-qubit gate fidelity (the Helios paper reports 7.9 × 10⁻⁴ average two-qubit infidelity); produced 48 fully error-corrected logical qubits (2:1 encoding, concatenated Iceberg codes), logical error rates 10–100× below physical. New trapped-ion benchmark.',
+      'Nov 2025: 98 fully connected ¹³⁷Ba⁺ qubits at ~99.92% two-qubit gate fidelity (the Helios paper reports 7.9 × 10⁻⁴ average two-qubit infidelity). A February 2026 preprint (arXiv:2602.22211) ran up to 48 logical qubits in an error-correcting code (concatenated Iceberg codes, distance 4) and up to 94 in a code that only detects errors, discarding runs that flagged errors. Encoded runs did better than unencoded ones.',
   },
   {
     name: 'Neutral-atom FT processor',
@@ -633,7 +634,7 @@ export const CURRENT_QUANTUM_COMPUTERS: QuantumComputerRecord[] = [
     estimatedLogicalQubits: 96,
     qubitType: 'Neutral atom',
     notes:
-      'Nov 2025 (Nature; arXiv:2506.20661): ran algorithms with up to 96 logical qubits on 448 atoms with below-threshold error suppression (Λ=2.14) — the most verified logical qubits of any platform — plus the first logical magic-state distillation. A separate array was run continuously for over 2 hours; Caltech separately demonstrated a 6,100-atom tweezer array (arXiv:2403.12021, 99.98% single-qubit accuracy). Demonstrated logical qubits are lower-distance than the ~1,200 fault-tolerant qubits a Shor attack needs.',
+      'Nov 2025 (Nature; arXiv:2506.20661): ran algorithms with up to 96 logical qubits on 448 atoms with below-threshold error suppression (Λ=2.14) — the most verified logical qubits of any platform — plus the first logical magic-state distillation. A separate array was run continuously for over 2 hours; Caltech separately demonstrated a 6,100-atom tweezer array (arXiv:2403.12021, 99.98% single-qubit accuracy). Demonstrated logical qubits are far less reliable than the 835 or more that published attack circuits for 256-bit curves need.',
   },
 ]
 
@@ -665,7 +666,7 @@ export const CRQC_DRIVERS: CrqcDriver[] = [
     summary:
       'Smarter factoring and discrete-log algorithms keep cutting the qubits an attack needs.',
     evidence:
-      'RSA-2048 physical-qubit cost fell ~20×: ~20M (Gidney+Ekerå 2019) → <1M (Gidney 2025). Logical-qubit counts fell alongside it: RSA-2048 from 2n+2, which gives 4,098 (2016-era, arXiv:1611.07995), to 1,730 (Chevignard et al., CRYPTO 2025) to 1,537 (Gidney 2025). For 256-bit ECDLP, 1,200 logical qubits at 90M Toffoli gates (Google Quantum AI + Ethereum Foundation, Mar 2026), or 1,193 at the cost of 2^38.98 Toffolis per run across 22 runs (Chevignard et al., EUROCRYPT 2026) — the space-optimal end of the same trade-off.',
+      'RSA-2048 physical-qubit cost fell ~20×: ~20M (Gidney+Ekerå 2019) → <1M (Gidney 2025). Logical-qubit counts fell alongside it: RSA-2048 from 2n+2, which gives 4,098 (2016-era, arXiv:1611.07995), to 1,730 (Chevignard et al., CRYPTO 2025) to 1,537 (Gidney 2025). For 256-bit curves, fewer qubits cost more gates: secp256k1 takes \u22641,200 logical qubits at \u226490M Toffoli gates (Google Quantum AI + Ethereum Foundation, Mar 2026) or 835 at about 2^30.88 (Luo et al., July 2026 preprint); P-256 takes 1,193 at 2^38.98 Toffolis per run across 22 runs (Chevignard et al., EUROCRYPT 2026).',
   },
   {
     category: 'Error correction',
@@ -713,10 +714,10 @@ export const CRQC_DRIVERS: CrqcDriver[] = [
 ]
 
 /**
- * Logical qubits required to break a named target with Shor's algorithm — the
- * current LOWEST credible estimates (the threshold has itself fallen ~20× since
- * 2019 as algorithms improved). These set the y-axis scale for the trajectory
- * chart: the threat arrives when demonstrated logical qubits reach these lines.
+ * Logical qubits to break a named target with Shor's algorithm, taken from
+ * published circuits that keep the gate count moderate. They are not the lowest
+ * counts published: fewer qubits are possible at a much higher gate count
+ * (835 for secp256k1, arXiv:2607.13816, preprint).
  */
 export const CRQC_QUBIT_THRESHOLDS = {
   /** secp256k1 / Bitcoin ECC-256 — Google Quantum AI + Ethereum Foundation, 2026 (≤1,200 logical). */
@@ -747,11 +748,13 @@ export const QUBIT_ESTIMATE_SOURCES = {
   gidney2025: 'https://arxiv.org/abs/2505.15917',
   /** RSA-2048 factoring, 1,730 logical qubits at 2^36 Toffoli gates. CRYPTO 2025. */
   cfs2024Factoring: 'https://eprint.iacr.org/2024/222',
-  /** 256-bit ECDLP, 1,193 logical qubits (3.12n + o(n)), 2^38.98 Toffolis x22. EUROCRYPT 2026. */
+  /** P-256 ECDLP, 1,193 logical qubits (3.12n + o(n)), 2^38.98 Toffolis x22. EUROCRYPT 2026. */
   cfs2026EllipticCurves: 'https://eprint.iacr.org/2026/280',
-  /** 256-bit ECDLP: 1,200 logical qubits @ 90M Toffoli, or 1,450 @ 70M. */
+  /** secp256k1 ECDLP: 1,200 logical qubits @ 90M Toffoli, or 1,450 @ 70M. */
   googleQuantumAiEcc2026:
     'https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf',
+  /** secp256k1 ECDLP: 835 logical qubits @ 2^30.88 Toffoli. Preprint, July 2026. */
+  luo2026EllipticCurves: 'https://arxiv.org/abs/2607.13816',
 } as const
 
 export interface CrqcTrajectoryPoint {
@@ -850,7 +853,7 @@ export const CRQC_DRIVER_MILESTONES: CrqcDriverMilestone[] = [
     year: 2026,
     short: 'ECC 1,193-1,200 LQ',
     label:
-      'Google Quantum AI + Ethereum Foundation (1,200 LQ) and CFS at EUROCRYPT 2026 (1,193; ePrint 2026/280) — 256-bit ECDLP',
+      'Google Quantum AI + Ethereum Foundation (1,200 LQ, secp256k1) and CFS at EUROCRYPT 2026 (1,193 LQ, P-256; ePrint 2026/280)',
   },
   {
     axis: 'Error correction',
@@ -943,9 +946,9 @@ export const CRQC_MODALITY_TRACKS: CrqcModalityTrack[] = [
     vendors: 'Quantinuum, IonQ',
     bestLogical: 48,
     bestPhysical: 98,
-    note: 'Highest gate fidelities (>99.9%) and all-to-all connectivity via ion shuttling (QCCD). Fewer physical qubits and slower clock speeds, but very clean operations — Quantinuum Helios reached 48 error-corrected logical qubits (Nov 2025).',
+    note: 'Highest gate fidelities (>99.9%) and all-to-all connectivity via ion shuttling (QCCD). Fewer physical qubits and slower clock speeds, but very clean operations — Quantinuum Helios ran up to 48 error-corrected logical qubits (preprint, February 2026).',
     recentProgress:
-      'Quantinuum’s new Helios machine hit record accuracy and turned its 98 atoms into 48 dependable “logical” qubits, then months later ran a separate 94-qubit error-detected demonstration.',
+      'Quantinuum’s Helios machine used its 98 ions to run up to 48 error-corrected “logical” qubits, or up to 94 that can only detect errors.',
     scaleChallenge:
       'Growing far beyond ~100 ions — and speeding each step up — is the open problem; today’s machines are small and slow.',
   },

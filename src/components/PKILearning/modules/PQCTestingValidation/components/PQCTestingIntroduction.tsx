@@ -312,11 +312,11 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
               workload per hop.
             </p>
             <p className="text-xs mt-2">
-              A typical enterprise proxy chain (NGFW → SGW → DLP) means each connection pays the PQC
-              handshake cost <strong>three times</strong>. Where VIAVI&apos;s white paper Testing,
-              Measuring and Managing PQC Migration reports a sharp drop in connection rate on a
-              clean path, enterprises with inspection chains should expect a much larger one (our
-              estimate).
+              In an enterprise proxy chain (NGFW → SGW → DLP) where all three terminate TLS, one
+              connection becomes four TLS legs, so it pays the PQC handshake cost{' '}
+              <strong>four times</strong>. Where VIAVI&apos;s white paper Testing, Measuring and
+              Managing PQC Migration reports a sharp drop in connection rate on a clean path,
+              enterprises with inspection chains should expect a much larger one (our estimate).
             </p>
           </div>
 
@@ -367,10 +367,11 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
               Mitigation: TLS Session Resumption
             </p>
             <p className="text-xs">
-              TLS session resumption allows returning clients to reuse previously negotiated
-              parameters via Pre-Shared Keys (PSK), skipping the expensive PQC key exchange
-              entirely. VIAVI&apos;s white paper says this eliminates <strong>80-90%</strong> of the
-              PQC performance impact for returning users.
+              TLS session resumption lets returning clients use a pre-shared key (PSK) from an
+              earlier session, so the server does not send and sign its certificate again.
+              VIAVI&apos;s white paper says this eliminates <strong>80-90%</strong> of the PQC
+              performance impact for returning users. With the usual <code>psk_dhe_ke</code> mode
+              the key exchange, ML-KEM included, still runs (RFC 9846).
             </p>
             <p className="text-xs mt-2">
               Combined with hardware acceleration (AVX2/AVX-512 or FPGA accelerators for lattice
@@ -417,11 +418,11 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
           <div className="p-4 rounded-lg bg-primary/10 border border-primary/30">
-            <p className="font-semibold text-primary text-sm mb-2">Rule 1: Shared Component</p>
+            <p className="font-semibold text-primary text-sm mb-2">Rule 1: Shared Group</p>
             <p className="text-xs">
-              At least one component algorithm must be supported by both parties. A pure-PQC client
-              cannot connect to a classical-only server and vice versa — there&apos;s no shared
-              algorithm to fall back to.
+              Both sides must enable the same key-exchange group. Sharing one component inside a
+              hybrid is not enough: a pure ML-KEM-768 client cannot connect to a server that offers
+              only X25519MLKEM768, or only classical groups.
             </p>
           </div>
           <div className="p-4 rounded-lg bg-secondary/10 border border-secondary/30">

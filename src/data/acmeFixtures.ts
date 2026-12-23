@@ -24,12 +24,12 @@ export const ACME_STEPS: AcmeStep[] = [
     id: 'directory',
     title: 'Step 1 — Discover the ACME Directory',
     description:
-      'The client fetches the ACME server directory to discover endpoint URLs. This is the only unauthenticated request in the flow.',
+      'The client fetches the ACME server directory to discover endpoint URLs. The directory and the newNonce resource can be fetched without authentication; every later request is a signed POST carrying a nonce.',
     rfc: 'RFC 8555 §7.1.1',
     sidebarLines: [
       'The directory JSON tells your client where to send each request type.',
       'Always fetch the directory fresh — URLs can change between deployments.',
-      'For PQC certs, look for "meta.externalAccountRequired" — some CAs require EAB for ML-DSA.',
+      '"meta.externalAccountRequired" tells you the CA needs the new account bound to an existing account with that CA.',
     ],
     mockRequest: { method: 'GET', url: 'https://acme.example.com/directory' },
     mockResponse: {
@@ -135,7 +135,7 @@ export const ACME_STEPS: AcmeStep[] = [
     rfc: 'RFC 8555 §7.4, RFC 2986 (PKCS#10)',
     sidebarLines: [
       'The CSR is encoded as PKCS#10 (RFC 2986), base64url-encoded in the finalize request.',
-      'The CSR subject should match the domain names from the order.',
+      'The CSR must name exactly the domains in the order, in the subject CN or the subjectAltName.',
       'ML-DSA-65 CSRs use OID 2.16.840.1.101.3.4.3.18 (id-ML-DSA-65), per RFC 9881 Section 2.',
       'The CA verifies the CSR signature using the embedded ML-DSA public key before issuing.',
     ],

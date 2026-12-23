@@ -35,12 +35,12 @@ describe('Learn SSH modeled sample scope', () => {
   it('keeps the same engine call and numbers without calling it a real handshake', async () => {
     render(
       <MemoryRouter>
-        <LiveSshHandshakeRunner algorithm="mlkem768x25519-sha256" />
+        <LiveSshHandshakeRunner algorithm="mlkem768x25519-sha256" hostKey="ssh-ed25519" />
       </MemoryRouter>
     )
     fireEvent.click(screen.getByRole('button', { name: 'Run SSH token-operation sample' }))
     expect(await screen.findByText('Sample operation wall-time')).toBeInTheDocument()
-    expect(m.run).toHaveBeenCalledWith('pqc')
+    expect(m.run).toHaveBeenCalledWith({ kex: 'mlkem768x25519-sha256', hostKey: 'ssh-ed25519' })
     expect(m.bind).toHaveBeenCalledWith({ module: m.module, hSession: m.session })
     expect(
       screen.getByText(/does not establish a network connection or full SSH authentication/)
@@ -48,11 +48,27 @@ describe('Learn SSH modeled sample scope', () => {
     expect(screen.queryByRole('button', { name: 'Run live SSH handshake' })).not.toBeInTheDocument()
     expect(screen.getByText('keygen: 2.0 ms')).toBeInTheDocument()
   })
+  it.each([
+    ['mlkem768x25519-sha256', 'ssh-mldsa-87', 'ssh-mldsa-87'],
+    ['mlkem1024-sha384', 'ssh-ed25519', 'ssh-ed25519'],
+    ['mlkem768x25519-sha256', 'ssh-mldsa44-ed25519', 'ssh-mldsa-44'],
+    ['curve25519-sha256', 'ssh-mldsa-65', 'ssh-ed25519'],
+  ] as const)('signs %s with the chosen key type %s where it can', async (kex, chosen, used) => {
+    render(
+      <MemoryRouter>
+        <LiveSshHandshakeRunner algorithm={kex} hostKey={chosen} />
+      </MemoryRouter>
+    )
+    expect(screen.getByText(/Signing key in this sample/)).toHaveTextContent(used)
+    fireEvent.click(screen.getByRole('button', { name: 'Run SSH token-operation sample' }))
+    expect(await screen.findByText('keygen: 2.0 ms')).toBeInTheDocument()
+    expect(m.run).toHaveBeenCalledWith({ kex, hostKey: used })
+  })
   it('preserves the existing failed-result gate and reset', async () => {
     m.run.mockResolvedValue({ connection_ok: false, error: 'sample refused' })
     render(
       <MemoryRouter>
-        <LiveSshHandshakeRunner algorithm="mlkem768x25519-sha256" />
+        <LiveSshHandshakeRunner algorithm="mlkem768x25519-sha256" hostKey="ssh-ed25519" />
       </MemoryRouter>
     )
     fireEvent.click(screen.getByRole('button', { name: 'Run SSH token-operation sample' }))
@@ -83,7 +99,7 @@ describe('Learn SSH modeled sample scope', () => {
       })
       render(
         <MemoryRouter>
-          <LiveSshHandshakeRunner algorithm="mlkem768x25519-sha256" />
+          <LiveSshHandshakeRunner algorithm="mlkem768x25519-sha256" hostKey="ssh-ed25519" />
         </MemoryRouter>
       )
       fireEvent.click(screen.getByRole('button', { name: 'Run SSH token-operation sample' }))
@@ -117,13 +133,13 @@ describe('Learn SSH modeled sample scope', () => {
     )
     const view = render(
       <MemoryRouter>
-        <LiveSshHandshakeRunner algorithm="mlkem768x25519-sha256" />
+        <LiveSshHandshakeRunner algorithm="mlkem768x25519-sha256" hostKey="ssh-ed25519" />
       </MemoryRouter>
     )
     fireEvent.click(screen.getByRole('button', { name: 'Run SSH token-operation sample' }))
     view.rerender(
       <MemoryRouter>
-        <LiveSshHandshakeRunner algorithm="curve25519-sha256" />
+        <LiveSshHandshakeRunner algorithm="curve25519-sha256" hostKey="ssh-ed25519" />
       </MemoryRouter>
     )
     await act(async () =>

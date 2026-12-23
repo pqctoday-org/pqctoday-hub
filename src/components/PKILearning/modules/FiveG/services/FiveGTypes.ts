@@ -17,6 +17,7 @@ export interface FiveGState {
   sharedSecretHex?: string
   kEncHex?: string
   kMacHex?: string
+  icbHex?: string // Profiles A/B: initial counter block from the KDF
   encryptedMSINHex?: string
 
   macTagHex?: string

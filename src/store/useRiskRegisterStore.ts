@@ -42,7 +42,8 @@ export const DEFAULT_RISK_ENTRIES: RiskEntry[] = [
     threatVector: 'grover',
     likelihood: 2,
     impact: 4,
-    mitigation: 'Upgrade to AES-256; re-encrypt sensitive records',
+    mitigation:
+      'Check the governing profile; move to AES-256 and re-encrypt where it requires it (for example CNSA 2.0)',
     ownerRole: 'Data platform owner (sample role)',
     nextReview: '2027-06-30',
   },

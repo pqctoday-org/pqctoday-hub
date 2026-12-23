@@ -100,7 +100,15 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             ML-KEM (<InlineTooltip term="FIPS 203">FIPS 203</InlineTooltip>) into IKEv2 using the{' '}
             <strong>multiple key exchanges</strong> framework (RFC 9370). This enables hybrid key
             exchange while limiting the changes to the exchanged messages and the IKEv2 state
-            machine (RFC 9370).
+            machine (RFC 9370). In strongSwan (6.0.0 and later), the proposal keywords are{' '}
+            <code className="text-xs bg-muted px-1 rounded">mlkem512</code>,{' '}
+            <code className="text-xs bg-muted px-1 rounded">mlkem768</code> and{' '}
+            <code className="text-xs bg-muted px-1 rounded">mlkem1024</code>; a{' '}
+            <code className="text-xs bg-muted px-1 rounded">keX_</code> prefix makes one an
+            additional exchange, so{' '}
+            <code className="text-xs bg-muted px-1 rounded">ecp256-ke1_mlkem768</code> is the key
+            exchange part of the ECP-256 hybrid, shown once negotiated as{' '}
+            <code className="text-xs bg-muted px-1 rounded">KE1_ML_KEM_768</code>.
           </p>
           <div className="p-4">
             <blockquote className="text-sm italic text-foreground/90">
@@ -535,8 +543,8 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                   <td className="p-2">Cloudflare IPsec</td>
                   <td className="p-2">
                     Hybrid ML-KEM IKEv2 with third-party devices, documented for Cisco 8000 Series
-                    Secure Routers (IOS XR 26.1.1, ML-KEM-1024) and Fortinet FortiOS (7.6.6 and
-                    later)
+                    Secure Routers (IOS XE 26.1.1 and later; Cloudflare's setup guide uses
+                    ML-KEM-768) and Fortinet FortiOS (7.6.6 and later)
                   </td>
                   <td className="p-2">April 2026</td>
                 </tr>
@@ -550,14 +558,12 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                   <td className="p-2">November 2026</td>
                 </tr>
                 <tr className="border-b border-border/50">
-                  <td className="p-2">Cisco 8000 Series Secure Routers (IOS XR)</td>
+                  <td className="p-2">Cisco 8000 Series Secure Routers (IOS XE)</td>
                   <td className="p-2">
                     Hybrid ML-KEM IKEv2; Cloudflare reported in April 2026 that it had tested it
                     against its own service
                   </td>
-                  <td className="p-2">
-                    After version 26.1.1 (tested by Cloudflare, 30 April 2026)
-                  </td>
+                  <td className="p-2">26.1.1 and later (reported by Cloudflare, 30 April 2026)</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="p-2">Fortinet FortiOS</td>
@@ -746,7 +752,7 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
               <tbody>
                 {[
                   { name: 'IKEv2', classical: 1400, hybrid: 3784 },
-                  { name: 'TLS 1.3', classical: 1200, hybrid: 3500 },
+                  { name: 'TLS 1.3 (measured sample)', classical: 2233, hybrid: 4499 },
                 ].map((row) => (
                   <tr key={row.name} className="border-b border-border/50">
                     <td className="p-2 font-medium text-foreground">{row.name}</td>
@@ -765,9 +771,10 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             </table>
           </div>
           <p className="text-xs text-muted-foreground">
-            Sizes are this workshop&apos;s message model, not packet captures; Step 2 uses measured
-            SSH and TLS captures, so its totals differ. WireGuard is not in the table: adding
-            post-quantum protection with Rosenpass means four extra Rosenpass messages,{' '}
+            The IKEv2 row is this workshop&apos;s message model, not a packet capture. The TLS 1.3
+            row is the measured sample Step 2 shows (X25519 against X25519MLKEM768, both with
+            RSA-2048 certificates). WireGuard is not in the table: adding post-quantum protection
+            with Rosenpass means four extra Rosenpass messages,{' '}
             <code className="text-xs bg-muted px-1 rounded">InitHello</code> 1,092 B,{' '}
             <code className="text-xs bg-muted px-1 rounded">RespHello</code> 1,132 B,{' '}
             <code className="text-xs bg-muted px-1 rounded">InitConf</code> 176 B, and{' '}

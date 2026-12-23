@@ -48,7 +48,7 @@ export const ECU_ZONES: ECUZoneConfig[] = [
     primaryBus: 'flexray',
     secondaryBus: 'can-fd',
     currentCrypto: ['AES-128 CMAC (FlexRay auth)', 'ECDSA P-256 (secure boot)'],
-    quantumVulnerablePoints: ['ECU secure boot (ECDSA P-256)', 'Inter-ECU command authentication'],
+    quantumVulnerablePoints: ['ECU secure boot (ECDSA P-256)'],
     pqcRecommendation: {
       kem: 'ML-KEM-512',
       signature: 'ML-DSA-44 (fast verification for safety-critical path)',
@@ -212,7 +212,7 @@ export const BUS_PROFILES: BusProfile[] = [
     authenticationSupport: 'Optional frame-level authentication',
     pqcFeasibility: 'challenging',
     notes:
-      '254 B payload could carry FN-DSA-512 signatures (666 B with fragmentation) but not ML-DSA. Being phased out in favor of Automotive Ethernet.',
+      '254 B payload: a PQC signature has to be fragmented (FN-DSA-512, 666 B, needs 3 frames; ML-DSA-44, 2,420 B, needs 10). Being phased out in favor of Automotive Ethernet.',
   },
   {
     id: 'automotive-ethernet',

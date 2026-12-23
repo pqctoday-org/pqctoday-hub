@@ -111,7 +111,7 @@ const TOOL_TYPE = (tool: string): 'open-source' | 'commercial' => {
     'Ghidra crypto plugin',
     'crypto-detector',
     'Wireshark OQS',
-    'cosign (ML-DSA)',
+    'cosign (experimental ML-DSA)',
     'OPA/Kyverno PQC policy',
     'Argo Rollouts',
   ]

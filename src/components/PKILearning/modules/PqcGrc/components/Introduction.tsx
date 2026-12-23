@@ -188,14 +188,16 @@ const Step2AppetiteAndHorizon: React.FC = () => (
           <p className="mt-2 text-xs text-foreground/80">
             For federal high-value assets and high-impact systems, the report gives earlier targets:
             post-quantum key establishment by 31 December 2030 and digital signatures by 31 December
-            2031 (mandated for federal civilian agencies under EO 14412 and OMB M-26-15, which also
-            directs a proposed FAR contractor rule). NIST plans to deprecate quantum-vulnerable
-            public-key cryptography after 2030 and disallow it under NIST standards and guidelines
-            after 2035. Keep scopes separate: NSA CNSA 2.0 FAQ v2.2 governs National Security
-            Systems (acquisitions 1 Jan 2027, phase-out 31 Dec 2030, mandated 31 Dec 2031); EU
-            Member States coordinate under the EU PQC Roadmap v1.1 while DORA and NIS2 impose cyber
-            risk-management duties rather than fixed PQC algorithm mandates. Treat federal guidance
-            as scoped to its mandate and verify the rules that apply to your organization.
+            2031 (mandated for federal civilian agencies under EO 14412 and OMB M-26-15; the
+            Executive Order also directs a proposed FAR contractor rule). NIST plans to deprecate
+            quantum-vulnerable public-key cryptography after 2030 and disallow it under NIST
+            standards and guidelines after 2035. Keep scopes separate: NSA CNSA 2.0 FAQ v2.2 governs
+            National Security Systems (acquisitions 1 Jan 2027, phase-out 31 Dec 2030, mandated 31
+            Dec 2031); EU Member States coordinate under the EU PQC Roadmap v1.1 (recommended: first
+            steps by end 2026, high-risk use cases by end 2030, medium-risk by end 2035) while DORA
+            and NIS2 impose cyber risk-management duties rather than fixed PQC algorithm mandates.
+            Treat federal guidance as scoped to its mandate and verify the rules that apply to your
+            organization.
           </p>
           <a
             className="mt-2 inline-block text-xs text-primary underline underline-offset-2"

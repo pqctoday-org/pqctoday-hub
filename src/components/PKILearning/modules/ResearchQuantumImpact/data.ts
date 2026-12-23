@@ -39,7 +39,7 @@ export const RESEARCH_GUIDE_DATA: RoleGuideData = {
       severity: 'high',
       timeframe: 'Recorded traffic at risk now (HNDL)',
       exampleScenario:
-        'Your university\u2019s HPC cluster uses SSH with ECDH key exchange for researcher access. A quantum-capable adversary could intercept and later decrypt all data transmitted to and from the cluster, including unpublished results.',
+        'Your university\u2019s HPC cluster uses SSH with ECDH key exchange for researcher access. A quantum-capable adversary could intercept and later decrypt all data transmitted to and from the cluster, including unpublished results. The fix is in the key exchange, not the host keys: OpenSSH 10.0 and later use the hybrid mlkem768x25519-sha256 by default when both ends support it, so check what your cluster negotiates.',
     },
     {
       id: 'emerging-research',

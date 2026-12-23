@@ -71,6 +71,11 @@ export const SizeComparator = () => {
             </tbody>
           </table>
         </div>
+        <p className="text-xs text-muted-foreground">
+          The LMS public key and signature sizes include HSS (multi-level LMS) framing: without it
+          they are 56 B and 1,772 B. RSA key sizes are typical lengths of DER-encoded keys. The LMS
+          private key length depends on the implementation.
+        </p>
 
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Show bars for</p>

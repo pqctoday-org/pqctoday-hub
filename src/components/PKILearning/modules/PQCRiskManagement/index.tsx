@@ -22,7 +22,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'How the algorithms in a fixed table and a set of dated policy and guidance milestones line up against a CRQC year you choose, plus a retention-versus-year table for harvest-now-decrypt-later overlap.',
       limits:
-        'The CRQC year is your scenario assumption, seeded from an expert-survey median and not a forecast, and the interval band is a worksheet heuristic on years remaining. Date overlap alone does not show exposure, and each policy date applies only to systems in its stated scope.',
+        'The CRQC year is your scenario assumption, seeded from the midpoint of an expert survey’s low and high averages and not a forecast, and the interval band is a worksheet heuristic on years remaining. Date overlap alone does not show exposure, and each policy date applies only to systems in its stated scope.',
       withYourTools:
         'Write down your own planning year, then list each system whose data must stay confidential past it and ask its owner how long that data is retained.',
     },

@@ -547,7 +547,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   <p className="type-small text-muted-foreground">
                     Its instruction-set evidence is separate: AES-NI/SHA-NI dispatch is verified,
                     RSA uses a measured AVX-512 IFMA path, and the tested VAES variants were
-                    rejected because they were slower.
+                    rejected: slower at 16 KiB, and no useful gain at 64 KiB to 1 MiB.
                   </p>
                 </div>
               </div>
@@ -698,10 +698,10 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             Then software caught up. After our engine moved ML-DSA onto hand-written NEON assembly,
             the KV260’s A53 <em>alone</em> signed ML-DSA-65 at{' '}
             {SIGN_BENCH_0926[1].ops.kv260.toLocaleString()}/s (2026-09-26) — about five times the
-            FPGA-assisted figure on the older engine. The FPGA’s place is the hash-heavy workload:
-            in the same run the KV260 signed SLH-DSA-SHAKE-128s {SIGN_BENCH_0926[6].ops.kv260} times
-            per second on its fabric while the faster i.MX 95 managed {SIGN_BENCH_0926[6].ops.mx95}{' '}
-            in software.
+            FPGA-assisted figure on the older engine (and about three times that of the later FPGA
+            path). The FPGA’s place is the hash-heavy workload: in the same run the KV260 signed
+            SLH-DSA-SHAKE-128s {SIGN_BENCH_0926[6].ops.kv260} times per second on its fabric while
+            the faster i.MX 95 managed {SIGN_BENCH_0926[6].ops.mx95} in software.
           </Ours>
         </div>
       </LearnSection>
@@ -787,12 +787,12 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             6-core Cortex-A55 i.MX 95, and reaches 84–97% of a whole Apple M4 Pro CPU (all 14 cores;
             about 80% once the M4’s SHA-3 instructions are used, which our engine does not do yet —
             a measured +19% on this signing). This is one FPGA engine against a laptop processor on
-            one workload: for SHA-2 SLH-DSA and ML-DSA the M4 Pro is 20–25× faster. Both halves are
-            the lesson: pick the one workload that is actually stuck, build hardware for exactly
-            that, and a small, low-power board can stand next to a laptop processor. Switching the
-            FPGA off on the same board drops it 26–31× — the whole lead is the fabric. SHA-2 sets
-            and the fast “f” sets are not routed to the fabric and run on the CPU.{' '}
-            {SLH_FPGA_0927.note}
+            one workload: for SHA-2 SLH-DSA and ML-DSA the M4 Pro is about 20–30× faster than the
+            KV260. Both halves are the lesson: pick the one workload that is actually stuck, build
+            hardware for exactly that, and a small, low-power board can stand next to a laptop
+            processor. Switching the FPGA off on the same board drops it 26–31× — the whole lead is
+            the fabric. SHA-2 sets and the fast “f” sets are not routed to the fabric and run on the
+            CPU. {SLH_FPGA_0927.note}
           </Ours>
           <Ours>
             Why ML-DSA gained only +{FPGA_MLDSA.gainPct}%: the two signers could reach about{' '}
@@ -897,11 +897,11 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                     </td>
                     {PRIMITIVES.map((pr) => (
                       <td key={pr.id} className="py-1.5 px-1 text-center">
-                        {a.hotspot === pr.id ? (
+                        {a.hotspots.includes(pr.id) ? (
                           <span
                             className="font-bold text-status-warning"
                             role="img"
-                            aria-label="dominant cost"
+                            aria-label="main cost"
                           >
                             ●
                           </span>
@@ -915,8 +915,8 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
               </tbody>
             </table>
             <p className="type-small text-muted-foreground mt-1">
-              ● dominant cost · ○ also used. Read down a column: an accelerator for that building
-              block helps every algorithm with a mark in it. Keccak is the most shared block in
+              ● main cost · ○ also used. Read down a column: an accelerator for that building block
+              helps every algorithm with a mark in it. Keccak is the most shared block in
               post-quantum cryptography. Standards:{' '}
               {(
                 [

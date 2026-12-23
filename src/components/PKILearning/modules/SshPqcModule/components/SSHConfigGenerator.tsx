@@ -99,7 +99,7 @@ HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
 HostKey /etc/ssh/ssh_host_ed25519_key
 
 # Key exchange algorithms — hybrid PQC + classical, in preference order
-KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256
 
 # Host key algorithms for server identity
 # ssh-mldsa44-ed25519: composite signature from an Internet-Draft
@@ -204,7 +204,7 @@ Host *
 
 Host *
     # Key exchange algorithms — hybrid PQC + classical, in preference order
-    KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+    KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256
 
     # Host key algorithms the client will accept from servers
     # ssh-ed25519 stays for servers older than 10.6

@@ -346,10 +346,8 @@ export const ScaleEncryptionPlanner: React.FC = () => {
                       >
                         {tech.maturity}
                       </TagChip>
-                      <TagChip
-                        className={`px-2 py-0.5 rounded border ${tech.quantumSafe ? 'bg-status-success/20 text-status-success border-status-success/50' : 'bg-status-warning/20 text-status-warning border-status-warning/50'}`}
-                      >
-                        {tech.quantumSafe ? 'Quantum-Safe' : 'Needs PQC'}
+                      <TagChip className="px-2 py-0.5 rounded border bg-status-warning/20 text-status-warning border-status-warning/50">
+                        {tech.verdict}
                       </TagChip>
                     </div>
                   </div>

@@ -57,7 +57,7 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
       id: 'ssh-migration',
       title: '3. SSH Host Key Migration',
       description:
-        'Walk through the 4-step SSH host key migration wizard: generate an ML-DSA-65 host key, update sshd_config to advertise both classical and PQC keys, update client known_hosts, and verify client compatibility. Check the client compatibility matrix to understand which SSH clients support the new ssh-mldsa65 key type.',
+        'Walk through the 4-step SSH host key migration wizard: generate a post-quantum host key, update sshd_config to advertise both classical and PQC keys, update client known_hosts, and verify client compatibility. Check the client compatibility matrix to see which SSH clients support post-quantum host keys or key exchange.',
       badge: 'SSH',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
@@ -68,7 +68,7 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
       id: 'package-signing',
       title: '4. Package Signing Migration',
       description:
-        'Compare RPM and DEB package signing workflows between classical GPG (RSA-4096) and PQC (ML-DSA-65). Step through each signing and verification command for both formats. Examine the repository trust chain from root signing key down to individual package verification.',
+        'Compare classical GPG (RSA-4096) signing with post-quantum paths: a hybrid ML-DSA-87 + Ed448 signature for RPM, and a lab-only ML-DSA-65 detached signature for DEB. Step through the signing and verification commands. Examine the repository trust chain from root signing key down to individual package verification.',
       badge: 'Packages',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:

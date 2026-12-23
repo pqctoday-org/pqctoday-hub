@@ -9,6 +9,7 @@ import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import { useCertProfile } from '@/hooks/useCertProfile'
+import { signingDigest } from './signingDigest'
 import { ProfileSemanticsNotice } from '../../common/AttributeSemantics'
 import { AttributeTable } from '../../common/AttributeTable'
 import type { X509Attribute } from '../../common/types'
@@ -405,7 +406,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       const subjArg = subjectParts.join('')
 
       // openssl x509 -req ...
-      let cmd = `openssl x509 -req -in ${csrFileName} -CA ${caCertFileName} -CAkey ${caKeyFileName} -CAcreateserial -out pkiworkshopcert.pem -days ${validityDays} -sha256`
+      let cmd = `openssl x509 -req -in ${csrFileName} -CA ${caCertFileName} -CAkey ${caKeyFileName} -CAcreateserial -out pkiworkshopcert.pem -days ${validityDays} -${signingDigest(caKey.algorithm)}`
 
       if (subjArg) {
         cmd += ` -subj "${subjArg}"`

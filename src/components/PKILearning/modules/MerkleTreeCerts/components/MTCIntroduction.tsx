@@ -99,8 +99,8 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     builds:
       'Its own logs, cosigners and landmark distribution if it adopts MTC. Chrome’s policy keeps a simpler path: for private PKIs, Chrome supports ML-DSA X.509 certificates in TLS 1.3 as of Chrome 150.',
     source: {
-      label: 'CQRP policy v1.0.0; draft-gray-plants-mtc-deploy-use-cases-01',
-      href: 'https://datatracker.ietf.org/doc/draft-gray-plants-mtc-deploy-use-cases/',
+      label: 'CQRP policy v1.0.0; draft-ietf-plants-mtc-deploy-use-cases-01',
+      href: 'https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-deploy-use-cases/',
     },
   },
   {
@@ -108,10 +108,10 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     gains:
       'Little from landmarks unless they can stay in sync; they can still use standalone certificates.',
     builds:
-      'Landmark storage that grows over time: a device validating certificates over a ten-year window must keep every landmark from that period; the same draft proposes landmark rebasing and re-anchoring to limit this. Devices that cannot be updated (“frozen devices”) need not implement MTC; a log monitor can watch their classical certificates instead.',
+      'Possibly growing landmark storage: a device may have to keep landmarks for the certificates it validates, so storage depends on how long a period it covers and how often landmarks are published. The same draft suggests landmark rebasing to reduce this. Devices that cannot be updated (“frozen devices”) need not implement MTC; a log monitor can watch their classical certificates instead.',
     source: {
-      label: 'draft-gray-plants-mtc-deploy-use-cases-01 §3.6.4, §3.7.1–§3.7.3',
-      href: 'https://datatracker.ietf.org/doc/draft-gray-plants-mtc-deploy-use-cases/',
+      label: 'draft-ietf-plants-mtc-deploy-use-cases-01 §3.6.4, §3.7.1–§3.7.2',
+      href: 'https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-deploy-use-cases/',
     },
   },
   {
@@ -237,7 +237,10 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
                 log) and the two <strong>subtrees</strong> that cover the new entries &mdash; a
                 handful of signatures however many certificates were added. External{' '}
                 <strong>cosigners</strong> check that the log only grew and add their own
-                signatures; each relying party decides which cosigners it requires. For{' '}
+                signatures; each relying party decides which cosigners it requires. A subtree is a
+                run of consecutive log entries that forms a smaller Merkle tree of its own, written
+                [start, end): from entry start up to, but not including, entry end. Two subtrees are
+                enough to cover any batch of new entries. For{' '}
                 <strong>landmark-relative certificates</strong>, no cosignatures are needed when the
                 relying party has already synchronized and trusts the relevant subtree; the TLS
                 CertificateVerify signature is still sent.
@@ -276,7 +279,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
 
         {/* ASCII-style tree diagram */}
         <div className="bg-muted/50 rounded-lg p-4 border border-border font-mono text-xs overflow-x-auto">
-          <div className="text-center text-primary font-bold mb-1">Root Hash (signed by CA)</div>
+          <div className="text-center text-primary font-bold mb-1">Subtree Hash (signed by CA)</div>
           <div className="text-center text-muted-foreground mb-1">
             &darr;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&darr;
           </div>

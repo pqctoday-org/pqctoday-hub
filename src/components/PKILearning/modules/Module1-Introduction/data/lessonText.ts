@@ -14,7 +14,7 @@ export const LESSON_TEXT = {
   },
   threat: {
     intro:
-      "Today's public-key cryptography rests on integer factoring and discrete logarithms, including RSA, Diffie-Hellman (DH), and elliptic-curve algorithms (ECDH, ECDSA, and EdDSA). A sufficiently large, fault-tolerant quantum computer running Shor's algorithm could solve those problems efficiently. No such machine is publicly known to exist.",
+      "Today's widely used public-key cryptography rests on integer factoring and discrete logarithms, including RSA, Diffie-Hellman (DH), and elliptic-curve algorithms (ECDH, ECDSA, and EdDSA). A sufficiently large, fault-tolerant quantum computer running Shor's algorithm could solve those problems efficiently. No such machine is publicly known to exist.",
     riskBullets: [
       {
         bold: 'Online banking and payments',
@@ -22,7 +22,7 @@ export const LESSON_TEXT = {
       },
       {
         bold: 'Government and defense information',
-        rest: 'Sensitive records with decades-long secrecy needs are exposed if traffic protected by vulnerable key establishment is recorded today.',
+        rest: 'Sensitive records with decades-long secrecy needs could be exposed later if traffic protected by vulnerable key establishment is recorded today and such a computer is built.',
       },
       {
         bold: 'Medical and personal records',
@@ -155,18 +155,18 @@ export const LESSON_TEXT = {
       },
       {
         who: 'Australia (ASD)',
-        text: 'Under the Australian Signals Directorate (ASD) Information Security Manual cryptography guidelines, Diffie-Hellman (DH), ECDH, ECDSA, and RSA will not be approved beyond 2030.',
+        text: 'Under the Australian Signals Directorate (ASD) Information Security Manual cryptography guidelines, Diffie-Hellman (DH), ECDH, ECDSA, and RSA will not be approved beyond 2030. The June 2026 version also ends approval after 2030 for ML-KEM-768, ML-DSA-65, SHA-224, SHA-256, AES-128, and AES-192.',
       },
     ],
     takeaway:
-      'Each deadline applies to a specific scope, from government mandates to standards guidelines and indicative national targets. Even so, the earliest dates are close: 2027 for new U.S. NSS acquisitions, and the end of 2030 for U.S. federal civilian key establishment and NIST deprecation. Starting inventory and planning early gives organizations time to meet the dates that apply to them.',
+      "Each deadline applies to a specific scope, from government mandates to standards guidelines and indicative national targets. Some planning dates are already here: April 2026 for Canada's initial departmental plans, and the end of 2026 for EU national transition plans. The first U.S. dates follow: 2027 for new U.S. NSS acquisitions, and the end of 2030 for U.S. federal civilian key establishment and NIST deprecation. Starting inventory and planning early gives organizations time to meet the dates that apply to them.",
   },
   firstActions: {
     title: 'Where to start: six immediate actions',
-    lead: 'In December 2026, NSA published an ordered list of six immediate steps to push toward PQC. Although written for U.S. National Security Systems (NSS), the sequence provides a useful starting plan for any organization.',
+    lead: 'In December 2026, NSA published an ordered list of six immediate steps to push toward PQC. It is written for organizations moving to PQC, and it treats CNSA 2.0 as the PQC guidance for U.S. National Security Systems (NSS). The sequence is a useful starting plan for any organization.',
     scope: {
       id: 'FA-00',
-      text: "NSA's December 2026 advisory, 'Immediate Actions to Push Toward Post-Quantum,' orders six interim steps for quick wins with the broadest reach first, as part of a coordinated post-quantum transition in line with Executive Order 14412.",
+      text: "NSA's December 2026 advisory, 'Immediate Actions to Push Toward Post-Quantum,' recommends six interim steps, ordered for quick wins with the broadest reach first, as part of a coordinated post-quantum transition in line with Executive Order 14412.",
     },
     actions: [
       {
@@ -237,7 +237,7 @@ export const LESSON_TEXT = {
       assumptionNote:
         'Nobody knows when, or if, a sufficiently large, fault-tolerant quantum computer will exist. The third slider is your own assumption for exploring the math, not a forecast.',
       exposed:
-        'Under these inputs ({secrecy} years of secrecy plus {migration} years to migrate versus {arrival} years assumed), data encrypted before the migration ends would be exposed for {gap} years.',
+        'Under these inputs ({secrecy} years of secrecy plus {migration} years to migrate versus {arrival} years assumed), some data encrypted before the migration ends would still need to be secret after the assumed arrival. The longest such exposure is {years}.',
       notExposed:
         'Under these assumptions ({secrecy} years of secrecy plus {migration} years to migrate within {arrival} years), the migration finishes in time for confidentiality. Digital signatures are a separate question and still require their own transition plan.',
       takeaway:
@@ -422,10 +422,13 @@ export const LESSON_TEXT = {
         {
           id: 'au',
           label: "Organization following Australia's ASD guidelines",
-          dates: ['2030: DH, ECDH, ECDSA, and RSA will not be approved beyond 2030.'],
+          dates: [
+            '2030: DH, ECDH, ECDSA, and RSA will not be approved beyond 2030.',
+            '2030: ML-KEM-768, ML-DSA-65, SHA-224, SHA-256, AES-128, and AES-192 will also not be approved beyond 2030.',
+          ],
           scope:
             'This cutoff comes from the ASD Information Security Manual cryptography guidelines.',
-          source: 'ASD Information Security Manual, guidelines for cryptography',
+          source: 'ASD Information Security Manual, guidelines for cryptography (June 2026)',
         },
       ],
       none: 'None of these published dates binds your organization directly. Even so, customer requirements, supplier product roadmaps, and how long your data must stay secret (see step 1) still set your transition pace.',

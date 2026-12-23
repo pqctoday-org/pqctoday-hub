@@ -38,7 +38,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'For one orbit, data rate and solar-activity setting, how a classical X25519 handshake compares with an ML-KEM-768 one in bytes and latency, with a key-refresh bound driven by radiation upsets and live checks on real ML-DSA-87 and ML-KEM-768 code.',
       limits:
-        'The handshake is a simplified three-round model, not a specific protocol, and orbit and radiation figures are sample values. The refresh interval is an illustrative upper bound from a linear upset model, not a flight key-rotation rule. Real ML-DSA-87 and ML-KEM-768 code runs only in the live check panel, not in the link model. There is no frequency-band input: enter the data rate your band and terminal achieve.',
+        'The handshake is a simplified three-round model, not a specific protocol, that counts key-exchange bytes only (no certificates or signatures), and orbit and radiation figures are sample values. The refresh interval is an illustrative upper bound from a linear upset model, not a flight key-rotation rule. Real ML-DSA-87 and ML-KEM-768 code runs only in the live check panel, not in the link model. There is no frequency-band input: enter the data rate your band and terminal achieve.',
       withYourTools:
         "Put your link's round-trip time and data rate into the handshake sums, then ask your radiation-hardened processor vendor whether its parts have a documented ML-KEM implementation.",
     },
@@ -47,13 +47,13 @@ const PARTS: WorkshopPart[] = [
     id: 'certification-impact-analyzer',
     title: 'Step 3: Certification Impact Analyzer',
     description:
-      'Estimate DO-178C recertification cost, timeline, and MC/DC test case explosion for adding PQC to avionics systems at each Design Assurance Level.',
+      'Estimate DO-178C recertification cost, timeline, and test-case growth for adding PQC to avionics systems at each Design Assurance Level. MC/DC structural coverage applies at DAL A.',
     icon: ShieldCheck,
     frame: {
       shows:
         "For each of several avionics systems, the sample cost and schedule ranges for recertifying with PQC by retrofit (STC) versus a clean-sheet design, and a point estimate of added test cases at the system's design assurance level.",
       limits:
-        'Costs and durations are authored planning ranges, MC/DC growth percentages are fixed sample figures, and the added test cases assume a fixed 15,000-line library. They are not quotes or authority guidance, and real figures depend on the system, the authority and the library.',
+        'Costs and durations are authored planning ranges, test-case growth percentages are fixed sample figures, and the added test cases assume a fixed 15,000-line library. They are not quotes or authority guidance, and real figures depend on the system, the authority and the library.',
       withYourTools:
         'Ask your certification or DER contact for the change-impact analysis of one real PQC library addition, and compare their test-case estimate with this sample.',
     },

@@ -154,6 +154,13 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           built against the 2021 baseline against Appendix B.
         </p>
         <p>
+          <Badge kind="std" />
+          CISA&apos;s 2026 guidance says an SBOM should include all components, including transitive
+          ones (the dependencies of dependencies), and that its author should say when missing
+          information is unknown or withheld. The EU Cyber Resilience Act&apos;s legal minimum is at
+          least the top-level dependencies.
+        </p>
+        <p>
           <Badge kind="view" />
           Generator features and output change by release, ecosystem, lock file, and configuration.
           A supported format does not guarantee that every value is present or that an SBOM meets a
@@ -176,17 +183,18 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="std" />
           An SBOM lists components; it does not determine whether a vulnerable code path is
           reachable in a particular product.{' '}
-          <strong>VEX (Vulnerability Exploitability eXchange)</strong> — Profile 5 of{' '}
-          <strong>OASIS CSAF 2.0</strong> — closes that gap with a machine-readable product status
-          and supporting rationale for a vulnerability. CSAF&apos;s VEX profile includes statuses
-          such as known affected, known not affected, fixed, or under investigation. A VEX statement
-          supports triage; it does not prove by itself that a vulnerability is or is not
-          exploitable.
+          <strong>VEX (Vulnerability Exploitability eXchange)</strong> helps close that gap with a
+          machine-readable product status for a vulnerability. VEX can be written in several
+          formats; one is Profile 5 of <strong>OASIS CSAF 2.0</strong>. That profile includes
+          statuses such as known affected, known not affected, fixed, or under investigation, and
+          requires a justification for &ldquo;not affected&rdquo; and an action for
+          &ldquo;affected&rdquo;. A VEX statement supports triage; it does not prove by itself that
+          a vulnerability is or is not exploitable.
         </p>
         <p>
-          <Badge kind="view" />
-          Product status and justification can help teams prioritize investigation. Validate the
-          statement against the product version and evidence available to your organization.
+          <Badge kind="view" />A product status, with its justification or action, can help teams
+          prioritize investigation. Validate the statement against the product version and evidence
+          available to your organization.
         </p>
       </Section>
 

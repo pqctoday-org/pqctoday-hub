@@ -47,7 +47,7 @@ export const StatefulSigsExercises: React.FC<StatefulSigsExercisesProps> = ({
       id: 'xmss-vs-lms',
       title: '2. XMSS vs LMS Comparison',
       description:
-        'Select XMSS-SHA2_10 and compare its signature size, key sizes, and security properties against LMS H10/W4. Understand why different regulatory bodies prefer different schemes.',
+        'Select XMSS-SHA2_10 and compare its signature size, key sizes, and security properties against LMS H10/W4. Compare what NSA and BSI allow.',
       badge: 'XMSS',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:

@@ -14,7 +14,7 @@ const EXERCISES = [
     badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
     scenario:
       'Two quarters before a CNSA 2.0 FAQ v2.2 milestone for a U.S. National Security System (NSS) firmware-signing service, the Regulatory Compliance Buffer KRI drops below 6 months. Under the framework this is no longer amber — it is red, the threshold at which the board, not just the Steering Committee, must intervene. The CISO wants to keep it at SteerCo level to avoid alarming directors.',
-    hint: 'Use the KRI Cascade Builder (Step 1). Confirm Regulatory Compliance Buffer sits at the board level and set its status to breach — the builder will flag that a red board KRI trips the board-intervention threshold, which is exactly the governance instrument the CISO is trying to bypass.',
+    hint: 'Use the KRI Cascade Builder (Step 1). Confirm Regulatory Compliance Buffer sits at the board level and set its status to breach — the builder will flag it for the board, and this indicator’s own threshold calls for board intervention, which is exactly the governance instrument the CISO is trying to bypass.',
     evidenceCheck:
       'In production, back a red buffer escalation with verifiable milestone dates (NSS vs. federal civilian EO 14412 scope), active CMVP FIPS 140-3 module certificates (not vendor roadmap claims), and a documented board-intervention record. Completing the Hub KRI builder does not verify live compliance.',
     step: 0,

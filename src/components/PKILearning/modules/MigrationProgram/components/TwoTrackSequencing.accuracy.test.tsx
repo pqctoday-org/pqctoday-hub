@@ -28,6 +28,18 @@ describe('Two-track migration standards accuracy', () => {
     expect(screen.queryByText(/on-ramp signatures still maturing/i)).not.toBeInTheDocument()
   })
 
+  it('says what the Mosca window compares', () => {
+    render(
+      <MemoryRouter>
+        <TwoTrackSequencing />
+      </MemoryRouter>
+    )
+
+    expect(
+      screen.getByText(/how long the data must stay secret plus how long migration takes/i)
+    ).toBeInTheDocument()
+  })
+
   it('does not treat signature risk as starting only at CRQC arrival', () => {
     render(
       <MemoryRouter>

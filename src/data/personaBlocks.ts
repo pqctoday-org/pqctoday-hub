@@ -352,7 +352,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/crqc-scenario': {
     executive:
-      'Set the CRQC arrival year and read which of RSA-2048, ECDSA P-256 and the others are broken by then, and the HNDL exposure window for data kept past that year; the default is the 2038 consensus median.',
+      'Set the CRQC arrival year and read which of RSA-2048, ECDSA P-256 and the others are modeled as vulnerable, and which retention periods reach that year; the default, 2038, is our interpolated midpoint of an expert survey, not a forecast.',
     grc: 'Tick your compliance deadlines against the arrival year you chose: the Compliance Deadlines panel shows which obligations fall before the algorithms break, which is the order the controls have to land in.',
   },
   '/business/tools/risk-register': {

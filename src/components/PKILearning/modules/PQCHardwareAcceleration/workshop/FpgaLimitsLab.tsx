@@ -69,7 +69,7 @@ const RESOURCES = [
     total: 'a few',
     plain:
       'Circuits that make the clock frequencies the design runs on, by multiplying and dividing a reference clock. Only certain ratios are possible, so you rarely get exactly the frequency you ask for.',
-    ours: 'Asking for 150 MHz gave 142.857 MHz. The SLH-DSA engine runs on its own 240 MHz clock while the monitor keeps 142.857 MHz.',
+    ours: 'Asking for 150 MHz gave 142.857 MHz. The SLH-DSA engine runs on its own 240 MHz clock while the monitor, built for 142.857 MHz, runs at 100 MHz on the board.',
   },
   {
     name: 'Routing (the wiring)',

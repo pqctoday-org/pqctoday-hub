@@ -27,8 +27,8 @@ const Step1Overview: React.FC = () => (
       <p className="text-sm text-muted-foreground leading-relaxed">
         FIPS 205 §1: its security &ldquo;relies on the presumed difficulty of finding preimages for
         hash functions as well as several related properties of the same hash functions&rdquo; —{' '}
-        <strong className="text-foreground">no new hardness assumptions</strong> beyond what we
-        already rely on for HMAC and TLS.
+        <strong className="text-foreground">it rests on hash-function properties only</strong>, with
+        no number-theory assumption.
       </p>
     </section>
 
@@ -40,8 +40,8 @@ const Step1Overview: React.FC = () => (
           <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
             <li>Each signing operation consumes a one-time key leaf</li>
             <li>Signing state (leaf index) must be persisted and never reused</li>
-            <li>Key exhaustion = catastrophic failure (no more valid signatures)</li>
-            <li>Cannot be used in stateless or distributed environments safely</li>
+            <li>Reusing a leaf lets an attacker forge; running out of leaves stops signing</li>
+            <li>Hard to use safely where signers are stateless or distributed</li>
             <li>
               Approved in NIST SP 800-208; specified in RFC 8554 (LMS) and RFC 8391 (XMSS), both
               Informational RFCs
@@ -195,9 +195,9 @@ const Step2Internals: React.FC = () => (
       <p className="text-sm text-muted-foreground leading-relaxed">
         WOTS+ signs a single <em>n</em>-byte hash value by representing it as a sequence of base-
         <em>w</em> digits and computing a hash chain of length up to <em>w</em> for each digit. The
-        signer walks <em>down</em> the chain (easy); the verifier walks <em>up</em> (also easy);
-        forging requires inverting the hash (infeasible). A short checksum, signed with extra hash
-        chains, stops an attacker from advancing chains to forge a digest with larger digits.
+        signer walks part of the way up each chain; the verifier walks the rest of the way; forging
+        requires inverting the hash (infeasible). A short checksum, signed with extra hash chains,
+        stops an attacker from advancing chains to forge a digest with larger digits.
       </p>
       <div className="bg-muted/40 rounded-lg p-4 text-xs font-mono space-y-1 text-muted-foreground">
         <div>sk_i → H(sk_i) → H²(sk_i) → … → H^(w−1)(sk_i) = pk_i</div>
@@ -240,7 +240,11 @@ const Step2Internals: React.FC = () => (
         {[
           { param: 'k', role: 'Number of FORS trees', example: 'SHA2-128s: k=14' },
           { param: 'a', role: 'Height of each tree', example: 'SHA2-128s: a=12 → 4,096 leaves' },
-          { param: 'k × a', role: 'Bits of the message index', example: '14 × 12 = 168 bits' },
+          {
+            param: 'k × a',
+            role: 'Bits of the digest that FORS signs',
+            example: '14 × 12 = 168 bits',
+          },
         ].map((row) => (
           <div key={row.param} className="rounded-lg border border-border p-3 space-y-1">
             <div className="font-mono font-bold text-primary">{row.param}</div>
@@ -250,10 +254,9 @@ const Step2Internals: React.FC = () => (
         ))}
       </div>
       <p className="text-xs text-muted-foreground leading-relaxed">
-        FORS provides <em>few-time</em> security: revealing up to <em>q</em> signatures is safe as
-        long as <em>k</em> and <em>a</em> are chosen so that the probability of a collision in any
-        tree position is negligible. FORS signs the message digest and produces a FORS public key,
-        which is then signed by the hypertree.
+        FORS provides <em>few-time</em> security: a FORS key can sign a few messages, and security
+        falls gradually with each one (§8). FORS signs the message digest and produces a FORS public
+        key, which is then signed by the hypertree.
       </p>
     </section>
 
@@ -306,8 +309,9 @@ const Step2Internals: React.FC = () => (
       <h3 className="type-block-title">What&apos;s Inside a Signature?</h3>
       <p className="text-xs text-muted-foreground leading-relaxed">
         A SHA2-128s signature (7,856 B) contains: randomness R (16 B) + FORS signature (k × (a+1) ×
-        n B) + HT signature (d × WOTS+_sig + auth_path per layer). The dominant cost is the FORS
-        trees + HT auth paths, all scaled by <em>n</em> (hash output size in bytes).
+        n B) + HT signature (d × WOTS+_sig + auth_path per layer). The largest share is the WOTS+
+        signatures, one per hypertree layer; the FORS signature is next. All parts scale with{' '}
+        <em>n</em> (hash output size in bytes).
       </p>
     </section>
   </div>
@@ -440,6 +444,16 @@ const Step3Parameters: React.FC = () => (
         SHAKE variants (SHAKE-128s/f, SHAKE-192s/f, SHAKE-256s/f) use identical (n,h,d,a,k) values
         but replace SHA-2 with SHAKE-256 as the tree hash function.
       </p>
+      <p className="type-small text-muted-foreground leading-relaxed">
+        <strong className="text-foreground">Smaller sets (draft):</strong> NIST&apos;s{' '}
+        <Link to="/library?ref=NIST-SP-800-230-ipd" className="text-primary hover:underline">
+          SP 800-230
+        </Link>{' '}
+        (initial public draft, April 2026) specifies six more SLH-DSA parameter sets with smaller
+        signatures and faster verification, for uses such as software, firmware and certificate
+        signing. Each key is limited to 2^24 (about 16.8 million) signatures, and the sets are not
+        approved for general-purpose use. The draft can still change.
+      </p>
     </section>
 
     <section className="glass-panel p-6 space-y-4">
@@ -452,8 +466,9 @@ const Step3Parameters: React.FC = () => (
               Built from SHA-256, with SHA-512 added for security categories 3 and 5 (FIPS 205
               section 11.2)
             </li>
-            <li>Widest hardware support (existing HSMs, Intel SHA-NI)</li>
-            <li>Good default for most deployments today</li>
+            <li>
+              SHA-256 instructions are common in processors; category 1 sets need only SHA-256
+            </li>
           </ul>
         </div>
         <div className="rounded-lg border border-border p-4 space-y-2">
@@ -533,7 +548,18 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
                 SHAKE128 are appropriate only for category 1 parameter sets.
               </li>
               <li>Context strings (0–255 B) are supported, identically to pure SLH-DSA</li>
-              <li>Use when the protocol mandates pre-hashing (e.g. legacy interop)</li>
+              <li>
+                Use when the signing or verifying module cannot take a large message, or a protocol
+                requires a digest
+              </li>
+              <li>
+                The digest needs at least 8n bits of security against both collisions and second
+                preimages (n is the hash size in bytes), because a collision in the pre-hash can
+                result in forged messages (§10.2)
+              </li>
+              <li>
+                FIPS 205 recommends using each key pair for only pure or only pre-hash (§10.2)
+              </li>
             </ul>
           </div>
         </div>
@@ -562,12 +588,16 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
         </p>
         <div className="p-4 text-xs space-y-2 text-muted-foreground">
           <p>
-            <strong className="text-foreground">Example:</strong> A CA signs both OCSP responses and
-            firmware blobs with the same key. By using context{' '}
-            <span className="font-mono">"ca:ocsp"</span> for one and{' '}
-            <span className="font-mono">"ca:firmware"</span> for the other, a valid OCSP signature
-            cannot be repurposed as a firmware signature — verification returns{' '}
+            <strong className="text-foreground">Example:</strong> A device maker signs firmware
+            updates and audit logs with the same key. With context{' '}
+            <span className="font-mono">"firmware-update"</span> for one and{' '}
+            <span className="font-mono">"audit-log"</span> for the other, a valid audit-log
+            signature cannot be reused as a firmware signature — verification returns{' '}
             <span className="font-mono">CKR_SIGNATURE_INVALID</span>.
+          </p>
+          <p>
+            Certificates, CRLs and CMS signed messages use an empty context (RFC 9909, RFC 9814), so
+            a CA separates those uses with separate keys.
           </p>
         </div>
         <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">

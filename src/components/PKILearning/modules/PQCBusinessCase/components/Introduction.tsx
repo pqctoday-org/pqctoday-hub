@@ -269,7 +269,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
               <ul className="text-xs text-muted-foreground space-y-1 flex-grow">
                 <li>&bull; Reduced operational complexity (crypto agility)</li>
                 <li>&bull; Market differentiation and trust signaling</li>
-                <li>&bull; Insurance premium reductions</li>
+                <li>&bull; Possible insurance premium reductions</li>
                 <li>&bull; Vendor and partner ecosystem alignment</li>
               </ul>
             </div>
@@ -300,7 +300,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Cryptographic engineering labor',
-                d: 'Usually the largest category — PQC talent is scarce and commands premium rates.',
+                d: 'PQC talent is scarce and commands premium rates.',
               },
               {
                 t: 'Vendor PQC licensing & upgrades',
@@ -358,9 +358,10 @@ const Step1WhyConceptsCosts: React.FC = () => (
             <ul className="type-small text-muted-foreground space-y-1">
               <li>
                 &bull; The major PQC migration cost figure published by an accountable body is the
-                U.S. federal civilian estimate: <strong>$7.1B for 2025–2035</strong> (OMB, Report to
-                Congress). It was built bottom-up from agency cryptographic inventories — which is
-                why it is quotable and most vendor figures are not.
+                U.S. federal civilian estimate: <strong>about $7.1B for 2025–2035</strong> in 2024
+                dollars, a rough estimate for prioritised systems (OMB, Report to Congress). It was
+                built bottom-up from agency cryptographic inventories — which is why it is quotable
+                and most vendor figures are not.
               </li>
               <li>
                 &bull; Beware round numbers with no owner. Per-organization PQC program costs
@@ -410,7 +411,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Bottom-up activity-based',
-                d: 'Sum costs per phase and per asset class. The U.S. federal estimate — $7.1B for 2025–2035 — was built this way, aggregating agency-level cryptographic inventories (OMB).',
+                d: 'Sum costs per phase and per asset class. The U.S. federal civilian estimate — about $7.1B for 2025–2035, a rough figure for prioritised systems — was built this way, aggregating agency-level cryptographic inventories (OMB).',
               },
               {
                 t: 'Probabilistic (Monte Carlo)',
@@ -425,8 +426,8 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 d: 'Calibrate against prior cryptographic transitions — SHA-1→SHA-2, TLS 1.3, Y2K — adjusting for PQC’s larger keys and longer-lived assets.',
               },
               {
-                t: 'Risk / cost-of-inaction (ALE)',
-                d: 'The benefit side: annualized loss expectancy (impact × likelihood) plus harvest-now-decrypt-later exposure scored by data longevity, sensitivity, and current crypto strength.',
+                t: 'Risk / expected breach loss (ALE)',
+                d: 'The risk side: annualized loss expectancy (impact × likelihood) plus harvest-now-decrypt-later exposure scored by data longevity, sensitivity, and current crypto strength.',
               },
             ].map((c, i) => (
               <div key={i} className="space-y-1.5">
@@ -500,7 +501,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             {[
               {
                 t: 'Immediate classical-security value',
-                d: 'A quantum-focused inventory surfaces deprecated TLS, weak keys, expired certs, and CVE-laden libraries you can fix now — making the discovery spend self-funding on classical grounds alone.',
+                d: 'A quantum-focused inventory surfaces deprecated TLS, weak keys, expired certs, and CVE-laden libraries you can fix now — which may justify the discovery spend on classical grounds alone.',
               },
               {
                 t: 'Regulatory trust & approval acceleration',
@@ -508,7 +509,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Competitive differentiation & market access',
-                d: 'Quantum readiness is increasingly a procurement criterion; demonstrable PQC infrastructure wins bids that laggards cannot answer.',
+                d: 'Quantum readiness may become a procurement criterion; demonstrable PQC infrastructure may help win bids that require it.',
               },
               {
                 t: 'Talent attraction & retention',

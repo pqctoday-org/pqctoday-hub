@@ -83,12 +83,12 @@ describe('candidates.ts data integrity', () => {
     expect(getCandidate('not-a-candidate')).toBeUndefined()
   })
 
-  it('SQIsign sizes match Round-2 v2.0 spec Table 1 (NIST-I)', () => {
+  it('SQIsign sizes match the Round 3 v3.0 spec Table 1 (NIST-I)', () => {
     const sqi = getCandidate('sqisign')
     expect(sqi).toBeDefined()
-    expect(sqi!.publicKeyBytes).toBe(65)
-    expect(sqi!.privateKeyBytes).toBe(353)
-    expect(sqi!.signatureBytes).toBe(148)
+    expect(sqi!.publicKeyBytes).toBe(83)
+    expect(sqi!.privateKeyBytes).toBe(270)
+    expect(sqi!.signatureBytes).toBe(200)
   })
 
   it('UOV uses uov-Is compressed sizes (pk 66,576 B, csk 32 B, sig 96 B)', () => {

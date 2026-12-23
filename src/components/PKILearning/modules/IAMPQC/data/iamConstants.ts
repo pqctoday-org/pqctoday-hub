@@ -107,7 +107,7 @@ export const IAM_COMPONENTS: IAMComponent[] = [
     migrationPriority: 'immediate',
     pqcReplacement: 'ML-DSA-65 via XML-DSig profile update',
     notes:
-      'SAML assertions are signed; a quantum computer that breaks the signing key could forge assertions, and long-lived assertions and keys lengthen the window',
+      'SAML assertions are signed; a quantum computer that breaks the signing key could forge assertions for as long as service providers trust that key',
   },
   {
     id: 'oauth-as',
@@ -137,9 +137,10 @@ export const IAM_COMPONENTS: IAMComponent[] = [
       'AES-256 ticket encryption (symmetric) + PKINIT (RSA signatures; RSA or DH key delivery)',
     quantumRisk: 'critical',
     migrationPriority: 'immediate',
-    pqcReplacement: 'AES-256 (retain) + ML-KEM for PKINIT key delivery (illustrative target)',
+    pqcReplacement:
+      'AES-256 (retain) + ML-KEM for PKINIT key delivery (IETF draft, not a standard) + ML-DSA CA, client and KDC certificates (illustrative target)',
     notes:
-      'Tickets and session keys are symmetric. PKINIT (RFC 4556) is the public-key step: it authenticates the client with a certificate and delivers the AS reply key by Diffie-Hellman or by RSA encryption, so it is the quantum-exposed part. Recovering a reply key exposes that one client reply, not the KRBTGT long-term key',
+      "Tickets and session keys are symmetric. PKINIT (RFC 4556) is the public-key step: it authenticates the client with a certificate and delivers the AS reply key by Diffie-Hellman or by RSA encryption, so it is the quantum-exposed part. Recovering a reply key exposes that client's session key and the recorded traffic keyed from it, not the KRBTGT long-term key. Recovering the private key of a trusted CA would allow a certificate to be issued for any user",
   },
   {
     id: 'cert-auth',
@@ -203,18 +204,18 @@ export const IAM_PROTOCOLS: IAMProtocol[] = [
     signatureSize: { classical: 256, pqc: 1088 },
     quantumRisk: 'critical',
     notes:
-      'The quantum-exposed step is PKINIT key delivery, not the tickets. A recovered key is useful only while the tickets it protects are valid (10 hours is the default Maximum lifetime for user ticket)',
+      'The quantum-exposed step is PKINIT key delivery, not the tickets. Ticket expiry (10 hours is the default Maximum lifetime for user ticket) limits impersonation; it does not protect recorded traffic keyed from a recovered session key',
   },
   {
     id: 'oauth2-at',
     name: 'OAuth 2.0 Access Token (JWT)',
     tokenType: 'OAuth2',
     signingAlgorithm: 'RS256 / ES256',
-    pqcReplacement: 'ML-DSA-44 (shorter lifetime tokens tolerate a medium quantum risk)',
+    pqcReplacement: 'ML-DSA-44 (example pairing for short-lived access tokens)',
     signatureSize: { classical: 256, pqc: 2420 },
     quantumRisk: 'medium',
     notes:
-      'Short-lived (1h) shortens the window in which a forged token is useful; refresh tokens need higher priority migration',
+      'A short lifetime (1h) limits replay of a stolen token. It does not limit forgery, which lasts as long as verifiers trust the signing key',
   },
 ]
 
@@ -228,8 +229,8 @@ export const DIRECTORY_SERVICES: DirectoryService[] = [
     authAlgorithm: 'AES256/AES128 with HMAC-SHA1, RC4-HMAC (legacy)',
     quantumScore: 9,
     vulnerabilities: [
-      "PKINIT delivers the AS reply key by Diffie-Hellman or RSA encryption (RFC 4556); both are quantum-vulnerable. Recovering the reply key of one exchange exposes that client's TGT session key, not other users or the KRBTGT key",
-      'Kerberos TGTs and service tickets are protected by symmetric keys; a recovered session key is useful only while its ticket is valid (10 hours is the default Maximum lifetime for user ticket and for service ticket)',
+      "PKINIT delivers the AS reply key by Diffie-Hellman or RSA encryption (RFC 4556); both are quantum-vulnerable. Recovering the reply key of one exchange exposes that client's TGT session key, not other users or the KRBTGT key. Separately, a recovered private key of a CA the domain trusts for smart card logon could be used to issue a certificate for any user",
+      'Kerberos TGTs and service tickets are protected by symmetric keys. Expiry limits how long a recovered session key lets an attacker act as the client (10 hours is the default Maximum lifetime for user ticket and for service ticket, longer if renewed); it does not protect recorded traffic keyed from it',
       'NTLM uses MD4 hashing and has no forward secrecy; captured challenge-responses are a classical weakness, not a quantum one',
       'LDAP bind over plaintext leaks credentials; LDAPS needs PQC TLS update',
       'AS-REP roasting is a classical password attack, not a PKINIT or quantum one: for an account with Kerberos pre-authentication disabled, anyone can request an AS-REP whose encrypted part is protected by a key derived from the account password, then guess passwords offline (RFC 4120)',
@@ -346,21 +347,21 @@ export const CRYPTO_RISKS: CryptoRisk[] = [
     tokenType: 'Kerberos',
     quantumRisk: 'critical',
     rationale:
-      "Tickets are encrypted with symmetric keys. The quantum-exposed step is PKINIT (RFC 4556), which delivers the AS reply key by Diffie-Hellman or RSA encryption. Breaking it for a captured exchange yields that client's reply key and TGT session key, which let an attacker act as that one client until the ticket expires. Forging tickets for any account, a Golden Ticket, additionally needs the KRBTGT long-term key, which a PKINIT break does not give.",
+      "Tickets are encrypted with symmetric keys. The quantum-exposed step is PKINIT (RFC 4556), which delivers the AS reply key by Diffie-Hellman or RSA encryption. Breaking it for a captured exchange yields that client's reply key and TGT session key, which let an attacker act as that one client until the ticket expires, or longer if it is renewed. Expiry does not protect recorded traffic: the same key opens the recorded ticket replies and the sessions keyed from them, at any later date. Separately, an attacker who recovered the private key of a CA the domain trusts for smart card logon could issue a certificate for any user. Forging tickets for any account, a Golden Ticket, additionally needs the KRBTGT long-term key, which a PKINIT break does not give.",
     typicalLifetime: '10 hours (AD default)',
   },
   {
     tokenType: 'SAML',
     quantumRisk: 'critical',
     rationale:
-      'SAML assertions are signed. A quantum computer that breaks the signing key could forge assertions that grant federated access to all relying parties; long-lived assertions (hours to days) lengthen the window. This is a forgery risk, not harvest-now-decrypt-later.',
+      'SAML assertions are signed. A quantum computer that breaks the signing key could forge assertions that grant federated access to all relying parties, for as long as they trust that key; a short assertion lifetime does not stop this. This is a forgery risk, not harvest-now-decrypt-later.',
     typicalLifetime: '1-8 hours (configurable)',
   },
   {
     tokenType: 'JWT',
     quantumRisk: 'high',
     rationale:
-      'JWTs are signed and commonly cached and reused for their full validity period. A forged JWT is accepted while the verifier trusts the signing key, so the risk is forgery, not harvest-now-decrypt-later. Refresh tokens (weeks/months) give the longest window; access tokens (1h) a shorter but still significant one.',
+      'JWTs are signed and commonly cached and reused for their full validity period. A forged JWT is accepted while the verifier trusts the signing key, so the risk is forgery, not harvest-now-decrypt-later. Short lifetimes limit replay of a stolen token, not forgery.',
     typicalLifetime: 'Access and refresh token lifetimes vary by issuer, client type and policy',
   },
   {
@@ -380,11 +381,11 @@ export const CRYPTO_RISKS: CryptoRisk[] = [
 ]
 
 export const SIGNATURE_SIZE_DATA = {
-  RS256: { bytes: 256, timingMs: 1.0, label: 'RS256 (RSA-2048)' },
-  ES256: { bytes: 64, timingMs: 0.5, label: 'ES256 (ECDSA P-256)' },
-  'ML-DSA-44': { bytes: 2420, timingMs: 1.8, label: 'ML-DSA-44 (NIST Level 2)' },
-  'ML-DSA-65': { bytes: 3309, timingMs: 2.1, label: 'ML-DSA-65 (NIST Level 3)' },
-  'ML-DSA-87': { bytes: 4627, timingMs: 3.0, label: 'ML-DSA-87 (NIST Level 5)' },
+  RS256: { bytes: 256, label: 'RS256 (RSA-2048)' },
+  ES256: { bytes: 64, label: 'ES256 (ECDSA P-256)' },
+  'ML-DSA-44': { bytes: 2420, label: 'ML-DSA-44 (NIST Level 2)' },
+  'ML-DSA-65': { bytes: 3309, label: 'ML-DSA-65 (NIST Level 3)' },
+  'ML-DSA-87': { bytes: 4627, label: 'ML-DSA-87 (NIST Level 5)' },
 } as const
 
 export type SigningAlgorithm = keyof typeof SIGNATURE_SIZE_DATA

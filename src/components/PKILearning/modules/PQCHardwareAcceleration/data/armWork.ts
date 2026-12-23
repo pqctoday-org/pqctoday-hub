@@ -210,10 +210,10 @@ export const ARM_WORK: ArmWork[] = [
     mechanism:
       'Patch AWS-LC’s kernel choice (it picks a server-tuned NEON kernel that is slower on A5x)',
     measured:
-      'On-board, stock vs patched engine from one commit: RSA-OAEP decrypt 2048/3072/4096 — i.MX 95 (A55) 1.27× / 1.60× / 1.21–1.26×, KV260 (A53) 1.28–1.39× / 1.64–1.69× / 1.22–1.25×. RSA-PSS sign unaffected (pure Rust)',
+      'On-board, stock vs patched engine from one commit: RSA-OAEP decrypt 2048/3072/4096 — i.MX 95 (A55) 1.27× / 1.60× / 1.21–1.26×, KV260 (A53) 1.28–1.39× / 1.64–1.69× / 1.22–1.25×. At that commit RSA-PSS sign was unaffected (pure Rust); it later moved to AWS-LC',
     where: 'i.MX 95 + KV260 boards, 2026-09-27',
-    status: 'review',
-    ref: 'AWS-LC dispatch patch (hsm PR in review)',
+    status: 'shipped',
+    ref: 'hsm PR 303',
   },
 ]
 

@@ -82,6 +82,6 @@ export const content: ModuleContent = {
     mlDsa65Size: '3,309 B',
     ecdsaSigSize: '72 B',
     mtcProofSize: '~736 B (typical; scales 384–1,024 B with subtree size)',
-    ctStandard: 'RFC 9162',
+    ctStandard: 'RFC 6962',
   },
 }

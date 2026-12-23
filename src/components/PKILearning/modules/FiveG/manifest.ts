@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: '5g-security',
   whyThisMatters:
-    "5G's SUCI concealment and 5G-AKA protect subscriber identity at the protocol level — if that concealment breaks under a quantum attack, every subscriber on the network is de-anonymized retroactively, not just future ones.",
+    "5G's SUCI concealment and 5G-AKA protect subscriber identity at the protocol level — if that concealment falls to a quantum computer, the subscriber number in every SUCI an attacker recorded can be recovered later, as well as in new ones.",
   // learnSections CORRECTED 2026-07-30 to describe this module's actual
   // learn tab. The previous ids read like the module's workshop steps and
   // did not correspond to any rendered heading — which made the table of

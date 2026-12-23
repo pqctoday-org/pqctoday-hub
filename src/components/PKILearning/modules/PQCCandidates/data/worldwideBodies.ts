@@ -74,7 +74,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     stage: 'monitoring',
     role: 'Japanese government cryptographic algorithm evaluation programme.',
     detail:
-      'CRYPTREC maintains the e-Government Recommended Ciphers List and monitors PQC developments. Expected to add NIST PQC algorithms to the monitored list once domestic implementation guidance is mature.',
+      'CRYPTREC maintains the e-Government Recommended Ciphers List and studies PQC. It runs no PQC competition of its own.',
     url: 'https://www.cryptrec.go.jp/en/',
     nistRelation: 'aligned',
   },

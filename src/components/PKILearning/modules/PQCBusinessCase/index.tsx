@@ -24,7 +24,7 @@ const PARTS: WorkshopPart[] = [
     icon: BarChart3,
     frame: {
       shows:
-        'The same migration scenario costed five ways, from a budget share to a Monte Carlo run, with the cost of inaction drawn as a separate reference line, so the spread between methods is visible.',
+        'The same migration scenario costed five ways, from a budget share to a Monte Carlo run, with the expected breach loss drawn as a separate reference line, so the spread between methods is visible.',
       limits:
         'Every method uses round teaching constants applied to your sliders, so the amounts are order-of-magnitude figures, not benchmarks. Agreement between methods would not prove the answer right, because they can share the same errors.',
       withYourTools:
@@ -69,7 +69,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A start-now and a delayed migration plan compared year by year over ten years, with data shelf life, migration duration, discounting and a residual exposure left from data already harvested.',
       limits:
-        'Only the migration cost is editable; the delay premium and the data shelf lives are fixed scenario assumptions, and the model stops the vulnerable data growing once migration begins. Dated mandate records are planning context, not a legal ruling.',
+        'The delay premium is a fixed scenario assumption, the data shelf life follows the data class, and the model stops the vulnerable data growing once migration begins. Dated mandate records are planning context, not a legal ruling.',
       withYourTools:
         "Ask data owners for the real retention period of your longest-lived records, add your migration duration, and compare that sum with the CRQC horizon shown here to see whether Mosca's inequality already fails.",
     },
@@ -82,9 +82,9 @@ const PARTS: WorkshopPart[] = [
     icon: Presentation,
     frame: {
       shows:
-        'A board brief assembled from the figures you saved in the earlier steps, set out by the persona you chose, with each saved figure carried into the cost, urgency and budget sections.',
+        'A board brief assembled from the figures of the earlier steps, set out by the persona you chose, with each figure carried into the cost, urgency and budget sections.',
       limits:
-        'It is a template, not an approved budget, and it only repeats the models you ran, so it adds no new evidence. An unsaved step leaves a generic placeholder, and an example system count is flagged in the text.',
+        'It is a template, not an approved budget, and it only repeats the models you ran, so it adds no new evidence. Once you have opened the ROI Calculator, its modelled total fills the budget even if you saved nothing. A step with no result leaves a generic placeholder, and an example system count is flagged in the text.',
       withYourTools:
         'Replace each carried-over figure with a number your finance team has signed off, name the accountable owner for the request, and send the draft to them before any board paper is issued.',
     },

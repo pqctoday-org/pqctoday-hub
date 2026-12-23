@@ -24,7 +24,7 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
     id: 'pqc-timeline',
     title: 'PQC Timeline Requirements',
     description:
-      'Define when vendors must achieve post-quantum cryptographic readiness. Anchoring vendor deadlines to your own migration timeline is the primary lever for keeping vendor delay off your critical path (NIST CSWP 39 §5.3). For US federal civilian contracting, also track EO 14412, OMB M-26-15, and the directed FAR contractor rule.',
+      'Define when vendors must achieve post-quantum cryptographic readiness. Anchoring vendor deadlines to your own migration timeline is the primary lever for keeping vendor delay off your critical path. For US federal civilian contracting, also track EO 14412, OMB M-26-15, and the directed FAR contractor rule.',
     fields: [
       {
         id: 'deadline-year',
@@ -79,7 +79,7 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
     id: 'fips-mandate',
     title: 'FIPS Validation Mandate',
     description:
-      'Where your policy or contract requires validated cryptographic modules, require an Active FIPS 140-3 CMVP module certificate for the modules that cover the PQC operations in scope — not ACVP/CAVP algorithm-only validation, vendor marketing claims, or FIPS 140-2 (which moved to the CMVP Historical List in September 2026 and is not valid for new procurement). This is a procurement control of this module, not a CSWP 39 requirement; NIST CSWP 39 §5.3 notes that the supply chains depend on the maturity of standards, protocols, and the cryptographic validation program.',
+      'Where your policy or contract requires validated cryptographic modules, require an Active FIPS 140-3 CMVP module certificate for the modules that cover the PQC operations in scope — not ACVP/CAVP algorithm-only validation, vendor marketing claims, or FIPS 140-2 (which moved to the CMVP Historical List in September 2026; CMVP says Federal Agencies should not include these modules in new systems). This is a procurement control of this module, not a CSWP 39 requirement; NIST CSWP 39 §5.3 notes that the supply chains depend on the maturity of standards, protocols, and the cryptographic validation program.',
     fields: [
       {
         id: 'validation-level',
@@ -163,7 +163,7 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
     id: 'change-notification',
     title: 'Crypto Change Notification',
     description:
-      'Require advance notice for any changes to cryptographic implementations. Silent algorithm changes break your own inventory and risk assessment the moment they ship (NIST CSWP 39 §5.3).',
+      'Require advance notice for any changes to cryptographic implementations. Silent algorithm changes break your own inventory and risk assessment the moment they ship.',
     fields: [
       {
         id: 'notice-period',
@@ -201,7 +201,7 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
     id: 'audit-rights',
     title: 'Audit Rights',
     description:
-      'Reserve the right to audit vendor cryptographic practices. Audit rights convert vendor PQC commitments from a one-time questionnaire response into an ongoing, verifiable obligation (NIST CSWP 39 §5.3).',
+      'Reserve the right to audit vendor cryptographic practices. Audit rights convert vendor PQC commitments from a one-time questionnaire response into an ongoing, verifiable obligation.',
     fields: [
       {
         id: 'audit-frequency',
@@ -420,7 +420,7 @@ export function renderContractPreview(
 
   md += '\n---\n\n'
   md +=
-    '*Aligned to NIST CSWP 39-upd1 (Considerations for Achieving Crypto Agility: Strategies and Practices) §5.3 — supply-chain considerations. https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
+    '*Background on supply chains: NIST CSWP 39-upd1 (Considerations for Achieving Crypto Agility: Strategies and Practices) §5.3. The clauses are drafting guidance, not text from that paper. https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
 
   // N5: sanitise non-ASCII punctuation in the exported markdown string only.
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')

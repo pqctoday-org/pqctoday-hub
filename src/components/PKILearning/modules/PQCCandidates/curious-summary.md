@@ -6,8 +6,8 @@ Think of post-quantum cryptography as an Olympic trial that never stops. FN-DSA 
 
 **The four families, in plain English:**
 
-- **MPC-in-the-Head** — Prove you know a secret by simulating what would happen if a group of people computed something together. The security rests on well-studied building blocks such as AES (the same cipher protecting your wifi). Signatures are pretty big; the security arguments are well understood but, like every candidate, still under review.
-- **Multivariate** — Build a giant puzzle of quadratic equations with a hidden shortcut. You can solve it; an attacker can't. Tiny signatures, huge keys. Some parameters got dinged by a clever attack in 2025 — fixes are in progress.
+- **MPC-in-the-Head** — Prove you know a secret by simulating what would happen if a group of people computed something together. The security rests on well-studied building blocks such as AES (the same cipher protecting your wifi). Signatures are pretty big; the security proofs are complex and, like every candidate, still under review.
+- **Multivariate** — Build a giant puzzle of quadratic equations with a hidden shortcut. You can solve it; an attacker can't. Tiny signatures, huge keys. Some parameters got dinged by a clever attack in 2025 — teams published revised versions in August 2026.
 - **Isogeny** — Walk a graph of mathematical curves. Among the smallest signatures in the contest, small enough to fit in a single network packet. But the math is new and one cousin (SIKE) was broken spectacularly in 2022.
 - **Lattice (the HAWK variant)** — Same family as the first standards, but uses integers instead of decimal numbers, which makes it easier to implement on small devices. Its team withdrew it in July 2026 after a new attack, so it is no longer in the running.
 

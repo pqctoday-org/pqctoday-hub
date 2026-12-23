@@ -25,7 +25,7 @@ const TEXT = LESSON_TEXT.workshop.replacement
 const SCHEMATIC_KEM_NOTES = [
   'ML-KEM-768.KeyGen() → (ek: 1,184 B, dk: 2,400 B) — lattice key pair in browser memory.',
   'ML-KEM-768.Encaps(ek) → (ct: 1,088 B, K: 32 B) — encapsulates a fresh 256-bit shared secret.',
-  'ML-KEM-768.Decaps(dk, ct) → K′ (32 B) — recovers K′ and verifies K === K′ byte-for-byte.',
+  'ML-KEM-768.Decaps(dk, ct) → K′ (32 B) — recovers K′. This demo then compares K and K′; a real recipient cannot, because it never has K.',
 ] as const
 
 const TERMINOLOGY_MAP = [
@@ -171,7 +171,7 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
               },
               {
                 op: '3. Decaps(dk, ct)',
-                io: 'K′ === K (32 B)',
+                io: 'K′ (32 B)',
                 done: Boolean(kem.received),
                 current: Boolean(kem.sent) && !kem.received,
               },

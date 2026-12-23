@@ -1343,7 +1343,7 @@ export function StatefulSignaturesDemo() {
                           ],
                           [
                             'State management',
-                            'Required — monotonic counter, atomic persistence, HSM recommended',
+                            'Required — leaf index, atomic persistence, HSM recommended',
                             'None — any HSM or software key store',
                           ],
                           [

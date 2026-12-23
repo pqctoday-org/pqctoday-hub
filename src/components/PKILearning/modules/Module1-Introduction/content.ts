@@ -72,7 +72,7 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-175B'),
     getStandard('FIPS-180-4'),
     getStandard('NIST IR 8105'),
-    getStandard('AU-ASD-ISM-Crypto-2024'),
+    getStandard('ASD-Australia-Information-Security-Manual-Guidelines-for-Cry'),
     getStandard('CNSSP 15'),
     getStandard('BSI TR-02102-1'),
     getStandard('RFC-3161-Internet-X-509-Public-Key-Infrastructure-Time-Stamp'),

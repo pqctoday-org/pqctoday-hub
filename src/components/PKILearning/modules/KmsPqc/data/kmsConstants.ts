@@ -60,21 +60,24 @@ export const KEY_HIERARCHY_LEVELS: KeyHierarchyLevel[] = [
   {
     id: 'root-kek',
     name: 'Root Key Encryption Key (Root KEK)',
-    description: 'Top-level master key stored in HSM. Wraps zone KEKs. Rotated infrequently.',
+    description:
+      'Top-level master key stored in HSM. Wraps zone KEKs. Rotated less often than data keys.',
     classicalAlgorithm: 'RSA-4096 or AES-256-KW',
     pqcAlgorithm: 'ML-KEM-1024 + HKDF-SHA-256',
     hybridAlgorithm: 'RSA-4096 + ML-KEM-1024 → HKDF combiner',
-    rotationInterval: '5-15 years (this module’s planning assumption, not a measurement)',
+    rotationInterval:
+      'Under 2 years of wrapping use (NIST SP 800-57 Part 1 Rev. 5 suggestion); kept longer only to unwrap older keys',
   },
   {
     id: 'zone-kek',
     name: 'Zone Key Encryption Key (Zone KEK)',
     description:
-      'Regional or departmental KEK derived from Root KEK. Wraps data encryption keys for a specific zone (region, business unit, or application tier). Enables key isolation.',
+      'Regional or departmental KEK protected by the Root KEK. Wraps data encryption keys for a specific zone (region, business unit, or application tier). Enables key isolation.',
     classicalAlgorithm: 'RSA-3072 or AES-256-KW',
     pqcAlgorithm: 'ML-KEM-768 + HKDF-SHA-256',
     hybridAlgorithm: 'P-256 + ML-KEM-768 → HKDF combiner',
-    rotationInterval: '1-3 years',
+    rotationInterval:
+      'Under 2 years of wrapping use (NIST SP 800-57 Part 1 Rev. 5 suggestion); kept longer only to unwrap older keys',
   },
   {
     id: 'dek',
@@ -200,7 +203,8 @@ export const HYBRID_COMBINER_MODES: HybridCombinerMode[] = [
       'SHA3-256(ss_mlkem || ss_x25519 || ct_x25519 || pk_x25519 || label), label=0x5c2e2f2f5e5c',
     outputKeySize: 32,
     totalOverhead: '1,120 B (combined)',
-    useCase: 'Google Cloud KMS — X-Wing hybrid KEM (draft-connolly-cfrg-xwing-kem-11)',
+    useCase:
+      'Google Cloud KMS — X-Wing hybrid KEM (draft-connolly-cfrg-xwing-kem-11). The CMVP implementation guidance (IG D.S) says X-Wing cannot yet be used as an approved FIPS hybrid: the way it generates its keys from a seed is not yet approved in SP 800-133',
   },
 ]
 
@@ -346,7 +350,7 @@ export const ROTATION_POLICIES: RotationPolicy[] = [
     name: 'Data Encryption Keys (DEK)',
     description: 'Symmetric keys used for encrypting data at rest or in transit.',
     rotationInterval:
-      'Illustrative range of 1-2 years of encryption use. NIST SP 800-57 Part 1 Rev. 5 Table 1 suggests under 2 years for encrypting and under that plus 3 years for decrypting, and the amount of data one key protects can set a shorter limit',
+      'Illustrative range of 90 days to 1 year of encryption use. NIST SP 800-57 Part 1 Rev. 5 Table 1 suggests under 2 years for encrypting and under that plus 3 years for decrypting, and the amount of data one key protects can set a shorter limit',
     applicableTo: ['AES-256-GCM', 'AES-256-CBC'],
     complianceFramework: 'NIST SP 800-57 Part 1 Rev. 5 (guidance, not a mandate)',
   },
@@ -434,7 +438,7 @@ export const ENTERPRISE_SCENARIO = {
       name: 'Azure Key Vault',
       rotationFeature: 'Key Vault auto-rotation with Event Grid triggers',
       pqcCapability:
-        'ML-KEM integration via SymCrypt; Microsoft-wide goal of early quantum-safe adoption by 2029 (no Key Vault-specific date sourced)',
+        'No post-quantum key type in Key Vault (the SymCrypt library has ML-KEM; Key Vault does not offer it); Microsoft-wide goal of early quantum-safe adoption by 2029 (no Key Vault-specific date sourced)',
     },
   ],
 }
@@ -1157,7 +1161,7 @@ export const KMIP_READINESS_CHECKLIST: KmipReadinessItem[] = [
     category: 'Connectivity',
     title: 'Provider KMIP Endpoint Compatibility',
     description:
-      'Test KMIP connectivity to each backend: on-prem HSMs (Luna, nShield) typically expose KMIP natively; cloud KMS may require an explicitly configured KMIP proxy such as CipherTrust.',
+      'Test KMIP connectivity to each backend: check whether your HSM or key manager offers a KMIP endpoint; cloud KMS may require an explicitly configured KMIP proxy such as CipherTrust.',
     critical: true,
   },
   {

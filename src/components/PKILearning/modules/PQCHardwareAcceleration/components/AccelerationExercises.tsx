@@ -79,7 +79,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Measured',
     badgeColor: 'bg-success/20 text-success border-success/50',
     observe:
-      'NEON assembly on the A53 alone reached about five times the FPGA-assisted ML-DSA rate. Meanwhile the FPGA made the KV260 13× faster than the i.MX 95 on SLH-DSA-SHAKE-128s. Accelerate the workload that is actually stuck.',
+      'NEON assembly on the A53 alone reached about five times the older engine’s FPGA-assisted ML-DSA rate (about three times that of the later FPGA path). Meanwhile the FPGA made the KV260 13× faster than the i.MX 95 on SLH-DSA-SHAKE-128s. Accelerate the workload that is actually stuck.',
     config: { step: 2 },
   },
   {

@@ -59,18 +59,16 @@ const ALGORITHMS: AlgorithmImpact[] = [
     type: 'asymmetric',
     breakYear: 0,
     replacement:
-      'Choose a post-quantum signature scheme for signing or a post-quantum KEM for key establishment, according to use and profile.',
-    notes:
-      'Shor-vulnerable in the modeled CRQC scenario; confirm the key use before selecting a replacement.',
+      'Choose a post-quantum signature scheme and parameters for the applicable profile.',
+    notes: 'Shor-vulnerable in the modeled CRQC scenario; ECDSA is a digital signature algorithm.',
   },
   {
     name: 'ECDSA P-384',
     type: 'asymmetric',
     breakYear: 0,
     replacement:
-      'Choose a post-quantum signature scheme for signing or a post-quantum KEM for key establishment, according to use and profile.',
-    notes:
-      'Shor-vulnerable in the modeled CRQC scenario; confirm the key use before selecting a replacement.',
+      'Choose a post-quantum signature scheme and parameters for the applicable profile.',
+    notes: 'Shor-vulnerable in the modeled CRQC scenario; ECDSA is a digital signature algorithm.',
   },
   {
     name: 'ECDH / X25519',
@@ -311,7 +309,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
   onCrqcYearChange,
 }) => {
   const { migrationDeadlineYear, industry, country, hndlRiskWindow } = useExecutiveModuleData()
-  // Default to the GRI 2025 survey's median CRQC arrival — the same curve the
+  // Default to the 50% year on the midpoint of the GRI 2025 survey's averages — the same curve the
   // Breach Scenario Simulator and Cost of Inaction Analyzer use.
   //
   // It used to be `migrationDeadlineYear + 3` (falling back to 2035), which
@@ -360,7 +358,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
 
   const seedSources: string[] = []
   if (!seedCleared) {
-    seedSources.push(`GRI 2025 consensus median (${Math.round(medianCrqcYear('consensus'))})`)
+    seedSources.push(`GRI 2025 survey midpoint (${Math.round(medianCrqcYear('consensus'))})`)
     if (migrationDeadlineYear)
       seedSources.push(`deadline ${migrationDeadlineYear} (shown separately)`)
     if (industry) seedSources.push(`industry (${industry})`)
@@ -518,10 +516,11 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           assessment.
         </p>
         <p className="text-xs text-muted-foreground mb-4">
-          The default is a planning scenario derived from the median of the Global Risk
-          Institute&apos;s 2025 expert-survey estimates ({Math.round(medianCrqcYear('consensus'))};
-          consensus of 26 experts&apos; low and high bounds), not a prediction. Its slow and fast
-          survey bounds are {Math.round(medianCrqcYear('slow'))} and{' '}
+          The default is a planning scenario, not a prediction. It is the year where the midpoint of
+          the low and high average likelihoods in the Global Risk Institute&apos;s 2025 survey of 26
+          experts reaches 50% ({Math.round(medianCrqcYear('consensus'))}). This is our
+          interpolation, not a figure the survey gives. On the same curve, the low averages reach
+          50% in {Math.round(medianCrqcYear('slow'))} and the high averages in{' '}
           {Math.round(medianCrqcYear('fast'))}; these are opinion-based scenario inputs, not
           measured arrival probabilities.
           {migrationDeadlineYear

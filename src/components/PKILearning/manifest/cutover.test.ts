@@ -564,6 +564,14 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           ...secs.slice(idx),
         ]
       })(),
+      // 2026-12-23: relabelled, because these sections describe planning paths, not a finished move.
+      'os-pqc': readerSections4229['os-pqc'].map((s) =>
+        s.id === 'ssh-host-keys'
+          ? { ...s, label: 'SSH Host Keys: Planning the Move to ML-DSA' }
+          : s.id === 'package-signing'
+            ? { ...s, label: 'Package Manager Signing: Post-Quantum Paths for RPM and DEB' }
+            : s
+      ),
       // 2026-12-19: updated CMVP route table label to Management Manual v2.8 (20 November 2026).
       'fips-140-3-certification': golden.LEARN_SECTIONS['fips-140-3-certification'].map((s) =>
         s.id === 'fips-route-table' ? { ...s, label: 'CMVP submission routes (Manual v2.8)' } : s

@@ -104,7 +104,7 @@ describe('provider data', () => {
     expect(t.apiPattern).toMatch(/does not make the RSA wrap/)
     expect(text).not.toMatch(/GA \(v2\.22\.0\+\)/)
     expect(t.pqcAlgorithms.kem.map((k) => k.status)).toEqual([
-      'Supported since v2.20.0; the v2.21.0 notes label the Web interface setting a technical preview',
+      'Technology preview since v2.20.0; the v2.21.0 notes still label the Web interface setting a technical preview',
       'Technical preview since v2.21.0',
     ])
     expect(text).not.toMatch(/generally available from v2\.22\.0/)

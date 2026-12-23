@@ -165,11 +165,12 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </h4>
           <p className="text-sm text-foreground/70 mt-1">
             Provenance signatures must outlive the data they protect — potentially decades.
-            Provenance records signed with ECDSA, RSA-PSS or Ed25519 (the signature algorithms C2PA
-            2.4 allows) become forgeable post-CRQC, allowing retroactive injection of synthetic data
-            into verified datasets. Migrating to <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>{' '}
-            signatures removes that quantum forgery risk for the signature algorithm. Trust in the
-            signer, its key management and what its claims say remains a separate question.
+            Provenance records signed with ECDSA, RSA-PSS or Ed25519 become forgeable post-CRQC,
+            allowing retroactive injection of synthetic data into verified datasets. Migrating to{' '}
+            <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> signatures removes that quantum
+            forgery risk for the signature algorithm. C2PA 2.4 does not allow ML-DSA; version 2.5
+            (October 2026) adds ML-DSA-44, ML-DSA-65 and ML-DSA-87. Trust in the signer, its key
+            management and what its claims say remains a separate question.
           </p>
         </div>
         <ReadingCompleteButton />
@@ -212,8 +213,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               layer: 'Encryption in Use',
               description:
                 'Model loaded inside a Trusted Execution Environment (TEE) — weights decrypted only within hardware-isolated memory.',
-              classical: 'AES-128 memory encryption',
-              pqc: 'AES-256 + PQC attestation',
+              classical: 'ECDSA attestation',
+              pqc: 'PQC attestation (AES memory encryption stays; AES-256 gives more margin)',
               icon: <Eye size={16} className="text-primary" />,
             },
           ].map((item) => (
@@ -238,11 +239,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             code signing
           </Link>{' '}
           verifies software integrity, <strong>model signing</strong> uses digital signatures to
-          prove a model has not been tampered with. Frameworks like{' '}
-          <strong>Sigstore (cosign)</strong> and <strong>in-toto</strong> are adding support for
-          ML-DSA signatures on model artifacts. This creates a{' '}
-          <InlineTooltip term="Model Provenance">provenance</InlineTooltip> record: who trained the
-          model, on what data, when, and with what hyperparameters.
+          prove a model has not been tampered with. The algorithm registry of{' '}
+          <strong>Sigstore</strong>, a signing project, lists ML-DSA as experimental and not yet
+          operational. A signed attestation can also record{' '}
+          <InlineTooltip term="Model Provenance">provenance</InlineTooltip> (who trained the model,
+          on what data, when, and with what hyperparameters) if the publisher includes it.
         </p>
         <p className="text-sm text-foreground/70 mt-2">
           See also:{' '}
@@ -297,7 +298,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             In a delegation design like this one, each hop carries a signed{' '}
             <InlineTooltip term="Delegation Token">delegation token</InlineTooltip> — a
             cryptographic credential granting limited authority with scope, expiration, and a
-            signature chain back to the original delegating human.
+            signature chain back to the original delegating human. For post-quantum tokens, RFC 9964
+            (May 2026) defines how ML-DSA signatures are carried in JOSE, which JSON Web Tokens use,
+            and in COSE.
           </p>
         </div>
 
@@ -328,8 +331,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             could forge the agent&apos;s identity and impersonate it. That is a forgery risk, not
             harvest-now-decrypt-later, which concerns encrypted data (NIST IR 8547, final October
             2026 — deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them
-            after 2035; EO 14412 and OMB M-26-15 set earlier civilian federal deadlines of 31
-            December 2030 for key establishment and 31 December 2031 for digital signatures).
+            after 2035; EO 14412 and OMB M-26-15 set earlier deadlines for US federal high value
+            assets and high impact systems, not national security systems: 31 December 2030 for key
+            establishment and 31 December 2031 for digital signatures).
           </p>
         </div>
 

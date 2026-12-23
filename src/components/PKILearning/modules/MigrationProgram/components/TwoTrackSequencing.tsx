@@ -52,7 +52,7 @@ const COMPARISON: TrackRow[] = [
   },
   {
     label: 'Sequencing rule',
-    kem: 'Lead. Prioritise by data secrecy-lifetime vs. Mosca window.',
+    kem: 'Lead. Prioritise with the Mosca window: how long the data must stay secret plus how long migration takes, compared with when a CRQC may arrive.',
     sig: 'Plan in parallel. Sequence by signature lifetime, PKI interoperability, implementation and HSM readiness.',
   },
 ]

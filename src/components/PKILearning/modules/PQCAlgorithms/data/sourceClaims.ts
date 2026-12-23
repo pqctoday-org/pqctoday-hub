@@ -40,7 +40,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-A35': {
     id: 'ALG-A35',
-    text: 'NIST SP 800-108 Rev. 1 specifies approved pseudorandom-function key-derivation families—including counter mode and feedback mode using HMAC, CMAC, or KMAC—for deriving additional symmetric keys from a shared key-derivation key.',
+    text: 'NIST SP 800-108 Rev. 1 specifies approved pseudorandom-function key-derivation families—including counter mode and feedback mode using HMAC or CMAC, and a separate KDF using KMAC—for deriving additional symmetric keys from a shared key-derivation key.',
     sourceId: 'NIST-SP-800-108-R1',
     edition: 'Recommendation for Key Derivation Using Pseudorandom Functions, 2022-08',
     locator: 'Section 1 Introduction and Section 4 Key Derivation Functions, PDF pages 9-12',
@@ -664,17 +664,18 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-G01': {
     id: 'ALG-G01',
-    text: 'BSI TR-02102-1 recommends ML-KEM with the parameter sets ML-KEM-768 and ML-KEM-1024, corresponding to NIST Security Strength Categories 3 and 5, for long-term protection of confidential information.',
+    text: 'BSI TR-02102-1 recommends ML-KEM with the parameter sets ML-KEM-768 and ML-KEM-1024, corresponding to NIST Security Strength Categories 3 and 5, for long-term protection of confidential information. BSI recommends it only in hybrid form, combined with a classical method.',
     sourceId: 'BSI TR-02102-1',
     edition: 'Cryptographic Mechanisms: Recommendations and Key Lengths, 2026-01',
-    locator: 'Section 2.4.3 ML-KEM Key Agreement, Table 2.7, page 38',
+    locator:
+      'Section 2.4.3 ML-KEM Key Agreement, Table 2.7, page 38; hybrid use: remarks before Section 2.2, page 26',
   },
   'ALG-G04': {
     id: 'ALG-G04',
-    text: 'BSI TR-02102-1 recommends the hedged variant of ML-DSA with parameter sets ML-DSA-65 and ML-DSA-87, corresponding to NIST Security Strength Categories 3 and 5.',
+    text: 'BSI TR-02102-1 recommends the hedged variant of ML-DSA with parameter sets ML-DSA-65 and ML-DSA-87, corresponding to NIST Security Strength Categories 3 and 5. BSI recommends it only in a hybrid signature together with a classical scheme.',
     sourceId: 'BSI TR-02102-1',
     edition: 'Cryptographic Mechanisms: Recommendations and Key Lengths, 2026-01',
-    locator: 'Section 5.3.4.2 ML-DSA, Table 5.7, page 55',
+    locator: 'Section 5.3.4.2 ML-DSA, Table 5.7, page 55; hybrid use: Section 5.3.4, page 54',
   },
   'ALG-G21': {
     id: 'ALG-G21',
@@ -696,6 +697,15 @@ export const SOURCE_CLAIMS = {
     sourceId: 'ANSSI PQC Follow-up Paper',
     edition: 'ANSSI Views on Post-Quantum Cryptography Transition (2023 Follow-up), 2023-12',
     locator: 'Section 2 Post-quantum algorithms, pages 3-4',
+  },
+  'ALG-G23': {
+    id: 'ALG-G23',
+    text: 'ANSSI’s guide ANSSI-PG-083 (version 3.00, March 2026) states that ML-KEM and ML-DSA used without hybridisation do not meet its security rules, whatever the parameter set, so each must be combined with a classical mechanism; SLH-DSA may be used on its own.',
+    sourceId: 'ANSSI-PG-083-v3-2026',
+    edition:
+      'Règles et recommandations concernant le choix et le dimensionnement des mécanismes cryptographiques, version 3.00, 2026-03',
+    locator:
+      'Section 2.2.2 Encapsulation de clé et chiffrement asymétrique and Section 2.2.3 Signature numérique, pages 35-37',
   },
   'ALG-G22': {
     id: 'ALG-G22',

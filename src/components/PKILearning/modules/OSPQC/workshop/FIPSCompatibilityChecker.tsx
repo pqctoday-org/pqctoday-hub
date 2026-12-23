@@ -26,13 +26,14 @@ const FIPS_PLATFORMS: FIPSPlatform[] = [
     fipsStatus: 'fips-140-3',
     mlKemInFips: 'no',
     mlDsaInFips: 'no',
-    fipsCertDate: 'CMVP certificate #4857 (FIPS 140-3, Level 1)',
+    fipsCertDate:
+      'CMVP certificate #5573 (FIPS 140-3, Level 1, Active, initial validation 9 November 2026). It replaces certificate #4857, which is now Historical.',
     pqcFipsCertTarget:
       'RHEL 10: a FIPS module that includes ML-KEM and ML-DSA is an expectation in this lesson; no validation date is cited',
     hybridStrategy:
       'Run two OpenSSL providers in parallel: fips (for FIPS workloads) + default (for PQC). Use environment variables or application config to route traffic.',
     notes:
-      'CMVP certificate #4857 (Red Hat Enterprise Linux 9 - OpenSSL FIPS Provider, FIPS 140-3, Level 1) lists no ML-KEM or ML-DSA among its Approved Algorithms. Whether PQC algorithms are available when FIPS mode is enabled (fips=1 kernel parameter) is not settled by that certificate, so test it on your build. A new RHEL 10 FIPS module that includes ML-KEM and ML-DSA is an expectation in this lesson, not a cited plan or date.',
+      'CMVP certificate #5573 (Red Hat Enterprise Linux 9 - OpenSSL FIPS Provider, FIPS 140-3, Level 1) lists no ML-KEM or ML-DSA among its Approved Algorithms. Whether PQC algorithms are available when FIPS mode is enabled (fips=1 kernel parameter) is not settled by that certificate, so test it on your build. Red Hat’s RHEL 9.7 release notes say hybrid ML-KEM works in FIPS mode under the FIPS:PQ crypto policy, with the ECDH part taken from the FIPS provider; that does not make the ML-KEM part validated. A new RHEL 10 FIPS module that includes ML-KEM and ML-DSA is an expectation in this lesson, not a cited plan or date.',
     commands: `# Check FIPS mode status:
 fips-mode-setup --check
 # Output: FIPS mode is enabled.
@@ -153,10 +154,11 @@ Enable-TlsEccCurve -Name "X25519_MLKEM768" -Position 0
       'This lesson cites no FIPS 140-3 certificate for the FreeBSD base system; check the CMVP validated modules list',
     pqcFipsCertTarget: 'This lesson cites no FIPS certification roadmap for FreeBSD',
     hybridStrategy:
-      'This lesson cites no FreeBSD FIPS module, so the FIPS position here is unresolved, not unconstrained. If your policy requires a validated module, identify the exact module, its approved algorithms and its operational environment on the CMVP list before deploying ML-KEM or ML-DSA. The security/openssl-oqsprovider port provides PQC algorithms; this lesson does not claim that it, or any other ML-KEM implementation, sits inside a validated module boundary.',
+      'This lesson cites no FreeBSD FIPS module, so the FIPS position here is unresolved, not unconstrained. If your policy requires a validated module, identify the exact module, its approved algorithms and its operational environment on the CMVP list before deploying ML-KEM or ML-DSA. On FreeBSD 14.x the security/openssl-oqsprovider port provides PQC algorithms; FreeBSD 15.0 and later have OpenSSL 3.5, with ML-KEM and ML-DSA, in base. This lesson does not claim that either, or any other ML-KEM implementation, sits inside a validated module boundary.',
     notes:
       'This lesson cites no CMVP certificate for a FreeBSD crypto module, so whether ML-KEM or ML-DSA can be used here within a FIPS requirement is not verified. Check the CMVP validated modules list for the exact module, its approved algorithms and its tested operational environments.',
-    commands: `# Install PQC support on FreeBSD (package or port name: openssl-oqsprovider):
+    commands: `# FreeBSD 14.x only: 15.0 and later have OpenSSL 3.5 in base and need no provider.
+# Install PQC support on FreeBSD (package or port name: openssl-oqsprovider):
 pkg install openssl-oqsprovider
 
 # Or from ports:

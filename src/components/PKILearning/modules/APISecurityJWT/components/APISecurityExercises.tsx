@@ -83,10 +83,10 @@ export const APISecurityExercises: React.FC<APISecurityExercisesProps> = ({
       id: 'size-analysis',
       title: '5. Analyze token sizes across 13 algorithms',
       description:
-        'Edit the JWT payload and observe how total token size changes across all the signing algorithms. Note the segmented bar chart showing header, payload, and signature proportions. Identify which algorithms would use most of a configured HTTP header limit (limits vary; the 8 KB bar in the lesson is only an example budget).',
+        'Edit the JWT payload and observe how total token size changes across all the signing algorithms. Note the segmented bar chart showing header, payload, and signature proportions. Identify which algorithms would use most of a configured HTTP header limit (limits vary; the 8 KiB bar in the lesson is only an example budget).',
       badge: 'Size Analyzer',
       observe:
-        'SLH-DSA-SHA2-128s produces the largest signature (7,856 B) but the smallest public key among the PQC options (32 B). ML-DSA-65 sits in the middle (NIST Level 3, 3,309 B signature). ML-DSA tokens are several times larger than classical ones, and SLH-DSA-128s tokens exceed the 8 KB example budget. Check your own limits.',
+        'SLH-DSA-SHA2-128s produces the largest signature (7,856 B) but the smallest public key among the PQC options (32 B). ML-DSA-65 sits in the middle (NIST Level 3, 3,309 B signature). ML-DSA tokens are several times larger than classical ones, and SLH-DSA-128s tokens exceed the 8 KiB example budget. Check your own limits.',
       productionCheck:
         'Decision & evidence: Measure actual Authorization and DPoP header lines against configured per-header and aggregate limits on your API gateways, load balancers, and CDNs before choosing self-contained PQC JWTs versus reference tokens.',
       config: { step: 4 },
