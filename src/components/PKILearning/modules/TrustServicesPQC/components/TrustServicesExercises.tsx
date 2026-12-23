@@ -43,9 +43,9 @@ const SCENARIOS: Scenario[] = [
     step: 1,
     stepLabel: 'Open Step 2',
     prompt:
-      'In the Standards Supersession Explorer, inspect both standard pairs—ETSI TS 119 312 V1.5.1 (December 2024) versus V2.1.1 (June 2026), and withdrawn TS 102 176-1 versus TS 119 312. Use the comparison to decide what edition references you must check in a Qualified Trust Service Provider’s certificate policy or practice statement under eIDAS 2.0.',
+      'In the Standards Supersession Explorer, inspect both standard pairs—ETSI TS 119 312 V1.5.1 (December 2024) versus V2.2.1 (December 2026), and withdrawn TS 102 176-1 versus TS 119 312. Use the comparison to decide what edition references you must check in a Qualified Trust Service Provider’s certificate policy or practice statement under eIDAS 2.0.',
     selfCheck:
-      'ETSI TS 119 312 V1.5.1 listed classical signature algorithms only, whereas V2.1.1 adds ML-DSA, SLH-DSA, LMS, XMSS, and hybrid modes. Citing V1.5.1 or the withdrawn TS 102 176-1 leaves no post-quantum path in the referenced suite. Always verify the exact edition and algorithm clauses cited by a QTSP—and note that Implementing Regulation (EU) 2025/1929 ties qualified timestamps to ECCG Agreed Cryptographic Mechanisms.',
+      'ETSI TS 119 312 V1.5.1 listed classical signature algorithms only. V2.1.1 (June 2026) added ML-DSA, SLH-DSA, LMS, XMSS, and hybrid modes, and V2.2.1 is the current edition. Citing V1.5.1 or the withdrawn TS 102 176-1 leaves no post-quantum path in the referenced suite. Always verify the exact edition and algorithm clauses cited by a QTSP—and note that Implementing Regulation (EU) 2025/1929 ties qualified timestamps to ECCG Agreed Cryptographic Mechanisms.',
   },
   {
     id: 'etsi-hybrid-suite-matching',
@@ -53,9 +53,9 @@ const SCENARIOS: Scenario[] = [
     step: 2,
     stepLabel: 'Open Step 3',
     prompt:
-      'In the Hybrid Suite Picker (ETSI TS 119 312 V2.1.1 Table 3.3), filter by General purpose, certificates, High security, long term, and Conservative, hash-based. Match an existing classical signing key (such as ECDSA P-256 vs P-384/P-521 or Ed25519 vs Ed448) to its paired PQC algorithm and review the dual-verification rule.',
+      'In the Hybrid Suite Picker (ETSI TS 119 312 V2.2.1 Table 3.3), filter by each use case in turn, including CAdES/XAdES/PAdES and Time-stamps, firmware signing. Match an existing classical signing key (such as ECDSA P-256 vs P-384/P-521 or Ed25519 vs Ed448) to a recommended PQC partner and review the dual-verification rule.',
     selfCheck:
-      'ETSI pairs classical strength with matching PQC strength (e.g., ECDSA P-256/P-384 or Ed25519 with ML-DSA-65 for general purpose; ECDSA P-384/P-521 or Ed448 with ML-DSA-87 for high security, long term; ECDSA/EdDSA with SLH-DSA Level 3 or 5 for conservative hash-based use). Acceptance requires both signatures to verify. Contrast this with NSA CNSA 2.0, which does not require hybrids for NSS—which default governs you is a jurisdiction decision.',
+      'The partner depends on the classical component and the use case. ETSI lists ML-DSA-65 with ECDSA P-256/P-384 for CAdES/XAdES/PAdES, with Ed25519 for general purpose, and with RSA-PSS for general purpose and certificates; ML-DSA-87 for the high-security rows (RSA-PSS, ECDSA P-384/P-521, Ed448); ML-DSA-44 with ECDSA P-256 or Ed25519 for constrained environments; and SLH-DSA Level 3 or 5 with ECDSA or EdDSA for time-stamps and firmware signing. Both signatures must verify. Contrast this with NSA CNSA 2.0, which does not require hybrids for NSS—which default governs you is a jurisdiction decision.',
   },
 ]
 
