@@ -102,6 +102,12 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               collected now for future decryption. Planning therefore needs to begin before a
               cryptographically relevant quantum computer exists.
             </p>
+            <p className="text-sm text-foreground/90 mt-2">
+              Mosca&rsquo;s inequality is a simple test. Add X, the years your data must stay
+              secret, to Y, the years your migration will take. If X + Y is more than Z, the years
+              until such a computer exists, you are already late. Nobody knows Z: OMB says one may
+              arrive in the coming decade, and NSA says expert estimates differ widely.
+            </p>
             <p className="text-xs text-muted-foreground mt-2">
               Source: NIST IR 8547, <em>Transition to Post-Quantum Cryptography Standards</em>
               (final, October 2026).
@@ -121,13 +127,13 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             <li className="flex items-start gap-2">
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
-                <strong>Dec 2026 (180 days after EO 14412):</strong> the order directs the FAR
-                Council to publish a <em>proposed</em> rule that would require covered federal
-                contractors to comply by 31 December 2030 with NIST FIPS, including all applicable
-                FIPS that incorporate PQC-compliant algorithms. The order does not define
-                &ldquo;covered contractors&rdquo;, and a proposed rule binds no contractor until it
-                is finalized and appears in a contract. M-26-15 required agency PQC migration plans
-                at OMB within 120 days of issue
+                <strong>19 December 2026 (due date, 180 days after EO 14412):</strong> the order
+                directs the FAR Council to publish a <em>proposed</em> rule that would require
+                covered federal contractors to comply by 31 December 2030 with NIST FIPS, including
+                all applicable FIPS that incorporate PQC-compliant algorithms. The order does not
+                define &ldquo;covered contractors&rdquo;, and a proposed rule binds no contractor
+                until it is finalized and appears in a contract. M-26-15 required agency PQC
+                migration plans at OMB within 120 days of issue
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -150,7 +156,8 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
                 </Link>
                 ) requires agencies to move their High Value Assets and high-impact systems
                 (National Security Systems excluded) to PQC for <em>key establishment</em> (ML-KEM,
-                FIPS 203) by 31 December 2030
+                FIPS 203) by 31 December 2030. The OMB schedule also covers other systems with
+                highly sensitive data, and those an agency finds particularly vulnerable
               </span>
             </li>
             <li className="flex items-start gap-2">

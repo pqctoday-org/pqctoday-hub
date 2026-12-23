@@ -32,7 +32,7 @@ const PARTS: WorkshopPart[] = [
     id: 'what-to-learn',
     frame: {
       shows:
-        'Eight executive skills across four categories that you rate from None to Advanced against fixed target levels, with a percentage gap summary and links to the Learn modules for each skill.',
+        'Eight executive skills across four categories that you rate from None to Advanced against fixed target levels, with a readiness percentage against those targets and links to the Learn modules for each skill.',
       limits:
         'The ratings are your own opinion and the percentage is simple arithmetic against author-set targets, not a test of what you know. Targets and module links are one fixed list for every executive.',
       withYourTools:

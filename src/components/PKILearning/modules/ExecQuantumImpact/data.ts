@@ -20,7 +20,7 @@ export const EXEC_GUIDE_DATA: RoleGuideData = {
       severity: 'critical',
       timeframe: 'Assume collection may occur now',
       exampleScenario:
-        'A foreign intelligence service captures your encrypted M&A communications today. In 5-10 years, they decrypt everything — deal terms, valuations, strategic plans — long before your confidentiality obligations expire.',
+        'A foreign intelligence service captures your encrypted M&A communications today. If a capable quantum computer arrives while your confidentiality obligations still run, they could decrypt it all — deal terms, valuations, strategic plans.',
     },
     {
       id: 'regulatory-deadlines',
@@ -125,7 +125,7 @@ export const EXEC_GUIDE_DATA: RoleGuideData = {
       category: 'Risk & Strategy',
       skill: 'PQC Compliance Landscape',
       description:
-        'Understanding of which rules set dated PQC milestones (CNSA 2.0, EO 14412, the EU PQC roadmap) and which set general cyber-resilience duties (NIS2, DORA).',
+        'Understanding of which documents set dated PQC milestones (CNSA 2.0, EO 14412, and the recommendations of the EU PQC roadmap) and which set general cyber-resilience duties (NIS2, DORA).',
       targetLevel: 'intermediate',
       linkedModules: [
         { id: 'compliance-strategy', label: 'Compliance & Regulatory Strategy' },
@@ -314,7 +314,7 @@ export const EXEC_GUIDE_DATA: RoleGuideData = {
     {
       id: 'qw-inventory',
       label: 'Ask for the crypto inventory',
-      description: 'One email to your CISO can surface your quantum exposure in days, not months.',
+      description: 'One email to your CISO starts the inventory and shows what is not yet known.',
     },
     {
       id: 'qw-briefing',
