@@ -49,7 +49,7 @@ export const content: ModuleContent = {
     getStandard('PQCC-Migration-Roadmap-2025'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('NL-PQC-Migration-Handbook-2024'),
-    getStandard('Singapore-CSA-Quantum-Safe-Handbook'),
+    getStandard('Singapore IMDA Cyber Security Guide'), // Quantum-Safe Migration Handbook, V1
   ],
 
   algorithms: [

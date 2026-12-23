@@ -152,7 +152,8 @@ export const DEPLOYMENT_PLAYBOOK_SECTIONS: ChecklistSection[] = [
       },
       {
         id: 'post-compliance-scan',
-        label: 'Run compliance scan against CNSA 2.0 / FIPS requirements',
+        label:
+          'Run a compliance scan against the requirements that apply to you (CNSA 2.0 covers national security systems only and requires ML-KEM-1024, so X25519MLKEM768 does not meet it)',
       },
       {
         id: 'post-cmdb-update',
