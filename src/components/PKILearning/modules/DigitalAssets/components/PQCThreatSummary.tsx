@@ -48,8 +48,8 @@ export const PQCThreatSummary: React.FC = () => {
                   secp256k1 ECDSA; Schnorr (BIP-340) for Taproot
                 </td>
                 <td className="p-3">
-                  Shor's algorithm breaks ECDLP, and with it both ECDSA and Schnorr signatures. A
-                  large share of early P2PK outputs sits in addresses with exposed public keys.
+                  Shor's algorithm breaks ECDLP, and with it both ECDSA and Schnorr signatures.
+                  Every early P2PK output shows its public key on-chain.
                 </td>
                 <td className="p-3 space-y-1">
                   <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-warning/20 text-warning">
@@ -170,11 +170,11 @@ export const PQCThreatSummary: React.FC = () => {
               verifiers, though no PQ signature precompile is live on mainnet). EIP-7702 (Pectra)
               lets EOAs set persistent delegation code (active until replaced or cleared), though
               the underlying secp256k1 key retains authority. The Ethereum Foundation&apos;s
-              post-quantum plan (as of 11 December 2026) targets the first half of 2027: validators
-              sign with hash-based XMSS in place of BLS on its test networks, accounts would sign
-              with the hash-based leanSPHINCS inside EIP-8141 frame transactions, hash-based leanDA
-              commitments would replace KZG, and EIP-7851 is the current candidate for retiring
-              ECDSA keys.
+              post-quantum plan (as of 23 December 2026) targets the first half of 2027: validators
+              sign with hash-based XMSS in place of BLS on test networks, accounts would sign with
+              the hash-based leanSPHINCS inside EIP-8141 frame transactions, hash-based leanDA
+              commitments would replace KZG, and EIP-7851, a draft scheduled for the Hegotá upgrade,
+              would let accounts retire their ECDSA keys.
             </p>
             <div className="flex flex-wrap gap-2">
               <a

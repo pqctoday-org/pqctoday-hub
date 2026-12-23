@@ -471,7 +471,7 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
           ],
           migrationReadiness: 'not-ready',
           migrationNotes:
-            'Depends on silicon vendors (Intel, AMD, ARM) updating TEE attestation to PQC. Expected timeline: 2026-2028.',
+            'Depends on silicon vendors (Intel, AMD, ARM) updating TEE attestation to PQC. Intel plans this from its next server processor (Diamond Rapids), with no launch date.',
         },
       },
       {

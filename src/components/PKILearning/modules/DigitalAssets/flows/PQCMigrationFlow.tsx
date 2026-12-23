@@ -114,7 +114,9 @@ const VulnerabilityLandscape: React.FC = () => (
             <th className="text-left p-3 font-semibold text-foreground">Chain</th>
             <th className="text-left p-3 font-semibold text-foreground">Key Exposure</th>
             <th className="text-left p-3 font-semibold text-foreground">Est. Value at Risk</th>
-            <th className="text-left p-3 font-semibold text-foreground">HNFL Window</th>
+            <th className="text-left p-3 font-semibold text-foreground">
+              How long keys stay exposed
+            </th>
             <th className="text-left p-3 font-semibold text-foreground">Migration Complexity</th>
           </tr>
         </thead>
@@ -138,9 +140,12 @@ const VulnerabilityLandscape: React.FC = () => (
           <tr className="border-b border-border/50">
             <td className="p-3 font-medium text-foreground">Ethereum</td>
             <td className="p-3 text-xs">
-              Every EOA that has sent a transaction exposes its pubkey via ECDSA signature recovery
+              Every ordinary account that has sent a transaction: its public key can be recovered
+              from the ECDSA signature
             </td>
-            <td className="p-3 font-medium text-status-warning">All transacted ETH + tokens</td>
+            <td className="p-3 font-medium text-status-warning">
+              ETH and tokens in every account that has sent a transaction
+            </td>
             <td className="p-3 text-xs">Permanent — transaction history is immutable</td>
             <td className="p-3">
               <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-warning/20 text-warning">
@@ -381,8 +386,9 @@ const BitcoinP2QRH: React.FC = () => (
       <p className="text-sm text-muted-foreground leading-relaxed mt-2">
         <strong className="text-foreground">Coins that are already exposed</strong> are the subject
         of another draft, BIP-361 (Draft, February 2026). It would first stop new payments to
-        quantum-vulnerable addresses, then make their ECDSA and Schnorr spends invalid; recovering
-        frozen coins by proving knowledge of a wallet seed is left to later work.
+        quantum-vulnerable addresses, then allow ECDSA and Schnorr spends only together with a
+        quantum-safe rescue proof, for example a proof that the owner knows the wallet seed. The
+        draft does not yet specify that proof.
       </p>
       <a
         href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
@@ -511,8 +517,8 @@ const EthereumPQC: React.FC = () => (
           <ArrowRight size={12} className="text-accent mt-0.5 shrink-0" />
           <span className="text-muted-foreground">
             Gas boundaries differ: ~21k is the standard ETH-transfer baseline, not the cost of ECDSA
-            verification. The ~300k–500k PQC-verification range here uses unverified illustrative
-            figures, not a measured comparison. For your selected implementation, assess transaction
+            verification. The ~300k–500k gas often quoted for post-quantum verification is an
+            illustration, not a measurement. For your selected implementation, assess transaction
             base cost, calldata, contract or precompile verification, account validation and bundler
             overhead separately.
           </span>
@@ -560,7 +566,7 @@ const EthereumPQC: React.FC = () => (
     {/* Long-term protocol — Ethereum Foundation post-quantum plan */}
     <div className="glass-panel p-4 border-l-4 border-l-accent">
       <h4 className="type-block-title mb-2">
-        The Ethereum Foundation&apos;s Post-Quantum Plan (as of 11 December 2026)
+        The Ethereum Foundation&apos;s Post-Quantum Plan (as of 23 December 2026)
       </h4>
       <p className="text-sm text-muted-foreground leading-relaxed mb-3">
         The Ethereum Foundation&apos;s post-quantum team keeps a living plan at pq.ethereum.org. Its
@@ -573,12 +579,13 @@ const EthereumPQC: React.FC = () => (
             1
           </span>
           <span className="text-muted-foreground">
-            <strong className="text-foreground">Validator signatures (BLS)</strong>: on the test
-            networks pq-devnet-1 and pq-devnet-2, validators already sign with hash-based XMSS in
-            place of BLS, and the leanVM zkVM aggregates their signatures into one proof. Validators
-            would register leanXMSS keys alongside their BLS keys through EIP-8483, scheduled for
-            the Hegotá upgrade; registering activates nothing on its own. Two consensus designs are
-            still open: PQ Gasper (EIP-8530) and PQ Orbit.
+            <strong className="text-foreground">Validator signatures (BLS)</strong>: on test
+            networks, validators have signed with hash-based XMSS in place of BLS, and the leanVM
+            zkVM has combined their signatures into one proof. Every validator must register a
+            leanXMSS key through EIP-8483, scheduled for the Hegotá upgrade. At the next upgrade,
+            Izar, BLS keys are switched off and validators that have not registered are removed. On
+            22 December 2026 the developers chose PQ Orbit, an interim consensus design, for Izar;
+            what replaces it later is not settled.
           </span>
         </div>
         <div className="flex items-start gap-2">
@@ -589,11 +596,11 @@ const EthereumPQC: React.FC = () => (
             <strong className="text-foreground">User accounts (ECDSA)</strong>: accounts would sign
             with leanSPHINCS, a stateless hash-based signature in the SPHINCS+ family, inside
             EIP-8141 frame transactions. leanSPHINCS has a 40 B public key and a 6,772 B signature,
-            uses Keccak, and its EVM verifier costs about 80,800 gas to execute in a warm call
-            (2,500 more when cold on today&apos;s network), while the calldata floor of 469,912 gas
-            after Glamsterdam absorbs that execution cost. It uses its own construction (WOTS+C
-            one-time signatures and a 20+5+5 hypertree), so it is not a FIPS 205 SLH-DSA parameter
-            set, and its authors say it is under audit and not for production use.
+            and uses Keccak. Checking a signature takes about 80,800 gas. Sending its data costs
+            more: at least 469,912 gas after the Glamsterdam upgrade, and that minimum already
+            covers the check. It uses its own construction (WOTS+C one-time signatures and a 20+5+5
+            hypertree), so it is not a FIPS 205 SLH-DSA parameter set, and its authors say it is
+            under audit and not for production use.
           </span>
         </div>
         <div className="flex items-start gap-2">
@@ -611,19 +618,19 @@ const EthereumPQC: React.FC = () => (
             4
           </span>
           <span className="text-muted-foreground">
-            <strong className="text-foreground">Retiring ECDSA</strong>: EIP-7851 is the current
-            candidate for retiring an account&apos;s ECDSA key, and the plan&apos;s end state,
-            &ldquo;post-quantum by default&rdquo;, retires ECDSA. Until then, post-quantum smart
-            accounts through ERC-4337 are in active development.
+            <strong className="text-foreground">Retiring ECDSA</strong>: EIP-7851 (still a draft)
+            lets an account retire its ECDSA key and is scheduled for the Hegotá upgrade. The
+            plan&apos;s end state, &ldquo;post-quantum by default&rdquo;, retires ECDSA. Until then,
+            post-quantum smart accounts through ERC-4337 are in active development.
           </span>
         </div>
       </div>
       <p className="text-xs text-muted-foreground mt-3">
         Upgrade timing in the plan: Glamsterdam is pencilled in for mainnet on 26 January 2027 and
         carries no post-quantum work; the Foundation favours the Hegotá upgrade on mainnet in the
-        first quarter of 2027, with EIP-8483 scheduled for it; the Izar upgrade (first half of 2027)
-        would bring leanSPHINCS aggregation and leanDA. These are plans and targets, not adopted
-        rules, and the page changes often.
+        first quarter of 2027, with EIP-8483 scheduled for it. Izar (first or second quarter of
+        2027, date still open) would bring PQ Orbit. leanSPHINCS aggregation and leanDA come in a
+        later upgrade. These are plans and targets, not adopted rules, and the page changes often.
       </p>
       <div className="flex flex-wrap gap-2 mt-3">
         <a
@@ -781,10 +788,10 @@ const SolanaHardProblem: React.FC = () => (
         for keys imported without a seed is still to be detailed. Supporting work already done:
         transaction format v1 went live on 15 September 2026 and raised the maximum transaction size
         from 1,232 B to 4,096 B, room for some post-quantum signatures but not all (see the key
-        registry section); and a prototype cluster ran with post-quantum signatures at 18.5k
-        transactions per second on 11 October 2026. Still to come: SIMD-0579, a Keccak-p1600 syscall
-        written in July 2026 and targeted for the first quarter of 2027, which the Foundation says
-        halves the cost of post-quantum signatures.
+        registry section); and a prototype cluster with every signature replaced by a post-quantum
+        one sustains about 18,500 simple transfers per second. Still to come: SIMD-0579, a
+        Keccak-p1600 syscall written in July 2026 and targeted for the first quarter of 2027, which
+        the Foundation says halves the cost of post-quantum signatures.
       </p>
       <a
         href="https://solana.com/news/solana-is-going-post-quantum"
@@ -994,9 +1001,9 @@ const SolanaHardProblem: React.FC = () => (
         risk is structurally higher than Ethereum&apos;s. Every keypair wallet&apos;s public key is
         permanently and irrevocably on-chain from the moment of first use. The announced answer is
         to let holders pre-register post-quantum recovery keys and, for seed-derived keys, prove
-        ownership with a zero-knowledge proof even after Ed25519 is broken. Until that program ships
-        (target Q1 2027), wallets and custodians support it, and validators can use a registered key
-        in place of Ed25519, the exposure remains.
+        ownership with a zero-knowledge proof even after Ed25519 is broken. The exposure remains
+        until three things are true: the program has shipped (target Q1 2027), wallets and
+        custodians support it, and validators can accept a registered key in place of Ed25519.
       </p>
     </div>
   </div>

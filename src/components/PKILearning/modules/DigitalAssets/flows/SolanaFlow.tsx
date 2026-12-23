@@ -397,7 +397,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             value:
               'Sign → Serialize → Submit → Simulate (validator) → Execute → Confirm → Finalize',
             description:
-              "After signing (step 8), the serialized transaction is base58- or base64-encoded and submitted to an RPC node via sendTransaction. The validator simulates the transaction to check pre-conditions (balances, access flags, compute budget). If simulation passes, the transaction enters the leader's queue. Once included in a block, it is optimistically confirmed (~400ms). Finalization (irreversibility) occurs after 31 additional blocks (~12 seconds) via the Tower BFT consensus mechanism.",
+              "After signing (step 8), the serialized transaction is base58- or base64-encoded and submitted to an RPC node via sendTransaction. The validator simulates the transaction to check pre-conditions (balances, access flags, compute budget). If simulation passes, the transaction enters the leader's queue. Once included in a block, it is first confirmed. It is final, meaning it cannot be reversed, once validators complete their votes on the block under the Alpenglow consensus protocol, which keeps those votes out of the block space used by transactions.",
           },
         ],
       },
