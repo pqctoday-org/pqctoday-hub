@@ -90,7 +90,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
   it('Step 2 (SubstationMtuBudget) fails ML-DSA-44 on L2 GOOSE and passes HMAC-SHA-256 with exact FIPS byte sizes', () => {
     render(<SubstationMtuBudget />)
 
-    // Default: GOOSE L2 (1,500 B MTU, <4 ms) + ML-DSA-44 (2,420 B signature) -> FAIL
+    // Default: GOOSE L2 (1,500 B MTU, 3 ms) + ML-DSA-44 (2,420 B signature) -> FAIL
     expect(
       screen.getByText(/FAIL — Exceeds Hard Real-Time \/ Layer 2 Constraint/i)
     ).toBeInTheDocument()
@@ -101,6 +101,37 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     fireEvent.click(hmacBtn)
     expect(hmacBtn).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText(/PASS — Quantum-Safe & Within Link Budget/i)).toBeInTheDocument()
+  })
+
+  it('Step 2 words each verdict after what the numbers show', () => {
+    render(<SubstationMtuBudget />)
+    const pick = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+    const verdict = () => screen.getByRole('status').textContent ?? ''
+
+    // GOOSE trip limit is 3 ms: RSA-2048 fits the frame but misses the time limit
+    pick(/RSA-2048/)
+    expect(verdict()).toMatch(/exceeds the 3 ms budget/)
+    expect(verdict()).not.toMatch(/cannot fragment/)
+
+    // Meter mesh: a 284 B ECDSA message does not fit a 127 B frame
+    pick(/AMI Smart-Meter RF-Mesh/)
+    pick(/ECDSA P-256/)
+    expect(verdict()).toMatch(/needs 3 frames/)
+    expect(verdict()).not.toMatch(/fits within/)
+
+    // Meter mesh: per-message symmetric MACs are not advised against
+    pick(/HMAC-SHA-256/)
+    expect(verdict()).toMatch(/smallest option/)
+    expect(verdict()).not.toMatch(/avoid per-message use/)
+  })
+
+  it('Step 3 does not say a unit outliving the horizon falls within it', () => {
+    render(<SmartMeterLifecyclePlanner />)
+    fireEvent.click(screen.getByRole('button', { name: /DER Inverter/ }))
+    const verdict = screen.getByRole('status')
+    expect(verdict).toHaveTextContent(/Mitigations Required/)
+    expect(verdict).toHaveTextContent(/still in service in 2035 or later/)
+    expect(verdict).not.toHaveTextContent(/falls within/)
   })
 
   it('Step 3 (SmartMeterLifecyclePlanner) switches field asset profiles and evaluates Mosca gap', () => {

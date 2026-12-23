@@ -122,28 +122,31 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
         <p className="text-sm leading-relaxed text-foreground/85">
           Grid protocols cannot adopt post-quantum algorithms uniformly. In an IEC 61850 digital
           substation secured by IEC 62351, Generic Object Oriented Substation Events (GOOSE) and
-          Sampled Values (SV) carry protection-relay tripping messages under a strict{' '}
-          <strong>&lt;4 ms</strong> end-to-end latency budget on 1,500 B Layer 2 Ethernet frames. An{' '}
-          <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> signature is 2,420 B (and ML-DSA-65
-          is 3,309 B) — exceeding a single Ethernet MTU and making per-frame asymmetric PQC
-          signatures unusable inside the protection loop.
+          Sampled Values (SV) carry protection-relay tripping messages on 1,500 B Layer 2 Ethernet
+          frames. A GOOSE trip message has a transfer-time limit of <strong>3 ms</strong> (IEC
+          61850-5 class TT6). An <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> signature is
+          2,420 B (and ML-DSA-65 is 3,309 B) — exceeding a single Ethernet MTU and making per-frame
+          asymmetric PQC signatures unusable inside the protection loop.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 divide-y md:divide-y-0 md:divide-x divide-border">
           <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-1.5">
             <h3 className="type-block-title">IEC 62351-6 &amp; GDOI (RFC 8052)</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Keep symmetric <strong>HMAC-SHA-256</strong> (32 B MAC) or{' '}
-              <strong>AES-256-GCM</strong> on the &lt;4 ms GOOSE/SV data plane. Migrate out-of-band
-              group key distribution (GDOI KDC) and MMS supervisory TLS sessions to hybrid{' '}
-              <InlineTooltip term="ML-KEM">ML-KEM-768</InlineTooltip>.
+              Keep a symmetric MAC (<strong>AES-GMAC</strong> or <strong>HMAC-SHA-256</strong>) on
+              the GOOSE/SV data plane. Move MMS supervisory TLS sessions to hybrid{' '}
+              <InlineTooltip term="ML-KEM">ML-KEM-768</InlineTooltip> where products support it.
+              GDOI group key distribution has no standard post-quantum option yet: it runs over an
+              IKEv1-style exchange, not TLS, and IEC 62351 has no post-quantum profile yet. Ask
+              vendors and IEC TC57 for the path (the IETF’s successor is the IKEv2-based G-IKEv2,
+              RFC 9838).
             </p>
           </div>
           <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-1.5">
             <h3 className="type-block-title">DNP3-SA (IEEE 1815)</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              DNP3 Secure Authentication authenticates telecontrol messages with symmetric
-              HMAC-SHA-256 session keys. Protect update-key distribution and wrap WAN transport in
+              DNP3 Secure Authentication authenticates critical telecontrol operations with HMAC and
+              symmetric session keys. Protect update-key distribution and wrap WAN transport in
               hybrid <InlineTooltip term="TLS 1.3">TLS 1.3</InlineTooltip> (RFC 9846 / RFC 10024) or
               IKEv2 (RFC 9370).
             </p>
@@ -153,7 +156,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             <p className="text-xs text-muted-foreground leading-relaxed">
               Inter-control-center (ICCP/TASE.2) and substation WAN gateways should deploy hybrid
               ML-KEM-768 via RFC 10024 (<code className="text-xs">X25519MLKEM768</code>) and IKEv2
-              RFC 9370 across both primary fiber and backup cellular/microwave paths.
+              RFC 9370 across both primary fiber and backup cellular/microwave paths. RFC 9370 only
+              allows extra key exchanges; ML-KEM in IKEv2 is specified in
+              draft-ietf-ipsecme-ikev2-mlkem (approved, awaiting RFC publication).
             </p>
           </div>
         </div>
@@ -187,9 +192,11 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             <h3 className="type-block-title">Interim Compensating Controls (Today–2030)</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Terminate hybrid ML-KEM-768 VPN/TLS tunnels at ruggedized substation routers, AMI
-              collectors, and DER site gateways. On constrained RF-mesh meters (127 B MAC frames),
-              use 256-bit symmetric AES/HMAC session keys with diversified master keys instead of
-              pushing multi-kilobyte PQC certificate chains over narrowband radio.
+              collectors, and DER site gateways. On constrained RF-mesh meters, use the meter’s
+              symmetric DLMS/COSEM protection (AES-GCM/GMAC; AES-256 needs Security Suite 2) with
+              diversified keys instead of pushing multi-kilobyte PQC certificate chains over
+              narrowband radio. Classic IEEE 802.15.4 frames hold 127 B; 802.15.4g / Wi-SUN frames
+              can reach 2,047 B, but the data rate stays low.
             </p>
           </div>
           <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-2">
@@ -238,9 +245,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             <h3 className="type-block-title">NIS2 &amp; EU PQC Roadmap v1.1</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               The EU NIS2 Directive establishes cybersecurity risk-management duties for critical
-              energy entities and does <strong>not</strong> set a fixed PQC deadline. The 2030
-              high-risk and 2035 full-transition targets come from the non-binding EU NIS
-              Cooperation Group PQC Roadmap v1.1.
+              energy entities and does <strong>not</strong> set a fixed PQC deadline. The targets
+              (high-risk use cases by the end of 2030; as many systems as practically feasible by
+              2035) come from the non-binding EU NIS Cooperation Group PQC Roadmap v1.1.
             </p>
           </div>
           <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-1.5">
@@ -248,8 +255,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             <p className="text-xs text-muted-foreground leading-relaxed">
               <InlineTooltip term="NIST IR 8547">NIST IR 8547</InlineTooltip> (final October 2026)
               sets 2030 classical deprecation and 2035 disallowance targets. EO 14412 and OMB
-              M-26-15 apply to US federal civilian systems (such as federal power marketing
-              administrations), targeting 2030 key establishment and 2031 signatures.
+              M-26-15 apply to the high-value assets and high-impact systems of US federal civilian
+              agencies (such as federal power marketing administrations), targeting 2030 key
+              establishment and 2031 signatures.
             </p>
           </div>
         </div>
