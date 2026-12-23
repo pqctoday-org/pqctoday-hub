@@ -39,7 +39,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     roleFocus: 'Certification & Validation Engineers',
     productionCapabilities: [
       'Separate CAVP/ACVP algorithm-validation certificates from CMVP FIPS 140-3 module certificates and verify that FIPS 203/204/205 algorithms sit inside the validated cryptographic boundary.',
-      'Track SP 800-90B Entropy Source Validation (ESV) certificates and SP 800-90C RBG constructions required for PQC key generation under FIPS 140-3 IG.',
+      'Track SP 800-90B Entropy Source Validation (ESV) certificates where FIPS 140-3 IG 9.3.A requires them, and plan the SP 800-90C RBG certificates that new submissions need from 20 May 2028.',
       'Map scheme-specific evidence across CMVP (FIPS 140-3), ECCG ACM v3 / NIAP Policy #33 (Common Criteria), and PCI PTS HSM v5.0 scope boundaries without conflating scheme claims.',
     ],
     evaluationMethod:
@@ -50,7 +50,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'cloud-pqc': {
     roleFocus: 'Security Architects, IT Ops / DevOps, Developers & GRC Leads',
     productionCapabilities: [
-      'Enforce hybrid PQ/T TLS 1.3 (RFC 10024, e.g., X25519MLKEM768) independently on both CDN/edge ingress and origin/east-west service legs, with downgrade monitoring.',
+      'Verify hybrid PQ/T TLS 1.3 (RFC 10024, e.g., X25519MLKEM768) separately on CDN/edge ingress and on origin/east-west service legs, enable it where the provider supports it, record the other legs as gaps, and monitor for downgrades.',
       'Verify cloud KMS post-quantum key specs, ML-KEM/ML-DSA APIs, and BYOK wrapping boundaries across AWS KMS, Google Cloud KMS, and Azure Key Vault / Managed HSM.',
       'Scope SaaS and identity-federation cryptographic boundaries (SAML/OIDC signing, webhook verification, tenant-managed encryption keys) and collect verifiable provider evidence.',
     ],
@@ -64,7 +64,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     productionCapabilities: [
       'Audit ML-KEM, ML-DSA, and SLH-DSA implementations for constant-time execution across modular arithmetic (Barrett/Montgomery reduction), NTT, rejection sampling, and Fujisaki-Okamoto implicit rejection.',
       'Evaluate masking order, fresh-randomness budgets, and fault-injection countermeasures (re-execution, redundancy checks, glitch-resistant comparisons) for embedded and hardware-backed PQC modules.',
-      'Scope non-specific TVLA (t-test threshold |t| > 4.5), FIPS 140-3 IG physical/non-invasive security requirements, and EUCC/Common Criteria AVA_VAN side-channel evaluation evidence.',
+      'Scope non-specific TVLA (t-test threshold |t| > 4.5), FIPS 140-3 section 7.12 mitigation claims (no non-invasive test requirements are defined yet), and EUCC/Common Criteria AVA_VAN side-channel evaluation evidence.',
     ],
     evaluationMethod:
       'Run dudect or ctgrind/Valgrind constant-time checks on compiled target binaries (inspecting compiler-generated assembly for secret-dependent branches or division), and review accredited lab TVLA trace reports and FIPS 140-3/EUCC evaluation summaries.',
@@ -204,7 +204,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
       'Verify EDNS UDP sizing and TCP fallback for the actual name, algorithm and response size used by the zone.',
     ],
     evaluationMethod:
-      'Sign a staging DNS zone in a lab environment, query via `dig +dnssec +bufsize=1232`, and measure TC-bit truncation and TCP fallback rates.',
+      'Sign a staging DNS zone in a lab environment, query via `dig +dnssec +bufsize=1232 +ignore` to see the TC bit, then repeat without `+ignore` to measure TCP fallback.',
     evidenceRequired:
       'For a trusted lab resolver, record the signed baseline response, validated data, tampered signature rejection, response size, TC bit and TCP retry result. Record the signer and resolver builds.',
     sources: [
@@ -1003,7 +1003,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'media-drm-pqc': {
     roleFocus: 'Media Security Architects, Broadcast Engineers & Content Protection Leads',
     productionCapabilities: [
-      'Verify a C2PA claim signature and content binding with the allowed algorithms and trust configuration for the exact Content Credentials profile. Use Section 8.2 for the C2PA 2.4 claim-signature algorithm list.',
+      'Verify a C2PA claim signature and content binding with the allowed algorithms and trust configuration for the exact Content Credentials profile. Use Section 12.3 for the C2PA 2.5 claim-signature algorithm list; version 2.4 allows only classical signatures, and 2.5 adds ML-DSA.',
       'For the DRM license service, measure the actually negotiated TLS group and authentication on each relevant leg. Confirm that a hybrid requirement survives gateway termination.',
       'Verify provisioning and revocation on the exact device profiles that consume licenses. A gateway-only build has a different scope from a player or device provisioning service.',
     ],
@@ -1013,8 +1013,8 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
       'C2PA profile version, signer trust and content-binding results, TLS group and authentication evidence for each in-scope leg, and the applicable device provisioning scope.',
     sources: [
       {
-        label: 'C2PA 2.4 Content Credentials §8.2',
-        href: 'https://spec.c2pa.org/specifications/specifications/2.4/specs/ContentCredentials.html',
+        label: 'C2PA 2.5 Content Credentials §12.3',
+        href: 'https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html',
       },
       {
         label: 'RFC 10024 §4 hybrid key agreement',

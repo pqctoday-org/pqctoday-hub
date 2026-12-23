@@ -846,14 +846,14 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   // healthcare-pqc
   'healthcare-pqc/pharma-ip-calculator': {
     prompt:
-      'With the default pipeline loaded, you drag the Estimated CRQC Year slider from 2035 (consensus) toward 2042 (conservative). What happens to Total Portfolio Exposure, and why?',
+      'With the default compounds loaded, you move the Assumed CRQC Year slider from 2035 to 2042. What happens to the value tied to the vulnerable path, and why?',
     options: [
-      'It rises, because a later CRQC gives attackers more years to harvest data',
-      'It falls, because a compound is only At Risk while its patent expiry is after the CRQC year, and its exposure scales with how many years past CRQC the patent still runs',
-      'It stays the same — exposure depends only on commercial value and encryption choice',
+      'It rises, because a later quantum computer gives attackers more years to record data',
+      'It stays at $800M: only PQC-7291 wraps its record key with RSA-2048, and that record must stay confidential until 2046',
+      'It falls to zero, because every patent in the sample has expired by 2042',
     ],
     answer: 1,
-    why: 'Harvest-now-decrypt-later only pays off if the stolen trial data is still commercially protected when a CRQC arrives. The calculator therefore treats each compound as exposed only when its expiry year is beyond the CRQC year, and scales the dollar exposure by that overlap (capped at ten years), so pushing CRQC later shrinks the overlap for every compound.',
+    why: 'The calculator counts a compound only when its record key is wrapped with RSA-2048 and its confidentiality lasts beyond the assumed year. PQC-7291 meets both tests in 2035 and in 2042: 20 years from the 2026 base year is 2046. The other two samples use a pre-shared AES-256 key and a hybrid key exchange, so the scenario does not expose them. Patent dates are shown but never change the result.',
   },
   'healthcare-pqc/patient-privacy-mapper': {
     prompt:
@@ -861,10 +861,10 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     options: [
       '10 of 10 — every category outlives a 14-year window',
       '8 of 10 — Adult EHR and Pediatric EHR both fall inside the window',
-      '9 of 10 — only Adult EHR (10-year true retention) is shorter than the 14-year window until 2040',
+      '9 of 10 — only Adult EHR (10-year sample lifetime) is shorter than the 14-year window until 2040',
     ],
     answer: 2,
-    why: 'A category counts as exposed when its true retention period is longer than the years remaining until CRQC arrival, because data harvested today would still be inside its retention window when it becomes decryptable. From 2026, a 2040 CRQC leaves 14 years; Adult EHR is retained 10 years, while every other category is retained 25 years to a lifetime.',
+    why: 'The counter includes a category when its sample planning lifetime is longer than the years remaining until CRQC arrival: data captured today through RSA or elliptic-curve key establishment could then be decrypted while it still needs to stay confidential. From 2026, a 2040 CRQC leaves 14 years; the Adult EHR sample lifetime is 10 years, and every other category is 25 to 100 years.',
   },
   'healthcare-pqc/device-safety-simulator': {
     prompt:
