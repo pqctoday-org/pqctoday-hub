@@ -163,8 +163,9 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           Certificate issuance and verification rely on{' '}
           <InlineTooltip term="Digital Signature">digital signatures</InlineTooltip> as defined in
           RFC 5280 Section 4.1.1.3. The CA signs the TBSCertificate using its private key, and any
-          relying party can verify the signature using the CA&apos;s public key from a trusted root
-          store.
+          relying party can verify the signature using the CA&apos;s public key, taken from the
+          CA&apos;s certificate, which in turn chains to a trust anchor the relying party already
+          holds.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
@@ -172,9 +173,10 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
               <li>Construct DER-encoded TBSCertificate (subject, key, extensions)</li>
               <li>
-                Classical RSA / ECDSA: pre-hash TBSCertificate externally (SHA-256 / SHA-384) and
-                sign the digest; pure ML-DSA, SLH-DSA, and EdDSA: pass the raw TBSCertificate bytes
-                directly into the primitive, which hashes internally (RFC 9881, RFC 9909, RFC 8410)
+                Classical RSA / ECDSA: pre-hash TBSCertificate externally (SHA-256, SHA-384 or
+                SHA-512) and sign the digest; pure ML-DSA, SLH-DSA, and EdDSA: pass the raw
+                TBSCertificate bytes directly into the primitive, which hashes internally (RFC 9881,
+                RFC 9909, RFC 8410)
               </li>
               <li>Sign with the CA private key</li>
               <li>Append signature algorithm OID + BIT STRING signature value</li>

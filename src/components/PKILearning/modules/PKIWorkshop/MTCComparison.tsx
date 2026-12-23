@@ -146,11 +146,12 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
           <div className="text-xs text-muted-foreground">
             <strong className="text-foreground">How it works:</strong> Instead of each certificate
             carrying its own CA signature, the MTCA batches certificates (about 3,000 per checkpoint
-            in the draft&apos;s standalone estimate) as leaves in a Merkle tree and signs only the
-            root hash. Each certificate then carries a compact inclusion proof (a chain of sibling
-            hashes) that lets any verifier confirm it belongs to the signed batch &mdash; without
-            needing the full chain of individual signatures. The server still signs the handshake
-            itself, so its key and that signature stay in the count.
+            in the draft&apos;s standalone estimate) as leaves in a Merkle tree and signs a
+            checkpoint and the subtrees that cover the new entries. Each certificate then carries a
+            compact inclusion proof (a chain of sibling hashes) that lets any verifier confirm it
+            belongs to the signed batch &mdash; without needing the full chain of individual
+            signatures. The server still signs the handshake itself, so its key and that signature
+            stay in the count.
           </div>
         </div>
       </div>
@@ -181,6 +182,8 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
                   <td className="py-2 pr-4 font-medium text-foreground">{a.shortName}</td>
                   <td className="text-right py-2 px-2 font-mono">
                     {formatBytes(a.signatureBytes)}
+                    {/* The ECDSA figure is raw r || s; DER in a certificate is up to 72 B. */}
+                    {a.shortName === 'ECDSA' && ' raw'}
                   </td>
                   <td className="text-right py-2 px-2 font-mono">
                     {formatBytes(b.traditionalTotal)}

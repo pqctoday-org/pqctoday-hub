@@ -109,7 +109,7 @@ export const content: ModuleContent = {
 
   narratives: {
     rsa2048Size: '1.0 KB',
-    ecdsaP256Size: '648 B',
+    ecdsaP256Size: '675 B',
     mlDsa65Size: '5.6 KB',
     ecdsaMinSigSize: '72 B',
     // ML-DSA-44 leaf + intermediate (2 × 1,312 B keys) + 3 × 2,420 B signatures

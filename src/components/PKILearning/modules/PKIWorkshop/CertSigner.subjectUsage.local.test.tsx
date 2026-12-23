@@ -153,6 +153,15 @@ describe('certificate issuance subject usage gate', () => {
       expect(extensionConfig()).toContain('keyUsage = digitalSignature\n')
     }
   )
+  it.each([
+    ['ECDSA (P-521)', 'sha512'],
+    ['RSA', 'sha256'],
+  ])('signs with a %s CA key using %s', async (issuer, digest) => {
+    state.issuer = issuer
+    expect(await sign()).toHaveBeenCalledOnce()
+    const cmd = state.execute.mock.calls.find(([c]) => c.startsWith('openssl x509 -req'))?.[0]
+    expect(cmd).toContain(` -${digest} `)
+  })
   it('preserves explicit RSA legacy transport and traces the actual value rather than a default', async () => {
     state.csr = samples.rsa
     state.issuer = 'EC'

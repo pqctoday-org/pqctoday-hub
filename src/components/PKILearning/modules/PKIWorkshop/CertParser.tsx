@@ -498,7 +498,7 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
     },
     'hybrid-composite-kem.pem': {
       title: 'Composite ML-KEM (draft-ietf-lamps-pq-composite-kem-23)',
-      note: 'An ML-KEM-768 + X25519 composite public key under id-MLKEM768-X25519-SHA3-256 (1.3.6.1.5.5.7.6.58), ML-KEM component first, issued by the ML-DSA-65 workshop CA. Encoding only — no encapsulation is performed. OpenSSL 3.6.3 cannot parse the composite key.',
+      note: 'An ML-KEM-768 + X25519 composite public key under id-MLKEM768-X25519-SHA3-256 (1.3.6.1.5.5.7.6.58), ML-KEM component first, issued by the ML-DSA-65 workshop CA. Encoding only — no encapsulation is performed. The sample follows draft -23; revision -24 (4 December 2026, in the RFC Editor queue) keeps this identifier. OpenSSL 3.6.3 cannot parse the composite key.',
     },
     'hybrid-chameleon.pem': {
       title: 'Chameleon Certificate — historical (expired draft-bonnell-lamps-chameleon-certs-07)',

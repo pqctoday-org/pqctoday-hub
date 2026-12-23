@@ -15,6 +15,7 @@ import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import { KNOWN_OIDS } from '@/services/crypto/oidMapping'
 
 import { useCertProfile } from '@/hooks/useCertProfile'
+import { signingDigest } from './signingDigest'
 import { ProfileSemanticsNotice } from '../../common/AttributeSemantics'
 import { AttributeTable } from '../../common/AttributeTable'
 import type { X509Attribute } from '../../common/types'
@@ -37,6 +38,7 @@ import {
   hsm_slhdsaSign,
   CKP_SLH_DSA_SHA2_256S,
   CKP_SLH_DSA_SHA2_256F,
+  CKM_ECDSA_SHA512,
 } from '@/wasm/softhsm'
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { Button } from '@/components/ui/button'
@@ -510,7 +512,7 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
 [ req ]
 default_bits = 4096
 prompt = no
-default_md = sha256
+default_md = ${signingDigest(algoName)}
 distinguished_name = dn
 x509_extensions = v3_ca
 `
@@ -617,7 +619,7 @@ x509_extensions = v3_ca
       const timestamp = new Date().toISOString().replace(/[-:.]/g, '').slice(0, 14)
       const certName = `pkiworkshop_ca_${timestamp}.crt`
 
-      const certCmd = `openssl req -x509 -new -nodes -key ${keyFilename} -sha256 -days 3650 -out ${certName} -config rootca.conf`
+      const certCmd = `openssl req -x509 -new -nodes -key ${keyFilename} -${signingDigest(algoName)} -days 3650 -out ${certName} -config rootca.conf`
 
       setOutput((prev) => prev + `$ ${certCmd}\n`)
 
@@ -635,7 +637,7 @@ x509_extensions = v3_ca
         setOutput(
           (prev) =>
             prev +
-            `  Note: -sha256 in the command above is ignored for PQC algorithms. The hash function is\n` +
+            `  Note: -${signingDigest(algoName)} in the command above is ignored for PQC algorithms. The hash function is\n` +
             `  defined within the algorithm spec itself and cannot be overridden by OpenSSL flags.\n\n`
         )
       }
@@ -746,8 +748,14 @@ x509_extensions = v3_ca
               sigBytes = hsm_rsaSign(M, hSession, liveKeyRef.current.privHandle, tbsPayload)
               mechLabel = 'CKM_SHA256_RSA_PKCS'
             } else if (currentAlgoId === 'ecdsa') {
-              sigBytes = hsm_ecdsaSign(M, hSession, liveKeyRef.current.privHandle, tbsPayload)
-              mechLabel = 'CKM_ECDSA_SHA256'
+              sigBytes = hsm_ecdsaSign(
+                M,
+                hSession,
+                liveKeyRef.current.privHandle,
+                tbsPayload,
+                CKM_ECDSA_SHA512
+              )
+              mechLabel = 'CKM_ECDSA_SHA512'
             } else if (currentAlgoId === 'eddsa') {
               sigBytes = hsm_eddsaSign(M, hSession, liveKeyRef.current.privHandle, tbsPayload)
               mechLabel = 'CKM_EDDSA'
