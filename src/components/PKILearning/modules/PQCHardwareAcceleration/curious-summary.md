@@ -4,11 +4,11 @@ This module compares ways to speed up post-quantum signatures — wider CPU inst
 
 ### Why PQC Hardware Acceleration matters now
 
-The two main post-quantum signatures spend their time in completely different places. ML-DSA is mostly arithmetic and is already fast; SLH-DSA is mostly hashing and can take seconds on a small chip. So on our KV260 board the FPGA gave only +29% on ML-DSA, but took an SLH-DSA-SHAKE-128s signature from 2.12 seconds on the board's own CPU to 69 milliseconds.
+The two main post-quantum signatures spend their time differently. ML-DSA mixes arithmetic and hashing and is already fast; SLH-DSA is mostly hashing and can take seconds on a small chip. So on our KV260 board the FPGA gave only +29% on ML-DSA, but took an SLH-DSA-SHAKE-128s signature from 2.12 seconds on the board's own CPU to 69 milliseconds.
 
 ### What to remember from PQC Hardware Acceleration
 
-Speed comes from matching the accelerator to where the time actually goes — and from moving the work cheaply. Moving data to an accelerator and back often costs more than the work itself, one accelerator is shared by all the processor cores, and a chip can own a fast instruction that the software never uses. The X1 tests make this concrete: AVX-512/IFMA helped the measured RSA path, but explicit VAES candidates were correct and slower, so they were not deployed.
+Speed comes from matching the accelerator to where the time actually goes — and from moving the work cheaply. Moving data to an accelerator and back often costs more than the work itself, one accelerator is shared by all the processor cores, and a chip can own a fast instruction that the software never uses. The X1 tests make this concrete: AVX-512/IFMA helped the measured RSA path, but explicit VAES candidates, although correct, were slower on 16 KiB messages and no real help on longer ones, so they were not deployed.
 
 ### How PQC Hardware Acceleration is changing in practice
 

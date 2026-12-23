@@ -412,7 +412,7 @@ export const FPGA_LANE_COST = {
   keccakRoundLuts: '~6.5k',
   eightLaneEstimateLuts: '~130k (more than the whole 117k device)',
   sha2DroppedNote:
-    'SHA-2 cores were built and closed timing at 250 MHz, then dropped: one cost as much area as a Keccak lane (~33k LUT), and the A53 with its SHA-256 instructions was faster (FPGA SHA2-128s ≈ 1.45 s vs CPU 191 ms).',
+    'SHA-2 cores were built and closed timing at 250 MHz, then dropped: one cost about 33k LUTs, and the A53 with its SHA-256 instructions was faster (FPGA SHA2-128s ≈ 1.45 s vs CPU 191 ms).',
 }
 
 export const FPGA_TIMING = {

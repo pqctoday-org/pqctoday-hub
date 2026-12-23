@@ -123,7 +123,7 @@ export const CIRCUIT_LESSONS = [
   'Building blocks are small (5–20k LUTs); whole-operation engines are large (24–55k LUTs) because they carry control, buffers and the algorithm’s own logic.',
   'Plumbing is not free: control, DMA and interconnect took about 33k LUTs in the ML-DSA image — more than one whole signer.',
   'Memory often runs out before logic: the ML-DSA image used 95% of block RAM but 81% of LUTs.',
-  'A SHA-2 core cost about as much as a Keccak lane (~33k LUTs) and was slower than the CPU’s SHA-256 instructions — so we left SHA-2 on the CPU.',
+  'A SHA-2 core cost about 33k LUTs and was slower than the CPU’s SHA-256 instructions — so we left SHA-2 on the CPU.',
 ]
 
 /** Serving several CPU cores from the FPGA — our two designs. */

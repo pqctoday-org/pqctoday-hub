@@ -305,7 +305,8 @@ export const PlatformExplorer: React.FC = () => {
           <li>
             <strong>SIMD in software beat our ML-DSA FPGA.</strong> The KV260’s A53 alone now signs
             ML-DSA-65 at {fmt(SIGN_BENCH_0926[1].ops.kv260)}/s — about five times the{' '}
-            {FPGA_MLDSA.withFpga}/s we reached with two FPGA signers on the older engine.
+            {FPGA_MLDSA.withFpga}/s we reached with two FPGA signers on the older engine (about
+            three times the rate of the later FPGA path).
           </li>
           <li>
             <strong>The FPGA shows up where it should.</strong> SLH-DSA-SHAKE-128s: KV260{' '}
