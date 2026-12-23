@@ -79,9 +79,9 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
         <p>
           <Badge kind="std" />
           CycloneDX v1.7 (<strong>ECMA-424</strong>, 2nd edition) answers this with the{' '}
-          <strong>Cryptography Registry</strong>: one versioned, machine-readable list of canonical
-          algorithm-family and elliptic-curve names, each backed by its standardization reference
-          (RFC, FIPS, IEEE, ISO).
+          <strong>Cryptography Registry</strong>: one dated, machine-readable list of canonical
+          algorithm-family and elliptic-curve names. Most algorithm families cite a standard (RFC,
+          FIPS, IEEE, ISO) or a published paper.
         </p>
       </Section>
 
@@ -91,8 +91,11 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
           <strong>{ALGORITHM_FAMILIES.length} algorithm families</strong> across {primitiveCount}{' '}
           primitive types — signatures, key encapsulation, key agreement, block and stream ciphers,
           authenticated encryption, MACs, hashes, XOFs, KDFs, key-wrap and DRBGs — each with
-          standardization references and naming-pattern templates for its parameterized variants
-          (e.g. key length, hash choice).
+          naming-pattern templates for its variants, and most with a reference. ECDSA&apos;s pattern
+          is <code>{'ECDSA[-{ellipticCurve}][-{hashAlgorithm}]'}</code>: square brackets mark
+          optional parts and curly brackets mark values you fill in. In a CycloneDX CBOM, a
+          component name such as <code>RSA-PKCS1-1.5-SHA-256-2048</code> follows the pattern and
+          names its family, <code>RSASSA-PKCS1</code>, separately.
         </p>
         <p>
           <Badge kind="std" />
@@ -102,9 +105,9 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
           </strong>{' '}
           (NIST, SECG, Brainpool, ANSSI, BLS, GOST, X9.62/X9.63 and more) — each entry records its
           OID where the registry lists one (about half of the 246 curves have none), its algebraic
-          form (Weierstrass, Twisted Edwards, Edwards, Montgomery) and cross-referenced aliases, so{' '}
-          <code>P-256</code>, <code>secp256r1</code> and <code>prime256v1</code> all carry the same
-          OID, <code>1.2.840.10045.3.1.7</code>.
+          form (Weierstrass, Twisted Edwards, Edwards, Montgomery) and, where it has them,
+          cross-referenced aliases, so <code>P-256</code>, <code>secp256r1</code> and{' '}
+          <code>prime256v1</code> all carry the same OID, <code>1.2.840.10045.3.1.7</code>.
         </p>
         <Button
           variant="outline"
@@ -121,9 +124,9 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
           <Badge kind="std" />
           <strong>ML-KEM, ML-DSA, SLH-DSA, XMSS</strong> and <strong>LMS</strong> are registered
           algorithm families alongside RSA, ECDSA and AES — not a separate or bolted-on list. For a
-          PQC-readiness review, that means one place to check whether a mechanism a scanner found is
-          quantum-safe, quantum-vulnerable, or a stateful hash-based signature that needs its own
-          state-management scrutiny.
+          PQC-readiness review, the registry gives the family name; whether that family is
+          quantum-safe is your policy&apos;s judgement, because the registry has no quantum-safety
+          field. FN-DSA, HQC, FrodoKEM and Classic McEliece have no entry in this copy.
         </p>
         <p>
           <Badge kind="view" />
@@ -141,8 +144,8 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
       >
         <p>
           <Badge kind="std" />
-          The registry ships as its own <strong>versioned JSON + JSON Schema</strong>, decoupled
-          from the CycloneDX specification release cycle — it can add a new algorithm family without
+          The registry ships as its own <strong>JSON data + JSON Schema</strong>, maintained
+          separately from the CycloneDX specification — it can add a new algorithm family without
           waiting for the next CycloneDX version.
         </p>
         <p>
@@ -157,10 +160,10 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
         <p>
           <Badge kind="view" />
           Every discovery source you already run — HSM query, certificate scan, source-code scanner,
-          network capture — hands you a mechanism name in its own notation. The registry is the
-          lookup table that resolves each one to a single canonical family or curve before it goes
-          into your inventory, which is what makes a policy-as-code check (quantum-safe /
-          quantum-vulnerable / unknown) match reliably across sources.
+          network capture — hands you a mechanism name in its own notation. The registry supplies
+          the canonical family and curve names; mapping your tool&apos;s identifiers onto them is
+          done by the tool or by you. Once that is done, a policy-as-code check (quantum-safe /
+          quantum-vulnerable / unknown) can match reliably across sources.
         </p>
         <div className="flex gap-2 flex-wrap">
           <Button

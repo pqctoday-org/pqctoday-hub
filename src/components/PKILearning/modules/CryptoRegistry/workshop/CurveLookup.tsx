@@ -82,6 +82,12 @@ export function CurveLookup() {
                   <p className="text-xs text-muted-foreground">{match.curve.form ?? 'Unknown'}</p>
                 </div>
               </div>
+              {match.curve.aliases && (
+                <p className="text-xs text-muted-foreground">
+                  Also listed as{' '}
+                  {match.curve.aliases.map((a) => `${a.name} (${a.category})`).join(', ')}
+                </p>
+              )}
               {match.category.description && (
                 <p className="text-xs text-muted-foreground">{match.category.description}</p>
               )}
