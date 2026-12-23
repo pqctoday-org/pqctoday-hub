@@ -2,7 +2,7 @@
 
 ## Overview
 
-The TLS Basics module provides a comprehensive introduction to Transport Layer Security 1.3 (RFC 9846, which obsoleted RFC 8446 in July 2026) and its post-quantum cryptography integration. It covers the TLS 1.3 protocol improvements over TLS 1.2, the 1-RTT handshake process, cipher suite simplification, key exchange mechanisms (classical ECDH, pure PQC ML-KEM, and hybrid X25519MLKEM768), the HKDF-based key schedule, and the trade-offs of PQC migration in TLS. The module also covers active quantum downgrade attacks that threaten the transition period — where an adversary suppresses PQC negotiation entirely — and the layered mitigations developed by Bas Westerbaan (Cloudflare Research) and the IETF: maximum compatibility mode, PQ Lock/PQC HSTS, and PQC Continuity. The module includes a live TLS handshake simulator powered by OpenSSL WASM that demonstrates real handshake operations with configurable client and server parameters, including a downgrade attack scenario.
+The TLS Basics module provides a comprehensive introduction to Transport Layer Security 1.3 (RFC 9846, which obsoleted RFC 8446 in July 2026) and its post-quantum cryptography integration. It covers the TLS 1.3 protocol improvements over TLS 1.2, the 1-RTT handshake process, cipher suite simplification, key exchange mechanisms (classical ECDH, pure PQC ML-KEM, and hybrid X25519MLKEM768), the HKDF-based key schedule, and the trade-offs of PQC migration in TLS. The module also covers active quantum downgrade attacks that threaten the transition period — where an adversary suppresses PQC negotiation entirely — and the defences: refusing classical-only key exchange, and, for certificates, proposals such as PQC Continuity. The module includes a live TLS handshake simulator powered by OpenSSL WASM that demonstrates real handshake operations with configurable client and server parameters, including a downgrade attack scenario.
 
 ## Key Concepts
 
@@ -19,10 +19,10 @@ The TLS Basics module provides a comprehensive introduction to Transport Layer S
 - **PQC size trade-off** — ML-KEM-768 public keys are approximately 1,184 B versus 32 B for X25519, increasing handshake overhead; in the Hub's measured sample capture (seven handshake-layer messages, leaf and intermediate certificates) the handshake is 2,233 B for X25519 with RSA-2048, 4,499 B for X25519MLKEM768 with RSA-2048 and 16,944 B for ML-KEM-768 with ML-DSA-65; no handshake time was measured
 - **Mutual TLS (mTLS)** — the simulator supports both standard TLS and mutual authentication where both client and server present certificates
 - **PQC certificate support & Merkle Tree Certificates (MTC)** — the simulator includes pre-loaded ML-DSA-65 and ML-DSA-87 certificates for testing post-quantum authentication; for web-scale HTTPS, Google and Cloudflare concluded their Phase 1 MTC live-traffic experiment in August 2026, Chrome published Chrome Quantum-resistant Root Program (CQRP) Policy v1.0.0 in December 2026, and Let's Encrypt targets February 2027 General Availability for MTC issuance
-- **Quantum downgrade attack** (Westerbaan/Cloudflare) — an active MITM adversary cannot silently remove the ML-KEM key_share from a TLS 1.3 ClientHello (the handshake transcript is signed and MACed, so tampering is detected); instead it makes PQC connection attempts fail so that a client configured for compatibility fallback retries with a classical-only ClientHello; distinct from passive HNDL harvesting because it actively prevents PQC even when both endpoints support it
-- **Maximum compatibility mode** — the default server posture during transition: serve a classical certificate to any client, PQC only to capable clients; eliminates breakage but provides zero protection against downgrade attacks, and is fundamentally incompatible with PQC Continuity enforcement
-- **PQ Lock / PQC HSTS** — an HTTP-layer signal where a server tells the browser it supports PQC key exchange; the browser caches this signal and refuses future connections that omit PQC (implemented in Chromium, analogous to HSTS); provides session-level downgrade protection once the first PQC connection succeeds
-- **PQC Continuity** (`draft-sheffer-tls-pqc-continuity`, an individual Internet-Draft by Sheffer et al., not adopted by the TLS working group) — a TLS extension that allows a TLS client to cache a server's declared commitment to present PQC or composite certificates for a specified duration (draft-sheffer-tls-pqc-continuity-02); like PQ Lock it needs one prior successful PQC connection, so it cannot protect a first visit
+- **Quantum downgrade attack** — an active MITM adversary cannot silently remove the ML-KEM key_share from a TLS 1.3 ClientHello (the handshake transcript is signed and MACed, so tampering is detected); instead it makes PQC connection attempts fail so that a client configured for compatibility fallback retries with a classical-only ClientHello; distinct from passive HNDL harvesting because it actively prevents PQC even when both endpoints support it
+- **Compatibility fallback** — a client setting that retries without ML-KEM after a failed handshake; a client set this way can be downgraded by an attacker who makes the post-quantum attempt fail. Refusing that retry, or refusing classical-only groups on the server, stops it, at the cost of not connecting to peers without PQC
+- **Certificate downgrade protection** — a site that keeps a classical certificate for old clients could later be impersonated with a forged one; "PQ HSTS" is named in Cloudflare's roadmap, and Chrome announced in February 2026 a site opt-in planned for Q3 2027. These concern certificates, not key exchange
+- **PQC Continuity** (`draft-sheffer-tls-pqc-continuity`, an individual Internet-Draft by Sheffer et al., not adopted by the TLS working group) — a TLS extension that allows a TLS client to cache a server's declared commitment to present PQC or composite certificates for a specified duration (draft-sheffer-tls-pqc-continuity-02, expired December 2026); it needs one prior successful PQC connection, so it cannot protect a first visit
 
 ## Workshop / Interactive Activities
 
@@ -37,7 +37,7 @@ The workshop is a live TLS handshake simulator with the following features:
 
 ## Workshop / Interactive Activities (Downgrade Scenario)
 
-- **Downgrade Attack Scenario (last Workshop step)** — interactive walkthrough of a quantum downgrade attack: an attacker-in-the-middle makes the PQC attempt fail, the client retries in compatibility mode with a classical-only ClientHello, the server negotiates X25519, and compare the negotiated session against a non-attacked connection; then apply PQ Lock (and the proposed PQC Continuity) after a prior PQC visit and observe the fallback being refused
+- **Downgrade Attack Scenario (last Workshop step)** — interactive walkthrough of a quantum downgrade attack: an attacker-in-the-middle makes the PQC attempt fail, the client retries in compatibility mode with a classical-only ClientHello, the server negotiates X25519, and compare the negotiated session against a non-attacked connection; then set the client to refuse a classical retry and observe the fallback being refused
 
 ## Related Standards
 
@@ -48,4 +48,4 @@ The workshop is a live TLS handshake simulator with the following features:
 - draft-ietf-tls-mlkem-11 (ML-KEM Post-Quantum Key Agreement for TLS 1.3; RFC Editor queue)
 - RFC 8879 (TLS Certificate Compression)
 - draft-ietf-plants-merkle-tree-certs (Merkle Tree Certificates)
-- draft-sheffer-tls-pqc-continuity (PQC Continuity: Downgrade Protection for TLS)
+- draft-sheffer-tls-pqc-continuity (PQC Continuity: Downgrade Protection for TLS; expired individual draft)

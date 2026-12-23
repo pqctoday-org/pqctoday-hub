@@ -16,7 +16,7 @@ describe('TLSBasics remediations', () => {
     render(<TLSDowngradeScenario />)
     const normalBtn = screen.getByRole('button', { name: /Normal Connection/i })
     const attackBtn = screen.getByRole('button', { name: /Under Attack/i })
-    const defendedBtn = screen.getByRole('button', { name: /With PQ Lock \+ Continuity/i })
+    const defendedBtn = screen.getByRole('button', { name: /Classical Retry Refused/i })
 
     expect(normalBtn).toHaveAttribute('aria-pressed', 'true')
     expect(attackBtn).toHaveAttribute('aria-pressed', 'false')
@@ -26,6 +26,14 @@ describe('TLSBasics remediations', () => {
     expect(normalBtn).toHaveAttribute('aria-pressed', 'false')
     expect(attackBtn).toHaveAttribute('aria-pressed', 'true')
     expect(defendedBtn).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('defends against the forced retry by refusing it, with no PQ Lock or attribution claim', () => {
+    const { container } = render(<TLSDowngradeScenario />)
+    fireEvent.click(screen.getByRole('button', { name: /Classical Retry Refused/i }))
+    expect(screen.getByText('Fallback refused')).toBeInTheDocument()
+    expect(container.textContent).toMatch(/refuses to retry without ML-KEM/)
+    expect(container.textContent).not.toMatch(/PQ Lock|Westerbaan|Chromium/)
   })
 
   it('links TLS 1.3 key schedule to the Library RFC 9846 record instead of broken ietf-ftp URL', () => {

@@ -88,7 +88,7 @@ const TLS_FRAMES: Readonly<Record<string, WorkshopFrame>> = {
     shows:
       'Three scripted connections, normal, attacked and defended, showing how an attacker can block a hybrid handshake to force a classical retry, and how a client policy stops that.',
     limits:
-      'The steps are written text shown for the mode you pick, with no cryptography or network behind them. The defences described depend on an earlier successful hybrid connection or a client that refuses classical retry.',
+      'The steps are written text shown for the mode you pick, with no cryptography or network behind them. The defence shown is a client that refuses a classical retry; the certificate protections mentioned are proposals or plans.',
     withYourTools:
       'Point a client that offers only a classical group at your server with openssl s_client -connect host:443 -groups X25519, and check whether your policy accepts it.',
   },
@@ -420,7 +420,7 @@ export const TLSBasicsModule: React.FC = () => {
                 {
                   id: 'ch',
                   label: 'ClientHello + KeyShare',
-                  standard: 'RFC 8446 · RFC 10024 (0x11EC)',
+                  standard: 'RFC 9846 · RFC 10024 (0x11EC)',
                   state: results ? 'done' : 'current',
                   detail: `Client offers ${clientGroupsLabel} (X25519MLKEM768 key_share = 1,216 B)`,
                 },
@@ -434,7 +434,7 @@ export const TLSBasicsModule: React.FC = () => {
                 {
                   id: 'cv',
                   label: 'Certificate + CertificateVerify + Finished',
-                  standard: 'RFC 8446 §4.4.3 / RFC 9846',
+                  standard: 'RFC 9846 §4.5.2',
                   state: results?.status === 'success' ? 'done' : results ? 'current' : 'next',
                   detail: 'Authenticates server leaf key over handshake transcript hash',
                 },

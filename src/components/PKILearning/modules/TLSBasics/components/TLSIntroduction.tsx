@@ -259,7 +259,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         <div className="mt-4">
           <h3 className="type-block-title mb-1">Session Resumption &amp; PSK</h3>
           <p className="text-xs text-muted-foreground">
-            After a successful handshake, the server issues a{' '}
+            After a successful handshake, the server can issue a{' '}
             <InlineTooltip term="PSK">Pre-Shared Key (PSK)</InlineTooltip> ticket. On reconnection,
             the client presents this PSK, which feeds into the Early Secret stage — enabling a
             faster resumed handshake and optionally 0-RTT early data. In a full handshake with no
@@ -321,6 +321,10 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               </li>
               <li>
                 HRR costs a round trip; a server with no group in common fails the handshake instead
+              </li>
+              <li>
+                A hybrid key share can split the ClientHello across two network packets, and some
+                servers and middleboxes fail on that, so test before you enable it
               </li>
             </ul>
           </div>
@@ -408,14 +412,17 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         {/* Certificate Transparency context */}
         <div className="mb-4">
           <h3 className="type-block-title mb-1 flex items-center gap-1.5">
-            <FileSearch size={12} /> Certificate Transparency (RFC 9162)
+            <FileSearch size={12} /> Certificate Transparency (RFC 6962)
           </h3>
           <p className="text-xs text-muted-foreground">
             Certificate Transparency gives public TLS issuance an auditable record. Chrome and Apple
             require eligible Signed Certificate Timestamps (SCTs) for publicly trusted TLS server
             certificates under their respective policies. An SCT is a signed promise of inclusion.
             An auditor verifies actual inclusion separately. Private trust anchors sit outside those
-            public-trust policies.
+            public-trust policies. The web&apos;s logs use RFC 6962 (version 1) or the Static CT API
+            built on it; Chrome&apos;s log policy asks new logs for the Static CT API (or RFC 6962
+            for applications before 2027). RFC 9162 (version 2.0, Experimental) formally replaces
+            RFC 6962, but it is not what those logs run.
           </p>
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <a
@@ -429,9 +436,9 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             </a>
             <a
               className="text-primary underline"
-              href="https://www.rfc-editor.org/rfc/rfc9162.html#section-5.4"
+              href="https://www.rfc-editor.org/rfc/rfc6962.html#section-2.1.1"
             >
-              RFC 9162 inclusion proof
+              RFC 6962 inclusion proof
             </a>
           </p>
         </div>
