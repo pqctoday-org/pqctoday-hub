@@ -51,7 +51,7 @@ const PARTS: WorkshopPart[] = [
     icon: GitCompare,
     frame: {
       shows:
-        'The nine signature candidates sorted by public key, signature or combined size at the NIST Category 1 level, with a pick for each of four use cases among the schemes not withdrawn.',
+        'The nine signature candidates sorted by public key, signature or combined size at the NIST Category 1 level, with a pick for each of five use cases among the schemes not withdrawn.',
       limits:
         'Only sizes are compared, and archival use is scored by size too because verification cost is not modelled. Entries use one representative parameter set, so a different set of the same scheme changes the order.',
       withYourTools:

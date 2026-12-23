@@ -40,13 +40,16 @@ describe('acvp-lab-workflow sources', () => {
     for (const s of all) expect(s.url, s.id).toMatch(/^https:\/\//)
   })
 
-  it('records the current published protocol draft and immutable example snapshot', () => {
+  it('records the current published protocol document and immutable example snapshot', () => {
     expect(SOURCES.acvpSpec.revision).toBe(
-      'draft-ietf-acvp-spec-01 (Internet-Draft; NIST re-dates the live page when it republishes it: dated 16 December 2026 as read on 23 December 2026). Reproducible protocol examples remain pinned to usnistgov/ACVP @ d13c633.'
+      'document name draft-ietf-acvp-spec-01, used by ACVP testing in production (NIST re-dates the live page when it republishes it: dated 16 December 2026 as read on 23 December 2026). Reproducible protocol examples remain pinned to usnistgov/ACVP @ d13c633.'
     )
     expect(content.narratives.acvpSpecRevision).toBe(SOURCES.acvpSpec.revision)
     expect(SOURCES.acvpMlDsaCurrent.revision).toContain('draft-celi-acvp-ml-dsa-01')
-    expect(SOURCES.acvpMlDsaCurrent.revision).toContain('not a final standard')
+    expect(SOURCES.acvpMlDsaCurrent.revision).toContain('in production')
+    // ACVP testing is live at NIST; only the document name says "draft"
+    for (const s of [SOURCES.acvpSpec, SOURCES.acvpMlDsaCurrent])
+      expect(s.revision, s.id).not.toMatch(/internet-draft|final standard/i)
   })
 
   it('usnistgov sources are pinned to a full commit, never a branch', () => {

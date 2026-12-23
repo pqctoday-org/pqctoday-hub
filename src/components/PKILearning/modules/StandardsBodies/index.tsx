@@ -20,7 +20,7 @@ const PARTS: WorkshopPart[] = [
     id: 'body-classifier',
     title: 'Step 1: Body Classifier',
     description:
-      'Classify 12 organizations by type, scope, and authority. Get color-coded feedback for each.',
+      'Classify 12 bodies, frameworks and rules by type, scope, and authority. Get color-coded feedback for each.',
     icon: Puzzle,
     frame: {
       shows:

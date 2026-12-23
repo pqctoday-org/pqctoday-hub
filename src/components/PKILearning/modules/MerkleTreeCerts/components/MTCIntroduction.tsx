@@ -380,9 +380,10 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             <div className="text-sm font-bold text-primary mb-1">Standalone Certificate</div>
             <p className="text-xs text-muted-foreground">
               Contains an inclusion proof <em>plus</em> enough subtree signatures (from the CA and
-              external cosigners) to meet the relying party&apos;s requirements. Works without any
-              predistributed state &mdash; the relying party verifies those signatures at connection
-              time. Can be issued with minimal processing delay.
+              external cosigners) to meet the relying party&apos;s requirements. The relying party
+              needs the cosigners&apos; public keys but no predistributed subtrees &mdash; it
+              verifies those signatures at connection time. Can be issued with minimal processing
+              delay.
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
@@ -708,7 +709,6 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
                 &bull; 27 February 2026: Chrome publishes its three-phase MTC plan and an MTC-only
                 quantum-resistant root store
               </li>
-              <li>&bull; March 2026 (IETF 125): early results of the experiment presented</li>
               <li>&bull; 3 June 2026: Let&apos;s Encrypt commits to MTCs</li>
               <li>
                 &bull; August 2026: the experiment winds down. Cloudflare reports landmark MTCs 9%

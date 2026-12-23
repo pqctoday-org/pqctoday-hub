@@ -111,6 +111,8 @@ export interface FheQuantumExposure {
   component: string
   typical: string
   broken: boolean
+  /** shown instead of a plain No, when the weakness is not a quantum break */
+  note?: string
   fix: string
 }
 
@@ -154,7 +156,8 @@ export const FHE_QUANTUM_EXPOSURE: FheQuantumExposure[] = [
     id: 'stream',
     component: 'Transciphering stream cipher (TFHE-rs)',
     typical: 'Trivium (80-bit key)',
-    broken: true,
+    broken: false,
+    note: 'No, but its key is too short',
     fix: 'Kreyvium (128-bit key), also in TFHE-rs; Grover leaves 80-bit keys too short',
   },
 ]

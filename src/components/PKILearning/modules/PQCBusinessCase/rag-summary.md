@@ -17,7 +17,7 @@ The PQC Business Case module helps CISOs and executives build a compelling finan
 
 The workshop has 5 interactive steps:
 
-1. **Cost Model Explorer** — compares six costing models on one scenario before committing to a single number
+1. **Cost Model Explorer** — compares five costing models on one scenario, with the cost of inaction as a reference line, before committing to a single number
 2. **ROI Calculator** — computes estimated migration cost, annual benefit, payback period, and 3-year ROI percentage from the product count and per-product cost you enter
 3. **Breach Scenario Simulator** — adjustable inputs for severity multiplier, years of stored data, organisation size, annual breach probability, HNDL factor, data class, planning horizon, discount rate, migration duration and region; compares classical vs. quantum breach costs with industry-specific baselines; generates key findings and cost-of-inaction analysis
 4. **Cost of Inaction** — compares start-now and delayed-migration scenarios over the same 10-year horizon, carries compatible Breach Scenario Simulator inputs, exposes slow/consensus/fast CRQC uncertainty, and includes no framework-derived dollar penalty unless the learner enters an organization-verified consequence

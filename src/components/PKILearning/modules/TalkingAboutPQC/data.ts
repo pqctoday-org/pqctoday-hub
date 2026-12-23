@@ -36,7 +36,7 @@ export const CLAIMS: DrillItem[] = [
       },
       { text: 'Our product can never be broken by a quantum computer.', correct: false },
     ],
-    why: 'No cryptography is proven unbreakable. Naming the standard and the version gives the customer something they can check.',
+    why: 'No public-key cryptography is proven unbreakable. Naming the standard and the version gives the customer something they can check.',
   },
   {
     id: 'fips-in-process',

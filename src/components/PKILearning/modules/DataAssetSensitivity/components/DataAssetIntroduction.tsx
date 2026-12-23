@@ -426,7 +426,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           your data assets from a PQC perspective. The scores shown for NIST RMF and DORA/NIS2 are
           the Hub&apos;s own teaching scores; those documents do not define them. This section gives
           you the conceptual foundation; the <strong>PQC Risk Management</strong> module applies all
-          four hands-on.
+          of them hands-on.
         </p>
 
         <div className="overflow-x-auto">
@@ -496,8 +496,8 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           <strong className="text-foreground">Which to use?</strong> Most organizations use NIST RMF
           if they are US federal contractors, ISO 27005 if they hold ISO 27001 certification, FAIR
           if they need board-level financial justification, and DORA/NIS2 if they are in scope for
-          EU regulation. For a hands-on deep dive applying all four frameworks to your assets, see
-          the <strong>PQC Risk Management</strong> module.
+          EU regulation. For a hands-on deep dive applying all of these to your assets, see the{' '}
+          <strong>PQC Risk Management</strong> module.
         </p>
       </LearnSection>
 

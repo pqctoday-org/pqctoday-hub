@@ -20,7 +20,7 @@ const PARTS: WorkshopPart[] = [
     id: 'cost-model-explorer',
     title: 'Step 1: Cost Model Explorer',
     description:
-      'See how the six costing models diverge on one scenario before you commit to any single number.',
+      'See how five costing models diverge on one scenario, next to a cost-of-inaction reference line, before you commit to any single number.',
     icon: BarChart3,
     frame: {
       shows:

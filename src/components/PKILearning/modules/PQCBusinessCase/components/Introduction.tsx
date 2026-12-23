@@ -552,7 +552,7 @@ const Step2WorkshopAndResources: React.FC<{ onNavigateToWorkshop: () => void }> 
             {
               n: 1,
               t: 'Cost Model Explorer',
-              d: 'See how the six costing models diverge on one scenario — build the instinct not to trust any single number.',
+              d: 'See how five costing models diverge on one scenario — build the instinct not to trust any single number.',
             },
             {
               n: 2,

@@ -103,16 +103,16 @@ export const SOURCES = {
     url: 'https://pages.nist.gov/ACVP/draft-fussell-acvp-spec.html',
     libraryRefId: 'NIST-ACVP',
     revision:
-      'draft-ietf-acvp-spec-01 (Internet-Draft; NIST re-dates the live page when it republishes it: dated 16 December 2026 as read on 23 December 2026). Reproducible protocol examples remain pinned to usnistgov/ACVP @ d13c633.',
+      'document name draft-ietf-acvp-spec-01, used by ACVP testing in production (NIST re-dates the live page when it republishes it: dated 16 December 2026 as read on 23 December 2026). Reproducible protocol examples remain pinned to usnistgov/ACVP @ d13c633.',
   },
   acvpMlDsaCurrent: {
     id: 'acvpMlDsaCurrent',
     short: 'ACVP ML-DSA spec',
-    title: 'ACVP ML-DSA JSON Specification — live Internet-Draft',
+    title: 'ACVP ML-DSA JSON Specification',
     url: 'https://pages.nist.gov/ACVP/draft-celi-acvp-ml-dsa.html',
     libraryRefId: 'ACVP-ML-DSA-JSON-Specification',
     revision:
-      'draft-celi-acvp-ml-dsa-01; Internet-Draft, not a final standard; NIST re-dates the live page when it republishes it',
+      'document name draft-celi-acvp-ml-dsa-01, used by ACVP testing in production; NIST re-dates the live page when it republishes it',
   },
   acvpMlKem: {
     id: 'acvpMlKem',

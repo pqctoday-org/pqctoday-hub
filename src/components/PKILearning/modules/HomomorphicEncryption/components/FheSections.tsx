@@ -793,6 +793,8 @@ export const FheQuantumSection: React.FC = () => (
                 <td className="p-2 text-center">
                   {row.broken ? (
                     <span className="text-status-error font-bold">Yes</span>
+                  ) : row.note ? (
+                    <span className="text-status-warning font-bold">{row.note}</span>
                   ) : (
                     <span className="text-status-success font-bold">No</span>
                   )}

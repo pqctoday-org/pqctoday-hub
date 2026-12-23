@@ -923,7 +923,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
                 n: 1,
                 icon: '🧩',
                 t: 'Body Classifier',
-                d: 'Classify 12 organizations by type, scope, and authority. Color-coded feedback per attribute.',
+                d: 'Classify 12 bodies, frameworks and rules by type, scope, and authority. Color-coded feedback per attribute.',
               },
               {
                 n: 2,
