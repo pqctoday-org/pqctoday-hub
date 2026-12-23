@@ -827,9 +827,14 @@ export const CcLifecycle = () => (
         “preferably rely on agreed cryptographic mechanisms”. The version that applies today, ECCG
         ACM v3, lists post-quantum mechanisms; the ACM is a guideline rather than a legal list. CIR
         2025/2462 defines minor and major changes, and the certification body decides which applies.
-        An EUCC carve-out keeps older protection profiles (CC 3.1 revisions 1–4) usable where eIDAS,
-        Decision 2016/650 or the tachograph rules require them, with no end date (see the EUCC
-        path).
+        ENISA’s{' '}
+        <SourceCite
+          id="ENISA-EUCC-Assurance-Continuity-Change-Scenarios"
+          label="change-scenarios guideline"
+        />{' '}
+        (v1, October 2025) classes adding post-quantum support as a major change. An EUCC carve-out
+        keeps older protection profiles (CC 3.1 revisions 1–4) usable where eIDAS, Decision 2016/650
+        or the tachograph rules require them, with no end date (see the EUCC path).
       </p>
     </Callout>
 
@@ -1063,10 +1068,9 @@ export const EuccScheme = () => (
     <Callout tone="current" title="New supporting guidance — November 2026">
       <p>
         ENISA published version 1 of its{' '}
-        <SourceCite
-          id="EUCC-Guidelines-on-Cryptography"
-          label="CSP-based evaluation guidance for secure elements"
-        />{' '}
+        <ExtLink href="https://certification.enisa.europa.eu/publications/eucc-guidelines-csp-based-evaluation-context-secure-elements_en">
+          CSP-based evaluation guidance for secure elements
+        </ExtLink>{' '}
         in November 2026. It describes how to evaluate an application that relies on a certified
         cryptographic service provider (CSP), including composition evidence, a representative CSP
         platform, and the application’s use of CSP services. ENISA labels it a guideline supporting
@@ -1821,10 +1825,10 @@ const SecurityTargetExample = () => (
           update signatures.
         </li>
         <li>
-          The classical half keeps its existing ECDSA or RSA iteration. ACM v3 says lattice
-          mechanisms should be combined with a classical one, and that a hybrid signature can be a
-          concatenation of signatures that must all verify. The excerpt does not show how the hybrid
-          signature itself is claimed; see the note after the two panels.
+          The classical half keeps its existing ECDSA or RSA iteration. ACM v3 says ML-DSA should be
+          combined with a classical signature, and that a hybrid signature can be a concatenation of
+          signatures that must all verify. The excerpt does not show how the hybrid signature itself
+          is claimed; see the note after the two panels.
         </li>
       </ul>
 
@@ -1883,6 +1887,11 @@ const SecurityTargetExample = () => (
           preserve IND-CCA security, and its example also takes the ciphertexts, the encapsulation
           keys and a domain separator. SP 800-227 says that the FixedInfo input of SP 800-56C can
           carry such inputs, which is why the excerpt lists them.
+        </li>
+        <li>
+          This example uses the two-step method. ACM v3 recommends the SP 800-227 combiners built on
+          the one-step method of SP 800-56C (Note 30), so a design that follows that recommendation
+          would use the one-step form.
         </li>
         <li>
           The FIPS 140-3 route asks for two related design choices: a fixed set of combinations and
@@ -2362,7 +2371,14 @@ const ExampleLimitsNote = () => (
           The security-box document describes power and emanation analysis as done from outside the
           security box. The texts do not say whether power, electromagnetic and fault attacks on the
           new cryptographic code are tested under AVA_VAN.5, under the Level 3 physical testing, or
-          not at all.
+          not at all. ENISA’s{' '}
+          <SourceCite
+            id="ENISA-EUCC-Assurance-Continuity-Change-Scenarios"
+            label="change-scenarios guideline"
+          />{' '}
+          (v1, October 2025) says re-evaluation after adding post-quantum support may include
+          side-channel and fault injection tests if the implementation changes or new primitives are
+          added; it does not say how this applies under this profile.
         </li>
         <li>
           <strong>
@@ -2431,6 +2447,12 @@ export const EuccPqcToday = () => (
           (Note 54). The state of LMS/XMSS is critical data to protect against replay (Note 55).
         </li>
         <li>
+          <strong>Key combiners:</strong> the agreed and recommended ways to join the secrets of a
+          hybrid key exchange are the NIST KEM combiners (SP 800-227, Section 4.6.2), and CatKDF and
+          CasKDF from ETSI. Among the NIST combiners, ACM v3 recommends those built on the one-step
+          key derivation of SP 800-56C (Note 30).
+        </li>
+        <li>
           <strong>Classical asymmetric:</strong> where quantum resistance is required, RSA and
           discrete-log mechanisms “shall not be used without being combined with a quantum resistant
           mechanism” (Notes 51 and 61).
@@ -2451,7 +2473,7 @@ export const EuccPqcToday = () => (
         [
           'ML-KEM-512 standalone',
           'Not as recommended',
-          'Not a recommended parameter set, and lattice schemes should not be standalone',
+          'Not a recommended parameter set, and lattice-based KEMs shall be combined with a classical mechanism',
         ],
         [
           'ML-DSA-65 or -87 alongside ECDSA or RSA',
