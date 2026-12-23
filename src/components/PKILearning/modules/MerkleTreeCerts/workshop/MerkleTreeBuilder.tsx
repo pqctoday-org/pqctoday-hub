@@ -35,11 +35,11 @@ const MERKLE_KAT_SPECS: KatTestSpec[] = [
   },
   {
     id: 'merkle-tree-sign',
-    useCase: 'Tree root certificate signing (ML-DSA-44)',
+    useCase: 'Signing a Merkle tree hash (ML-DSA-44)',
     standard: 'FIPS 204',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/204/final',
     kind: { type: 'mldsa-functional', variant: 44 },
-    message: 'Merkle tree root certificate hash for IETF PLANTS WG batch signing',
+    message: 'Merkle tree hash, signed as a test message',
   },
 ]
 
@@ -463,8 +463,9 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
               {levels[levels.length - 1][0].hash}
             </div>
             <p className="type-small text-muted-foreground mt-1">
-              This builder computes an unsigned root. In the MTC model, the root is signed by the CA
-              &mdash; one PQ signature covers all {certs.length} certificates in the batch.
+              This builder computes an unsigned root. In the MTC model, the CA signs a checkpoint of
+              its log and the subtrees that cover new entries: a few signatures, however many
+              certificates were added.
             </p>
           </div>
 
