@@ -29,7 +29,7 @@ export const SUITE_COMPARISON: SuiteAlgorithm[] = [
     cnsa1: 'RSA-3072 / ECDSA P-384',
     cnsa2: 'LMS or XMSS (NIST SP 800-208); ML-DSA-87 also approved',
     rationale:
-      'NSA moved this use case first, for three stated reasons: NIST had already standardised the algorithms, the use case is more urgent than others, and stateful hash-based signatures have the longest cryptanalytic history — their performance costs matter least here. LMS and XMSS are the approved SP 800-208 schemes (all parameter sets; NSA recommends LMS with SHA-256/192); the multi-tree variants HSS and XMSS^MT are not allowed. Validated ML-DSA-87 is also approved for software and firmware signing, but NSA wants LMS and XMSS adopted now where possible because validated implementations have been available longer. ML-DSA can make sense when a signing strategy needs more signatures than a single LMS or XMSS key can reasonably provide, or in distributed signing environments.',
+      'NSA moved this use case first, for three stated reasons: NIST had already standardised the algorithms, the use case is more urgent than others, and stateful hash-based signatures have the longest cryptanalytic history — their performance costs matter least here. LMS and XMSS are the approved SP 800-208 schemes (all parameter sets; NSA recommends LMS with SHA-256/192); the multi-tree variants HSS and XMSS^MT are not allowed. Validated ML-DSA-87 is also approved for software and firmware signing, but NSA wants LMS and XMSS adopted now where possible because validated implementations have been available longer. ML-DSA can make sense when a signing strategy needs more signatures than a single LMS or XMSS key can reasonably provide, or in distributed signing environments. Stateful means each one-time key may be used only once. Signers that are themselves NSS must sign in CMVP-validated hardware under SP 800-208 (or as other NSA guidance allows), with no waivers, and key backups must not allow state to be reused; a product that only verifies signatures needs algorithm (CAVP) testing.',
   },
   {
     purpose: 'Key establishment',
@@ -104,7 +104,7 @@ export const CNSA_MILESTONES: CnsaMilestone[] = [
  * and it is not one. Quoted and paraphrased from the FAQ's "Hybrids" section.
  */
 export const CNSA_HYBRID_POSITION =
-  'NSA "has confidence in CNSA 2.0 algorithms and will not require NSS developers to use hybrid certified products for security purposes." That is a decision not to *require* hybrids — not a prohibition. The FAQ explicitly allows that "product availability and interoperability requirements may lead to adopting hybrid solutions," and acknowledges that some protocols may need hybrid-like constructions simply to carry the larger ML-KEM-1024 and ML-DSA-87 objects.'
+  'NSA "has confidence in CNSA 2.0 algorithms and will not require NSS developers to use hybrid certified products for security purposes." That is a decision not to *require* hybrids — not a prohibition. The FAQ explicitly allows that "product availability and interoperability requirements may lead to adopting hybrid solutions," and acknowledges that some protocols may need hybrid-like constructions simply to carry the larger ML-KEM-1024 and ML-DSA-87 objects. Not forbidden is not unlimited: where NSA has worked with a standards body and published guidance on a hybrid (as for IKEv2), only that hybrid counts as CNSA 2.0 compliant; non-standardized solutions must not be used on NSS mission systems unless NSA recommends the exception; and NSS PKI should not use novel mechanisms to put several algorithms in one certificate.'
 
 /**
  * The stated downsides — worth teaching because they are the strongest
@@ -123,8 +123,8 @@ export const CNSA_HYBRID_OBJECTIONS = [
  * A detail that makes the freshness point better than any lecture could: the
  * September 2022 advisory names the algorithms CRYSTALS-Kyber and
  * CRYSTALS-Dilithium, because FIPS 203/204 did not exist yet. The October
- * 2026 FAQ (Ver 2.2) calls the same algorithms ML-KEM-1024 and ML-DSA-87. Same
- * algorithms, two vocabularies — and a search for "Kyber" in your own
+ * 2026 FAQ (Ver 2.2) names ML-KEM-1024 and ML-DSA-87. Related but not
+ * interchangeable algorithms, two vocabularies — and a search for "Kyber" in your own
  * estate will not find documents written after standardisation.
  */
 export const CNSA_NAMING_DRIFT = {

@@ -42,8 +42,9 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
       >
         <p className="text-muted-foreground">
           The Commercial National Security Algorithm Suite is the algorithm list National Security
-          Systems are required to use. CNSA 1.0 is the classical suite carried in CNSSP 15 Annex B;
-          CNSA 2.0 replaces every public-key line in it. Reading the two side by side is the
+          Systems are required to use. CNSA 1.0 is the classical suite that Annex B of the 2016
+          edition of CNSSP 15 carried. CNSSP 15 was reissued in March 2025 and now requires CNSA
+          2.0, which replaces every public-key line of CNSA 1.0. Reading the two side by side is the
           clearest illustration of crypto agility available in a real standard — the symmetric rows
           barely move, and the asymmetric rows are replaced wholesale.
         </p>
@@ -212,7 +213,11 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           CNSA 2.0 — but the April 2025 edition (version 1.0 draft .5) is a draft whose planned
           timeline, subject to change, aims for all CSfC solutions to implement post-quantum
           cryptography by 2030. And because a CSfC solution composes two implementations, it
-          inherits the migration problem twice.
+          inherits the migration problem twice. Some protection cannot wait: the same draft says
+          that customers with long-life classified data (needing protection for 15 years or longer)
+          should use symmetric pre-shared keys now, in at least one of the two encryption tunnels,
+          so that data captured today cannot be decrypted later. NSA&rsquo;s CNSA 2.0 FAQ says all
+          existing CSfC Capability Packages have been updated with guidance on quantum resistance.
         </p>
         <div className="p-4 rounded-lg bg-muted/50 border border-border">
           <p className="text-sm text-muted-foreground">
@@ -319,7 +324,8 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         <p className="text-muted-foreground">
           NIST SP 800-171 Rev. 3 reaches further still — it applies to nonfederal systems handling
           Controlled Unclassified Information, which pulls contractors, universities and suppliers
-          into the same conversation even when they never touch a National Security System. For
+          into the same conversation even when they never touch a National Security System. SP
+          800-171 Rev. 3 and the CMMC 2.0 model set no post-quantum requirement or date, though. For
           defence contractors, DoD&rsquo;s CMMC briefing (cleared for open publication on 21 January
           2025) says assessments remain against Rev. 2 until DoD formally adopts Rev. 3 through
           rulemaking. Executive Order 14412 goes a step further for contractors: it directs a

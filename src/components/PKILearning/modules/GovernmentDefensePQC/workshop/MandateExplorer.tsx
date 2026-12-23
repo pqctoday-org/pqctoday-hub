@@ -147,7 +147,9 @@ export const MandateExplorer = () => {
             <li className="text-sm">
               <strong className="text-primary">2035</strong>{' '}
               <span className="text-muted-foreground">
-                Full migration milestone under OMB M-26-15 and NSM-10.
+                Planning target: the final phase of OMB M-26-15 covers the remaining systems, based
+                on risk and available products, and NSM-10 sets the goal of mitigating as much
+                quantum risk as is feasible.
               </span>
             </li>
           </ol>
