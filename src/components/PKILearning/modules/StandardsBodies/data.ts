@@ -117,7 +117,7 @@ export const ORGANIZATIONS: OrgEntry[] = [
     scope: 'global',
     authority: 'non-governmental',
     region: 'Global',
-    founded: '1987',
+    founded: '1989',
     mission:
       'International standards body developing globally adopted information security standards through voting by national member bodies. SC 27 Working Group 2 (WG 2) handles cryptography and security mechanisms, producing ISO/IEC standards referenced by regulators worldwide.',
     decisionMaking: `5-stage process: Working Draft (WD) → Committee Draft (CD) → Draft International Standard (DIS) → Final DIS (FDIS) → International Standard (IS). The national member bodies (SC 27 has ${SC27_MEMBERS.participating} participating and ${SC27_MEMBERS.observing} observing members: ${SC27_MEMBERS.source}, read ${SC27_MEMBERS.readOn}) ballot the drafts. Full IS typically takes 3–5 years. PQC standards are developed in parallel with NIST and cross-reference FIPS.`,
@@ -173,7 +173,7 @@ export const ORGANIZATIONS: OrgEntry[] = [
     mission:
       'Open standards body for Internet protocols, operating via rough consensus and running code. No membership fee — any individual can participate. Key home for integrating NIST PQC algorithms into Internet protocols (TLS, CMS, SSH, JOSE, COSE).',
     decisionMaking:
-      'Working Groups (WGs) produce Internet-Drafts (I-D) → Proposed Standard (RFC, after IESG review) → Internet Standard. Key PQC WGs: PQUIP (post-quantum use in protocols, coordination), LAMPS (PKIX/CMS PQC), TLS (X25519MLKEM768), COSE (IoT), SSH (hybrid key exchange).',
+      'Working Groups (WGs) produce Internet-Drafts (I-D) → Proposed Standard (RFC, after IESG review) → Internet Standard. Key PQC WGs: PQUIP (post-quantum use in protocols, coordination), LAMPS (PKIX/CMS PQC), TLS (X25519MLKEM768), COSE (IoT), SSHM (SSH; hybrid key exchange).',
     keyPqcOutputs: [
       'RFC 9629 (KEM Algorithms in CMS, LAMPS WG)',
       'RFC 9882 (ML-DSA in CMS)',
@@ -182,12 +182,14 @@ export const ORGANIZATIONS: OrgEntry[] = [
       'RFC 9846 (TLS 1.3, obsoleting RFC 8446), RFC 9954 (hybrid key exchange design) and RFC 10024 (TLS 1.3 PQ/T hybrid key agreement groups)',
       'RFC 10073 (composite ML-DSA signature format for X.509/PKIX certificates; does not itself define TLS negotiation)',
       'RFC 10082 (composite ML-DSA signatures for CMS signed-data objects)',
+      'RFC 10042 (hybrid ML-KEM key exchange for SSH, August 2026, Informational)',
     ],
     libraryRefs: [
       'RFC 9629',
       'RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra',
       'RFC 10082',
       'RFC-9958',
+      'RFC 10042',
     ],
     websiteUrl: 'https://datatracker.ietf.org/wg/pquip/about/',
     glossaryTerm: 'IETF',
@@ -225,13 +227,13 @@ export const ORGANIZATIONS: OrgEntry[] = [
     region: 'France',
     founded: '2009',
     mission:
-      'French national cybersecurity agency. Its PQC transition papers recommend hybrid (classical + PQC) mechanisms for suitable use cases and describe a phased transition. They do not establish a blanket legal requirement for hybridisation across a named regulated perimeter. ANSSI distinguishes hash-based signatures (no systematic hybridisation recommended) from lattice-based mechanisms (hybridisation recommended in relevant contexts).',
+      'French national cybersecurity agency. Its PQC transition papers recommend hybrid (classical + PQC) mechanisms for suitable use cases and describe a phased transition. The recommendations are not in themselves a regulatory obligation, but ANSSI’s FAQ says hybridisation is mandatory inside the French regulated perimeter (classified and Restricted Distribution data, vital information systems, and ANSSI-certified or qualified products). ANSSI distinguishes hash-based signatures (no systematic hybridisation recommended) from lattice-based mechanisms (hybridisation recommended in relevant contexts).',
     decisionMaking:
-      'Government agency (under the Prime Minister). Issues position papers and technical notes through expert review. Its 2022 position paper proposed three phases: Phase 1 treats PQC as optional defence-in-depth; Phase 2 would require hybridisation for products claiming PQ security assurance; Phase 3 envisioned optional standalone PQC. The paper expressly says hybrid PQC was not mandatory at publication, and these phase dates are a non-binding roadmap rather than current legal deadlines. Check the applicable law, procurement rule, evaluation conditions or current ANSSI guidance for any specific obligation. ANSSI’s FAQ says it does not recommend systematic hybridisation for hash-based signatures (SLH-DSA, XMSS, LMS), while noting their limited range of application.',
+      'Government agency (under the Prime Minister). Issues position papers and technical notes through expert review. Its 2022 position paper proposed three phases: Phase 1 treats PQC as optional defence-in-depth; Phase 2 would require hybridisation for products claiming PQ security assurance; Phase 3 envisioned optional standalone PQC. The paper expressly says hybrid PQC was not mandatory at publication, and these phase dates are a non-binding roadmap rather than current legal deadlines. ANSSI’s FAQ (updated October 2025) says its recommendations are not a regulatory obligation today, except that hybridisation is mandatory inside the French regulated perimeter, and that it aims to require PQC for entry into product qualification from 2027. Check the applicable law, procurement rule, evaluation conditions and current ANSSI guidance for any specific obligation. ANSSI’s FAQ says it does not recommend systematic hybridisation for hash-based signatures (SLH-DSA, XMSS, LMS), while noting their limited range of application.',
     keyPqcOutputs: [
       'ANSSI PQC Position Paper (2022)',
       'ANSSI PQC Follow-up Paper (2023)',
-      'Hybrid PQC position: recommends combining classical and PQC mechanisms in appropriate transition profiles; not a blanket legal mandate for a defined perimeter',
+      'Hybrid PQC position: strongly recommends combining classical and PQC mechanisms; mandatory inside the French regulated perimeter, not a general legal obligation outside it',
       'Hash-based signatures (SLH-DSA, XMSS, LMS): systematic hybridisation not recommended',
     ],
     libraryRefs: ['ANSSI PQC Position Paper', 'ANSSI PQC Follow-up Paper'],
@@ -341,7 +343,7 @@ export const ORGANIZATIONS: OrgEntry[] = [
     mission:
       'US signals intelligence and cybersecurity agency. Publishes CNSA (Commercial National Security Algorithm Suite) — the mandatory algorithm suite for National Security Systems (NSS). Current CNSA 2.0 FAQ version 2.2 requires compliant new acquisitions from 2027, phase-out of unsupported equipment and services by 2030, and CNSA 2.0 algorithms by 2031 unless otherwise noted.',
     decisionMaking:
-      'Issues mandates via CNSSP (Committee on National Security Systems Policy). CNSA 2.0 issued September 2022 with phased deadlines. NSA CSfC (Commercial Solutions for Classified) program certifies commercial products for classified use.',
+      'Issues mandates via CNSSP (Committee on National Security Systems Policy). CNSA 2.0 issued September 2022 with phased deadlines. The NSA CSfC (Commercial Solutions for Classified) program approves layered solutions built from NIAP-validated commercial components for classified use.',
     keyPqcOutputs: [
       'CNSA 2.0 (September 2022) – specifies ML-KEM-1024 and ML-DSA-87, and approves LMS and XMSS for software/firmware signing',
       'NSA CNSA 2.0 FAQ',
@@ -438,7 +440,7 @@ export const CLASSIFY_CARDS: ClassifyCard[] = [
     id: 'anssi',
     name: 'ANSSI',
     acronym: "Agence nationale de la sécurité des systèmes d'information (France)",
-    hint: 'Its PQC position paper describes phased hybridisation guidance, not a blanket regulated-perimeter mandate. Hash-based signatures (SLH-DSA, XMSS, LMS) are an exception to systematic hybridisation.',
+    hint: 'It recommends a phased, hybrid transition; its FAQ says hybridisation is mandatory inside the French regulated perimeter. Hash-based signatures (SLH-DSA, XMSS, LMS) are an exception to systematic hybridisation.',
     correctType: 'regulatory-agency',
     correctScope: 'regional',
     correctAuthority: 'governmental',
@@ -465,7 +467,7 @@ export const CLASSIFY_CARDS: ClassifyCard[] = [
     id: 'fips-140-3',
     name: 'FIPS 140-3',
     acronym: 'Federal Information Processing Standard 140-3',
-    hint: 'US standard defining security requirements for cryptographic modules. Required for federal procurement under FISMA.',
+    hint: 'A US standard for cryptographic modules that also works as a compliance rule: federal agencies must follow it where they use cryptography to protect sensitive information.',
     correctType: 'compliance-framework',
     correctScope: 'regional',
     correctAuthority: 'governmental',
@@ -545,7 +547,7 @@ export const CHAIN_SCENARIOS: ChainScenario[] = [
         label: 'CNSA 2.0 Mandate',
         body: 'NSA',
         description:
-          'CNSA 2.0 (September 2022) mandates use of ML-KEM-1024 for key agreement in National Security Systems. US government contractors purchasing HSMs must select CMVP-validated modules that implement FIPS 203 at the ML-KEM-1024 level.',
+          'CNSA 2.0 (September 2022) mandates use of ML-KEM-1024 for key agreement in National Security Systems. A commercial HSM bought for a National Security System needs NIAP validation (or, where that is not possible, an NSA risk determination) as well as a CMVP-validated module, and must implement FIPS 203 at the ML-KEM-1024 level. Protecting classified information has its own NSA approval route, such as a CSfC (Commercial Solutions for Classified) solution. A CMVP certificate alone is not enough.',
       },
     ],
   },
@@ -620,12 +622,12 @@ export const CHAIN_SCENARIOS: ChainScenario[] = [
       'A cloud service provider seeks FedRAMP authorization for a US federal agency customer.',
     nodes: [
       {
-        id: 'nist-ir-8547',
+        id: 'fips-pqc',
         role: 'standard',
-        label: 'NIST IR 8547',
+        label: 'FIPS 203, 204 and 205',
         body: 'NIST',
         description:
-          'NIST IR 8547 is the Transition to Post-Quantum Cryptography Standards roadmap (final, October 2026; it replaced the November 2024 draft). It deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST standards and guidelines after 2035, with FIPS 203/204/205 as the replacements.',
+          'FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA), published in August 2024, are the technical specifications a cloud service implements. NIST IR 8547, the transition plan (final, October 2026; it replaced the November 2024 draft), gives the timeline: it deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST standards and guidelines after 2035.',
       },
       {
         id: 'acvp-cert',
@@ -638,10 +640,10 @@ export const CHAIN_SCENARIOS: ChainScenario[] = [
       {
         id: 'fedramp-pqc',
         role: 'compliance',
-        label: 'FedRAMP PQC Requirement',
-        body: 'GSA / CISA',
+        label: 'FedRAMP PQC Migration (OMB M-26-15)',
+        body: 'CISA and DOW, with GSA',
         description:
-          "FedRAMP (Federal Risk and Authorization Management Program) governs cloud service authorization for US federal agencies. NIST IR 8547 is final (October 2026). The module expects FedRAMP's cryptographic requirements to follow NIST's PQC standards, which would mean CAVP-validated algorithm implementations (tested through NIST's ACVP service) in cloud services; we found no FedRAMP publication that states this.",
+          'FedRAMP (Federal Risk and Authorization Management Program) governs cloud service authorization for US federal agencies. OMB Memorandum M-26-15 (June 2026), addressed to federal agencies, says CISA and the Department of War (DOW), in coordination with GSA, will lead PQC migration efforts for FedRAMP-authorized cloud service providers, and that agencies should engage their providers to set out who is responsible for what. We found no FedRAMP rule that requires validated post-quantum algorithms.',
       },
     ],
   },
@@ -698,7 +700,7 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
     },
     'compliance-framework': {
       orgs: ['FIPS 140-3', 'CNSA 2.0', 'EO 14412 & OMB M-26-15', 'FedRAMP', 'CMMC', 'FISMA'],
-      note: 'CNSA 2.0 (FAQ v2.2) binding for NSS; EO 14412 & OMB M-26-15 set federal civilian deadlines (key establishment by Dec 2030, signatures by Dec 2031); FIPS 140-3 binding for federal procurement',
+      note: 'CNSA 2.0 (FAQ v2.2) binding for NSS; EO 14412 & OMB M-26-15 set federal civilian deadlines for high value assets and high impact systems (key establishment by Dec 2030, signatures by Dec 2031); FIPS 140-3 binding for federal procurement',
     },
     'regulatory-agency': {
       orgs: ['NSA', 'CISA', 'NIST (dual role)'],
@@ -743,7 +745,7 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
     },
     'certification-body': {
       orgs: ['NCSC (CAPS, the assisted-products service for High Grade products used by HMG)'],
-      note: 'CAPS is a different scheme from Commercial Product Assurance (CPA), which assessed commodity products from 2014 to 2019, was closed in 2020 except for Smart Meters, and is no longer run by the NCSC. Common Criteria recognition is a third thing: the NCSC stopped producing Common Criteria certificates on 1 October 2019 but, as a certificate-consuming participant of the CCRA, still recognises CCRA-compliant certificates.',
+      note: 'CAPS is a different scheme from Commercial Product Assurance (CPA), which assessed commodity products from 2014 to 2019, was closed in 2020 except for Smart Meters, and is no longer run by the NCSC: the Smart Metering part has closed too. Common Criteria recognition is a third thing: the NCSC stopped producing Common Criteria certificates on 1 October 2019 but, as a certificate-consuming participant of the CCRA, still recognises CCRA-compliant certificates.',
     },
     'compliance-framework': {
       orgs: ['UK Gov PQC Roadmap (2025)', 'NCSC Cyber Essentials'],
@@ -759,18 +761,23 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
   'asia-pacific': {
     'standards-body': {
       orgs: ['KpqC research group (Korea)', 'AIST (Japan)', 'Chinese Academy of Sciences'],
-      note: 'Korea KpqC and China OSCCA run parallel national algorithm tracks',
+      note: 'Korea and China run their own national algorithm tracks; China’s next-generation algorithm programme (NGCC) is run by ICCS, the Institute of Commercial Cryptography Standards',
     },
     'certification-body': {
-      orgs: ['NISC (Japan)', 'OSCCA/NGCC (China)', 'MAS (Singapore — oversight)'],
-      note: 'China OSCCA manages SM algorithm certification (non-NIST compatible)',
+      orgs: ['JISEC (IPA, Japan)', 'MAS (Singapore — oversight)'],
+      note: 'JISEC is Japan’s Common Criteria certification scheme, run by IPA',
     },
     'compliance-framework': {
       orgs: ['Korea K-PQC master plan (2035 target)', 'China SM algorithm mandate', 'MAS TRM'],
       note: 'China mandates OSCCA-approved SM algorithms in regulated sectors',
     },
     'regulatory-agency': {
-      orgs: ['NIS / MSIT (Korea)', 'OSCCA/NGCC (China)', 'NISC (Japan)', 'MAS (Singapore)'],
+      orgs: [
+        'NIS / MSIT (Korea)',
+        'OSCCA (China)',
+        'National Cybersecurity Office (Japan)',
+        'MAS (Singapore)',
+      ],
       note: 'National regulators; algorithms may diverge from NIST (especially China SM*)',
     },
     'governmental-agency': { orgs: ['—'] },

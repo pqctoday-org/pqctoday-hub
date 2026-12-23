@@ -51,7 +51,7 @@ const EXERCISES = [
       'CNSA 2.0: NSA (governmental) — mandatory for US National Security Systems (FAQ v2.2: new acquisitions Jan 2027, phase-out Dec 2030, mandated Dec 2031); references FIPS 203 (ML-KEM-1024), FIPS 204 (ML-DSA-87), and SP 800-208 (LMS/XMSS).',
       'ETSI TS 103 744: ETSI TC CYBER (non-governmental) — normative technical specification ("shall") for hybrid key establishment (e.g., ECDH + ML-KEM), binding only when invoked by law, scheme, or contract.',
       'NIS2 Directive: European Parliament & Council (governmental) — EU Directive transposed into national law; Art. 24 lets Member States require EUCC-certified products, rather than mandating them directly.',
-      'ANSSI PQC Position Paper: ANSSI (governmental) — phased hybridisation guidance/roadmap, not a blanket legal mandate for a defined perimeter (hash-based signatures excluded from systematic hybridisation).',
+      'ANSSI PQC Position Paper: ANSSI (governmental) — phased hybridisation roadmap, not in itself a regulatory obligation; ANSSI’s FAQ says hybridisation is mandatory inside the French regulated perimeter (no systematic hybridisation recommended for hash-based signatures).',
     ],
     step: 0,
   },
