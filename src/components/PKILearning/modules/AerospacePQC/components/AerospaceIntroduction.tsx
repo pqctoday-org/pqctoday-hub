@@ -85,9 +85,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 <Satellite size={16} className="text-status-error" /> Space Segment
               </h3>
               <p className="text-xs text-muted-foreground">
-                Command/telemetry encrypted with AES + RSA/ECDH key exchange. Satellites{' '}
-                <strong>cannot be physically accessed</strong> post-launch. Crypto must be
-                provisioned pre-launch for 15&ndash;20 year GEO missions.
+                Many missions protect the space link with pre-loaded symmetric keys (CCSDS). Where
+                RSA or ECDH key exchange is used on the link, recorded traffic is exposed to later
+                decryption. Satellites <strong>cannot be physically accessed</strong> post-launch.
+                Crypto must be provisioned pre-launch for 15&ndash;20 year GEO missions.
               </p>
             </div>
           </div>
@@ -121,8 +122,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Aviation communication protocols were designed with classical cryptography &mdash; or no
-            cryptography at all. PQC signatures and key exchanges are 10&ndash;50x larger than their
-            classical counterparts, creating fundamental compatibility problems:
+            cryptography at all. PQC signatures and key exchanges are tens of times larger than
+            their classical counterparts, creating fundamental compatibility problems:
           </p>
 
           <div className="overflow-x-auto">
@@ -212,7 +213,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             can accommodate PQC overhead. Legacy protocols require{' '}
             <strong>gateway-mediated PQC</strong>: a quantum-safe appliance terminates the legacy
             session and re-wraps traffic in <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>
-            -protected channels.
+            -protected channels. The link from the unchanged equipment to the gateway stays as it
+            was.
           </p>
 
           <p>
@@ -488,7 +490,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 <tr>
                   <td className="py-2 px-3 font-bold text-muted-foreground">D/E</td>
                   <td className="py-2 px-3">Minor / No effect</td>
-                  <td className="py-2 px-3">Review only / None</td>
+                  <td className="py-2 px-3">Requirements testing and reviews / None</td>
                   <td className="py-2 px-3">&lt;$500K, 3&ndash;6 mo</td>
                 </tr>
               </tbody>
@@ -550,8 +552,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               <h3 className="type-block-title mb-2">Civil Crypto (EAR)</h3>
               <p className="text-xs text-muted-foreground mb-2">
                 ECCN 5A002/5D002: PQC libraries in commercial avionics. License Exception ENC (15
-                CFR 740.17) covers most civil deployments, but requires BIS classification ruling
-                for novel algorithms.
+                CFR 740.17) can cover civil deployments if its conditions are met; some items need a
+                classification request to BIS first.
               </p>
               <TagChip className="px-2 py-0.5 rounded border bg-status-warning/15 text-status-warning border-status-warning/30">
                 License Exception Available
@@ -621,7 +623,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 <tr>
                   <td className="py-2 px-3 font-medium text-foreground">GEO Satellite</td>
                   <td className="text-right py-2 px-3">15&ndash;20 yr</td>
-                  <td className="py-2 px-3">AES-256 + RSA/ECDH</td>
+                  <td className="py-2 px-3">AES-256; pre-loaded keys or RSA/ECDH</td>
                   <td className="py-2 px-3 text-status-error">Pre-launch provisioning only</td>
                 </tr>
               </tbody>
@@ -702,6 +704,14 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </p>
 
           <p>
+            For signing software and firmware, CNSA 2.0 also allows the hash-based signature schemes
+            LMS and XMSS (NIST SP 800-208). It does not allow their multi-tree forms HSS and XMSS
+            <sup>MT</sup> (so the HSS-format LMS size shown earlier is not the NSS form), and it
+            does not approve SLH-DSA. The FAQ calls firmware signatures more urgent, because the
+            algorithm that checks firmware is often hard to change later.
+          </p>
+
+          <p>
             For the implementation, the same FAQ says quantum-resistant algorithms should be
             implemented in NSS mission systems as NIAP-validated products, or in accordance with
             other implementation-specific guidance, and that this typically includes requiring
@@ -710,10 +720,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </p>
 
           <p>
-            The aerospace supply chain compounds this: crypto ASICs for military satellites must be
-            fabricated at DMEA-accredited trusted foundries (12&ndash;18 month qualification).
-            Counterfeit part detection (SAE AS6171) can leverage PQC-signed component authentication
-            certificates for supply chain integrity.
+            The supply chain matters too: PQC-signed component certificates can help check that
+            parts are genuine.
           </p>
         </div>
       </LearnSection>

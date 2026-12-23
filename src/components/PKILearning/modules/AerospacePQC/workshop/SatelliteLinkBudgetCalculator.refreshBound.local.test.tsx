@@ -28,4 +28,17 @@ describe('satellite refresh bound presentation', () => {
     expect(screen.getByText('≈1 min 31.2 s')).toBeInTheDocument()
     expect(screen.getByText('948')).toBeInTheDocument()
   })
+
+  it('draws the two size bars in proportion and states what the model leaves out', () => {
+    render(<SatelliteLinkBudgetCalculator />)
+    // 64 B against 2,336 B: the shorter bar is 1/36.5 of the longer one at any data rate
+    expect(screen.getByTestId('bar-pqc').style.width).toBe('100%')
+    expect(parseFloat(screen.getByTestId('bar-classical').style.width)).toBeCloseTo(
+      (64 / 2336) * 100,
+      3
+    )
+    expect(screen.getByText(/not certificates or signatures/)).toBeInTheDocument()
+    expect(screen.getByText(/adds one round trip \(RFC 9370\)/)).toBeInTheDocument()
+    expect(screen.getByText(/with no error correction/)).toBeInTheDocument()
+  })
 })
