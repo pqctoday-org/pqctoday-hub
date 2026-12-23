@@ -28,23 +28,26 @@ export const STORED_DATA_SECTION: SourcedSectionData = {
         },
         {
           id: 'VLT-04',
-          text: 'NIST SP 800-57 Part 1 Revision 6 notes that even if transmitted encrypted information is later re-encrypted for storage with a different key or algorithm, it may already be compromised because of the weak transmission algorithm or key.',
+          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft notes that even if transmitted encrypted information is later re-encrypted for storage with a different key or algorithm, it may already be compromised because of the weak transmission algorithm or key.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, initial public draft), 2025-12',
           locator: 'Section 4.6.5 Decrease in Security Over Time, p. 74',
         },
         {
           id: 'VLT-05',
-          text: 'NIST SP 800-57 Part 1 Revision 6 observes that encrypted information that was never transmitted may still remain confidential even when the encryption algorithm or key length no longer provides the initially required protection.',
+          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft observes that encrypted information that was never transmitted may still remain confidential even when the encryption algorithm or key length no longer provides the initially required protection.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, initial public draft), 2025-12',
           locator: 'Section 4.6.5 Decrease in Security Over Time, p. 74',
         },
         {
           id: 'VLT-03',
-          text: 'NIST SP 800-57 Part 1 Revision 6 recommends that if retained data is protected by an algorithm or key size that no longer provides the desired protection, it should be re-protected using an approved algorithm and key size.',
+          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft recommends that if retained data is protected by an algorithm or key size that no longer provides the desired protection, it should be re-protected using an approved algorithm and key size.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, initial public draft), 2025-12',
           locator: 'Section 4.6.4 Transitioning to New Algorithms and Key Sizes in Systems, p. 69',
         },
       ],
@@ -64,9 +67,10 @@ export const STORED_DATA_SECTION: SourcedSectionData = {
         },
         {
           id: 'VLT-08',
-          text: 'NIST SP 800-57 Part 1 Revision 6 defines key recovery as the process of reacquiring keying material and requires that if key recovery is provided, all information associated with that key, such as metadata, must also be recoverable.',
+          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft defines key recovery as the process of reacquiring keying material and would require that if key recovery is provided, all information associated with that key, such as metadata, must also be recoverable.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, initial public draft), 2025-12',
           locator: 'Appendix B.1 General Discussion, pp. 163-164',
         },
         {
@@ -79,9 +83,10 @@ export const STORED_DATA_SECTION: SourcedSectionData = {
         },
         {
           id: 'VLT-06',
-          text: 'NIST SP 800-57 Part 1 Revision 6 recommends storing symmetric data-encryption keys for data at rest in backup storage during their cryptoperiod and in archive storage if required beyond their originator-usage period.',
+          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft recommends storing symmetric data-encryption keys for data at rest in backup storage during their cryptoperiod and in archive storage if required beyond their originator-usage period.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, initial public draft), 2025-12',
           locator: 'Appendix B.7.2 Encryption/Decryption of Data at Rest, pp. 174-175',
         },
         {
@@ -107,9 +112,10 @@ export const STORED_DATA_SECTION: SourcedSectionData = {
         },
         {
           id: 'VLT-10',
-          text: 'NIST SP 800-57 Part 1 Revision 6 requires archived key information to be stored separately from operational data and recommends providing multiple copies of archived key information in physically separate locations.',
+          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft would require archived key information to be stored separately from operational data and recommends providing multiple copies of archived key information in physically separate locations.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, initial public draft), 2025-12',
           locator: 'Section 7.3.1 Key Archive and Key Recovery Functions, p. 135',
         },
         {

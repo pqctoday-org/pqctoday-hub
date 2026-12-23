@@ -38,7 +38,7 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     scope: 'US National Security Systems',
     pqcRequirement:
       'Current FAQ version 2.2 requires compliant new NSS acquisitions from 1 January 2027, phase-out of equipment and services that cannot support CNSA 2.0 by 31 December 2030 unless excepted, and CNSA 2.0 algorithms by 31 December 2031 unless otherwise noted. NSM-10 separately sets a 2035 quantum-risk objective. Required algorithms include ML-KEM-1024 for key establishment and ML-DSA-87 for digital signatures.',
-    hardDeadline: '2030',
+    hardDeadline: '2027 new acquisitions; 2030 phase-out',
     deadlineYear: 2030,
     pqcMandatoryNow: true,
     relevantArticles: ['CNSA 2.0 Timeline', 'NSA Advisory MFQ-U-OO-815099-23'],
@@ -116,7 +116,7 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     scope:
       'Protected Health Information (PHI/ePHI) held by covered entities and business associates',
     pqcRequirement:
-      'Security Rule requires encryption of ePHI "where feasible." HHS expected to update guidance as NIST deprecates classical algorithms.',
+      'Security Rule: encryption of ePHI is an "addressable" specification, to implement whenever deemed appropriate. It names no PQC algorithm or deadline.',
     hardDeadline: null,
     deadlineYear: null,
     pqcMandatoryNow: false,
@@ -162,7 +162,7 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     region: 'Industry-Specific',
     scope: 'Personal information of California residents',
     pqcRequirement:
-      'Reasonable security measures implied by statute. FTC guidance on "reasonable security" may evolve as the finalized NIST PQC standards (FIPS 203, 204, 205) are adopted.',
+      "Businesses are expected to keep reasonable security procedures and practices; consumers can sue after some data breaches if they did not. The California Attorney General's CCPA page describes this and names no PQC algorithm or deadline.",
     hardDeadline: null,
     deadlineYear: null,
     pqcMandatoryNow: false,
@@ -221,6 +221,7 @@ export function getMandatesForIndustry(industry: string): ComplianceMandate[] {
 
 export function getEarliestDeadline(mandateIds: string[]): {
   year: number | null
+  label: string
   name: string
 } {
   const mandates = mandateIds
@@ -228,8 +229,13 @@ export function getEarliestDeadline(mandateIds: string[]): {
     .filter((m): m is ComplianceMandate => m !== undefined && m.deadlineYear !== null)
     .sort((a, b) => (a.deadlineYear ?? 9999) - (b.deadlineYear ?? 9999))
 
-  if (mandates.length === 0) return { year: null, name: '' }
-  return { year: mandates[0].deadlineYear, name: mandates[0].name }
+  if (mandates.length === 0) return { year: null, label: '', name: '' }
+  const first = mandates[0]
+  return {
+    year: first.deadlineYear,
+    label: first.hardDeadline ?? String(first.deadlineYear),
+    name: first.name,
+  }
 }
 
 /**

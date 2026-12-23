@@ -4,7 +4,7 @@ The Harvest Now, Decrypt Later (HNDL) threat means adversaries are actively coll
 
 ### Why Data & Asset Sensitivity matters now
 
-Your PQC migration urgency is directly tied to data retention. If a CRQC arrives in 2030, any data that must remain confidential beyond 2030 is already at risk today. Without a structured 4-Tier classification model (Low, Medium, High, Critical), organizations face an impossible blanket migration requirement. Furthermore, GDPR Art. 32 implies using cryptography with consideration for the state of the art, but does not specify algorithms.
+Your PQC migration urgency is closely tied to how long data must stay confidential. If a CRQC arrives in 2030, any data that must remain confidential beyond 2030 is already at risk today. Without a structured 4-Tier classification model (Low, Medium, High, Critical), organizations face an impossible blanket migration requirement. Furthermore, GDPR Art. 32 implies using cryptography with consideration for the state of the art, but does not specify algorithms.
 
 ### What to remember from Data & Asset Sensitivity
 

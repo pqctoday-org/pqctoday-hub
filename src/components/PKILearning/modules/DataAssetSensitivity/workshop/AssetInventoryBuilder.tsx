@@ -12,6 +12,7 @@ import {
   DEFAULT_ASSETS,
   computeAssetHndlRiskYear,
   formatConfidentialityPeriod,
+  NO_THRESHOLD_YEAR_LABEL,
   CURRENT_YEAR,
   ESTIMATED_CRQC_YEAR,
   type DataAsset,
@@ -45,9 +46,12 @@ function SensitivityBadge({ tier }: { tier: SensitivityTier }) {
   )
 }
 
-function HndlIndicator({ riskYear }: { riskYear: number | null }) {
-  if (riskYear === null)
+function HndlIndicator({ asset, crqcYear }: { asset: DataAsset; crqcYear: number }) {
+  if (asset.confidentialityPeriod === 'not-applicable')
     return <span className="text-xs text-muted-foreground">Not applicable</span>
+  const riskYear = computeAssetHndlRiskYear(asset, crqcYear)
+  if (riskYear === null)
+    return <span className="text-xs text-status-error font-bold">{NO_THRESHOLD_YEAR_LABEL}</span>
   const isAtRisk = riskYear <= CURRENT_YEAR
   return (
     <span
@@ -389,7 +393,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
                         {formatConfidentialityPeriod(asset)}
                       </td>
                       <td className="py-3 pr-4">
-                        <HndlIndicator riskYear={computeAssetHndlRiskYear(asset, crqcYear)} />
+                        <HndlIndicator asset={asset} crqcYear={crqcYear} />
                       </td>
                       <td className="py-3 pr-4 text-muted-foreground text-xs">{asset.industry}</td>
                       <td className="py-3 pr-4 text-muted-foreground text-xs font-mono">
@@ -427,11 +431,12 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
             <span className="font-mono text-primary">{crqcYear}</span>) − required confidentiality
             lifetime. This tool uses the selected confidentiality period as that lifetime, falling
             back to the retention period when none is set; assets marked Not applicable are
-            excluded. Data captured in year <em>c</em> would still need confidentiality at the CRQC
-            year when <em>c</em> + lifetime ≥ CRQC year (sample: captured 2027 + 7 years = 2034).
-            Assets showing <span className="text-status-error font-bold">at risk</span> have a
-            threshold year that has already been reached, so data captured today with that lifetime
-            would be exposed if recorded while protected only by quantum-vulnerable key
+            excluded. An indefinite need has no threshold year: a captured copy stays exposed
+            whenever it was taken. Data captured in year <em>c</em> would still need confidentiality
+            at the CRQC year when <em>c</em> + lifetime ≥ CRQC year (sample: captured 2027 + 7 years
+            = 2034). Assets showing <span className="text-status-error font-bold">at risk</span>{' '}
+            have a threshold year that has already been reached, so data captured today with that
+            lifetime would be exposed if recorded while protected only by quantum-vulnerable key
             establishment. This tool does not collect when or whether any data was captured, so it
             cannot show that anything is already in an adversary&apos;s possession. Use the scenario
             slider above to explore how CRQC timing shifts the threshold.
@@ -445,7 +450,8 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
         <ul className="space-y-1 list-disc list-inside text-xs text-muted-foreground">
           <li>
             Assets with <strong>Critical</strong> sensitivity and <strong>25+ year</strong>{' '}
-            retention are your highest priority for PQC migration
+            retention are strong candidates to migrate first; Step 4 also weighs compliance and, for
+            data that must stay private, the HNDL window
           </li>
           <li>
             Key material (root CA keys, HSM-protected secrets) is often rated Critical; confirm it

@@ -64,7 +64,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
       id: 'root-ca-methodology',
       title: '3. Root CA Migration — Signing Trust',
       description:
-        'In Step 4, find the sample Root CA Signing Key and expand its scoring breakdown. The key signs certificates and the signing trust lasts for years. Inspect its retention and HNDL contributions, then open the Priority Map and record the replacement signature profile for the sample national security system.',
+        'In Step 4, find the sample Root CA Signing Key and expand its scoring breakdown. The key signs certificates and the signing trust lasts for years. Inspect its retention contribution and see why the HNDL part is left out, then open the Priority Map and record the replacement signature profile for the sample national security system.',
       badge: 'Methodology',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
