@@ -172,7 +172,7 @@ export const SYSTEM_PROFILES: readonly SystemProfile[] = [
     id: 'firmware-signer',
     name: '3. Embedded PQC Firmware Signer & Verifier',
     summary:
-      'Long-lived embedded devices running masked ML-KEM / ML-DSA firmware verification alongside an HSM build-signing root.',
+      'Long-lived embedded devices that verify ML-DSA firmware signatures and run masked ML-KEM decapsulation, alongside an HSM build-signing root.',
     recommendedOptionIds: [
       'hitl-review-patching',
       'formal-verification-bounds',
@@ -183,6 +183,6 @@ export const SYSTEM_PROFILES: readonly SystemProfile[] = [
       'open-weight-parity-planning',
     ],
     baselineRiskNote:
-      'Must pair non-exportable HSM signing roots with constant-time/masked target code evaluated beyond standard SP 800-140F baselines.',
+      'Must pair non-exportable HSM signing roots with target code whose secret-key operations are constant-time or masked and are evaluated beyond standard SP 800-140F baselines.',
   },
 ] as const

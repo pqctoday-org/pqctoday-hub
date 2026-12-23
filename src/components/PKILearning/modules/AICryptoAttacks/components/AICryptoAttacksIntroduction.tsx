@@ -53,7 +53,7 @@ const TAKEAWAY_ROWS = [
   {
     layer: '3. Side channels',
     delta:
-      'Profiled CNN/MLP deep learning defeats jitter and B2A leakage in masked software Kyber-768 under physical lab capture + profiling devices.',
+      'Profiled CNN/MLP deep learning defeats clock jitter (AES) and exploits Boolean-to-arithmetic (B2A) leakage in masked software Kyber-768 under physical lab capture + profiling devices.',
     maturity: 'Demonstrated (lab Cortex-M4 & smartcard)',
     impact: 'High evaluation impact for embedded software; requires physical or co-located access.',
     defence:
@@ -280,9 +280,10 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
             Classic protocol and implementation bug classes—nonce reuse, missing length/OID checks,
             weak RNG seeding, smart-contract validation errors, and padding oracles—remain the
             primary target surface. Bleichenbacher&rsquo;s 1998 attack illustrates why a 1-bit
-            oracle breaks PKCS #1 v1.5 decryption conceptually (and why FIPS 203 specifies
-            Fujisaki–Okamoto implicit rejection in ML-KEM decapsulation, which implementations still
-            have to make side-channel resistant); no query construction is taught here.
+            oracle breaks PKCS #1 v1.5 decryption conceptually (FIPS 203 guards ML-KEM decapsulation
+            against chosen ciphertexts with the Fujisaki–Okamoto transform and implicit rejection,
+            which implementations still have to make side-channel resistant); no query construction
+            is taught here.
           </p>
         </ReadingNote>
         <ClaimLine id="AI-3.4" chip="Conceptual Classical Baseline" />

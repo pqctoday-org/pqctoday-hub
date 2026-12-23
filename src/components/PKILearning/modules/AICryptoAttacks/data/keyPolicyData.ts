@@ -41,9 +41,9 @@ export const KEY_POLICY_TEMPLATES: readonly KeyPolicyTemplate[] = [
     },
     riskyFlags: ['ckaExtractable', 'ckaWrapWithTrusted', 'ckaWrapTemplateRestricted'],
     explanation:
-      'Setting CKA_EXTRACTABLE=true without CKA_WRAP_WITH_TRUSTED=true and a strict CKA_WRAP_TEMPLATE allows an authorised session with wrap access to wrap the key under an untrusted wrapping key (the classical attribute-policy flaw analysed by Tookan via formal model checking in AI-5.1; AI automating such API search remains hypothesised in AI-5.4).',
+      'Setting CKA_EXTRACTABLE=true without CKA_WRAP_WITH_TRUSTED=true allows an authorised session with wrap access to wrap the key under an untrusted wrapping key, and without a strict CKA_WRAP_TEMPLATE on a permitted wrapping key nothing limits which keys it may wrap (the classical attribute-policy flaw analysed by Tookan via formal model checking in AI-5.1; AI automating such API search remains hypothesised in AI-5.4).',
     remediation:
-      'Set CKA_EXTRACTABLE=false and CKA_SENSITIVE=true at key generation for signing keys, or enforce CKA_WRAP_WITH_TRUSTED=true plus immutable CKA_WRAP_TEMPLATE constraints.',
+      'Set CKA_EXTRACTABLE=false and CKA_SENSITIVE=true at key generation for signing keys, or enforce CKA_WRAP_WITH_TRUSTED=true plus immutable CKA_WRAP_TEMPLATE constraints on the permitted wrapping keys.',
     claimIds: ['AI-5.1', 'AI-5.2', 'AI-5.4'],
   },
   {

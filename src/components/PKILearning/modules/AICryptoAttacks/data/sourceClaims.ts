@@ -395,7 +395,7 @@ export const SOURCE_CLAIMS = {
   'AI-2.5': {
     id: 'AI-2.5',
     recordType: 'PRIMARY',
-    text: 'Google Cloud Threat Horizons H1 2026 headlines "attempted AI-assisted living-off-the-land (LOTL)" with LLMs automating credential harvesting (p. 5), while pp. 25–26 detail that QUIETVAULT malware prompted an endpoint LLM tool "to attempt to perform enumeration" of *.log, *.conf, *.env, and *.bak paths to /tmp/inventory.txt before QUIETVAULT stole a GitHub PAT and UNC6426 pivoted via OIDC in under 72 hours.',
+    text: 'Google Cloud Threat Horizons H1 2026 headlines "attempted AI-assisted living-off-the-land (LOTL)" with LLMs automating credential harvesting (p. 5), while pp. 25–26 detail that QUIETVAULT malware prompted an endpoint LLM tool "to attempt to perform enumeration" of *.log, *.conf, *.env, and *.bak paths to /tmp/inventory.txt; QUIETVAULT also stole a GitHub PAT, and UNC6426 pivoted via OIDC in under 72 hours.',
     sourceId: 'Cloud-Threat-Horizons-Report-H1-2026',
     edition: 'Google Cloud Threat Horizons Report H1 2026',
     locator: 'p. 5 Executive Summary; pp. 25–26 Phase 2–5 (QUIETVAULT / UNC6426)',
@@ -451,7 +451,7 @@ export const SOURCE_CLAIMS = {
   'AI-2.6b': {
     id: 'AI-2.6b',
     recordType: 'PRIMARY',
-    text: 'Perry et al. (CCS ’23, arXiv:2211.03622) ran a controlled user study (47 participants: 33 using OpenAI code-davinci-002, 14 in the control group): AI-assisted participants wrote significantly less secure symmetric encryption code (Q1, p = 0.017, e.g. missing AES-EAX tags and trivial ciphers) and only 3% wrote secure ECDSA signing solutions vs 21% in the control group (Q2, p = 0.039); within the AI-assisted group, 48% of participants made randomness mistakes that originated from the AI versus 15% whose randomness mistakes did not. Both studies predate FIPS 203–205.',
+    text: 'Perry et al. (CCS ’23, arXiv:2211.03622) ran a controlled user study (47 participants: 33 using OpenAI code-davinci-002, 14 in the control group): AI-assisted participants wrote significantly less secure symmetric encryption code (Q1, p = 0.017, e.g. missing AES-EAX tags and trivial ciphers) and only 3% wrote secure ECDSA signing solutions vs 21% in the control group (Q2, p = 0.039); within the AI-assisted group, on the ECDSA signing task (Q2), 48% of participants made randomness mistakes that originated from the AI versus 15% whose randomness mistakes did not. Both studies predate FIPS 203–205.',
     sourceId: 'Do-Users-Write-More-Insecure-Code-with-AI-Assistants',
     edition: 'ACM CCS 2023 / arXiv:2211.03622, 18 December 2023',
     locator: 'p.1 Abstract; p.5 §4.1 (Q1); p.6 §4.2 Table 4b; p.16 Table 8',
@@ -606,7 +606,7 @@ export const SOURCE_CLAIMS = {
   'AI-3.3': {
     id: 'AI-3.3',
     recordType: 'PRIMARY',
-    text: 'Generic AI vulnerability discovery programs demonstrate real bug finding with caveats: Project Zero’s Big Sleep (Gemini 1.5 Pro) found one pre-release SQLite underflow while noting a target-specific fuzzer is likely at least as effective; DARPA AIxCC Finals systems found 54/63 synthetic bugs (43 patched) and 18 real bugs (~$152/task); OSS-Fuzz LLM harness generation found 26 bugs including OpenSSL CVE-2024-9143 across 272 C/C++ projects. Transfer to PQC implementations is ANALYSIS.',
+    text: 'Generic AI vulnerability discovery programs demonstrate real bug finding with caveats: Project Zero’s Big Sleep (Gemini 1.5 Pro) found one pre-release SQLite underflow while noting a target-specific fuzzer is likely at least as effective; DARPA AIxCC Finals systems found 54/63 synthetic bugs (43 patched) and 18 real bugs (~$152/task); OSS-Fuzz LLM harness generation gained coverage in 272 C/C++ projects and found 26 new vulnerabilities, including OpenSSL CVE-2024-9143. Transfer to PQC implementations is ANALYSIS.',
     sourceId: 'From-Naptime-to-Big-Sleep-Using-Large-Language-Models-To-Cat',
     extraSourceIds: [
       'DARPA-AI-Cyber-Challenge-AIxCC-Final-Competition-Winners',
@@ -634,7 +634,7 @@ export const SOURCE_CLAIMS = {
       'curated seed commits (Big Sleep); 2-year CRS engineering (AIxCC); fuzz infra (OSS-Fuzz)',
     costAndAttempts: '~$152/task in AIxCC Finals ($350k LLM credits per provider)',
     successRate:
-      '86% synthetic discovery / 68% synthetic patch (AIxCC Finals); 272 C/C++ projects expanded',
+      '86% synthetic discovery / 68% synthetic patch (AIxCC Finals); coverage gained in 272 C/C++ projects',
     targetAndVersion:
       'SQLite HEAD; 54M LOC C/Java challenges; 272 C/C++ OSS-Fuzz projects incl. OpenSSL',
     scopeLevel: 'full',

@@ -118,7 +118,7 @@ export const CLAIM_SORTER_ITEMS: readonly ClaimSortItem[] = [
   {
     id: 'sort-quietvault',
     statement:
-      'In Cloud Threat Horizons H1 2026, QUIETVAULT malware prompted an on-endpoint LLM to attempt filesystem enumeration for *.env/*.conf/*.log files before stealing a GitHub PAT.',
+      'In Cloud Threat Horizons H1 2026, QUIETVAULT malware prompted an on-endpoint LLM to attempt filesystem enumeration for *.env/*.conf/*.log files, and also stole a GitHub PAT.',
     expectedMaturity: 'reported',
     expectedTargetScope: 'full',
     claimId: 'AI-2.5',
