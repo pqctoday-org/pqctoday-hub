@@ -136,6 +136,8 @@ async function load(): Promise<Loaded> {
     needs as HubNeed[],
     needVectors as NeedVectorData
   )
+  // read while the Assistant opens, so the first question does not wait for it
+  hub.questions()
   const answerer = new GuardedAnswerer(dataFile, catalogue, model, patternFile, statements, {})
   const spec = dataFile as unknown as {
     roles: { roles: Record<string, unknown> }
@@ -359,7 +361,7 @@ function withSources(
       .slice(0, CHECKS)
     const keepNamedCount =
       shown.length >= SHOWN &&
-      (shown.every((r) => namedTagSet.has(r.tag)) ||
+      (led.every((r) => namedTagSet.has(r.tag)) ||
         shown.some((r) => r.type === 'patent' || r.tag.startsWith('PAT:')))
         ? SHOWN + said.length
         : 2 + said.length
@@ -539,7 +541,9 @@ export async function answerOnThisThread(
   if (linkHit?.field === 'linked_products' && productListHit)
     linkHit.deepLink = productListHit.deepLink
   const listHit = linkHit ?? productListHit
-  const specialHit = worldHit ?? cveHit ?? certMipHit ?? listHit
+  // a question the Hub offered itself, or one asked in the same words: the answer stored with it
+  const storedHit = keepDirectNameCard ? null : loaded.hub.questions().answerTo(question)
+  const specialHit = storedHit ? null : (worldHit ?? cveHit ?? certMipHit ?? listHit)
 
   const REVISION_QUERY_RE =
     /\b(?:what\s+changed\s+in|changelog|release\s+notes?|version\s+4\.\d+|v?4\.\d{3})\b/i
@@ -547,10 +551,22 @@ export async function answerOnThisThread(
     /\b(?:known[- ]answer|kats?|acvp|pqc|post-quantum|quantum|ml-kem|ml-dsa|slh-dsa|fn-dsa|kyber|dilithium|sphincs|falcon|hqc|mceliece|sike|frodo|bike|lms|xmss|sntrup\w*|mlkem\w*|rsa|ecc|ecdsa|ecdh|ed25519|x25519|diffie-hellman|aes|sha-\d+|sha3|tls|ssh|openssh|ipsec|ikev2|wireguard|jwt|x\.?509|pki|certificates?|signatures?|ciphertexts?|encrypt\w*|decrypt\w*|cryptograph\w*|cbom|hsms?|tpm|kms|fips|cnsa|nist|anssi|bsi|dora|nis2|clienthello|middlebox\w*|mtu|lattice\w*|lwe|mlwe|qkd|qrng|shor|grover|hndl|hashes|hashing|esv|eucc|cspn|cmvp|mip|iut|cve-\d{4}-\d+)\b/i
   // what the lessons say to this question in their own sentences
   const lesson = specialHit || notStatable(question) ? null : loaded.hub.lessonAnswer(question)
+  // the closest questions the Hub can answer: offered with an answer, and instead of one
+  // (when a record was last checked is the Hub's own upkeep, not something its statements tell)
+  const asksUpkeep = /\blast\s+(?:verified|updated|reviewed|checked|refreshed)\b/i.test(question)
+  const options =
+    asksUpkeep && !had.length
+      ? []
+      : loaded.hub
+          .questions()
+          .closest(question)
+          // where the engine found nothing, only a clearly close question shows that the Hub covers the subject
+          .filter((o) => had.length > 0 || o.score >= ALONE_MIN)
   // Decline non-crypto out-of-scope or Hub-revision-log questions whenever the core engine and specialised readers returned zero matches!
   if (
     !had.length &&
     !specialHit &&
+    !storedHit &&
     (REVISION_QUERY_RE.test(question) ||
       !(
         CRYPTO_QUERY_RE.test(question) ||
@@ -655,7 +671,16 @@ export async function answerOnThisThread(
           value: `“${lesson.answer.asked}”\n${lesson.answer.value}`,
         }
       : null
-  const found = taught ?? chosen
+  const found = storedHit
+    ? {
+        reader: 'stored' as const,
+        id: storedHit.id,
+        field: 'stored_question',
+        value: storedHit.answer,
+      }
+    : (taught ?? chosen)
+  // the question whose answer is already shown is not offered again
+  const offered = options.filter((o) => !found || !found.value.includes(o.answer))
   // a withdrawn text is still listed, as what its record says and not as the answer
   const withdrawn = candidate && !chosen && !unstatable ? candidate : null
   const olderFits =
@@ -663,8 +688,6 @@ export async function answerOnThisThread(
     (!raw.direct ||
       !LOOSE.has(String(raw.direct.field ?? '')) ||
       fits(String(raw.direct.value), String(raw.direct.tag)))
-  // when a record was last checked is the Hub's own upkeep, not something its statements tell
-  const asksUpkeep = /\blast\s+(?:verified|updated|reviewed|checked|refreshed)\b/i.test(question)
   const closest =
     unstatable || (asksUpkeep && !had.length) ? [] : loaded.hub.closestStatements(question, 5)
   const near = closest.filter((x) => x.score >= STATEMENT_MIN)
@@ -705,6 +728,9 @@ export async function answerOnThisThread(
       checkRows.push(row)
     }
     for (const x of lesson?.near ?? []) if (x.id !== found?.id) say(x.id, `“${x.asked}” ${x.value}`)
+    // where a close question is answered is a resource for this one too
+    for (const o of options.slice(0, 3))
+      if (o.id !== found?.id) say(o.id, `“${o.question}” ${readable(o.answer)}`)
     for (const st of statements) say(st.id, `${st.summary ? UNCHECKED : ''}${st.text}`)
     if (withdrawn) say(withdrawn.id, readable(withdrawn.value))
   }
@@ -890,6 +916,9 @@ export async function answerOnThisThread(
       listHit?.deepLink ?? ''
     ),
     ...(namedTags.length ? { namedTags } : {}),
+    ...(offered.length
+      ? { questions: offered.map((o) => ({ question: o.question, tag: o.id })) }
+      : {}),
   }
 
   if (intent === 'name' && (!suppressNameCard || !found)) {
@@ -967,7 +996,7 @@ export async function answerOnThisThread(
   if (
     read !== null &&
     !LOOSE.has(read) &&
-    !(found && (TABLES.has(found.reader) || found.reader === 'special'))
+    !(found && (TABLES.has(found.reader) || ['special', 'stored'].includes(found.reader)))
   )
     return older()
   const label = found ? loaded.labelOf(found.id) : null

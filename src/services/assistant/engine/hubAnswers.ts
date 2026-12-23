@@ -5,6 +5,7 @@ import type { AssistantComparison } from '../contract'
 import { actOf, clean, Folder, lead, sentences, substance, type Act } from './hubText'
 import { HybridNeedMatcher, type NeedVectorData } from './needMatcher'
 import { LessonAnswers, type LessonAnswer } from './lessonAnswerReader'
+import { asQuestion, QuestionOptions, type StoredQuestion } from './questionOptions'
 import { Statements, type Statement } from './statementReader'
 
 /**
@@ -145,6 +146,7 @@ export class HubAnswers {
 
   private statements: Statements | null = null
   private lessons: LessonAnswers | null = null
+  private options: QuestionOptions | null = null
   private readonly text: KnowledgeTextFile
 
   constructor(
@@ -699,6 +701,37 @@ export class HubAnswers {
       out.set(x.u.id, { id: x.u.id, extract: x.u.kind === 'text' ? lead(body, 260) : `${x.u.title} ${body}` })
     }
     return [...out.values()]
+  }
+  /** The questions the Hub holds an answer to: of the lessons, the FAQ page and the known topics. */
+  private storedQuestions(): StoredQuestion[] {
+    const out: StoredQuestion[] = []
+    for (const [id, e] of Object.entries(this.text.entries ?? {}))
+      if (this.byId.has(id))
+        for (const a of e.answers ?? [])
+          out.push({
+            id,
+            question: a.question,
+            answer: `${a.status ? `${a.status}: ` : ''}${a.quote.join(a.quote.length > 2 ? '\n' : ' ')}`,
+          })
+    for (const kind of ['faq', 'qa'] as const)
+      for (const u of this.units)
+        // an exercise ("Discuss ...") is not a question
+        if (u.kind === kind && /\?\s*$/.test(u.title)) out.push({ id: u.id, question: u.title, answer: lead(substance(u.body), 900) })
+    for (const need of this.needs) {
+      const a = need.answerable ? this.fromNeed({ need, score: 1 }, need.need) : null
+      if (a) out.push({ id: a.id, question: asQuestion(need.need, need.ask), answer: a.value })
+    }
+    return out
+  }
+  /** The closest questions the Hub can answer; read at the first question. */
+  questions(): QuestionOptions {
+    return (this.options ??= new QuestionOptions(
+      this.storedQuestions(),
+      (id) => `${this.byId.get(id.split('/')[0])?.label ?? ''} ${this.byId.get(id)?.label ?? ''}`,
+      this.folder,
+      (t) => this.idf(t),
+      (text) => this.hybrid?.meaning(text) ?? null
+    ))
   }
   /** What the lessons say to this question in their own sentences; read at the first question that needs them. */
   lessonAnswer(question: string): { answer: LessonAnswer | null; near: LessonAnswer[] } {

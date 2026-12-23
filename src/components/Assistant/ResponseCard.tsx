@@ -20,6 +20,7 @@ import {
   NotHeldBlock,
   PassageBlock,
   QuestionBlock,
+  QuestionOptionsBlock,
   SaveAnswerBlock,
   SourceLineBlock,
 } from './AssistantAnswerView'
@@ -59,6 +60,8 @@ export interface ResponseCardProps {
   onAskStandalone?: () => void
   /** Send a grounded 1-click follow-up question from the answer card's follow-up chips. */
   onAskFollowUp?: (question: string) => void
+  /** Ask one of the offered questions, by itself: it was written to stand alone. */
+  onAskOption?: (question: string) => void
   /** Open a Hub page the card links to by address (the source line), the way `onAction` opens a row's page. */
   onOpenLink?: (link: string, title: string) => void
 }
@@ -122,6 +125,7 @@ export function ResponseCard({
   onArchive,
   onAskStandalone,
   onAskFollowUp,
+  onAskOption,
   onOpenLink,
 }: ResponseCardProps) {
   const id = useId()
@@ -343,6 +347,7 @@ export function ResponseCard({
   const settled = settleNav(resources.tabs, nav)
   const link = sourceLinkOf(answer)
   const shown = p.state !== 'not-held' && !p.held
+  const offered = answer.state === 'not-held' ? [] : (answer.questions ?? [])
   const style = {
     // Full height where the drawer has room for it, less on a short screen or beside an objective, so the whole card still fits.
     '--assistant-step-h': sheet
@@ -406,6 +411,13 @@ export function ResponseCard({
             </p>
           )}
           {header}
+          {shown && onAskOption && offered.length > 0 && (
+            <QuestionOptionsBlock
+              questions={offered}
+              beside={Boolean(p.direct)}
+              onAsk={onAskOption}
+            />
+          )}
           {shown && (
             <div className="space-y-1.5 border-t border-border pt-2">
               {p.source && <Eyebrow as="p">{COPY.fromTheHub}</Eyebrow>}

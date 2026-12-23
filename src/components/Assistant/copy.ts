@@ -92,6 +92,8 @@ export const COPY = {
   openSource: 'Open source',
   opensInNewTab: ' (opens in a new tab)',
   suggestedShort: 'Suggested',
+  questionsAnswerable: 'Questions I can answer',
+  questionsRelated: 'Related questions I can answer',
   resourcesIntro: 'Hub resources in this answer',
   answerReady: (n: number) => `Answer ready, ${n} ${n === 1 ? 'resource' : 'resources'}`,
   bookmarksTitle: 'Bookmarks',

@@ -6,6 +6,7 @@ import { Chip, Eyebrow, StickerCard, StoryButton } from '@/components/storybook'
 import type {
   AssistantComparison,
   AssistantDirect,
+  AssistantQuestionOption,
   AssistantRow,
   AssistantSteps,
 } from '@/services/assistant/contract'
@@ -421,6 +422,38 @@ export function NameChoicesBlock({
         </li>
       ))}
     </ul>
+  )
+}
+
+/** The closest questions the Hub can answer: up to five without a direct answer, three beside one. A press asks it. */
+export function QuestionOptionsBlock({
+  questions,
+  beside,
+  onAsk,
+}: {
+  questions: readonly AssistantQuestionOption[]
+  /** True when a direct answer is shown above. */
+  beside: boolean
+  onAsk: (question: string) => void
+}) {
+  const heading = beside ? COPY.questionsRelated : COPY.questionsAnswerable
+  return (
+    <div className="space-y-1" data-testid="question-options">
+      <Eyebrow as="p">{heading}</Eyebrow>
+      <ul className="divide-y divide-border" aria-label={heading}>
+        {questions.slice(0, beside ? 3 : 5).map((q) => (
+          <li key={q.question}>
+            <StoryButton
+              variant="quiet"
+              className="h-auto min-h-[36px] w-full justify-start whitespace-normal px-0 py-1.5 text-left"
+              onClick={() => onAsk(q.question)}
+            >
+              {q.question}
+            </StoryButton>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

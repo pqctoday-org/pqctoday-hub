@@ -399,6 +399,24 @@ describe('lessons under their own name, plain matches, and questions nothing is 
     }
   })
 
+  it('offers close questions that each lead to an answer, and never the one already shown', async () => {
+    for (const q of [
+      'how do hybrid certificates work',
+      'what is a protection profile',
+      'fips 140-3 validation time',
+    ]) {
+      const a = held(await answer(q))
+      if (a.state === 'not-held') throw new Error(q)
+      expect(a.questions?.length, q).toBeGreaterThan(0)
+      for (const o of a.questions ?? []) {
+        const next = held(await answer(o.question))
+        expect(next.state, o.question).toBe('direct')
+        if (a.state === 'direct' && next.state === 'direct')
+          expect(a.direct.value).not.toContain(next.direct.value)
+      }
+    }
+  })
+
   it('reads a quiz request, a "by what year" question and a "do I need to worry" question for what they ask', async () => {
     const read = async (q: string) => held(await answer(q)).intent
     expect(await read('quiz on tls')).toBe('learning')
