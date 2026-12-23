@@ -15,6 +15,7 @@ const FORCE_LABELS: Record<(typeof SOURCE_CLAIMS)[SourceClaimId]['force'], strin
   'binding-statute': 'Binding Statute / Rule',
   'binding-rts': 'Binding Technical Standard (RTS)',
   'supervisory-guidance': 'Supervisory Guidance',
+  'staff-advisory': 'Staff Advisory (Not a Rule)',
   'accounting-context': 'Accounting Context (Not Key Control)',
   'permissibility-context': 'Permissibility Context (Not Key Control)',
   'international-policy': 'International Policy Recommendation',

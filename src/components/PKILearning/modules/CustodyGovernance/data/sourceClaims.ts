@@ -20,6 +20,7 @@ export interface SourceClaim {
     | 'binding-statute'
     | 'binding-rts'
     | 'supervisory-guidance'
+    | 'staff-advisory'
     | 'accounting-context'
     | 'permissibility-context'
     | 'international-policy'
@@ -101,10 +102,10 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.6': {
     id: 'DA-18.6',
-    text: 'MAS Technology Risk Management Guidelines set supervisory expectations for Singapore financial institutions on cryptographic key management lifecycle controls, dual control / split knowledge for sensitive key operations, access controls, logging, and resilience testing.',
+    text: 'MAS Technology Risk Management Guidelines set supervisory expectations for Singapore financial institutions on cryptographic key management lifecycle controls, on “never alone”, segregation of duties and least privilege for staff access, and on logging and resilience testing.',
     sourceId: 'MAS-CIRCULAR-IT-RISK',
     edition: 'MAS Technology Risk Management Guidelines (January 2021)',
-    locator: 'Section 10 (Cryptography) & Section 9 (Access Control)',
+    locator: 'Section 10 (Cryptography) & §9.1.1 (Access Control)',
     force: 'supervisory-guidance',
   },
   'DA-18.7': {
@@ -117,7 +118,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.7b': {
     id: 'DA-18.7b',
-    text: 'NYDFS 23 NYCRR § 200.9 (BitLicense) requires licensees to hold virtual currency of the same type and amount owed to customers, maintain a surety bond or trust account for customer protection, and prohibits selling, transferring, assigning, lending, hypothecating, or pledging customer assets except at the customer’s direction.',
+    text: 'NYDFS 23 NYCRR § 200.9 (BitLicense) requires licensees to hold virtual currency of the same type and amount owed to customers, maintain a surety bond or trust account for customer protection, and prohibits selling, transferring, assigning, lending, hypothecating, pledging, or otherwise using or encumbering customer assets, except to sell, transfer or assign them at the customer’s direction.',
     sourceId: 'NY-DFS-23-NYCRR-Part-200-9',
     edition: 'N.Y. Comp. Codes R. & Regs. Tit. 23 § 200.9 (BitLicense)',
     locator: '§200.9(a)–(c)',
@@ -125,7 +126,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.7c': {
     id: 'DA-18.7c',
-    text: 'MAS Guidelines PS-G03 (19 September 2024) set supervisory guidance for Digital Payment Token (DPT) service providers on customer-asset segregation in statutory trusts, private-key storage expectations (including cold-storage practices), periodic reconciliations, and operational controls — issued as guidelines alongside the binding Payment Services Regulations.',
+    text: 'MAS Guidelines PS-G03 (19 September 2024) set supervisory guidance for Digital Payment Token (DPT) service providers on customer-asset segregation in statutory trusts, private-key storage expectations (at least 90% of customers’ assets “should” be in cold wallets), periodic reconciliations, and operational controls — issued as guidelines alongside the binding Payment Services Regulations.',
     sourceId: 'MAS-PS-G03-Consumer-Protection-DPT',
     edition: 'MAS Guidelines PS-G03 (19 September 2024)',
     locator: 'Safeguarding, private-key storage & reconciliation guidance',
@@ -133,7 +134,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.7d': {
     id: 'DA-18.7d',
-    text: 'Hong Kong SFC Circular 25EC44 (15 August 2025) sets expected minimum custody standards for licensed VATP operators, addressing senior-management accountability, cold-wallet isolation and infrastructure controls, HSM/key-management governance, transaction verification, monitoring/alerting (cross-referenced to Module A2 §5h), and third-party/supply-chain threats.',
+    text: 'Hong Kong SFC Circular 25EC44 (15 August 2025) sets minimum custody standards that licensed VATP operators must meet, effective immediately, addressing senior-management accountability, cold-wallet isolation and infrastructure controls, HSM/key-management governance, transaction verification, monitoring/alerting (cross-referenced to Module A2 §5h), and third-party/supply-chain threats.',
     sourceId: 'SFC-Circular-25EC44-Custody-Virtual-Assets',
     edition: 'Hong Kong SFC Circular 25EC44 (15 August 2025)',
     locator: 'Minimum custody standards for licensed VATPs',
@@ -158,15 +159,15 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.8c': {
     id: 'DA-18.8c',
-    text: 'EBA Final Report EBA/GL/2025/02 amends the EBA Guidelines on ICT and Security Risk Management (EBA/GL/2019/04) for payment service providers to align supervisory expectations with DORA application.',
+    text: 'EBA Final Report EBA/GL/2025/02 repealed most of the EBA Guidelines on ICT and Security Risk Management (EBA/GL/2019/04), because DORA now covers that ground. What remains concerns how certain payment service providers manage their relationship with payment service users, not crypto custody.',
     sourceId: 'EBA-GL-ICT-Security-Risk-Management',
     edition: 'EBA Final Report EBA/GL/2025/02 (2025)',
-    locator: 'Alignment of PSP ICT & security guidelines with DORA',
+    locator: 'Scope reduced to Guideline 3.8; other parts repealed',
     force: 'supervisory-guidance',
   },
   'DA-18.9a': {
     id: 'DA-18.9a',
-    text: 'SEC Staff Accounting Bulletin No. 121 previously expressed staff views on recognizing a balance-sheet safeguarding liability for held crypto-assets, and was rescinded on 23 January 2025 by SAB 122; it was an accounting-reporting bulletin, not a cryptographic key-management rule.',
+    text: 'SEC Staff Accounting Bulletin No. 121 previously expressed SEC staff views, for SEC reporting companies, on recognizing a balance-sheet safeguarding liability for held crypto-assets, and was rescinded on 23 January 2025 by SAB 122; it was an accounting-reporting bulletin, not a cryptographic key-management rule.',
     sourceId: 'SEC-SAB-121',
     edition: 'SEC Staff Accounting Bulletin No. 121 (rescinded 23 January 2025)',
     locator: 'Topic 5.FF (rescinded)',
@@ -174,7 +175,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.9b': {
     id: 'DA-18.9b',
-    text: 'SEC Staff Accounting Bulletin No. 122 rescinds Topic 5.FF (SAB 121) and directs entities with crypto-asset safeguarding obligations to evaluate loss-contingency recognition under FASB ASC 450-20 or IAS 37 — an accounting framework rather than a custody key-management control specification.',
+    text: 'SEC Staff Accounting Bulletin No. 122 rescinds Topic 5.FF (SAB 121) and directs SEC reporting companies with crypto-asset safeguarding obligations to evaluate loss-contingency recognition under FASB ASC 450-20 or IAS 37 — an accounting framework rather than a custody key-management control specification.',
     sourceId: 'SEC-SAB-122',
     edition: 'SEC Staff Accounting Bulletin No. 122 (23 January 2025)',
     locator: 'Rescission of Topic 5.FF & ASC 450-20 / IAS 37 reference',
@@ -206,7 +207,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.10b': {
     id: 'DA-18.10b',
-    text: 'Japan’s Cabinet Office Order on Cryptoasset Exchange Service Providers (Order No. 7 of 2017, as amended) details cold-wallet segregation methods (offline management) for customer crypto-assets, requires matching proprietary crypto-assets held in cold storage for any customer assets kept in hot wallets to satisfy immediate transfer needs, and mandates external audit of segregated management.',
+    text: 'Japan’s Cabinet Office Order on Cryptoasset Exchange Service Providers (Order No. 7 of 2017, as amended) details cold-wallet segregation methods (offline management) for customer crypto-assets, limits customer assets managed any other way to the minimum needed and at most 5% (by yen value), requires matching proprietary crypto-assets held in cold storage for that portion (under Payment Services Act Art. 63-11-2), and mandates external audit of segregated management.',
     sourceId: 'Japan-Cabinet-Office-Order-Cryptoasset',
     edition: 'Japan Cabinet Office Order No. 7 of 2017 (English translation as amended 2021)',
     locator: 'Cold-wallet management, hot-wallet matching & audit provisions',
@@ -264,7 +265,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.17': {
     id: 'DA-18.17',
-    text: 'Singapore Payment Services Regulations 2019 (binding subsidiary legislation) set statutory "must" obligations for DPT service providers on safeguarding customer assets in statutory trust accounts (Regs. 18B–18C) and on security of DPT instruments, operational controls, and segregation of duties (Reg. 18G), distinct from the non-binding guidance in MAS PS-G03.',
+    text: 'Singapore Payment Services Regulations 2019 (binding subsidiary legislation) set statutory "must" obligations for DPT service providers on safeguarding customer assets in statutory trust accounts (Regs. 18B–18C) and on the integrity and security of the means used to safeguard DPT instruments, and segregation of duties between safeguarding and business interests (Reg. 18G), distinct from the non-binding guidance in MAS PS-G03.',
     sourceId: 'Singapore-Payment-Services-Regulations-2019',
     edition: 'Singapore Payment Services Regulations 2019 (as amended for DPT safeguarding)',
     locator: 'Regs. 18B–18C (safeguarding) & Reg. 18G (security & segregation of duties)',
@@ -296,7 +297,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-19.4a': {
     id: 'DA-19.4a',
-    text: 'Aon’s Financial Services Group brief (2025, market-practice broker commentary) reviews the February 2025 Bybit multisignature cold-wallet breach and notes that Cyber, Tech E&O, Hot and Cold Wallet Crime and Cold Storage Specie policies can help organizations improve their risk controls during underwriting — reflecting broker-reported underwriting questions rather than regulatory mandates.',
+    text: 'Aon’s Financial Services Group brief (2025, market-practice broker commentary) reviews the February 2025 Bybit multisignature cold-wallet breach and notes that Cyber, Tech E&O, Hot and Cold Wallet Crime and Cold Storage Specie policies can help organizations improve their risk controls during underwriting — broker commentary, not a regulatory mandate.',
     sourceId: 'Aon-Recent-Digital-Asset-Breach-2024',
     edition: 'Aon Financial Services Group Brief (2025, broker document)',
     locator: 'Crime & specie underwriting considerations',
@@ -336,18 +337,18 @@ export const SOURCE_CLAIMS = {
   },
   'DA-19.6': {
     id: 'DA-19.6',
-    text: 'The PCAOB Office of the Investor Advocate advisory (8 March 2023) warns that third-party Proof-of-Reserve (PoR) reports are not audits, lack uniform standards, and may omit complete liabilities, legal ownership rights, borrowed or encumbered assets, and whether the custodian retains control after the snapshot timestamp.',
+    text: 'A PCAOB staff advisory from the Office of the Investor Advocate (8 March 2023; not a rule of the Board) warns that third-party Proof-of-Reserve (PoR) reports are not audits, lack uniform standards, and may omit complete liabilities, legal ownership rights, borrowed or encumbered assets, and whether the custodian retains control after the snapshot timestamp.',
     sourceId: 'PCAOB-Investor-Advisory-Proof-of-Reserve-2023',
     edition: 'PCAOB Investor Advisory (8 March 2023)',
     locator: 'Proof-of-Reserve limitations vs financial statement audits',
-    force: 'supervisory-guidance',
+    force: 'staff-advisory',
   },
   'DA-19.6b': {
     id: 'DA-19.6b',
-    text: 'Dagher et al. ("Provisions", ACM CCS 2015 / IACR ePrint 2015/1008) formalize one privacy-preserving proof-of-solvency construction combining cryptographic asset proofs and liability commitments (such as Merkle-tree or Pedersen-commitment schemes), while noting that cryptographic proofs alone cannot prevent off-ledger liabilities or collusion outside the protocol.',
+    text: 'Dagher et al. ("Provisions", ACM CCS 2015 / IACR ePrint 2015/1008) present one privacy-preserving proof of solvency: an exchange shows it controls enough reserves to cover customer balances without disclosing its addresses, its totals or information about customers.',
     sourceId: 'IACR-ePrint-2015-1008-Provisions',
     edition: 'Dagher et al., IACR ePrint 2015/1008 (ACM CCS 2015)',
-    locator: '§1 Introduction & Security Model',
+    locator: 'Abstract',
     force: 'technical-research',
   },
   'DA-19.8': {
@@ -407,7 +408,7 @@ export const ANALYSIS_CLAIMS = {
   'DA-18.14': {
     id: 'DA-18.14',
     kind: 'NEGATIVE',
-    text: 'Across the held custody regulations and standards (DA-18.1 through DA-18.13 and DA-18.17), texts are largely algorithm-neutral — they rarely mandate specific curves, MPC versus HSM, or post-quantum migration — but several are NOT architecture-neutral: explicit cold-storage shares (SFC §10.6, Japan Cabinet Office Order), wallet segregation / statutory trusts (MiCA Art. 75, NYDFS §200.9 & Sept 2025 guidance, Singapore PSR Regs. 18B–18C, Swiss DEBA Art. 242a), and SFC Circular 25EC44 cold-wallet isolation expectations constrain custody architecture.',
+    text: 'Across the held custody regulations and standards (DA-18.1 through DA-18.13 and DA-18.17), texts are largely algorithm-neutral — they rarely mandate specific curves, MPC versus HSM, or post-quantum migration — but several are NOT architecture-neutral: explicit cold-storage shares (SFC §10.6: 98% “should”; Singapore PS-G03 §3.4.4: at least 90% “should”; Japan Cabinet Office Order: at most 5% managed otherwise, binding), wallet segregation / statutory trusts (MiCA Art. 75, NYDFS §200.9 & Sept 2025 guidance, Singapore PSR Regs. 18B–18C, Swiss DEBA Art. 242a), and SFC Circular 25EC44 cold-wallet requirements (air-gapped key generation and safeguarding, and no smart contracts on public blockchains in cold wallet implementations) constrain custody architecture.',
     premiseIds: [
       'DA-18.1',
       'DA-18.2b',

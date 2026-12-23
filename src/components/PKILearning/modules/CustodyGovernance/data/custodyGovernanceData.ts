@@ -5,7 +5,7 @@
  * - Built-in custody design presets for Workshop W11 (standalone from Module A1 W4)
  * - 12 custody control rows mapped across 8 jurisdiction/baseline profiles
  * - Separate US Federal Context Band (SEC SAB 121/122, OCC Letters 1170/1184)
- * - Market-practice Insurer Asks & Auditor Tests columns (not mandates)
+ * - Market-practice Insurer Asks and example Auditor Tests columns (not mandates)
  * - Assurance regimes comparison (SOC 1/ISAE 3402, SOC 2, ISAE 3000 (Revised), CCSS, PoR)
  */
 import type { AnalysisClaimId, SourceClaimId } from './sourceClaims'
@@ -34,7 +34,7 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
     strongPattern:
       'Policy rules (spend limits, allowlists, quorum thresholds) are evaluated inside the signing boundary (HSM firmware/enclave/co-signer) before producing a signature.',
     acceptableAlternatives:
-      'Enough indispensable threshold or multisig signers independently enforce the policy, or an on-chain verifier contract enforces it.',
+      'Enough indispensable threshold or multisig signers independently enforce the policy, or an on-chain verifier contract enforces it. Not everywhere: Hong Kong’s SFC says cold wallet implementations of licensed platforms should not include smart contracts on public blockchains.',
     residualRisk:
       'A host application or API broker sitting in front of a policy-free signer is bypassable if the host, container, or API credential is compromised.',
     g1Check:
@@ -70,7 +70,7 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
     strongPattern:
       'Policy changes require the same or a higher quorum than spending, enforced inside the signing boundary with a mandatory time delay and out-of-band governance alerts.',
     acceptableAlternatives:
-      'On-chain timelocked governance with independent guardian veto for smart-account policy updates.',
+      'On-chain timelocked governance with independent guardian veto for smart-account policy updates (not for the cold wallets of Hong Kong SFC-licensed platforms).',
     residualRisk:
       'A single admin console user, vendor support role, or unmonitored upgrade key can silently weaken rules before initiating a transfer.',
     g1Check:
@@ -307,7 +307,12 @@ export interface RegulatoryCell {
   notStated?: boolean
   claimId?: SourceClaimId
   citation?: string
-  bindingVerb?: 'shall / binding' | 'should / guidance' | 'policy / voluntary' | 'not stated'
+  bindingVerb?:
+    | 'shall / binding'
+    | 'must / SFC minimum standard'
+    | 'should / guidance'
+    | 'policy / voluntary'
+    | 'not stated'
   text: string
 }
 
@@ -379,9 +384,9 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'recovery-access': {
         claimId: 'DA-18.1',
-        citation: 'MiCA Art. 75(3) & MiCA RTS (EU) 2025/305',
+        citation: 'MiCA Art. 75(3), (6) & MiCA RTS (EU) 2025/305',
         bindingVerb: 'shall / binding',
-        text: 'Custody policy and authorisation disclosures must address safekeeping and recovery of means of access to client crypto-assets.',
+        text: 'Custody policy must cover safekeeping and control of client crypto-assets or the means of access to them, and procedures must be in place to return them to clients.',
       },
       'backup-dr-bcp': {
         claimId: 'DA-18.2b',
@@ -435,20 +440,20 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       exemptionsAndLimits:
         'Scoped to licensed VATPs (not unregulated software wallets); exceptions to the 98% cold-storage expectation require limited SFC-approved circumstances.',
       bindingForceSummary:
-        'Supervisory guidelines & circular ("should" wording, enforced through licensing conditions and inspections).',
+        'The Guidelines mostly use "should". Circular 25EC44 sets minimum requirements that licensed platforms must meet, effective 15 August 2025.',
     },
     cells: {
       'key-gen-storage': {
         claimId: 'DA-18.3',
-        citation: 'SFC VATP Guidelines §10.8(a) & Circular 25EC44',
+        citation: 'SFC VATP Guidelines §10.8(a) & Circular 25EC44 paras 5 and 7',
         bindingVerb: 'should / guidance',
-        text: 'Where practicable, seeds and private keys "should" be generated offline and kept in a secure environment such as an HSM with "appropriate certification" (no specific scheme named).',
+        text: 'Where practicable, seeds and private keys "should" be generated offline and kept in a secure environment such as an HSM with "appropriate certification" (no specific scheme named). The Circular adds that key generation and safeguarding "should" be done on air-gapped cold wallet devices, and that cold wallet implementations "should not" include smart contracts on public blockchains.',
       },
       'multi-party-control': {
-        claimId: 'DA-18.7d',
-        citation: 'SFC Circular 25EC44 (15 Aug 2025)',
+        claimId: 'DA-18.3',
+        citation: 'SFC VATP Guidelines §10.8(c)',
         bindingVerb: 'should / guidance',
-        text: 'Sets expected minimum standards for transaction verification, multi-party signing controls, and senior-management accountability over custody operations.',
+        text: 'No single person has information on or access to all of the seeds, private keys or backup passphrases, and controls reduce the risk of collusion.',
       },
       'client-segregation': {
         claimId: 'DA-18.3',
@@ -465,14 +470,14 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       'access-control-mfa': {
         claimId: 'DA-18.7d',
         citation: 'SFC Circular 25EC44',
-        bindingVerb: 'should / guidance',
+        bindingVerb: 'must / SFC minimum standard',
         text: 'Addresses strict access controls, privilege separation, and physical/logical restrictions on cold-wallet infrastructure.',
       },
       'recovery-access': {
-        claimId: 'DA-18.7d',
-        citation: 'SFC Circular 25EC44',
+        claimId: 'DA-18.3',
+        citation: 'SFC VATP Guidelines §10.8(d)',
         bindingVerb: 'should / guidance',
-        text: 'Covers seed/key backup and recovery governance for licensed VATP cold-wallet infrastructure.',
+        text: 'Distributed backups of seeds or private keys, in protected form, stored so that the keys cannot be re-generated from the backups held in any one physical location.',
       },
       'backup-dr-bcp': {
         claimId: 'DA-18.3',
@@ -494,20 +499,20 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       'third-party-ict': {
         claimId: 'DA-18.7d',
         citation: 'SFC Circular 25EC44 (15 Aug 2025)',
-        bindingVerb: 'should / guidance',
+        bindingVerb: 'must / SFC minimum standard',
         text: 'Highlights third-party and supply-chain threat controls for wallet infrastructure and service providers.',
       },
       'audit-logging-ceremonies': {
         claimId: 'DA-18.7d',
         citation: 'SFC Circular 25EC44',
-        bindingVerb: 'should / guidance',
+        bindingVerb: 'must / SFC minimum standard',
         text: 'Sets monitoring, alerting, and transaction-verification expectations (mapped to Module A2 §5h).',
       },
       'incident-testing': {
         claimId: 'DA-19.2',
-        citation: 'SFC VATP Guidelines §§10.22–10.23 & Circular 25EC44',
+        citation: 'SFC VATP Guidelines §§10.22, 12.13, 12.14 & 16.7',
         bindingVerb: 'should / guidance',
-        text: 'Sets compensation-arrangement expectations (50% cold / 100% hot "should") alongside ongoing security reviews and incident reporting to the SFC.',
+        text: 'Expects a compensation arrangement (50% of cold, 100% of hot holdings) and an independent cybersecurity assessment, including penetration testing, before platform changes and periodically. Cyber incidents follow a written escalation policy that includes the SFC where appropriate, and material service interruptions or system failures are notified to the SFC.',
       },
     },
   },
@@ -525,7 +530,8 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         'VARA Custody Services, Technology & Information, and Company Rulebooks (Version 2, May 2025)',
       exemptionsAndLimits:
         'Direct text check confirms zero occurrences of FIPS 140 or Common Criteria in Custody and Technology Rulebooks; insurance rules sit in the Company Rulebook (Part VI.D), not the Custody Rulebook.',
-      bindingForceSummary: 'Binding VARA Rulebooks for licensed VASPs.',
+      bindingForceSummary:
+        'Binding VARA Rulebooks for licensed VASPs. Schedule 1 of the Technology Rulebook is guidance ("expected to").',
     },
     cells: {
       'key-gen-storage': {
@@ -536,9 +542,9 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'multi-party-control': {
         claimId: 'DA-18.4a',
-        citation: 'VARA Custody Rulebook v2',
+        citation: 'VARA Custody Rulebook v2 & Technology Rulebook v2 Schedule 1 B.5',
         bindingVerb: 'shall / binding',
-        text: 'Requires governance and authorisation controls over wallet signing and client-asset transfers.',
+        text: 'Requires governance and authorisation controls over wallet signing and client-asset transfers. Schedule 1 guidance also expects multi-signature for high-value operations, needing more than half of the signatories (M > N/2).',
       },
       'client-segregation': {
         claimId: 'DA-18.4a',
@@ -547,10 +553,10 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         text: 'Mandates strict segregation of client virtual assets and separate wallet/account governance from VASP proprietary assets.',
       },
       'hot-cold-split': {
-        claimId: 'DA-19.3',
-        citation: 'VARA Company Rulebook Part VI.D & Custody Rulebook v2',
-        bindingVerb: 'shall / binding',
-        text: 'Custody governance addresses wallet-tier controls; Company Rulebook Part VI.D ties commercial crime insurance specifically to virtual assets stored in hot wallets.',
+        claimId: 'DA-18.4a',
+        citation: 'VARA Custody Rulebook v2 Rule III.C.1',
+        bindingVerb: 'should / guidance',
+        text: 'VASPs "should" choose between hot and cold storage through a risk-based analysis and document how assets move between wallet types. The binding Company Rulebook (Part VI.D) ties commercial crime insurance to virtual assets stored in hot wallets.',
       },
       'access-control-mfa': {
         claimId: 'DA-18.4b',
@@ -572,14 +578,15 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'rotation-revocation': {
         claimId: 'DA-18.4b',
-        citation: 'VARA Technology & Information Rulebook v2',
+        citation: 'VARA Technology Rulebook v2 Rule I.D.2.c & Schedule 1 B.7',
         bindingVerb: 'shall / binding',
-        text: 'Requires key-lifecycle controls within the cryptographic management policy.',
+        text: 'VASPs must assess whether a new key is needed when a key holder leaves. Schedule 1 guidance also expects a rapid key rotation capability.',
       },
       'key-destruction': {
-        notStated: true,
-        bindingVerb: 'not stated',
-        text: 'Not stated as a standalone key-destruction article in the cited VARA summaries.',
+        claimId: 'DA-18.4b',
+        citation: 'VARA Technology Rulebook v2 Schedule 1 B.12',
+        bindingVerb: 'should / guidance',
+        text: 'VASPs are expected to have data sanitisation policies that ensure cryptographic erasure or physical destruction of media containing cryptographic keys.',
       },
       'third-party-ict': {
         claimId: 'DA-18.4a',
@@ -669,9 +676,9 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'third-party-ict': {
         claimId: 'DA-18.7',
-        citation: 'NYDFS Custodial Structures Guidance (30 Sept 2025) & Part 500',
+        citation: 'NYDFS Custodial Structures Guidance (30 Sept 2025) §III & Part 500',
         bindingVerb: 'should / guidance',
-        text: 'Sept 2025 guidance sets explicit expectations for sub-custodian due diligence, contractual terms, and customer disclosures on sub-custody.',
+        text: 'A new sub-custody arrangement is a material change that needs DFS approval before it starts. DFS expects the sub-custodian to be DFS-licensed or under a substantially similar regime, and sets expectations on due diligence, contract terms and customer disclosures.',
       },
       'audit-logging-ceremonies': {
         claimId: 'DA-18.5',
@@ -712,10 +719,10 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         text: 'TRM sets cryptographic key lifecycle expectations; PS-G03 sets private-key storage expectations for DPT service providers.',
       },
       'multi-party-control': {
-        claimId: 'DA-18.17',
-        citation: 'Payment Services Regulations 2019 Reg. 18G & MAS TRM §10',
-        bindingVerb: 'shall / binding',
-        text: 'PSR Reg. 18G sets binding obligations on security of DPT instruments, controls, and segregation of duties; TRM expects dual control / split knowledge for sensitive key operations.',
+        claimId: 'DA-18.7c',
+        citation: 'MAS PS-G03 §3.4.5 & Payment Services Regulations 2019 Reg. 18G(c)',
+        bindingVerb: 'should / guidance',
+        text: 'PS-G03: where multi-party computation is used, no one party "should" be able to authorise and effect the movement of customers’ assets. Separately, Reg. 18G(c) says a licensee must have segregation of duties against conflicts between safeguarding customer assets and its business interests.',
       },
       'client-segregation': {
         claimId: 'DA-18.17',
@@ -725,9 +732,9 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'hot-cold-split': {
         claimId: 'DA-18.7c',
-        citation: 'MAS Guidelines PS-G03 (19 Sept 2024)',
+        citation: 'MAS PS-G03 §3.4.4 (19 Sept 2024)',
         bindingVerb: 'should / guidance',
-        text: 'PS-G03 sets supervisory expectations on cold-storage practices for customer DPTs alongside statutory safeguarding rules.',
+        text: 'At least 90% of customers’ assets "should" be kept in cold wallets (not connected to the Internet), with periodic review of whether to keep more.',
       },
       'access-control-mfa': {
         claimId: 'DA-18.6',
@@ -737,9 +744,9 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'recovery-access': {
         claimId: 'DA-18.6',
-        citation: 'MAS TRM Guidelines §10',
+        citation: 'MAS TRM Guidelines §§10.2.1 & 10.2.10',
         bindingVerb: 'should / guidance',
-        text: 'Covers controlled key backup and recovery procedures under dual control.',
+        text: 'Expects key recovery procedures, and protected backups of cryptographic keys for recovery.',
       },
       'backup-dr-bcp': {
         claimId: 'DA-18.6',
@@ -791,7 +798,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       effectiveVersion:
         'Payment Services Act (2020 English trans.) & Cabinet Office Order (2021 English trans.)',
       exemptionsAndLimits:
-        'Applies to registered Japanese CAESPs; hot-wallet holdings for operational liquidity require matching proprietary crypto-assets held in cold storage.',
+        'Applies to registered Japanese CAESPs. No more than 5% (by yen value) of users’ crypto-assets may be managed other than offline or equivalently, and that amount must be matched by the provider’s own crypto-assets held offline.',
       bindingForceSummary: 'Binding statutory act & Cabinet Office Order ("shall").',
     },
     cells: {
@@ -814,9 +821,10 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'hot-cold-split': {
         claimId: 'DA-18.10b',
-        citation: 'Cabinet Office Order No. 7 of 2017',
+        citation:
+          'Cabinet Office Order No. 7 of 2017 Art. 27(2)–(3) & Payment Services Act Art. 63-11-2',
         bindingVerb: 'shall / binding',
-        text: 'Mandates cold-wallet management for customer crypto-assets and requires matching proprietary crypto-assets held in cold storage for any customer share held in hot wallets.',
+        text: 'Users’ crypto-assets are managed offline or with equivalent technical measures. Only the minimum needed for smooth service may be managed otherwise, never more than 5% (by yen value), and the provider must hold the same type and amount of its own crypto-assets, managed offline, as a guarantee.',
       },
       'access-control-mfa': {
         claimId: 'DA-18.10a',
@@ -1056,7 +1064,7 @@ export const US_FEDERAL_CONTEXT_BAND: readonly UsFederalContextItem[] = [
     title: 'SEC Staff Accounting Bulletin No. 121 (Rescinded)',
     asOfVersion: 'Rescinded 23 January 2025 by SAB 122',
     whyExcludedFromControlCells:
-      'Accounting-reporting staff view on balance-sheet safeguarding liabilities; never specified cryptographic key-management controls.',
+      'Accounting-reporting view of SEC staff (not a Commission rule) for SEC reporting companies on balance-sheet safeguarding liabilities; never specified cryptographic key-management controls.',
   },
   {
     id: 'sec-sab-122',
@@ -1065,7 +1073,7 @@ export const US_FEDERAL_CONTEXT_BAND: readonly UsFederalContextItem[] = [
     title: 'SEC Staff Accounting Bulletin No. 122',
     asOfVersion: 'Dated 23 January 2025; effective 30 January 2025',
     whyExcludedFromControlCells:
-      'Directs loss-contingency evaluation under FASB ASC 450-20 / IAS 37 — financial reporting context, not key-management technical controls.',
+      'SEC staff view (not a Commission rule) for SEC reporting companies: evaluate loss contingencies under FASB ASC 450-20 / IAS 37. Financial reporting context, not key-management technical controls.',
   },
   {
     id: 'occ-1170',
@@ -1140,7 +1148,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     insurerAsks: {
       claimId: 'DA-19.4b',
       sourceLabel: 'WTW (2023, broker commentary)',
-      text: 'Reviews how insured client cold/hot assets are demarcated from proprietary balances and excluded exposures.',
+      text: 'Not stated in this source.',
     },
     auditorTests: {
       claimId: 'DA-19.5a',
@@ -1154,7 +1162,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     insurerAsks: {
       claimId: 'DA-19.4b',
       sourceLabel: 'WTW (2023, broker commentary)',
-      text: 'Distinguishes cold-storage specie cover from hot-wallet crime/cyber sub-limits and asks for exact cold-vs-hot allocation caps.',
+      text: 'Says specie cover evolved from vault insurance against physical loss, which suited cold storage; hot-wallet sub-limits and cold-versus-hot allocation caps are not stated in this source.',
     },
     auditorTests: {
       claimId: 'DA-19.5c',
@@ -1173,10 +1181,10 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     auditorTests: {
       claimId: 'DA-19.5c',
       sourceLabel: 'SOC 2 (Security TSC)',
-      text: 'Tests quarterly user-access reviews, MFA enforcement, and privilege revocation tickets over the Type II period.',
+      text: 'Tests user-access reviews, MFA enforcement, and privilege revocation tickets over the Type II period.',
     },
     evidenceExample:
-      'Quarterly access-review sign-offs, IdP/HSM MFA configuration exports, joiner-mover-leaver logs.',
+      'Access-review sign-offs, IdP/HSM MFA configuration exports, joiner-mover-leaver logs.',
   },
   'recovery-access': {
     insurerAsks: {
@@ -1228,7 +1236,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     auditorTests: {
       claimId: 'DA-18.13',
       sourceLabel: 'CCSS v9.0 / ISAE 3000 (Revised)',
-      text: 'Verifies witnessed media-sanitization / HSM zeroisation certificates for retired keys.',
+      text: 'Checks the audit trail of sanitised key media and HSM zeroisation for retired keys.',
     },
     evidenceExample: 'Dual-signed HSM zeroisation log, physical media destruction certificate.',
   },
@@ -1236,11 +1244,11 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     insurerAsks: {
       claimId: 'DA-19.4a',
       sourceLabel: 'Aon (2025, broker brief)',
-      text: 'Evaluates supply-chain and third-party wallet-interface dependencies highlighted by recent exchange breaches.',
+      text: 'Not stated in this source.',
     },
     auditorTests: {
       claimId: 'DA-19.5b',
-      sourceLabel: 'SOC 1 / ISAE 3402 (Carve-out / CUECs)',
+      sourceLabel: 'SOC 1 / ISAE 3402 (Carve-out / CSOCs)',
       text: 'Checks Complementary Subservice Organization Controls (CSOCs) and vendor due-diligence reviews.',
     },
     evidenceExample:
@@ -1267,9 +1275,9 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
       text: 'Not stated in this source (Aon lists its own incident-response and adversary-simulation advisory services).',
     },
     auditorTests: {
-      claimId: 'DA-19.6',
-      sourceLabel: 'PCAOB (2023) & SOC 2 / Pen-test',
-      text: 'Reviews remediation of pen-test findings; PCAOB warns Proof-of-Reserve snapshots are NOT audits and do not replace assurance engagements.',
+      claimId: 'DA-19.5c',
+      sourceLabel: 'SOC 2 / Pen-test (scope-dependent)',
+      text: 'Reviews remediation of penetration-test findings when that is in scope.',
     },
     evidenceExample:
       'Third-party pen-test remediation report, 72-hour incident playbook drill record.',
@@ -1337,7 +1345,7 @@ export const ASSURANCE_REGIMES: readonly AssuranceRegimeRow[] = [
     whatItCovers:
       'Cryptographic demonstration (one common construction: Merkle-tree liability proofs + signed asset addresses, or zero-knowledge Provisions) that someone could sign for claimed addresses at one timestamp.',
     whatItDoesNotProve:
-      'Per the PCAOB (8 March 2023), PoR reports are NOT audits: they may omit complete liabilities, beneficial ownership, borrowed or encumbered assets, and continuing control after the snapshot.',
+      'Per a PCAOB staff advisory (8 March 2023; not a Board rule), PoR reports are NOT audits: they may omit complete liabilities, beneficial ownership, borrowed or encumbered assets, and continuing control after the snapshot.',
     scopeQuestionToAsk:
       'Were off-ledger liabilities, pledged collateral, and post-snapshot key control verified by an independent financial audit?',
   },
