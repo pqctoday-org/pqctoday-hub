@@ -261,7 +261,7 @@ az keyvault key import \\
         {
           name: 'ML-KEM TLS (Web interface)',
           status:
-            'Supported since v2.20.0; the v2.21.0 notes label the Web interface setting a technical preview',
+            'Technology preview since v2.20.0; the v2.21.0 notes still label the Web interface setting a technical preview',
         },
         { name: 'ML-KEM TLS (SSH interface)', status: 'Technical preview since v2.21.0' },
       ],
@@ -276,7 +276,7 @@ az keyvault key import \\
       'A BYOK upload to AWS KMS has to follow the AWS import path, which wraps the key under an RSA wrapping key. The wrap is classical; a quantum-safe transport only protects the API calls that carry it.',
     kmipSupport: true,
     fipsLevel:
-      'A Luna HSM 7 backend can provide a FIPS 140-3 Level 3 root of trust (CMVP #4962). The level belongs to the HSM, not to CipherTrust Manager, which is a separate product.',
+      'A Luna HSM 7 (K7 card) is validated at FIPS 140-3 Level 3 (CMVP #4684, firmware 7.8.4 and 7.8.5) for classical algorithms only. Neither it nor the Luna G7 USB certificate (#4962, firmware 7.7.3) covers ML-KEM, ML-DSA or firmware 7.9. The level belongs to the HSM, not to CipherTrust Manager, which is a separate product.',
     hybridSupport: true,
     apiPattern: `# Thales CipherTrust — BYOK to AWS KMS: the steps, not a REST call
 # The REST request shapes are not reproduced here: they are not in the
@@ -292,7 +292,7 @@ az keyvault key import \\
 # Hybrid post-quantum TLS protects the API calls to AWS KMS.
 # It does not make the RSA wrap in step 2 quantum-safe.`,
     notes:
-      'Enterprise multi-cloud key management that integrates with Luna HSMs (firmware 7.9+) for ML-KEM and ML-DSA. Post-quantum curves are configurable in TLS groups on the Web interface from v2.20.0, and the v2.21.0 notes label the Web interface setting a technical preview. ML-KEM on the SSH interface is a technical preview from v2.21.0, and v2.21.0 also lists post-quantum TLS channels between CCKM and Google Chrome as technical previews. CipherTrust Manager and CCKM v2.22.0 enable quantum-resilient ciphers for Google Workspace CSE connections between Chrome and CipherTrust. This module does not state a later ML-KEM status because no later release note is held in its sources. KMIP and NAE protocol support for legacy integration.',
+      'Enterprise multi-cloud key management that integrates with Luna HSMs (firmware 7.9+) for ML-KEM and ML-DSA. Post-quantum curves are configurable in TLS groups on the Web interface from v2.20.0 as a technology preview, and the v2.21.0 notes still label the Web interface setting a technical preview. ML-KEM on the SSH interface is a technical preview from v2.21.0, and v2.21.0 also lists post-quantum TLS channels between CCKM and Google Chrome as technical previews. CipherTrust Manager and CCKM v2.22.0 enable quantum-resilient ciphers for Google Workspace CSE connections between Chrome and CipherTrust. This module does not state a later ML-KEM status because no later release note is held in its sources. KMIP and NAE protocol support for legacy integration.',
   },
   {
     id: 'fortanix-dsm',

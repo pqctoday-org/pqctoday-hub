@@ -445,6 +445,13 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           .
         </p>
 
+        <p>
+          The key wrap is urgent because of &quot;harvest now, decrypt later&quot;: someone can copy
+          encrypted data and its wrapped data key today, then break the RSA or ECDH wrap once a
+          cryptographically relevant quantum computer (CRQC) exists. Re-wrapping the key later does
+          not protect a copy already taken.
+        </p>
+
         <div className="space-y-3">
           {ENVELOPE_ENCRYPTION_STEPS.map((step) => (
             <div key={step.id} className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -514,8 +521,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           <strong>
             <InlineTooltip term="NIST SP 800-227">SP 800-227</InlineTooltip>
           </strong>{' '}
-          recommends hybrid combiners that derive a single key from both a classical and PQC shared
-          secret:{' '}
+          describes approved ways to combine a classical and a PQC shared secret into a single key:{' '}
           <code className="text-xs bg-muted px-1.5 py-0.5 rounded border border-border">
             KDF(classical_shared || pqc_shared)
           </code>
@@ -786,7 +792,8 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           Multi-cloud PQC key management requires a unified architecture that abstracts
           provider-specific APIs while maintaining centralized policy control.{' '}
           <InlineTooltip term="KMIP">KMIP</InlineTooltip> (Key Management Interoperability Protocol)
-          provides a vendor-neutral interface for cross-provider key operations.
+          provides a vendor-neutral interface for key operations between KMIP-capable servers. AWS
+          KMS, Google Cloud KMS and Azure Key Vault need their own APIs or an adapter.
         </p>
 
         {/* Architecture diagram */}
@@ -841,13 +848,13 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             <p className="text-xs text-muted-foreground">
               KMIP 3.0 (Committee Specification Draft 02, 7 May 2026) adds the FIPS 203, 204 and 205
               algorithms (ML-KEM, ML-DSA, SLH-DSA) and includes Encapsulate and Decapsulate
-              operations; KMIP 2.1 is the OASIS Standard. Use KMIP as the abstraction layer for
-              cross-provider key operations: Create Key Pair, Get (with a wrapping specification),
-              Re-key Key Pair, Revoke and Destroy. KMIP has no Wrap, Unwrap or Rotate operation.
-              Re-key replaces a symmetric key; Re-key Key Pair replaces a key pair, which is what an
-              ML-KEM or ML-DSA key needs. A key moves Pre-Active, Active, Deactivated, Destroyed
-              (Compromised is a further state), and Destroy applies only to Pre-Active or
-              Deactivated objects, so an Active key is first deactivated with Revoke.
+              operations; KMIP 2.1 is the OASIS Standard. Use KMIP as the abstraction layer for key
+              operations across KMIP-capable servers: Create Key Pair, Get (with a wrapping
+              specification), Re-key Key Pair, Revoke and Destroy. KMIP has no Wrap, Unwrap or
+              Rotate operation. Re-key replaces a symmetric key; Re-key Key Pair replaces a key
+              pair, which is what an ML-KEM or ML-DSA key needs. A key moves Pre-Active, Active,
+              Deactivated, Destroyed (Compromised is a further state), and Destroy applies only to
+              Pre-Active or Deactivated objects, so an Active key is first deactivated with Revoke.
             </p>
             <div
               className="mt-2 flex flex-wrap items-center gap-1 type-small"
