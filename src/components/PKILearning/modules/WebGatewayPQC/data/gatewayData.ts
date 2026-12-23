@@ -505,9 +505,9 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     name: 'F5 BIG-IP',
     category: 'load-balancer',
     pqcStatus: 'production',
-    pqcVersion: '17.5+',
+    pqcVersion: '17.5 (F5 configuration guide: 17.5.1)',
     algorithms: ['X25519MLKEM768'],
-    fipsStatus: 'FIPS 140-2',
+    fipsStatus: 'FIPS 140-3 (#5487; no PQC algorithms listed)',
     notes: 'Enterprise ADC. Hybrid PQC TLS for client and server connections.',
   },
   {
@@ -525,7 +525,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     name: 'NGINX (Open Source)',
     category: 'reverse-proxy',
     pqcStatus: 'production',
-    pqcVersion: '1.28+',
+    pqcVersion: 'With OpenSSL 3.5+',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'No',
     notes:
@@ -536,30 +536,33 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     name: 'HAProxy',
     category: 'load-balancer',
     pqcStatus: 'production',
-    pqcVersion: '3.1+',
+    pqcVersion: 'Community 3.3+ / Enterprise 3.2+',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'No',
-    notes: 'Open source LB. PQC via OpenSSL 3.5+ or liboqs.',
+    notes:
+      'Hybrid PQC ships in the HAProxy Technologies builds with AWS-LC (Enterprise, or the Community Performance Packages). A self-built HAProxy depends on the TLS library it links.',
   },
   {
     id: 'envoy',
     name: 'Envoy Proxy',
     category: 'reverse-proxy',
     pqcStatus: 'production',
-    pqcVersion: '1.37+',
+    pqcVersion: '1.40+ (on by default)',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'BoringCrypto',
-    notes: 'Cloud-native proxy. Out-of-the-box PQC via BoringSSL. Underpins Istio service mesh.',
+    notes:
+      'Cloud-native proxy. Envoy 1.40.0 (13 October 2026) added X25519MLKEM768 to the default curves for client and upstream connections, via BoringSSL. Underpins Istio service mesh.',
   },
   {
     id: 'kong',
     name: 'Kong API Gateway',
     category: 'api-gateway',
-    pqcStatus: 'planned',
-    pqcVersion: 'Via NGINX/OpenSSL 3.5+',
+    pqcStatus: 'production',
+    pqcVersion: '3.17 Enterprise (21 December 2026)',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'No',
-    notes: 'API gateway built on NGINX. PQC mTLS via underlying crypto library updates.',
+    notes:
+      'API gateway built on NGINX. The Kong Gateway Enterprise 3.17.0.0 changelog (21 December 2026) adds post-quantum TLS in FIPS and non-FIPS mode; ssl_curves and proxy_ssl_curves set the groups for each direction.',
   },
   {
     id: 'traefik',
@@ -602,7 +605,8 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     pqcVersion: 'Current',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'FIPS 140-3 (AWS-LC)',
-    notes: 'Managed cloud LB with instant PQC TLS. No application code changes needed.',
+    notes:
+      'Managed cloud load balancer. PQ-TLS is opt-in for existing listeners: select a post-quantum security policy (AWS, 21 November 2025). No application code change is needed.',
   },
   {
     id: 'imperva-waf',
@@ -642,7 +646,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     category: 'waf',
     pqcStatus: 'production',
     pqcVersion: '12.1 Orion',
-    algorithms: ['ML-KEM', 'ML-DSA'],
+    algorithms: ['ML-KEM'],
     fipsStatus: 'Yes',
     notes: 'Cipher proxy for automated PQC translation. Quantum readiness dashboard.',
   },
@@ -651,7 +655,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     name: 'Apache HTTP Server',
     category: 'reverse-proxy',
     pqcStatus: 'production',
-    pqcVersion: '2.4.60+',
+    pqcVersion: 'With OpenSSL 3.5+',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'No',
     notes:
@@ -664,7 +668,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     pqcStatus: 'production',
     pqcVersion: '31.2.1 (introduced)',
     algorithms: ['ML-KEM (pure and hybrid)', 'ML-DSA'],
-    fipsStatus: 'FIPS 140-2',
+    fipsStatus: 'Partial (PQC not supported in FIPS mode)',
     notes:
       'VMware NSX Advanced Load Balancer (formerly Avi Networks). Avi 31.2.1 introduced PQC support: pure ML-KEM, hybrid KEMs and the ML-DSA signature algorithm (Broadcom documentation). The Avi documentation says PQC is not supported when FIPS mode is enabled or on Intel QAT hosts.',
   },

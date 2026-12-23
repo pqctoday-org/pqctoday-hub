@@ -6,6 +6,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 const EDGE_NODE_OPTIONS = [
   { id: '1', label: '1 node' },
   { id: '10', label: '10 nodes' },
+  { id: '12', label: '12 nodes' },
   { id: '50', label: '50 nodes' },
   { id: '200', label: '200 nodes' },
   { id: '500', label: '500 nodes' },
@@ -19,9 +20,12 @@ const CERTS_PER_NODE_OPTIONS = [
 ]
 
 const VALIDITY_OPTIONS = [
+  { id: '47', label: '47 days' },
   { id: '90', label: '90 days' },
-  { id: '365', label: '1 year' },
-  { id: '730', label: '2 years' },
+  { id: '100', label: '100 days' },
+  { id: '200', label: '200 days' },
+  { id: '365', label: '1 year (private CA only)' },
+  { id: '730', label: '2 years (private CA only)' },
 ]
 
 const RENEWAL_METHODS = [
