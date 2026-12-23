@@ -84,7 +84,8 @@ export const content: ModuleContent = {
 
   deadlines: [
     {
-      label: 'EU milestone: Member States complete First Steps (incl. cryptographic inventories)',
+      label:
+        'EU milestone: Member States complete First Steps (incl. support for cryptographic inventories)',
       year: 2026,
       source: 'EU NIS CG Coordinated Implementation Roadmap v1.1 (11 Jun 2025)',
     },

@@ -556,7 +556,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/code-signing': {
     developer:
-      'Sign a file hash with ML-DSA and verify it, build a PQC code-signing chain, simulate RPM-style hybrid ML-DSA-87 plus Ed448 package signing and walk through Sigstore keyless signing with transparency logs.',
+      'Sign a sample message with ML-DSA and verify it, build a PQC code-signing chain, simulate RPM-style hybrid ML-DSA-87 plus Ed448 package signing and walk through Sigstore keyless signing with transparency logs.',
     architect:
       'The certificate-chain step and the hybrid package-signing step show the two migration patterns for software distribution; the firmware step compares LMS, XMSS and ML-DSA trust chains for secure boot.',
     researcher:

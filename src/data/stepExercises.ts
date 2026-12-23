@@ -244,7 +244,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'Expand the Open Source strategy card. According to its PQC Implications, which of these libraries has ML-KEM listed on an active CMVP certificate?',
     options: ['wolfSSL', 'AWS-LC', 'Bouncy Castle'],
     answer: 1,
-    why: 'AWS-LC 3 certificates #5298 and #5314 list ML-KEM as approved, while wolfCrypt #4718 lists no PQC algorithm and Bouncy Castle #4943 approves only LMS signature verification. Read the certificate for the exact version you ship.',
+    why: 'AWS-LC 4 certificates #5595 and #5596 list ML-KEM and ML-DSA as approved and AWS-LC 3 certificates #5298 and #5314 list ML-KEM, while wolfCrypt #4718 lists no PQC algorithm and Bouncy Castle #4943 approves only LMS signature verification. Read the certificate for the exact version you ship.',
   },
   'crypto-dev-apis/crypto-agility-patterns': {
     prompt:
@@ -310,10 +310,10 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     options: [
       '100% — every data asset re-encrypted with PQC',
       'Quarterly — HNDL reported to the board each quarter',
-      "< 5 years — the maximum gap between a data asset's confidentiality requirement and its PQC migration date",
+      'Organization-set — the margin of confidentiality lifetime plus migration time against chosen CRQC scenarios',
     ],
     answer: 2,
-    why: 'Harvest-now-decrypt-later risk is measured as a time window: how long data must stay secret beyond the date it is protected by PQC. Keeping that gap under five years is the metric, while 100% and Quarterly belong to the inventory-coverage and board-awareness KPIs.',
+    why: 'The metric adds how long data must stay secret to how long migration takes and compares that with the CRQC scenarios your organization has chosen; a negative margin needs treatment. No standard sets a number. 100% and Quarterly are examples for the inventory-coverage and board-awareness metrics.',
   },
   'exec-quantum-impact/self-assessment': {
     prompt:

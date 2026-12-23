@@ -753,7 +753,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     roleFocus: 'Chief Executive Officers, Boards of Directors & CISOs',
     productionCapabilities: [
       'Enterprise-wide cryptographic visibility (CBOM & external surface discovery) covering customer portals, long-lived record archives, and software/update signing.',
-      'Multi-year capital and operational budget allocation tied to external regulatory milestones (2028/2030/2035) and vendor contract renewals.',
+      'Multi-year capital and operational budget allocation tied to external regulatory milestones (2030/2031/2035) and vendor contract renewals.',
       'Clear separation between business services (e.g., archiving and retrieval service) and protected assets (long-lived records) in executive risk reporting.',
     ],
     evaluationMethod:
@@ -789,7 +789,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     roleFocus: 'IT Operations, SRE, Network & PKI Operations Teams',
     productionCapabilities: [
       'Automated certificate and key discovery, renewal, and emergency rollover across load balancers, Kubernetes clusters, VPN concentrators, and HSMs.',
-      'Observability pipelines (Prometheus, OpenTelemetry, SIEM) alerting on classical cipher fallbacks, handshake timeouts, or MTU blackholes.',
+      'Observability pipelines (Prometheus, OpenTelemetry, SIEM) alerting on classical key-exchange fallbacks, handshake timeouts, or MTU blackholes.',
       'Tested operational runbooks for HSM firmware upgrades, CA cross-signing, and hybrid group rollback.',
     ],
     evaluationMethod:
