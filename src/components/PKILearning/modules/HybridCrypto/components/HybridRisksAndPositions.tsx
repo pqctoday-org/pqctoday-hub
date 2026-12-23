@@ -115,7 +115,7 @@ const KEM_RISKS: RiskItem[] = [
 const SIGNATURE_RISKS: RiskItem[] = [
   {
     title: 'Stripping one signature',
-    body: 'If a verifier accepts the hybrid when either component is valid, an attacker can remove the post-quantum signature and present the classical one. ETSI notes that such a backwards-compatible hybrid can be less secure than the post-quantum algorithm used alone. Requiring both signatures, or a non-separable construction (RFC 9955), closes this. The same applies one level up: a TLS server that keeps classical certificates for legacy clients can face a rollback in which an attacker strips the PQC or composite certificate; an individual draft proposes that clients remember the server’s PQC support.',
+    body: 'If a verifier accepts the hybrid when either component is valid, an attacker can remove the post-quantum signature and present the classical one. ETSI notes that such a backwards-compatible hybrid can be less secure than the post-quantum algorithm used alone. Requiring both signatures, or a non-separable construction (RFC 9955), closes this. The same applies one level up: a TLS server that keeps classical certificates for legacy clients can face a rollback in which an attacker strips the PQC or composite certificate; an individual draft, now expired, proposed that clients remember the server’s PQC support.',
     sources: [
       { label: 'ETSI TR 103 966', refId: 'ETSI-TR-103-966' },
       { label: 'RFC 9955', refId: 'RFC-9955-Hybrid-Signature-Spectrums' },
@@ -181,16 +181,15 @@ const POSITION_GROUPS: PositionGroup[] = [
       {
         org: 'France — ANSSI',
         position:
-          'Insists strongly on hybrid wherever PQC is deployed, in the short and medium term. Mandatory inside the French regulated perimeter.',
-        pureAlone:
-          'Only for hash-based signatures (SLH-DSA, XMSS, LMS). May be revisited once the community has more hindsight.',
+          'Insists strongly on hybrid wherever PQC is deployed, in the short and medium term. Mandatory inside the French regulated perimeter. ANSSI says the recommendation may be updated in the longer term.',
+        pureAlone: 'Only for hash-based signatures (SLH-DSA, XMSS, LMS).',
         sources: [{ label: 'ANSSI PQC FAQ', refId: 'ANSSI-PQC-FAQ-2025' }],
       },
       {
         org: 'Germany — BSI',
         position:
-          'TR-02102-1 currently recommends quantum-safe methods only in hybrid use with classical methods. Classical-only key agreement is recommended until the end of 2031.',
-        pureAlone: 'Not in the current version of the guideline.',
+          'TR-02102-1 currently recommends quantum-safe methods only in hybrid use with classical methods, except hash-based signatures. Classical-only key agreement is recommended until the end of 2031.',
+        pureAlone: 'Only for hash-based signatures (SLH-DSA, LMS, XMSS), if carefully implemented.',
         sources: [{ label: 'BSI TR-02102-1', refId: 'BSI TR-02102-1' }],
       },
       {

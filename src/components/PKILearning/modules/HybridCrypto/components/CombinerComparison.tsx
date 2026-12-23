@@ -156,7 +156,7 @@ export const CombinerComparison: React.FC = () => (
           interchangeable&rdquo;: the one difference is that X-Wing generates both private keys from
           the same seed, while composite ML-KEM assumes independently generated components, for
           example separately validated ones. An X-Wing implementation counts as compliant composite
-          ML-KEM, but not the other way round.
+          ML-KEM, but the reverse might not hold.
         </li>
       </ul>
     </div>

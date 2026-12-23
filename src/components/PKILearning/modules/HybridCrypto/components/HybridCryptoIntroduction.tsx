@@ -86,9 +86,10 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           </p>
           <p className="type-small text-muted-foreground italic">
             <strong>RFC 9794</strong> standardizes terminology for hybrid schemes &mdash;
-            distinguishing &ldquo;composite&rdquo; (single OID, both-must-verify) from
-            &ldquo;non-composite&rdquo; (parallel independent algorithms) and establishing naming
-            conventions such as &ldquo;PQ/T&rdquo; (Post-Quantum / Traditional).
+            distinguishing &ldquo;composite&rdquo; (exposed as one interface of the same type as its
+            components) from &ldquo;non-composite&rdquo; (components stay separate, in their usual
+            formats) and establishing naming conventions such as &ldquo;PQ/T&rdquo; (Post-Quantum /
+            Traditional).
           </p>
         </div>
       </section>
@@ -1258,7 +1259,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                   the composite’s prefixed input. The ML-DSA component also requires the composite
                   context. X.509 verification rejects a stripped component because the signed data
                   still names the composite algorithm. The validator must support that composite
-                  OID.
+                  OID. Never reuse a component key, on its own or in another composite key: RFC
+                  10073 (§9.3) says key reuse MUST be avoided.
                 </p>
               </div>
             </div>
@@ -1361,10 +1363,10 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  <strong>draft-ietf-lamps-pq-composite-kem-23</strong> puts an ML-KEM key and a
-                  classical KEM key (X25519, ECDH, RSA) under one OID, ML-KEM component first.
-                  Encapsulation runs both and combines the shared secrets. Approved by the IESG and
-                  awaiting publication as an RFC; not backward compatible.
+                  <strong>draft-ietf-lamps-pq-composite-kem</strong> (revision 24) puts an ML-KEM
+                  key and a classical KEM key (X25519, ECDH, RSA) under one OID, ML-KEM component
+                  first. Encapsulation runs both and combines the shared secrets. Approved by the
+                  IESG and awaiting publication as an RFC; not backward compatible.
                 </p>
               </div>
             </div>
@@ -1435,8 +1437,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             ready (RFC 9909). Composite (RFC 10073) requires both parties to support it &mdash; best
             suited to closed PKI. Alt-Sig works with legacy verifiers via extensions. Related Certs
             (RFC 9763) keeps the classical certificate fully usable on its own. Watchlist: FN-DSA
-            (planned FIPS 206, not yet final) has an IETF certificate draft whose OIDs are still
-            TBD; composite KEM will enable hybrid key encapsulation in S/MIME once published.
+            (planned FIPS 206, not yet final): the IETF certificate draft for it, with OIDs still
+            TBD, expired on 21 November 2026; composite KEM will enable hybrid key encapsulation in
+            S/MIME once published.
           </p>
         </div>
       </ReaderSection>
