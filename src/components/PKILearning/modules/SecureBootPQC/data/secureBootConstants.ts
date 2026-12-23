@@ -269,8 +269,8 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
     name: 'UEFI Firmware',
     order: 0,
     description:
-      'The UEFI firmware itself (AMI APTIO, Insyde H2O, etc.) is the first code to run after power-on. It must be signed by the OEM private key and verified by Intel Boot Guard or AMD Platform Security Processor before UEFI Secure Boot validation begins.',
-    signingKey: 'OEM Code Signing Key (stored in Boot Guard ACM / PSP)',
+      'The UEFI firmware itself (AMI APTIO, Insyde H2O, etc.) is the first code to run after power-on. The OEM signs it, and on platforms that use Intel Boot Guard or the AMD Platform Security Processor, that hardware can verify the signature before UEFI Secure Boot validation begins.',
+    signingKey: 'OEM Code Signing Key (its public-key hash is provisioned in hardware)',
     currentAlgorithm: 'RSA-2048 with SHA-256',
     pqcStatus:
       'Vendor statements differ: see the Firmware Vendor Matrix (Intel Boot Guard, AMI, Insyde)',
@@ -295,9 +295,9 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
     description:
       'The bootloader is loaded and executed after UEFI signature verification. Shim (on RHEL/Ubuntu) is verified against db like any other image, so the certificate that signed it must be in db; a KEK does not sign images, it authorizes updates to db and dbx. GRUB2 or systemd-boot is then signature-checked by shim. Each layer must independently verify PQC signatures.',
     signingKey: 'Microsoft UEFI CA (for shim) / Distro signing key (for GRUB2)',
-    currentAlgorithm: 'RSA-2048 (shim) + ECDSA P-384 (GRUB2 signing)',
+    currentAlgorithm: 'RSA-2048 (shim)',
     pqcStatus:
-      'GRUB2 PQC support planned. Shim: no release note up to 16.1 (13 August 2025) mentions post-quantum signatures; check the shim project for current status',
+      'Shim: no release note up to 16.1 (13 August 2025) mentions post-quantum signatures; check the shim and GRUB2 projects for current status',
     forgeryUrgency: 'high',
   },
   {
@@ -317,7 +317,7 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
     name: 'Kernel Modules & Drivers',
     order: 4,
     description:
-      'Kernel modules (device drivers, security modules) must be signed to load on systems with Secure Boot enabled. On Linux, module signing uses the same key as kernel signing. On Windows, WHQL certification is required for cross-signed drivers.',
+      'Kernel modules (device drivers, security modules) must be signed to load on systems with Secure Boot enabled. On Linux, module signing uses the same key as kernel signing. On Windows 10 version 1607 and later, new kernel-mode drivers must be signed through Microsoft’s Dev Portal; older cross-signed drivers are still accepted in some cases.',
     signingKey: 'Module Signing Key (same as kernel signing key)',
     currentAlgorithm: 'RSA-2048 or RSA-4096',
     pqcStatus: 'Dependent on kernel signing migration; follows OS kernel timeline',
@@ -354,7 +354,7 @@ export const ATTESTATION_TYPES: AttestationTypeInfo[] = [
   },
   {
     id: 'dice',
-    name: 'DICE (Device Identity Composition Engine)',
+    name: 'DICE (Device Identifier Composition Engine)',
     description:
       "Layered identity derived from immutable hardware secrets. Each software layer derives its identity from the previous layer's measurement. Used in IoT and constrained devices as a TPM alternative.",
     currentCrypto: 'ECDSA P-256 or Ed25519 (layer-derived keys)',
@@ -369,7 +369,7 @@ export const ATTESTATION_TYPES: AttestationTypeInfo[] = [
     name: 'FIDO Device Onboard (FDO)',
     description:
       'Automated device onboarding protocol using device attestation certificates. Device proves identity to rendezvous server during first boot. OEM transfers ownership securely. Used in cloud and edge deployments.',
-    currentCrypto: 'RSA-2048 or ECDSA P-384 (device attestation cert)',
+    currentCrypto: 'ECDSA P-256 or P-384 (device attestation; FDO 1.1 also allows Intel EPID)',
     forgeryUrgency: 'high',
     pqcMigrationPath:
       'No post-quantum path is specified yet. FDO 2.0 (Proposed Standard, 2 April 2026) says post-quantum support is “highly recommended, but not mandated” and is not present in that version; the FIDO Alliance anticipates adding it later. Device attestation certificates are issued at manufacture, so plan for the OEM supply chain to change first.',
@@ -380,7 +380,7 @@ export const ATTESTATION_TYPES: AttestationTypeInfo[] = [
     id: 'remote-tls',
     name: 'Remote Attestation via TLS',
     description:
-      'Device presents attestation evidence (TPM quote, DICE certificate chain) embedded in a TLS connection. Relying party validates via RA-TLS (RFC-track) or custom attestation extension. Common in confidential computing.',
+      'Device presents attestation evidence (TPM quote, DICE certificate chain) embedded in a TLS connection. Relying party validates via RA-TLS or a custom attestation extension. Common in confidential computing.',
     currentCrypto: 'TLS 1.3 (ECDH + ECDSA) + embedded attestation signature',
     forgeryUrgency: 'critical',
     pqcMigrationPath:

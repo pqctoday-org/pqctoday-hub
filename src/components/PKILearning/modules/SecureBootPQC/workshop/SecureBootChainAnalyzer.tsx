@@ -23,7 +23,7 @@ const KEY_ANALYSIS_RESULTS: KeyAnalysisResult[] = [
     finding:
       'RSA-2048 Platform Key is quantum-vulnerable. A CRQC can forge PK signatures, allowing an attacker to enroll arbitrary KEKs and bypass Secure Boot entirely.',
     pqcAction:
-      'Migrate PK to ML-DSA-65 (FIPS 204, NIST Level 3). Requires OEM cooperation and platform firmware update. Boot Guard ACM re-signing needed for Intel platforms.',
+      'Migrate PK to ML-DSA-65 (FIPS 204, NIST Level 3). Requires OEM cooperation and platform firmware update.',
     effort: 'High — requires platform firmware update and OEM coordination',
   },
   {

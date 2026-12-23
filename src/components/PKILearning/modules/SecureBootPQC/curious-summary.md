@@ -12,8 +12,8 @@ Two other integrity checks sit beside the signature, and they are different kind
 
 ### What to remember from Secure Boot & Firmware PQC
 
-Firmware vendors are at different stages of PQC: Insyde, Dell and HPE state that PQC firmware signing is available, AMI has announced a working implementation, and open-source EDK2 work is in progress. In the interim, organizations must prepare for a dual-signature (RSA + ML-DSA) hybrid transition and immediately audit UEFI NVRAM capacity to accommodate the larger public keys and signatures.
+Firmware vendors are at different stages of PQC: Insyde, Dell and HPE state that PQC firmware signing is available, AMI has announced a working implementation, and open-source EDK2 work is in progress. In the interim, organizations should plan for the move to post-quantum signatures (a dual RSA + ML-DSA Secure Boot stage is one possible pattern, which waits for specification and firmware support) and audit UEFI NVRAM capacity to accommodate the larger public keys and signatures.
 
 ### How Secure Boot & Firmware PQC is changing in practice
 
-Firmware vendors are at different stages of PQC-capable UEFI implementations, while organizations are auditing their NVRAM capacity and planning dual-signature (RSA + ML-DSA) hybrid boot chains to maintain backward compatibility during the transition.
+Firmware vendors are at different stages of PQC-capable UEFI implementations, while organizations are auditing their NVRAM capacity and considering dual-signature (RSA + ML-DSA) boot chains, once specification and firmware support allow, to keep older systems working during the transition.

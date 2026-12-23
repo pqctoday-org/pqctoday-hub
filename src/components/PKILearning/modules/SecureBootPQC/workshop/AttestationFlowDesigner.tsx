@@ -88,14 +88,9 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
       },
       {
         actor: 'Device TPM',
-        action: 'TPM2_Quote: hash PCR selection + nonce',
-        crypto: 'SHA-256 digest (quantum-safe)',
-        pqcStatus: 'quantum-safe',
-      },
-      {
-        actor: 'Device TPM',
-        action: 'TPM2_Sign: AIK signs the quoted digest',
-        crypto: 'RSA-2048 or ECDSA P-256 (AIK)',
+        action:
+          'TPM2_Quote: the TPM hashes the selected PCRs, builds the attestation structure with the nonce and signs it with the AIK',
+        crypto: 'SHA-256 digest + RSA-2048 or ECDSA P-256 (AIK) signature',
         pqcStatus: 'vulnerable',
       },
       {
@@ -150,13 +145,13 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
       {
         actor: 'Manufacturer',
         action: 'Issue device attestation certificate at factory',
-        crypto: 'RSA-2048 or ECDSA P-384 (current) / ML-DSA-65 (PQC)',
+        crypto: 'ECDSA P-256 or P-384 (FDO 1.1 also allows Intel EPID)',
         pqcStatus: 'vulnerable',
       },
       {
         actor: 'Device',
         action: 'First-boot: connect to FDO Rendezvous Server',
-        crypto: 'TLS 1.3 mutual authentication',
+        crypto: 'TLS with server authentication only (where TLS is used)',
         pqcStatus: 'vulnerable',
       },
       {

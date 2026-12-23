@@ -46,7 +46,7 @@ export const SecureBootExercises: React.FC<SecureBootExercisesProps> = ({
       id: 'firmware-signing-migration',
       title: '2. Firmware Signing Migration',
       description:
-        'Walk through the 4-step firmware signing migration wizard. Inspect the current RSA-2048 firmware manifest, generate an ML-DSA-65 signing key, sign the firmware, and verify the signature. Compare signature sizes and certificate chain structures at each step.',
+        'Walk through the 4-step firmware signing migration wizard. Inspect the current RSA-2048 firmware manifest, generate an ML-DSA-65 signing key, sign the firmware, and verify the signature. Compare signature sizes at each step.',
       badge: 'Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -90,7 +90,7 @@ export const SecureBootExercises: React.FC<SecureBootExercisesProps> = ({
       id: 'boot-verify-latency',
       title: '6. Boot Verify Latency on an MCU',
       description:
-        'Open the Boot Verify Latency calculator at its defaults (2 MB/s SPI flash, 120 MHz Cortex-M4-class core). Compare the load and verify columns for ECDSA P-256, RSA-3072, ML-DSA-44 and LMS H10/W4, then drop the clock to 48 MHz and see which algorithm crosses the illustrative 100 ms budget.',
+        'Open the Boot Verify Latency calculator at its defaults (2 MB/s SPI flash, 120 MHz Cortex-M4-class core). Compare the load and verify columns for ECDSA P-256, RSA-3072, ML-DSA-44 and LMS H10/W4, note that RSA-3072 is already over the illustrative 100 ms budget at 120 MHz, then drop the clock to 48 MHz and check whether any of the others crosses it.',
       badge: 'Embedded',
       badgeColor: 'bg-status-info/20 text-status-info border-status-info/30',
       observe:
