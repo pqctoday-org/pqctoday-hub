@@ -295,7 +295,7 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
         </div>
       )}
 
-      <LiveSshHandshakeRunner algorithm={selectedKex} />
+      <LiveSshHandshakeRunner algorithm={selectedKex} hostKey={authKey} />
     </div>
   )
 }
