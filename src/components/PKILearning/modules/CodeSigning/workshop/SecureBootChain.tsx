@@ -51,13 +51,13 @@ const STAGE_DETAILS: Record<
   0: {
     lms: {
       detail:
-        'LMS public key (56 B) burned into OTP fuses or stored in TPM NVRAM. Compact size is ideal for hardware embedding where storage is extremely constrained.',
+        'LMS public key (56 B, or 60 B in the one-level HSS encoding) burned into OTP fuses or stored in TPM NVRAM. Compact size is ideal for hardware embedding where storage is extremely constrained.',
       verification:
         'ROM code reads the LMS public key from fuses and verifies the first-stage bootloader signature using SP 800-208 LMS verification.',
     },
     xmss: {
       detail:
-        'XMSS public key (68 B: 4 B parameter type, 32 B root, 32 B seed; RFC 8391) stored in secure element. Slightly larger than the 56 B LMS public key.',
+        'XMSS public key (68 B: 4 B parameter type, 32 B root, 32 B seed; RFC 8391) stored in secure element. An LMS public key is 56 B, or 60 B in the one-level HSS encoding.',
       verification:
         'ROM code reads the XMSS public key and verifies the bootloader signature. WOTS+ hash chain provides multi-target resistance.',
     },
@@ -71,21 +71,21 @@ const STAGE_DETAILS: Record<
   1: {
     lms: {
       detail:
-        'UEFI firmware stores the LMS verification key in the Secure Boot key database (db). Bootloader signature verified using the Merkle tree authentication path.',
+        'How it could look (illustrative; check whether your UEFI firmware supports LMS): the Secure Boot key database (db) holds the LMS verification key, and the bootloader signature is verified using the Merkle tree authentication path.',
       verification:
-        'Secure Boot reads the LMS signature from the bootloader PE header, computes the hash over the bootloader image, and walks the Merkle authentication path to the root.',
+        'In this illustration, Secure Boot reads the LMS signature from the bootloader PE header, computes the hash over the bootloader image, and walks the Merkle authentication path to the root.',
     },
     xmss: {
       detail:
-        'UEFI Secure Boot extended to support XMSS signatures. The XMSS public key is enrolled in the db alongside traditional X.509 certificates.',
+        'How it could look (illustrative; check whether your UEFI firmware supports XMSS): the XMSS public key is enrolled in the db alongside traditional X.509 certificates.',
       verification:
-        'Bootloader signature verified using XMSS WOTS+ chain. The bitmask-based hash tree construction provides stronger multi-target resistance than LMS.',
+        'In this illustration, the bootloader signature is verified using the XMSS WOTS+ chains and the Merkle authentication path.',
     },
     'ml-dsa': {
       detail:
-        'ML-DSA-65 public key enrolled in UEFI Secure Boot key database. Standard X.509 certificate wrapping with ML-DSA as the signature algorithm.',
+        'How it could look (illustrative; check whether your UEFI firmware supports ML-DSA): an ML-DSA-65 public key in an X.509 certificate is enrolled in the Secure Boot key database.',
       verification:
-        "Bootloader signature verified with ML-DSA verification: polynomial arithmetic and hashing (lattice reduction is the attacker's problem, not the verifier's). Verification is fast (~0.2 ms, indicative) and each verification is independent of earlier ones.",
+        "In this illustration, the bootloader signature is verified with ML-DSA verification: polynomial arithmetic and hashing (lattice reduction is the attacker's problem, not the verifier's). Verification is fast (~0.2 ms, indicative) and each verification is independent of earlier ones.",
     },
   },
   2: {
@@ -122,9 +122,9 @@ const STAGE_DETAILS: Record<
     },
     'ml-dsa': {
       detail:
-        'Device firmware signed with ML-DSA-65. The larger signature (3,309 B vs ~2,500 B for LMS/XMSS) adds minimal overhead relative to typical firmware image sizes (megabytes).',
+        'Device firmware signed with ML-DSA-65. The larger signature (3,309 B vs 1,776 B for LMS H20/W8 and 2,820 B for XMSS-SHA2_20_256) adds minimal overhead relative to typical firmware image sizes (megabytes).',
       verification:
-        'ML-DSA verification is fast and keeps no state, as LMS and XMSS verification do. For a constrained verifier the differences are memory, time and ROM: a 1,952 B public key and a 3,309 B signature (ML-DSA-65) against roughly 56 to 68 B and about 2.5 KB for the hash-based schemes. The state counter is a signer-side burden, so a device that only verifies never needs one.',
+        'ML-DSA verification is fast and keeps no state, as LMS and XMSS verification do. For a constrained verifier the differences are memory, time and ROM: a 1,952 B public key and a 3,309 B signature (ML-DSA-65) against a 60 B key and 1,776 B signature (LMS H20/W8, one-level HSS) or a 68 B key and 2,820 B signature (XMSS-SHA2_20_256). The state counter is a signer-side burden, so a device that only verifies never needs one.',
     },
   },
 }
@@ -159,11 +159,11 @@ export const SecureBootChain: React.FC = () => {
     }
   }, [activeStage])
 
+  // The leaf counter is deliberately kept: a used one-time key is never available again.
   const handleReset = () => {
     setActiveStage(0)
     setSigningResult(null)
     setSimulationStep(-1)
-    setStateCounter(0)
   }
 
   const handleSignFirmware = useCallback(async () => {
@@ -175,14 +175,14 @@ export const SecureBootChain: React.FC = () => {
     const steps = isStateful
       ? [
           `Computing SHA-256 digest of firmware image (${MOCK_FIRMWARE_IMAGE.sizeKB.toLocaleString()} KB)...`,
-          `Generating ${activeAlgorithm.name} signature over digest...`,
+          `Generating ${activeAlgorithm.name} signature over the firmware image...`,
           `Advancing state counter: leaf ${stateCounter} \u2192 leaf ${stateCounter + 1}`,
           'Embedding signature in firmware image header...',
           'Verifying signature against root of trust public key...',
         ]
       : [
           `Computing SHA-256 digest of firmware image (${MOCK_FIRMWARE_IMAGE.sizeKB.toLocaleString()} KB)...`,
-          `Generating ${activeAlgorithm.name} signature over digest...`,
+          `Generating ${activeAlgorithm.name} signature over the firmware image...`,
           'Embedding signature in firmware image header...',
           'Verifying signature against root of trust public key...',
         ]
@@ -210,14 +210,14 @@ export const SecureBootChain: React.FC = () => {
     selectedAlgorithm !== 'ml-dsa'
       ? [
           `Computing SHA-256 digest of firmware image (${MOCK_FIRMWARE_IMAGE.sizeKB.toLocaleString()} KB)...`,
-          `Generating ${activeAlgorithm.name} signature over digest...`,
+          `Generating ${activeAlgorithm.name} signature over the firmware image...`,
           `Advancing state counter: leaf ${stateCounter} \u2192 leaf ${stateCounter + 1}`,
           'Embedding signature in firmware image header...',
           'Verifying signature against root of trust public key...',
         ]
       : [
           `Computing SHA-256 digest of firmware image (${MOCK_FIRMWARE_IMAGE.sizeKB.toLocaleString()} KB)...`,
-          `Generating ${activeAlgorithm.name} signature over digest...`,
+          `Generating ${activeAlgorithm.name} signature over the firmware image...`,
           'Embedding signature in firmware image header...',
           'Verifying signature against root of trust public key...',
         ]
@@ -267,7 +267,8 @@ export const SecureBootChain: React.FC = () => {
           <span className="font-mono">{activeAlgorithm.signatureSize.toLocaleString()}</span> bytes
           &middot; Public key:{' '}
           <span className="font-mono">{activeAlgorithm.publicKeySize.toLocaleString()}</span> bytes
-          &middot; Verify: {activeAlgorithm.verificationSpeed}
+          &middot; Verify: {activeAlgorithm.verificationSpeed} (indicative) &middot; Parameter set:{' '}
+          {activeAlgorithm.parameterSet}
           {activeAlgorithm.stateful && (
             <span className="text-warning"> &middot; State counter required</span>
           )}
@@ -634,6 +635,7 @@ export const SecureBootChain: React.FC = () => {
                     {alg.id === selectedAlgorithm && (
                       <span className="ml-2 type-small text-primary font-bold">(selected)</span>
                     )}
+                    <div className="type-small text-muted-foreground">{alg.parameterSet}</div>
                   </td>
                   <td className="p-2 text-right font-mono text-xs text-foreground">
                     {alg.signatureSize.toLocaleString()} B

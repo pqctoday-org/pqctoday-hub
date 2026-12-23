@@ -76,10 +76,10 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            These attacks exploited trust in code signing infrastructure. Post-quantum code signing
-            must protect not only against today&apos;s threats but also against future signature
-            forgery: once a quantum computer can derive private keys from public keys, an attacker
-            could sign code that verifiers still accept. Unlike{' '}
+            These attacks abused the trust users place in how software is built, signed and
+            delivered. Post-quantum code signing must protect not only against today&apos;s threats
+            but also against future signature forgery: once a quantum computer can derive private
+            keys from public keys, an attacker could sign code that verifiers still accept. Unlike{' '}
             <InlineTooltip term="HNDL">harvest-now-decrypt-later</InlineTooltip>, which concerns
             encrypted data recorded today, this risk needs nothing to be collected in advance,
             because public keys and certificates are already public.
@@ -385,6 +385,12 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             ))}
           </div>
 
+          <p className="text-xs text-muted-foreground">
+            The CA/Browser Forum rules for publicly trusted code signing (Baseline Requirements
+            3.12.0, December 2026) allow only RSA, ECDSA or DSA keys, so an ML-DSA chain like this
+            one is for private PKI and testing.
+          </p>
+
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-xs font-bold text-foreground mb-1">Timestamping</div>
             <p className="text-xs text-muted-foreground">
@@ -411,10 +417,11 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Every major package manager uses code signing to verify package authenticity. Migration
-            to PQC varies widely &mdash; RPM supports hybrid ML-DSA-87+Ed448 signatures in RHEL
-            10.1. npm registry signatures use ECDSA P-256; npm&apos;s separate provenance
-            attestations and PyPI attestations use Sigstore. Sigstore&apos;s ML-DSA identifiers
-            remain experimental.
+            to PQC varies widely &mdash; since RHEL 10.1, Red Hat signs its own RPM packages with
+            hybrid ML-DSA-87+Ed448 signatures; signing your own packages this way is a Technology
+            Preview, which Red Hat does not intend for production use. npm registry signatures use
+            ECDSA P-256; npm&apos;s separate provenance attestations and PyPI attestations use
+            Sigstore. Sigstore&apos;s ML-DSA identifiers remain experimental.
           </p>
 
           <div className="overflow-x-auto">
@@ -467,8 +474,9 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-xs font-bold text-foreground mb-1">Hybrid Signing</div>
             <p className="text-xs text-muted-foreground">
-              <strong>Hybrid signing</strong> (also called composite signing) attaches both a
-              classical and PQC signature to the same artifact. Red Hat keeps a separate RSA
+              <strong>Hybrid signing</strong> attaches both a classical and a PQC signature to the
+              same artifact. One form is composite signing, where the two are bound into a single
+              signature, as in ML-DSA-87+Ed448 (RFC 9980 for OpenPGP). Red Hat keeps a separate RSA
               signature in the package alongside the composite signature, so older tools validate
               only the RSA signature while PQC-aware tools verify both. Red Hat&apos;s RPM PQC
               signing uses OpenPGP v6 (RFC 9580, via Sequoia) with the RPM v6 package format.
@@ -652,11 +660,12 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 Why Stateful (LMS) for Firmware?
               </div>
               <p className="text-xs text-muted-foreground">
-                Compact signatures (2,512 B, about 2.5 KB) and tiny public keys (56 B), per RFC 8554
-                &mdash; ideal for hardware-constrained boot ROM. Fast verification (~0.1 ms). CNSA
-                2.0 compliant. Security derives solely from hash functions (minimal cryptographic
-                assumptions). Trade-off: the signer must manage a monotonic state counter, typically
-                in an HSM; verification keeps no state.
+                Compact signatures (LMS-SHA256 H20/W8: 1,776 B in the one-level HSS encoding, 1,772
+                B as a bare LMS signature) and tiny public keys (60 B and 56 B), per RFC 8554
+                &mdash; ideal for hardware-constrained boot ROM. Fast verification (~0.1 ms,
+                indicative). CNSA 2.0 compliant. Security derives solely from hash functions
+                (minimal cryptographic assumptions). Trade-off: the signer must manage a monotonic
+                state counter, typically in an HSM; verification keeps no state.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-success/20">

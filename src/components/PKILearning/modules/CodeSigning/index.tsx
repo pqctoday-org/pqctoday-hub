@@ -19,7 +19,7 @@ const PARTS: WorkshopPart[] = [
     icon: PenLine,
     frame: {
       shows:
-        'Signing a sample message with ML-DSA, either as an illustrative walkthrough with example output sizes or in live mode, where a key pair is generated, the message hashed with SHA-256, then signed and checked.',
+        'Signing a sample message with ML-DSA, either as an illustrative walkthrough with example output sizes or in live mode, where a key pair is generated and the message is signed and checked, with its SHA-256 value shown separately as a fingerprint.',
       limits:
         'Live mode runs real ML-DSA in the SoftHSM3 WASM engine, but the keys are throwaway sample keys, and a passing check says nothing about publisher identity, release policy, timestamps or safe installation. Illustrative mode shows placeholder bytes and runs no signature check.',
       withYourTools:
@@ -49,7 +49,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'RPM-style package signing in classical RSA-4096, ML-DSA-87 and hybrid ML-DSA-87 plus Ed448 modes, comparing signature size, verification time and which systems can verify each.',
       limits:
-        'Nothing is signed: sizes and times are fixed figures and the signature bytes are random placeholders. The hybrid case follows what Red Hat describes for RHEL 10.1, where older systems verify only the RSA signature, and no package manager is tested.',
+        'Nothing is signed: sizes and times are fixed figures and the signature bytes are random placeholders. The hybrid case follows what Red Hat describes for RHEL 10.1, where older systems verify only the RSA signature; signing your own packages this way is a Technology Preview, and no package manager is tested.',
       withYourTools:
         'Run rpm --checksig on a package from your own repository to see which signatures it carries, and check which RPM version your systems run.',
     },

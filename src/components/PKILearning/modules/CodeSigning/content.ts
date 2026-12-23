@@ -39,6 +39,7 @@ export const content: ModuleContent = {
     getStandard('RFC 8554'),
     getStandard('RFC 8391'),
     getStandard('RFC 9580'),
+    getStandard('RFC 9980'), // ML-DSA-87+Ed448 composite signatures in OpenPGP
     getStandard('RFC 5280'),
     // DECLARED 2026-08-23: this module labels a hashing mechanism it describes as conforming to FIPS 180-4
     // (the Secure Hash Standard) and cited nothing for it. Found by
