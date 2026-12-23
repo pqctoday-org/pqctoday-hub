@@ -78,8 +78,7 @@ const DATES: { what: string; who: string; status: string }[] = [
 const WORDS: { phrase: string; problem: string; instead: string }[] = [
   {
     phrase: '“Quantum-proof”, “unbreakable”',
-    problem:
-      'No cryptography is proven unbreakable, and standards bodies do not use these words (not sourced in the Library).',
+    problem: 'No cryptography is proven unbreakable.',
     instead: '“Uses ML-KEM (FIPS 203), NIST’s post-quantum standard, from version 5.2.”',
   },
   {
@@ -177,15 +176,15 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         </div>
         <p>
           A private company outside these scopes may have no legal deadline at all — but its
-          customers may. Check primary federal sources such as{' '}
+          customers may. Check primary sources in the Library, such as{' '}
           <Link to="/library?ref=OMB-M-26-15" className="text-primary underline">
             OMB M-26-15
           </Link>{' '}
-          and hybrid TLS 1.3 specification{' '}
+          for US federal agency dates and{' '}
           <Link to="/library?ref=RFC-10024" className="text-primary underline">
-            RFC 10024
+            RFC 10024{' '}
           </Link>{' '}
-          in the Library. Other countries set their own schedules; the{' '}
+          for hybrid key agreement in TLS 1.3. Other countries set their own schedules; the{' '}
           <Link to="/timeline" className="text-primary underline">
             Timeline
           </Link>{' '}
@@ -204,8 +203,8 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         </p>
         <ul className="list-disc pl-5 space-y-2">
           <li>
-            <strong>Algorithm tested (CAVP certificate).</strong> One implementation of one
-            algorithm passed its tests. It says nothing about the rest of the product.
+            <strong>Algorithm tested (CAVP certificate).</strong> One implementation passed tests
+            for the algorithms the certificate lists. It says nothing about the rest of the product.
           </li>
           <li>
             <strong>In process.</strong> The module appears on NIST’s Modules In Process list:
@@ -214,6 +213,8 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <li>
             <strong>Validated (FIPS 140-3 certificate).</strong> The module passed. The certificate
             has a number anyone can look up, and it covers a specific version and configuration.
+            Check that the certificate or its security policy lists the post-quantum algorithm as
+            approved.
           </li>
         </ul>
         <div className="rounded-lg border border-status-warning/30 bg-status-warning/10 p-3 text-xs text-foreground/90">
@@ -232,7 +233,7 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Link to="/migrate" className="text-primary underline">
             product catalogue
           </Link>{' '}
-          shows these same three stages, taken from the public records, for every product it lists.
+          shows which of these stages a product has reached, where a public record exists.
         </p>
       </Section>
 

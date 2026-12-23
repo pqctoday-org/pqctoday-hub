@@ -36,7 +36,7 @@ export const CLAIMS: DrillItem[] = [
       },
       { text: 'Our product can never be broken by a quantum computer.', correct: false },
     ],
-    why: 'No cryptography is proven unbreakable, and standards bodies do not use the word “quantum-proof”. Naming the standard and the version gives the customer something they can check.',
+    why: 'No cryptography is proven unbreakable. Naming the standard and the version gives the customer something they can check.',
   },
   {
     id: 'fips-in-process',
@@ -65,7 +65,7 @@ export const CLAIMS: DrillItem[] = [
         correct: true,
       },
     ],
-    why: 'NIST standardizes algorithms; it does not approve or recommend products. A CAVP certificate covers one implementation of one algorithm, not the product around it.',
+    why: 'NIST standardizes algorithms; it does not approve or recommend products. A CAVP certificate covers one tested implementation and the algorithms it lists, not the product around it.',
   },
   {
     id: 'us-deadline',
@@ -136,13 +136,13 @@ export const QUESTIONS: DrillItem[] = [
     prompt: 'A buyer asks: “Is your product FIPS-validated for PQC?”',
     options: [
       {
-        text: 'Our FIPS 140-3 certificate number covers a specific version. The certificate gives the validated module name and version number, plus its tested operational environment, so let us check it together.',
+        text: 'Our FIPS 140-3 certificate number covers a specific version. The certificate gives the validated module name and version number, plus its tested operational environment, so let us check it together, including whether it lists the post-quantum algorithm as approved.',
         correct: true,
       },
       { text: 'Yes, we are FIPS.', correct: false },
       { text: 'FIPS does not apply to post-quantum cryptography.', correct: false },
     ],
-    why: 'A certificate covers a specific version and configuration. Post-quantum algorithms added later are only covered once a validation that includes them is complete.',
+    why: 'A certificate covers a specific version and configuration. Check that it, or its security policy, lists the post-quantum algorithm as approved. Post-quantum algorithms added later are only covered once a validation that includes them is complete.',
   },
   {
     id: 'replace-now',
@@ -155,7 +155,7 @@ export const QUESTIONS: DrillItem[] = [
       },
       { text: 'No, wait until quantum computers exist.', correct: false },
     ],
-    why: 'Finding the cryptography is usually the longest step. Panic overstates the risk, and waiting ignores data being copied today.',
+    why: 'Finding the cryptography comes first and takes real work. Panic overstates the risk, and waiting ignores data being copied today.',
   },
   {
     id: 'what-is-hybrid',
@@ -164,10 +164,10 @@ export const QUESTIONS: DrillItem[] = [
       { text: 'A halfway step that is less secure than full PQC.', correct: false },
       { text: 'It is just a marketing term.', correct: false },
       {
-        text: 'It uses a traditional and a post-quantum algorithm together, so the connection stays protected as long as either one holds.',
+        text: 'It uses a traditional and a post-quantum algorithm together, so the shared key stays secret as long as either one holds.',
         correct: true,
       },
     ],
-    why: 'Hybrid is a deliberate design that many standards bodies recommend during the transition, not a compromise. It is a good word to use once you have explained it.',
+    why: 'Hybrid is a deliberate design that national agencies such as Germany’s BSI and France’s ANSSI recommend during the transition, not a compromise. It is a good word to use once you have explained it.',
   },
 ]
