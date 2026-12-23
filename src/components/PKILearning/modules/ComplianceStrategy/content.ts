@@ -93,11 +93,21 @@ export const content: ModuleContent = {
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('Europol-QSFF-Call-to-Action-2025'), // m-compliance-strategy: wave 4c
     getStandard('HHS-HIPAA-Security-Rule-NPRM-2025'),
+    // France, Singapore and DORA dates stated in the lesson
+    getStandard('ANSSI-PQC-FAQ-2025'),
+    getStandard('MAS-P019-2026-PQC-Consultation'),
+    getStandard('Singapore IMDA Cyber Security Guide'), // Quantum-Safe Migration Handbook, V1
+    getStandard('DORA-RTS-2024-1774'),
   ],
 
   algorithms: [getAlgorithm('ML-DSA-87'), getAlgorithm('ML-KEM-1024')],
 
   deadlines: [
+    {
+      label: 'ANSSI: quantum threat in qualification requirements for the most critical products',
+      year: 2027,
+      source: 'ANSSI notice, 4 December 2026',
+    },
     {
       label: CNSA_2022_PREFERRED_LABEL,
       year: CNSA_2_0.softwarePreferred,
@@ -130,7 +140,7 @@ export const content: ModuleContent = {
     overview:
       'The Compliance & Regulatory Strategy module teaches executives how to navigate the complex and evolving landscape of PQC compliance requirements across jurisdictions. It covers jurisdiction mapping to identify applicable frameworks and deadline conflicts, audit-planning topic selection with 30 sample items across 6 categories (Cryptographic Inventory, Policy & Governance, Risk Assessment, Technical Controls, Vendor Management, Evidence & Documentation), and compliance timeline building that overlays organizational milestones on regulatory deadlines with gap analysis.',
     keyConcepts:
-      'Major PQC Compliance Frameworks — CNSA 2.0 (NSA, US national security systems), EO 14412 (US federal civilian HVAs and high-impact systems: key establishment by 31 Dec 2030, digital signatures by 31 Dec 2031, implemented via OMB M-26-15; a directed FAR rule would require covered contractors to comply with NIST’s FIPS by 31 Dec 2030), NIST IR 8547 (US federal guidance; final, October 2026), EU PQC Roadmap v1.1, DORA and NIS2 (EU cyber risk-management duties), ETSI (European standards), ANSSI (French national agency), BSI (German federal office). NSA’s 2022 category guidance (older schedule) — software/firmware signing preferred 2025, exclusive 2030; new networking equipment 2026; web, cloud, servers and operating systems by 2033; NSM-10 targets all remaining NSS quantum-resistant by 2035. The three dates of NSA’s CNSA 2.0 FAQ (version 2.2) replace it for planning — ' +
+      'Major PQC Compliance Frameworks — CNSA 2.0 (NSA, US national security systems), EO 14412 (US federal civilian HVAs and high-impact systems: key establishment by 31 Dec 2030, digital signatures by 31 Dec 2031, implemented via OMB M-26-15; a directed FAR rule would require covered contractors to comply with NIST’s FIPS by 31 Dec 2030), NIST IR 8547 (US federal guidance; final, October 2026), EU PQC Roadmap v1.1, DORA and NIS2 (EU cyber risk-management duties), ETSI (European standards), ANSSI (French national agency; says its product qualification will take the quantum threat into account from 2027 for the most critical products), BSI (German federal office). NSA’s 2022 category guidance (older schedule) — software/firmware signing preferred 2025, exclusive 2030; new networking equipment 2026; web, cloud, servers and operating systems by 2033; NSM-10 targets all remaining NSS quantum-resistant by 2035. The three dates of NSA’s CNSA 2.0 FAQ (version 2.2) replace it for planning — ' +
       CNSA_ACQUISITION_LABEL +
       '; ' +
       CNSA_PHASE_OUT_LABEL +
@@ -138,7 +148,7 @@ export const content: ModuleContent = {
       CNSA_MANDATE_LABEL +
       '. Compliance-First vs. Risk-First Strategy — compliance-first sequences work by binding regulatory deadlines and certification queues (such as FIPS 140-3 CMVP), while risk-first prioritizes business services protecting long-lived HNDL-exposed records before earliest credible CRQC arrival.',
     workshopSummary:
-      'The workshop has 4 interactive steps: Step 1: Jurisdiction Mapper — select from 24 jurisdictions across 4 regions (North America, Europe, Asia Pacific, Middle East) to inspect candidate frameworks, earliest deadlines, and cross-jurisdiction conflicts, with Markdown/CSV export. Step 2: Audit Planning Topics — select sample audit-planning topics across 6 categories (30 items) and practice scoping what evidence establishes readiness. Step 3: Compliance Timeline Builder — overlay organizational migration milestones on framework and country deadlines with gap analysis. Step 4: Regulatory Gap Case — work through an editable fictional gap assessment and dependencies across selected jurisdictions.',
+      'The workshop has 4 interactive steps: Step 1: Jurisdiction Mapper — select from 24 jurisdictions across 4 regions (North America, Europe, Asia Pacific, Middle East) to inspect candidate frameworks, earliest dated milestones, and cross-jurisdiction conflicts, with Markdown/CSV export. Step 2: Audit Planning Topics — select sample audit-planning topics across 6 categories (30 items) and practice scoping what evidence establishes readiness. Step 3: Compliance Timeline Builder — overlay organizational migration milestones on framework and country deadlines with gap analysis. Step 4: Regulatory Gap Case — work through an editable fictional gap assessment and dependencies across selected jurisdictions.',
     relatedStandards:
       'NSA CNSA 2.0 FAQ v2.2 (Commercial National Security Algorithm Suite 2.0 — US National Security Systems). EO 14412 (Securing the Nation Against Advanced Cryptographic Attacks, signed 22 June 2026) and OMB M-26-15 (24 June 2026), the US federal civilian PQC mandate and its implementing guidance (plus directed FAR contractor rule). NIST IR 8547 (Transition to Post-Quantum Cryptography Standards; final, October 2026). NIST SP 800-227 (Recommendations for Key-Encapsulation Mechanisms, Sep 2025). EU Coordinated Implementation Roadmap for PQC (v1.1). DORA and NIS2 (EU cyber risk-management duties). ETSI TS 103 744 (Quantum-Safe Cryptography). ANSSI Technical Position on PQC (2022 initial, 2023 follow-up). BSI Technical Guideline TR-02102 (Cryptographic Mechanisms). NSM-10 (National Security Memorandum on Promoting U.S. Leadership in Quantum Computing, May 2022).',
   },

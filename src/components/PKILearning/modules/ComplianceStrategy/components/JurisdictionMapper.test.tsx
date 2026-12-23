@@ -208,3 +208,23 @@ describe('JurisdictionMapper — CNSA 2.0 applies to national security systems',
     expect(screen.queryByText(/2033/)).toBeNull()
   })
 })
+
+describe('JurisdictionMapper — dates and China wording', () => {
+  it('calls the picker year a milestone and does not call CACR winners an NGCC selection', () => {
+    mocks.software = []
+    render(
+      <MemoryRouter initialEntries={['/learn/compliance-strategy']}>
+        <JurisdictionMapper
+          selectedJurisdictions={['us', 'cn']}
+          onJurisdictionsChange={() => {}}
+          dismissedFrameworks={new Set()}
+          onDismissedFrameworksChange={() => {}}
+        />
+      </MemoryRouter>
+    )
+    expect(screen.getByText(/earliest dated milestone in the Hub timeline/)).toBeInTheDocument()
+    const china = screen.getByText(/OSCCA\/NGCC program may standardize/)
+    expect(china).toHaveTextContent('that is not an OSCCA or NGCC standard')
+    expect(china).not.toHaveTextContent('standardize domestic PQC algorithms (e.g., Aigis-Sig')
+  })
+})

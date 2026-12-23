@@ -95,7 +95,7 @@ function detectConflicts(
       const earliestLabel = JURISDICTIONS.find((j) => j.id === earliest?.id)?.label ?? ''
       const latestLabel = JURISDICTIONS.find((j) => j.id === latest?.id)?.label ?? ''
       conflicts.push({
-        description: `${earliestLabel} (${minYear}) has a deadline ${maxYear - minYear} years earlier than ${latestLabel} (${maxYear}). Your migration must meet the earliest deadline.`,
+        description: `${earliestLabel} (${minYear}) has a dated milestone ${maxYear - minYear} years earlier than ${latestLabel} (${maxYear}). Check which of the two binds you: a milestone can be a recommendation, a proposal or a deadline.`,
         jurisdictions: [earliestLabel, latestLabel],
         severity: 'high',
       })
@@ -144,7 +144,7 @@ function detectConflicts(
   if (hasCN && (hasUS || hasEU)) {
     conflicts.push({
       description:
-        "China's OSCCA/NGCC program may standardize domestic PQC algorithms (e.g., Aigis-Sig, Aigis-Enc) alongside NIST algorithms. Organizations operating in both jurisdictions may need to support dual algorithm sets. Monitor NGCC standardization progress.",
+        "China's OSCCA/NGCC program may standardize its own PQC algorithms alongside NIST's. Chinese designs such as Aigis-Sig and Aigis-Enc won a competition run by CACR (the Chinese Association for Cryptologic Research); that is not an OSCCA or NGCC standard. Organizations operating in both jurisdictions may need to support dual algorithm sets. Monitor NGCC standardization progress.",
       jurisdictions: ['China', hasUS ? 'United States' : 'EU'],
       severity: 'medium',
     })
@@ -387,7 +387,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
     for (const id of selectedJurisdictions) {
       const jur = JURISDICTIONS.find((j) => j.id === id)
       const deadline = countryDeadlineMap.get(id)
-      md += `- **${jur?.label}** — Earliest deadline: ${deadline ?? 'TBD'}\n`
+      md += `- **${jur?.label}** — Earliest dated milestone: ${deadline ?? 'TBD'}\n`
     }
     md += '\n## Applicable Frameworks\n\n'
     md += '| Framework | Jurisdictions | Deadline | PQC Required |\n'
@@ -443,6 +443,8 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
         <h3 className="type-block-title">Select Your Operating Jurisdictions</h3>
         <p className="text-sm text-muted-foreground">
           Check each jurisdiction where your organization operates or must comply with regulations.
+          The year beside a jurisdiction is its earliest dated milestone in the Hub timeline. It may
+          be a recommendation, a proposal or a plan date rather than a binding deadline.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {Array.from(regions.entries()).map(([region, jurs]) => (
