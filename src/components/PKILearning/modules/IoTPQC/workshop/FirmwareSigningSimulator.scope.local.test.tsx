@@ -90,3 +90,22 @@ describe('JSON-manifest primitive signature scope', () => {
     ).not.toBeInTheDocument()
   })
 })
+
+describe('CNSA 2.0 line per algorithm', () => {
+  it.each([
+    ['lms', /signature is in HSS \(one level\) format, and NSA does not approve HSS/],
+    ['xmss', /accepted for national-security-system firmware signing/],
+    ['ml-dsa-44', /Commercial devices may use it under FIPS 204/],
+    ['ml-dsa-65', /Commercial devices may use it under FIPS 204/],
+    ['ml-dsa-87', /accepted for national-security-system firmware signing/],
+    ['fn-dsa-512', /FIPS 206, the NIST standard for FN-DSA, is not yet published/],
+    ['ecdsa-p256', /quantum-vulnerable: NIST IR 8547 disallows it after 2035/],
+  ])('%s', (algId, expected) => {
+    render(<FirmwareSigningSimulator initial={{ algId }} />)
+    const line = screen.getByText(/^CNSA 2\.0:/).textContent ?? ''
+    expect(line).toMatch(expected)
+    if (algId === 'ecdsa-p256' || algId === 'fn-dsa-512') {
+      expect(line).not.toMatch(/Commercial devices|FIPS 204/)
+    }
+  })
+})

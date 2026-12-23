@@ -35,10 +35,10 @@ export const SCENARIOS: Scenario[] = [
     id: 'verify-vs-sign',
     title: '1. What can a Class 1 device verify — and sign?',
     description:
-      'The Algorithm Explorer opens on Class 1, "Device verifies signatures", stack-optimised builds. Read the summary, then switch the build to speed-optimised, then switch the role to "Device signs".',
+      'The Algorithm Explorer opens on Class 1, "Device verifies signatures", stack-optimised builds. Read the summary, then switch the build to speed-optimised, then switch the build back to stack-optimised and the role to "Device signs".',
     badge: 'Algorithms',
     observe:
-      'Verifying with stack builds: ECDSA, LMS and FN-DSA-512 fit; XMSS and all three ML-DSA sets are tight (ML-DSA-44 peaks at 6,444 B, 63% of 10 KiB). With speed builds every ML-DSA set is too large (ML-DSA-44 needs 12,644 B). Signing: FN-DSA-512 turns red — 41,952 B of stack and ~104 KB of code — while ML-DSA-44 is still tight. Devices verify; signing belongs on a server.',
+      'Verifying with stack builds: ECDSA, LMS and FN-DSA-512 fit; XMSS and all three ML-DSA sets are tight (ML-DSA-44 peaks at 6,444 B, 63% of 10 KiB). With speed builds every ML-DSA set is too large (ML-DSA-44 needs 12,644 B). Signing with stack builds: FN-DSA-512 turns red — 41,952 B of stack and ~104 KB of code — while ML-DSA-44 is still tight (10,060 B, 98% of 10 KiB). Devices verify; signing belongs on a server.',
     config: { step: 0, classIdx: 1, role: 'verify', build: 'stack' },
   },
   {
@@ -48,7 +48,7 @@ export const SCENARIOS: Scenario[] = [
       'Firmware Signing opens with the smart meter and LMS. Once the live HSM is ready, sign and verify the manifest. Then pick ML-DSA-44 and sign again. Read the CNSA 2.0 line and the verification ranking.',
     badge: 'Firmware',
     observe:
-      'LMS produces a 2,512 B signature that verifies, the one-bit-tampered manifest is rejected, and the token’s remaining-signature counter (where the engine publishes one) reads one less than 1,024. Signature plus SUIT/COSE is about 0.97% of the 256 KiB update (≈0.8 s of NB-IoT downlink). ML-DSA-44 gives 2,420 B and is not accepted by CNSA 2.0 (only ML-DSA-87 or LMS/XMSS are). In the ranking LMS is fifth: FN-DSA-512, ECDSA, ML-DSA-44 and ML-DSA-65 verify in fewer cycles.',
+      'LMS produces a 2,512 B signature that verifies, the one-bit-tampered manifest is rejected, and the token’s remaining-signature counter (where the engine publishes one) reads one less than 1,024. Signature plus SUIT/COSE is about 0.97% of the 256 KiB update (≈0.8 s of NB-IoT downlink). ML-DSA-44 gives 2,420 B and is not accepted by CNSA 2.0 (only ML-DSA-87 or LMS/XMSS are). In the ranking LMS is fifth: FN-DSA-512, ECDSA, ML-DSA-44 and ML-DSA-65 verify in fewer cycles in these benchmarks, where LMS is measured on reference C code and the others on optimised builds.',
     config: { step: 1, deviceId: 'smart-meter', algId: 'lms' },
   },
   {
@@ -85,7 +85,7 @@ export const SCENARIOS: Scenario[] = [
       'Constrained Handshake opens on the BLE Mesh & Matter provisioning view with ML-KEM-768 and ML-DSA-44. Compare with X25519 + ECDSA P-256, and try the X25519MLKEM768 hybrid.',
     badge: 'BLE Mesh · Matter',
     observe:
-      'Today a P-256 provisioning key is 3 PB-ADV segments. An ML-KEM-768 public key would take 52 segments and its ciphertext 48 (the hybrid: 54 and 49), close to the 64-segment, 1,469 B transaction limit — and the Library has no source for a PQC provisioning algorithm in Mesh Protocol 1.1. For Matter, an ML-DSA-44 DAC + PAI chain is 8,064 B (about 7 IPv6-MTU messages) versus 856 B with ECDSA. Out-of-band bootstrap (NFC, QR) or a larger GATT MTU is the practical path.',
+      'Today a P-256 provisioning key is 3 PB-ADV segments. An ML-KEM-768 public key would take 52 segments and its ciphertext 48 (the hybrid: 54 and 49), close to the 64-segment, 1,469 B transaction limit — and the Library has no source for a PQC provisioning algorithm in Mesh Protocol 1.1. For Matter, an ML-DSA-44 DAC + PAI chain is 8,064 B (about 7 IPv6-MTU messages) versus 856 B with ECDSA. ',
     config: { step: 2, view: 'provisioning', kemId: 'ml-kem-768', sigId: 'ml-dsa-44' },
   },
   {
