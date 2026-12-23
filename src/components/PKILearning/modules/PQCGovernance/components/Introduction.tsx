@@ -51,13 +51,14 @@ const Step1WhyRaciPolicy: React.FC = () => (
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <p className="text-sm text-foreground/90">
-              OMB Memorandum M-23-02 (2022), followed by Executive Order 14412 and OMB M-26-15 (June
-              2026), directs U.S. federal civilian agencies to establish governance structures with
-              clear roles, responsibilities, and executive sponsorship for their post-quantum
-              transition. While those directives bind federal civilian agencies only (NSA CNSA 2.0
-              FAQ v2.2 governs National Security Systems, EU PQC Roadmap v1.1 is advisory Member
-              State guidance, and DORA/NIS2 impose cyber risk-management duties rather than fixed
-              PQC cutoff dates), the same governance discipline applies to private-sector programs.
+              OMB Memorandum M-23-02 (2022) and Executive Order 14412 (June 2026) require each U.S.
+              federal civilian agency to name a lead for its post-quantum migration. OMB M-26-15
+              (June 2026) also requires an internal governance structure with clearly defined roles
+              and responsibilities. While those directives bind federal civilian agencies only (NSA
+              CNSA 2.0 FAQ v2.2 governs National Security Systems, EU PQC Roadmap v1.1 is advisory
+              Member State guidance, and DORA/NIS2 impose cyber risk-management duties rather than
+              fixed PQC cutoff dates), the same governance discipline applies to private-sector
+              programs.
             </p>
             <p className="text-xs text-muted-foreground mt-2">
               &mdash; OMB M-23-02 (2022), EO 14412 &amp; OMB M-26-15 (June 2026)
@@ -203,9 +204,9 @@ const Step1WhyRaciPolicy: React.FC = () => (
           <p>
             The charter is the founding authority document for the entire program. Without it, the
             Quantum Readiness Program Manager (QRPM) has no formal power to compel other business
-            units, and budget requests get re-litigated at every phase gate. Framework 2.1
-            identifies insufficient mandate scope as the most common reason Phase 0 programs stall
-            before Phase 1.
+            units, and budget requests get re-litigated at every phase gate. The Applied Quantum PQC
+            Migration Framework (v3.0) calls Phase 0 (executive mandate and business case) the most
+            common failure point.
           </p>
           <div className="text-sm font-bold text-foreground">
             Five elements every charter must contain
@@ -259,10 +260,10 @@ const Step1WhyRaciPolicy: React.FC = () => (
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <p className="text-xs text-foreground/90">
-              <strong>Framework 2.1 common failure:</strong> organizations reach Gate G1 with a
-              signed email thread instead of a formal charter. The SteerCo has no documented
-              authority, budget re-approval is required at each phase, and the first procurement
-              dispute stalls the program for months.
+              <strong>Example of a failure:</strong> an organization reaches Gate G1 with a signed
+              email thread instead of a formal charter. The SteerCo has no documented authority,
+              budget re-approval is required at each phase, and the first procurement dispute stalls
+              the program for months.
             </p>
           </div>
         </div>
@@ -332,8 +333,8 @@ const Step2ModelsEscalationKpis: React.FC = () => (
             </div>
             <p className="text-xs text-muted-foreground mb-3 flex-grow">
               Central team owns algorithm policy and compliance mapping. Business units own
-              migration execution and testing. Most common model for large enterprises migrating to{' '}
-              <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip>.
+              migration execution and testing. This lesson suggests it for large enterprises
+              migrating to <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip>.
             </p>
             <div className="type-small text-muted-foreground border-t border-border pt-2">
               <strong>Pros:</strong> Balance of control and agility
@@ -514,8 +515,10 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           <p>
             Governance without measurement is aspirational. The governance layer tracks KPIs that
             reflect <em>how well the program is governed</em> &mdash; policy health, accountability,
-            and organizational readiness. For operational migration progress KPIs (systems migrated
-            %, budget utilization, phase completion dates), see{' '}
+            and organizational readiness. This lesson&apos;s dashboard also includes some migration
+            progress measures, such as algorithms migrated and, for some roles, budget utilization
+            (reported, not scored). For operational tracking (systems migrated %, budget, phase
+            completion dates), see{' '}
             <Link to="/learn/migration-program" className="text-primary hover:underline">
               Migration Program Management
             </Link>

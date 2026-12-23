@@ -75,6 +75,17 @@ describe('KPIDashboardBuilder', () => {
     mockModuleState.artifacts.executiveDocuments = []
   })
 
+  it('does not present its KPI rows as the framework board-level KPI pack', () => {
+    const md = buildKpiDashboardMarkdown(
+      buildDimensions('executive', 'governance', mockData, 'United States'),
+      'executive',
+      {},
+      {}
+    )
+    expect(md).toMatch(/They are\s+not the five KPIs/)
+    expect(md).not.toMatch(/The KPI set follows/)
+  })
+
   it('renders the executive-weighted KPI set by default', () => {
     render(<KPIDashboardBuilder />)
     // Executive set must include compliance + HNDL + threat

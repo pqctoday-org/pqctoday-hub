@@ -182,7 +182,7 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     },
     {
       value: 'HQC-128',
-      label: 'HQC-128 (NIST PQC Round 4 selection — draft, not standardized)',
+      label: 'HQC-128 (selected by NIST; standard in development, not yet standardized)',
     },
   ]
   const kemOptionsExec = [
@@ -373,7 +373,7 @@ function keyManagementSections(args: BuildArgs): ArtifactSection[] {
           type: 'textarea',
           placeholder: simplified
             ? 'e.g., Private keys must be protected in hardware (HSM) or equivalent; never stored in plaintext.'
-            : 'e.g., Private keys must never be stored in plaintext. HSM or secure enclave required for signing keys. Key wrapping must use AES-256-GCM or ML-KEM.',
+            : 'e.g., Private keys must never be stored in plaintext. HSM or secure enclave required for signing keys. Key wrapping must use AES-256-GCM; use ML-KEM where the wrapping key has to be established between two parties.',
         },
         {
           id: 'stateful-sig',
