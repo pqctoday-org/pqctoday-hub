@@ -173,6 +173,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
         <h3 className="type-block-title">Uptane: two repositories and a cross-check</h3>
         <ClaimLine id="SC-3.1" />
         <ClaimLine id="SC-3.10" />
+        <ClaimLine id="SC-3.11" />
         <ClaimLine id="SC-3.2" />
 
         <h3 className="type-block-title">Firmware-specific guidance</h3>

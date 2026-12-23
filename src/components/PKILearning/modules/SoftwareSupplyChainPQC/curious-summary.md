@@ -6,7 +6,7 @@ When software or a firmware update reaches a device, a digital signature is one 
 
 ## Why Software Supply Chain PQC matters now
 
-The documents differ. Some specify post-quantum and hash-based signatures for common formats such as CMS, X.509 and COSE; some are still drafts; one registry marks the post-quantum entries experimental; and two documents that govern signing, the CA/Browser Forum code signing requirements v3.11 and the UEFI Specification Release 2.11, contain no post-quantum term in the editions read here.
+The documents differ. Some specify post-quantum and hash-based signatures for common formats such as CMS, X.509 and COSE; some are still drafts; one registry marks the post-quantum entries experimental; and two documents that govern signing, the CA/Browser Forum code signing requirements v3.12 and the UEFI Specification Release 2.11, contain no post-quantum term in the editions read here.
 
 ## What to remember from Software Supply Chain PQC
 
