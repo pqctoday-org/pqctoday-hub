@@ -29,6 +29,7 @@ export interface EllipticCurve {
   description: string | null
   oid: string | null
   form: string | null
+  aliases?: { category: string; name: string }[]
 }
 
 export interface CurveCategory {
@@ -61,13 +62,6 @@ export interface AlgorithmMatch {
   matchedOn: 'family-name' | 'variant-pattern' | 'alias'
 }
 
-// Families sorted longest-name-first so a substring scan matches the more
-// specific family (e.g. "ML-DSA") before a shorter one it happens to contain
-// ("DSA") — without this, "id-ml-dsa-65" would wrongly resolve to plain DSA.
-const FAMILIES_BY_NAME_LENGTH = [...ALGORITHM_FAMILIES].sort(
-  (a, b) => b.family.length - a.family.length
-)
-
 // Cross-notation identifiers the registry itself doesn't spell out (JOSE/JWT
 // `alg` values are a separate IANA registry) but that this hub's own CBOM
 // content already promises resolve to a registry family — e.g. "ES256 to a
@@ -85,50 +79,200 @@ const ALGORITHM_ALIASES: Record<string, string> = {
   ps512: 'RSASSA-PSS',
 }
 
-/**
- * Resolve a messy real-world identifier (e.g. "aes_256_gcm",
- * "CKM_ECDSA_SHA256", "id-ml-dsa-65") to its canonical registry family.
- * Matching is separator/case-insensitive; checks, in order: exact/substring
- * family name (longest first, so "ML-DSA" wins over "DSA"), a small curated
- * alias table for cross-notation identifiers (JOSE `alg` values) the registry
- * doesn't spell out itself, then each variant's naming pattern (with its
- * `{placeholder}` / `[optional]` tokens stripped) for parameterized inputs.
- *
- * Deliberately returns null for under-specified inputs like "RSA2048" — the
- * registry has no bare "RSA" family (it splits signature vs encryption vs key
- * exchange), which is itself the lesson: a fully-qualified name is required.
- */
-export function normalizeAlgorithmName(query: string): AlgorithmMatch | null {
-  const q = normalize(query)
-  if (!q) return null
+// Spellings of a family that are not its registry name: sized names, curve-
+// specific names and PKCS#11 spellings. Matched as whole words only.
+const FAMILY_SPELLINGS: Record<string, string[]> = {
+  'SHA-1': ['sha1'],
+  'SHA-2': ['sha2', 'sha224', 'sha256', 'sha384', 'sha512'],
+  'SHA-3': [
+    'sha3224',
+    'sha3256',
+    'sha3384',
+    'sha3512',
+    'shake128',
+    'shake256',
+    'shake',
+    'cshake128',
+    'cshake256',
+    'kmac',
+    'kmac128',
+    'kmac256',
+  ],
+  AES: ['aes128', 'aes192', 'aes256'],
+  '3DES': ['des3', 'tdes', 'tdea', 'tripledes'],
+  'ML-KEM': ['mlkem512', 'mlkem768', 'mlkem1024'],
+  'ML-DSA': ['mldsa44', 'mldsa65', 'mldsa87', 'hashmldsa'],
+  'SLH-DSA': ['hashslhdsa'],
+  XMSS: ['xmssmt', 'wotsp'],
+  LMS: ['lmots'],
+  EdDSA: ['ed25519', 'ed448'],
+  ECDH: ['ecdhe', 'x25519', 'x448'],
+  FFDH: ['ffdhe', 'ffdhe2048', 'ffdhe3072', 'ffdhe4096', 'ffdhe6144', 'ffdhe8192'],
+  MQV: ['ecmqv', 'ffmqv'],
+  ChaCha20: ['chacha20poly1305', 'xchacha20poly1305'],
+  Salsa20: ['salsa20poly1305'],
+  BLAKE2: ['blake2b', 'blake2s'],
+  Argon2: ['argon2id', 'argon2i', 'argon2d'],
+  'TLS-PRF': ['tls1prf', 'tls12prf', 'tls13prf'],
+}
 
-  for (const family of FAMILIES_BY_NAME_LENGTH) {
-    const famNorm = normalize(family.family)
-    if (famNorm === q || q.includes(famNorm)) {
-      return { family, matchedOn: 'family-name' }
+/** Stand-in for a bare "RSA" word: the registry has no family of that name. */
+const BARE_RSA = 'RSA'
+
+interface Spelling {
+  family: string
+  matchedOn: AlgorithmMatch['matchedOn']
+}
+
+const SPELLINGS: Map<string, Spelling> = (() => {
+  const map = new Map<string, Spelling>()
+  for (const { family } of ALGORITHM_FAMILIES) {
+    map.set(normalize(family), { family, matchedOn: 'family-name' })
+  }
+  // Fixed stems of the naming patterns ("RSA-PSS[-{hashAlgorithm}]…"). A stem
+  // that two families share (RSA-PKCS1-1.5) is left out: it names neither.
+  const stems = new Map<string, Set<string>>()
+  for (const { family, variant } of ALGORITHM_FAMILIES) {
+    for (const { pattern } of variant) {
+      const stem = pattern.replace(/\[.*?\]|\{.*?\}/g, '')
+      if (/[()|[\]{}]/.test(stem)) continue
+      const key = normalize(stem)
+      if (key.length < 3 || /^\d/.test(key)) continue
+      stems.set(key, (stems.get(key) ?? new Set()).add(family))
     }
   }
-
-  const aliasTarget = ALGORITHM_ALIASES[q]
-  if (aliasTarget) {
-    const family = ALGORITHM_FAMILIES.find((f) => f.family === aliasTarget)
-    if (family) return { family, matchedOn: 'alias' }
+  for (const [key, families] of stems) {
+    if (families.size === 1 && !map.has(key)) {
+      map.set(key, { family: [...families][0], matchedOn: 'variant-pattern' })
+    }
   }
+  for (const [family, spellings] of Object.entries(FAMILY_SPELLINGS)) {
+    for (const key of spellings) map.set(key, { family, matchedOn: 'variant-pattern' })
+  }
+  map.set('rsa', { family: BARE_RSA, matchedOn: 'family-name' })
+  return map
+})()
 
-  for (const family of FAMILIES_BY_NAME_LENGTH) {
-    for (const variant of family.variant) {
-      const stem = variant.pattern
-        .replace(/\[.*?\]/g, '')
-        .replace(/\{.*?\}/g, '')
-        .trim()
-      const stemNorm = normalize(stem)
-      if (stemNorm && (q.includes(stemNorm) || stemNorm.includes(q))) {
-        return { family, matchedOn: 'variant-pattern' }
+const CURVE_NAMES = new Set(CURVE_CATEGORIES.flatMap((c) => c.curves.map((x) => normalize(x.name))))
+
+// Words that may stand next to a family name without changing which family it
+// is: API prefixes, modes, paddings, sizes and parameter-set labels.
+const QUALIFIER =
+  /^(ckm|id|alg|with|and|hash|pure|prehash|ph|ctx|key|gen|pair|derive|wrap|kw|kwp|pad|sign|signature|encryption|gcm|ccm|cbc|ecb|ctr|cfb|ofb|xts|cts|ocb|siv|gmac|cmac|mgf1|pkcs|pkcs1|pkcs7|v1|v15|pss|oaep|x931|\d+|\d+[sf]|[mhnw]\d+)$/
+
+/** Split a name into whole words; "sha256WithRSAEncryption" has three or more. */
+function words(query: string): string[] {
+  return query
+    .toLowerCase()
+    .replace(/with/g, ' with ')
+    .replace(/rsaencryption/g, 'rsa encryption')
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+}
+
+/**
+ * The families and qualifiers a name is made of, reading whole words and
+ * trying the longest run first ("sha 3 256" before "sha"). Null as soon as
+ * one word is not understood: an unknown word may be the part that matters.
+ */
+function readName(tokens: string[]): { found: Spelling[]; qualifiers: string[] } | null {
+  const found: Spelling[] = []
+  const qualifiers: string[] = []
+  let i = 0
+  while (i < tokens.length) {
+    let used = 0
+    for (let n = Math.min(4, tokens.length - i); n > 0 && !used; n--) {
+      const run = tokens.slice(i, i + n).join('')
+      const spelling = SPELLINGS.get(run)
+      if (spelling) {
+        found.push(spelling)
+        used = n
+      } else if (CURVE_NAMES.has(run) || (n === 2 && run === 'x931')) {
+        qualifiers.push(run)
+        used = n
       }
     }
+    if (!used) {
+      if (!QUALIFIER.test(tokens[i])) return null
+      qualifiers.push(tokens[i])
+      used = 1
+    }
+    i += used
+  }
+  return { found, qualifiers }
+}
+
+const HASH_FAMILIES = new Set(
+  ALGORITHM_FAMILIES.filter((f) =>
+    f.variant.every((v) => v.primitive === 'hash' || v.primitive === 'xof')
+  ).map((f) => f.family)
+)
+// KMAC makes SHA-3 a mixed family in the registry; it is still a hash here.
+HASH_FAMILIES.add('SHA-3')
+
+/** Families whose full name may include the hash they are built on. */
+const TAKES_A_HASH = new Set([
+  ...ALGORITHM_FAMILIES.filter((f) => f.variant.some((v) => v.primitive === 'signature')).map(
+    (f) => f.family
+  ),
+  'RSAES-OAEP',
+  'HMAC',
+  'HKDF',
+  'PBKDF1',
+  'PBKDF2',
+  'Hash_DRBG',
+  'HMAC_DRBG',
+  'ANSI-KDF',
+  'SSH-KDF',
+  'TLS-PRF',
+])
+
+function familyMatch(name: string, matchedOn: AlgorithmMatch['matchedOn']): AlgorithmMatch | null {
+  const family = ALGORITHM_FAMILIES.find((f) => f.family === name)
+  return family ? { family, matchedOn } : null
+}
+
+/**
+ * Resolve a real-world identifier (e.g. "aes_256_gcm", "CKM_ECDSA_SHA256",
+ * "sha256WithRSAEncryption") to its registry family. Matching ignores case and
+ * separators but only ever reads whole words.
+ *
+ * A wrong family is worse than none, so it returns null when a word is not
+ * understood (a scheme the registry does not list, such as FN-DSA or HQC), when
+ * the name fits several families (bare "RSA" or "DH") and when it combines
+ * separate algorithms (a hybrid, a TLS cipher suite). In a name that joins a
+ * signature, MAC or KDF to its hash, the hash is the lesser part.
+ */
+export function normalizeAlgorithmName(query: string): AlgorithmMatch | null {
+  const alias = ALGORITHM_ALIASES[normalize(query)]
+  if (alias) return familyMatch(alias, 'alias')
+
+  const read = readName(words(query))
+  if (!read || read.found.length === 0) return null
+
+  const hashes = read.found.filter((s) => HASH_FAMILIES.has(s.family))
+  const others = read.found.filter((s) => !HASH_FAMILIES.has(s.family))
+  let names = [...new Set(others.map((s) => s.family))]
+
+  if (names.includes(BARE_RSA)) {
+    if (names.length > 1) return null
+    if (read.qualifiers.includes('pss')) return familyMatch('RSASSA-PSS', 'variant-pattern')
+    if (read.qualifiers.includes('oaep')) return familyMatch('RSAES-OAEP', 'variant-pattern')
+    if (read.qualifiers.includes('x931')) return familyMatch('RSA-X931', 'variant-pattern')
+    // PKCS #1 v1.5 signs a hash; without one the name could also mean encryption.
+    return hashes.length ? familyMatch('RSASSA-PKCS1', 'variant-pattern') : null
   }
 
-  return null
+  // "PBKDF2-HMAC-SHA256" and "HMAC-DRBG" are built on HMAC, not two algorithms.
+  if (names.some((n) => n === 'PBKDF2' || n === 'PBKDF1')) names = names.filter((n) => n !== 'HMAC')
+
+  if (names.length === 0) {
+    const unique = [...new Set(hashes.map((s) => s.family))]
+    return unique.length === 1 ? familyMatch(unique[0], hashes[0].matchedOn) : null
+  }
+  if (names.length > 1) return null
+  if (hashes.length && !TAKES_A_HASH.has(names[0])) return null
+  return familyMatch(names[0], others.find((s) => s.family === names[0])!.matchedOn)
 }
 
 export interface CurveMatch {

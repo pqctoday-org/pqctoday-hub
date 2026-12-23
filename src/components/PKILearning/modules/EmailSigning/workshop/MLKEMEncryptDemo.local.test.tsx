@@ -73,15 +73,26 @@ describe('CMS sample outcome and input attribution', () => {
     expect(screen.getByText('CMS AuthEnvelopedData (.p7m)')).toBeInTheDocument()
     expect(screen.getByText('RSA-OAEP')).toBeInTheDocument()
   })
-  it('accepts the inspected AES-128 ML-KEM wrapping profile', async () => {
-    state.encrypt.mockResolvedValue({ enveloped: sample('ML-KEM-768-aes-128-gcm') })
+  it('asks for and accepts AES-256 key wrap with ML-KEM-768 and AES-128 content', async () => {
+    state.encrypt.mockResolvedValue({ enveloped: sample('ML-KEM-768-aes-128-gcm-aes256wrap') })
     render(<MLKEMEncryptDemo providerReady={false} />)
     fireEvent.change(screen.getByRole('combobox', { name: 'Cipher' }), {
       target: { value: 'aes-128-gcm' },
     })
     run()
     await screen.findByText('Sample plaintext recovered and matched')
-    expect(screen.getByText('2.16.840.1.101.3.4.1.5')).toBeInTheDocument()
+    expect(state.encrypt).toHaveBeenCalledWith(expect.objectContaining({ keyWrap: 'aes256' }))
+    expect(screen.getByText('2.16.840.1.101.3.4.1.45')).toBeInTheDocument()
+  })
+  it('rejects AES-128 key wrap with ML-KEM-768 (below RFC 9936)', async () => {
+    state.encrypt.mockResolvedValue({ enveloped: sample('ML-KEM-768-aes-128-gcm') })
+    render(<MLKEMEncryptDemo providerReady={false} />)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Cipher' }), {
+      target: { value: 'aes-128-gcm' },
+    })
+    run()
+    await screen.findAllByText(/CMS recipient does not match/)
+    expect(state.decrypt).not.toHaveBeenCalled()
   })
   it('uses fresh existing-interface key identifiers for each run', async () => {
     render(<MLKEMEncryptDemo providerReady />)

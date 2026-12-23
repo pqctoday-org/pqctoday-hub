@@ -163,13 +163,13 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
       <ReaderSection sectionId="revision-discipline" kind="prerequisites" bare>
         <Callout title="Revision discipline: ACVP is a moving protocol family">
           <p>
-            The current published core protocol remains <strong>draft-ietf-acvp-spec-01</strong> and
-            this is still an Internet-Draft, not a final standard <Cite s="acvpSpec" />. The Hub
-            pins an older repository snapshot for reproducible protocol examples; it is not the
-            newest published text. Algorithm JSON specifications evolve separately. For example,
-            NIST published a newer ML-DSA draft on 30 October 2026 <Cite s="acvpMlDsaCurrent" />.
-            Evidence must name the exact protocol and algorithm-specification revisions, operational
-            environment and vector-set source.
+            The core protocol is <strong>draft-ietf-acvp-spec-01</strong> and this is still an
+            Internet-Draft, not a final standard <Cite s="acvpSpec" />. The Hub pins an older
+            repository snapshot for reproducible protocol examples; it is not the newest published
+            text. Algorithm JSON specifications evolve separately; ML-DSA, for example, has its own
+            draft, draft-celi-acvp-ml-dsa-01 <Cite s="acvpMlDsaCurrent" />. NIST re-dates these live
+            pages when it republishes them. Evidence must name the exact protocol and
+            algorithm-specification revisions, operational environment and vector-set source.
           </p>
           <p>
             The eight evidence classes and the nine-rung claim ladder in this module are PQC Today’s
@@ -243,8 +243,8 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
                 An algorithm validation certificate on the CAVP validation list <Cite s="cavp" />
               </>,
               <>
-                A module certificate; its entry links to the CAVP certificates of the algorithms the
-                module uses <Cite s="cmvpMM" at="§4.9.3.5" />
+                A module certificate; its certificate entry or Security Policy identifies the CAVP
+                certificates of the algorithms the module uses <Cite s="cmvpMM" at="§4.9.3.5" />
               </>,
             ],
           ]}
@@ -258,6 +258,12 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
             strength, or incorrect-length keys and signatures <Cite s="acvpMlDsa" />. The ML-KEM
             sub-specification carries the same list word for word, including “signatures”, which
             ML-KEM does not produce: the section was copied from ML-DSA <Cite s="acvpMlKem" />.
+          </p>
+          <p>
+            Passing algorithm testing also does not replace the module’s own self-tests. FIPS 140-3
+            requires the module to run a Cryptographic Algorithm Self-Test (CAST) on each approved
+            algorithm before first using it, and a Pairwise Consistency Test on every key pair it
+            generates <Cite s="cmvpIG" at="10.3.A" />.
           </p>
         </Callout>
         <p className="text-xs text-muted-foreground">
@@ -317,10 +323,17 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
           <li>
             The <code>revision</code> is part of the identity: the sub-specification lists ML-DSA /
             sigGen as both <code>FIPS204</code> and <code>FIPS204-tr1</code>, “a new test revision
-            against the same standard” <Cite s="acvpMlDsaCurrent" />. The ACVP-Server v1.1.0.43
-            release notes report that FIPS204-tr1 sigGen and FIPS203-tr1 encapDecap are enabled on
-            ACVTS Production; the release is distinct from this draft specification{' '}
-            <Cite s="acvpServer" />.
+            against the same standard” <Cite s="acvpMlDsaCurrent" />. The{' '}
+            <a
+              href="https://github.com/usnistgov/ACVP-Server/releases/tag/v1.1.0.43"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              ACVP-Server v1.1.0.43 release notes
+            </a>{' '}
+            report that FIPS204-tr1 sigGen and FIPS203-tr1 encapDecap are enabled on ACVTS
+            Production; the release is distinct from this draft specification.
           </li>
         </ul>
         <Callout title="Register what you can answer, not what you implement">
@@ -476,14 +489,6 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
             ],
           ]}
         />
-        <p>
-          Note the difference from classical key-generation suites: classical RSA and ECDSA
-          specifications use <strong>GDT</strong> (Generation-Driven Test) groups where the
-          implementation generates fresh keys or parameters without a server-supplied seed and ACVTS
-          checks their mathematical validity, whereas ML-KEM, ML-DSA and SLH-DSA <code>keyGen</code>{' '}
-          use deterministic seed-driven <strong>AFT</strong> groups against the FIPS 203/204/205
-          internal interfaces.
-        </p>
         <Callout title="Minimums are part of the test design">
           <p>
             The sub-specifications fix minimum test counts per combination of capabilities — for

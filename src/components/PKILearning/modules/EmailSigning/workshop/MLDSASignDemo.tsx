@@ -40,7 +40,7 @@ interface StageResult {
 
 const DEFAULT_PAYLOAD =
   'Hello from the PQC Email & Document Signing Workshop.\n' +
-  'This message was signed in-browser via OpenSSL 3.6 WASM.\n'
+  'This message was signed in-browser via OpenSSL 4.1.1 WASM.\n'
 
 const ALG_CHOICES: CmsAlg[] = [
   'ML-DSA-65',

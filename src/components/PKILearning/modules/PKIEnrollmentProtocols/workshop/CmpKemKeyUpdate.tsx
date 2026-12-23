@@ -224,6 +224,12 @@ export const CmpKemKeyUpdate: React.FC = () => {
             serial are checked separately from the new-key proof. This uses an opt-in modification
             of the bundled OpenSSL CMP server, rather than support in unmodified OpenSSL.
           </p>
+          <p className="mt-2 text-muted-foreground">
+            To create that starting ML-KEM certificate, the sample requester sends{' '}
+            <code>raVerified</code> and no proof of possession is checked. RFC 9810 forbids an end
+            entity to use <code>raVerified</code>. A real first request uses{' '}
+            <code>POPOPrivKey</code> with <code>encrCert</code> or <code>challengeResp</code>.
+          </p>
         </div>
       </div>
       <FilterDropdown

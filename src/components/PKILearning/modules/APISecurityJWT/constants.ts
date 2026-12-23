@@ -312,7 +312,8 @@ export const VULNERABILITY_TABLE: VulnerabilityEntry[] = [
     type: 'Signing',
     attack: "Shor's algorithm",
     broken: true,
-    notes: 'Same ECDLP vulnerability as ECDSA',
+    notes:
+      'Same ECDLP vulnerability as ECDSA. RFC 9864 deprecates the JOSE name EdDSA; use Ed25519',
   },
   {
     algorithm: 'ECDH-ES (P-256)',
@@ -354,7 +355,7 @@ export const OAUTH_MIGRATION_ITEMS: OAuthMigrationItem[] = [
     component: 'Access Tokens (JWS)',
     description: 'Bearer tokens signed by the authorization server',
     impact:
-      'ML-DSA-65 signatures increase token size from ~800 B to ~5 KB. May exceed a configured HTTP header limit: defaults differ by server (Apache httpd 8190 B per header field, nginx 8 KB per header buffer, Tomcat 8 KiB, Node.js 16 KiB) and proxies set their own.',
+      "ML-DSA-65 signatures increase the module's sample token from 355 B (ES256) to 4,687 B (about 4.7 KB). May exceed a configured HTTP header limit: defaults differ by server (Apache httpd 8190 B per header field, nginx 8 KB per header buffer, Tomcat 8 KiB, Node.js 16 KiB) and proxies set their own.",
     priority: 'high',
   },
   {

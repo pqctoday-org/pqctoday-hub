@@ -172,6 +172,8 @@ type WorkerInbound =
       useHsm?: boolean
       /** Composite-OID routing — see CMS_MKCERT.alg. */
       alg?: CmsAlg
+      /** CMS message digest, chosen by CMSSigningService for the algorithm. */
+      digest: 'sha256' | 'sha512'
       requestId?: string
     }
   | {
@@ -189,6 +191,8 @@ type WorkerInbound =
       payload: Uint8Array
       cipher?: CmsCipher
       rsaOaep?: boolean
+      /** Forces AES-256 key wrap; otherwise OpenSSL matches it to the content cipher. */
+      keyWrap?: 'aes256'
       requestId?: string
     }
   | {
@@ -207,6 +211,8 @@ type WorkerInbound =
       classicalKeyId: string
       classicalCertId: string
       useHsm?: boolean
+      /** One digest for both signers: the post-quantum signer's. */
+      digest: 'sha256' | 'sha512'
       requestId?: string
     }
   | {
@@ -3453,12 +3459,25 @@ async function cmsMkCert(
   post({ type: 'CMS_MKCERT_RESULT', certPem, requestId })
 }
 
+/** RSA-PSS options: the mask generation hash and salt length follow the message digest. */
+function rsaPssKeyopts(digest: 'sha256' | 'sha512'): string[] {
+  return [
+    '-keyopt',
+    'rsa_padding_mode:pss',
+    '-keyopt',
+    `rsa_pss_saltlen:${digest === 'sha512' ? 64 : 32}`,
+    '-keyopt',
+    `rsa_mgf1_md:${digest}`,
+  ]
+}
+
 async function cmsSign(
   keyId: string,
   certId: string,
   payload: Uint8Array,
   useHsm: boolean | undefined,
   alg: CmsAlg | undefined,
+  digest: 'sha256' | 'sha512',
   requestId?: string
 ): Promise<void> {
   const M = await newModuleSafe(useHsm, requestId)
@@ -3493,8 +3512,8 @@ async function cmsSign(
   vfs.set(payloadPath, payload)
   vfs.delete(outPath)
   safeUnlink(M, outPath)
-  // -outform DER produces a binary .p7m. -md sha256 selects the hash (ML-DSA
-  // is hash-internal so this is mostly a no-op; included for classical algs).
+  // -outform DER produces a binary .p7m. -md selects the CMS message digest,
+  // which depends on the signing algorithm (see services/cmsDigest.ts).
   // -binary tells openssl cms not to normalize line endings.
   // -nodetach embeds the payload inside the SignedData so verify can recover
   // it without an external -content file (opaque-signed, self-contained .p7m).
@@ -3507,17 +3526,7 @@ async function cmsSign(
   // id-RSASSA-PSS (not sha256WithRSAEncryption). Without this, OpenSSL CMS
   // puts PKCS1v1.5 in the SignerInfo but the verify path rejects it when it
   // encounters a PSS-mode key.
-  const rsaPssKeyopts: string[] =
-    alg === 'RSA-PSS'
-      ? [
-          '-keyopt',
-          'rsa_padding_mode:pss',
-          '-keyopt',
-          'rsa_pss_saltlen:32',
-          '-keyopt',
-          'rsa_mgf1_md:sha256',
-        ]
-      : []
+  const pssOptions = alg === 'RSA-PSS' ? rsaPssKeyopts(digest) : []
   const { rc, stderr } = runOpenssl(M, [
     'cms',
     ...providerArgs,
@@ -3535,8 +3544,8 @@ async function cmsSign(
     '-out',
     outPath,
     '-md',
-    'sha256',
-    ...rsaPssKeyopts,
+    digest,
+    ...pssOptions,
   ])
   if (rc !== 0 || !fileExists(M, outPath)) {
     post({
@@ -3619,6 +3628,7 @@ async function cmsEncrypt(
   payload: Uint8Array,
   cipher: CmsCipher | undefined,
   rsaOaep: boolean | undefined,
+  keyWrap: 'aes256' | undefined,
   requestId?: string
 ): Promise<void> {
   // Encrypt uses the recipient's public key from the cert — no signing
@@ -3643,6 +3653,7 @@ async function cmsEncrypt(
     'cms',
     '-encrypt',
     cipherFlag,
+    ...(keyWrap === 'aes256' ? ['-aes256-wrap'] : []),
     '-in',
     payloadPath,
     '-binary',
@@ -3756,6 +3767,7 @@ async function cmsDualSign(
   classicalKeyId: string,
   classicalCertId: string,
   useHsm: boolean | undefined,
+  digest: 'sha256' | 'sha512',
   requestId?: string
 ): Promise<void> {
   const M = await newModuleSafe(useHsm, requestId)
@@ -3794,19 +3806,11 @@ async function cmsDualSign(
     })
     return
   }
-  // Same already-supported RSA-PSS profile as the single-sign path, attached
-  // immediately after the classical signer (never to the PQ signer).
-  const classicalOptions =
-    classicalProfile.alg === 'RSA-PSS'
-      ? [
-          '-keyopt',
-          'rsa_padding_mode:pss',
-          '-keyopt',
-          'rsa_pss_saltlen:32',
-          '-keyopt',
-          'rsa_mgf1_md:sha256',
-        ]
-      : []
+  // `openssl cms -sign` applies one -md to every signer, so the post-quantum
+  // signer's digest is used for both. SHA-512 is also valid for ECDSA and RSA-PSS.
+  // RSA-PSS options are attached immediately after the classical signer
+  // (never to the PQ signer).
+  const classicalOptions = classicalProfile.alg === 'RSA-PSS' ? rsaPssKeyopts(digest) : []
   // Repeated -signer/-inkey pairs produce one SignerInfo per pair.
   const { rc, stderr } = runOpenssl(M, [
     'cms',
@@ -3830,7 +3834,7 @@ async function cmsDualSign(
     '-out',
     outPath,
     '-md',
-    'sha256',
+    digest,
   ])
   if (rc !== 0 || !fileExists(M, outPath)) {
     post({
@@ -4015,13 +4019,28 @@ self.addEventListener('message', (e: MessageEvent<WorkerInbound>) => {
       )
       break
     case 'CMS_SIGN':
-      void cmsSign(msg.keyId, msg.certId, msg.payload, msg.useHsm, msg.alg, msg.requestId)
+      void cmsSign(
+        msg.keyId,
+        msg.certId,
+        msg.payload,
+        msg.useHsm,
+        msg.alg,
+        msg.digest,
+        msg.requestId
+      )
       break
     case 'CMS_VERIFY':
       void cmsVerify(msg.signedP7m, msg.certId, msg.useHsm, msg.alg, msg.requestId)
       break
     case 'CMS_ENCRYPT':
-      void cmsEncrypt(msg.recipientCertId, msg.payload, msg.cipher, msg.rsaOaep, msg.requestId)
+      void cmsEncrypt(
+        msg.recipientCertId,
+        msg.payload,
+        msg.cipher,
+        msg.rsaOaep,
+        msg.keyWrap,
+        msg.requestId
+      )
       break
     case 'CMS_DECRYPT':
       void cmsDecrypt(
@@ -4040,6 +4059,7 @@ self.addEventListener('message', (e: MessageEvent<WorkerInbound>) => {
         msg.classicalKeyId,
         msg.classicalCertId,
         msg.useHsm,
+        msg.digest,
         msg.requestId
       )
       break

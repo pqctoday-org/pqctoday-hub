@@ -33,9 +33,9 @@ export const PKIEnrollmentPlayground: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">
-        Four-step PKI enrollment showcase — RFC 9810 (CMP, obsoletes RFC 4210) · RFC 9883 (CRMF KEM
-        POP) · RFC 7030 (EST). Generate a key, enroll via CMP, enroll the same key via EST, then
-        perform a quantum-safe KEM key update against an in-browser mock CA (for production, verify
+        Four-step PKI enrollment showcase — RFC 9810 (CMP, obsoletes RFC 4210) · RFC 4211 (CRMF) ·
+        RFC 7030 (EST). Generate a key, enroll via CMP, enroll the same key via EST, then perform a
+        quantum-safe KEM key update against an in-browser mock CA (for production, verify
         authorization, HSM key protection, and CA interoperability with your own PKI tools).{' '}
         {/* `underline`, not `hover:underline`: this link sits inside a
             paragraph, so colour alone is not a sufficient affordance
@@ -76,9 +76,7 @@ export const PKIEnrollmentPlayground: React.FC = () => {
       </section>
 
       <section hidden={step !== 3} className="space-y-3">
-        <h2 className="type-section-title">
-          Step 4 — CMP KEM Key Update (RFC 9810 / RFC 9883 encrCert POP)
-        </h2>
+        <h2 className="type-section-title">Step 4 — CMP KEM Key Update (RFC 9810 encrCert POP)</h2>
         <CmpKemKeyUpdate />
         <StepFrame id="cmp-kur" />
       </section>

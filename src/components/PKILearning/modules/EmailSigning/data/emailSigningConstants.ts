@@ -345,8 +345,8 @@ export const CMS_SIGNED_DATA_STRUCTURE: ASN1Node = {
           children: [
             {
               label: 'AlgorithmIdentifier',
-              oid: '2.16.840.1.101.3.4.2.1',
-              value: 'SHA-256',
+              oid: '2.16.840.1.101.3.4.2.1 / 2.16.840.1.101.3.4.2.3',
+              value: 'SHA-256 (ECDSA) / SHA-512 (ML-DSA)',
               highlight: 'common',
             },
           ],
@@ -376,7 +376,11 @@ export const CMS_SIGNED_DATA_STRUCTURE: ASN1Node = {
               children: [
                 { label: 'version', value: '1', highlight: 'common' },
                 { label: 'sid', value: 'issuerAndSerialNumber', highlight: 'common' },
-                { label: 'digestAlgorithm', value: 'SHA-256', highlight: 'common' },
+                {
+                  label: 'digestAlgorithm',
+                  value: 'SHA-256 (ECDSA) / SHA-512 (ML-DSA)',
+                  highlight: 'common',
+                },
                 {
                   label: 'signedAttrs',
                   children: [

@@ -56,6 +56,9 @@ class SampleWorker {
             ),
           })
           break
+        case 'CMS_SIGN':
+          this.emit({ ...base, type: 'CMS_SIGN_RESULT', signedP7m: one })
+          break
         case 'CMS_DUAL_SIGN':
           this.emit({ ...base, type: 'CMS_DUAL_SIGN_RESULT', signedP7m: signed })
           break
@@ -137,7 +140,7 @@ beforeAll(() => {
     '-outform',
     'DER',
     '-md',
-    'sha256',
+    'sha512',
     '-out',
     'signed.der',
   ]
@@ -195,6 +198,7 @@ describe('fixed workshop CMS pair at the service boundary', () => {
       classicalCertId: 'alice-cl',
     })
     expect(Array.from(result.signedP7m)).toEqual(Array.from(signed))
+    expect(commands.find((m) => m.type === 'CMS_DUAL_SIGN')).toMatchObject({ digest: 'sha512' })
     await expect(
       service.dualSign({
         payload: new Uint8Array(),
@@ -204,6 +208,19 @@ describe('fixed workshop CMS pair at the service boundary', () => {
         classicalCertId: 'alice-cl',
       })
     ).rejects.toThrow(/Unexpected workshop signer keys/)
+    service.dispose()
+  })
+  it('asks the worker for the digest that fits each signing algorithm', async () => {
+    const sign = (keyId: string, alg?: 'ML-DSA-65' | 'EC') =>
+      service.sign({ keyId, certId: keyId, payload: new Uint8Array(), alg })
+    await sign('alice-pq', 'ML-DSA-65')
+    await sign('alice-cl', 'EC')
+    await sign('alice-pq')
+    expect(commands.filter((m) => m.type === 'CMS_SIGN').map((m) => m.digest)).toEqual([
+      'sha512',
+      'sha256',
+      'sha512',
+    ])
     service.dispose()
   })
   it('keeps altered signature mathematics rejected after pair inspection', async () => {

@@ -204,11 +204,15 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
 
       op = beginOp(`Encrypting payload (${payload.length} B) with ${cipher}…`)
       setStage('encrypt')
+      // RFC 9936: ML-KEM-768 and ML-KEM-1024 pair with AES-256 key wrap, whatever
+      // the content cipher. ML-KEM-512 may use AES-128 wrap with AES-128 content.
+      const aes256Wrap = alg === 'ML-KEM-768' || alg === 'ML-KEM-1024'
       const e = await svc.encrypt({
         recipientCertId: certId,
         payload: new TextEncoder().encode(payload),
         cipher,
         rsaOaep: alg === 'RSA',
+        keyWrap: aes256Wrap ? 'aes256' : undefined,
       })
       const inspection = inspectCmsEnvelope(e.enveloped)
       const expectedCipher = {
@@ -244,7 +248,9 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
         (inspection.recipientOid !== kemOids[alg] ||
           inspection.kdfOid !== '1.2.840.113549.1.9.16.3.28' ||
           inspection.wrapOid !==
-            (cipher === 'aes-128-gcm' ? '2.16.840.1.101.3.4.1.5' : '2.16.840.1.101.3.4.1.45'))
+            (cipher === 'aes-128-gcm' && !aes256Wrap
+              ? '2.16.840.1.101.3.4.1.5'
+              : '2.16.840.1.101.3.4.1.45'))
       ) {
         throw new Error(
           'CMS recipient does not match the selected ML-KEM / HKDF-SHA256 / AES-wrap sample profile'

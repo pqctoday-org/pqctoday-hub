@@ -22,7 +22,7 @@ const manifest: ModuleManifest = {
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {
     step: 'keygen',
-    text: 'Pick an ML-DSA or ML-KEM parameter set and press Generate keypair: OpenSSL in the browser produces the end-entity key the CMP and EST enrollment steps use next, with the PEM available to inspect.',
+    text: 'Pick an ML-DSA or ML-KEM parameter set and press Generate keypair: OpenSSL in the browser produces the end-entity key that CMP (and, for ML-DSA, EST) enrollment uses next, with the PEM available to inspect.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.PKIEnrollmentProtocolsModule })),

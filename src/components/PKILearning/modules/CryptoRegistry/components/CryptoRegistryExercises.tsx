@@ -19,9 +19,9 @@ const EXERCISES: { prompt: string; explanation: string; step: number; cta: strin
   },
   {
     prompt:
-      'Your certificate inventory lists a curve as "secp256r1"; a network capture reports "P-256" for the same handshake. Are these the same curve — and what canonical entry (with OID) proves it?',
+      'Your certificate inventory lists a curve as "secp256r1"; a network capture reports "P-256" for the same handshake. Are these the same curve — and what in the registry (OID and listed aliases) proves it?',
     explanation:
-      'Yes — "secp256r1" (SEC 2), "P-256" (NIST FIPS 186), and "prime256v1" (ANSI X9.62) are aliases for the exact same 256-bit prime-field elliptic curve, identified by canonical OID 1.2.840.10045.3.1.7. Normalizing aliases to one canonical OID prevents duplicate inventory rows and missed Shor-vulnerable findings, though matching curve names alone still does not prove two captures used the same key pair.',
+      'Yes — "secp256r1" (SEC 2), "P-256" (NIST FIPS 186), and "prime256v1" (ANSI X9.62) are aliases for the exact same 256-bit prime-field elliptic curve, identified by OID 1.2.840.10045.3.1.7. The registry has one entry per naming source, each with that OID and listing the other two names as aliases. Normalizing aliases to one canonical OID prevents duplicate inventory rows and missed Shor-vulnerable findings, though matching curve names alone still does not prove two captures used the same key pair.',
     step: 1,
     cta: 'Use the Curve Lookup',
   },

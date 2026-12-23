@@ -24,7 +24,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'evidence-classifier',
-    text: 'Classify ten real-world test-log observations into the evidence classes, then see the highest claim each one supports and the overclaim it tempts you into.',
+    text: 'Classify ten example test-log observations into the evidence classes, then see the highest claim each one supports and the overclaim it tempts you into.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.AcvpLabWorkflowModule })),

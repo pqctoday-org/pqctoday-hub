@@ -377,7 +377,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
             label: 'HNFL Threat',
             value: '⚠ Harvest Now, Forge Later',
             description:
-              'Public keys are permanently recorded on-chain. Adversaries can harvest them today and forge signatures once a CRQC is available. Addresses that have never spent funds (keys not yet revealed) are safer.',
+              'Public keys are permanently recorded on-chain. Adversaries can harvest them today and forge signatures once a CRQC is available. Bitcoin hashed-key (P2PKH, P2WPKH) and Ethereum addresses that have never sent are safer; Taproot outputs and Solana wallets are exposed from the start.',
           },
         ],
       },
@@ -727,7 +727,8 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         '  • All three require protocol-level changes (soft-fork or hard-fork).\n\n' +
         'HNFL Risk (Harvest Now, Forge Later):\n' +
         '  • Public keys are permanently on-chain.\n' +
-        "  • Addresses that haven't spent (keys unexposed) are safer.\n" +
+        '  • Bitcoin hashed-key (P2PKH, P2WPKH) and Ethereum addresses that have never sent are safer.\n' +
+        '  • Taproot outputs and Solana wallets are exposed from the start.\n' +
         '  • Reusing addresses exposes the public key — increases risk.'
     }
 

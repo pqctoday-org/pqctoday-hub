@@ -135,9 +135,9 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
             'ML-KEM hybrid certificate pinning',
             'PQC key storage in next-gen secure enclaves',
           ],
-          migrationReadiness: 'not-ready',
+          migrationReadiness: 'in-progress',
           migrationNotes:
-            'Depends on Apple/Google adding PQC support to Secure Enclave and StrongBox hardware.',
+            "Android 17 Keystore supports ML-DSA-65 and ML-DSA-87 in the device's secure hardware. Check device support, and check Apple's Secure Enclave separately.",
         },
       },
       {
@@ -307,7 +307,7 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
         id: 'hot-wallet',
         name: 'Hot Wallet',
         description:
-          'Online, fully automated signing for high-frequency/low-value transactions. Keys reside in software or cloud HSM with sub-second signing latency. Typically holds <5% of total assets.',
+          'Online, fully automated signing for high-frequency/low-value transactions. Keys reside in software or cloud HSM with sub-second signing latency. In this illustrative reference design it holds <5% of total assets.',
         cryptoPrimitives: [
           'ECDSA / EdDSA auto-signing',
           'Software key store or cloud HSM',
@@ -319,20 +319,20 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
           quantumAttack:
             "Hot wallet keys sign frequently and public keys are exposed on-chain. Shor's algorithm can derive private keys from any exposed public key. Highest operational exposure.",
           pqcCountermeasures: [
-            'First migration target: hybrid ECDSA + ML-DSA signing',
+            'First migration target once the chain accepts it: hybrid ECDSA + ML-DSA signing',
             'Frequent key rotation (minimize exposure window)',
             'Migrate to PQC-native chains as they launch',
           ],
-          migrationReadiness: 'in-progress',
+          migrationReadiness: 'not-ready',
           migrationNotes:
-            'Hot wallets are the easiest to migrate (software-based, frequent rotation). Priority target for PQC hybrid signing.',
+            'Not ready for on-chain signatures. Hot wallets will be quick to switch once the chain accepts a post-quantum signature; today there are only prototypes (for example, Ethereum smart accounts).',
         },
       },
       {
         id: 'warm-wallet',
         name: 'Warm Wallet',
         description:
-          'Semi-online with approval gates. Keys in cloud HSM (AWS CloudHSM, Azure Dedicated HSM). Human approval required for withdrawals above threshold. Holds 10-30% of assets.',
+          'Semi-online with approval gates. Keys in cloud HSM (AWS CloudHSM, Azure Cloud HSM). Human approval required for withdrawals above threshold. In this illustrative reference design it holds 10-30% of assets.',
         cryptoPrimitives: [
           'Cloud HSM-backed ECDSA signing',
           'Approval-gated key access (quorum policy)',
@@ -345,19 +345,19 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
             "HSM-stored ECDSA keys are protected from extraction but the signing algorithm itself is vulnerable. Shor's can forge signatures without extracting the key.",
           pqcCountermeasures: [
             'HSM firmware upgrade to ML-DSA / ML-KEM',
-            'Hybrid signing (dual ECDSA + ML-DSA outputs)',
+            'Hybrid signing (ECDSA + ML-DSA), once the chain accepts post-quantum signatures',
             'Cloud HSM PQC readiness varies by vendor',
           ],
           migrationReadiness: 'in-progress',
           migrationNotes:
-            'Cloud HSM vendors (AWS, Azure, Google) are adding PQC algorithm support. Timeline: 2025-2027.',
+            'As of December 2026, AWS CloudHSM signs with ML-DSA and Google Cloud HSM support is planned; Microsoft names no post-quantum algorithm for Azure Cloud HSM.',
         },
       },
       {
         id: 'cold-wallet',
         name: 'Cold Wallet',
         description:
-          'Fully airgapped, offline HSMs in secure facilities. Manual key ceremony for initialization. Shamir secret sharing for disaster recovery. Holds 60-85% of total assets.',
+          'Fully airgapped, offline HSMs in secure facilities. Manual key ceremony for initialization. Shamir secret sharing for disaster recovery. In this illustrative reference design it holds 60-85% of total assets.',
         cryptoPrimitives: [
           'Offline HSM key generation (reference design: FIPS 140-3 Level 3+ module)',
           'Shamir Secret Sharing (K-of-N shards)',

@@ -4,18 +4,24 @@ import { AsnConvert } from '@peculiar/asn1-schema'
 import { ContentInfo, SignedData, id_signedData } from '@peculiar/asn1-cms'
 import { Certificate, AlgorithmIdentifier } from '@peculiar/asn1-x509'
 import { RsaSaPssParams, RSAPublicKey } from '@peculiar/asn1-rsa'
+import { cmsDigestFor } from './cmsDigest'
+import type { CmsAlg } from './CMSSigningService'
 
 export interface ExpectedDualSigner {
   certificate: Uint8Array
   algorithm: string
 }
-const SHA256 = '2.16.840.1.101.3.4.2.1'
+const digestOids = {
+  sha256: '2.16.840.1.101.3.4.2.1',
+  sha512: '2.16.840.1.101.3.4.2.3',
+}
+const ecdsaOids = { sha256: '1.2.840.10045.4.3.2', sha512: '1.2.840.10045.4.3.4' }
 const signatures: Record<string, string> = {
   'ML-DSA-44': '2.16.840.1.101.3.4.3.17',
   'ML-DSA-65': '2.16.840.1.101.3.4.3.18',
   'ML-DSA-87': '2.16.840.1.101.3.4.3.19',
   'SLH-DSA-SHA2-128s': '2.16.840.1.101.3.4.3.20',
-  EC: '1.2.840.10045.4.3.2',
+  EC: ecdsaOids.sha256,
   'RSA-PSS': '1.2.840.113549.1.1.10',
 }
 const hex = (buffer: ArrayBuffer) =>
@@ -86,6 +92,11 @@ export function inspectDualCms(bytes: Uint8Array, expected: ExpectedDualSigner[]
       throw new Error('Embedded certificate does not match the generated signer pair')
     embedded.add(der)
   }
+  // One `openssl cms -sign` call signs both, so the PQ signer's digest applies to both.
+  const pq = certificates.find((cert) => cert.algorithm !== 'EC' && cert.algorithm !== 'RSA-PSS')
+  if (!pq) throw new Error('Expected one post-quantum workshop signer')
+  const digest = cmsDigestFor(pq.algorithm as CmsAlg)
+  const digestOid = digestOids[digest]
   const seen = new Set<string>()
   for (const signer of data.signerInfos) {
     const sid = signer.sid.issuerAndSerialNumber
@@ -94,11 +105,12 @@ export function inspectDualCms(bytes: Uint8Array, expected: ExpectedDualSigner[]
     const match = certificates.find((cert) => cert.id === id)
     if (!match || seen.has(id)) throw new Error('Missing, duplicate or unexpected workshop signer')
     seen.add(id)
-    if (signer.signatureAlgorithm.algorithm !== signatures[match.algorithm])
+    const signatureOid = match.algorithm === 'EC' ? ecdsaOids[digest] : signatures[match.algorithm]
+    if (signer.signatureAlgorithm.algorithm !== signatureOid)
       throw new Error('CMS signature algorithm does not match selected signer')
     if (match.algorithm !== 'RSA-PSS' && signer.signatureAlgorithm.parameters !== undefined)
       throw new Error('Selected PQ/ECDSA sample signature parameters must be absent')
-    if (signer.digestAlgorithm.algorithm !== SHA256)
+    if (signer.digestAlgorithm.algorithm !== digestOid)
       throw new Error('Unexpected sample CMS digest algorithm')
     if (match.algorithm === 'RSA-PSS') {
       const parameters = signer.signatureAlgorithm.parameters
@@ -108,13 +120,13 @@ export function inspectDualCms(bytes: Uint8Array, expected: ExpectedDualSigner[]
         pss.maskGenAlgorithm.parameters &&
         AsnConvert.parse(pss.maskGenAlgorithm.parameters, AlgorithmIdentifier)
       if (
-        pss.hashAlgorithm.algorithm !== SHA256 ||
+        pss.hashAlgorithm.algorithm !== digestOid ||
         pss.maskGenAlgorithm.algorithm !== '1.2.840.113549.1.1.8' ||
-        mgfHash?.algorithm !== SHA256 ||
-        pss.saltLength !== 32 ||
+        mgfHash?.algorithm !== digestOid ||
+        pss.saltLength !== (digest === 'sha512' ? 64 : 32) ||
         pss.trailerField !== 1
       )
-        throw new Error('RSA-PSS parameters do not match the existing SHA-256 sample profile')
+        throw new Error('RSA-PSS parameters do not match the existing sample profile')
     }
   }
   return data.signerInfos.length

@@ -132,8 +132,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           <p className="type-small text-muted-foreground mt-2">
             RFC 7228 defines Classes 0–2 only. Classes 3 and 4 come from draft-ietf-iotops-7228bis,
             which also classifies link-layer frame sizes: an IEEE 802.15.4 frame is 127 B, with
-            about {F.radioFramePayload} B left for payload once link security is on (not sourced in
-            the Library).
+            about {F.radioFramePayload} B left for payload once link security is on.
           </p>
         </div>
         <div className="space-y-2">
@@ -166,8 +165,8 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
         </div>
         <Callout title="Symmetric crypto is not the problem">
           <p>
-            AES and SHA-2 stay; a quantum computer weakens them only modestly. For devices too small
-            for AES-GCM, NIST standardised the lightweight{' '}
+            AES and SHA-2 stay; a quantum computer weakens them only modestly. For devices where AES
+            may not perform well, NIST standardised the lightweight{' '}
             <InlineTooltip term="Ascon">Ascon</InlineTooltip> family in SP 800-232 (final, August
             2025). In this module's reading, PQC replaces the public-key parts: key establishment
             and signatures.
@@ -271,9 +270,11 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
         <p className="text-xs">
           Under the module&apos;s fit model (benchmark stack plus buffers, step 1), a Class 1 device
           using stack-optimised builds can verify with{' '}
-          <strong>{[...F.class1Verify.fits, ...F.class1Verify.tight].join(', ')}</strong>, and run
-          key establishment with <strong>{F.class1Kem.tight.join(', ')}</strong> (tight). Class 0
-          devices fit none of them and need a gateway.
+          <strong>{F.class1Verify.fits.join(', ')}</strong> using at most half of its RAM. Verifying
+          with <strong>{F.class1Verify.tight.join(', ')}</strong> is tight, and ML-DSA-87 would take
+          almost all of the RAM. Key establishment with{' '}
+          <strong>{F.class1Kem.tight.join(', ')}</strong> is also tight. Class 0 devices fit none of
+          them and need a gateway.
         </p>
       </Section>
 
@@ -292,8 +293,9 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           <Callout title="LMS / HSS (RFC 8554, SP 800-208)">
             <p>
               {n(lms.publicKeyBytes)} B public key, {n(lms.outputBytes)} B signature (H10/W4 as HSS
-              L = 1). Stateful: each one-time key may sign once, so the signer&apos;s counter must
-              never roll back — keep it in an HSM.
+              L = 1; as plain LMS, {n(lms.publicKeyBytes - 4)} B and {n(lms.outputBytes - 4)} B).
+              Stateful: each one-time key may sign once, so the signer&apos;s counter must never
+              roll back — keep it in an HSM.
             </p>
           </Callout>
           <Callout title="XMSS (RFC 8391, SP 800-208)">
@@ -318,9 +320,10 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
               {r.name} {r.mcycles} M
             </span>
           ))}{' '}
-          cycles. LMS is not the fastest verifier; its case is the tiny key and hash-only security
-          assumption. The LMS-vs-XMSS gap ({F.xmssOverLms}× in that benchmark) comes from the
-          reference code, as its authors note.
+          cycles. LMS is not the fastest verifier in these benchmarks, where it is measured on
+          reference C code and the others on optimised builds; its case is the tiny key and
+          hash-only security assumption. The LMS-vs-XMSS gap ({F.xmssOverLms}× in that benchmark)
+          comes from the reference code, as its authors note.
         </p>
         <Callout title="CNSA 2.0 (national security systems only)">
           <p>
@@ -331,11 +334,12 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             and CNSA 2.0 algorithms are mandated by 31 December {CNSA_2_0_BY_CLASS[2].year} unless
             otherwise noted. For firmware and software signing NSA allows LMS or XMSS (not HSS or
             XMSS^MT) or ML-DSA-87, and not SLH-DSA. It singles firmware out as more urgent because
-            the verification algorithm is often locked in for the life of the product, so firmware
-            must be quantum-resistant at the time of acquisition. NSA encourages CNSA 2.0 adoption
-            beyond NSS but says it is not an NSA requirement there. For example, sensor firmware in
-            a device bought for an NSS is in scope; the same sensor sold to a utility is not covered
-            by CNSA 2.0 unless a contract or other policy adopts it.
+            the verification algorithm is often locked in for the life of the product, so NSA urges
+            customers to make sure firmware updating is quantum-resistant at the time of purchase.
+            NSA encourages CNSA 2.0 adoption beyond NSS but says it is not an NSA requirement there.
+            For example, sensor firmware in a device bought for an NSS is in scope; the same sensor
+            sold to a utility is not covered by CNSA 2.0 unless a contract or other policy adopts
+            it.
           </p>
         </Callout>
         <p>
@@ -343,8 +347,11 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           architecture, RFC 9124 the manifest information model, and draft-ietf-suit-manifest the
           CBOR manifest format itself. The manifest carries the image digest and conditions and is
           signed with COSE: HSS-LMS is registered for COSE by RFC 8778 and ML-DSA by RFC 9964;
-          SLH-DSA and FN-DSA are still drafts. Step 2 signs a manifest with ML-DSA or LMS for real
-          and shows the COSE_Sign1 layout.
+          SLH-DSA and FN-DSA are still drafts. A valid signature does not stop someone re-installing
+          an old, signed update, so the manifest also carries a sequence number that only increases
+          (RFC 9124), and the device rejects a manifest with a lower number than it has already
+          accepted. Step 2 signs a manifest with ML-DSA or LMS for real and shows the COSE_Sign1
+          layout.
         </p>
         <p>
           Some devices cannot update the code that checks signatures. RFC 9019 recommends that

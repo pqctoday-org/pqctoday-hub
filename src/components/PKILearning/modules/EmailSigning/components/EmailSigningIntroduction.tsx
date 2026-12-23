@@ -38,8 +38,8 @@ const Step1SmimeCmsKem: React.FC = () => (
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <blockquote className="text-sm italic text-foreground/90">
-              &ldquo;CMS is used to digitally sign, digest, authenticate, or encrypt arbitrary
-              message content.&rdquo;
+              &ldquo;This syntax is used to digitally sign, digest, authenticate, or encrypt
+              arbitrary message content.&rdquo;
             </blockquote>
             <p className="text-xs text-muted-foreground mt-2">&mdash; RFC 5652, Section 1</p>
           </div>
@@ -128,12 +128,13 @@ const Step1SmimeCmsKem: React.FC = () => (
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Classical S/MIME encryption uses{' '}
+            Many classical S/MIME deployments use{' '}
             <strong>
               <InlineTooltip term="RSA">RSA</InlineTooltip> key transport
             </strong>
-            : the sender encrypts the CEK directly with the recipient&apos;s RSA public key. PQC
-            replaces this with a{' '}
+            : the sender encrypts the CEK directly with the recipient&apos;s RSA public key. S/MIME
+            4.0 also requires elliptic-curve key agreement (ECDH), which a large quantum computer
+            could break too. PQC uses a{' '}
             <strong>
               <InlineTooltip term="KEM">Key Encapsulation Mechanism (KEM)</InlineTooltip>
             </strong>{' '}
@@ -234,14 +235,18 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <p>
             S/MIME certificates carry specific extensions that bind an email address to a key pair
             and declare the permitted operations (signing vs encryption). PQC introduces new
-            considerations for key usage and algorithm negotiation.
+            considerations for key usage and algorithm negotiation. For publicly trusted
+            certificates, the CA/Browser Forum S/MIME Baseline Requirements have allowed
+            single-algorithm ML-DSA and ML-KEM subscriber certificates since August 2025 (ballot
+            SMC013, version 1.0.11). Permission to issue them does not mean that a given CA or mail
+            client offers them.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
             <div>
               <div className="text-xs font-bold text-primary mb-1">Signing Certificate</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>
-                  &bull; <strong>keyUsage:</strong> digitalSignature, nonRepudiation
+                  &bull; <strong>keyUsage:</strong> digitalSignature (nonRepudiation optional)
                 </li>
                 <li>
                   &bull; <strong>extKeyUsage:</strong> id-kp-emailProtection
@@ -381,8 +386,8 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <p>
             Compare with S/MIME: same primitives (ML-KEM, ML-DSA, SLH-DSA), same key-exchange →
             signature split, but OpenPGP mandates the hybrid pairing that LAMPS leaves to the
-            deployment, and it has no certificate-profile work to do because it never had
-            certificates. The Industry Landscape tracks this as the cross-industry use case
+            deployment, and it has no X.509 certificate profile to update, because it does not use
+            X.509 certificates. The Industry Landscape tracks this as the cross-industry use case
             &ldquo;OpenPGP email &amp; file encryption&rdquo;.
           </p>
         </div>

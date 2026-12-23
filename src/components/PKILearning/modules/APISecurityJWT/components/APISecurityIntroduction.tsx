@@ -124,7 +124,8 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             today; they are vulnerable to a machine that does not yet exist. Key agreement with
             ECDH-ES is exposed in the same way. HMAC-based JWTs (HS256) are different: they use a
             shared secret, and Grover&apos;s algorithm only reduces their effective strength, so a
-            256-bit key remains adequate.
+            256-bit key remains adequate. The JOSE name EdDSA is deprecated: RFC 9864 replaces it
+            with names that state the curve, such as Ed25519.
           </p>
           <div
             className="overflow-x-auto"
@@ -208,8 +209,9 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             <code className="text-foreground/70">kty="AKP"</code> (Algorithm Key Pair) key type that
             carries a 32 B FIPS 204 seed as the private key. ML-DSA replaces ECDSA and RSA for JWT
             signing. The rest of the JOSE PQC stack is still in draft: SLH-DSA (
-            <code className="text-foreground/70">draft-ietf-cose-sphincs-plus-10</code>, two
-            parameter sets), PQ/T composite signatures (
+            <code className="text-foreground/70">draft-ietf-cose-sphincs-plus</code>, two parameter
+            sets; approved by the IESG, not yet an RFC; current revision -13, the workshop follows
+            -10), PQ/T composite signatures (
             <code className="text-foreground/70">draft-ietf-jose-pq-composite-sigs-07</code>, five
             Table 4 combinations including{' '}
             <code className="text-foreground/70">ML-DSA-65-ES384</code> and{' '}
@@ -468,25 +470,25 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">ES256 JWT (~300 B)</span>
-                <span className="font-mono text-foreground">~300 B</span>
+                <span className="text-muted-foreground">ES256 JWT (355 B)</span>
+                <span className="font-mono text-foreground">355 B</span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">
                 <div
                   className="bg-success/60 h-3 rounded-full transition-all"
-                  style={{ width: '4%' }}
+                  style={{ width: '4.3%' }}
                 />
               </div>
             </div>
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">ML-DSA-65 JWT (~4,700 B)</span>
-                <span className="font-mono text-foreground">~4.7 KB (4,412 + 300 B)</span>
+                <span className="text-muted-foreground">ML-DSA-65 JWT (4,687 B)</span>
+                <span className="font-mono text-foreground">~4.7 KB (4,412 + 275 B)</span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">
                 <div
                   className="bg-warning/60 h-3 rounded-full transition-all"
-                  style={{ width: '59%' }}
+                  style={{ width: '57%' }}
                 />
               </div>
             </div>

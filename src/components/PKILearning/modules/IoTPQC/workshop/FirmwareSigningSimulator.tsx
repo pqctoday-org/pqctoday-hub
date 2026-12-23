@@ -139,6 +139,25 @@ function verifyRanking() {
   }).sort((a, b) => a.cycles - b.cycles)
 }
 
+/** CNSA 2.0 status line for the selected algorithm, with what it means outside NSS. */
+function cnsaLine(fa: FirmwareAlgorithm): string {
+  if (fa.id === 'lms') {
+    return 'CNSA 2.0: accepted for national-security-system firmware signing as LMS (56 B key, 2,508 B signature, per NIST SP 800-208). This step’s signature is in HSS (one level) format, and NSA does not approve HSS.'
+  }
+  if (fa.cnsa2 === 'allowed') {
+    return 'CNSA 2.0: accepted for national-security-system firmware signing (ML-DSA-87, or LMS/XMSS per NIST SP 800-208).'
+  }
+  const refused =
+    'CNSA 2.0: not accepted for national-security-system firmware — CNSA 2.0 allows only ML-DSA-87 or LMS/XMSS.'
+  if (fa.id === 'ecdsa-p256') {
+    return `${refused} ECDSA is also quantum-vulnerable: NIST IR 8547 disallows it after 2035.`
+  }
+  if (fa.id === 'fn-dsa-512') {
+    return `${refused} FIPS 206, the NIST standard for FN-DSA, is not yet published.`
+  }
+  return `${refused} Commercial devices may use it under FIPS 204.`
+}
+
 export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfig }> = ({
   initial,
 }) => {
@@ -330,18 +349,11 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
             )
           })}
         </div>
-        {fa.cnsa2 === 'allowed' ? (
-          <p className="type-small text-success mt-3">
-            CNSA 2.0: accepted for national-security-system firmware signing (ML-DSA-87, or LMS/XMSS
-            per NIST SP 800-208).
-          </p>
-        ) : (
-          <p className="type-small text-warning mt-3">
-            CNSA 2.0: not accepted for national-security-system firmware — CNSA 2.0 allows only
-            ML-DSA-87 or LMS/XMSS. Fine for commercial devices that follow FIPS 204 or other
-            profiles.
-          </p>
-        )}
+        <p
+          className={`type-small mt-3 ${fa.cnsa2 === 'allowed' ? 'text-success' : 'text-warning'}`}
+        >
+          {cnsaLine(fa)}
+        </p>
       </div>
 
       <div className="text-center">
@@ -531,7 +543,8 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
         <p className="type-small text-muted-foreground mt-2">
           LMS is not the fastest verifier: FN-DSA-512, ECDSA and the speed-optimised ML-DSA-44 and
           ML-DSA-65 all verify in fewer cycles. LMS&apos;s strengths are the 60 B key, hash-only
-          security assumptions and a tiny verifier stack.
+          security assumptions and a tiny verifier stack. In these benchmarks LMS is measured on
+          reference C code and the others on optimised builds.
         </p>
       </div>
 

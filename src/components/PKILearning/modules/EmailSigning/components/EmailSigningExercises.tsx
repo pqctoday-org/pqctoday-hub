@@ -49,7 +49,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
       id: 'signing-pipeline',
       title: '2. CMS SignedData Pipeline',
       description:
-        'Walk through the four-stage signing pipeline: content preparation, SHA-256 hashing, signature generation, and CMS wrapping. Step through each stage and observe how the ASN.1 tree builds up.',
+        'Walk through the four-stage signing pipeline: content preparation, hashing (SHA-256 with ECDSA, SHA-512 with ML-DSA-65), signature generation, and CMS wrapping. Step through each stage and observe how the ASN.1 tree builds up.',
       badge: 'Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:

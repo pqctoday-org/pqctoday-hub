@@ -61,7 +61,7 @@ const PARTS: WorkshopPart[] = [
     id: 'tee-hsm-channel',
     title: 'Step 4: TEE-HSM Trusted Channel',
     description:
-      'Design mutual attestation and PQC key provisioning between TEE enclaves and HSMs.',
+      'Design mutual authentication and PQC key provisioning between TEE enclaves and HSMs.',
     icon: Link2,
     frame: {
       shows:

@@ -578,7 +578,7 @@ export interface IoTProtocol {
 
 export const IOT_PROTOCOLS: IoTProtocol[] = [
   {
-    name: 'CoAP + DTLS 1.3 (RFC 7252, RFC 9147, RFC 7925 profile)',
+    name: 'CoAP + DTLS 1.3 (RFC 7252, RFC 9147; IoT profile: draft-ietf-uta-tls13-iot-profile, companion to RFC 7925 for 1.2)',
     layer: 'UDP over 6LoWPAN / IPv6',
     sizeFact:
       'IPv6 minimum MTU 1,280 B; low-power radios such as IEEE 802.15.4 only support small frame sizes, e.g., 127 B.',
