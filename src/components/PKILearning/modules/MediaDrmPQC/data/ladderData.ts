@@ -97,7 +97,7 @@ export const LADDER_RUNGS: LadderRung[] = [
     scheme: 'AACS',
     order: 6,
     name: 'Drive authentication and Bus Key',
-    what: 'The drive and the host each generate a 160-bit nonce, exchange the matching points on the elliptic curve with signatures, and each derives the same Bus Key from its own nonce and the other side’s point.',
+    what: 'The drive and the host each send a 160-bit nonce. Each then picks a second, secret 160-bit number and sends the matching point on the elliptic curve, signed together with the other side’s nonce. Each derives the same Bus Key from its own secret number and the other side’s point.',
     primitive: 'Elliptic-curve exchange, signed with ECDSA',
     kind: 'public-key',
     nistTable: 'Table 4 (key establishment)',
