@@ -23,7 +23,7 @@ export interface CryptoAPI {
   name: string
   fullName: string
   origin: string
-  yearIntroduced: number
+  yearIntroduced?: number
   platform: PlatformScope
   keyStorage: KeyStorageModel
   abstractionLevel: AbstractionLevel
@@ -66,12 +66,12 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     sessionModel:
       'Stateless engine instances. Each Cipher/Signature instance maintains internal state through init → update → final lifecycle. Thread safety depends on provider implementation.',
     errorHandling:
-      'Java checked exceptions: NoSuchAlgorithmException, InvalidKeyException, SignatureException, NoSuchProviderException. Provider-not-found errors are compile-time catchable.',
+      'Java checked exceptions: NoSuchAlgorithmException, InvalidKeyException, SignatureException, NoSuchProviderException. These are checked exceptions, so the compiler requires code to handle them; a missing provider is detected at run time.',
     providerPattern:
       'KeyPairGenerator kpg = KeyPairGenerator.getInstance("ML-DSA"); // JDK 24+ built-in\n// or a third-party provider: Security.addProvider(new BouncyCastleProvider()); KeyPairGenerator.getInstance("ML-DSA-65", "BC");',
     pqcStatus: `Built-in JDK support — ${describeRuntimeSupport('java')}. JDK 24+ adds native ML-KEM (JEP 496) and ML-DSA (JEP 497); JDK 25 LTS has them, and Oracle backported them to Oracle JDK 21.0.13 and 17.0.21 in October 2026. As of 17 November 2026, Oracle's latest security updates are 25.0.5.1, 21.0.13.1 and 17.0.21.1; JDK 11 and 8 PQC backports are planned for the second half of 2027. The javax.crypto.KEM API arrived in JDK 21 (JEP 452). Bouncy Castle adds SLH-DSA (and Falcon) on any JDK and ML-KEM/ML-DSA on older JDKs. For a Thales Luna HSM, the JCA/JCE provider (Luna JSP) and the separate JCPROV PKCS#11 wrapper are different Java routes to the same HSM; see the JCProv / Luna entry.`,
     strengths: [
-      'Mature provider architecture — swap algorithms without code changes',
+      'Mature provider architecture — call sites stay similar when the algorithm changes',
       'Extensive ecosystem — hundreds of providers available',
       'Strong type safety with checked exceptions',
       'Built into every JDK installation',
@@ -93,7 +93,6 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     name: 'JCProv',
     fullName: 'Thales Luna JCPROV (Java PKCS#11 wrapper) and Luna JSP (JCA/JCE provider)',
     origin: 'Thales (formerly SafeNet/Gemalto)',
-    yearIntroduced: 2005,
     platform: 'java',
     keyStorage: 'hardware',
     abstractionLevel: 'medium',
@@ -188,7 +187,7 @@ export const CRYPTO_APIS: CryptoAPI[] = [
       'Ubiquitous — default on most Linux/BSD/macOS systems',
       'Native ML-KEM, ML-DSA and SLH-DSA since 3.5; provider model for anything else',
       'Massive community and ecosystem',
-      'FIPS 140-3 validated provider module available',
+      'FIPS 140-3 validated provider module available (version 3.5.9, CMVP #5586, lists ML-KEM, ML-DSA and SLH-DSA)',
       'Bindings for every major language (Rust, Python, Go, Ruby, Node.js)',
     ],
     limitations: [
@@ -303,7 +302,7 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     strengths: [
       'Deep Windows OS integration — certificate store, smart card, TPM 2.0',
       'Key isolation — keys can be non-exportable and process-isolated',
-      'BCrypt operations are FIPS 140-2 validated on Windows',
+      'Windows cryptographic modules are validated per Windows release — check the current FIPS 140-3 certificate',
       'Pluggable KSP model — hardware vendors ship custom providers',
       '.NET System.Security.Cryptography wraps CNG transparently',
     ],
@@ -323,7 +322,7 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     },
     languages: ['C', 'C++', 'C# (.NET)', 'PowerShell', 'Rust (windows crate)'],
     standards: [
-      'FIPS 140-2 (Windows)',
+      'FIPS 140 (Windows module certificates)',
       'TPM 2.0',
       'PKCS#12 (import/export)',
       'MS-specific certstore',
@@ -369,7 +368,7 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     ],
     limitations: [
       'Pure Java/.NET — performance gap vs native C implementations',
-      'BC-FIPS has restricted algorithm set (some PQC excluded)',
+      'BC-FIPS has a restricted algorithm set: its released certificates do not approve ML-KEM, ML-DSA or SLH-DSA',
       'Large JAR size (~6MB) — can be an issue for mobile/embedded',
       'API surface area is enormous — steep learning curve',
       'Some legacy APIs still expose deprecated patterns',

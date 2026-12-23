@@ -92,8 +92,11 @@ export const DECISION_QUESTIONS: DecisionQuestion[] = [
     id: 'node-api',
     question: 'Which Node.js runtime and crypto API do you use?',
     options: [
-      { label: 'Node.js 24+ (node:crypto / node:tls)', recommendation: 'nodejs24-native' },
-      { label: 'Node.js 22 LTS or older', recommendation: 'nodejs-upgrade-path' },
+      { label: 'Node.js 24.7.0+ (node:crypto / node:tls)', recommendation: 'nodejs24-native' },
+      {
+        label: 'Node.js older than 24.7.0 (including 22 LTS)',
+        recommendation: 'nodejs-upgrade-path',
+      },
     ],
   },
   {
@@ -213,10 +216,10 @@ export const WIZARD_RECOMMENDATIONS: WizardRecommendation[] = [
     id: 'ring-to-awslc',
     title: 'Rust: Move from ring to aws-lc-rs',
     from: 'ring (classical, no PQC)',
-    to: 'aws-lc-rs (classical + ML-KEM, optional FIPS module build)',
+    to: 'aws-lc-rs (classical + ML-KEM and ML-DSA, optional FIPS module build)',
     effort: 'medium',
     description:
-      'ring has a deliberately small algorithm set and no PQC. aws-lc-rs mirrors the ring API on top of AWS-LC, so most call sites move with a crate swap, and ML-KEM becomes available.',
+      'ring has a deliberately small algorithm set and no PQC. aws-lc-rs mirrors the ring API on top of AWS-LC, so most call sites move with a crate swap, and ML-KEM and ML-DSA become available.',
     steps: [
       'Swap the ring dependency for aws-lc-rs and fix the API differences the compiler reports',
       'Switch rustls (if used) to its aws-lc-rs crypto provider',
@@ -228,15 +231,15 @@ export const WIZARD_RECOMMENDATIONS: WizardRecommendation[] = [
     id: 'stay-awslc',
     title: 'Rust: Stay on aws-lc-rs and turn on PQC',
     from: 'aws-lc-rs (classical)',
-    to: 'aws-lc-rs (classical + ML-KEM)',
+    to: 'aws-lc-rs (classical + ML-KEM and ML-DSA)',
     effort: 'low',
     description:
-      'You are already on the library this module lists as the Rust route to a FIPS-validated ML-KEM. The AWS-LC 3 module certificates (#5298 and #5314) list ML-KEM as approved and do not list ML-DSA, so confirm which AWS-LC-FIPS module version your aws-lc-rs release binds to. ML-KEM is available now; track the crate for ML-DSA as AWS-LC exposes it.',
+      'You are already on the library this module lists as the Rust route to FIPS-validated ML-KEM and ML-DSA. From release 1.18.0 the fips feature binds AWS-LC-FIPS 4.x; the 4.0.0 certificates (#5595, #5596) list ML-KEM and ML-DSA, while the 3.0 certificates (#5298, #5314) list ML-KEM only. A certificate covers only the module version it names, so confirm the version your build uses.',
     steps: [
       'Update to a current aws-lc-rs release',
       'Add ML-KEM key encapsulation next to your existing key agreement',
       'Enable the hybrid key-share groups in your rustls provider configuration',
-      'Track ML-DSA in the aws-lc-rs changelog for the signature side',
+      'Add ML-DSA for signatures (for example ML_DSA_65_SIGNING)',
     ],
   },
   {
@@ -350,16 +353,16 @@ export const WIZARD_RECOMMENDATIONS: WizardRecommendation[] = [
   },
   {
     id: 'nodejs-upgrade-path',
-    title: 'Node.js: Upgrade to Node.js 24+ for native ML-KEM and ML-DSA',
-    from: 'Node.js 22 LTS or older (classical node:crypto)',
-    to: 'Node.js 24+ (OpenSSL 3.5+ native ML-KEM, ML-DSA, and X25519MLKEM768 TLS)',
+    title: 'Node.js: Upgrade to Node.js 24.7.0+ for native ML-KEM and ML-DSA',
+    from: 'Node.js older than 24.7.0, including 22 LTS',
+    to: 'Node.js 24.7.0+ (OpenSSL 3.5+ native ML-KEM, ML-DSA, and X25519MLKEM768 TLS)',
     effort: 'medium',
     description:
-      'Node.js 24+ bundles OpenSSL 3.5+ and exposes native ML-KEM (encapsulate/decapsulate) and ML-DSA (generateKeyPairSync, sign/verify with null digest) in node:crypto. Node.js 22.20.0+ backported default X25519MLKEM768 TLS key exchange, but full native KEM and ML-DSA primitive APIs require Node.js 24+.',
+      'Node.js 24.7.0+ bundles OpenSSL 3.5+ and exposes native ML-KEM (encapsulate/decapsulate) and ML-DSA (generateKeyPairSync, sign/verify with null digest) in node:crypto. Node.js 22.20.0+ backported default X25519MLKEM768 TLS key exchange, but full native KEM and ML-DSA primitive APIs require Node.js 24.7.0 or later.',
     steps: [
       'Check process.versions.node and process.versions.openssl in every target runtime and container image',
-      'Upgrade to Node.js 24+ (24.5.0+ enables X25519MLKEM768 by default in node:tls when ecdhCurve is left at auto)',
-      'Replace symmetric ECDH key-agreement wrappers with an asymmetric KEM interface (encapsulate / decapsulate)',
+      'Upgrade to Node.js 24.7.0 or later (24.5.0+ already enables X25519MLKEM768 by default in node:tls when ecdhCurve is left at auto)',
+      'Replace two-party Diffie-Hellman (ECDH) wrappers with a KEM interface (encapsulate / decapsulate)',
       'Update ML-DSA call sites to pass null as the digest argument to crypto.sign / crypto.verify and resize token/header buffers for 3,309 B ML-DSA-65 signatures',
       'Add negative tests for tampered signatures and implicit-rejection decapsulation (authenticate ciphertext or AEAD-decrypt before trusting the derived key)',
     ],
@@ -371,9 +374,9 @@ export const WIZARD_RECOMMENDATIONS: WizardRecommendation[] = [
     to: 'A FIPS-validated software module whose certificate lists the PQC algorithms you need',
     effort: 'medium',
     description:
-      'A CMVP certificate validates one module version and lists the algorithms approved in it; PQC code in the same library can sit outside that list. On the certificates this module cites, AWS-LC 3 (#5298, #5314) lists ML-KEM as approved and not ML-DSA, wolfCrypt (#4718) lists no PQC algorithm, and BC-FJA (#4943) lists only LMS signature verification. Pick the module whose certificate lists what you need, then move the regulated paths onto it.',
+      'A CMVP certificate validates one module version and lists the algorithms approved in it; PQC code in the same library can sit outside that list. On the certificates this module cites, AWS-LC 4 (#5595, #5596) lists ML-KEM and ML-DSA, AWS-LC 3 (#5298, #5314) lists ML-KEM only, OpenSSL FIPS Provider 3.5.9 (#5586) lists ML-KEM, ML-DSA and SLH-DSA, wolfCrypt (#4718) lists no PQC algorithm, and BC-FJA (#4943) lists only LMS signature verification. Pick the module whose certificate lists what you need, then move the regulated paths onto it.',
     steps: [
-      'Shortlist the validated modules for your language: AWS-LC (C, Rust via aws-lc-rs), BC-FIPS (Java), wolfSSL (C)',
+      'Shortlist the validated modules for your language: OpenSSL FIPS Provider (C), AWS-LC (C, Rust via aws-lc-rs, Java via the Corretto provider), BC-FIPS (Java), wolfSSL (C)',
       'Route the regulated operations through that module behind an abstraction layer',
       'Read the CMVP certificate for the exact module version you will ship and list the PQC algorithms it approves; treat any PQC algorithm it does not list as not validated',
       'Keep the abstraction so you can move to a hardware module later without rewriting callers',
@@ -545,7 +548,7 @@ import (
     "crypto/tls"
 )
 
-// Symmetric key agreement (32-byte public key)
+// Two-party Diffie-Hellman (32-byte public key)
 priv, err := ecdh.X25519().GenerateKey(rand.Reader)
 if err != nil { return err }
 sharedSecret, err := priv.ECDH(peerPub)
@@ -564,7 +567,7 @@ import (
     "crypto/tls"
 )
 
-// Asymmetric KEM: 1,184-byte ek, 1,088-byte ciphertext, 32-byte secret
+// KEM: 1,184-byte ek, 1,088-byte ciphertext, 32-byte secret
 dk, err := mlkem.GenerateKey768()
 if err != nil { return err }
 ek := dk.EncapsulationKey() // send ek.Bytes() to sender
@@ -580,7 +583,7 @@ tlsCfg := &tls.Config{
     },
     decisionGuidance: {
       apiShift:
-        'Replaces symmetric ECDH (both sides call priv.ECDH) with asymmetric ML-KEM encapsulation (sender calls ek.Encapsulate(); receiver calls dk.Decapsulate(ciphertext)). In crypto/tls, removing a classical-only CurvePreferences slice or prepending tls.X25519MLKEM768 enables hybrid key exchange.',
+        'Replaces two-party Diffie-Hellman (both sides call priv.ECDH) with ML-KEM encapsulation (sender calls ek.Encapsulate(); receiver calls dk.Decapsulate(ciphertext)). In crypto/tls, removing a classical-only CurvePreferences slice or prepending tls.X25519MLKEM768 enables hybrid key exchange.',
       interopAndFallback:
         'Listing tls.X25519 after tls.X25519MLKEM768 preserves fallback to classical-only peers. Note that crypto/mlkem ships ML-KEM-768 and ML-KEM-1024 (not ML-KEM-512), and ML-DSA in stdlib requires Go 1.27+ (crypto/mldsa).',
       verificationScope:
@@ -594,10 +597,10 @@ tlsCfg := &tls.Config{
     to: '.NET 10 System.Security.Cryptography (MLKem, MLDsa, SlhDsa)',
     effort: 'medium',
     description:
-      '.NET 10 adds MLKem and MLDsa; Microsoft marks MLDsa, SlhDsa, and CompositeMLDsa [Experimental] under SYSLIB5006. They work only where the OS backend has PQC: OpenSSL 3.5+ on Linux or a Windows CNG build with PQC. Bouncy Castle C# is the alternative for older .NET or backends without PQC.',
+      '.NET 10 adds MLKem and MLDsa. Some of their methods (pre-hash and external-mu signing; PKCS#8, SubjectPublicKeyInfo and PEM import/export), and the SlhDsa and CompositeMLDsa classes, are [Experimental] under SYSLIB5006. They work only where the OS backend has PQC: OpenSSL 3.5+ on Linux or a Windows CNG build with PQC. Bouncy Castle C# is the alternative for older .NET or backends without PQC.',
     steps: [
       'Target .NET 10 and check MLKem.IsSupported / MLDsa.IsSupported on every deployment platform',
-      'Acknowledge SYSLIB5006 for MLDsa, SlhDsa, and CompositeMLDsa — those APIs may still change',
+      'Acknowledge SYSLIB5006 if you use an [Experimental] method, SlhDsa or CompositeMLDsa — those APIs may still change',
       'Create an abstraction interface for signing/KEM operations so the backend can change',
       'Resize storage and wire formats for larger keys and signatures (ML-DSA-65: 1,952 B public key, 3,309 B signature)',
       'Where IsSupported is false, fall back to Bouncy Castle C# or fail with a clear error',
@@ -681,15 +684,15 @@ byte[] signature = sig.sign();               // 3,309 bytes
   },
   {
     id: 'nodejs24-native',
-    title: 'Node.js 24+: Native node:crypto ML-KEM, ML-DSA & Hybrid TLS',
+    title: 'Node.js 24.7.0+: Native node:crypto ML-KEM, ML-DSA & Hybrid TLS',
     from: 'Node.js classical ECDH / ECDSA + classical TLS curves',
-    to: 'Node.js 24+ (OpenSSL 3.5+ native ML-KEM-768, ML-DSA-65, X25519MLKEM768)',
+    to: 'Node.js 24.7.0+ (OpenSSL 3.5+ native ML-KEM-768, ML-DSA-65, X25519MLKEM768)',
     effort: 'low',
     description:
-      'Node.js 24+ bundles OpenSSL 3.5+ and exposes native ML-KEM (generateKeyPairSync, encapsulate, decapsulate) and ML-DSA (generateKeyPairSync, sign/verify with null digest) in node:crypto. Node.js 24.5.0+ (and backported 22.20.0+) negotiates X25519MLKEM768 by default in node:tls when ecdhCurve is left at auto.',
+      'Node.js 24.7.0+ bundles OpenSSL 3.5+ and exposes native ML-KEM (generateKeyPairSync, encapsulate, decapsulate) and ML-DSA (generateKeyPairSync, sign/verify with null digest) in node:crypto. Node.js 24.5.0+ (and backported 22.20.0+) negotiates X25519MLKEM768 by default in node:tls when ecdhCurve is left at auto.',
     steps: [
-      'Confirm process.versions.node >= 24 (24.5.0+ for default X25519MLKEM768 TLS) and process.versions.openssl >= 3.5.0',
-      'Replace symmetric createECDH() flows with generateKeyPairSync("ml-kem-768"), encapsulate(publicKey), and decapsulate(privateKey, ciphertext)',
+      'Confirm process.versions.node is 24.7.0 or later and process.versions.openssl >= 3.5.0',
+      'Replace two-party createECDH() flows with generateKeyPairSync("ml-kem-768"), encapsulate(publicKey), and decapsulate(privateKey, ciphertext)',
       'Update signing call sites to generateKeyPairSync("ml-dsa-65") and pass null as the digest argument to sign() / verify()',
       'Check tls.createServer / tls.connect options: remove classical-only ecdhCurve pins or prepend X25519MLKEM768',
       'Add negative tests for tampered signatures and corrupted KEM ciphertexts (implicit rejection returns a pseudorandom key instead of throwing)',
@@ -700,7 +703,7 @@ byte[] signature = sig.sign();               // 3,309 bytes
 import { createECDH, generateKeyPairSync, sign, verify } from 'node:crypto'
 import tls from 'node:tls'
 
-// Symmetric ECDH key agreement
+// Two-party ECDH key agreement
 const alice = createECDH('prime256v1')
 alice.generateKeys()
 const sharedSecret = alice.computeSecret(peerPublicKeyBytes)
@@ -717,7 +720,7 @@ const server = tls.createServer({ key, cert, ecdhCurve: 'X25519:P-256' })`,
     },
     afterCode: {
       language: 'TypeScript',
-      code: `// After: Node.js 24+ native node:crypto (OpenSSL 3.5+) + Hybrid TLS
+      code: `// After: Node.js 24.7.0+ native node:crypto (OpenSSL 3.5+) + Hybrid TLS
 import {
   generateKeyPairSync,
   encapsulate,
@@ -746,11 +749,11 @@ const server = tls.createServer({
     },
     decisionGuidance: {
       apiShift:
-        'KEM is asymmetric (encapsulate/decapsulate) rather than symmetric ECDH, and pure ML-DSA takes null as the digest parameter in crypto.sign/verify because FIPS 204 hashes internally.',
+        'A KEM is one-way (encapsulate/decapsulate) rather than two-party Diffie-Hellman, and pure ML-DSA takes null as the digest parameter in crypto.sign/verify because FIPS 204 hashes internally.',
       interopAndFallback:
         'ML-KEM decapsulation uses implicit rejection: a corrupted ciphertext yields a pseudorandom 32 B key without throwing, so callers must authenticate the envelope (e.g., AES-GCM tag) before trusting recoveredKey. Keeping X25519 after X25519MLKEM768 preserves TLS fallback for older clients.',
       verificationScope:
-        'This diff demonstrates the Node.js 24+ API shape; verify runtime OpenSSL version, @types/node typings, HTTP header/cookie size limits for 3,309 B signatures, and FIPS provider approval in your deployment environment.',
+        'This diff demonstrates the Node.js 24.7.0+ API shape; verify runtime OpenSSL version, @types/node typings, HTTP header/cookie size limits for 3,309 B signatures, and FIPS provider approval in your deployment environment.',
     },
   },
 ]

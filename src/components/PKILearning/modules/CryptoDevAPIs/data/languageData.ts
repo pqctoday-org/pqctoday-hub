@@ -160,7 +160,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       'RustCrypto ml-dsa 0.1.2 (standardized ML-DSA; unaudited)',
       'pqcrypto (archived PQClean wrappers; legacy profiles)',
       'oqs-rs (liboqs bindings)',
-      'aws-lc-rs (ML-KEM)',
+      'aws-lc-rs (ML-KEM, ML-DSA)',
       'openssl crate (OpenSSL 3.5+ native PQC)',
     ],
     notableDeployments: [
@@ -276,8 +276,9 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       },
       {
         name: 'BC-FIPS',
-        description: 'FIPS 140-3 validated (interim) Bouncy Castle variant',
-        pqcSupport: true,
+        description:
+          'FIPS 140-3 validated Bouncy Castle variant; its released certificates do not approve ML-KEM, ML-DSA or SLH-DSA',
+        pqcSupport: false,
       },
       { name: 'Conscrypt', description: "Google's OpenSSL-backed JCA provider", pqcSupport: false },
       {
@@ -289,7 +290,6 @@ export const DEV_LANGUAGES: DevLanguage[] = [
     pqcBindings: [
       'JDK 24+ built-in (ML-KEM via javax.crypto.KEM, ML-DSA via Signature)',
       'Bouncy Castle (native Java; adds SLH-DSA and more)',
-      'BC-FIPS (certified)',
       'Amazon Corretto Crypto Provider (via AWS-LC)',
     ],
     notableDeployments: [
@@ -504,7 +504,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       },
     ],
     pqcBindings: [
-      '.NET 10 System.Security.Cryptography (MLKem; MLDsa and SlhDsa [Experimental])',
+      '.NET 10 System.Security.Cryptography (MLKem and MLDsa; SlhDsa [Experimental])',
       'Bouncy Castle C# (pure managed alternative; works on older .NET and any OS)',
       'CNG via P/Invoke (ML-KEM, ML-DSA on Windows 11 24H2+ / Server 2025)',
     ],
@@ -523,14 +523,14 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       'NativeAOT for high-performance crypto services',
     ],
     cons: [
-      'Built-in PQC needs .NET 10 plus OpenSSL 3.5+ (Linux) or a PQC-capable Windows build; MLDsa and SlhDsa are still [Experimental] (SYSLIB5006)',
+      'Built-in PQC needs .NET 10 plus OpenSSL 3.5+ (Linux) or a PQC-capable Windows build; SlhDsa, and some MLKem and MLDsa methods, are still [Experimental] (SYSLIB5006)',
       'Cross-platform crypto behavior differs (CNG on Windows vs OpenSSL on Linux)',
       'Smaller open-source crypto ecosystem than Java',
       'GC pause during key operations (mitigated by Span<T>)',
       "FIPS status depends on the operating system cryptographic libraries being validated (Microsoft's cross-platform cryptography page explains the dependency)",
     ],
     cryptoDevContext:
-      'System.Security.Cryptography uses the platform backend (CNG on Windows, OpenSSL on Linux), and in .NET 10 it gains MLKem plus MLDsa and SlhDsa types marked [Experimental] — available only where that backend has PQC (OpenSSL 3.5+ or a PQC-capable Windows CNG), so check IsSupported. Bouncy Castle C# is the alternative when you need older .NET or an OS backend without PQC. Span<T> and CryptographicOperations.ZeroMemory help with short-lived key buffers, but key lifetime still needs deliberate handling.',
+      'System.Security.Cryptography uses the platform backend (CNG on Windows, OpenSSL on Linux), and in .NET 10 it gains MLKem and MLDsa (some methods marked [Experimental]) plus an [Experimental] SlhDsa type — available only where that backend has PQC (OpenSSL 3.5+ or a PQC-capable Windows CNG), so check IsSupported. Bouncy Castle C# is the alternative when you need older .NET or an OS backend without PQC. Span<T> and CryptographicOperations.ZeroMemory help with short-lived key buffers, but key lifetime still needs deliberate handling.',
     radar: {
       memorySafety: 7,
       cryptoEcosystem: 7,

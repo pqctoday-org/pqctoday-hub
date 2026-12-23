@@ -127,7 +127,7 @@ let signature = signer.sign(&message)?;`,
     tradeoffs: [
       {
         pro: 'Security against both classical and quantum attacks',
-        con: 'Doubled key/signature/ciphertext sizes',
+        con: 'Key, signature and ciphertext sizes are the sum of both parts',
       },
       {
         pro: 'Safe transition path — no single-algorithm risk',
@@ -181,7 +181,7 @@ combined := hkdf.New(sha256.New,
       },
       {
         pro: 'Enables gradual migration across an ecosystem',
-        con: 'Negotiation adds round-trip latency',
+        con: 'Negotiation can add a round trip (a TLS 1.3 HelloRetryRequest)',
       },
       {
         pro: 'Same code handles both PQC-capable and legacy peers',

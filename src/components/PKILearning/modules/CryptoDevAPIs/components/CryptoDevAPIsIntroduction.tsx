@@ -64,12 +64,13 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               { name: 'OpenSSL EVP', year: 1998, org: 'Community' },
               { name: 'CNG', year: 2007, org: 'Microsoft' },
               { name: 'Bouncy Castle', year: 2000, org: 'Legion of the BC' },
-              { name: 'JCProv', year: 2004, org: 'Thales / SafeNet' },
+              { name: 'JCProv', org: 'Thales / SafeNet' },
             ].map((api) => (
               <div key={api.name} className="border border-border rounded-lg p-3">
                 <div className="font-semibold text-foreground text-sm">{api.name}</div>
                 <div className="text-xs text-muted-foreground">
-                  {api.year} · {api.org}
+                  {'year' in api ? `${api.year} · ` : ''}
+                  {api.org}
                 </div>
               </div>
             ))}
@@ -217,9 +218,10 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             PKCS#11 v3.2 (OASIS Standard, 3 June 2026) adds PQC mechanisms:{' '}
             <code className="text-primary font-mono text-sm">CKM_ML_KEM_*</code>,{' '}
             <code className="text-primary font-mono text-sm">CKM_ML_DSA_*</code>,{' '}
-            <code className="text-primary font-mono text-sm">CKM_SLH_DSA_*</code>. Hardware tokens
-            are beginning to implement these — Thales Luna (Firmware 7.9.0+, Client 10.9.0+) and
-            Utimaco (Quantum Protect application package) both ship it now.
+            <code className="text-primary font-mono text-sm">CKM_SLH_DSA_*</code>. Some HSMs already
+            offer PQC through PKCS#11: Thales documents CKM_ML_KEM and CKM_ML_DSA from Luna firmware
+            7.9.0 (Client 10.9.0+), and Utimaco (Quantum Protect application package) offers ML-KEM
+            and ML-DSA through vendor-defined mechanisms.
           </p>
           <div className="bg-status-warning/10 border border-status-warning/40 rounded-lg p-3">
             <div className="font-semibold text-status-warning text-sm mb-1">
@@ -227,7 +229,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             </div>
             <p className="text-sm text-muted-foreground">
               PKCS#11 sessions are mandatory — unlike JCA or OpenSSL, every operation requires an
-              open session. Session management is the #1 source of bugs in PKCS#11 implementations.
+              open session, so your code has to manage sessions.
             </p>
           </div>
         </LearnSection>
@@ -353,20 +355,20 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                   {
                     name: 'liboqs',
                     lang: 'C',
-                    use: 'Reference implementations, bindings hub',
+                    use: 'Research and prototyping, bindings hub',
                     fips: 'Not validated (research)',
                   },
                   {
                     name: 'AWS-LC',
                     lang: 'C',
                     use: 'FIPS-validated production, cloud',
-                    fips: 'Validated',
+                    fips: 'Validated (AWS-LC 4: ML-KEM, ML-DSA)',
                   },
                   {
                     name: 'BoringSSL',
                     lang: 'C',
                     use: "Google's fork, embedded in Chrome/Android",
-                    fips: 'BoringCrypto',
+                    fips: 'BoringCrypto validated (no PQC approved)',
                   },
                   {
                     name: 'Bouncy Castle',
@@ -390,7 +392,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                     name: 'wolfSSL',
                     lang: 'C',
                     use: 'Embedded/IoT, small footprint',
-                    fips: 'Validated',
+                    fips: 'Validated (no PQC approved)',
                   },
                   {
                     name: 'Botan',
@@ -430,7 +432,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 lang: 'Rust',
                 libs: ['RustCrypto', 'ring', 'pqcrypto', 'aws-lc-rs'],
-                pqc: 'aws-lc-rs (ML-KEM), RustCrypto ml-dsa (unaudited); the pqcrypto crates are archived',
+                pqc: 'aws-lc-rs (ML-KEM, ML-DSA), RustCrypto ml-dsa (unaudited); the pqcrypto crates are archived',
                 note: 'Safe Rust enforces memory-safety guarantees at compile time; unsafe blocks and C bindings do not get them, and constant-time behaviour still needs review and testing',
               },
               {
@@ -454,7 +456,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 lang: '.NET / C#',
                 libs: ['System.Security.Cryptography', 'Bouncy Castle C#', 'CNG interop'],
-                pqc: '.NET 10 MLKem; MLDsa and SlhDsa are [Experimental]; BC C# as an alternative',
+                pqc: '.NET 10 MLKem and MLDsa (some methods [Experimental]); SlhDsa is [Experimental]; BC C# as an alternative',
                 note: 'Built-in PQC needs OpenSSL 3.5+ on Linux or a PQC-capable Windows build',
               },
               {
@@ -519,12 +521,12 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 api: 'OpenSSL (native)',
                 status: 'production',
-                note: `${describeRuntimeSupport('openssl')}; oqsprovider only before 3.5 or for non-standardised algorithms`,
+                note: `${describeRuntimeSupport('openssl')}; oqsprovider only before 3.5 or for non-standardised algorithms. For FIPS, the OpenSSL FIPS Provider 3.5.9 certificate (CMVP #5586) lists ML-KEM, ML-DSA and SLH-DSA; it covers that provider version only`,
               },
               {
                 api: 'AWS-LC (aws-lc-rs)',
                 status: 'production',
-                note: 'ML-KEM is an approved algorithm on the AWS-LC 3 FIPS 140-3 certificates (CMVP #5298, #5314); ML-DSA is not in their approved list — check the certificate before relying on it',
+                note: 'The AWS-LC 4 FIPS 140-3 certificates (CMVP #5595, #5596; module 4.0.0) list ML-KEM and ML-DSA; the AWS-LC 3 certificates (#5298, #5314) list ML-KEM only. A certificate covers only the module version it names',
               },
               {
                 api: 'JCA/JCE (built-in)',
@@ -554,7 +556,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 api: 'PKCS#11 v3.2',
                 status: 'production',
-                note: 'Thales Luna (Firmware 7.9.0+, Client 10.9.0+) and Utimaco (Quantum Protect) both ship v3.2 PQC mechanisms today',
+                note: 'Thales Luna (Firmware 7.9.0+, Client 10.9.0+) documents CKM_ML_KEM and CKM_ML_DSA; Utimaco (Quantum Protect) offers ML-KEM and ML-DSA through vendor-defined mechanisms',
               },
             ].map((item) => {
               const colors = {

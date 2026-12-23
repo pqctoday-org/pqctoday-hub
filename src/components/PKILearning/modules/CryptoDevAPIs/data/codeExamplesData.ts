@@ -267,7 +267,7 @@ SecretKey sharedSecret = e.key();
 KEM.Decapsulator dec = kem.newDecapsulator(privateKey);
 SecretKey decSecret = dec.decapsulate(ciphertext);`,
     notes:
-      'KEM is a new operation type — not sign or encrypt. The javax.crypto.KEM API arrived in JDK 21; the ML-KEM implementation behind it in JDK 24 (on JDK 21, use Bouncy Castle).',
+      'KEM is a new operation type — not sign or encrypt. The javax.crypto.KEM API arrived in JDK 21; the ML-KEM implementation behind it in JDK 24 and Oracle JDK 21.0.13+ (on a JDK without it, use Bouncy Castle).',
   },
   {
     apiId: 'openssl',

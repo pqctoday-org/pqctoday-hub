@@ -69,22 +69,21 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     license: 'MIT',
     yearStarted: 2017,
     description:
-      'The reference open-source C library for PQC algorithm experimentation and integration. Provides a unified API across multiple PQC algorithms with both reference and optimized implementations. Powers oqsprovider (OpenSSL), oqs-python, oqs-go, and many other language bindings.',
+      'An open-source C library for PQC algorithm research, prototyping and integration. Provides a unified API across multiple PQC algorithms with both reference and optimized implementations. Powers oqsprovider (OpenSSL), oqs-python, oqs-go, and many other language bindings.',
     algorithmSupport: {
       mlKem: true,
       mlDsa: true,
       slhDsa: true,
       fnDsa: true,
-      lms: false,
+      lms: true,
       hqc: true,
       classicMcEliece: true,
       bike: true,
       frodoKem: true,
-      ntru: false,
+      ntru: true,
     },
     fipsStatus: 'none',
-    fipsDetails:
-      'Not FIPS validated. Designed for research and prototyping. Some downstream consumers (AWS-LC) pursue FIPS independently.',
+    fipsDetails: 'Not FIPS validated. Designed for research and prototyping.',
     platforms: ['Linux', 'macOS', 'Windows', 'FreeBSD', 'WASM (Emscripten)'],
     performanceTier: 'mixed',
     performanceNotes:
@@ -230,7 +229,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     platforms: ['Any JVM (Java)', 'Any CLR (.NET)', 'Android', 'Xamarin'],
     performanceTier: 'reference',
     performanceNotes:
-      'Pure managed code — no AVX2/NEON SIMD optimizations. Performance is adequate for most use cases but 2-5x slower than optimized C implementations for key generation.',
+      'Pure managed code — no AVX2/NEON SIMD optimizations. Performance is adequate for most use cases.',
     bindings: ['Java (native)', 'C# (native)', 'Kotlin', 'Scala', 'F#'],
     dependencies: [],
     keyDifferentiator:
@@ -354,7 +353,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     },
     fipsStatus: 'validated',
     fipsDetails:
-      'FIPS 140-3 Level 1 software module. The AWS-LC 3 certificates #5298 (dynamic, 3 Jun 2026) and #5314 (static, 5 Jun 2026) list ML-KEM KeyGen and Encap/Decap as approved; ML-DSA is not in their approved-algorithm list (CMVP, checked 2026-09-24).',
+      'FIPS 140-3 Level 1 software module. The AWS-LC 4 certificates #5595 (dynamic) and #5596 (static), 19 Nov 2026, module version 4.0.0, list ML-KEM and ML-DSA as approved. The AWS-LC 3 certificates #5298 and #5314 (June 2026) stay active and list ML-KEM only. A certificate covers only the module version it names (CMVP, checked 2026-12-23).',
     platforms: ['Linux', 'macOS', 'Windows', 'ARM64', 'x86-64'],
     performanceTier: 'optimized',
     performanceNotes:
@@ -373,9 +372,9 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
       },
     ],
     keyDifferentiator:
-      'FIPS 140-3 validated library with ML-KEM listed as approved on its AWS-LC 3 certificates (#5298, #5314) — the choice for regulated AWS workloads',
+      'FIPS 140-3 validated library with ML-KEM and ML-DSA listed as approved on its AWS-LC 4 certificates (#5595, #5596) — the choice for regulated AWS workloads',
     strengths: [
-      'FIPS 140-3 validated with ML-KEM in FIPS boundary',
+      'FIPS 140-3 validated with ML-KEM and ML-DSA in the AWS-LC 4 module boundary',
       'Highly optimized for server-scale performance',
       'Amazon corporate backing and long-term maintenance',
       'Rust bindings (aws-lc-rs) enable memory-safe usage',
@@ -426,7 +425,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     platforms: ['Linux', 'macOS', 'Windows', 'Android', 'iOS', 'Fuchsia'],
     performanceTier: 'optimized',
     performanceNotes:
-      "Extremely optimized for Google's use cases. AVX2/NEON assembly for critical paths. ML-KEM key exchange adds <1ms to Chrome TLS handshake.",
+      "Extremely optimized for Google's use cases. AVX2/NEON assembly for critical paths.",
     bindings: [
       'C (native)',
       'Go (GOEXPERIMENT=boringcrypto builds)',
@@ -472,7 +471,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     algorithmSupport: {
       mlKem: true,
       mlDsa: true,
-      slhDsa: false,
+      slhDsa: true,
       fnDsa: true,
       lms: true,
       hqc: false,

@@ -70,7 +70,6 @@ const GO_127 = 'https://go.dev/doc/go1.27'
 const PYCA = 'https://cryptography.io/en/latest/changelog/'
 const DOTNET_API = 'https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.'
 const CNG_IDS = 'https://learn.microsoft.com/en-us/windows/win32/seccng/cng-algorithm-identifiers'
-const DOTNET_10_PQC = 'https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries'
 const OPENSSL_35 = 'https://openssl-library.org/news/openssl-3.5-notes/'
 const BC_JAVA = 'https://www.bouncycastle.org/download/bouncy-castle-java/'
 
@@ -185,12 +184,12 @@ export const RUNTIME_SUPPORT: RuntimeSupportRow[] = [
     runtime: '.NET 10',
     api: 'System.Security.Cryptography.MLDsa',
     algorithm: 'ML-DSA',
-    status: 'experimental',
+    status: 'stable',
     minVersion: '.NET 10',
     backend:
-      'Needs OpenSSL 3.5+ on Linux, or Windows with CNG PQC support. Check MLDsa.IsSupported. Microsoft marks MLDsa [Experimental] under SYSLIB5006 in .NET 10.',
+      'Needs OpenSSL 3.5+ on Linux, or Windows with CNG PQC support. Check MLDsa.IsSupported. The MLDsa class is not [Experimental]; its pre-hash, external-mu, and PKCS#8, SubjectPublicKeyInfo and PEM import/export methods are (SYSLIB5006).',
     protocolNote: 'Certificate and TLS use depend on the platform X.509 and TLS stacks.',
-    evidenceUrl: DOTNET_10_PQC,
+    evidenceUrl: `${DOTNET_API}mldsa?view=net-10.0`,
     checkedDate: CHECKED,
     sampleId: 'dotnet-mldsa',
     codeSnippet: 'using MLDsa key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);',
@@ -838,7 +837,7 @@ export const ROADMAP_EVENTS: RoadmapEvent[] = [
     apiId: '.NET',
     date: '2025-Q4',
     event:
-      '.NET 10: MLKem; MLDsa, SlhDsa and CompositeMLDsa APIs marked [Experimental] (SYSLIB5006)',
+      '.NET 10: MLKem and MLDsa (some methods [Experimental]); SlhDsa and CompositeMLDsa classes [Experimental] (SYSLIB5006)',
     algorithms: ['ml-kem', 'ml-dsa', 'slh-dsa'],
   },
   {

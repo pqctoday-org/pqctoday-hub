@@ -44,7 +44,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
         'Open the Language Ecosystem Comparator (Step 2). You are building a key management service that handles ML-KEM key generation, wrapping, and distribution. Compare Rust, Java, and Go on: memory safety, crypto ecosystem, FFI capability, and compile-time guarantees. Which language minimizes the risk of key material exposure?',
       badge: 'Languages',
       observe:
-        "Rust's ownership model and borrow checker prevent use-after-free on key buffers at compile time; the aws-lc-rs crate provides PQC support. The pqcrypto crates also provide it, but their own README says they are unmaintained and should not be used in new projects, and PQClean is archived. In Java, the JVM's garbage collector means key material may persist in memory longer before collection, though Bouncy Castle's zero-copy APIs reduce exposure. Go's garbage collector is non-deterministic for key cleanup, and compile-time memory guarantees are not provided by the language.",
+        "Rust's ownership model and borrow checker prevent use-after-free on key buffers at compile time; the aws-lc-rs crate provides PQC support. The pqcrypto crates also provide it, but their own README says they are unmaintained and should not be used in new projects, and PQClean is archived. In Java, the JVM's garbage collector means key material may persist in memory longer before collection. Go's garbage collector is non-deterministic for key cleanup, and compile-time memory guarantees are not provided by the language.",
       config: { step: 1 },
     },
     {
@@ -54,7 +54,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
         'In the Provider Pattern Workshop (Step 3), select the "Sign" operation. Compare how JCA/JCE, OpenSSL, and PKCS#11 all implement ML-DSA-65 signing. Note how the provider registration pattern differs in each. What is the common abstraction that enables algorithm-agile code?',
       badge: 'Patterns',
       observe:
-        'All three APIs use a two-phase pattern: (1) register/configure the provider at startup, (2) use algorithm-agnostic operations at runtime. JCA uses Security.addProvider() + Signature.getInstance("ML-DSA-65", "BC"). OpenSSL uses OSSL_PROVIDER_load() + EVP_PKEY_sign(). PKCS#11 v3.2 uses C_Initialize() + CK_MECHANISM {CKM_ML_DSA, NULL, 0} (the parameter set such as ML-DSA-65 is selected via the CKA_PARAMETER_SET key attribute). In all cases, the business logic (sign this buffer) is identical — only initialization differs.',
+        'All three APIs use a two-phase pattern: (1) select or configure the provider at startup, (2) use algorithm-agnostic operations at runtime. JCA uses Security.addProvider() + Signature.getInstance("ML-DSA-65", "BC"). OpenSSL 3.5+ has ML-DSA in its default provider, so it needs no provider load and signs with EVP_DigestSign(). PKCS#11 v3.2 uses C_Initialize() + CK_MECHANISM {CKM_ML_DSA, NULL, 0} (the parameter set such as ML-DSA-65 is selected via the CKA_PARAMETER_SET key attribute). In all cases, the business logic (sign this buffer) is identical — only initialization differs.',
       config: { step: 2 },
     },
     {
@@ -65,7 +65,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
         'In the PQC Library Explorer (Step 5), filter by FIPS Status: "Validated". Your fintech app processes payment card data (PCI DSS), needs ML-KEM and ML-DSA support, and must be FIPS 140-3 validated. Compare the available options. Which library best satisfies all three constraints?',
       badge: 'Libraries',
       observe:
-        "As of October 2026, AWS-LC (Amazon's fork of BoringSSL) is the closest fit: its AWS-LC 3 FIPS 140-3 certificates (CMVP #5298, #5314) list ML-KEM as an approved algorithm, but not ML-DSA — so ML-DSA signing would sit outside the validated boundary. Java applications reach AWS-LC through the Amazon Corretto Crypto Provider. wolfSSL has a FIPS 140-3 module and ML-KEM support, but its certificate (#4718) lists no PQC algorithm. BoringSSL's \"BoringCrypto\" FIPS module is validated but limited to Google's internal use case. FIPS and PQC support move quickly, so confirm each option against the PQC Library Explorer and current CMVP listings.",
+        "As of December 2026, AWS-LC (Amazon's fork of BoringSSL) is the closest fit among these libraries: its AWS-LC 4 FIPS 140-3 certificates (CMVP #5595, #5596; module 4.0.0) list both ML-KEM and ML-DSA as approved. The older AWS-LC 3 certificates (#5298, #5314) list ML-KEM only, so a certificate covers only the module version it names. Java applications reach AWS-LC through the Amazon Corretto Crypto Provider (its FIPS variant for validated use). Outside this list, the OpenSSL FIPS Provider 3.5.9 (#5586) lists ML-KEM, ML-DSA and SLH-DSA. wolfSSL has a FIPS 140-3 module and ML-KEM support, but its certificate (#4718) lists no PQC algorithm. BoringSSL's \"BoringCrypto\" FIPS module is validated but limited to Google's internal use case. FIPS and PQC support move quickly, so confirm each option against current CMVP listings.",
       config: { step: 4 },
     },
     {
