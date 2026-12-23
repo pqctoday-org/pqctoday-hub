@@ -390,7 +390,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             value:
               'Versioned Txns (v0) | Address Lookup Tables | Compute Units | Priority Fees | Simulation',
             description:
-              'This demo uses the legacy transaction format. Modern Solana adds: (1) Versioned transactions (v0) — a new message format that supports Address Lookup Tables (ALTs), expanding the account limit from ~20 to ~250 per transaction. (2) Compute Units — every transaction declares a compute budget; exceeding it causes failure. (3) Priority Fees — lamports-per-compute-unit tip to validators for faster inclusion during congestion. (4) Transaction Simulation — wallets call simulateTransaction (a dry-run RPC call) before signing to detect failures without paying fees. These features do not change the Ed25519 signing or verification mechanics — steps 8 and 9 apply to both legacy and versioned formats.',
+              'This demo uses the legacy transaction format. Modern Solana adds: (1) Versioned transactions (v0) — a new message format that supports Address Lookup Tables (ALTs), so a transaction can reference more accounts, up to the limit of 64. (2) Compute Units — every transaction declares a compute budget; exceeding it causes failure. (3) Priority Fees — lamports-per-compute-unit tip to validators for faster inclusion during congestion. (4) Transaction Simulation — wallets call simulateTransaction (a dry-run RPC call) before signing to detect failures without paying fees. These features do not change the Ed25519 signing or verification mechanics — steps 8 and 9 apply to both legacy and versioned formats.',
           },
           {
             label: 'Transaction Lifecycle',

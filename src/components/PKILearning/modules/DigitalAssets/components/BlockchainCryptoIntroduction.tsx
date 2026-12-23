@@ -205,9 +205,10 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
             <span className="text-muted-foreground font-mono text-xs mt-0.5">4.</span>
             <span className="text-foreground/80">
               <strong className="text-accent">Ethereum special case</strong> — ECDSA signatures
-              include a <CryptoTerm term="recoveryParam" /> per EIP-155, allowing the signer&apos;s
-              public key (and therefore address) to be recovered from the signature itself. This is
-              why Ethereum transactions don&apos;t need to include the sender&apos;s public key.
+              include a <CryptoTerm term="recoveryParam" />, allowing the signer&apos;s public key
+              (and therefore address) to be recovered from the signature itself. This is why
+              Ethereum transactions don&apos;t need to include the sender&apos;s public key. EIP-155
+              also puts the chain ID into v, to stop replay on another chain.
             </span>
           </div>
         </div>

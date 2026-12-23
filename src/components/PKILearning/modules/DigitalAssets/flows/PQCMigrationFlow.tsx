@@ -121,9 +121,13 @@ const VulnerabilityLandscape: React.FC = () => (
         <tbody className="text-muted-foreground">
           <tr className="border-b border-border/50">
             <td className="p-3 font-medium text-foreground">Bitcoin</td>
-            <td className="p-3 text-xs">P2PK outputs (always exposed); reused P2PKH addresses</td>
-            <td className="p-3 font-medium text-status-warning">~$718B (est.)</td>
-            <td className="p-3 text-xs">Permanent — UTXO set is immutable</td>
+            <td className="p-3 text-xs">
+              P2PK and Taproot (P2TR) outputs (always exposed); reused P2PKH addresses
+            </td>
+            <td className="p-3 font-medium text-status-warning">
+              About 6.9 million BTC, a third of supply (Project Eleven, Feb 2026)
+            </td>
+            <td className="p-3 text-xs">Permanent — transaction history is immutable</td>
             <td className="p-3">
               <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-destructive/10 text-status-error">
                 High
@@ -373,6 +377,12 @@ const BitcoinP2QRH: React.FC = () => (
         ML-DSA and SLH-DSA only as examples that should be scrutinised before use, and says its
         authors are still researching options. The sizes in the live demo apply to such a future
         signature scheme, not to P2MR itself.
+      </p>
+      <p className="text-sm text-muted-foreground leading-relaxed mt-2">
+        <strong className="text-foreground">Coins that are already exposed</strong> are the subject
+        of another draft, BIP-361 (Draft, February 2026). It would first stop new payments to
+        quantum-vulnerable addresses, then make their ECDSA and Schnorr spends invalid; recovering
+        frozen coins by proving knowledge of a wallet seed is left to later work.
       </p>
       <a
         href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"

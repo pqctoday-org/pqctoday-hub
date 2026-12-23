@@ -111,10 +111,12 @@ export const PQCThreatSummary: React.FC = () => {
           permanent. Public keys exposed in past transactions remain harvestable indefinitely. When
           cryptographically relevant quantum computers arrive, every previously exposed public key
           becomes a target. This makes the HNFL threat particularly severe for blockchains: there is
-          no retroactive fix for exposed keys.
+          no retroactive fix for past data: a published public key stays public. Funds can be
+          protected only by moving them or changing the protocol in time.
         </p>
         <p className="text-xs text-muted-foreground mt-2 italic">
-          Source: Federal Reserve Board FEDS Paper, September 2025
+          Source: Federal Reserve Board FEDS Paper 2025-093, September 2025 (authors&apos; views; it
+          studies data privacy)
         </p>
       </div>
 
