@@ -26,7 +26,7 @@ export const MIGRATION_CHECKLIST: MigrationChecklistItem[] = [
     phase: 'Phase 1: Inventory',
     title: 'HNDL Risk Classification',
     description:
-      'Classify each secret category by HNDL exposure window. Longest-lived secrets (signing keys, encryption keys, seed phrases) with immediate HNDL exposure get Priority 1 treatment. Short-lived tokens (OAuth 1h TTL) are lowest priority.',
+      'Classify each secret category by HNDL exposure window. Longest-lived secrets with immediate HNDL exposure (encryption keys, seed phrases) and long-lived signing keys (forgery risk) get Priority 1 treatment. Short-lived tokens (OAuth 1h TTL) are lowest priority.',
     priority: 'immediate',
     effort: 'medium',
   },
@@ -71,7 +71,7 @@ export const MIGRATION_CHECKLIST: MigrationChecklistItem[] = [
     phase: 'Phase 3: Algorithm Migration',
     title: 'Enable PQC Encryption for Kubernetes etcd',
     description:
-      'Configure Kubernetes KMS provider with ML-KEM-backed master key for etcd encryption-at-rest. Kubernetes Secrets stored in etcd are base64 only by default — enabling encryption is critical. CIS Kubernetes Benchmark v1.9 section 1.2.33.',
+      'Configure Kubernetes KMS provider with ML-KEM-backed master key for etcd encryption-at-rest. Kubernetes Secrets stored in etcd are base64 only by default — enabling encryption is critical. CIS Kubernetes Benchmark v1.9 items 1.2.27 and 1.2.28 recommend it.',
     priority: 'medium-term',
     effort: 'medium',
   },

@@ -14,9 +14,9 @@ describe('secrets exercise and summary wording on HNDL exposure', () => {
       </MemoryRouter>
     )
     const note = screen.getByText(/of the 6 critical-risk secrets have Immediate HNDL exposure/)
-    expect(note).toHaveTextContent('4 of the 6 critical-risk secrets')
+    expect(note).toHaveTextContent('3 of the 6 critical-risk secrets')
     expect(note).toHaveTextContent(
-      'TLS certificates carry authentication risk but no HNDL exposure: recovering a signing key does not decrypt recorded sessions'
+      'TLS certificates and code signing keys are critical without HNDL exposure: their risk is forgery and impersonation, and recovering a signing key does not decrypt recorded sessions'
     )
     expect(note).toHaveTextContent(
       'ML-KEM-derived wrapping applies only where an asymmetric step exists and the product supports it'
@@ -36,6 +36,9 @@ describe('secrets exercise and summary wording on HNDL exposure', () => {
   it('classes TLS certificates as no HNDL and names the AWS KMS ML-KEM key operations', () => {
     expect(ragSummary).toContain(
       '3. TLS Certificates & Private Keys — critical, no HNDL (authentication risk), ML-DSA certs'
+    )
+    expect(ragSummary).toContain(
+      '4. Code/Document Signing Keys — critical, no HNDL (forgery risk), ML-DSA-87'
     )
     expect(ragSummary).toContain(
       'AWS KMS ML-KEM keys (Encapsulate/Decapsulate); Secrets Manager stays AES-256 under symmetric KMS keys'

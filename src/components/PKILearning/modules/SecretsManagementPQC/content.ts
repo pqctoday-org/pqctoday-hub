@@ -50,6 +50,7 @@ export const content: ModuleContent = {
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('RFC-9700-Best-Current-Practice-for-OAuth-2-0-Security'),
+    getStandard('RFC-9964'),
     // DECLARED 2026-08-23: this module names "SP 800-132" to a reader and cited
     // nothing for it. Capture verified clean (no Obsoleted-by / Withdrawn header)
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
@@ -81,9 +82,9 @@ export const content: ModuleContent = {
 
   narratives: {
     overview:
-      'Covers PQC migration for secrets management platforms (HashiCorp Vault, AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, Delinea Secret Server). Addresses secret classification by HNDL risk, automated rotation with PQC keys, cloud provider roadmaps, and Kubernetes/CI-CD pipeline integration.',
+      'Covers PQC migration for secrets management platforms (HashiCorp Vault, AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, Delinea Secret Server). Addresses secret classification by HNDL risk, automated rotation with PQC keys, cloud provider PQC status, and Kubernetes/CI-CD pipeline integration.',
     keyConcepts:
-      'Secret types vs encryption keys: what PQC protects. Harvest-now-decrypt-later (HNDL) risk for long-lived credentials. HashiCorp Vault transit engine PQC upgrade path (ML-KEM-768, ML-DSA-65) as a proposed design: Vault documents no ML-KEM transit key type. Dynamic secrets and TTL-based rotation with PQC. AWS Secrets Manager / Azure Key Vault / GCP Secret Manager PQC timelines. Kubernetes secrets encryption-at-rest (via KMS plugin). External Secrets Operator and SPIFFE/SPIRE integration. CI/CD OIDC + ML-DSA short-lived certificate patterns.',
+      'Secret types vs encryption keys: what PQC protects. Harvest-now-decrypt-later (HNDL) risk for long-lived credentials. HashiCorp Vault transit engine upgrade path: ML-DSA signing is a documented Enterprise key type; ML-KEM-768 appears only as a proposed design: Vault documents no ML-KEM transit key type. Dynamic secrets and TTL-based rotation with PQC. AWS Secrets Manager / Azure Key Vault / GCP Secret Manager PQC status. Kubernetes secrets encryption-at-rest (via KMS plugin). External Secrets Operator and SPIFFE/SPIRE integration. CI/CD OIDC short-lived tokens; ML-DSA token signing depends on the provider.',
     relatedStandards:
       "NIST SP 800-57 Part 1 Rev. 5 (Key Management Recommendations). NIST SP 800-227 (Recommendations for Key-Encapsulation Mechanisms — ML-KEM). FIPS 204 (ML-DSA, Module-Lattice-Based Digital Signature Standard). FIPS 203 (ML-KEM, Module-Lattice-Based Key-Encapsulation Mechanism). BIP-32/BIP-39 (HD wallet key derivation, cited for secret-derivation parallels — this hub's BIP-39 citation is deprecated pending re-capture of the source page, not because the standard changed).",
   },

@@ -103,7 +103,7 @@ export const PipelineIntegrationLab: React.FC = () => {
                 label: 'Token Signing Algorithm',
                 status:
                   pattern.id === 'kubernetes-vault-agent'
-                    ? 'RSA-2048 (Kubernetes SA JWTs) → ML-DSA-65 (planned K8s 1.33+)'
+                    ? 'RS256 or ES256 (Kubernetes SA JWTs); Kubernetes documents no ML-DSA option'
                     : pattern.id === 'github-actions-oidc'
                       ? "RS256 (GitHub's OIDC JWTs) → ML-DSA (GitHub roadmap TBD)"
                       : pattern.id === 'gitlab-ci-tokens'
@@ -120,7 +120,7 @@ export const PipelineIntegrationLab: React.FC = () => {
               {
                 label: 'Secret Encryption at Rest',
                 status:
-                  'Vault AES-256-GCM with ML-KEM KEK (no ML-KEM transit key type is documented; Vault transit lists ML-DSA, SLH-DSA and hybrid sign/verify types for Enterprise) → Protects vault backups from HNDL',
+                  'Vault encrypts its storage with AES-256-GCM. No ML-KEM seal is documented; check how your seal protects the root key.',
                 isSafe: false,
               },
               {

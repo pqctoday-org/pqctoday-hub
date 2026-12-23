@@ -8,7 +8,7 @@ Long-lived API keys harvested from a TLS session today could be extracted and ex
 
 ### What to remember from Secrets Management & PQC
 
-Dynamic secrets (like 8-hour TTL database credentials) eliminate HNDL risk automatically by expiring long before they can be decrypted. For remaining static secrets, find which step in your vault or key service is asymmetric and ask the vendor which post-quantum options its service supports.
+Dynamic secrets (like 8-hour TTL database credentials) expire long before a recorded copy could be decrypted, so the credential cannot be reused later. Data sent in a recorded session still needs hybrid post-quantum TLS. For remaining static secrets, find which step in your vault or key service is asymmetric and ask the vendor which post-quantum options its service supports.
 
 ### How Secrets Management & PQC is changing in practice
 
