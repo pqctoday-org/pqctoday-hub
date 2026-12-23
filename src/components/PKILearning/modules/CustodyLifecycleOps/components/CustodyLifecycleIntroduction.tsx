@@ -75,10 +75,10 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             window.
           </li>
           <li>
-            <strong>Proactive share refresh &amp; membership change:</strong> resharing replaces
-            every party’s share without changing the public key, defeating a mobile adversary who
-            compromises fewer than <em>t</em> shares per epoch and enabling participant additions or
-            removals.
+            <strong>Proactive share refresh &amp; membership change:</strong> refresh replaces every
+            party’s share without changing the public key, defeating a mobile adversary who
+            compromises fewer than <em>t</em> shares per epoch. Adding or removing participants
+            needs a resharing protocol that changes the member set; check that your system has one.
           </li>
           <li>
             <strong>Backup rebuild risk:</strong> backing up shares carelessly — or restoring them
@@ -139,13 +139,19 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
                 “Rotation” means sweeping funds to pre-generated destination keys — which costs
                 fees, takes time, becomes a race after compromise, cannot move locked/staked assets
                 until transferable, and cannot stop future deposits to the old address. Pre-plan
-                destination keys, sweep templates, and quorum-protected emergency-sweep rules.
+                destination keys, sweep templates, and quorum-protected emergency-sweep rules. Make
+                the destination keys from a separate, independently generated seed: in an HD
+                (BIP-32) wallet, one leaked non-hardened child key plus the extended public key
+                exposes the whole branch.
               </li>
               <li>
                 <strong>Revocable on-chain authorizations:</strong> ERC-20 allowances (
                 <code>approve</code>, EIP-2612 <code>permit</code>, Permit2) and EIP-7702
                 delegations must be revoked on-chain — pausing off-chain withdrawals does not
-                invalidate existing on-chain authorizations.
+                invalidate existing on-chain authorizations. A signed EIP-2612 permit that nobody
+                has submitted stays usable until its deadline or until your nonce changes; submit a
+                new permit yourself (for example, value 0) to use up the nonce, then confirm the
+                allowance is zero.
               </li>
               <li>
                 <strong>Multisig &amp; smart accounts:</strong> Safe <code>OwnerManager.sol</code>{' '}
@@ -160,10 +166,10 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
                 shares are erased (§5k); a retained threshold of old shares can still sign.
               </li>
               <li>
-                <strong>Removing a person or device:</strong> remove the approver from the quorum
-                (on-chain owner removal, MPC membership-change reshare, or HSM approver-key
-                removal), revoke device/API credentials, and re-verify threshold and separation
-                rules.
+                <strong>Removing a person or device:</strong> revoke device and API credentials
+                first, then remove the approver from the quorum (on-chain owner removal, MPC
+                membership-change reshare, or HSM approver-key removal) and re-verify threshold and
+                separation rules.
               </li>
               <li>
                 <strong>Control-plane keys &amp; descriptors:</strong> approver keys, policy-signing
@@ -246,11 +252,11 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             <strong>Mechanisms compared:</strong> (1) SLIP-0039 Shamir shares and vendor HSM M-of-N
             backup cards; (2) vendor client-held MPC recovery kits (check who can run the kit and
             whether recovery rebuilds the full key in one place); (3) Bitcoin timelocks — relative
-            (BIP-68/BIP-112, capped at 65,535 blocks or ~388 days) vs absolute (BIP-65 for
-            multi-year delays), composed with Miniscript (BIP-379); (4) smart-account guardian
-            modules with delay and veto (Safe&#123;RecoveryHub&#125;, ERC-4337); (5) inactivity
-            (“dead-man”) paths via UTXO churn, smart-account heartbeat, or off-chain custodial
-            process.
+            (BIP-68/BIP-112, capped at 65,535 blocks, about 455 days, or 65,535 × 512 s, about 388
+            days) vs absolute (BIP-65 for multi-year delays), composed with Miniscript (BIP-379);
+            (4) smart-account guardian modules with delay and veto (Safe&#123;RecoveryHub&#125;,
+            ERC-4337); (5) inactivity (“dead-man”) paths via UTXO churn, smart-account heartbeat, or
+            off-chain custodial process.
           </li>
           <li>
             <strong>Inheritance (technical patterns only — not legal or estate advice):</strong>{' '}
@@ -262,7 +268,9 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             <strong>Recovery is an attack surface:</strong> attackers target rarely checked recovery
             paths via social engineering, forged incapacity claims, coercion (Module A1 §2), and the
             rebuild-in-one-place moment. Mitigate with delays + owner veto alerts, independent
-            guardian channels, scheduled rehearsals, and logging every recovery attempt.
+            guardian channels, scheduled rehearsals, and logging every recovery attempt. Delay and
+            veto exist only where a smart account or script enforces them: whoever gathers enough
+            Shamir shares, backup cards or kit material can recover at once.
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -317,9 +325,10 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <li>
             <strong>Preparation &amp; generation:</strong> versioned script, tamper-evident bags
             with recorded serial numbers, verified HSM firmware and hashed offline workstation
-            image, no network, documented entropy (HSM TRNG; physical dice only as a documented
-            self-custody practice). Derive and compare first addresses on a second independent
-            device and test a small transaction and backup restore before real funds arrive.
+            image, no network, a validated or documented random bit generator (normally inside the
+            HSM; physical dice only as a documented self-custody practice). Derive and compare first
+            addresses on a second independent device and test a small transaction and backup restore
+            before real funds arrive.
           </li>
           <li>
             <strong>Backup, evidence &amp; close-out:</strong> seal shares in the room with recorded
@@ -577,10 +586,13 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <li>
             <strong>HSMs, KMIP &amp; HD seeds:</strong> PKCS#11 <code>C_DestroyObject</code> removes
             one object (refused with <code>CKR_ACTION_PROHIBITED</code> if{' '}
-            <code>CKA_DESTROYABLE</code> is false) and says nothing about clones or backups; KMIP
-            requires Deactivate/Revoke before Destroy; zeroise devices per FIPS 140-3 / ISO/IEC
-            19790:2012 before disposal or return. For HD seeds, decide at the seed level —
-            destroying a seed destroys every branch derived from it.
+            <code>CKA_DESTROYABLE</code> is false) and says nothing about clones or backups. Destroy
+            retired copies, but if a key was migrated rather than swept, keep the replacement HSM
+            and its new backups once you have checked they work. In KMIP an Active key must be
+            revoked or deactivated before Destroy. FIPS 140-3 (through ISO/IEC 19790:2012) requires
+            a validated module to be able to zeroise its sensitive parameters: use that service
+            before disposal or return, as the vendor procedure directs. For HD seeds, decide at the
+            seed level — destroying a seed destroys every branch derived from it.
           </li>
           <li>
             <strong>Procedural evidence &amp; what NOT to destroy:</strong> secret destruction
