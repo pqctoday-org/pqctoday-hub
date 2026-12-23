@@ -471,14 +471,16 @@ describe('SupplyChainRiskMatrix', () => {
   // at all, even though the same CPE xref + NVD snapshot join already powers
   // CryptoVulnerabilityWatch.tsx elsewhere in the app.
   describe('CVE exposure badge (U6)', () => {
-    it('shows "None" before the snapshot has loaded and when no product in the layer has a CPE match', async () => {
+    it('shows "Not checked" when no product in the layer could be looked up', async () => {
       render(<SupplyChainRiskMatrix variant="flat" />)
       const dbCard = screen.getByTestId('layer-card-atrest')
       await waitFor(() => {
         expect(within(dbCard).getByText('Known CVEs')).toBeInTheDocument()
       })
       // The value next to the label (a product row's support chip can also read None).
-      expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent('None')
+      expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent(
+        'Not checked'
+      )
     })
 
     it('sums known CVEs across a layer’s matched products once the snapshot resolves', async () => {
@@ -532,6 +534,32 @@ describe('SupplyChainRiskMatrix', () => {
       )
     })
 
+    it('shows "None" only for a matched product, and says how many were matched', async () => {
+      const cpeUri = 'cpe:2.3:a:acme:gapdb:1.0:*:*:*:*:*:*:*'
+      mockCpeMap.set('GapDB', {
+        productId: 'db-2',
+        softwareName: 'GapDB',
+        cpeUri,
+        cpeVendor: 'acme',
+        cpeProduct: 'gapdb',
+        matchConfidence: 'exact',
+        status: 'matched',
+        nvdUrl: '',
+        lastVerifiedDate: '',
+      })
+      mockSnapshot.value = {
+        generatedAt: '2026-07-16T00:00:00Z',
+        sourceCsv: 'migrate_cpe_xref_07162026.csv',
+        byCpe: { [cpeUri]: [] },
+      }
+      render(<SupplyChainRiskMatrix variant="flat" />)
+      const dbCard = screen.getByTestId('layer-card-atrest')
+      await waitFor(() => {
+        expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent('None')
+      })
+      expect(within(dbCard).getByText('1 of 2 products matched to the CVE snapshot')).toBeVisible()
+    })
+
     it('does not count CVEs for a product whose CPE xref status is not_found', async () => {
       const cpeUri = 'cpe:2.3:a:acme:gapdb:1.0:*:*:*:*:*:*:*'
       mockCpeMap.set('GapDB', {
@@ -567,7 +595,9 @@ describe('SupplyChainRiskMatrix', () => {
       await waitFor(() => {
         expect(within(dbCard).getByText('Known CVEs')).toBeInTheDocument()
       })
-      expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent('None')
+      expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent(
+        'Not checked'
+      )
     })
   })
 })

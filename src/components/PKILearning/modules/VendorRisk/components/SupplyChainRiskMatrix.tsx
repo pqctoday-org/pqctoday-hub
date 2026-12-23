@@ -24,6 +24,7 @@ import { migrateDomainHref } from '@/utils/migrateLinks'
 import { softwareItemToCbomInput } from '@/components/Migrate/cbomExport'
 import { buildCbomDocument, downloadCbomJson } from '@/services/cbom/cycloneDx'
 import { isPqcReady, isFips1403Certified } from '@/data/kpiCatalog'
+import { holdsOwnFips1403Certificate } from './VendorScorecardBuilder'
 import { hybridSupportLevel } from '@/data/hybridSupport'
 import { cpeByProduct } from '@/data/cpeXrefData'
 import { loadCveSnapshot } from '@/data/cveSnapshotData'
@@ -71,7 +72,7 @@ import { formatDateStamp } from '@/lib/format'
 
 // This tool's own simplified asset-class taxonomy for grouping the catalog's
 // SoftwareItem categories into a CBOM view — NOT a taxonomy CSWP.39 itself
-// defines. CSWP.39 §5.3 discusses an asset-centric inventory approach and
+// defines. CSWP.39 §5 discusses an asset-centric inventory approach and
 // names example asset types (application codes, libraries, software,
 // hardware, firmware, user-generated content, communication protocols,
 // enterprise services, systems), but not this six-class grouping.
@@ -198,11 +199,13 @@ interface StatBadgeProps {
 
 const StatBadge: React.FC<StatBadgeProps> = ({ label, count, total, isGap, valueText, note }) => {
   const pct = total > 0 ? Math.round((count / total) * 100) : 0
-  const colorClass = isGap
-    ? count === 0
-      ? 'text-status-success'
-      : 'text-status-error'
-    : getStatColor(count, total)
+  const colorClass = valueText
+    ? 'text-muted-foreground'
+    : isGap
+      ? count === 0
+        ? 'text-status-success'
+        : 'text-status-error'
+      : getStatColor(count, total)
   const barClass = isGap
     ? count === 0
       ? 'bg-status-success'
@@ -490,20 +493,25 @@ export function isCriticalOrHighPriority(priority: string): boolean {
   return p === 'critical' || p === 'high'
 }
 
-/** Sum of known NVD CVEs (MEDIUM+, per the static snapshot) across a domain's
- *  products, joined via the same softwareName-keyed CPE xref
- *  CryptoVulnerabilityWatch.tsx uses. `null` snapshot (still loading) or a
- *  product with no CPE match contributes 0, not an error — this is a known-
- *  exposure count, not a completeness claim. */
-function countDomainCves(products: SoftwareItem[], snapshot: CveSnapshot | null): number {
-  if (!snapshot) return 0
-  let total = 0
+/** Known NVD CVEs (MEDIUM+, per the static snapshot) across a domain's products,
+ *  joined via the same CPE xref CryptoVulnerabilityWatch.tsx uses. `matched` is
+ *  how many products could be looked up: a product with no CPE match, or a
+ *  snapshot that has not loaded, is not checked, which is not the same as none. */
+function countDomainCves(
+  products: SoftwareItem[],
+  snapshot: CveSnapshot | null
+): { count: number; matched: number } {
+  let count = 0
+  let matched = 0
   for (const product of products) {
     const xref = cpeByProduct.get(product.productId) ?? cpeByProduct.get(product.softwareName)
     if (!xref || !xref.cpeUri || xref.status === 'not_found') continue
-    total += snapshot.byCpe?.[xref.cpeUri]?.length ?? 0
+    const cves = snapshot?.byCpe?.[xref.cpeUri]
+    if (!cves) continue
+    matched += 1
+    count += cves.length
   }
-  return total
+  return { count, matched }
 }
 
 export interface DomainStat {
@@ -530,6 +538,8 @@ export interface DomainStat {
   /** Known NVD CVEs (MEDIUM+) across the domain's products, per the static
    *  snapshot — see countDomainCves. */
   cveCount: number
+  /** Products that could be looked up in the CVE snapshot. */
+  cveMatched: number
   /** null when hasIndustryContext is false ("not personalized" — Impact
    *  can't be computed from real threat data without an industry). */
   impact: number | null
@@ -574,7 +584,8 @@ export function computeDomainStats(
 
     const total = products.length
     const pqcReady = products.filter((p) => isPqcReady(p)).length
-    const fipsValid = products.filter((p) => isFips1403Certified(p)).length
+    const fipsValid = products.filter(holdsOwnFips1403Certificate).length
+    const cves = countDomainCves(products, cveSnapshot)
     const hybridLevels = products.map(hybridSupportLevel)
     const hybrid = hybridLevels.filter((l) => l === 'yes').length
     const hybridPartial = hybridLevels.filter((l) => l === 'partial').length
@@ -598,7 +609,8 @@ export function computeDomainStats(
       criticalHigh,
       likelihood,
       threatMatches: domainThreatMatchCounts.get(domainId) ?? 0,
-      cveCount: countDomainCves(products, cveSnapshot),
+      cveCount: cves.count,
+      cveMatched: cves.matched,
     })
   }
 
@@ -824,9 +836,9 @@ export function buildSupplyChainMarkdown(input: SupplyChainMarkdownInput): strin
     md += '\n'
   }
 
-  // This tool's own 6-class CBOM grouping, informed by CSWP.39 §5.3's
+  // This tool's own 6-class CBOM grouping, informed by CSWP.39 §5's
   // asset-centric approach (not a taxonomy CSWP.39 itself defines).
-  md += '## CBOM (6 asset classes, informed by CSWP.39 §5.3)\n\n'
+  md += '## CBOM (6 asset classes, informed by CSWP.39 §5)\n\n'
   const classOrder: CSWP39AssetClass[] = [
     'Code',
     'Library',
@@ -851,8 +863,8 @@ export function buildSupplyChainMarkdown(input: SupplyChainMarkdownInput): strin
     md += '\n'
   }
 
-  // CSWP.39 §5.3 — Pipeline + Refresh + CMDB metadata.
-  md += '## Pipeline Sources (CSWP.39 §5.3)\n\n'
+  // CSWP.39 §5 — Pipeline + Refresh + CMDB metadata.
+  md += '## Pipeline Sources (CSWP.39 §5)\n\n'
   md += pipelineSources.trim() || '_No upstream SBOM/CMDB sources documented yet._'
   md += '\n\n'
 
@@ -1051,7 +1063,7 @@ function SupplyChainWorksheet({
   // Industry/country context is set on the Assess page; Step 1 only lists products.
   const industryContextHint = 'the Assess page'
 
-  // CSWP.39 §5.3 educational extensions: CBOM by asset class + pipeline metadata.
+  // CSWP.39 §5 educational extensions: CBOM by asset class + pipeline metadata.
   const savedInputs = useSavedArtifactInputs<SavedSupplyChainInputs>(
     'supply-chain-matrix',
     sample ? 'sample' : undefined
@@ -1120,8 +1132,12 @@ function SupplyChainWorksheet({
   }, [vendorsByDomain, selectedItems])
 
   const overallPqcPct = totalProducts > 0 ? Math.round((pqcReadyCount / totalProducts) * 100) : 0
-  const overallFipsPct =
-    totalProducts > 0 ? Math.round((fipsValidatedCount / totalProducts) * 100) : 0
+  // The shared count includes certificates held only by a separate edition; take those out.
+  const separateEditionCount = Array.from(vendorsByDomain.values())
+    .flat()
+    .filter((p) => isFips1403Certified(p) && !holdsOwnFips1403Certificate(p)).length
+  const ownFipsCount = fipsValidatedCount - separateEditionCount
+  const overallFipsPct = totalProducts > 0 ? Math.round((ownFipsCount / totalProducts) * 100) : 0
 
   const exportMarkdown = useMemo(
     () =>
@@ -1133,7 +1149,7 @@ function SupplyChainWorksheet({
         overallPqcPct,
         pqcReadyCount,
         overallFipsPct,
-        fipsValidatedCount,
+        fipsValidatedCount: ownFipsCount,
         domainStats,
         matrixEntries,
         noRiskDomains,
@@ -1153,7 +1169,7 @@ function SupplyChainWorksheet({
       overallPqcPct,
       pqcReadyCount,
       overallFipsPct,
-      fipsValidatedCount,
+      ownFipsCount,
       domainStats,
       matrixEntries,
       noRiskDomains,
@@ -1602,7 +1618,18 @@ function SupplyChainWorksheet({
                   valueText={stat.hybridNotAssessed === stat.total ? 'Not assessed' : undefined}
                   note={hybridNote(stat.hybridPartial, stat.hybridNotAssessed)}
                 />
-                <StatBadge label="Known CVEs" count={stat.cveCount} total={stat.total} isGap />
+                <StatBadge
+                  label="Known CVEs"
+                  count={stat.cveCount}
+                  total={stat.total}
+                  isGap
+                  valueText={stat.cveMatched === 0 ? 'Not checked' : undefined}
+                  note={
+                    stat.cveMatched < stat.total
+                      ? `${stat.cveMatched} of ${stat.total} products matched to the CVE snapshot`
+                      : undefined
+                  }
+                />
               </div>
 
               {/* Per-product detail — click a product to expand its full
@@ -1668,7 +1695,7 @@ function SupplyChainWorksheet({
             id: 'fips-validated',
             label: 'FIPS Validated',
             value: `${overallFipsPct}%`,
-            hint: `${fipsValidatedCount} of ${totalProducts} products`,
+            hint: `${ownFipsCount} of ${totalProducts} products`,
             origin: { word: 'Catalogue' },
           },
         ]}
@@ -1684,9 +1711,9 @@ function SupplyChainWorksheet({
         </p>
       )}
 
-      {/* CBOM by this tool's 6 asset classes, informed by CSWP.39 §5.3 */}
+      {/* CBOM by this tool's 6 asset classes, informed by CSWP.39 §5 */}
       <div className={cardClass('p-4')}>
-        <h3 className="type-block-title mb-1">CBOM — 6 asset classes (informed by CSWP.39 §5.3)</h3>
+        <h3 className="type-block-title mb-1">CBOM — 6 asset classes (informed by CSWP.39 §5)</h3>
         <p className="text-xs text-muted-foreground mb-3">
           Auto-derived from{' '}
           {sample
@@ -1701,7 +1728,7 @@ function SupplyChainWorksheet({
           <Info size={13} className="mt-0.5 shrink-0" />
           <span>
             This is PQC Today&apos;s own simplified grouping, not a taxonomy CSWP.39 itself defines
-            — CSWP.39 §5.3 discusses an asset-centric inventory approach but doesn&apos;t prescribe
+            — CSWP.39 §5 discusses an asset-centric inventory approach but doesn&apos;t prescribe
             these six classes.
           </span>
         </div>
@@ -1719,7 +1746,7 @@ function SupplyChainWorksheet({
         />
       </div>
 
-      {/* CSWP.39 §5.3 — Pipeline + Refresh + CMDB metadata. Collapsed by default
+      {/* CSWP.39 §5 — Pipeline + Refresh + CMDB metadata. Collapsed by default
           (fix #12) — optional documentation, not required to use the matrix. */}
       <ClosedSection
         id="cbom-pipeline-notes"
@@ -1793,7 +1820,7 @@ function SupplyChainWorksheet({
             overallPqcPct,
             pqcReadyCount,
             overallFipsPct,
-            fipsValidatedCount,
+            fipsValidatedCount: ownFipsCount,
             domainStats,
             matrixEntries,
             noRiskDomains,
