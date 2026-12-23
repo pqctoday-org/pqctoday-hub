@@ -6,7 +6,7 @@ Identity and Access Management (IAM) combines passwords, symmetric authenticator
 
 ## Why Identity & Access Management with PQC matters now
 
-Adversaries are actively capturing and storing these secure exchanges today. Kerberos is the highest priority risk: breaking a captured PKINIT exchange could expose that client's session key for as long as its ticket is valid; forging tickets for any account is a Golden Ticket, which needs the KRBTGT key and is a classical key-theft attack.
+Adversaries can record encrypted exchanges today and decrypt them later where the key exchange is quantum-vulnerable. Kerberos is the highest priority risk: breaking a captured PKINIT exchange could expose that client's session key: an attacker could act as that client while the ticket is valid, and read the recorded traffic keyed from it at any later date; forging tickets for any account is a Golden Ticket, which needs the KRBTGT key and is a classical key-theft attack.
 
 ## What to remember from Identity & Access Management with PQC
 

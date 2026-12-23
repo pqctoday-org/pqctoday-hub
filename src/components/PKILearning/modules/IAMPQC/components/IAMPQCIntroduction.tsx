@@ -119,9 +119,6 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
                   <th className="text-right py-2 px-2 text-muted-foreground font-medium">
                     Sig Bytes
                   </th>
-                  <th className="text-right py-2 px-2 text-muted-foreground font-medium">
-                    Sign Time
-                  </th>
                   <th className="text-left py-2 px-2 text-muted-foreground font-medium">Status</th>
                 </tr>
               </thead>
@@ -138,7 +135,6 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
                       <td className="py-2 px-2 text-right text-foreground">
                         {data.bytes.toLocaleString()} B
                       </td>
-                      <td className="py-2 px-2 text-right text-foreground">{data.timingMs}ms</td>
                       <td
                         className={`py-2 px-2 ${isPqc ? 'text-status-success' : 'text-status-error'}`}
                       >
@@ -297,8 +293,15 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             </li>
             <li>
               &bull; A CRQC that recovers the reply key from a captured exchange gets that
-              client&rsquo;s TGT session key, so it can act as that one client only while the TGT is
-              valid (10 hours by default in Active Directory)
+              client&rsquo;s TGT session key. Expiry limits how long it can act as that client (10
+              hours by default in Active Directory, longer if the ticket is renewed), but does not
+              protect recorded traffic: the same key opens the recorded ticket replies and the
+              sessions keyed from them at any later date
+            </li>
+            <li>
+              &bull; A CRQC could also recover the private key of a CA the domain trusts for smart
+              card logon and issue a certificate for any user. Stopping that needs post-quantum
+              signatures in the CA and KDC certificates, not only new key delivery
             </li>
             <li>
               &bull; A Golden Ticket needs the KRBTGT long-term key as well. Attackers get it by
@@ -306,7 +309,8 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
               expose it
             </li>
             <li>
-              &bull; We found no published Microsoft date for post-quantum PKINIT in Windows Server
+              &bull; The IETF is drafting ML-KEM key delivery for PKINIT (a draft, not a standard);
+              we found no published Microsoft date for post-quantum PKINIT in Windows Server
             </li>
           </ul>
         </div>
