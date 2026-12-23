@@ -13,7 +13,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
     'Architecture decisions have 10-20 year lifespans. Every system you design today must be quantum-safe by design.',
 
   urgencyStatement:
-    'As a security architect, your designs define the cryptographic foundation for systems that will operate well into the quantum era. Key management infrastructure, certificate hierarchies, and protocol choices made now will be the hardest and most expensive components to migrate later. Crypto-agile architecture is not optional \u2014 it is a survival requirement.',
+    'As a security architect, your designs define the cryptographic foundation for systems that will operate well into the quantum era. Key management infrastructure, certificate hierarchies, and protocol choices made now will be the hardest and most expensive components to migrate later. Crypto-agile architecture is not optional \u2014 it is a survival requirement. The dates are set: NIST IR 8547 deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them after 2035. For US federal civilian high value assets and high-impact systems, Executive Order 14412 requires post-quantum key establishment by 31 December 2030 and signatures by 31 December 2031.',
 
   threatImpacts: [
     {
@@ -24,7 +24,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
       severity: 'critical',
       timeframe: '2025-2030 design window',
       exampleScenario:
-        'Your organization\u2019s root of trust is a legacy FIPS 140-2 HSM (NIST\u2019s CMVP transition timeline scheduled all remaining FIPS 140-2 certificates to move to the Historical List on 21/22 September 2026, with no active PQC validation path) holding RSA-4096 root keys. Your target FIPS 140-3 HSM firmware won\u2019t support ML-DSA until 2027. You need a migration path that maintains chain of trust during the transition without breaking existing certificate validation.',
+        'Your organization\u2019s root of trust is a legacy FIPS 140-2 HSM (NIST\u2019s CMVP transition timeline moved all remaining FIPS 140-2 certificates to the Historical List on 22 September 2026, with no active PQC validation path) holding RSA-4096 root keys. Your target FIPS 140-3 HSM firmware won\u2019t support ML-DSA until 2027. You need a migration path that maintains chain of trust during the transition without breaking existing certificate validation.',
     },
     {
       id: 'cert-chain-size',
@@ -50,7 +50,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
       id: 'algorithm-selection',
       title: 'Algorithm Selection Complexity',
       description:
-        'Different use cases require different PQC algorithms (ML-KEM for KEM, ML-DSA for signing, SLH-DSA for long-lived signatures).',
+        'Different use cases require different PQC algorithms (ML-KEM for KEM, ML-DSA for signing, SLH-DSA for long-lived signatures). Move key establishment first: an attacker can record encrypted traffic today and decrypt it once a capable quantum computer exists (\u201charvest now, decrypt later\u201d). Signatures are not exposed to that attack, but their migration takes longer and involves more parties, so start planning it now too.',
       severity: 'high',
       timeframe: '2025-2028',
       exampleScenario:
