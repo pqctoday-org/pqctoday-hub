@@ -20,11 +20,12 @@ export const THRESHOLD_COMPARISON_ROWS: ThresholdComparisonRow[] = [
   {
     family: 'Classical Threshold Schnorr / EdDSA (today)',
     example: 'RFC 9591 FROST (secp256k1 / Ed25519)',
-    maturity: 'research',
-    verifierCompatibility: 'Standard Schnorr / EdDSA verifier (quantum-vulnerable)',
+    maturity: 'published',
+    verifierCompatibility:
+      'Ed25519: standard EdDSA verifier. secp256k1 suite: not Bitcoin’s BIP-340 format. Both quantum-vulnerable',
     rounds: '2 rounds',
     partyModel: 'Arbitrary t-of-n threshold',
-    signatureSize: '64 B',
+    signatureSize: '64 B (Ed25519) / 65 B (secp256k1)',
     claimId: 'DA-6.2a',
   },
   {
@@ -125,7 +126,8 @@ export const TAKEAWAY_MATRIX: TakeawayRow[] = [
   },
   {
     component: 'MPC threshold transaction signing (ECDSA / FROST)',
-    quantumLimit: 'Classical output + Paillier/Strong-RSA internals; no NIST PQ threshold standard',
+    quantumLimit:
+      'Classical output; CMP and CGGMP21 also rely on Paillier/Strong-RSA; no NIST PQ threshold standard',
     riskType: 'Both (HNDL + Forgery)',
     migrateNow: 'Protect channels & backups now; evaluate separate auth or smart-account multisig',
     maturity: 'research',
@@ -385,7 +387,7 @@ export const PLANNER_COMPONENTS: PlannerComponent[] = [
     correctPlane: 'platform',
     correctPhase: 'P1',
     isHndl: true,
-    why: 'Platform-controlled HNDL priority: re-wrap stored RSA/ECDH envelopes under hybrid KEM-DEM (draft-ietf-hpke-pq).',
+    why: 'Platform-controlled HNDL priority: re-wrap stored RSA/ECDH envelopes under hybrid KEM-DEM (draft-ietf-hpke-pq). If an old envelope may already have been copied, make new keys or shares.',
   },
   {
     id: 'enclave-attested-tls',
@@ -417,7 +419,7 @@ export const PLANNER_COMPONENTS: PlannerComponent[] = [
     correctPlane: 'platform',
     correctPhase: 'P1',
     isHndl: false,
-    why: 'Operational hygiene the custodian controls today: stop reusing addresses and enforce hardened BIP-32 paths.',
+    why: 'Operational hygiene the custodian controls today: stop reusing addresses and enforce hardened BIP-32 paths. It cannot hide a public key that is already on chain, as with every Solana address.',
   },
   {
     id: 'smart-account-hybrid',
@@ -523,12 +525,12 @@ export const ACCOUNT_TYPE_PROFILES: AccountTypeProfile[] = [
     label: 'EIP-7702 Delegated EOA',
     controlClock: 'Account-controlled delegation, but anchored to a classical EOA key',
     authorizationResidual: [
-      'The EOA’s secp256k1 key retains permanent re-delegation authority (0xef0100 delegation persists until replaced or cleared) unless a draft mechanism like EIP-7851 revokes it.',
-      'ERC-20 contracts supporting EIP-2612 permit / ecrecover still accept the legacy secp256k1 key directly, bypassing smart-account validation.',
+      'The EOA’s secp256k1 key retains permanent re-delegation authority (0xef0100 delegation persists until replaced or cleared) unless a draft mechanism like EIP-7851 disables it for transactions and delegation changes.',
+      'ERC-20 contracts supporting EIP-2612 permit / ecrecover still accept the legacy secp256k1 key directly, bypassing smart-account validation. Draft EIP-7851 would not change this.',
     ],
     livenessResidual: ['Relayer / bundler ECDSA gas sponsorship (liveness/fees only).'],
     rotationBenefit:
-      'Partial — delegation is upgradeable, but classical EOA authority remains until protocol-level key deactivation exists.',
+      'Partial — delegation is upgradeable, but the classical EOA key keeps its protocol authority until key deactivation exists, and contracts that check its signatures need a separate change.',
     claimIds: ['DA-15.2', 'DA-15.10', 'DA-15.11'],
   },
   {
@@ -538,7 +540,7 @@ export const ACCOUNT_TYPE_PROFILES: AccountTypeProfile[] = [
       'Account-controlled (prototype Solidity today; awaits precompiles EIP-8051/8052/8355)',
     authorizationResidual: [
       'Any classical guardian, recovery timelock key, or upgrade proxy admin breaks Rule G1 isolation.',
-      'Unaudited prototype Solidity verifiers carry smart-contract bug risk and multi-million-gas costs until precompiles ship.',
+      'Unaudited prototype Solidity verifiers carry smart-contract bug risk and high gas costs (about 1 to 8 million per verification) until precompiles ship.',
     ],
     livenessResidual: [
       'Bundler/relayer ECDSA transport (cannot forge validateUserOp).',
@@ -626,16 +628,6 @@ export function reconstruct2of3(
   return out
 }
 
-/** Educational 4-byte checksum simulating SLIP-39's interpolated 4-byte digest check. */
-export function toyDigest4(bytes: Uint8Array): string {
-  let h1 = 0x9e3779b9
-  for (let i = 0; i < bytes.length; i++) {
-    h1 = Math.imul(h1 ^ bytes[i], 0x85ebca6b) >>> 0
-    h1 = ((h1 << 13) | (h1 >>> 19)) >>> 0
-  }
-  return h1.toString(16).padStart(8, '0')
-}
-
 export function toHex(bytes: Uint8Array): string {
   return Array.from(bytes)
     .map((b) => b.toString(16).padStart(2, '0'))
@@ -714,15 +706,15 @@ export const HW_CLAIM_CARDS: HwClaimCard[] = [
     claimId: 'DA-14.5b',
   },
   {
-    id: 'blockstream-donjon-se',
-    productLabel: 'Wallet MCU Hash-Based Timings & SE Side-Channel Risk',
+    id: 'blockstream-timings',
+    productLabel: 'Blockstream — Hash-Based Signing on Wallet Microcontrollers',
     statement:
-      'Blockstream benchmarks hash-based schemes on Jade/Trezor/Ledger/BitBox02 while Ledger Donjon analyzes embedded RAM/flash constraints and EM side-channel leaks during ML-KEM decryption on an STM32F4 MCU.',
+      'Benchmarks hash-based signature schemes on wallet-class microcontrollers (Jade, Trezor, Ledger, BitBox02) to measure signing latency and memory pressure.',
     correctPart: 'transaction-signing',
     correctMaturity: 'research',
     explanation:
-      'Two distinct Part 2 engineering questions: hash-based signing latency on wallet MCUs vs secure-element memory and physical side-channel resistance (see LM-081).',
-    claimId: 'DA-14.4b',
+      'Covers Part 2 (transaction signing): whether wallet hardware can sign with these schemes fast enough. A benchmark is research, not a shipped signing feature. Physical side channels are a separate question (see LM-081).',
+    claimId: 'DA-14.4a',
   },
 ]
 

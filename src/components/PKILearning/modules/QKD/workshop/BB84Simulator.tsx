@@ -374,10 +374,16 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
                   <>
                     <ShieldAlert size={12} className="text-destructive" />
                     <span className="text-xs text-destructive font-medium">
-                      Eavesdropper detected!
+                      Above threshold: key discarded
                     </span>
                   </>
                 )}
+              </div>
+              <div className="text-xs text-muted-foreground mt-1">
+                Estimated from {state.sampleSize} sample bit{state.sampleSize === 1 ? '' : 's'}.{' '}
+                {state.isSecure
+                  ? 'So small a sample can miss an eavesdropper.'
+                  : 'The errors could be an eavesdropper or noise.'}
               </div>
             </div>
           )}

@@ -207,12 +207,12 @@ export const TOOL_EXERCISES: Record<string, StepExercise[]> = {
     {
       prompt: 'Add a third member to the group. Which nodes re-key?',
       options: [
-        'The nodes on the direct path from the new leaf to the root',
-        'Every leaf',
-        'Only the root',
+        "The nodes on Alice's path, from her own leaf to the root",
+        "Every leaf in the tree, including the new one and Bob's leaf",
+        'Only the root node, which every member of the group shares',
       ],
       answer: 0,
-      why: 'TreeKEM updates the path from a changed leaf to the root, which is why group operations cost logarithmic work instead of pairwise re-keying with everyone.',
+      why: "A Commit with a path gives fresh keys to the committer's leaf and path, here Alice's. That is why the work grows with the logarithm of the group size.",
     },
   ],
   'suci-flow': [

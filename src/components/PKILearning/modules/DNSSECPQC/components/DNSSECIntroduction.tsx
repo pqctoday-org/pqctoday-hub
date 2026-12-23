@@ -29,8 +29,8 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             <InlineTooltip term="DNSSEC">
               <strong>DNSSEC</strong>
             </InlineTooltip>{' '}
-            (DNS Security Extensions, <InlineTooltip term="RFC 4034">RFC 4034</InlineTooltip>,
-            consolidated in RFC 9364/BCP 237) adds cryptographic signatures to DNS answers. A
+            (DNS Security Extensions, <InlineTooltip term="RFC 4034">RFC 4034</InlineTooltip>; RFC
+            9364/BCP 237 lists the DNSSEC RFCs) adds cryptographic signatures to DNS answers. A
             resolver that validates DNSSEC can prove a DNS record came from the zone&apos;s real
             owner and was not altered or forged in transit &mdash; it chains trust from the DNS
             root, through each delegated zone&apos;s <strong>DS</strong> record, down to the{' '}
@@ -45,8 +45,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
               integrity, not confidentiality. There is no ciphertext to harvest today and decrypt
               later. The quantum threat here is that a cryptographically relevant quantum computer
               would let an attacker <strong>forge</strong> a DNSSEC signature on any RSA- or
-              ECDSA-signed zone, right now, the day such a computer exists &mdash; not
-              retroactively.
+              ECDSA-signed zone from the day such a computer exists &mdash; not retroactively.
             </p>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -76,14 +75,15 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
               target="_blank"
               rel="noreferrer"
             >
-              <strong>draft-westerbaan-dnssec-mldsa-04</strong>
+              <strong>draft-westerbaan-dnssec-mldsa-05</strong>
             </a>{' '}
-            (Westerbaan/Cloudflare, Schmieg/Google) is an individual Internet-Draft, not an IETF
-            standard. It specifies DNSSEC&apos;s DS, DNSKEY, and RRSIG resource records for{' '}
-            <InlineTooltip term="FIPS 204">ML-DSA</InlineTooltip>-44 &mdash; the smallest of{' '}
-            <InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>&apos;s three parameter sets (44
-            / 65 / 87), chosen specifically to minimize DNS message size. IANA has assigned it{' '}
-            <strong>DNSSEC algorithm number 18</strong> (mnemonic <code>MLDSA44</code>). The{' '}
+            (21 December 2026; Westerbaan/Cloudflare, Schmieg/Google, Hoffman/ICANN) is an
+            individual Internet-Draft, not an IETF standard. It specifies DNSSEC&apos;s DS, DNSKEY,
+            and RRSIG resource records for <InlineTooltip term="FIPS 204">ML-DSA</InlineTooltip>-44
+            &mdash; the smallest of <InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>&apos;s
+            three parameter sets (44 / 65 / 87), chosen specifically to minimize DNS message size.
+            IANA has assigned it <strong>DNSSEC algorithm number 18</strong> (mnemonic{' '}
+            <code>MLDSA44</code>). The{' '}
             <a
               className="text-primary underline"
               href="https://www.iana.org/assignments/dns-sec-alg-numbers/dns-sec-alg-numbers.xhtml"
@@ -142,6 +142,12 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             several open migration challenges alongside compatibility and downgrade protection; the
             specification remains an individual draft rather than a working-group-adopted standard.
           </p>
+          <p>
+            DNSKEY responses are larger still: they carry the 1,312 B public key plus a 2,420 B
+            signature, and more while a zone also publishes classical keys. Fragmented UDP is
+            unreliable for answers this large, so the server should return a truncated answer and
+            let the resolver retry over TCP.
+          </p>
           <div className="bg-warning/5 rounded-lg p-4 border border-warning/20">
             <div className="flex items-center gap-2 mb-1">
               <AlertTriangle size={16} className="text-warning" />
@@ -171,8 +177,8 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           <p>
             On <strong>2026-09-10</strong>, Cloudflare announced that ML-DSA-44 (algorithm 18)
             DNSSEC validation is enabled <strong>by default</strong> on the <strong>1.1.1.1</strong>{' '}
-            public resolver, alongside <strong>dnstest.dev</strong>, a live ML-DSA-44-signed test
-            zone resolvers can validate against. This is a real production deployment of ML-DSA-44
+            public resolver, with <strong>valid.mldsa44.dnstest.dev</strong> as a live
+            ML-DSA-44-signed test zone to query. This is a real production deployment of ML-DSA-44
             validation on Cloudflare&apos;s resolver &mdash; not just a draft.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -186,13 +192,19 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
               <div className="text-xs font-bold text-warning mb-1">What it does not prove</div>
               <p className="text-xs text-muted-foreground">
-                No production zone &mdash; not dnstest.dev&apos;s own real-world siblings, not a
-                registry, not a registrar, not the DNS root &mdash; has been <strong>signed</strong>{' '}
-                with a PQ algorithm. This is resolver-side validation of one test zone, not
-                authoritative-side signing.
+                The announcement does not report any production zone, registry or the DNS root{' '}
+                <strong>signed</strong> with a PQ algorithm. This is resolver-side validation,
+                demonstrated on a test zone; it applies to any zone that publishes the records.
+                Signing zones is a separate step.
               </p>
             </div>
           </div>
+          <p>
+            1.1.1.1 also requires a valid post-quantum path when the parent zone&apos;s DS records
+            signal ML-DSA-44. This is Cloudflare&apos;s local policy, not yet normal DNSSEC
+            behaviour. It is post-quantum secure only if the protection reaches from the trust
+            anchor through every delegation.
+          </p>
           <p className="text-xs text-muted-foreground">
             See the{' '}
             <Link

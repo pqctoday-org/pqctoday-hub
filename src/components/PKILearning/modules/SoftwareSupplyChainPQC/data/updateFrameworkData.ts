@@ -77,6 +77,6 @@ export function uptaneOutcome(
   return {
     insideAssumption: true,
     fullVerificationApplies: fullVerification,
-    claims: fullVerification ? ['SC-3.10', 'SC-3.2'] : ['SC-3.10', 'SC-3.1'],
+    claims: fullVerification ? ['SC-3.10', 'SC-3.2'] : ['SC-3.10', 'SC-3.11', 'SC-3.1'],
   }
 }

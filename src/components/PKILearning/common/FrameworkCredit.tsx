@@ -9,6 +9,8 @@ interface Props {
   section: string
   /** Page range in the framework, e.g. "165–175". */
   pages: string
+  /** Framework version the module adapts. */
+  version?: string
 }
 
 /**
@@ -16,7 +18,7 @@ interface Props {
  * Framework, which is licensed under CC BY 4.0: names the creator, links the source and
  * the licence, and says the material was adapted (the licence's attribution terms).
  */
-export const AppliedQuantumCredit: React.FC<Props> = ({ section, pages }) => (
+export const AppliedQuantumCredit: React.FC<Props> = ({ section, pages, version = '2.1' }) => (
   <p className="text-xs text-muted-foreground mt-6" data-testid="cc-by-credit">
     Parts of this module are adapted from the{' '}
     <a
@@ -25,7 +27,7 @@ export const AppliedQuantumCredit: React.FC<Props> = ({ section, pages }) => (
       rel="noopener noreferrer"
       className="text-primary hover:underline"
     >
-      Applied Quantum PQC Migration Framework v2.1
+      Applied Quantum PQC Migration Framework v{version}
     </a>{' '}
     by Marin Ivezi&#263; / Applied Quantum, &ldquo;{section}&rdquo; section, pp.&nbsp;{pages},
     licensed under{' '}

@@ -38,7 +38,7 @@ export const CustodyGovernanceExercises: React.FC<ExercisesProps> = ({
       id: 'eu-vs-hk-policy-free-hsm',
       title: '1. Audit a Policy-Free HSM Hot Wallet Across EU (MiCA/DORA) & Hong Kong (SFC)',
       description:
-        'Load Preset A (Single-cluster policy-free HSM + host broker) in W11 with EU (MiCA + DORA) and Hong Kong (SFC) side by side. Inspect which controls report "no mapped control found (reviewer analysis)" and compare binding "shall" rules against SFC "should" expectations.',
+        'Load Preset A (Single-cluster policy-free HSM + host broker) in W11 with EU (MiCA + DORA) and Hong Kong (SFC) side by side. Inspect which controls report "no mapped control found (reviewer analysis)" and compare binding EU "shall" rules with the SFC’s "should" guidelines and the minimum requirements of Circular 25EC44.',
       badge: 'W11 · GRC',
       badgeColor: 'bg-primary/15 text-primary border-primary/40',
       observe:

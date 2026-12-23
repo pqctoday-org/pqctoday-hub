@@ -15,7 +15,8 @@ const CLOUDFLARE_STEPS: RoadmapStep[] = [
   {
     id: 'resolver-validation',
     label: 'Resolver-side validation',
-    detail: '1.1.1.1 validates ML-DSA-44 (algorithm 18) by default against dnstest.dev.',
+    detail:
+      '1.1.1.1 validates ML-DSA-44 (algorithm 18) by default; the test zone valid.mldsa44.dnstest.dev shows it.',
     done: true,
     source: 'Cloudflare blog, 2026-09-10',
   },

@@ -111,7 +111,7 @@ describe('Attestation: a software co-signature does not make TPM attestation qua
     )
     fireEvent.click(screen.getByRole('button', { name: /Attestation Type/i }))
     fireEvent.click(
-      screen.getByRole('option', { name: /DICE \(Device Identity Composition Engine\)/i })
+      screen.getByRole('option', { name: /DICE \(Device Identifier Composition Engine\)/i })
     )
     const text = flat(document.body.textContent)
     expect(text).not.toContain('not sourced in the Library')

@@ -9,7 +9,7 @@ export const MIGRATION_VECTORS: PaymentMigrationVector[] = [
     componentLabel: 'Payment HSM Key Wrapping',
     currentCrypto: ['RSA-2048 key transport', 'ECDH P-256 key agreement'],
     vulnerability:
-      'HSMs use RSA-2048 to wrap and transport master keys between HSM clusters and to downstream systems. Quantum computers can recover wrapped keys, exposing the entire key hierarchy.',
+      'Where HSMs use RSA or elliptic-curve keys to move master keys between HSM clusters or to downstream systems, a quantum computer could recover those keys and everything under them. Many payment key hierarchies use symmetric key-encrypting keys instead (EPC 342-08), which Shor\u2019s algorithm does not break.',
     severity: 'critical',
     hndlExposure: true,
     affectedScale: 'All payment HSMs globally (~100,000+ devices)',
@@ -53,12 +53,12 @@ export const MIGRATION_VECTORS: PaymentMigrationVector[] = [
     component: 'card-personalization',
     componentLabel: 'Card Personalization & Certificate Issuance',
     currentCrypto: [
-      'RSA-2048 ICC key generation',
-      'RSA-2048 certificate signing (Issuer CA)',
-      'RSA-2048 key transport (master key injection)',
+      'RSA ICC key generation (up to 1984 bits)',
+      'RSA certificate signing (Issuer CA)',
+      'Symmetric transport keys (3DES/AES) for card master keys',
     ],
     vulnerability:
-      'New cards issued with RSA-2048 ICC keys remain exposed to a future quantum-capable signature forgery. ' +
+      'New cards issued with RSA ICC keys remain exposed to a future quantum-capable signature forgery. ' +
       CARD_REPLACEMENT_WORKED_EXAMPLE,
     severity: 'critical',
     hndlExposure: false,
@@ -79,7 +79,7 @@ export const MIGRATION_VECTORS: PaymentMigrationVector[] = [
     id: 'mv-4',
     component: 'emv-offline-auth',
     componentLabel: 'EMV Offline Authentication (DDA/CDA)',
-    currentCrypto: ['RSA-2048 certificate chain (3 levels)', 'RSA-2048 dynamic signatures'],
+    currentCrypto: ['RSA certificate chain (3 levels)', 'RSA dynamic signatures'],
     vulnerability:
       'Offline authentication relies on RSA (or ECC) signatures. A cryptographically relevant quantum computer breaking an issuer or payment-system key could let forged cards pass offline checks; breaking one card key only clones that card. EMVCo reports over 15.6 billion EMV Chip cards globally at the end of 2025 (Q2 2026 newsletter, 15 July 2026); that total does not count the RSA-dependent or offline-authentication subset. EMVCo’s 2024 position statement said a realised quantum threat was unlikely prior to 2040 on its then-current projections.',
     severity: 'critical',
@@ -131,7 +131,7 @@ export const MIGRATION_VECTORS: PaymentMigrationVector[] = [
     componentLabel: 'PIN Block Encryption',
     currentCrypto: ['3DES DUKPT (legacy)', 'AES DUKPT (migration underway)'],
     vulnerability:
-      'Moving PIN encryption from 3DES to AES is classical modernisation, not a quantum fix: EMVCo states that the choice of symmetric algorithm and key size is driven by classical attack feasibility rather than by Grover\u2019s algorithm, and that even 2-key Triple DES keeps a significant security margin against a Grover attack. Millions of terminals still use 3DES DUKPT. In the fictional remote key loading case this module models, the quantum-exposed link is the RSA wrapping of the terminal\u2019s initial key at key injection.',
+      'Moving PIN encryption from 3DES to AES is classical modernisation, not a quantum fix: EMVCo states that the choice of symmetric algorithm and key size is driven by classical attack feasibility rather than by Grover\u2019s algorithm, and that even 2-key Triple DES keeps a significant security margin against a Grover attack. Millions of terminals still use 3DES DUKPT. The optional offline enciphered PIN is different: the terminal encrypts it with the card\u2019s RSA public key. In the fictional remote key loading case this module models, the quantum-exposed link for online PIN is the RSA wrapping of the terminal\u2019s initial key at key injection.',
     severity: 'high',
     hndlExposure: true,
     affectedScale: 'Millions of terminals with 3DES DUKPT',

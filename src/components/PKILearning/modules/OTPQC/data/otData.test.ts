@@ -89,7 +89,7 @@ describe('OT protocol facts', () => {
   it('E5: SV rates 4,000 / 4,800 / 14,400 per IEC 61869-9 give 250 / 208 / 69 µs', () => {
     expect([4000, 4800, 14400].map(svSampleIntervalMicros)).toEqual([250, 208, 69])
     expect(proto('iec61850-sv').timingRequirement).toBe(
-      '4,000 / 4,800 / 14,400 samples/s (IEC 61869-9): 250 / 208 / 69 µs apart'
+      '4,000 / 4,800 / 14,400 samples/s (IEC 61869-9): samples 250 / 208 / 69 µs apart'
     )
   })
 

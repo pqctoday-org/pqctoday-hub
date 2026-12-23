@@ -68,7 +68,7 @@ export const CHAIN_LINKS: ChainLink[] = [
     control: 'log',
     what: 'A recorded entry that others can inspect',
     taughtIn: [CODE_SIGNING],
-    here: 'Section 2',
+    here: null,
   },
   {
     id: 'policy',

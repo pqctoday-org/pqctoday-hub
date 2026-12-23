@@ -58,7 +58,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
               <li>EUDI Wallet mandatory for all states</li>
               <li>Attribute attestations (EAA, QEAA)</li>
               <li>Full cross-border mutual recognition</li>
-              <li>Private sector acceptance required</li>
+              <li>Some private services must accept the wallet</li>
             </ul>
           </div>
           <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
@@ -67,7 +67,10 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
               <li>20 May 2024: Regulation entered into force</li>
               <li>Nov 2024: Five implementing regulations adopted (published 4 Dec)</li>
               <li>Dec 2026: Wallets available</li>
-              <li>Late 2027: Private sector acceptance</li>
+              <li>
+                Late 2027: private services that must use strong user authentication accept the
+                wallet when the user asks (micro and small enterprises excepted)
+              </li>
             </ul>
           </div>
         </div>
@@ -172,10 +175,12 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           <div className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
             <Lock className="w-5 h-5 text-warning shrink-0" />
             <div>
-              <span className="font-medium">eIDAS Trust Framework (Bridge)</span>
+              <span className="font-medium">Lists of Trusted Entities (LoTE)</span>
               <span className="text-xs text-muted-foreground block">
-                Cross-border mechanism ensuring mutual recognition of wallets, PIDs, and
-                attestations across all 27 member states.
+                PID Providers and Wallet Providers are not trust service providers, so their trust
+                anchors (the public keys a verifier starts from) are published in these lists, not
+                in the national Trusted Lists. A PID signature is checked against the PID Provider
+                list.
               </span>
             </div>
           </div>
@@ -251,7 +256,10 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           of signature algorithm to the application, including post-quantum algorithms &ldquo;when
           they are ready&rdquo;. NIST has standardised{' '}
           <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> and{' '}
-          <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> as post-quantum signatures.
+          <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> as post-quantum signatures. ETSI TS
+          119 312 V2.1.1 says that where protection against quantum attacks is required, ECDSA shall
+          be used in a hybrid signature scheme (classical and post-quantum together) or be replaced
+          by a quantum-safe algorithm.
         </p>
         <div className="mb-3">
           <div className="text-xs font-bold text-foreground mb-1">

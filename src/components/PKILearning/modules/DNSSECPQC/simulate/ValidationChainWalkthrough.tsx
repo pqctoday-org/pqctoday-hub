@@ -30,7 +30,7 @@ const CHAIN: ChainLevel[] = [
   },
   {
     id: 'leaf',
-    label: 'dnstest.dev (test zone)',
+    label: 'valid.mldsa44.dnstest.dev (test zone)',
     todayAlgorithm: 'Algorithm 18 (ML-DSA-44)',
     todayPq: true,
     fullDeploymentAlgorithm: 'Algorithm 18 (ML-DSA-44) — unchanged',
@@ -110,8 +110,8 @@ export const ValidationChainWalkthrough: React.FC = () => {
 
       <p className="text-xs text-muted-foreground">
         {view === 'today'
-          ? 'Simplified illustration, not a verified map of every delegation: Cloudflare demonstrates ML-DSA-44 validation against a signed record at dnstest.dev. The root and .dev TLD above it still delegate classically, so an attacker with a quantum computer could still forge trust at either of those levels even though the leaf itself is PQ-signed.'
-          : 'Full deployment means algorithm-18 DS records down the delegation chain and a post-quantum trust anchor at the root itself, so the chain of trust is post-quantum end to end — the state Cloudflare’s own roadmap is working toward, separate from the DNS root’s own rollovers, though the order in which levels actually migrate isn’t fixed.'}
+          ? 'Simplified illustration, not a verified map of every delegation: Cloudflare demonstrates ML-DSA-44 validation against a signed record at valid.mldsa44.dnstest.dev; the zones between it and .dev are left out here. The root and .dev TLD above it still delegate classically, so an attacker with a quantum computer could still forge trust at either of those levels even though the leaf itself is PQ-signed.'
+          : 'Full deployment means algorithm-18 DS records down the delegation chain and a post-quantum trust anchor at the root itself, so the chain of trust is post-quantum end to end — the state the whole DNS would need to reach, separate from the DNS root’s own rollovers, though the order in which levels actually migrate isn’t fixed.'}
       </p>
       <SignedMxExercise />
     </div>

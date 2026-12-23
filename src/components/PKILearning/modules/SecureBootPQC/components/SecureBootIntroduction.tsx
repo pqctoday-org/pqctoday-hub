@@ -193,6 +193,22 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           may require platform NVRAM reallocation — verify UEFI NVRAM capacity before planning.
         </p>
 
+        <p>
+          KEK and db certificates are being replaced now, for a reason unrelated to post-quantum
+          algorithms: Microsoft&rsquo;s 2011 Secure Boot certificates began expiring in June 2026,
+          and 2023 certificates take their place. Devices without the new ones still start and run,
+          but can no longer receive new protections for the early boot process (
+          <a
+            href="https://support.microsoft.com/help/5062710"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            Microsoft: Windows Secure Boot certificate expiration and CA updates
+          </a>
+          ).
+        </p>
+
         {/* Boot chain visual */}
         <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-3">Boot Chain: Signing Surfaces</div>
@@ -356,12 +372,16 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             Dual-Signature Hybrid Pattern
           </div>
           <p className="text-xs text-muted-foreground">
-            During the transition period, firmware images can carry both an RSA-2048 and ML-DSA-65
-            signature. Legacy systems that do not support ML-DSA fall back to RSA verification. New
-            systems validate the ML-DSA signature. This dual-signature approach requires careful
-            UEFI variable budget planning — the combined overhead is approximately 3,565 B (3,309 B
-            ML-DSA-65 + 256 B RSA-2048 ≈ 3,565 B) per signed component; with an RSA-4096 second
-            signature it is about 3,821 B (3,309 B + 512 B).
+            One possible transition pattern is a firmware image that carries both an RSA-2048 and an
+            ML-DSA-65 signature: systems that cannot check ML-DSA verify the RSA one, and newer
+            systems verify the ML-DSA one. UEFI Secure Boot does not offer this today: the UEFI 2.11
+            Secure Boot rules use RSA to authorize changes to the Secure Boot variables and name no
+            ML-DSA, so it waits for specification and firmware support. Some vendors already
+            dual-sign their own firmware updates (Dell states classical plus LMS). This
+            dual-signature approach requires careful UEFI variable budget planning — the combined
+            overhead is approximately 3,565 B (3,309 B ML-DSA-65 + 256 B RSA-2048 ≈ 3,565 B) per
+            signed component; with an RSA-4096 second signature it is about 3,821 B (3,309 B + 512
+            B).
           </p>
         </div>
 
@@ -1025,7 +1045,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               title: 'Firmware Update Pipeline',
               icon: Route,
               description:
-                'Automated firmware update systems (iDRAC, iLO, iSUM) must validate ML-DSA signatures before applying updates. Update catalogs and manifests must use ML-DSA-65 throughout.',
+                'Update systems need to verify a post-quantum signature before applying an update. Dell and HPE state LMS for their firmware; ML-DSA is another option.',
             },
             {
               title: 'Attestation at Scale',
@@ -1057,14 +1077,14 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                   'Catalog all firmware signing keys, identify platforms, assess UEFI NVRAM capacity, engage OEM vendors for PQC timelines.',
               },
               {
-                phase: 'Phase 2: Dual-Signature Deployment (2026–2027)',
+                phase: 'Phase 2: Dual-Signature Preparation (2026–2027)',
                 description:
-                  'Deploy firmware with hybrid RSA + ML-DSA signatures. Begin PK/KEK/db migration on new platforms. EDK2 OVMF for lab validation.',
+                  'Use post-quantum firmware-update signing where your vendor already offers it (Dell and HPE state LMS). Test a hybrid RSA + ML-DSA boot chain in the lab, for example with EDK2 OVMF development builds. Production use and PK/KEK/db migration wait for UEFI specification and firmware support.',
               },
               {
                 phase: 'Phase 3: Full PQC (2027–2030)',
                 description:
-                  'Retire RSA-only firmware signing. Complete PK/KEK/db migration on all production platforms. Enable ML-DSA-only mode once legacy systems are retired.',
+                  'As specification and firmware support allow, retire RSA-only firmware signing and complete PK/KEK/db migration on all production platforms. Enable ML-DSA-only mode once legacy systems are retired.',
               },
             ].map((p) => (
               <div key={p.phase} className="flex items-start gap-3 p-3">

@@ -21,12 +21,13 @@ interface DatabaseEncryptionIntroductionProps {
 }
 
 // ─── Data-at-Rest Strategy Chooser (Applied Quantum §5.6) ────────────────────
-// Maps three data-at-rest characteristics to one of three migration strategies:
+// Maps three data-at-rest characteristics to one of four strategies:
 // re-encrypt (rewrite ciphertext under PQC), key-wrap (re-wrap the DEK with an
-// ML-KEM KEK, leaving bulk ciphertext in place), or crypto-shred (destroy keys
-// to render data unrecoverable). Pure UI; no persistence, fully keyboard-driven.
+// ML-KEM KEK, leaving bulk ciphertext in place), crypto-shred (destroy keys to
+// render data unreadable) or accept and monitor. The framework's fifth, deleting
+// data, is mentioned in the text. Pure UI; no persistence, fully keyboard-driven.
 
-type AtRestStrategy = 'reencrypt' | 'keywrap' | 'cryptoshred'
+type AtRestStrategy = 'reencrypt' | 'keywrap' | 'cryptoshred' | 'accept'
 
 const AT_REST_STRATEGIES: Record<
   AtRestStrategy,
@@ -40,32 +41,41 @@ const AT_REST_STRATEGIES: Record<
   },
   keywrap: {
     label: 'PQC key-wrap (re-wrap the DEK)',
-    how: 'Leave bulk ciphertext as-is; re-wrap the data-encryption key with an ML-KEM key-encryption key. Cheapest quantum-safe path when the symmetric layer (AES-256) is already strong.',
+    how: 'Leave bulk ciphertext as-is; re-wrap the data-encryption key with an ML-KEM key-encryption key. Cheapest quantum-safe path when the symmetric layer already meets your policy.',
     icon: <KeyRound size={16} className="text-primary" />,
     accent: 'border-primary/30 bg-primary/5',
   },
   cryptoshred: {
     label: 'Crypto-shred',
-    how: 'Destroy the wrapping keys to render data permanently unrecoverable. Use for end-of-life or low-value data instead of paying to migrate it.',
+    how: 'Destroy the keys so the data can no longer be read. Only for data with no business use and no duty to stay readable, and only if no key copy survives.',
     icon: <Lock size={16} className="text-destructive" />,
     accent: 'border-destructive/30 bg-destructive/5',
+  },
+  accept: {
+    label: 'Accept and monitor',
+    how: 'For low-sensitivity or short-lived data where migrating costs more than the risk. Record the decision and set a trigger to review it.',
+    icon: <BookOpen size={16} className="text-muted-foreground" />,
+    accent: 'border-border bg-muted/40',
   },
 }
 
 const DataAtRestStrategyChooser: React.FC = () => {
   const [retention, setRetention] = useState<'short' | 'long'>('long')
   const [symmetric, setSymmetric] = useState<'aes256' | 'weak'>('aes256')
-  const [value, setValue] = useState<'active' | 'eol'>('active')
+  const [value, setValue] = useState<'active' | 'eol' | 'low'>('active')
 
   // Decision tree (Applied Quantum §5.6):
-  //  - end-of-life / low value  → crypto-shred (don't pay to migrate it)
-  //  - symmetric layer weak OR ciphertext itself must change → re-encrypt
-  //  - otherwise (AES-256, still in use) → key-wrap is the cheapest safe path
+  //  - end of use, no retention duty → crypto-shred
+  //  - low value → accept and record the risk
+  //  - symmetric layer below policy OR ciphertext itself must change → re-encrypt
+  //  - otherwise (meets policy, still in use) → key-wrap is the cheapest safe path
   // `retention` sharpens the urgency message but, with a strong symmetric layer,
   // key-wrap is the cheapest safe path regardless of lifetime.
   let strategy: AtRestStrategy
   if (value === 'eol') {
     strategy = 'cryptoshred'
+  } else if (value === 'low') {
+    strategy = 'accept'
   } else if (symmetric === 'weak') {
     strategy = 'reencrypt'
   } else {
@@ -101,8 +111,8 @@ const DataAtRestStrategyChooser: React.FC = () => {
     <div className="space-y-4">
       <p>
         Not all data-at-rest needs the same treatment. Describe the dataset and this chooser
-        recommends a migration strategy &mdash; from cheapest (key-wrap) to most expensive
-        (re-encrypt), or crypto-shred when migration isn&apos;t worth it.
+        recommends a migration strategy. It simplifies a framework with five: re-encrypt, key-wrap,
+        crypto-shred, delete, and accept and monitor. If you may delete the data outright, do that.
       </p>
 
       <div className="space-y-3 p-4 rounded-lg bg-muted/40 border border-border">
@@ -123,13 +133,13 @@ const DataAtRestStrategyChooser: React.FC = () => {
         {choiceRow('Symmetric layer', [
           {
             id: 'aes256',
-            label: 'AES-256 (quantum-OK)',
+            label: 'Meets policy (e.g. AES-256)',
             active: symmetric === 'aes256',
             onClick: () => setSymmetric('aes256'),
           },
           {
             id: 'weak',
-            label: 'Weak / non-AES-256',
+            label: 'Below your policy minimum',
             active: symmetric === 'weak',
             onClick: () => setSymmetric('weak'),
           },
@@ -143,9 +153,15 @@ const DataAtRestStrategyChooser: React.FC = () => {
           },
           {
             id: 'eol',
-            label: 'End-of-life / low value',
+            label: 'End of use, no retention duty',
             active: value === 'eol',
             onClick: () => setValue('eol'),
+          },
+          {
+            id: 'low',
+            label: 'Low value',
+            active: value === 'low',
+            onClick: () => setValue('low'),
           },
         ])}
       </div>
@@ -164,7 +180,9 @@ const DataAtRestStrategyChooser: React.FC = () => {
       </div>
 
       <p className="type-small text-muted-foreground">
-        Source: Applied Quantum PQC Migration Framework §5.6 (Data-at-rest strategy).
+        CNSA 2.0 systems require AES-256; NIST rates AES-128 as security category 1. Neither
+        re-wrapping nor re-encrypting protects a copy an adversary has already taken. Source:
+        Applied Quantum PQC Migration Framework §5.6 (Data-at-rest strategy).
       </p>
     </div>
   )
@@ -245,8 +263,8 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               enclaves) allows specific query types (equality, range) to execute on encrypted data
               without full decryption. MongoDB uses HMAC-SHA-256 equality tokens and structured
               encryption over fully randomized ciphertext for range queries. SQL Server uses secure
-              enclaves (VBS or SGX) to execute queries on plaintext inside a trusted execution
-              environment.
+              enclaves (VBS; Azure SQL Database also offers Intel SGX until 31 October 2027) to
+              execute queries on plaintext inside a trusted execution environment.
             </p>
           </div>
         </div>
@@ -259,6 +277,43 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
             Shor&apos;s algorithm does not break AES. Grover&apos;s algorithm can reduce the
             effective key-search strength, so AES-256 retains a 128-bit margin; the exact data
             cipher still depends on the database engine and configuration.
+          </p>
+        </div>
+
+        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="text-xs font-bold text-foreground mb-2">
+            Which key protects the data key?
+          </div>
+          <ul className="space-y-1 text-xs text-muted-foreground">
+            <li>
+              &bull; <strong>SQL Server TDE:</strong> a certificate or an asymmetric key in an
+              external key module. Both use RSA, so a large quantum computer could break this layer.
+            </li>
+            <li>
+              &bull; <strong>SQL Server Always Encrypted:</strong> an RSA column master key
+              (RSA-OAEP). Exposed in the same way.
+            </li>
+            <li>
+              &bull; <strong>Oracle TDE:</strong> a symmetric TDE master key, for tablespaces and
+              columns. Oracle AI Database 26ai no longer supports public key (PKI) keys for TDE; on
+              an older release, check that none is in use.
+            </li>
+            <li>
+              &bull; <strong>PostgreSQL pg_tde:</strong> a principal key that encrypts the internal
+              keys with AES-GCM.
+            </li>
+            <li>
+              &bull; <strong>MongoDB encrypted storage:</strong> a symmetric master key encrypts the
+              database keys.
+            </li>
+            <li>
+              &bull; <strong>MongoDB field and Queryable Encryption:</strong> depends on the key
+              management provider you choose.
+            </li>
+          </ul>
+          <p className="text-xs text-muted-foreground mt-2">
+            A symmetric key at this layer does not finish the job: still check the public-key
+            cryptography on the connections to the database and the key manager.
           </p>
         </div>
       </LearnSection>
@@ -295,7 +350,9 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               into a cloud KMS. ML-KEM import wrapping is a design target, not a generally available
               cloud-KMS capability; the service must support the required import format. AWS KMS
               offers ML-KEM key specifications, but its import wrapping keys are RSA (SM2 in the
-              China Regions); check each service&apos;s documentation before planning this flow.
+              China Regions). Google Cloud KMS offers ML-KEM and X-Wing key import in Preview, for
+              software keys only, using HPKE. Check each service&apos;s documentation before
+              planning this flow.
             </p>
           </div>
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
@@ -344,7 +401,8 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
           requires controls to protect keys through their whole lifecycle. How long RSA-2048 wrapped
           CMKs stay exposed to harvest-now-decrypt-later depends on how long the wrapped data must
           stay confidential; this module gives no figure. A database whose HYOK HSM supports
-          ML-KEM-1024 can move its key wrapping to ML-KEM once that HSM is upgraded.
+          ML-KEM-1024 can move its key wrapping to ML-KEM once that HSM is upgraded and the database
+          or key manager integration accepts it.
         </p>
       </LearnSection>
 
@@ -526,8 +584,9 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
             </p>
             <div className="mt-2 type-code bg-background rounded p-2 border border-border font-mono text-muted-foreground">
               PQC Impact: HMAC-SHA-256 is quantum-safe. Range indexes use symmetric primitives
-              (quantum-safe). DEK wrapping upgrade path: RSA-OAEP → ML-KEM-1024 (this module&apos;s
-              projection, not a MongoDB statement).
+              (quantum-safe). How data keys are wrapped depends on the KMS provider; an RSA wrap
+              needs a replacement such as ML-KEM-1024 (this module&apos;s projection, not a MongoDB
+              statement).
             </div>
           </div>
 
@@ -537,10 +596,11 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               with Enclaves
             </div>
             <p className="text-xs text-muted-foreground">
-              Secure enclaves (VBS/SGX) execute a defined set of operations on plaintext decrypted
-              inside the enclave: comparisons, range queries, LIKE pattern matching, DISTINCT, joins
-              and, in SQL Server 2022 and Azure SQL, ORDER BY and GROUP BY on randomized-encryption
-              columns. The database engine never sees plaintext outside the enclave boundary.
+              Secure enclaves (VBS; also Intel SGX in Azure SQL Database) execute a defined set of
+              operations on plaintext decrypted inside the enclave: comparisons, range queries, LIKE
+              pattern matching, DISTINCT, joins and, in SQL Server 2022 and Azure SQL, ORDER BY and
+              GROUP BY on randomized-encryption columns. The database engine never sees plaintext
+              outside the enclave boundary.
             </p>
           </div>
 

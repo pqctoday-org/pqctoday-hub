@@ -43,7 +43,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
     icon: <ShieldAlert size={18} className="text-primary" />,
     checklist: [
       'Identify the archiving/storage platform as the business service and the 15-year encrypted records as the protected asset.',
-      'Separate client-to-CloudFront TLS from CloudFront-to-ALB origin TLS so both legs are verified for X25519MLKEM768 (0x11EC).',
+      'Separate client-to-CloudFront TLS from CloudFront-to-ALB origin TLS: verify X25519MLKEM768 (0x11EC) on the client leg, and record the origin leg as a gap because CloudFront does not yet offer hybrid to origins.',
       'Classify AWS KMS key specs and IAM CreateKey guardrails as customer-configured, while physical HSM validation is provider-managed.',
       'Flag the SaaS CRM as provider-controlled requiring independent endpoint probes and BYOK scope verification.',
     ],
@@ -58,7 +58,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
     roleBadgeColor: 'bg-status-warning/15 text-status-warning border-status-warning/40',
     title: '2. Sequence Hybrid Edge & Origin TLS Without Middlebox Outages',
     scenario:
-      'Your platform team plans to enable X25519MLKEM768 on public load balancers across commercial and GovCloud regions, plus migrate legacy hsm1.medium CloudHSM clusters.',
+      'Your platform team plans to enable X25519MLKEM768 on public load balancers across commercial and GovCloud regions, and to check that nothing still depends on the retired hsm1.medium CloudHSM type.',
     decisionPrompt:
       'How do you prevent middlebox ClientHello truncation, catch edge-vs-origin TLS mismatches, and verify FIPS 140-3 readiness after the September 2026 FIPS 140-2 Historical cutover?',
     workshopStep: 2,
@@ -66,9 +66,9 @@ const ROLE_EXERCISES: RoleExercise[] = [
     icon: <Wrench size={18} className="text-status-warning" />,
     checklist: [
       'Run canary multi-segment ClientHello tests (~1,682 B ClientHello with X25519MLKEM768) through inline WAFs and partner proxies before full cutover.',
-      'Verify negotiated NamedGroup 0x11EC independently in both CDN edge logs and origin load-balancer logs.',
+      'Verify NamedGroup 0x11EC in CDN edge logs and, separately, in origin load-balancer logs; where the CDN cannot use hybrid to origins (CloudFront today), record the gap.',
       'Check region-specific AWS KMS hybrid PQ TLS documentation (noting China and GovCloud US FIPS endpoint exclusions) against live endpoint probes.',
-      'Map legacy FIPS 140-2 clusters to FIPS 140-3 validated hsm2m.medium clusters and record active CMVP certificate numbers.',
+      'Check that no cluster or backup still depends on hsm1.medium (end of support 31 March 2026), and record the active FIPS 140-3 CMVP certificate numbers.',
     ],
     evidenceToCollect:
       'Canary handshake error-rate diff (<0.5% delta), edge + origin TLS group logs, and CMVP FIPS 140-3 certificate references.',
@@ -112,7 +112,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
     icon: <ClipboardCheck size={18} className="text-status-success" />,
     checklist: [
       'Classify every unanswered or "roadmap TBD" response as Unverified / Evidence Gap — never as low exposure.',
-      'Reject Historical FIPS 140-2 certificates (post-September 2026) and request active FIPS 140-3 CMVP certificate numbers mapped to production tenants.',
+      'Do not accept Historical FIPS 140-2 certificates for new procurement; for existing systems, record them with a replacement plan. Request active FIPS 140-3 CMVP certificate numbers mapped to production tenants.',
       'Supplement vendor attestations with independent external TLS probes of public SaaS/webhook hostnames for X25519MLKEM768.',
       'Request explicit BYOK coverage boundaries (primary DB vs. backups/search indexes) and subprocessor PQC inheritance terms.',
     ],

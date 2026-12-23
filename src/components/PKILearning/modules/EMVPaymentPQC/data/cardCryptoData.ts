@@ -6,7 +6,7 @@ export const CARD_AUTH_SPECS: CardAuthSpec[] = [
     id: 'sda',
     name: 'SDA',
     fullName: 'Static Data Authentication',
-    algorithm: 'RSA-1024/2048',
+    algorithm: 'RSA, up to 1984 bits',
     keySize: 1024,
     signatureBytes: 128,
     offlineCapable: true,
@@ -38,9 +38,9 @@ export const CARD_AUTH_SPECS: CardAuthSpec[] = [
     id: 'dda',
     name: 'DDA',
     fullName: 'Dynamic Data Authentication',
-    algorithm: 'RSA-2048',
-    keySize: 2048,
-    signatureBytes: 256,
+    algorithm: 'RSA, up to 1984 bits',
+    keySize: 1984,
+    signatureBytes: 248,
     offlineCapable: true,
     quantumVulnerable: true,
     description:
@@ -59,8 +59,8 @@ export const CARD_AUTH_SPECS: CardAuthSpec[] = [
     ],
     weaknesses: [
       'Authentication and transaction data are separate \u2014 a sophisticated relay attack could theoretically intercept the challenge',
-      'RSA-2048 signature generation is computationally expensive on constrained card chips',
-      'Quantum computers could forge ICC signatures, undermining the entire offline trust model',
+      'RSA signature generation is computationally expensive on constrained card chips',
+      'A quantum computer could break RSA: with an issuer or payment-system key, forged cards could pass offline checks; with one card key, only that card could be cloned',
     ],
     pqcMigrationPath:
       'FN-DSA-512 (Falcon, FIPS 206 in development) produces compact signatures (~666 B, fixed padded size) that are easier to fit in constrained card NVM. ML-DSA-44 signatures are ~2,420 B. FIPS 206 standardization for FN-DSA is pending.',
@@ -70,9 +70,9 @@ export const CARD_AUTH_SPECS: CardAuthSpec[] = [
     id: 'cda',
     name: 'CDA',
     fullName: 'Combined DDA/Application Cryptogram Generation',
-    algorithm: 'RSA-2048',
-    keySize: 2048,
-    signatureBytes: 256,
+    algorithm: 'RSA, up to 1984 bits',
+    keySize: 1984,
+    signatureBytes: 248,
     offlineCapable: true,
     quantumVulnerable: true,
     description:
@@ -92,10 +92,10 @@ export const CARD_AUTH_SPECS: CardAuthSpec[] = [
     weaknesses: [
       'Most computationally expensive \u2014 requires both symmetric and asymmetric crypto on-card',
       'Larger certificate chain storage on card NVM',
-      'All RSA signatures are quantum-vulnerable: compromising the ICC key allows forging any offline transaction',
+      'All RSA signatures are quantum-vulnerable: a broken card key lets that card be cloned; a broken issuer or payment-system key lets forged cards pass offline',
     ],
     pqcMigrationPath:
-      "This module's advice: Hybrid approach recommended: RSA-2048 + FN-DSA-512 dual signatures during transition. Long-term: pure FN-DSA-512 CDA when card chip capacity and terminal software support it.",
+      "This module's advice: Hybrid approach recommended: RSA + FN-DSA-512 dual signatures during transition. Long-term: pure FN-DSA-512 CDA when card chip capacity and terminal software support it.",
     prevalence: 'Illustrative: ~60% of active EMV cards (majority of new issuance)',
   },
 ]
@@ -136,7 +136,7 @@ export const PROVISIONING_STEPS: ProvisioningStep[] = [
     order: 3,
     label: 'Data Personalization',
     description:
-      'Issuer-specific data is written to the card: PAN, expiry, cardholder name, card risk management data. Issuer and network CA certificates are loaded for offline authentication.',
+      'Issuer-specific data is written to the card: PAN, expiry, cardholder name, card risk management data. The issuer public key certificate is loaded for offline authentication; the payment-system CA public key is held by the terminal.',
     actor: 'Issuer / Personalization Bureau',
     cryptoUsed: ['Secure channel (SCP02/SCP03) with 3DES/AES session keys'],
     quantumVulnerable: false,
@@ -155,22 +155,22 @@ export const PROVISIONING_STEPS: ProvisioningStep[] = [
     order: 4,
     label: 'Cryptographic Key Injection',
     description:
-      'The most security-critical step. ICC key pair is generated (on-card or injected), card master keys are loaded, and the ICC public key certificate is created and signed by the Issuer CA using RSA-2048.',
+      'The most security-critical step. ICC key pair is generated (on-card or injected), card master keys are loaded, and the ICC public key certificate is created and signed by the Issuer CA using RSA.',
     actor: 'Issuer CA / HSM',
     cryptoUsed: [
-      'RSA-2048 key generation (ICC key pair)',
-      'RSA-2048 signature (Issuer CA signs ICC public key certificate)',
-      'RSA-2048 key transport (master key injection from HSM)',
+      'RSA key generation (ICC key pair, up to 1984 bits)',
+      'RSA signature (Issuer CA signs ICC public key certificate)',
+      'Symmetric transport keys (3DES/AES) protect the card master keys sent to personalization',
     ],
     quantumVulnerable: true,
     pqcReplacement:
-      'FN-DSA-512 ICC key pair + ML-DSA-44 Issuer CA signature + ML-KEM-768 key establishment (conceptual)',
+      'FN-DSA-512 ICC key pair + ML-DSA-44 Issuer CA signature; where a public-key step sets up the transport keys, ML-KEM-768 key establishment (conceptual)',
     dataElements: [
       'ICC RSA key pair (public + private)',
       'ICC public key certificate (signed by Issuer CA)',
       'Card master key (3DES/AES, for AC generation)',
       'PIN encryption key',
-      'Issuer CA public key certificate',
+      'Issuer public key certificate',
     ],
   },
   {
@@ -190,43 +190,43 @@ export const PROVISIONING_STEPS: ProvisioningStep[] = [
 export const CERT_CHAIN_COMPARISONS: CertChainComparison[] = [
   {
     algorithm: 'rsa-2048',
-    label: 'RSA-2048 (Current)',
+    label: 'RSA, 1984 bits (EMV maximum)',
     description:
-      'The current EMV standard. RSA-2048 provides 112-bit classical security but zero post-quantum security.',
-    fipsStatus: 'FIPS 186-5 (approved, but quantum-vulnerable)',
+      'EMV today uses RSA for card certificates and card signatures, with keys of at most 1984 bits (248 B) because of the message size limit of the card interface (EMVCo, 2024). An EMV RSA certificate is as long as the key that signs it, because part of the certified key travels inside the signature. Any remaining key bytes are sent alongside and are not counted here. RSA gives no post-quantum security.',
+    fipsStatus: 'EMV\u2019s own RSA format; quantum-vulnerable',
     levels: [
       {
         level: 'root',
         label: 'Payment-system (scheme) CA — public key held by the terminal',
-        algorithm: 'RSA-2048',
-        publicKeyBytes: 256,
-        signatureBytes: 256,
-        certificateBytes: 384,
+        algorithm: 'RSA-1984',
+        publicKeyBytes: 248,
+        signatureBytes: 248,
+        certificateBytes: 248,
       },
       {
         level: 'issuer',
         label: 'Issuer CA',
-        algorithm: 'RSA-2048',
-        publicKeyBytes: 256,
-        signatureBytes: 256,
-        certificateBytes: 384,
+        algorithm: 'RSA-1984',
+        publicKeyBytes: 248,
+        signatureBytes: 248,
+        certificateBytes: 248,
       },
       {
         level: 'icc',
         label: 'ICC Certificate',
-        algorithm: 'RSA-2048',
-        publicKeyBytes: 256,
-        signatureBytes: 256,
-        certificateBytes: 384,
+        algorithm: 'RSA-1984',
+        publicKeyBytes: 248,
+        signatureBytes: 248,
+        certificateBytes: 248,
       },
     ],
-    totalChainBytes: 1152,
+    totalChainBytes: 744,
   },
   {
     algorithm: 'ml-dsa-44',
     label: 'ML-DSA-44 (FIPS 204)',
     description:
-      'NIST FIPS 204 standard. Provides NIST Level 2 post-quantum security. Larger keys and signatures than RSA, but a standardised design based on the Module Learning With Errors problem and believed to be secure even against quantum adversaries (FIPS 204), with a claimed category-2 security strength.',
+      'NIST FIPS 204 standard. Provides NIST Level 2 post-quantum security. Larger keys and signatures than RSA, but a standardised design based on the Module Learning With Errors problem and believed to be secure even against quantum adversaries (FIPS 204), with a claimed category-2 security strength. The certificate sizes here are estimates for key, signature and other fields; EMV has not defined a post-quantum certificate format.',
     fipsStatus: 'FIPS 204 (approved August 2024)',
     levels: [
       {
@@ -260,7 +260,7 @@ export const CERT_CHAIN_COMPARISONS: CertChainComparison[] = [
     algorithm: 'fn-dsa-512',
     label: 'FN-DSA-512 (FIPS 206 in development)',
     description:
-      'Hash-and-sign lattice scheme with compact signatures, giving the smallest footprint of the post-quantum chains compared here. In its March 2024 position statement EMVCo named no post-quantum algorithm for EMV cards; the card-side evidence is research (IDEMIA, 2022: Falcon or Dilithium in the certificates of a banking-card prototype). NIST lists FIPS 206 as in development (checked 29 October 2026).',
+      'Hash-and-sign lattice scheme with compact signatures, giving the smallest footprint of the post-quantum chains compared here. In its March 2024 position statement EMVCo named no post-quantum algorithm for EMV cards; the card-side evidence is research (IDEMIA, 2022: Falcon or Dilithium in the certificates of a banking-card prototype). NIST lists FIPS 206 as in development (checked 29 October 2026). The certificate sizes here are estimates for key, signature and other fields; EMV has not defined a post-quantum certificate format.',
     fipsStatus: 'FIPS 206 (in development \u2014 not yet published)',
     levels: [
       {
@@ -294,9 +294,9 @@ export const CERT_CHAIN_COMPARISONS: CertChainComparison[] = [
 
 export const PQC_ALGORITHM_SIZES = [
   {
-    algorithm: 'RSA-2048 (current)',
-    publicKeyBytes: 256,
-    signatureOrCiphertextBytes: 256,
+    algorithm: 'RSA-1984 (EMV maximum)',
+    publicKeyBytes: 248,
+    signatureOrCiphertextBytes: 248,
     suitableForCard: true,
     suitableForTerminal: true,
     notes: 'Quantum-vulnerable. No post-quantum security.',
@@ -317,7 +317,7 @@ export const PQC_ALGORITHM_SIZES = [
     suitableForCard: false,
     suitableForTerminal: true,
     notes:
-      'Large signatures strain card NVM (the 32-64 KB range is this module’s assumption). Better for terminal/server.',
+      'Large signatures add card storage and transmission time; whether they fit depends on the chip and application profile. Better for terminal/server.',
   },
   {
     algorithm: 'ML-DSA-65',

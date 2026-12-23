@@ -282,9 +282,9 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                       </div>
                     </th>
                     <th className="p-2.5 font-semibold min-w-[200px] bg-status-info/10">
-                      <div>Auditor Tests</div>
+                      <div>Example Auditor Tests</div>
                       <div className="type-small font-normal text-status-info">
-                        Market practice — not a mandate
+                        Lesson’s analysis — not a mandate
                       </div>
                     </th>
                   </>

@@ -1,6 +1,6 @@
 ### Web Gateway PQC: the core shift
 
-Web gateways—such as reverse proxies, WAFs, load balancers, and CDNs—are the central nervous system for TLS termination. Deploying PQC at the gateway level instantly shields thousands of backend services without requiring any application code changes.
+Web gateways—such as reverse proxies, WAFs, load balancers, and CDNs—are the central nervous system for TLS termination. Deploying PQC at the gateway protects the client connections to thousands of services without requiring any application code changes. The connections from the gateway to the backends are migrated separately.
 
 ### Why Web Gateway PQC matters now
 

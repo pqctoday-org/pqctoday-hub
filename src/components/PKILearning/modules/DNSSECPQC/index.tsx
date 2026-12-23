@@ -18,11 +18,11 @@ const PARTS: WorkshopPart[] = [
     icon: Ruler,
     frame: {
       shows:
-        'How the signature sizes of RSA-2048, ECDSA P-256, Ed25519, ML-DSA-44 and SLH-DSA-SHA2-128s compare with a 1,232-byte conservative DNS UDP limit, and that both post-quantum options are over it.',
+        'How the signature sizes of RSA-2048, ECDSA P-256, Ed25519, ML-DSA-44 and SLH-DSA-SHA2-128s compare with a 1,232 B conservative DNS UDP limit, and that both post-quantum options are over it.',
       limits:
         "The sizes are the Hub's fixed figures for one parameter set of each algorithm, and the limit is one common conservative value, not what your resolver advertises. A real DNS answer also carries other records, so a signature that fits does not mean the whole answer fits.",
       withYourTools:
-        'Run dig +dnssec +bufsize=1232 on one of your own signed zones and look for the tc flag in the reply header, then repeat with +tcp to see the full size.',
+        'Run dig +dnssec +bufsize=1232 +ignore on one of your own signed zones and look for the tc flag in the reply header (+ignore stops dig retrying over TCP by itself). A classically signed answer usually fits, so no tc flag is expected. Then repeat with +tcp to see the full size.',
     },
   },
   {
@@ -33,7 +33,7 @@ const PARTS: WorkshopPart[] = [
     icon: GitCompareArrows,
     frame: {
       shows:
-        'Which levels of a root, .dev and dnstest.dev chain are post-quantum today and which would be at full deployment, and a real ML-DSA-44 signature check on a published signed MX answer.',
+        'Which levels of a root, .dev and valid.mldsa44.dnstest.dev chain are post-quantum today and which would be at full deployment, and a real ML-DSA-44 signature check on a published signed MX answer.',
       limits:
         'The chain is a simplified three-level picture, not a verified map of every delegation. The ML-DSA-44 verification runs for real in the browser against one published test vector with a fixed 2015 clock, while the UDP truncation, TCP retry and resolver flags are simulated.',
       withYourTools:

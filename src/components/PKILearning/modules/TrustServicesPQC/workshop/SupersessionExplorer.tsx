@@ -27,7 +27,7 @@ export const SupersessionExplorer = () => {
           <div>
             <h3 className="type-section-title">Standards Supersession Explorer</h3>
             <p className="text-sm text-muted-foreground">
-              The same standard before and after post-quantum algorithms existed.
+              The same standard before and after it added post-quantum algorithms.
             </p>
           </div>
         </div>
@@ -71,8 +71,18 @@ export const SupersessionExplorer = () => {
               to={`/library?ref=${encodeURIComponent(pair.newer.libraryRef)}`}
               className="mt-3 inline-flex items-center gap-1 text-xs text-primary hover:underline"
             >
-              <ExternalLink size={12} /> Open in the Library
+              <ExternalLink size={12} /> {pair.newer.libraryLabel}
             </Link>
+          )}
+          {pair.newer.publisherUrl && (
+            <a
+              href={pair.newer.publisherUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 flex items-center gap-1 text-xs text-primary hover:underline"
+            >
+              <ExternalLink size={12} /> Read {pair.newer.label} at ETSI
+            </a>
           )}
         </section>
       </div>

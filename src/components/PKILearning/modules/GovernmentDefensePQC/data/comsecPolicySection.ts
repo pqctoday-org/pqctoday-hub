@@ -18,7 +18,7 @@ export const COMSEC_POLICY_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'K0671-01',
-          text: 'CNSSP 15 describes requirements, roles, and responsibilities for using public cryptologic protocols and algorithms to protect NSS, and states that the Director of NSA will review and approve all key management plans and key specifications.',
+          text: 'The 2016 edition of CNSSP 15, since reissued in March 2025, describes requirements, roles, and responsibilities for using public cryptologic protocols and algorithms to protect NSS, and states that the Director of NSA will review and approve all key management plans and key specifications.',
           sourceId: 'CNSSP 15',
           edition:
             'CNSS Policy 15 — Use of Public Standards for Secure Information Sharing, 2016-10',

@@ -437,12 +437,14 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         </div>
         <p className="text-xs text-muted-foreground">
           Note the FIPS 140-3 Implementation Guidance distinction: CAVP validates an algorithm
-          implementation, not the whole cryptographic module; custom code loaded inside the module
-          enclosure may be an <strong>Excluded Component</strong> (IG 2.3.D): inside the module
-          boundary but excluded from the standard's requirements, so modifying it still triggers
-          re-validation. It also requires checking the{' '}
-          <strong>Approved Security Service Indicator</strong> (IG 2.4.A/C) and{' '}
-          <strong>Software/Firmware Loading</strong> rules (IG 10.3.F).
+          implementation, not the whole cryptographic module; custom code loaded into a validated
+          module must itself be validated before loading, or the module is no longer running as
+          validated (<strong>Software/Firmware Loading</strong>, IG 10.3.F). Check that the
+          certificate covers it. An <strong>Excluded Component</strong> (IG 2.3.D) is inside the
+          module boundary but excluded from the standard&rsquo;s requirements, and must not be able
+          to compromise secure operation, so code that holds a key share and decides whether to sign
+          does not fit. Also check the <strong>Approved Security Service Indicator</strong> (IG
+          2.4.C).
         </p>
 
         <h3 className="type-block-title pt-2">
@@ -457,7 +459,9 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <p className="text-xs text-muted-foreground">
           &ldquo;No single place holds the key&rdquo; holds only under distributed key generation
           (never dealer import), patched zero-knowledge proof checks (such as CGGMP21 Paillier-Blum
-          and No Small Factor proofs), and independent policy enforcement per party.
+          and No Small Factor proofs), and independent policy enforcement per party. RFC 9591 itself
+          does not specify distributed key generation (DKG): key generation is out of its scope, and
+          its appendix describes a trusted dealer. A DKG is an addition to the RFC.
         </p>
 
         <h3 className="type-block-title pt-2">

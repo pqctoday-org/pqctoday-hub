@@ -42,7 +42,7 @@ describe('Common Criteria lesson tables on a phone', () => {
     renderSection(<EuccScheme />)
     expect(
       screen.getByRole('link', { name: 'CSP-based evaluation guidance for secure elements' })
-    ).toHaveAttribute('href', expect.stringContaining('EUCC-Guidelines-on-Cryptography'))
+    ).toHaveAttribute('href', expect.stringContaining('eucc-guidelines-csp-based-evaluation'))
     expect(
       screen.getByText(/does not add a new legal certification requirement/)
     ).toBeInTheDocument()

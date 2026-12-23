@@ -101,7 +101,8 @@ export const TeamAllocationEditor: React.FC<{
               />
             )}
             <p className="text-xs text-muted-foreground">
-              Framework reference band: {ROLE_CROSSWALK[id].typicalFte}
+              Framework reference band:{' '}
+              {id === 'exec-sponsor' ? 'no FTE given' : ROLE_CROSSWALK[id].typicalFte}
             </p>
             {id === 'ot-specialist' && !context.otInScope && (
               <p className="text-xs">OT is outside the selected scope.</p>
@@ -212,6 +213,10 @@ export const TeamSizingCalculator: React.FC = () => {
           value={context.estateInstances}
           onChange={(event) => updateContext({ estateInstances: event.target.value }, true)}
         />
+        <p className="text-xs text-muted-foreground">
+          One instance is one record in your cryptographic inventory. The framework gives no
+          counting rule, so choose one and keep it.
+        </p>
         <div role="radiogroup" aria-label="Program phase" className="flex flex-wrap gap-2">
           <Button
             role="radio"

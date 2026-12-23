@@ -88,9 +88,9 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           >
             15 July 2026 newsletter
           </a>
-          . This is a global fleet total, not a count of cards using RSA-2048 or offline
-          authentication. The RSA-based examples here coexist with other EMV profiles, including
-          ECC-based authentication.
+          . This is a global fleet total, not a count of cards using RSA or offline authentication.
+          The RSA-based examples here coexist with other EMV profiles, including ECC-based
+          authentication.
         </p>
 
         <div className="glass-panel p-4">
@@ -182,14 +182,17 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
         <p className="text-sm text-muted-foreground border-l-2 border-border pl-3">
           <strong className="text-foreground">Scope of this model.</strong> The workshops use an RSA
-          profile as a modelling simplification (the RSA-2048 sizes shown are round figures: Book 2
-          v4.3 limits the CA public key modulus to 248 B). EMVCo&rsquo;s public pages show that EMV
-          is not RSA-only everywhere: its quantum position statement discusses ephemeral keys in C-8
-          contactless, and its EMV Contact Chip page lists a specification bulletin titled
-          &ldquo;ECC ODE Key Derivation&rdquo;. So &ldquo;all offline authentication is RSA&rdquo;
-          is not a safe general statement, and the prevalence figures on the cards below are this
-          module&rsquo;s illustrative numbers, not deployment statistics. Check the current EMVCo
-          specifications for the ECC alternatives.
+          profile as a modelling simplification, at EMV&rsquo;s limit of 1984 bits (248 B). EMV is
+          not RSA-only: EMV Book 2 v4.4 adds XDA, an elliptic-curve method for contact cards
+          (EC-SDSA, a Schnorr signature, on curve P-256), and the contactless Kernel 8 in Book E
+          uses elliptic-curve key agreement (blinded Diffie-Hellman) with an AES-based MAC (
+          <Link to="/library?ref=EMVCo-JCF-Webinar-2024" className="text-primary hover:underline">
+            EMVCo, 2024
+          </Link>
+          ). Shor&apos;s algorithm breaks elliptic-curve cryptography too. So &ldquo;all offline
+          authentication is RSA&rdquo; is not a safe general statement, and the prevalence figures
+          on the cards below are this module&rsquo;s illustrative numbers, not deployment
+          statistics.
         </p>
 
         <div className="grid gap-4">
@@ -277,7 +280,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             <div className="flex items-start gap-3">
               <span className="shrink-0 w-28 font-medium text-foreground">Network → Issuer</span>
               <span className="text-muted-foreground">
-                ARQC verification in issuer HSM (symmetric) + HSM key wrapping (RSA-2048)
+                ARQC verification in issuer HSM (symmetric)
               </span>
             </div>
           </div>
@@ -330,9 +333,10 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
 
         <div className="p-3 rounded-lg bg-status-info/10 border border-status-info/20">
           <p className="text-sm text-status-info">
-            <strong>Key insight:</strong> Per-transaction cryptograms (AES-256) are quantum-safe.
-            The quantum vulnerability is in the <em>provisioning</em> phase — RSA/ECDSA device
-            attestation and TLS key exchange to the TSP.
+            <strong>Key insight:</strong> Per-transaction cryptograms are symmetric (3DES or AES)
+            and are not the quantum weak point. The quantum vulnerability is in the{' '}
+            <em>provisioning</em> phase — RSA/ECDSA device attestation and TLS key exchange to the
+            TSP.
           </p>
         </div>
       </LearnSection>
@@ -408,6 +412,20 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             <strong className="text-foreground">Base Derivation Key (BDK)</strong>
           </InlineTooltip>
           .
+        </p>
+
+        <p className="text-sm text-muted-foreground">
+          PIN protection has two cases. An online PIN block is protected with symmetric keys (3DES
+          or AES). The optional offline enciphered PIN, used with contact cards, is different: the
+          terminal encrypts the PIN with the card&rsquo;s RSA public key, so that step is
+          quantum-vulnerable too (
+          <Link
+            to="/library?ref=EMV-Break-Fix-Verify-2021"
+            className="text-primary hover:underline"
+          >
+            The EMV Standard: Break, Fix, Verify
+          </Link>
+          ).
         </p>
 
         <div className="glass-panel p-4">

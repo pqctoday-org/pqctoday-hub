@@ -162,8 +162,8 @@ export const ContainerSigningMigration: React.FC = () => {
         <h3 className="type-section-title mb-2">Container & OCI Artifact Signing</h3>
         <p className="text-sm text-muted-foreground">
           Compare OCI artifact signing tools by PQC readiness, signature format, and migration path.
-          Current tools use ECDSA P-256 — quantum-vulnerable signatures that must be migrated to
-          ML-DSA before CRQC arrival.
+          Current tools mostly use ECDSA P-256 or RSA — quantum-vulnerable signatures that must be
+          migrated to ML-DSA before CRQC arrival.
         </p>
       </div>
 

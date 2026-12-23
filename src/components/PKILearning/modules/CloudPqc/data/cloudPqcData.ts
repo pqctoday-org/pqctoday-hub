@@ -80,14 +80,14 @@ export const CLOUD_WORKLOAD_SURFACES: CloudWorkloadSurface[] = [
     cryptoMechanism: 'TLS 1.3 hybrid key exchange (X25519MLKEM768, RFC 10024 codepoint 0x11EC)',
     hndlUrgency: 'high',
     customerActions: [
-      'Select a TLS 1.3 security policy that enables X25519MLKEM768 on every public listener.',
-      'Verify the CDN-to-origin leg separately; edge hybrid TLS does not upgrade origin TLS.',
+      'Check that every public listener offers X25519MLKEM768: some services turn it on by default, others need a policy that includes it (for example, an ALB listener created with the AWS CLI or IaC).',
+      'Verify the CDN-to-origin leg separately; edge hybrid TLS does not upgrade origin TLS, and some providers cannot yet use hybrid to origins.',
       'Test for middlebox or WAF ClientHello truncation before broad cutover.',
     ],
     providerResponsibility:
       'Maintains TLS library implementation, NamedGroup codepoints, and edge POP termination hardware.',
     verificationEvidence:
-      'Active TLS handshake capture (openssl s_client / tshark) showing negotiated group X25519MLKEM768 (0x11EC) on both edge and origin legs.',
+      'Active TLS handshake capture (openssl s_client / tshark) showing negotiated group X25519MLKEM768 (0x11EC) on each leg where the provider supports it, plus a recorded gap for every other leg.',
     commonMistake:
       'Assuming a green CDN dashboard means end-to-end hybrid TLS when the origin load balancer still negotiates classical X25519 or P-256.',
   },
@@ -147,8 +147,8 @@ export const CLOUD_WORKLOAD_SURFACES: CloudWorkloadSurface[] = [
     hndlUrgency: 'high',
     customerActions: [
       'Distinguish the archiving service from the protected long-lived records it stores.',
-      'Verify AES-256 encryption at rest and enforce hybrid PQ TLS on client uploads/downloads to prevent HNDL capture in transit.',
-      'Plan KMS KEK rotation and re-wrapping for customer-managed keys when PQC wrapping is adopted.',
+      'Verify AES-256 encryption at rest, configure upload and download clients to use hybrid PQ TLS, and confirm the negotiated group to limit HNDL capture in transit.',
+      'Symmetric AES-256 KMS keys need no PQC re-wrapping; review any RSA or ECC wrapping step.',
     ],
     providerResponsibility:
       'Manages storage media encryption, service-side AES-256 execution, and KMS integration plumbing.',
@@ -212,9 +212,9 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     status: 'ga',
     statusLabel: 'GA (verify policy & region)',
     summary:
-      'Hybrid post-quantum key exchange X25519MLKEM768 (RFC 10024, 0x11EC) is supported on CloudFront, ALB TLS 1.3 policies, and AWS KMS endpoints (listed on FIPS and non-FIPS endpoints in commercial Regions).',
+      'Hybrid post-quantum key exchange X25519MLKEM768 (RFC 10024, 0x11EC) is available to clients on CloudFront (on by default in all security policies), on ALB and API Gateway security policies with PQ in their names, and on AWS KMS endpoints (listed on FIPS and non-FIPS endpoints in commercial Regions). CloudFront does not yet offer it on connections to origins.',
     regionalOrTierCaveat:
-      'AWS pages differ on the edges: Infrastructure security in AWS KMS notes hybrid PQ TLS is supported in all Regions except China Regions and is not supported on AWS GovCloud (US) FIPS endpoints. Always verify your exact endpoint and Region.',
+      'Defaults differ: an ALB HTTPS listener created in the console gets a post-quantum policy, but one created with the AWS CLI, CloudFormation or CDK gets ELBSecurityPolicy-2016-08, which has none; API Gateway default policies have none. AWS pages also differ on KMS: Infrastructure security in AWS KMS notes hybrid PQ TLS is supported in all Regions except China Regions and is not supported on AWS GovCloud (US) FIPS endpoints. Always verify your exact endpoint and Region.',
     verificationCommand:
       'openssl s_client -connect <endpoint>:443 -tls1_3 -groups X25519MLKEM768:X25519 -brief',
     evidenceToCollect:
@@ -284,7 +284,7 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     status: 'verify-in-region',
     statusLabel: 'ML-DSA Only (No ML-KEM)',
     summary:
-      'AWS CloudHSM documents ML-DSA key generation and signing (in FIPS mode on hsm2m.medium clusters from 1 September 2026), but documents no ML-KEM command.',
+      'AWS CloudHSM documents ML-DSA key generation and signing (in FIPS mode on hsm2m.medium clusters from 1 September 2026), but documents no ML-KEM command. “Available in FIPS mode” is AWS’s wording: the Security Policy for CMVP certificate #4703 lists ML-DSA as non-approved, so do not cite that certificate as FIPS validation of ML-DSA.',
     regionalOrTierCaveat:
       'Verify cluster instance type (hsm2m.medium) and active FIPS 140-3 firmware level; do not plan CloudHSM-native ML-KEM until documented.',
     verificationCommand:
@@ -298,15 +298,15 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     providerLabel: 'GCP',
     layer: 'edge-tls',
     layerLabel: 'Edge & API TLS',
-    service: 'Cloud Load Balancing & Cloud Armor',
+    service: 'Cloud Load Balancing',
     status: 'ga',
-    statusLabel: 'GA (verify SSL policy)',
+    statusLabel: 'GA (on by default)',
     summary:
-      'Google Cloud Load Balancing supports TLS 1.3 hybrid post-quantum key exchange (X25519MLKEM768) on modern SSL policies.',
+      'Google Cloud load balancers that support SSL policies use X25519MLKEM768 with clients that offer it over TLS 1.3. It has been on by default since October 2026, with any SSL policy profile and minimum TLS version. It covers client connections only, not connections to backends.',
     regionalOrTierCaveat:
-      'Custom or legacy SSL policies pinned to TLS 1.2 or restricted cipher profiles will bypass hybrid key exchange.',
+      'It is off when the SSL policy sets post-quantum key exchange to DEFERRED (possible until October 2027). Clients without TLS 1.3 and X25519MLKEM768 stay classical.',
     verificationCommand:
-      'gcloud compute ssl-policies describe <policy-name> --format="yaml(profile,minTlsVersion,enabledFeatures)"',
+      'gcloud compute ssl-policies describe <policy-name> --format="yaml(profile,minTlsVersion,enabledFeatures,postQuantumKeyExchange)"',
     evidenceToCollect:
       'SSL policy export plus external TLS probe confirming X25519MLKEM768 negotiation on the load balancer VIP.',
   },
@@ -372,15 +372,15 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     layerLabel: 'Edge & API TLS',
     service: 'Azure Front Door & Application Gateway',
     status: 'verify-in-region',
-    statusLabel: 'Verify Policy & Tier',
+    statusLabel: 'Check Policy (Front Door)',
     summary:
-      'Azure Front Door and Application Gateway support TLS 1.3 policies; verify hybrid X25519MLKEM768 negotiation per SKU, region, and custom TLS policy.',
+      'Azure Front Door Standard and Premium can use hybrid key exchange with clients over TLS 1.3; the default Standard key exchange policy includes SecP256r1MLKEM768 and X25519MLKEM768. No Microsoft page documents hybrid key exchange for Application Gateway.',
     regionalOrTierCaveat:
-      'Predefined TLS 1.2 policies or legacy Application Gateway v1/custom policies will not negotiate TLS 1.3 hybrid groups.',
+      'The Front Door Enhanced policy drops X25519MLKEM768 but keeps SecP256r1MLKEM768, and a custom policy may list no hybrid group. The policy covers the client connection only, not Front Door to origin.',
     verificationCommand:
-      'az network application-gateway ssl-policy show --gateway-name <gw> --resource-group <rg> --query "{PolicyType:policyType,PolicyName:policyName,MinProtocolVersion:minProtocolVersion}"',
+      'openssl s_client -connect <front-door-hostname>:443 -tls1_3 -groups X25519MLKEM768:SecP256r1MLKEM768 -brief',
     evidenceToCollect:
-      'SSL policy configuration export combined with an active TLS 1.3 NamedGroup probe against the public VIP.',
+      'The domain’s TLS key exchange policy, combined with an active TLS 1.3 NamedGroup probe against the public hostname.',
   },
   {
     id: 'azure-kv-byok',
@@ -392,9 +392,9 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     status: 'verify-in-region',
     statusLabel: 'RSA-HSM Wrap (No KMIP)',
     summary:
-      'Azure Key Vault BYOK transfers a key wrapped with CKM_RSA_AES_KEY_WRAP under an RSA-HSM key exchange key of 2048, 3072, or 4096 bits. No KMIP endpoint is documented for Azure Key Vault.',
+      'Azure Key Vault BYOK transfers a key wrapped with CKM_RSA_AES_KEY_WRAP under an RSA-HSM key exchange key of 2048, 3072, or 4096 bits. No KMIP endpoint is documented for Azure Key Vault. As of December 2026, Microsoft’s key-type pages for Key Vault and Managed HSM list RSA, EC and symmetric keys, but no ML-KEM, ML-DSA or SLH-DSA.',
     regionalOrTierCaveat:
-      'Track Azure Key Vault / Managed HSM release notes for PQC key-type GA per region; verify FIPS 140-3 validation status for Managed HSM pools.',
+      'No post-quantum key type is documented, so track Azure Key Vault / Managed HSM release notes; verify FIPS 140-3 validation status for Managed HSM pools.',
     verificationCommand:
       'az keyvault show --name <vault-name> --query "{Sku:properties.sku.name,EnablePurgeProtection:properties.enablePurgeProtection}"',
     evidenceToCollect:
@@ -429,11 +429,11 @@ export const CUTOVER_FAILURE_MODES: CutoverFailureMode[] = [
     symptom:
       'External browsers negotiate X25519MLKEM768 with the CDN, so external scanners report "PQC enabled", while CDN-to-origin traffic over public backbone links remains classical X25519 or TLS 1.2.',
     rootCause:
-      'CDN edge TLS policies and origin-connection TLS policies are configured independently; teams upgrade the public listener but forget the origin pool or API gateway upstream.',
+      'CDN edge TLS policies and origin-connection TLS are set independently. Teams upgrade the public listener and assume the origin pool or API gateway upstream followed, although some providers cannot yet use hybrid to origins.',
     sampleTelemetry:
       'Edge POP log: tls_group=0x11EC (X25519MLKEM768) | Origin ALB log: tls_protocol=TLSv1.3, tls_group=0x001D (X25519 classical-only).',
     mitigation:
-      'Audit both legs as separate cryptographic surfaces in your CBOM/posture registry, upgrade origin listeners to TLS 1.3 hybrid policies, and alert on classical-only origin negotiations.',
+      'Record both legs as separate cryptographic surfaces in your CBOM/posture registry. As of December 2026 CloudFront does not offer a hybrid group to origins (AWS says support is coming soon), Google load balancers offer post-quantum key exchange on client connections only, and the Azure Front Door key exchange policy does not set the origin connection. Changing the origin listener does not change that: record the gap and track the provider. Where your own proxy or application opens the connection (ALB post-quantum policies also cover ALB-to-target connections), enable hybrid, verify it, and alert on classical-only results.',
     rollbackTrigger: 'Origin 502/525 TLS handshake errors after switching origin TLS policy.',
     productionCheck:
       'Compare edge access logs against origin load-balancer TLS logs for the same request trace ID.',
@@ -448,7 +448,7 @@ export const CUTOVER_FAILURE_MODES: CutoverFailureMode[] = [
     rootCause:
       'AWS KMS import wrapping is RSA-only (RSA_2048/3072/4096, or SM2 in China Regions) and Azure Key Vault BYOK uses CKM_RSA_AES_KEY_WRAP under an RSA-HSM KEK. Only Google Cloud KMS offers a Preview HPKE quantum-safe import path (software-protected keys).',
     sampleTelemetry:
-      'AWS CloudTrail ImportKeyMaterial: tlsDetails.keyExchange=X25519MLKEM768, requestParameters.wrappingAlgorithm=RSA_AES_KEY_WRAP_SHA_256.',
+      'AWS CloudTrail GetParametersForImport: tlsDetails.keyExchange=X25519MLKEM768, requestParameters.wrappingAlgorithm=RSA_AES_KEY_WRAP_SHA_256.',
     mitigation:
       'Document the exact transport vs. wrapping boundary: hybrid PQ TLS protects the API call in transit, while the RSA wrap remains classical. Evaluate cloud-native KMS key generation vs. BYOK risk trade-offs and track provider HPKE/ML-KEM import updates.',
     rollbackTrigger:
@@ -462,13 +462,13 @@ export const CUTOVER_FAILURE_MODES: CutoverFailureMode[] = [
     layer: 'Cloud KMS / HSM Compliance',
     severity: 'medium',
     symptom:
-      'Procurement or federal/regulated audit rejects a cloud workload whose cryptographic module relies on a FIPS 140-2 certificate moved to Historical status in September 2026.',
+      'A new procurement or a federal/regulated audit rejects a cloud workload whose cryptographic module relies on a FIPS 140-2 certificate moved to Historical status in September 2026.',
     rootCause:
       'NIST CMVP moved FIPS 140-2 certificates to Historical status in September 2026. Legacy cloud HSM clusters, older container crypto modules, or unverified regional endpoints may still reference Historical FIPS 140-2 validations rather than active FIPS 140-3 certificates.',
     sampleTelemetry:
-      'Compliance scan: cluster=hsm1.medium (legacy FIPS 140-2 Historical) vs. required hsm2m.medium / FIPS 140-3 validated module.',
+      'Compliance scan: backup taken on hsm1.medium (FIPS 140-2 certificate #4218, Historical since 4 January 2026) vs. required FIPS 140-3 validated module.',
     mitigation:
-      'Map every cloud KMS/HSM endpoint and container FIPS module to its active CMVP FIPS 140-3 certificate number and Security Policy; migrate legacy HSM clusters before audit deadlines.',
+      'Map every cloud KMS/HSM endpoint and container FIPS module to its active CMVP FIPS 140-3 certificate number and Security Policy. AWS CloudHSM hsm1.medium reached end of support on 31 March 2026: check that no cluster or backup still depends on it. Do not accept a Historical certificate for new procurement; for an existing system, record it with a replacement plan.',
     rollbackTrigger:
       'Workload fails FIPS-mode self-test after upgrading base image or HSM client library.',
     productionCheck:
@@ -488,9 +488,9 @@ export const CUTOVER_PHASES: CutoverPhase[] = [
   {
     phase: 2,
     title: 'Canary Edge & Origin TLS',
-    goal: 'Enable X25519MLKEM768 on staging and canary public listeners plus origin legs; validate middlebox ClientHello handling.',
+    goal: 'Enable X25519MLKEM768 on staging and canary public listeners and on the origin legs that support it; validate middlebox ClientHello handling.',
     gateCriteria:
-      'Zero middlebox handshake regressions (<0.5% error delta) and verified 0x11EC telemetry on both legs.',
+      'Zero middlebox handshake regressions (<0.5% error delta), 0x11EC verified on every leg the provider supports, and the other legs recorded as gaps.',
     ownerRoles: 'IT Ops / DevOps + Network Eng',
   },
   {

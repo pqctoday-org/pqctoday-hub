@@ -166,7 +166,7 @@ export const ADVERSARY_MODEL: AdversaryRow[] = [
     adversary: 'Host / OS root compromise',
     capability: 'Reads host RAM, swaps binaries, or intercepts IPC on the application or MPC node.',
     breaksIfAssumedAbsent:
-      'MPC shares unwrapped into host RAM (unlike HSM-memory unwrapping in DA-10.1a) or host-side policy checks.',
+      'MPC shares unwrapped into host RAM (unlike the Dfns wrapped-key design, which unwraps keys in HSM memory) or host-side policy checks.',
     primaryMitigations:
       'Execute keys & policy inside HSM or attested enclave; verify binary measurements.',
     claimIds: ['DA-3.5', 'DA-3.6', 'DA-10.1a', 'DA-10.3a'],
@@ -359,9 +359,9 @@ export const MPC_HSM_VARIANTS: MpcHsmVariant[] = [
     stolenHsmCredGets:
       'Signing oracle access within whatever in-HSM policy/quorum rules restrict the extension.',
     maliciousOperatorGets:
-      'Cannot dump s_i from host RAM; still constrained by SO firmware-loading quorum and FIPS 140-3 Excluded Component / validation scope.',
+      'Cannot dump s_i from host RAM; still constrained by SO firmware-loading quorum; code loaded after validation must itself be validated (FIPS 140-3 IG 10.3.F).',
     g1Assumptions:
-      'PKCS#11 v3.2 has no standard MPC mechanism (vendor-specific); physical containment != FIPS-validated mode (check FIPS 140-3 IG 1.A, 2.3.D, 2.4.A/C, 10.3.F); attacker does not hold SO firmware-loading keys.',
+      'PKCS#11 v3.2 has no standard MPC mechanism (vendor-specific); physical containment != FIPS-validated mode (check FIPS 140-3 IG 2.3.D, 2.4.C, 10.3.F); attacker does not hold SO firmware-loading keys.',
     claimIds: ['DA-10.3a', 'DA-10.3b', 'DA-10.4n', 'DA-10.8a', 'DA-10.8b', 'DA-13.1'],
   },
   {
@@ -381,7 +381,7 @@ export const MPC_HSM_VARIANTS: MpcHsmVariant[] = [
     maliciousOperatorGets:
       'One vendor/cloud operator cannot unilaterally sign (assuming t > 1 and no single orchestrator holds >= t triggers).',
     g1Assumptions:
-      't > 1; no shared orchestrator controls all parties; DKG used; Google Cloud Confidential Space + Cloud HSM is one vendor reference architecture illustrating TEE + KMS/HSM separation.',
+      't > 1; no shared orchestrator controls all parties; DKG used; Google Cloud’s Confidential Space + Cloud KMS/HSM reference architecture illustrates TEE + KMS/HSM separation; as drawn it runs in one cloud.',
     claimIds: ['DA-3.5', 'DA-3.9', 'DA-3.10', 'DA-13.5'],
   },
   {
@@ -474,7 +474,7 @@ export const TAKEAWAYS_MATRIX: TakeawayRow[] = [
     g1Authorities:
       'HSM SO firmware-loading quorum, DKG (no dealer), and no shared orchestrator commanding >= t parties.',
     residualRisk:
-      'Vendor in-HSM custom code may be Excluded Component (inside the boundary, excluded from FIPS 140-3 requirements); TEEs remain vulnerable to physical bus interposers.',
+      'Vendor in-HSM custom code may not be covered by the module’s FIPS 140-3 certificate; TEEs remain vulnerable to physical bus interposers.',
     claimIds: ['DA-10.1a', 'DA-10.3a', 'DA-13.1', 'DA-13.3e'],
   },
   {

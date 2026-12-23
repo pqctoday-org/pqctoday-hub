@@ -206,6 +206,12 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             logic, hardware offload capacity, and session reassembly.
           </p>
 
+          <p>
+            An inspecting proxy holds two separate TLS sessions. If it does not support
+            X25519MLKEM768, a session can settle on classical key exchange without the user
+            noticing, or the connection is dropped. Check the negotiated group on both sides.
+          </p>
+
           <div className="space-y-3">
             {INSPECTION_CHALLENGES.map((challenge) => (
               <div
@@ -252,8 +258,11 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
           <p>
             Intrusion detection and prevention systems must evolve to recognize{' '}
             <InlineTooltip term="hybrid cryptography">hybrid</InlineTooltip> PQC traffic patterns,
-            detect certificate size anomalies, and identify downgrade attacks targeting the
-            classical component of hybrid key exchanges.
+            detect certificate size anomalies, and notice when connections stop using the
+            post-quantum part of hybrid key exchange. TLS 1.3 encrypts every handshake message after
+            the ServerHello, so a passive tap sees the offered and chosen groups but not the
+            certificates. Certificate rules need decrypted traffic (behind a TLS-inspecting proxy)
+            or server and endpoint logs.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -286,7 +295,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             <div className="space-y-2 text-xs text-muted-foreground">
               {[
                 'Phase 1 (Now): Enable inventory and hybrid KEM detection rules in log-only mode',
-                'Phase 2 (2026): Enable certificate size threshold alerts with tuned thresholds',
+                'Phase 2 (2026): Enable certificate size threshold alerts with tuned thresholds, where traffic is decrypted',
                 'Phase 3 (2027): Add downgrade attack detection with 30-day baselining period',
               ].map((step) => (
                 <div key={step} className="flex items-start gap-2">
@@ -333,7 +342,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                       {vendor.pqcReadiness === 'ga'
                         ? 'GA'
                         : vendor.pqcReadiness === 'beta'
-                          ? 'Beta'
+                          ? 'Partial'
                           : vendor.pqcReadiness === 'not-planned'
                             ? 'None today'
                             : 'Roadmap'}
@@ -385,6 +394,10 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             <div className="text-sm font-bold text-foreground mb-3">
               ZTNA PQC Migration Priority
             </div>
+            <p className="text-xs text-muted-foreground mb-3">
+              Key exchange comes first wherever data must stay secret. The order below is for
+              signature migrations, which start with the Identity Provider.
+            </p>
             <div className="space-y-2">
               {[
                 {
@@ -407,7 +420,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                   component: 'Application Access Gateway',
                   priority: 'High',
                   reason:
-                    'External-facing TLS endpoint. First component to benefit from hybrid TLS deployment. Most vendors have PQC-capable gateways in 2025-2026.',
+                    'External-facing TLS endpoint. First component to benefit from hybrid TLS deployment.',
                   colorClass: 'text-status-warning',
                   bg: 'bg-warning/5 border-warning/20',
                 },

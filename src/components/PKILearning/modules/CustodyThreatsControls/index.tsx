@@ -49,11 +49,11 @@ const PARTS: WorkshopPart[] = [
     id: 'threshold-signing',
     title: 'Step 3: Threshold Signing (RFC 9591 FROST)',
     description:
-      'Execute 3-round DKG and 2-of-3 secp256k1_FROST signing with independent per-party policies, HSM ML-DSA-65 authentication, and the host-RAM vs in-HSM conceptual toggle.',
+      'Execute 3-round DKG and 2-of-3 secp256k1_FROST signing with independent per-party policies, an HSM ML-DSA-65 signing demonstration, and the host-RAM vs in-HSM conceptual toggle.',
     icon: KeyRound,
     frame: {
       shows:
-        "A three-round Pedersen DKG and a 2-of-3 FROST signing run on secp256k1 under RFC 9591, with a separate spend policy for each party and an ML-DSA-65 authentication of each party's first-round commitment.",
+        "A three-round Pedersen DKG (an addition: RFC 9591 does not specify key generation) and a 2-of-3 RFC 9591 FROST signing run on secp256k1, with a separate spend policy for each party and a demonstration ML-DSA-65 signature over each approving party's hiding commitment that does not gate signing.",
       limits:
         'The threshold protocol runs in page JavaScript with @noble/curves, and all three parties share one browser session instead of separate hosts. The mode that keeps a share inside the HSM is only a diagram, because PKCS#11 v3.2 has no mechanism for it, and the browser SoftHSMv3 is not FIPS 140-3 validated.',
       withYourTools:
@@ -68,7 +68,7 @@ const PARTS: WorkshopPart[] = [
     icon: Layers,
     frame: {
       shows:
-        'Which of a set of past incident patterns an HSM, MPC, enclave, trusted-display or timelock choice would stop for a treasury, an exchange hot wallet or a cold reserve, with the authority assumptions and the risks left over.',
+        'Which of a set of past incident patterns an HSM, MPC, enclave, trusted-display or timelock choice would stop, with the authority assumptions and the risks left over for a treasury, an exchange hot wallet or a cold reserve.',
       limits:
         'The incident patterns, the account types and the verdicts are a fixed rule table written for the lesson, not a measured risk score. It covers only the controls on the page and cannot judge how well any real product implements one.',
       withYourTools:

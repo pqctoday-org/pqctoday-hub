@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 const DBENC_KAT_SPECS: KatTestSpec[] = [
   {
     id: 'dbenc-tde-decrypt',
-    useCase: 'TDE tablespace decryption (AES-256-GCM)',
+    useCase: 'AES-256-GCM decryption',
     standard: 'SP 800-38D',
     referenceUrl: 'https://csrc.nist.gov/pubs/sp/800/38/d/final',
     kind: { type: 'aesgcm-decrypt' },

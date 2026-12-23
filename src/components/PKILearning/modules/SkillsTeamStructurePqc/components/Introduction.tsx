@@ -25,6 +25,7 @@ import {
   BUILD_BORROW_BUY,
   TRAINING_LEVELS,
   CHAMPION_PLATFORMS,
+  SKILL_DOMAINS,
 } from '../data/teamModel'
 import { TagChip, RoleButton } from '@/components/grammar'
 
@@ -104,8 +105,10 @@ const Step1ChallengeAndRoles: React.FC = () => (
             Seven core roles carry a PQC program. The{' '}
             <strong>Quantum-Readiness Program Manager (QRPM)</strong>, the{' '}
             <strong>Cryptographic Architect</strong>, and the <strong>PMO Analyst</strong> are
-            dedicated overhead &mdash; you staff them regardless of how large the cryptographic
-            estate is. The remaining roles scale with the work the phases generate.
+            dedicated overhead &mdash; you need them whatever the size of the cryptographic estate.
+            Below {SIZING.partTimeBelow.toLocaleString()} instances the program manager can be
+            part-time, with consultants supporting the architect. The remaining roles scale with the
+            work the phases generate.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
@@ -175,7 +178,7 @@ const Step1ChallengeAndRoles: React.FC = () => (
           </div>
           <p className="text-xs text-muted-foreground">
             The <span className="text-accent font-semibold">core</span> badge marks the three
-            dedicated-overhead roles &mdash; they are staffed regardless of estate size.
+            dedicated-overhead roles &mdash; they are needed whatever the estate size.
           </p>
           {/* The Source column above is the STAFFING source (where the person comes
             from). Until 2026-08-09 nothing on this page said where the role model
@@ -184,7 +187,9 @@ const Step1ChallengeAndRoles: React.FC = () => (
             role list and FTE figures are not attributed to NIST, which does not
             publish them. */}
           <p className="text-xs text-muted-foreground">
-            Role &rarr; skill-set mappings are anchored to{' '}
+            The role list, skills, staffing sources and FTE figures are from the Applied Quantum
+            framework (pp.&nbsp;160&ndash;161), not from NIST. Matching each role to NICE work roles
+            is this site&rsquo;s own choice. Background:{' '}
             {ROLE_SOURCES.map((s, i) => (
               <span key={s.url}>
                 {i > 0 && ' and '}
@@ -198,8 +203,56 @@ const Step1ChallengeAndRoles: React.FC = () => (
                 </a>
               </span>
             ))}
-            . The role list itself and the FTE figures are this site&rsquo;s own Skills &amp; Team
-            model, not a NIST publication.
+            .
+          </p>
+
+          <h4 className="type-block-title">Skills matrix</h4>
+          <p>
+            Put a named person against every skill domain and use the gaps to plan upskilling. A
+            domain with no name against it is a program risk.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr>
+                  <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[170px]">
+                    Skill domain
+                  </th>
+                  <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[170px]">
+                    Primary roles
+                  </th>
+                  <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[220px]">
+                    Proficiency target
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {SKILL_DOMAINS.map((d) => (
+                  <tr key={d.domain} className="align-top">
+                    <td className="p-2 border-b border-border text-xs text-foreground font-medium">
+                      {d.domain}
+                      {d.addedInV3 && (
+                        <TagChip className="ml-1 inline-block px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
+                          v3.0
+                        </TagChip>
+                      )}
+                    </td>
+                    <td className="p-2 border-b border-border text-xs text-muted-foreground">
+                      {d.primaryRoles}
+                    </td>
+                    <td className="p-2 border-b border-border text-xs text-muted-foreground">
+                      {d.proficiencyTarget}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            This lesson follows version 2.1 of the framework. Version 3.0 (September 2026) keeps the
+            same roles, FTE figures, sizing ratios, sourcing guidance and training levels. It adds
+            the two domains marked v3.0 (pp.&nbsp;213&ndash;214), and after migration it makes the
+            crypto-agility workstream owner the permanent owner of that capability.
           </p>
         </div>
       </section>
@@ -235,6 +288,11 @@ const Step2SizingAndSourcing: React.FC = () => (
             <span className="text-primary font-bold">{SIZING.productionRolloutRatio}</span> during
             production rollout as tooling automates repetitive tasks.
           </p>
+          <p className="text-sm text-foreground/90 mt-2">
+            One instance is one record in your cryptographic inventory, for example one place where
+            a system uses an algorithm and key (framework activity 1.3). The framework gives no rule
+            for what counts as one record, so choose a rule and keep it.
+          </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="p-3">
@@ -249,7 +307,7 @@ const Step2SizingAndSourcing: React.FC = () => (
           <div className="p-3">
             <div className="text-xs font-bold text-primary mb-1">Dedicated overhead</div>
             <p className="text-xs text-muted-foreground">
-              QRPM, Cryptographic Architect, and PMO Analyst are staffed regardless of estate size.
+              QRPM, Cryptographic Architect, and PMO Analyst are needed whatever the estate size.
             </p>
           </div>
           <div className="p-3">
@@ -258,7 +316,9 @@ const Step2SizingAndSourcing: React.FC = () => (
             </div>
             <p className="text-xs text-muted-foreground">
               Plan a dedicated program office with {SIZING.programOfficeFteLow}&ndash;
-              {SIZING.programOfficeFteHigh} FTEs at peak.
+              {SIZING.programOfficeFteHigh} FTEs at peak. The framework does not say which staff
+              that counts. It is not the total from the ratio, which gives 20 FTE at 10,000
+              instances in the first two years.
             </p>
           </div>
         </div>

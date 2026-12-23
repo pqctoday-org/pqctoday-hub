@@ -70,8 +70,8 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               </div>
               <p className="text-xs text-muted-foreground">
                 ML-KEM, ML-DSA, and SLH-DSA require deterministic seed-driven AFT{' '}
-                <code>keyGen</code> harnesses, IG 10.3.A CAST/PCT self-tests, and active SP
-                800-90B/90C ESV entropy certificates.
+                <code>keyGen</code> harnesses, IG 10.3.A CAST/PCT self-tests, and, where the entropy
+                source is inside the TOEPP, an active SP 800-90B ESV certificate.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -97,10 +97,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Certification queues often span 12&ndash;24 months from lab engagement to active
-            listing. Because multiple scheme and regulatory clocks are now active simultaneously,
-            engineering teams that wait until a customer mandate arrives will miss the submission
-            window:
+            Certification takes a long lead time from lab engagement to active listing. Because
+            multiple scheme and regulatory clocks are now active simultaneously, engineering teams
+            that wait until a customer mandate arrives will miss the submission window:
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <p className="text-sm text-foreground/90">
@@ -120,9 +119,10 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
                 <strong>21 September 2026 (CMVP):</strong> Active FIPS 140-2 certificates
-                transitioned to the CMVP Historical List. New federal procurements and PQC module
-                additions require FIPS 140-3 validation with an active SP 800-90B ESV entropy
-                certificate where the module claims internal (TOEPP) entropy.
+                transitioned to the CMVP Historical List. CMVP says federal agencies should not
+                include Historical modules in new systems. Adding PQC needs a FIPS 140-3 validation,
+                with an SP 800-90B ESV certificate where the entropy source is inside the
+                module&rsquo;s TOEPP (tested operational environment&rsquo;s physical perimeter).
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -130,8 +130,10 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               <span>
                 <strong>1 January 2027 (NSS / NIAP):</strong>{' '}
                 <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> FAQ v2.2 requires CNSA 2.0
-                algorithm support in new US National Security System acquisitions; NIAP CCEVS Policy
-                Letter #33 sets aligned product evaluation-acceptance and PCL-posting cut-offs.
+                algorithm support in new US National Security System acquisitions; under NIAP CCEVS
+                Policy Letter #33, products below CNSA 1.0 will not be accepted into evaluation (nor
+                posted to the Product Compliant List from 1 July 2027). The CNSA 2.0 cut-offs follow
+                on 1 January 2028 (evaluation) and 2029 (list).
               </span>
             </li>
             <li className="flex items-start gap-2">

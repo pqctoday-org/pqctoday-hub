@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'pqc-implementation-security',
   whyThisMatters:
-    'Mathematically sound lattice and hash-based algorithms still lose secret keys in production when variable-time division, rejection-sampling branches, explicit FO decapsulation errors, or unmasked Keccak/NTT paths leak timing, power, or EM side channels.',
+    'Mathematically sound lattice and hash-based algorithms still lose secret keys in production when variable-time division, secret-dependent branches, explicit FO decapsulation errors, or unmasked Keccak/NTT paths leak timing, power, or EM side channels.',
   learnSections: [
     { id: 'constant-time-pqc', label: 'Constant-Time PQC Pitfalls' },
     { id: 'fo-implicit-rejection', label: 'FO Transform & Implicit Rejection' },
@@ -19,7 +19,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'timing-leak-lab',
-    text: 'Inspect vulnerable vs. constant-time ML-KEM and ML-DSA code patterns in the Timing Leak Inspector to see how division timing, rejection-sampling branches, and early-exit memcmp expose secret keys.',
+    text: 'Inspect vulnerable vs. constant-time ML-KEM and ML-DSA code patterns in the Timing Leak Inspector to see how division timing, secret-dependent branches, and early-exit memcmp expose secret keys.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.PqcImplementationSecurityModule })),

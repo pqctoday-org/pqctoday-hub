@@ -53,7 +53,9 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
         const hSession = hsm.hSessionRef.current
         const keys = [0, 1, 2].map(() => hsm_generateMLDSAKeyPair(M, hSession, 65, false))
         setPartyAuthKeys(keys)
-        hsm.addStepLog('Generated 3× ML-DSA-65 party auth keys + completed 3-round FROST DKG')
+        hsm.addStepLog(
+          'Generated 3× ML-DSA-65 demonstration party keys + completed 3-round FROST DKG'
+        )
       }
     } catch (e) {
       setErrMsg(e instanceof Error ? e.message : 'DKG failed')
@@ -99,7 +101,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
         setHsmAuthResults(authChecks)
         hsm.addStepLog(
           res.success
-            ? `FROST 2-of-3 succeeded (${res.approvingCount}/3 approved) + HSM ML-DSA-65 auth verified`
+            ? `FROST 2-of-3 succeeded (${res.approvingCount}/3 approved); ML-DSA-65 demonstration signatures checked (they do not gate signing)`
             : `FROST blocked (${res.approvingCount}/3 approved < threshold 2)`
         )
       }
@@ -128,7 +130,8 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
       <ScopeTransparencyBanner
         realOps={[
           'Real 3-round Pedersen DKG and 2-of-3 RFC 9591 FROST (secp256k1_FROST) in page JavaScript via @noble/curves',
-          'Real SoftHSMv3 ML-DSA-65 signing & verification of each approving party’s Round 1 commitment',
+          'Real SoftHSMv3 ML-DSA-65 demonstration signature over each approving party’s Round 1 hiding commitment; it does not gate signing',
+          'The DKG is an addition: RFC 9591 leaves key generation out of scope (its appendix describes a trusted dealer)',
         ]}
         simulatedOps={[
           'Separate MPC party trust domains (executed in one browser session rather than isolated hosts)',
@@ -269,10 +272,10 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
               </text>
             </svg>
             <p className="text-xs text-muted-foreground">
-              Even when code executes inside the physical enclosure, check whether the custom
-              extension is an <strong>Excluded Component</strong> (FIPS 140-3 IG 2.3.D) excluded
-              from the standard's requirements but still inside the boundary, and how
-              Software/Firmware Loading (IG 10.3.F) is authorized.
+              Even when code executes inside the physical enclosure, check that the module&rsquo;s
+              certificate covers the custom extension: code loaded after validation must itself be
+              validated before loading (FIPS 140-3 IG 10.3.F). The Excluded Component rule (IG
+              2.3.D) does not fit code that holds a key share and decides whether to sign.
             </p>
           </div>
         )}

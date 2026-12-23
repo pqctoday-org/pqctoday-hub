@@ -4,7 +4,7 @@ PQC migration does not end when the certificates are swapped. The Security Opera
 
 ### Why SOC Implementation for PQC matters now
 
-There are five things a quantum-aware SOC watches for: a hybrid connection being forced back to classical crypto (a downgrade attack), systems drifting back to old algorithms after migration, suspicious activity around new post-quantum certificates, forged digital signatures (Trust Now, Forge Later), and adversaries quietly harvesting long-lived encrypted data to decrypt once a quantum computer exists (Harvest Now, Decrypt Later). None of it works without one prerequisite: a live, machine-readable registry that records what cryptography each system is supposed to be using. If that registry is a quarterly spreadsheet emailed around, every detection rule falls apart.
+There are five things a quantum-aware SOC watches for: a hybrid connection being forced back to classical crypto (a downgrade attack), systems drifting back to old algorithms after migration, suspicious activity around new post-quantum certificates, forged digital signatures (Trust Now, Forge Later), and theft of stored long-lived data that could be decrypted once a quantum computer exists (Harvest Now, Decrypt Later). Traffic that someone silently records cannot be detected at all; moving to new cryptography is the defence. None of it works without one prerequisite: a live, machine-readable registry that records what cryptography each system is supposed to be using. If that registry is a quarterly spreadsheet emailed around, every detection rule falls apart.
 
 ### What to remember from SOC Implementation for PQC
 

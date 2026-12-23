@@ -4,7 +4,7 @@
  *
  * Follow one artifact from build to verification. At the signature stage, pick an algorithm
  * and see which documents in the status map say something about it, ecosystem by ecosystem;
- * at the verification stage, mark the checks your verifier performs against the three the SLSA
+ * at the verification stage, mark the checks your verifier performs against those the SLSA
  * page lists. Every line is a sourced sentence; the step adds no rating and no timeline.
  */
 import { useState } from 'react'
@@ -87,7 +87,8 @@ export const ProvenanceChainCheck = () => {
           {s.id === 'verification' ? (
             <div className="space-y-3" aria-live="polite">
               <p className="text-sm text-muted-foreground">
-                Mark the checks your verifier performs. The page lists these three steps.
+                Mark the checks your verifier performs. The page lists three of these in its summary
+                and two more in its Step 1.
               </p>
               <div className="flex flex-col gap-1.5" role="group" aria-label="Verification checks">
                 {VERIFICATION_CHECKS.map((c) => (
@@ -107,7 +108,7 @@ export const ProvenanceChainCheck = () => {
                 Your verifier performs {performed.length} of {VERIFICATION_CHECKS.length} of the
                 listed checks.
                 {missing.length > 0
-                  ? ` Not performed: ${missing.map((m) => m.label.toLowerCase()).join('; ')}.`
+                  ? ` Not performed: ${missing.map((m) => m.label.charAt(0).toLowerCase() + m.label.slice(1)).join('; ')}.`
                   : ''}
               </p>
             </div>

@@ -17,7 +17,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'team-sizing',
-    text: 'Enter your estate size in the Team Sizing Calculator: the 1-FTE-per-500-instances heuristic turns it into a programme FTE estimate, then step 2 assigns a crypto champion per platform team.',
+    text: 'Enter your estate size in the Team Sizing Calculator: one delivery FTE per 500 instances, plus coordination roles this site adds, gives a programme FTE estimate, then step 2 assigns a crypto champion per platform team.',
   },
   // reduced 5-tab set (no Tools & Products) — this module is staffing/process
   // methodology (FTE sizing, Crypto Champion roster), not a product category;

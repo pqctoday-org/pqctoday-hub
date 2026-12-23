@@ -76,7 +76,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
       badge: 'Policy',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'The policy (CERT_MANAGER_MLDSA_POLICY) checks AdmissionReview inputs for cert-manager.io/v1 Certificate resources and fires a violation unless valid_mldsa_profile holds: (a) spec.privateKey.algorithm == "MLDSA" and size is 44, 65, 87, or omitted/0 (which uses the pinned snapshot’s ML-DSA-44 default), and (b) spec.signatureAlgorithm is absent or empty (explicit signatureAlgorithm values are rejected). Note that this targets an unreleased cert-manager snapshot with MLDSAPrivateKeys=true enabled on both controller and webhook — released v1.21.3 cannot issue it, and a policy pass does not prove certificate issuance without testing the real issuer, Secret, and renewal.',
+        'The policy (CERT_MANAGER_MLDSA_POLICY) checks AdmissionReview inputs for cert-manager.io/v1 Certificate resources and fires a violation unless valid_mldsa_profile holds: (a) spec.privateKey.algorithm == "MLDSA" and size is 44, 65, 87, or omitted/0 (which uses the pinned snapshot’s ML-DSA-44 default), and (b) spec.signatureAlgorithm is absent or empty (explicit signatureAlgorithm values are rejected). Note that this targets a pre-release cert-manager snapshot with MLDSAPrivateKeys=true enabled on both controller and webhook — released v1.21.3 cannot issue it (1.22.0 added ML-DSA as an alpha feature, not tested here), and a policy pass does not prove certificate issuance without testing the real issuer, Secret, and renewal.',
       config: { step: 3 },
     },
     {

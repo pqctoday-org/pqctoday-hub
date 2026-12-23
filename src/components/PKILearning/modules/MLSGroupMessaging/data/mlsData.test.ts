@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { MLS_CIPHERSUITES, MLS_LIBRARY_REFS } from './mlsData'
+import { CRYPTO_ROUTING, MLS_CIPHERSUITES, MLS_LIBRARY_REFS } from './mlsData'
 import { content } from '../content'
 
 // Cipher-suite names registered by draft-ietf-mls-pq-ciphersuites-08, section 3.1 (the same eleven names as -07).
@@ -73,5 +73,15 @@ describe('MLS draft revisions', () => {
     const ids = content.standards.map((s) => s.id)
     expect(ids).toContain('draft-ietf-mls-pq-ciphersuites-08')
     expect(ids).toContain('draft-ietf-mls-extensions-11')
+  })
+})
+
+describe('MLS provider routing', () => {
+  it('shows ML-KEM for X-Wing in the token and only the unsupported curves in software', () => {
+    const xwing = CRYPTO_ROUTING.find((r) => r.op.includes('X-Wing'))
+    expect(xwing?.hsmResident).toBe(true)
+    expect(xwing?.pkcs11Mechanism).toContain('CKM_ML_KEM_')
+    const software = CRYPTO_ROUTING.filter((r) => !r.hsmResident)
+    expect(software.map((r) => r.op)).toEqual(['HPKE (P-384, P-521, X448)'])
   })
 })

@@ -14,11 +14,11 @@ const PARTS: WorkshopPart[] = [
     id: 'longevity-calculator',
     title: 'Step 1: Signature Longevity Calculator',
     description:
-      'Set how long a signature must remain evaluable and see which degradation stages fall inside that window — and when every signature already in the archive must be re-timestamped.',
+      'Set how long a signature must remain evaluable and see which degradation stages fall inside that window, then practise choosing a renewal year in a sample archive.',
     icon: Clock,
     frame: {
       shows:
-        'For the retention period you set, which long-term validation stages fall inside the window of an assumed RSA-2048 or ECDSA P-256 signature, and whether the renewal year you choose meets the sample archive deadlines.',
+        'For the retention period you set, which long-term validation stages fall inside the window of an assumed RSA-3072 or ECDSA P-256 signature, and whether the renewal year you choose meets the sample archive deadlines.',
       limits:
         'The algorithm, policy cutoff and stage windows are the module’s illustrative assumptions, not dates for your algorithm or certificates, and the archive dates belong to a fictional example. A retention period does not show that a signature stays valid, so the result is arithmetic over assumptions, not a policy determination.',
       withYourTools:
@@ -29,7 +29,7 @@ const PARTS: WorkshopPart[] = [
     id: 'supersession-explorer',
     title: 'Step 2: Standards Supersession Explorer',
     description:
-      'The same ETSI standard before and after post-quantum algorithms existed — crypto agility argued from primary documents rather than principle.',
+      'The same ETSI standard before and after it added post-quantum algorithms — crypto agility argued from primary documents rather than principle.',
     icon: GitCompareArrows,
     frame: {
       shows:
@@ -44,7 +44,7 @@ const PARTS: WorkshopPart[] = [
     id: 'hybrid-suite-picker',
     title: 'Step 3: Hybrid Suite Picker',
     description:
-      'The hybrid combinations ETSI recommends (TS 119 312 V2.1.1 Table 3.3), and why the PQC partner is determined by the strength of the classical component.',
+      'The hybrid combinations ETSI recommends (TS 119 312 V2.2.1 Table 3.3), and why the PQC partner depends on the classical component and the use case.',
     icon: KeyRound,
     frame: {
       shows:

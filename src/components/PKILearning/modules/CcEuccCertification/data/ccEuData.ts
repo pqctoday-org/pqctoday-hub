@@ -683,7 +683,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
           {
             id: 'hybrid',
             label:
-              'ML-DSA is an agreed mechanism, preferably ML-DSA-87 or ML-DSA-65, and lattice-based schemes should be combined with a classical mechanism rather than used standalone',
+              'ML-DSA is an agreed mechanism, preferably ML-DSA-87 or ML-DSA-65, and it should be combined with a classical signature rather than used standalone',
             correct: true,
             feedback:
               'Right. ACM v3 lists ML-DSA as recommended and recommends the highest standardised parameter set (ML-DSA-87 or -65, Note 57). Its Note 52 says these novel primitives “shouldn’t be used in a standalone way” — hybridise, for example by concatenating signatures that must all verify.',
@@ -753,7 +753,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'The holder submits an impact analysis report; the CB classifies the change. Adding a signature service changes the claimed SFRs, which is typically major → re-evaluation reusing prior results, then a new certificate',
             correct: true,
             feedback:
-              'Right. Under Annex IV (as amended by 2025/2462) the CB decides minor vs major. CCDB-015 lists “changes to the set of claimed functional requirements” as a typical major change. Only a minor change keeps the certificate — with a maintenance report and no new certificate.',
+              'Right. Under Annex IV (as amended by 2025/2462) the CB decides minor vs major. CCDB-015 lists “changes to the set of claimed functional requirements” as a typical major change. Only a minor change keeps the certificate — with a maintenance report and no new certificate. ENISA’s change-scenarios guideline (v1, October 2025) classes adding post-quantum support as major.',
           },
           {
             id: 'minor-new-cert',
@@ -926,7 +926,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
             label: 'ML-DSA-44 standalone, because it is the smallest',
             correct: false,
             feedback:
-              'ACM v3 recommends ML-DSA-87 or -65 and says lattice schemes should not be used standalone.',
+              'ACM v3 recommends ML-DSA-87 or -65 and says ML-DSA should not be used standalone.',
           },
           {
             id: 'rsa',
@@ -984,8 +984,12 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'Series members are declared and evaluated before the certificate is issued (the reference TOE plus the other declared products). For a certified product that is changed, Annex IV.3 of Regulation (EU) 2024/482 requires an impact analysis report, and the certification body decides what follows.',
           },
         ],
-        link: 'Change: product series (CIR 2025/2462) + impact analysis; the CB decides whether a new PQC implementation is minor or major',
-        sourceIds: ['CIR-EU-2025-2462-EUCC-Amendment', 'ENISA-EUCC-Product-Series-Methodology'],
+        link: 'Change: product series (CIR 2025/2462) + impact analysis; the CB decides minor or major. ENISA guidance (October 2025) classes adding post-quantum support as major',
+        sourceIds: [
+          'CIR-EU-2025-2462-EUCC-Amendment',
+          'ENISA-EUCC-Product-Series-Methodology',
+          'ENISA-EUCC-Assurance-Continuity-Change-Scenarios',
+        ],
       },
     ],
   },

@@ -4,6 +4,9 @@ import { CheckCircle2, LifeBuoy, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   evaluateW10Plan,
+  w10SupportsDelay,
+  W10_DELAY_LABELS,
+  W10_MECHANISM_LABELS,
   type HolderProfileId,
   type RecoveryMechanismId,
   type W10PlanConfig,
@@ -27,13 +30,7 @@ const HOLDERS: { id: HolderProfileId; label: string; summary: string }[] = [
   },
 ]
 
-const MECHANISMS: { id: RecoveryMechanismId; label: string }[] = [
-  { id: 'slip39-shares', label: 'SLIP-0039 Shamir Shares' },
-  { id: 'hsm-quorum-backup', label: 'HSM M-of-N Backup Cards (Vendor Pattern)' },
-  { id: 'vendor-recovery-kit', label: 'Client-Held MPC Recovery Kit (Vendor Pattern)' },
-  { id: 'miniscript-timelock', label: 'Bitcoin Timelock + Miniscript (BIP-65/68/379)' },
-  { id: 'smart-account-guardians', label: 'Smart-Account Guardians + Delay (Safe/ERC-4337)' },
-]
+const MECHANISMS = Object.keys(W10_MECHANISM_LABELS) as RecoveryMechanismId[]
 
 export const RecoveryInheritanceWorkshop: React.FC = () => {
   const [config, setConfig] = useState<W10PlanConfig>({
@@ -46,6 +43,8 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
   })
 
   const evaluation = evaluateW10Plan(config)
+  const canDelay = w10SupportsDelay(config.mechanism)
+  const shownDelay = canDelay ? config.delayWindow : 'none'
 
   return (
     <div className="space-y-6">
@@ -70,14 +69,15 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-          {MECHANISMS.map((m) => (
+          {MECHANISMS.map((id) => (
             <Button
-              key={m.id}
-              variant={config.mechanism === m.id ? 'default' : 'outline'}
-              onClick={() => setConfig((prev) => ({ ...prev, mechanism: m.id }))}
+              key={id}
+              variant={config.mechanism === id ? 'default' : 'outline'}
+              onClick={() => setConfig((prev) => ({ ...prev, mechanism: id }))}
               className="h-auto py-2 px-3 text-xs justify-start text-left whitespace-normal"
             >
-              {m.label}
+              {/* eslint-disable-next-line security/detect-object-injection */}
+              {W10_MECHANISM_LABELS[id]}
             </Button>
           ))}
         </div>
@@ -92,17 +92,20 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
                 <Button
                   key={d}
                   size="sm"
-                  variant={config.delayWindow === d ? 'default' : 'outline'}
+                  variant={shownDelay === d ? 'default' : 'outline'}
+                  disabled={!canDelay && d !== 'none'}
                   onClick={() => setConfig((prev) => ({ ...prev, delayWindow: d }))}
                 >
-                  {d === 'none'
-                    ? 'No delay'
-                    : d === '7-days'
-                      ? '7-day delay + veto'
-                      : '90+ day timelock'}
+                  {/* eslint-disable-next-line security/detect-object-injection */}
+                  {W10_DELAY_LABELS[d]}
                 </Button>
               ))}
             </div>
+            {canDelay ? null : (
+              <p className="text-muted-foreground">
+                Shares, backup cards and recovery kits have no built-in delay or veto.
+              </p>
+            )}
           </div>
 
           <div className="border-t border-border pt-3 space-y-2">

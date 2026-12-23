@@ -644,7 +644,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     developer:
       'Compare RSA, ECDSA, Ed25519, ML-DSA-44 and SLH-DSA signature sizes against DNS response limits in Step 1, then walk the root, TLD and domain validation chain to see where algorithm 18 sits today.',
     architect:
-      "The PQ Validation Chain Walkthrough and the Deployment Roadmap Tracker set Cloudflare's resolver-side pilot against the DNS root's separate rollover estimate: the dependencies a signed-zone plan waits on.",
+      "The PQ Validation Chain Walkthrough and the Deployment Roadmap Tracker set Cloudflare's resolver-side pilot against the DNS root's separate rollover plans: the dependencies a signed-zone plan waits on.",
     ops: 'Check DNS UDP fragmentation, EDNS0 buffer sizes, and TCP fallback impact under ML-DSA-44 and SLH-DSA before planning authoritative zone-signing and resolver rollouts.',
   },
   '/learn/data-asset-sensitivity': {
@@ -658,7 +658,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/database-encryption-pqc': {
     developer:
-      'Map the encryption layers of a database in Step 1, step through the TDE migration from AES-256 to an ML-KEM-wrapped key hierarchy, and check queryable encryption schemes against PQC compatibility in Step 4.',
+      'Map the encryption layers of a database in Step 1, step through a TDE protector change that keeps AES-256 data encryption, and check queryable encryption schemes against PQC compatibility in Step 4.',
     architect:
       'The BYOK Architecture Designer in Step 3 places key ownership with an external PQC KMS; the readiness assessment in Step 5 covers the fleet.',
     researcher:
@@ -800,7 +800,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/mls-group-messaging': {
     developer:
-      'TreeKEM, HPKE and a PKCS#11-backed OpenMLS provider: the workshop tool runs the ML-DSA-65 credential signing, the ML-KEM-768 HPKE node update and the AES-128-GCM message encryption, then adds members to the ratchet tree.',
+      'TreeKEM, HPKE and a PKCS#11-backed OpenMLS provider: the workshop tool runs the ML-DSA-65 credential signing, the ML-KEM-768 node update step and the AES-128-GCM message encryption, then adds members to the ratchet tree.',
     architect:
       "Group key agreement that scales to thousands while signature keys stay in the HSM: the tool's Add, Remove and Update on the ratchet tree show how many nodes re-key per change.",
     researcher:
@@ -924,7 +924,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     architect:
       "The Quantum Threat Timeline models HNDL risk per pipeline asset under different CRQC arrival years; the Policy-as-Code Enforcer is where the architecture's algorithm decisions become enforceable.",
     researcher:
-      'The four-panel Crypto Posture Monitor (Prometheus metrics, SIEM queries, capacity) shows what a measured pipeline posture looks like; the signing-tool comparison records current PQC readiness.',
+      'The four-panel Crypto Posture Monitor (Prometheus metrics, SIEM queries, capacity) shows, with illustrative figures, what a pipeline posture view can and cannot tell you; the signing-tool comparison records current PQC readiness.',
     ops: 'The Crypto Posture Monitor and the container-signing migration are the operational pieces; the pipeline inventory in Step 1 finds the defaults nobody chose deliberately.',
   },
   '/learn/pqc-grc': {
@@ -980,11 +980,11 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/secrets-management-pqc': {
     developer:
-      'Classify secret types by HNDL exposure, simulate Vault transit operations with PQC algorithms, and integrate PQC-safe secrets into Kubernetes, GitHub Actions and Terraform in the Pipeline Integration Lab.',
+      'Classify secret types by HNDL exposure, compare Vault transit operations with an application-side ML-KEM envelope, and integrate PQC-safe secrets into Kubernetes, GitHub Actions and Terraform in the Pipeline Integration Lab.',
     architect:
       'The Rotation Policy Designer with automated TTL recommendations and the cloud provider comparison across AWS, Azure, GCP and Vault are the design decisions; a five-year rotation policy needs a plan now.',
     researcher:
-      'The provider comparison records current PQC readiness of the secrets managers, and the Vault transit simulator shows the operations with PQC algorithms.',
+      'The provider comparison records current PQC readiness of the secrets managers, and the Vault transit simulator compares the operations and their post-quantum sizes.',
     ops: 'The rotation policy designer and the pipeline integration steps are the operational changes; the classification step says which secrets go first.',
   },
   '/learn/secure-boot-pqc': {
@@ -998,11 +998,11 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/skills-team-structure': {
     executive:
-      'Convert the estate size into an FTE estimate with the 1-FTE-per-500-instances heuristic, then build the Crypto Champion roster: who does the migration, by when.',
+      'Convert the estate size into an FTE estimate (one delivery FTE per 500 instances, plus coordination roles this site adds), then build the Crypto Champion roster: who does the migration.',
     grc: "The Team Sizing Calculator and the champion roster with each champion's four readiness commitments are the staffing evidence behind the program's training and ownership controls.",
   },
   '/learn/soc-implementation-pqc': {
-    grc: 'The five detection use cases (hybrid downgrade, crypto drift, certificate-lifecycle anomalies, signature integrity, HNDL indicators) and the coverage planner are the monitoring controls to evidence; the readiness score across nine criteria is the gap.',
+    grc: 'The five detection use cases (hybrid downgrade, crypto drift, certificate-lifecycle anomalies, signature integrity, theft of long-lived data) and the coverage planner are the monitoring controls to evidence; the readiness score across nine criteria is the gap.',
     architect:
       "The posture registry the detections depend on and the phased SOC implementation plan are the design work; the coverage planner sets each capability's target state.",
     ops: 'Plan coverage across the five detection use cases and score SOC readiness across nine criteria: a SOC that cannot detect hybrid downgrade misses a PQC incident even after a perfect migration.',
@@ -1048,8 +1048,8 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     developer:
       'The longevity calculator sets how long a signature must remain evaluable; the ETSI TS 119 312 hybrid combinations step lists the algorithm pairings to implement.',
     architect:
-      'Timestamping, proof of existence, long-term validation and re-timestamping are the mechanisms; the standards supersession explorer shows the same ETSI standard before and after PQC.',
-    ops: 'The longevity calculator and the re-timestamping mechanism define the maintenance a long-lived signature archive needs; the ETSI hybrid table says which combinations conform.',
+      'Timestamping, proof of existence, long-term validation and re-timestamping are the mechanisms; the standards supersession explorer shows the same ETSI standard before and after it added post-quantum algorithms.',
+    ops: 'The longevity calculator and the re-timestamping mechanism define the maintenance a long-lived signature archive needs; the ETSI hybrid table lists the combinations ETSI recommends.',
   },
   '/learn/vpn-pqc': {
     developer:

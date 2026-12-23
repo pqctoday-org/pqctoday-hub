@@ -10,7 +10,7 @@ None of today’s custody architectures is quantum-safe on its own. Classical th
 
 ## What to remember from Custody PQC Migration
 
-Separate your custody stack into three clocks: **platform-controlled** (channels, share backups, approval signatures — fix harvest-now-decrypt-later risks today with hybrid ML-KEM and move control-plane signing to ML-DSA), **account-controlled** (smart accounts can test hybrid PQ verification while watching residual classical keys), and **chain-controlled** (track protocol proposals without betting on unfinalised dates).
+Separate your custody stack into three clocks: **platform-controlled** (channels, share backups, approval signatures — fix harvest-now-decrypt-later risks today with hybrid ML-KEM and move control-plane signing to ML-DSA; a new wrapper does not protect a backup someone has already copied, so replace those keys), **account-controlled** (smart accounts can test hybrid PQ verification while watching residual classical keys), and **chain-controlled** (track protocol proposals without betting on unfinalised dates).
 
 ## How Custody PQC Migration is changing in practice
 

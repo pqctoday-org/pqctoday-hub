@@ -126,8 +126,9 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             <h3 className="type-block-title">Client-to-Edge Leg</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               CloudFront, AWS ALB, Google Cloud Load Balancing, and Azure Front Door terminate
-              browser and API traffic at the edge. Enabling a hybrid TLS 1.3 policy protects only
-              this outer hop.
+              browser and API traffic at the edge. Some turn hybrid key exchange on by default and
+              some need a policy change (for example, an ALB listener created with the AWS CLI or
+              IaC). Either way, it protects only this outer hop.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
@@ -135,7 +136,9 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             <p className="text-xs text-muted-foreground leading-relaxed">
               CDN-to-origin pools, API gateways, and cross-region service meshes (Envoy/Istio) are
               configured independently. An external scanner showing{' '}
-              <code className="text-xs">0x11EC</code> at the CDN does not verify the origin leg.
+              <code className="text-xs">0x11EC</code> at the CDN does not verify the origin leg. As
+              of December 2026 CloudFront cannot use hybrid key exchange to origins, and Google load
+              balancers offer it on client connections only, so record those legs as gaps.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
@@ -186,7 +189,9 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
               (TLS group negotiation is a client setting verified via CloudTrail{' '}
               <code className="text-xs">tlsDetails.keyExchange</code>). AWS CloudHSM documents
               ML-DSA (FIPS mode on <code className="text-xs">hsm2m.medium</code> clusters from 1
-              September 2026) but documents no ML-KEM command.
+              September 2026) but documents no ML-KEM command. “Available in FIPS mode” is AWS’s
+              wording: the Security Policy for CMVP certificate #4703 lists ML-DSA as non-approved,
+              so do not cite that certificate as FIPS validation of ML-DSA.
             </p>
           </div>
 
@@ -210,9 +215,11 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             <p className="text-xs text-muted-foreground leading-relaxed">
               Azure Key Vault and Managed HSM BYOK transfer keys wrapped with{' '}
               <code className="text-xs">CKM_RSA_AES_KEY_WRAP</code> under an RSA-HSM key exchange
-              key (2048, 3072, or 4096 bits), with no documented KMIP endpoint. Across all three
-              clouds, verify active FIPS 140-3 CMVP certificates: NIST moved FIPS 140-2 validations
-              to Historical status in September 2026.
+              key (2048, 3072, or 4096 bits), with no documented KMIP endpoint. As of December 2026,
+              Microsoft’s key-type pages for both list RSA, EC and symmetric keys, but no ML-KEM,
+              ML-DSA or SLH-DSA. Across all three clouds, verify active FIPS 140-3 CMVP
+              certificates: NIST moved FIPS 140-2 validations to Historical status in September
+              2026.
             </p>
           </div>
         </div>

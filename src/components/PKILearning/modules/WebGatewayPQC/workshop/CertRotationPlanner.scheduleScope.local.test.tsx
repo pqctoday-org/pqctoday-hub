@@ -68,9 +68,16 @@ describe('one illustrative certificate rollout schedule', () => {
     select('Certs per node', '1,000 certs')
     expect(screen.getByText('10,000')).toBeInTheDocument()
     expect(screen.getByText('112')).toBeInTheDocument() // ceil(10000/90).
-    select('Validity period', '1 year')
+    select('Validity period', '1 year (private CA only)')
     expect(screen.getByText('28')).toBeInTheDocument() // ceil(10000/365).
     expect(screen.getByText('90d')).toBeInTheDocument()
     expect(screen.getByText(/104 total planned days/)).toBeInTheDocument()
+  })
+  it('offers public certificate lifetimes and marks the longer ones as private CA only', () => {
+    render(<CertRotationPlanner />)
+    fireEvent.click(screen.getByRole('button', { name: 'Validity period' }))
+    for (const name of ['47 days', '100 days', '200 days', '2 years (private CA only)'])
+      expect(screen.getByRole('option', { name })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: '1 year' })).not.toBeInTheDocument()
   })
 })

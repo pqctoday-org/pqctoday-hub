@@ -5,7 +5,13 @@
  */
 
 export type ClaimMaturity =
-  'standard' | 'draft' | 'research' | 'vendor-shipped' | 'vendor-announced' | 'prototype'
+  | 'standard'
+  | 'published'
+  | 'draft'
+  | 'research'
+  | 'vendor-shipped'
+  | 'vendor-announced'
+  | 'prototype'
 
 export type Lm045Overlap = 'LINK' | 'DELTA' | 'NEW'
 
@@ -55,7 +61,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'RFC-9591-The-Flexible-Round-Optimized-Schnorr-Threshold-FROS',
     edition: 'IRTF RFC 9591 (CFRG Informational, June 2024)',
     locator: '§1 Introduction & Ciphersuites',
-    maturity: 'research',
+    maturity: 'published',
     lm045Overlap: 'DELTA',
   },
   'DA-6.3a': {
@@ -470,10 +476,10 @@ export const SOURCE_CLAIMS = {
   },
   'DA-12.1': {
     id: 'DA-12.1',
-    text: 'SLIP-0039 replaces BIP-39 mnemonics with byte-wise GF(256) Shamir secret sharing, a four-round PBKDF2-HMAC-SHA256 Feistel passphrase layer, an interpolated 4 B digest, and an RS1024 checksum.',
+    text: 'SLIP-0039 replaces BIP-39 mnemonics with byte-wise GF(256) Shamir secret sharing, a four-round PBKDF2-HMAC-SHA256 Feistel passphrase layer, an interpolated 4 B digest, and an RS1024 checksum. The digest lets someone with t−1 shares test guesses at the secret, so SLIP-39 requires a secret of at least 128 bits.',
     sourceId: 'SLIP-0039',
     edition: 'SatoshiLabs SLIP-0039 (Final, 2017-12-18)',
-    locator: 'Specification: Secret Sharing, Feistel & RS1024',
+    locator: 'Specification: Secret Sharing, Feistel & RS1024; Design Rationale: Digest',
     maturity: 'standard',
     lm045Overlap: 'NEW',
   },
@@ -685,7 +691,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-15.6a': {
     id: 'DA-15.6a',
-    text: 'ZKNOX ETHDILITHIUM provides experimental Solidity on-chain verifiers for FIPS 204 ML-DSA and an EVM-optimized variant as unaudited prototypes with multi-million-gas execution costs.',
+    text: 'ZKNOX ETHDILITHIUM provides experimental Solidity on-chain verifiers for FIPS 204 ML-DSA and an EVM-optimized variant as unaudited prototypes, with verification costs from about 0.85 to 8.1 million gas depending on the variant and branch.',
     sourceId: 'ZKNoxHQ-ETHDILITHIUM',
     edition: 'ZKNoxHQ/ETHDILITHIUM Prototype Repository',
     locator: 'Solidity Verifier & Gas Notes',
@@ -732,10 +738,10 @@ export const SOURCE_CLAIMS = {
   },
   'DA-15.11': {
     id: 'DA-15.11',
-    text: 'EIP-7851 (Draft) proposes allowing EIP-7702 delegated accounts to update delegation via contract code and permanently revoke the residual secp256k1 key.',
+    text: 'EIP-7851 (Draft) proposes letting EIP-7702 delegated accounts update their delegation from contract code and permanently disable the old secp256k1 key for transactions and delegation changes. Contracts that check its signatures themselves, such as token permit functions, would still accept them.',
     sourceId: 'Ethereum-EIP7851',
     edition: 'Ethereum EIP-7851 (Draft, 2024-12-27)',
-    locator: 'Abstract & Key Revocation',
+    locator: 'Abstract & Security Considerations',
     maturity: 'draft',
     lm045Overlap: 'NEW',
   },
@@ -797,7 +803,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-11.4': {
     id: 'DA-11.4',
-    text: 'MAS’s 2024 quantum advisory urges financial institutions to inventory cryptographic assets, assess HNDL exposure, and engage vendors on PQC roadmaps.',
+    text: 'MAS’s 2024 quantum advisory urges financial institutions to keep an inventory of cryptographic assets, identify the critical ones to migrate first, and work with IT vendors on quantum-resistant solutions.',
     sourceId: 'SG-MAS-Quantum-Advisory-2024',
     edition: 'MAS Advisory (2024-02-20)',
     locator: 'Recommended Actions for Financial Institutions',
@@ -806,7 +812,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-11.5': {
     id: 'DA-11.5',
-    text: 'HKMA’s Fintech 2030 Blueprint (February 2026) sets out quantum-preparedness expectations for Hong Kong financial institutions.',
+    text: 'HKMA’s Fintech 2030 Blueprint (February 2026) says the HKMA plans a Quantum Preparedness Index to assess how mature the banking sector is in adopting PQC.',
     sourceId: 'HKMA-FINTECH-BLUEPRINT-2026',
     edition: 'HKMA Fintech Promotion Blueprint (2026-02-03)',
     locator: 'Quantum Preparedness Pillar',
@@ -824,10 +830,10 @@ export const SOURCE_CLAIMS = {
   },
   'DA-11.7': {
     id: 'DA-11.7',
-    text: 'ASC X9’s 2025 readiness assessment identifies financial-sector PQC migration gaps across HSMs, payments, and key management.',
+    text: 'ASC X9’s 2025 readiness assessment gives financial firms guidance on identifying, prioritising and managing quantum risk and on planning their migration to PQC.',
     sourceId: 'ASC-X9-PQC-Readiness-2025',
     edition: 'ASC X9 Readiness Assessment (2025-08-05)',
-    locator: 'Financial Sector Readiness Findings',
+    locator: 'Scope of the needs assessment',
     maturity: 'standard',
     lm045Overlap: 'NEW',
   },
@@ -902,7 +908,7 @@ export const SOURCE_CLAIMS = {
     id: 'DA-19.10b',
     text: 'The Wathiqa profile (individual Internet-Draft) extends RFC 4998 Evidence Records with algorithm agility for post-quantum long-term verification; re-signing after classical algorithms become forgeable does not restore history.',
     sourceId: 'Post-Quantum-Evidence-Records-with-Algorithm-Agility-Wathiqa',
-    edition: 'Wathiqa Profile Draft (2026-09-06)',
+    edition: 'draft-alhemeiri-wathiqa-pqc-ers-02 (2026-10-29)',
     locator: 'Algorithm-Agile Evidence Renewal',
     maturity: 'draft',
     lm045Overlap: 'NEW',

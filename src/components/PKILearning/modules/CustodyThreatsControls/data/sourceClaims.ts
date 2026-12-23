@@ -84,7 +84,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-2.2b': {
     id: 'DA-2.2b',
-    text: 'NCC Group’s analysis reports that the signed transaction executed with operation: 1 (delegatecall), pointing the Safe proxy implementation slot at attacker-controlled contract code and enabling theft of all funds in the wallet.',
+    text: 'NCC Group’s analysis reports that the signed transaction executed with operation: 1 (delegatecall) on data that reads as an ordinary transfer() call, pointing the Safe proxy implementation slot at attacker-controlled contract code and enabling theft of all funds in the wallet.',
     sourceId: 'NCC-Group-Technical-Analysis-Bybit-SafeWallet-UI-Manipulatio',
     edition: 'NCC Group Technical Analysis (2025-03-10)',
     locator: 'The Exploit',
@@ -112,7 +112,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-2.4b': {
     id: 'DA-2.4b',
-    text: 'Chainalysis’s 9 April 2026 post (explicitly stating its account relays Drift’s post-mortem and had not yet been independently verified) reports that attackers spent months building relationships and used Solana durable nonces so Security Council members unknowingly pre-signed transactions handing over admin control.',
+    text: 'Chainalysis’s 9 April 2026 post (explicitly stating its account relays Drift’s post-mortem and had not yet been independently verified) reports that attackers spent months building relationships and used Solana durable nonces so Security Council members unknowingly pre-signed transactions handing over admin control; it also reports that on 26 March Drift had moved to a 2-of-5 Security Council multisig with zero timelock, removing the delay in which an attack could have been stopped.',
     sourceId: 'Drift-Protocol-Hack-How-Privileged-Access-Led-to-a-285M-Loss',
     edition: 'Chainalysis Drift Hack Post (2026-04-09)',
     locator: 'Summary & How the attack played out',
@@ -126,7 +126,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-2.4d': {
     id: 'DA-2.4d',
-    text: 'Drift’s 16 April 2026 relaunch framework requires all multisig signers to use dedicated signing devices and independently verify transaction content outside the primary signing interface before signing.',
+    text: 'Drift’s 16 April 2026 relaunch framework requires all multisig signers to use dedicated signing devices and independently verify transaction content outside the primary signing interface before signing; it also says timelocks will be enforced on all critical administrative actions and durable nonces disabled for all signers.',
     sourceId: 'Incident-Recovery-Update-April-16-2026-Drift-Updates',
     edition: 'Drift Incident Recovery Update (2026-04-16)',
     locator: 'Structured Security for Relaunch',
@@ -339,7 +339,7 @@ export const SOURCE_CLAIMS = {
     id: 'DA-8.2',
     text: 'An individual Internet-Draft (no working-group adoption or stream defined) specifies binding Falcon-1024 and ML-DSA-65 post-quantum credentials to x402 agentic payment authorization.',
     sourceId: 'Post-Quantum-Credential-Binding-for-x402-Agentic-Payment-Aut',
-    edition: 'Individual Internet-Draft (2026-06-04)',
+    edition: 'Individual Internet-Draft -01 (2026-11-17)',
     locator: 'Abstract',
   },
   'DA-8.6a': {
@@ -428,10 +428,10 @@ export const SOURCE_CLAIMS = {
   },
   'DA-13.1': {
     id: 'DA-13.1',
-    text: 'NIST FIPS 140-3 Implementation Guidance distinguishes the physical cryptographic module boundary (IG 1.A/1.B), Excluded Components inside the enclosure that must not compromise approved security (IG 2.3.D), the Approved Security Service Indicator (IG 2.4.A/C), and Software/Firmware Loading requiring prior validation (IG 10.3.F).',
+    text: 'NIST FIPS 140-3 Implementation Guidance covers Excluded Components, which stay inside the module boundary and must not compromise approved security (IG 2.3.D), the Approved Security Service Indicator (IG 2.4.C), and Software/Firmware Loading, where loaded code must be validated before loading to keep the module validated (IG 10.3.F).',
     sourceId: 'NIST-FIPS140-3-IG-PQC',
-    edition: 'NIST FIPS 140-3 IG (2026-08-19)',
-    locator: 'IG 1.A/1.B, 2.3.D, 2.4.A/C, 10.3.F',
+    edition: 'NIST FIPS 140-3 IG (2026-12-03)',
+    locator: 'IG 2.3.D, 2.4.C, 10.3.F',
   },
   'DA-13.2a': {
     id: 'DA-13.2a',
@@ -491,21 +491,21 @@ export const SOURCE_CLAIMS = {
   },
   'DA-13.3f': {
     id: 'DA-13.3f',
-    text: 'The Confidential Computing Consortium technical analysis (v1.3) frames hardware-based TEE threat models as explicitly excluding availability/DoS attacks, invasive physical hardware attacks, and certain side channels.',
+    text: 'The Confidential Computing Consortium technical analysis (v1.3) frames hardware-based TEE threat models as explicitly excluding availability/DoS attacks, sophisticated physical attacks that need long-term or invasive access, and upstream hardware supply-chain attacks.',
     sourceId: 'Confidential-Computing-Consortium-A-Technical-Analysis-of-Co',
     edition: 'CCC Technical Analysis v1.3',
     locator: '§5.2.2 Out-of-Scope (p. 12)',
   },
   'DA-13.3g': {
     id: 'DA-13.3g',
-    text: 'NIST IR 8320E (Initial Public Draft, May 2026) explains that attestation proves measured environment state and relies on relying-party verification of hardware vendor endorsements against security policies (not code correctness or liveness alone).',
+    text: 'NIST IR 8320E (Initial Public Draft, May 2026) explains that attestation proves measured environment state and relies on relying-party verification of hardware vendor endorsements against security policies.',
     sourceId: 'NIST IR 8320E',
     edition: 'NIST IR 8320E ipd (May 2026)',
-    locator: '§3 Stage 0 / Attestation (p. 15)',
+    locator: '§5 Stage 2: Relying Party Service Configuration (p. 8)',
   },
   'DA-13.5': {
     id: 'DA-13.5',
-    text: 'Google Cloud’s published reference architecture (5 April 2023) runs MPC signing workers inside Confidential Space TEEs with key-share wrapping rooted in Cloud KMS / Cloud HSM.',
+    text: 'Google Cloud’s published reference architecture (5 April 2023) runs the MPC signing application in a Confidential Space TEE, with co-signers issuing partial signatures from Cloud KMS / Cloud HSM.',
     sourceId: 'Google-Cloud-Multi-Party-Compute-Custody-Architecture-with-C',
     edition: 'Google Cloud Architecture Blog (2023-04-05)',
     locator: 'Reference Architecture Overview',

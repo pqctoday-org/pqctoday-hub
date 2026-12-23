@@ -1933,7 +1933,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
       'Restore the valid signature artifact and remediate the policy/primitive configuration to demonstrate operational competency.',
     transferQuestion: {
       prompt:
-        'What changes if a PQC Center of Excellence trains only central cryptographers, without equipping application developers and SREs to handle 3–5 KB PQC artifacts andMTU fragmentation?',
+        'What changes if a PQC Center of Excellence trains only central cryptographers, without equipping application developers and SREs to handle 3–5 KB PQC artifacts and MTU fragmentation?',
       changedAssumptionOutcome:
         'Central standards stall at the deployment phase because product and SRE teams lack the practical debugging skills to resolve buffer and handshake failures.',
     },

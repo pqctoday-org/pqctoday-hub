@@ -306,7 +306,7 @@ export const PatientPrivacyMapper: React.FC = () => {
       <div>
         <h3 className="type-section-title mb-2">Patient Privacy Mapper</h3>
         <p className="text-sm text-muted-foreground">
-          Select healthcare data categories to visualize true retention periods, privacy stigma
+          Select healthcare data categories to visualize sample planning lifetimes, privacy stigma
           amplifiers, and HNDL exposure windows. HIPAA&apos;s 6-year rule (45 CFR 164.316(b)(2))
           covers required compliance documentation, not patient records; medical-record retention
           comes mainly from state law and other rules and varies by record type. Confidentiality can
@@ -395,10 +395,10 @@ export const PatientPrivacyMapper: React.FC = () => {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Data captured today remains encrypted in adversary storage. When a Cryptographically
-            Relevant Quantum Computer (CRQC) arrives, all data still within its retention period can
-            be decrypted. The red zone shows the harvest window &mdash; data exposed to quantum
-            decryption.
+            Copies captured today that rely on RSA or elliptic-curve key establishment could be
+            decrypted once a Cryptographically Relevant Quantum Computer (CRQC) exists. They still
+            matter if the data must stay confidential beyond that year. The red zone shows the years
+            until the assumed CRQC arrives.
           </p>
 
           {/* CRQC slider */}
@@ -474,10 +474,10 @@ export const PatientPrivacyMapper: React.FC = () => {
                   <span className="font-bold text-status-error">
                     {aggregateStats.exposedCount} of {selectedProfiles.length} categories
                   </span>{' '}
-                  have retention periods exceeding the {yearsUntilCrqc}-year window until CRQC
-                  arrival. Data harvested today in these categories will still be within its
-                  retention period &mdash; and therefore decryptable &mdash; when quantum computers
-                  become available.
+                  have sample planning lifetimes longer than the {yearsUntilCrqc}-year window until
+                  CRQC arrival. Data in these categories captured today through RSA or
+                  elliptic-curve key establishment could be decrypted then, while it still needs to
+                  stay confidential.
                 </div>
               </div>
             </div>

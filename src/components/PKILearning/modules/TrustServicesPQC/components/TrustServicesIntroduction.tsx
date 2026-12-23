@@ -20,6 +20,7 @@ import {
   TIMESTAMP_FACTS,
   LTV_STAGES,
   ARCHIVAL_WARNING,
+  AGREED_MECHANISMS,
 } from '../data/trustServicesData'
 
 interface Props {
@@ -97,6 +98,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
           </p>
         </div>
         <p className="text-sm text-muted-foreground">{TIMESTAMP_FACTS.updateDue}</p>
+        <p className="text-sm text-muted-foreground">{AGREED_MECHANISMS}</p>
         <div className="flex flex-wrap gap-3 text-xs">
           <Link
             to="/library?ref=RFC-3161-Internet-X-509-Public-Key-Infrastructure-Time-Stamp"
@@ -110,6 +112,12 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
           >
             ETSI EN 319 422
           </Link>
+          <Link
+            to="/library?ref=ECCG-Agreed-Cryptographic-Mechanisms-version-3"
+            className="text-primary hover:underline"
+          >
+            ECCG Agreed Cryptographic Mechanisms 3.0
+          </Link>
         </div>
       </LearnSection>
 
@@ -120,17 +128,46 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
       >
         <p className="text-muted-foreground">
           A signature does not fail all at once. It degrades in stages, and each stage has a
-          different remedy that must be in place <em>before</em> the stage arrives. Keep the service
-          boundary clear: under eIDAS 2.0, the{' '}
-          <strong className="text-foreground">
-            qualified preservation or records archiving and retrieval service
-          </strong>{' '}
-          (maintaining AdES-LTA / Long-Term Archival evidence and archive timestamps) is the
-          business and trust service you operate or procure; the{' '}
+          different remedy that must be in place <em>before</em> the stage arrives. The year bands
+          below are illustrative: they show the order in which things tend to happen, not dates from
+          a standard. Keep the service boundary clear: under eIDAS, the{' '}
+          <strong className="text-foreground">qualified preservation service</strong> for qualified
+          signatures and seals (Articles 34 and 40) keeps them provable beyond the life of their
+          certificates and algorithms. Electronic archiving of data and documents is a separate
+          trust service (Article 45j). The{' '}
           <strong className="text-foreground">long-lived signed records</strong> themselves
           (notarial deeds, land registries, medical consent) are the protected assets, not a
           service.
         </p>
+        <p className="text-muted-foreground">
+          The European signature formats (called AdES) come in levels that build on each other. For
+          CAdES, the CMS format, ETSI EN 319 122-1 defines four:
+        </p>
+        <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
+          <li>
+            <strong className="text-foreground">B-B:</strong> the basic signature.
+          </li>
+          <li>
+            <strong className="text-foreground">B-T:</strong> adds a trusted time-stamp proving the
+            signature existed at a certain date and time.
+          </li>
+          <li>
+            <strong className="text-foreground">B-LT:</strong> adds the material needed to validate
+            it later, such as certificates and revocation data.
+          </li>
+          <li>
+            <strong className="text-foreground">B-LTA:</strong> adds time-stamps that protect that
+            material, so the signature can be validated long after it was made.
+          </li>
+        </ul>
+        <a
+          href="https://www.etsi.org/deliver/etsi_en/319100_319199/31912201/01.03.01_60/en_31912201v010301p.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block text-xs text-primary hover:underline"
+        >
+          ETSI EN 319 122-1 V1.3.1, clause 6.1
+        </a>
         <ol className="space-y-3">
           {LTV_STAGES.map((s, i) => (
             <li key={s.id} className="p-4 rounded-lg bg-muted/50 border border-border">
@@ -171,8 +208,8 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
       >
         <p className="text-muted-foreground">
           Crypto agility is usually argued from principle. In this area it can be argued from
-          documents: the same standard, by the same committee, before and after post-quantum
-          algorithms existed.
+          documents: the same standard, by the same committee, before and after it added
+          post-quantum algorithms.
         </p>
         {SUPERSESSION_PAIRS.map((p) => (
           <div key={p.family} className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
@@ -194,8 +231,18 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
                     to={`/library?ref=${encodeURIComponent(p.newer.libraryRef)}`}
                     className="mt-1 inline-block text-xs text-primary hover:underline"
                   >
-                    Open the current edition
+                    {p.newer.libraryLabel}
                   </Link>
+                )}
+                {p.newer.publisherUrl && (
+                  <a
+                    href={p.newer.publisherUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 block text-xs text-primary hover:underline"
+                  >
+                    Read {p.newer.label} at ETSI
+                  </a>
                 )}
               </div>
             </div>
@@ -205,6 +252,13 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
           <h4 className="type-block-title">Hybrid signatures, the European rule</h4>
+          <p className="text-sm text-muted-foreground">
+            Where protection against quantum computers is required, TS 119 312 V2.2.1 says RSA, DSA,
+            ECDSA and EdDSA are not used alone: use them in a hybrid with a post-quantum signature,
+            or replace them with a post-quantum one. The June 2026 edition gave one example for RSA:
+            a signature that must stay valid beyond 2030. ML-DSA should be used in a hybrid; SLH-DSA
+            may be used alone.
+          </p>
           <p className="text-sm text-muted-foreground">{HYBRID_RULE.requirement}</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -231,7 +285,15 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             </table>
           </div>
           <p className="text-xs text-muted-foreground">
-            ETSI TS 119 312 V2.1.1, Table 3.3 (algorithm-level hybrid combinations).
+            ETSI TS 119 312 V2.2.1, Table 3.3 (recommended algorithm-level hybrid combinations).
+          </p>
+          <p className="text-sm text-muted-foreground">
+            <strong className="text-foreground">Key sizes and hashes.</strong> Under the same
+            standard, RSA keys below 3000 bits, RSA-2048 included, are not used to issue new
+            certificates after 31 December 2026. Certificates already issued with them must expire
+            by 31 December 2028, and the keys are not used after that date. For hybrid signatures
+            and for preservation longer than 20 years, use a hash of at least 384 bits, such as
+            SHA-384 or SHA-512.
           </p>
           <div className="p-3 rounded-lg bg-status-info/10 border border-status-info/30">
             <p className="text-sm text-muted-foreground">
@@ -287,7 +349,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
               operative regulation, in its amended form — which is exactly why a reader needs
               the relationship spelled out rather than a one-word verdict either way. */}
           <Link to="/library?ref=EIDAS-REG-910-2014" className="text-primary hover:underline">
-            eIDAS 1.0 (EU 910/2014, original 2014 text) &mdash; rewritten by eIDAS 2.0
+            eIDAS (EU 910/2014), consolidated text as amended by eIDAS 2.0
           </Link>
           <Link to="/library?ref=CSC-API-v2-Spec" className="text-primary hover:underline">
             Cloud Signature Consortium API v2.2
@@ -295,18 +357,17 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
         </div>
         <p className="text-sm text-muted-foreground">
           The practical sequence for a TSP is therefore: the suites document gains PQC modes (done —
-          TS 119 312 V2.1.1), the timestamp and policy standards have to follow (EN 319 422 dates
-          from 2016 and defers algorithm choice to the suites document, although for qualified
-          time-stamps Implementing Regulation (EU) 2025/1929 lists a version of EN 319 422 in which
-          those clauses are replaced by clauses under which hash and time-stamp signature algorithms
-          shall be compliant with the Agreed Cryptographic Mechanisms endorsed by the European
-          Cybersecurity Certification Group), conformity assessment schemes absorb the change, and
-          only then can a qualified service issue post-quantum signatures under audit. Each step
-          gates the next. One caution on the first step: V2.1.1 (June 2026) says of itself that it
-          is incomplete for the EU Digital Identity Wallet and for certain other trust services,
-          including preservation and electronic registered delivery, with an update already in
-          preparation, and it says that scheduling of the post-quantum migration is planned to be
-          addressed in a separate document under development.
+          first in TS 119 312 V2.1.1, now V2.2.1), the timestamp and policy standards have to follow
+          (EN 319 422 dates from 2016 and defers algorithm choice to the suites document, although
+          for qualified time-stamps Implementing Regulation (EU) 2025/1929 lists a version of EN 319
+          422 in which those clauses are replaced by clauses under which hash and time-stamp
+          signature algorithms shall be compliant with the Agreed Cryptographic Mechanisms endorsed
+          by the European Cybersecurity Certification Group), conformity assessment schemes absorb
+          the change, and only then can a qualified service issue post-quantum signatures under
+          audit. Each step gates the next. One update on the first step: V2.1.1 (June 2026) said it
+          was incomplete for the EU Digital Identity Wallet and for certain other trust services.
+          V2.2.1 (December 2026) extends the suites to cover them, and leaves migration planning and
+          deadlines outside its scope.
         </p>
       </LearnSection>
 

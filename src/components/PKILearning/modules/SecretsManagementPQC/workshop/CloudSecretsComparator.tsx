@@ -15,9 +15,10 @@ type FilterType = 'all' | 'cloud' | 'on-prem' | 'hybrid'
 
 const PQC_STATUS_BADGE: Record<SecretsProviderPqcStatus, string> = {
   ga: 'text-status-success bg-status-success/10 border-status-success/30',
-  preview: 'text-primary bg-primary/10 border-primary/20',
+  partial: 'text-primary bg-primary/10 border-primary/20',
   planned: 'text-status-warning bg-status-warning/10 border-status-warning/30',
   none: 'text-status-info bg-status-info/10 border-status-info/30',
+  undocumented: 'text-muted-foreground bg-muted border-border',
 }
 
 const TYPE_BADGE: Record<CloudSecretsProvider['type'], string> = {
@@ -130,7 +131,13 @@ export const CloudSecretsComparator: React.FC = () => {
                       <BoolIndicator value={provider.dynamicSecrets} />
                     </td>
                     <td className="py-3 px-2 text-center">
-                      <BoolIndicator value={provider.fipsMode} />
+                      {provider.fipsNote ? (
+                        <span className="type-small text-muted-foreground">
+                          {provider.fipsNote}
+                        </span>
+                      ) : (
+                        <BoolIndicator value={provider.fipsMode} />
+                      )}
                     </td>
                     <td className="py-3 px-2 type-small text-muted-foreground">
                       <span className="line-clamp-2">{provider.kubernetesIntegration}</span>
@@ -218,7 +225,11 @@ export const CloudSecretsComparator: React.FC = () => {
               <div className="flex gap-3 type-small text-muted-foreground">
                 <BoolIndicator value={provider.envelopeEncryption} label="Envelope Enc." />
                 <BoolIndicator value={provider.dynamicSecrets} label="Dynamic Secrets" />
-                <BoolIndicator value={provider.fipsMode} label="FIPS" />
+                {provider.fipsNote ? (
+                  <span>FIPS: {provider.fipsNote}</span>
+                ) : (
+                  <BoolIndicator value={provider.fipsMode} label="FIPS" />
+                )}
               </div>
               <div className="mt-3">
                 <Expander title="Roadmap and algorithms">

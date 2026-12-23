@@ -197,6 +197,10 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
             <p>
               <span className="text-muted-foreground">calldata:</span> {payload.calldataHex}
             </p>
+            <p>
+              <span className="text-muted-foreground">operation:</span>{' '}
+              {payload.operation === 1 ? '1 (delegatecall)' : '0 (call)'}
+            </p>
           </div>
         </div>
 

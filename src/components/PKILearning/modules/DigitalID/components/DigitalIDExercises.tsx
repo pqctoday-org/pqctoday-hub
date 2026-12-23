@@ -40,25 +40,25 @@ const SCENARIOS: Scenario[] = [
     badge: 'PID Issuance',
     badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
     observe:
-      'The PID is issued in mso_mdoc format (ISO 18013-5), signed by the national PID Issuer using ECDSA P-256. The issuer certificate is anchored to the national Trusted List. The EU Coordinated Implementation Roadmap for PQC recommends national PQC roadmaps by 2026 and migration of high-risk use cases by 2030 — a policy recommendation rather than a binding EUDI ARF mandate.',
+      'The PID is issued in mso_mdoc format (ISO 18013-5), signed by the national PID Issuer using ECDSA P-256. The PID Provider\u2019s trust anchor is published in the List of Trusted Entities (LoTE) for PID Providers, not in a national Trusted List (which lists trust service providers). The EU Coordinated Implementation Roadmap for PQC recommends national PQC roadmaps by 2026 and migration of high-risk use cases by 2030 — a policy recommendation rather than a binding EUDI ARF mandate.',
     stepIndex: 1,
   },
   {
     id: 'selective-disclosure-privacy',
     title: '3. Selective Disclosure at the Bank',
     description:
-      "First ensure María's wallet holds both a PID (Step 2) and a University Diploma (Step 3), then navigate to the Bank (Relying Party, Step 4). The bank asks for your name, your degree, and age_over_18 — note it does NOT ask for birth_date. At the disclosure step you choose what to share. First run it as offered and read the log: which PID element's digest is verified, and which one never leaves the wallet? Then run it again and untick age_over_18 — what does the bank do, and is the proof itself still valid? Finally: what's the risk if the presentation proof's signature algorithm is broken by a CRQC?",
+      "First ensure María's wallet holds both a PID (Step 2) and a University Diploma (Step 3), then navigate to the Bank (Relying Party, Step 4). The bank asks for your name, your degree, and age_over_18 — note it does NOT ask for birth_date. (age_over_18 is a simplified sample element: it is not in the PID data set of Implementing Regulation (EU) 2024/2977.) At the disclosure step you choose what to share. First run it as offered and read the log: which PID element's digest is verified, and which one never leaves the wallet? Then run it again and untick age_over_18 — what does the bank do, and is the proof itself still valid? Finally: what's the risk if the presentation proof's signature algorithm is broken by a CRQC?",
     badge: 'Privacy by Design',
     badgeColor: 'bg-warning/20 text-warning border-warning/50',
     observe:
-      'Inspect which selected elements are sent and which are withheld. The sample checks disclosure digests against its saved credential data and verifies the holder proof and its challenge bindings. The sample bank requires PID claims and the diploma’s degree. Compare a missing claim with an audience mismatch, then try the complete presentation for the intended bank. Issuer-chain trust and revocation/status remain simulated assumptions, and this is not a complete production verifier. A post-quantum migration must address the relevant holder and issuer signatures, credential/protocol profiles and trust configuration; changing one signature algorithm alone does not establish a complete fix.',
+      'Inspect which selected elements are sent and which are withheld. The sample checks disclosure digests against its saved credential data and verifies the holder proof and its challenge bindings. The sample bank requires PID claims and the diploma’s degree. Compare a missing claim with an audience mismatch, then try the complete presentation for the intended bank. It does not verify the issuer\u2019s signature on either credential, or make a device proof for the PID. Issuer-chain trust and revocation/status remain simulated assumptions, and this is not a complete production verifier. A post-quantum migration must address the relevant holder and issuer signatures, credential/protocol profiles and trust configuration; changing one signature algorithm alone does not establish a complete fix.',
     stepIndex: 3,
   },
   {
     id: 'qes-qtsp-selection',
     title: '4. QTSP Selection for QES Signing',
     description:
-      "Use the QTSP provider (Step 5) to sign a document with a Qualified Electronic Signature. Note which algorithms the QTSP uses for signature creation. Then evaluate: why does QES require SCAL2 (Sole Control Assurance Level 2), and what makes a QTSP 'qualified' under eIDAS 2.0? Which ETSI standard governs QTSP requirements?",
+      "Use the QTSP provider (Step 5) to sign a document with a Qualified Electronic Signature. Note which algorithms the QTSP uses for signature creation. Then evaluate: why does QES require SCAL2 (Sole Control Assurance Level 2), and what makes a QTSP 'qualified' under eIDAS 2.0? Which ETSI standard sets requirements for providers that issue certificates?",
     badge: 'QES / QTSP',
     badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
     observe:
@@ -69,7 +69,7 @@ const SCENARIOS: Scenario[] = [
     id: 'pqc-migration-roadmap',
     title: '5. EUDI Wallet PQC Migration Timeline',
     description:
-      "Review the full wallet workflow (all 5 steps). Then map the three-phase EU PQC migration roadmap for digital identity systems: end of 2026 (national strategies), end of 2030 (high-risk use cases), 2035 (transition complete). For each of the five workshop actors (Wallet, PID Issuer, University, Bank, QTSP), identify which phase applies and which algorithm they'd migrate first.",
+      "Review the full wallet workflow (all 5 steps). Then map the three-phase EU PQC migration roadmap for digital identity systems: end of 2026 (national strategies), end of 2030 (high-risk use cases), 2035 (medium-risk use cases completed, low-risk as far as feasible). For each of the five workshop actors (Wallet, PID Issuer, University, Bank, QTSP), identify which phase applies and which algorithm they'd migrate first.",
     badge: 'PQC Roadmap',
     badgeColor: 'bg-success/20 text-success border-success/50',
     observe:

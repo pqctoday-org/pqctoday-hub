@@ -74,8 +74,9 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
               TLS Basics
             </Link>
             ), gateway-level deployment affects every client connection simultaneously. Upgrading a
-            single reverse proxy to PQC hybrid can protect thousands of backend services without
-            modifying application code.
+            single reverse proxy to PQC hybrid can protect the client connections to thousands of
+            services without modifying application code. The connections from the gateway to the
+            backends are migrated separately.
           </p>
 
           <div className="p-4">
@@ -143,6 +144,13 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> requires careful operational
             planning.
           </p>
+          <p>
+            Today only the key exchange can be post-quantum on the public web. Browsers do not yet
+            accept ML-DSA server certificates, and Chrome plans Merkle Tree Certificates instead of
+            adding such certificates to its public root store. The ML-DSA certificate plans here
+            apply to private certificate authorities (CAs), for example between the edge and your
+            origin servers.
+          </p>
 
           <div className="divide-y divide-border">
             {[
@@ -152,7 +160,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
               },
               {
                 t: 'Certificate Transparency Impact',
-                d: 'CT logs (RFC 9162) must store PQC certificates that are 5\u201310\u00d7 larger than classical ones. This increases CT log bandwidth and storage requirements significantly.',
+                d: 'Certificate Transparency (CT) logs record publicly trusted certificates. They are built on RFC 6962; RFC 9162 describes an experimental version 2.0. PQC certificates are 5\u201310\u00d7 larger than classical ones, so logging them would raise CT log bandwidth and storage needs significantly.',
               },
               {
                 t: 'Edge Memory Consumption',
@@ -164,7 +172,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
               },
               {
                 t: 'Certificate Pinning',
-                d: 'Applications that pin specific certificate public keys (HPKP, mobile apps) will break during PQC migration unless pin sets are updated first. Plan pin deprecation before algorithm rotation.',
+                d: 'Applications that pin specific certificate public keys (mobile apps, for example) will break during PQC migration unless pin sets are updated first. Plan pin deprecation before algorithm rotation.',
               },
             ].map((item) => (
               <div key={item.t} className="flex items-start gap-3 py-3">
@@ -289,8 +297,9 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             Web Application Firewalls (WAFs) and Intrusion Detection Systems (IDS) rely on{' '}
             <InlineTooltip term="TLS Interception">TLS interception</InlineTooltip> to inspect
             traffic for threats, data loss, and compliance violations. PQC migration creates a
-            critical decision point: if the gateway cannot terminate PQC TLS, it loses all
-            visibility into traffic content.
+            decision point: if the gateway cannot negotiate post-quantum key exchange, sessions fall
+            back to classical key exchange, or fail if the other side requires post-quantum. An
+            inline device that cannot parse the larger ClientHello may drop or bypass them.
           </p>
 
           <div className="divide-y divide-border">
@@ -384,7 +393,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             {[
               {
                 t: 'Origin Shielding',
-                d: 'A designated edge node aggregates requests from other PoPs before forwarding to the origin server. This creates a natural PQC deployment boundary \u2014 the shield-to-origin connection can be upgraded to PQC independently of client-facing connections.',
+                d: 'A designated edge node aggregates requests from other PoPs before forwarding to the origin server. This creates a natural PQC deployment boundary \u2014 the shield-to-origin connection can be upgraded to PQC independently of client-facing connections. Support on this leg differs by provider. Cloudflare can use post-quantum key agreement to origins that support it and accepts an ML-DSA private CA for origin certificates (Cloudflare documentation, December 2026). Its documentation also says the larger ClientHello is typically split across two packets, so test the devices in front of your origin. Akamai has a separate PQC to Origin setting (introduced 30 June 2025).',
               },
               {
                 t: 'Key Distribution',
@@ -418,15 +427,34 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Gateway vendor PQC readiness varies significantly. F5 BIG-IP carries ML-KEM hybrid key
-            exchange from the 17.5.1 PQC minor, generally available across the product in 21.1
-            (2026); Envoy supports hybrid PQC TLS in production. Broadcom Avi 31.2.1 introduced PQC
-            support (pure ML-KEM, hybrid KEMs and ML-DSA); Imperva reports hybrid X25519 +
-            ML-KEM-768 TLS for client-to-Imperva connections generally available from the start of
-            2026; ZIA inline inspection supports hybrid PQC key exchange (Zscaler, 17 February
-            2026). Understanding each vendor&apos;s status and upgrade path is critical for planning
-            &mdash; and version numbers here move quickly, so confirm against the vendor&apos;s own
-            release notes before committing to a date.
+            exchange from 17.5 (F5&apos;s configuration guide requires 17.5.1), with wider support
+            in 21.1 (2026); Envoy supports hybrid PQC TLS in production. Broadcom Avi 31.2.1
+            introduced PQC support (pure ML-KEM, hybrid KEMs and ML-DSA); Imperva reports hybrid
+            X25519 + ML-KEM-768 TLS for client-to-Imperva connections generally available from the
+            start of 2026; ZIA inline inspection supports hybrid PQC key exchange (Zscaler, 17
+            February 2026). Understanding each vendor&apos;s status and upgrade path is critical for
+            planning &mdash; and version numbers here move quickly, so confirm against the
+            vendor&apos;s own release notes before committing to a date.
           </p>
+
+          <div className="p-4">
+            <div className="text-xs font-bold text-foreground mb-2">
+              Example: hybrid key exchange on both legs (HAProxy)
+            </div>
+            <pre className="text-xs font-mono text-foreground whitespace-pre-wrap bg-muted/50 rounded-lg p-3 border border-border">
+              {`global
+  # client to gateway
+  ssl-default-bind-curves X25519MLKEM768:X25519:P-256
+  # gateway to origin
+  ssl-default-server-curves X25519MLKEM768:X25519:P-256`}
+            </pre>
+            <p className="text-xs text-muted-foreground mt-2">
+              The list is in priority order, and the classical groups stay as a fallback. It needs
+              TLS 1.3 and a build whose TLS library has ML-KEM. The matching settings are
+              ssl_ecdh_curve in nginx (client leg), and ssl_curves and proxy_ssl_curves in Kong
+              (both directions).
+            </p>
+          </div>
 
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">
@@ -464,22 +492,24 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <div className="text-xs font-bold text-foreground mb-3">
-              Planned / Roadmap ({plannedVendors.length} vendors)
-            </div>
-            <div className="space-y-2">
-              {plannedVendors.map((v) => (
-                <div key={v.id} className="flex items-start gap-2">
-                  <Server size={12} className="text-status-warning shrink-0 mt-0.5" />
-                  <div>
-                    <span className="text-sm font-medium text-foreground">{v.name}</span>
-                    <span className="text-xs text-muted-foreground ml-2">{v.notes}</span>
+          {plannedVendors.length > 0 && (
+            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div className="text-xs font-bold text-foreground mb-3">
+                Planned / Roadmap ({plannedVendors.length} vendors)
+              </div>
+              <div className="space-y-2">
+                {plannedVendors.map((v) => (
+                  <div key={v.id} className="flex items-start gap-2">
+                    <Server size={12} className="text-status-warning shrink-0 mt-0.5" />
+                    <div>
+                      <span className="text-sm font-medium text-foreground">{v.name}</span>
+                      <span className="text-xs text-muted-foreground ml-2">{v.notes}</span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <p className="text-xs text-muted-foreground italic">
             Use the{' '}

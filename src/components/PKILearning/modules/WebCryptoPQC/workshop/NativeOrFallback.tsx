@@ -79,7 +79,7 @@ export const NativeOrFallback: FC = () => {
               cell(
                 runs.native?.[i],
                 runs.native
-                  ? 'Fallback only: no browser checked for this lesson offers SLH-DSA natively'
+                  ? 'Fallback only: this step does not try SLH-DSA natively'
                   : 'Not run: no native support here'
               ),
               cell(f, ''),
@@ -89,7 +89,7 @@ export const NativeOrFallback: FC = () => {
           <p className="type-body text-foreground" data-testid="vector-verdict">
             {allPass(runs.fallback) && (runs.native === null || allPass(runs.native))
               ? runs.native
-                ? 'For ML-KEM-768 and ML-DSA-65 both paths give the same answers as the published vectors, byte for byte, so either can serve the app. SLH-DSA-SHAKE-128f ran on the fallback only, and it matched too.'
+                ? 'For ML-KEM-768 and ML-DSA-65 both paths give the same answers as the published vectors, byte for byte. SLH-DSA-SHAKE-128f ran on the fallback only, and it matched too.'
                 : 'The fallback gives the same answers as the published vectors, byte for byte. Open this step in a browser with native support to compare the two.'
               : 'At least one case did not match. A path that fails a published vector must not be used.'}
           </p>

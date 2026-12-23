@@ -27,14 +27,14 @@ const MIGRATION_PHASES: MigrationPhase[] = [
     phase: 0,
     title: 'Inventory & Baseline',
     description:
-      'Inventory certificate algorithms from a documented source; the x509-certificate-exporter expiry metrics do not carry the key algorithm. Run CBOM scanner across all pipeline stages. Document every classical crypto asset, its exposure window, and HNDL risk score.',
+      'Inventory certificate algorithms from a documented source; the x509-certificate-exporter expiry metrics do not carry the key algorithm. Build a CBOM across all pipeline stages. Document every classical crypto asset, its exposure window, and HNDL risk score.',
     durationWeeks: 2,
     dependencies: [],
     stageIds: ['source', 'build', 'sign', 'registry', 'deploy', 'runtime'],
     actions: [
       'Deploy x509-certificate-exporter to all namespaces',
       'Enable Vault audit log shipping to SIEM',
-      'Run CBOM scanner (Syft + OCI manifest scan)',
+      'Build a CBOM from image scans (for example Syft), certificate checks and observed handshakes',
       'Document crypto asset register (all 16 assets)',
       'Set Kyverno/OPA policies to Audit mode',
     ],
@@ -53,9 +53,9 @@ const MIGRATION_PHASES: MigrationPhase[] = [
     actions: [
       'Generate ML-DSA-65 root CA key (offline HSM)',
       'Create an ML-DSA intermediate CA (in an issuer that supports ML-DSA, for example Vault PKI or EJBCA)',
-      'Update ClusterIssuer to use the ML-DSA intermediate',
+      'Update ClusterIssuer to use the ML-DSA intermediate (needs an issuer that signs with ML-DSA; the cert-manager 1.22 CA issuer does so as an alpha feature)',
       'Verify certificate chain validation in test namespace',
-      'Begin issuing certificates signed by the ML-DSA intermediate to all cert-manager Certificates',
+      'Begin issuing certificates signed by the ML-DSA intermediate once every client of each certificate can verify ML-DSA',
     ],
     rollbackNote:
       'Keep ECDSA root CA active in parallel for 90 days. Clients that cannot validate an ML-DSA-signed chain fall back to the ECDSA chain. Remove ECDSA root only after 0% ECDSA-only client traffic confirmed.',
@@ -66,15 +66,15 @@ const MIGRATION_PHASES: MigrationPhase[] = [
     phase: 2,
     title: 'TLS Key Exchange (X25519MLKEM768)',
     description:
-      'Migrate ingress, Vault mTLS, and service mesh to X25519MLKEM768 hybrid key exchange (ML-KEM-768 + X25519). This directly addresses HNDL — recorded sessions become undecryptable.',
+      'Migrate ingress, Vault mTLS, and service mesh to X25519MLKEM768 hybrid key exchange (ML-KEM-768 + X25519). This directly addresses HNDL: sessions that use the hybrid group stay protected even if recorded.',
     durationWeeks: 3,
     dependencies: ['phase-0'],
     stageIds: ['build', 'deploy', 'runtime'],
     actions: [
-      'Upgrade nginx-ingress to OpenSSL 3.5 build with X25519MLKEM768 support',
+      'Use an ingress controller built on OpenSSL 3.5+ (the community ingress-nginx controller was retired in March 2026)',
       'Set ssl-ecdh-curve: X25519MLKEM768:X25519:P-256 in Helm values',
       'Enable X25519MLKEM768 on Vault API TLS listener',
-      'Update Istio ProxyConfig for ML-KEM cipher groups',
+      'Set the Istio pqc COMPLIANCE_POLICY (1.27+); Linkerd 2.19+ uses X25519MLKEM768 by default',
       'Validate cipher negotiation with curl --curves X25519MLKEM768',
     ],
     rollbackNote:
@@ -94,7 +94,7 @@ const MIGRATION_PHASES: MigrationPhase[] = [
       'Generate ML-DSA-65 signing key (in an HSM or KMS that supports ML-DSA)',
       'Update CI pipelines to sign images with ML-DSA',
       'Re-sign all production image tags (registry migration script)',
-      'Update Kyverno image verification policy to require ML-DSA',
+      'Update Kyverno image verification policy to require ML-DSA, once Kyverno and the signing tool support it',
       'Publish ML-DSA public key to internal keyserver',
     ],
     rollbackNote:
@@ -113,12 +113,12 @@ const MIGRATION_PHASES: MigrationPhase[] = [
     actions: [
       'Generate post-quantum OpenPGP Git commit signing keys (composite ML-DSA-65+Ed25519 per RFC 9980) where your OpenPGP tool supports it',
       'Distribute new signing keys via keyserver with old key cross-signature',
-      'Migrate CI OIDC signing to ML-DSA-65 (track the OIDC provider roadmap)',
+      'Migrate CI OIDC signing to ML-DSA-65 JWTs (RFC 9964) when your OIDC provider supports it',
       'Pilot OpenSSH 10.6 ssh-mldsa44-ed25519 hybrid signatures where both peers and policy support them; confirm the SSHM draft status before making this a fleet standard',
       'Update allowed_signers and SSHD configuration',
     ],
     rollbackNote:
-      'Dual-sign commits with both ECDSA and ML-DSA keys during transition. Signers can verify against either key. Remove ECDSA keys from allowed_signers after all CI systems are updated.',
+      'A Git commit carries one signature, so keep the old public keys trusted for old commits and sign new commits with the new key. If verification fails, go back to the old signing key. Remove old keys from allowed_signers only when nothing needs to verify old SSH-signed commits.',
     crqcUrgency: 'high',
   },
   {
@@ -134,6 +134,7 @@ const MIGRATION_PHASES: MigrationPhase[] = [
       'Switch validationFailureAction: Enforce on all Kyverno policies',
       'Remove ECDSA root CA from trust bundle',
       'Set ssl-ecdh-curve to X25519MLKEM768 only (no X25519 fallback)',
+      'Change the TLS-groups policy pattern to the same value before enforcing it, or it rejects the new setting',
       'Archive ECDSA signing keys (retain for audit, disable for signing)',
       'Run post-migration CBOM scan — verify 0 ECDSA/RSA findings',
     ],
@@ -163,7 +164,7 @@ const ROLLBACK_TREE: Record<string, RollbackNode> = {
   },
   'tls-fail': {
     id: 'tls-fail',
-    question: 'Is the failure on key exchange (ML-KEM) or certificate validation?',
+    question: 'Is the failure on key exchange (ML-KEM), not certificate validation?',
     yesId: 'kem-fail',
     noId: 'cert-fail',
   },
@@ -215,7 +216,7 @@ const ROLLBACK_TREE: Record<string, RollbackNode> = {
   },
   'policy-block': {
     id: 'policy-block',
-    question: 'Is the failure "no valid signature" or "wrong algorithm"?',
+    question: 'Is the failure "no valid signature" (rather than "wrong algorithm")?',
     yesId: 'no-sig',
     noId: 'wrong-algo',
   },
@@ -229,7 +230,7 @@ const ROLLBACK_TREE: Record<string, RollbackNode> = {
   'wrong-algo': {
     id: 'wrong-algo',
     action:
-      'Policy is in Enforce mode with too strict algorithm check. Switch Kyverno policy to Audit mode temporarily: kubectl patch clusterpolicy require-pqc-image-signature -p \'{"spec":{"validationFailureAction":"Audit"}}\'',
+      'Policy is in Enforce mode with too strict algorithm check. Switch Kyverno policy to Audit mode temporarily: kubectl patch clusterpolicy require-pqc-image-signature --type=merge -p \'{"spec":{"validationFailureAction":"Audit"}}\'',
     severity: 'warning',
     question: '',
   },
@@ -275,7 +276,8 @@ export const PlatformMigrationPlanner: React.FC = () => {
         <p className="text-sm text-muted-foreground">
           Six-phase migration runway covering the entire software delivery pipeline — from crypto
           asset inventory through root CA replacement, TLS key exchange, artifact signing, and
-          policy enforcement cut-over. Includes a rollback decision tree for each phase.
+          policy enforcement cut-over. Includes a rollback decision tree for TLS and admission
+          failures.
         </p>
       </div>
 
@@ -514,10 +516,10 @@ export const PlatformMigrationPlanner: React.FC = () => {
 
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <p className="text-xs text-muted-foreground">
-          <strong>Timeline guidance:</strong> Phases 1 and 2 (Root CA + TLS Key Exchange) address
-          the most critical HNDL exposure and should be completed first, regardless of CRQC timeline
-          uncertainty. Phases 3–5 have a 2-year runway for most organisations but should begin in
-          parallel with Phase 1 to avoid bottlenecks at the artifact signing step.
+          <strong>Timeline guidance:</strong> Phase 2 (TLS key exchange) addresses HNDL exposure;
+          Phase 1 (root CA) addresses future forgery. Start both first, side by side, regardless of
+          CRQC timeline uncertainty. Phases 3–5 can run over a longer period, but begin planning
+          them alongside Phase 1 to avoid a bottleneck at the artifact signing step.
         </p>
       </div>
     </div>

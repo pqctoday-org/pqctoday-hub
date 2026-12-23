@@ -56,7 +56,9 @@ export const SoftwareSupplyChainExercises: React.FC<ExercisesProps> = ({
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
         'With one repository the step is inside the attacker the standard assumes. With both it is outside, and the step says so. Without full verification the comparison between the two repositories is not made on that ECU: ' +
-        claimText('SC-3.10'),
+        claimText('SC-3.10') +
+        ' ' +
+        claimText('SC-3.11'),
       config: { step: 0 },
     },
     {
@@ -67,7 +69,7 @@ export const SoftwareSupplyChainExercises: React.FC<ExercisesProps> = ({
       badge: 'Reading',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'For SLH-DSA the COSE document is a draft and the CMS and X.509 documents are RFCs. For both algorithms the CA/Browser Forum code signing requirements v3.11 and UEFI Release 2.11 appear as silent in the held editions. An ecosystem with no sentence in the lesson is a gap in the lesson, not a finding about the ecosystem.',
+        'For SLH-DSA the COSE document is a draft and the CMS and X.509 documents are RFCs. For both algorithms the CA/Browser Forum code signing requirements v3.12 and UEFI Release 2.11 appear as silent in the held editions. An ecosystem with no sentence in the lesson is a gap in the lesson, not a finding about the ecosystem.',
       config: { step: 1 },
     },
     {

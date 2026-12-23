@@ -198,7 +198,7 @@ export function allocationMarkdown(context: TeamSizingContext, draft: unknown): 
     '|---|---|---|',
     ...ALLOCATION_ROLE_ORDER.map(
       (id) =>
-        `| ${ROLE_CROSSWALK[id].label} | ${id === 'exec-sponsor' ? 'Not counted in incremental FTE' : fteText(result.rows[id])} | ${ROLE_CROSSWALK[id].typicalFte} |`
+        `| ${ROLE_CROSSWALK[id].label} | ${id === 'exec-sponsor' ? 'Not counted in incremental FTE' : fteText(result.rows[id])} | ${id === 'exec-sponsor' ? 'No FTE given' : ROLE_CROSSWALK[id].typicalFte} |`
     ),
     '',
     allocationReferenceNote(context),

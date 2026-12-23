@@ -60,7 +60,7 @@ export const OT_EXERCISES: OTExerciseScenario[] = [
     badge: 'Protocols',
     badgeColor: 'bg-primary/20 text-primary border-primary/50',
     observe:
-      'DNP3 SAv5 has three symmetric layers (HMAC challenge-response, AES key wrap of session keys, and the default symmetric update-key change). Only the optional asymmetric update-key change is exposed. GOOSE authenticates each frame with HMAC or GMAC; its exposure is the GDOI key-distribution channel (IEC 62351-9 / RFC 8052), not the frame. The KAT panel checks HMAC-SHA-256 against a NIST ACVP vector and AES-256 key wrap against RFC 3394.',
+      'DNP3 SAv5 has three symmetric layers (HMAC challenge-response, AES key wrap of session keys, and the default symmetric update-key change). Only the optional asymmetric update-key change is exposed. Where IEC 62351-6 is in use, GOOSE authenticates each frame with HMAC or GMAC; its exposure is the GDOI key-distribution channel (IEC 62351-9 / RFC 8052), not the frame. The KAT panel checks HMAC-SHA-256 against a NIST ACVP vector and AES-256 key wrap against RFC 3394.',
     config: { step: 0, protocols: ['dnp3-sav5', 'iec61850-goose'] },
   },
   {

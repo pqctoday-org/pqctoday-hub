@@ -150,7 +150,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-17.1c': {
     id: 'DA-17.1c',
-    text: 'BIP-65 introduces OP_CHECKLOCKTIMEVERIFY (CLTV) for absolute block-height or Unix-timestamp timelocks, enabling multi-year recovery or inheritance delays beyond BIP-68’s ~388-day relative ceiling.',
+    text: 'BIP-65 introduces OP_CHECKLOCKTIMEVERIFY (CLTV) for absolute block-height or Unix-timestamp timelocks, enabling multi-year recovery or inheritance delays beyond BIP-68’s relative ceiling (about 388 days when counted in time, about 455 days when counted in blocks).',
     sourceId: 'BIP-65',
     edition: 'Bitcoin BIP-65 (Deployed, 2014-10-01)',
     locator: 'Specification -> OP_CHECKLOCKTIMEVERIFY',
@@ -164,7 +164,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-17.3a': {
     id: 'DA-17.3a',
-    text: 'Safe{RecoveryHub} documents smart-account recovery modules that let designated recoverers initiate an owner-replacement transaction subject to a review delay window during which current owners can cancel.',
+    text: 'Safe{RecoveryHub} documents smart-account recovery modules that let designated recoverers initiate an owner-replacement transaction subject to a review delay window during which current owners, if they still meet the threshold, can cancel.',
     sourceId: 'Account-recovery-with-Safe-RecoveryHub-Safe-Knowledge-Base',
     edition: 'Safe Knowledge Base — Safe{RecoveryHub}',
     locator: 'Recovery Delay & Cancellation Flow',
@@ -178,14 +178,14 @@ export const SOURCE_CLAIMS = {
   },
   'DA-17.5': {
     id: 'DA-17.5',
-    text: 'Fireblocks’ Recovery Utility documentation (vendor pattern) describes client-held Key Recovery Kits encrypted to customer recovery keys so customers can reconstruct assets independently if the custody platform is unavailable — raising the operational question of who can run the kit and whether recovery rebuilds the full key in one place.',
+    text: 'Fireblocks’ Recovery Utility documentation (vendor pattern) describes a Recovery Utility that lets customers generate and verify a Recovery Kit, test the recovery procedure, and in a disaster recover workspace private keys and derive wallet keys and addresses — raising the operational question of who can run the kit and whether recovery rebuilds the full key in one place.',
     sourceId: 'Fireblocks-Recovery-Utility-Key-Recovery-Kit-Disaster-Recove',
     edition: 'Fireblocks Recovery Utility Documentation (Vendor Pattern)',
     locator: 'Key Recovery Kit & Disaster Recovery',
   },
   'DA-17.6': {
     id: 'DA-17.6',
-    text: 'Thales Luna Backup HSM 7 documentation (vendor pattern) illustrates M-of-N multifactor quorum-authenticated HSM backup and restore to a second HSM within the same cloning domain without exporting plaintext key material to host RAM.',
+    text: 'Thales Luna Backup HSM 7 documentation (vendor pattern) illustrates M-of-N multifactor quorum-authenticated HSM backup, and restore to a partition that shares the same cloning domain.',
     sourceId: 'Luna-Backup-HSM-7-Connected-to-Luna-HSM-Client-Using-Direct',
     edition: 'Thales Luna Backup HSM 7 Documentation (Vendor Pattern)',
     locator: 'Direct Multifactor Quorum Authentication Backup',
@@ -206,10 +206,18 @@ export const SOURCE_CLAIMS = {
   },
   'DA-21.2': {
     id: 'DA-21.2',
-    text: 'CA/Browser Forum TLS Baseline Requirements v2.2.9 §6.1.1.1 requires for root CAs and externally operated subordinate CAs a key-generation script, a Qualified Auditor witness OR a video recording of the entire generation ceremony, and a Qualified Auditor report (SHALL; SHOULD for internally operated subordinate CAs).',
+    text: 'CA/Browser Forum TLS Baseline Requirements v2.2.9 §6.1.1.1 binds publicly trusted TLS CAs: for root CA and externally operated subordinate CA key pairs they SHALL have a key-generation script, a Qualified Auditor witness OR a video recording of the entire generation ceremony, and a Qualified Auditor report. For the root operator’s own subordinate CAs, the script and the witness or video are a SHOULD.',
     sourceId: 'CABF-TLS-BR-v2-2-9',
     edition: 'CA/Browser Forum TLS Baseline Requirements v2.2.9',
     locator: '§6.1.1.1 CA Key Pair Generation',
+  },
+  'DA-21.1b': {
+    id: 'DA-21.1b',
+    text: 'The ICANN Root Zone KSK Operator DNSSEC Practice Statement (8th Edition) has critical signer hardware transported in tamper-evident bags, and has share holders and Crypto Officers keep their credentials in tamper-evident bags; a Crypto Officer’s bag carries an individual ID.',
+    sourceId: 'ICANN-Root-Zone-KSK-DPS-8th-Edition',
+    edition: 'ICANN Root Zone KSK DPS 8th Edition (2025-04-14)',
+    locator:
+      '§5.2.4 Private Key Backup, §5.4.3 Activation Data & §5.8.3 Life Cycle Security Controls',
   },
   'DA-21.3': {
     id: 'DA-21.3',
@@ -347,11 +355,10 @@ export const SOURCE_CLAIMS = {
   },
   'DA-24.1': {
     id: 'DA-24.1',
-    text: 'NIST SP 800-57 Part 1 Rev. 5 requires that backed-up and archived keys receive at least the same level of cryptographic and physical protection as operational keys, and that key-encrypting keys remain separated from the backed-up keys they protect.',
+    text: 'NIST SP 800-57 Part 1 Rev. 5 applies its key-storage protection requirements (§6.2.2) to keys held in backup (§8.2.2.1) and in archive (§8.3.1).',
     sourceId: 'NIST-SP-800-57-Pt1-R5',
     edition: 'NIST SP 800-57 Part 1 Rev. 5 (Final, May 2020)',
-    locator:
-      '§6.2.2 Protection Mechanisms for Key Information in Storage & §8.3 Post-Operational Phase',
+    locator: '§6.2.2 Protection Mechanisms, §8.2.2.1 Backup Storage & §8.3.1 Key Archive',
   },
   'DA-24.2': {
     id: 'DA-24.2',
@@ -369,7 +376,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-24.5': {
     id: 'DA-24.5',
-    text: 'AWS CloudHSM documentation (vendor pattern) describes copying encrypted cluster backups across AWS Regions to survive a single-region outage while preserving cluster-level encryption boundaries.',
+    text: 'AWS CloudHSM documentation (vendor pattern) describes copying cluster backups across AWS Regions for cross-region resilience and disaster recovery.',
     sourceId: 'Copying-AWS-CloudHSM-cluster-backups-across-AWS-Regions-AWS',
     edition: 'AWS CloudHSM User Guide (Vendor Pattern)',
     locator: 'Cross-Region Backup Copy',
@@ -383,10 +390,10 @@ export const SOURCE_CLAIMS = {
   },
   'DA-25.2a': {
     id: 'DA-25.2a',
-    text: 'NIST FIPS 140-3 Implementation Guidance enforces SSP (Sensitive Security Parameter) zeroisation requirements derived from ISO/IEC 19790:2012 before a cryptographic module is decommissioned or returned.',
+    text: 'The NIST FIPS 140-3 Implementation Guidance quotes the ISO/IEC 19790:2012 rule that a module “shall provide methods to zeroise all unprotected SSPs and key components within the module” (SSP: sensitive security parameter). Use that service before disposal or return, following the vendor’s procedure.',
     sourceId: 'NIST-FIPS140-3-IG-PQC',
     edition: 'NIST FIPS 140-3 Implementation Guidance (2026-08-19)',
-    locator: 'Zeroization & SSP Lifecycle Guidance',
+    locator: 'IG 9.7.A, quoting assertion AS09.28',
   },
   'DA-25.2b': {
     id: 'DA-25.2b',

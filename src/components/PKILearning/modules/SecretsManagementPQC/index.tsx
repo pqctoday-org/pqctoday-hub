@@ -63,7 +63,7 @@ export const PARTS: WorkshopPart[] = [
     icon: Cloud,
     frame: {
       shows:
-        'Each secrets provider’s PQC status, shown as GA, preview, planned or via KMS, with its roadmap note and encryption details beside it.',
+        'Each secrets provider’s PQC status, shown as GA, partial, planned, none documented or not documented, with its roadmap note and encryption details beside it.',
       limits:
         'The status badge comes from the shared provider catalog, but the roadmap notes, algorithm lists and encryption details are written by hand in this module and can fall behind a provider’s own announcements.',
       withYourTools:
@@ -90,7 +90,7 @@ export const PARTS: WorkshopPart[] = [
 export const SecretsManagementPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
-    description="Master PQC migration for secrets managers: classify secrets by risk, simulate Vault transit with ML-KEM, design rotation policies, and integrate into CI/CD pipelines."
+    description="Master PQC migration for secrets managers: classify secrets by risk, compare Vault transit operations with an application-side ML-KEM envelope, design rotation policies, and integrate into CI/CD pipelines."
     learn={(api) => <SecretsManagementIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (
       <SecretsManagementExercises

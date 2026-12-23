@@ -37,7 +37,7 @@ export const CustodyThreatsExercises: React.FC<ExercisesProps> = ({
       id: 'blind-delegatecall-swap',
       title: '1. Blind Signing vs Parse-Only vs Parse + Policy Gate',
       description:
-        'Open Step 1 (Blind vs Clear Signing). Sign the benign transfer first, then inject the hidden delegatecall contract-upgrade payload with "Parse only" vs "Parse + policy check before sign".',
+        'Open Step 1 (Blind vs Clear Signing). Sign the benign transfer first, then inject the hidden delegatecall upgrade, disguised as a token transfer, with "Parse only" vs "Parse + policy check before sign".',
       badge: 'W1 · HSM',
       badgeColor: 'bg-primary/15 text-primary border-primary/40',
       observe:

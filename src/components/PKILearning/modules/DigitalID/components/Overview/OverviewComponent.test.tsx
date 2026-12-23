@@ -69,3 +69,13 @@ describe('DigitalID overview: PQC roadmap', () => {
     expect(text).toMatch(/does not mention the EUDI Wallet by name/)
   })
 })
+
+describe('DigitalID overview: trust lists and private-sector acceptance', () => {
+  it('places PID Provider trust anchors in a LoTE and scopes private acceptance', () => {
+    const text = overviewText()
+    expect(text).toMatch(/Lists of Trusted Entities \(LoTE\)/)
+    expect(text).not.toMatch(/Bridge/)
+    expect(text).toMatch(/micro and small enterprises excepted/)
+    expect(text).toMatch(/hybrid signature scheme/)
+  })
+})

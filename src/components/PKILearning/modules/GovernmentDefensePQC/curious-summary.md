@@ -6,7 +6,7 @@ Most organisations decide for themselves when to adopt post-quantum cryptography
 
 ## Why Government & Defense PQC matters now
 
-The deadlines reach much further than government itself. From 1 January 2027, CNSA 2.0 algorithms will be required in all new acquisitions for National Security Systems. Separately, the rules covering Controlled Unclassified Information reach contractors, universities and suppliers who never go near a classified system. A June 2026 executive order also directs a proposed rule that would require covered contractors to comply with NIST's Federal Information Processing Standards, including all applicable ones that cover post-quantum algorithms, by the end of 2030. If you sell to the US government, someone else's deadline has become yours.
+The deadlines reach much further than government itself. From 1 January 2027, CNSA 2.0 algorithms will be required in all new acquisitions for National Security Systems. Separately, the rules covering Controlled Unclassified Information reach contractors, universities and suppliers who never go near a classified system, although those rules set no post-quantum requirement or date themselves. A June 2026 executive order also directs a proposed rule that would require covered contractors to comply with NIST's Federal Information Processing Standards, including all applicable ones that cover post-quantum algorithms, by the end of 2030. If you sell to the US government, someone else's deadline has become yours.
 
 ## What to remember from Government & Defense PQC
 
@@ -14,4 +14,4 @@ Only the public-key half of the estate is being replaced. The NSA suite swaps ou
 
 ## How Government & Defense PQC is changing in practice
 
-The dates are set: new purchases must use the new algorithms from January 2027, equipment that cannot be upgraded must be gone by the end of 2030 unless an exception is granted, and, unless otherwise noted, the new algorithms become mandatory at the end of 2031. One practical wrinkle catches people out — the 2022 advisory called the algorithms Kyber and Dilithium, while the October 2026 update calls the same things ML-KEM and ML-DSA. Because the two documents use different names for the same algorithms, searching your own estate for only one set of names will quietly miss half of what you have.
+The dates are set: new purchases must use the new algorithms from January 2027, equipment that cannot be upgraded must be gone by the end of 2030 unless an exception is granted, and, unless otherwise noted, the new algorithms become mandatory at the end of 2031. One practical wrinkle catches people out — the 2022 advisory uses the names CRYSTALS-Kyber and CRYSTALS-Dilithium, while the October 2026 update names ML-KEM and ML-DSA, the standards those designs became. They had small changes on the way, so the old and new versions are not interchangeable. Search your own estate for both sets of names, then check which version is actually deployed.

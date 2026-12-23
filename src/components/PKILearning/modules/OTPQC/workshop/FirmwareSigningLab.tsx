@@ -114,7 +114,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
           </label>
           <label className="block">
             <span className="text-xs text-muted-foreground block mb-1">
-              HSMs sharing the key&rsquo;s state: {inputs.statePartitions}
+              Signing HSMs: {inputs.statePartitions}
             </span>
             <input
               type="range"
@@ -173,7 +173,14 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
           </div>
           <div>
             <p className="type-small text-muted-foreground">Public key in bootloader</p>
-            <p className="type-stat">{result.scheme.publicKeyBytes.toLocaleString()} B</p>
+            <p className="type-stat">
+              {(result.scheme.publicKeyBytes * result.publicKeyCount).toLocaleString()} B
+            </p>
+            {result.publicKeyCount > 1 && (
+              <p className="type-small text-muted-foreground">
+                {result.publicKeyCount} keys, one per HSM
+              </p>
+            )}
           </div>
           <div>
             <p className="type-small text-muted-foreground">Signatures per HSM</p>

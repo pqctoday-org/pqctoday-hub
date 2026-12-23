@@ -791,16 +791,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             <p className="text-xs text-muted-foreground">
               QKD continuously generates fresh key material. The HSM can be programmed to rotate
               session keys on a schedule by fetching a new key_ID from the QKD key manager and
-              repeating the SP 800-108 derivation with an incremented context counter. See{' '}
-              <a
-                href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-108r1.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                NIST SP 800-108 §5.1
-              </a>
-              .
+              repeating the SP 800-108 derivation with an incremented context counter.
             </p>
           </div>
         </div>
@@ -827,7 +818,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             </a>{' '}
             ·{' '}
             <a href="/library?ref=PKCS11-V32-OS-OASIS" className="text-primary hover:underline">
-              PKCS#11 v3.0
+              PKCS#11 v3.2
             </a>{' '}
             ·{' '}
             <a href="/library?ref=NIST-SP-800-108-R1" className="text-primary hover:underline">

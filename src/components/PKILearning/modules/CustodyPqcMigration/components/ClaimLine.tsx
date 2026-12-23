@@ -16,6 +16,10 @@ const MATURITY_BADGE: Record<ClaimMaturity, { label: string; className: string }
     label: 'Standard',
     className: 'bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border',
   },
+  published: {
+    label: 'Published spec',
+    className: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
+  },
   draft: {
     label: 'Draft',
     className: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border',

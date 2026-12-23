@@ -46,3 +46,14 @@ describe('Web gateway introduction: measured versus illustrative figures', () =>
     expect(t).not.toMatch(/Zscaler, Bluecoat, McAfee Web Gateway/)
   })
 })
+
+describe('Web gateway introduction: what is post-quantum today', () => {
+  it('limits the public web to key exchange and shows a setting for both legs', () => {
+    const t = pageText()
+    expect(t).toMatch(/only the key exchange can be post-quantum on the public web/)
+    expect(t).toContain('ssl-default-bind-curves')
+    expect(t).toContain('ssl-default-server-curves')
+    expect(t).not.toMatch(/loses all visibility/)
+    expect(t).not.toMatch(/HPKP/)
+  })
+})

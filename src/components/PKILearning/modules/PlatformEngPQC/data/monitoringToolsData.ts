@@ -252,7 +252,7 @@ export const SIZE_COMPARISONS: PQCSizeComparison[] = [
     hybridSize: 20480,
     unit: 'bytes',
     notes:
-      'Total bytes exchanged during TLS 1.3 handshake including key share, Certificate, CertificateVerify, and Finished messages. 4.5× increase affects connection latency.',
+      'Illustrative planning figures for a TLS 1.3 handshake including key share, Certificate, CertificateVerify, and Finished messages (4.5×). A measured sample of seven handshake messages with a two-certificate chain grew from about 2.2 KiB to 16.5 KiB.',
   },
   {
     id: 'etcd-secret',
@@ -297,7 +297,7 @@ export const CAPACITY_METRICS: CapacityMetric[] = [
     pqcPerUnit: 28,
     unit: 'ms',
     description:
-      "End-to-end TLS 1.3 handshake time including ML-DSA signature verification. ML-KEM key encapsulation adds ~4ms; ML-DSA verification adds ~10ms on 2024 hardware (this module's planning assumption, not a measurement).",
+      "End-to-end TLS 1.3 handshake time (this module's planning assumption, not a measurement). ML-KEM and ML-DSA operations each take well under 1 ms of CPU time on current server-class hardware; added time comes mainly from the larger messages and depends on the network, so measure your own.",
   },
   {
     id: 'cert-chain-size',
@@ -306,7 +306,7 @@ export const CAPACITY_METRICS: CapacityMetric[] = [
     pqcPerUnit: 17400,
     unit: 'bytes',
     description:
-      '3-cert chain (leaf + intermediate + root). ML-DSA-65 chain is 7.25× larger. May exceed TLS record size limits with naïve implementation — use certificate compression (RFC 8879).',
+      '3-cert chain (leaf + intermediate + root). ML-DSA-65 chain is 7.25× larger. Above 16 KiB it no longer fits in one TLS record, so TLS splits it: test clients and middleboxes. Certificate compression (RFC 8879) is an option; measure how much it saves.',
   },
   {
     id: 'registry-manifest-size',
@@ -315,7 +315,7 @@ export const CAPACITY_METRICS: CapacityMetric[] = [
     pqcPerUnit: 4096,
     unit: 'bytes',
     description:
-      'Container image manifest with embedded ML-DSA-65 cosign signature. Image pull operations fetch the manifest; larger manifests increase pull latency slightly.',
+      'Container image manifest plus an ML-DSA-65 signature artifact stored beside the image. Verification at pull time fetches both, so the extra bytes add slightly to pull latency.',
   },
 ]
 

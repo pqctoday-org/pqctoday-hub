@@ -106,12 +106,12 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     pqcReadiness: 'ga',
     tlsInspectionPQC: true,
     mlKemSupport: true,
-    mlDsaSupport: true,
+    mlDsaSupport: false, // the vendor's pages do not state ML-DSA support
     hybridSupport: true,
     roadmapYear: 2025,
     hardwareOffload: true,
     notes:
-      'PAN-OS 12.1 Orion supports NIST standard PQC algorithms. Features automated cipher translation and quantum readiness dashboard with real-time cryptographic inventory.',
+      'PAN-OS 12.1 Orion adds a quantum readiness inventory, cipher translation and new NGFW models built to decrypt and inspect PQC-encrypted traffic. The Palo Alto Networks pages cited here do not state ML-DSA support.',
   },
   {
     id: 'fortinet-fortigate',
@@ -121,11 +121,11 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     pqcReadiness: 'ga',
     tlsInspectionPQC: true,
     mlKemSupport: true,
-    mlDsaSupport: false, // no ML-DSA support level is recorded for this entry
+    mlDsaSupport: true,
     hybridSupport: true,
     hardwareOffload: true,
     notes:
-      'Fortinet documentation for FortiOS 7.6 lists post-quantum key exchange for IPsec from 7.6.1 (hybrid key exchange per RFC 9370, with ML-KEM-512, ML-KEM-768 and ML-KEM-1024 as the FIPS 203 groups) and hybrid post-quantum cryptography in SSL deep inspection in flow mode from 7.6.5. This entry records no ML-DSA support level.',
+      'Fortinet documents hybrid post-quantum key exchange for IPsec from FortiOS 7.6.1 (RFC 9370, with ML-KEM) and in SSL deep inspection in flow mode from 7.6.5. FortiOS 8.0 adds it in proxy mode, plus ML-DSA and SLH-DSA signature authentication for IKEv2 VPNs; FortiOS 8.0.1 adds ML-DSA in TLS deep inspection.',
   },
   {
     id: 'juniper-srx',
@@ -137,25 +137,24 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     mlKemSupport: false,
     mlDsaSupport: true,
     hybridSupport: false,
-    roadmapYear: 2026,
     hardwareOffload: false,
     notes:
-      'Junos OS 25.4R1 adds ML-DSA-87 signatures for software images. Juniper documents post-quantum pre-shared keys (RFC 8784) for IPsec; the product catalog says an ML-KEM hybrid IKEv2 key exchange is not yet shipping in Junos OS as of release 26.2R1.',
+      'Junos OS 25.4R1 adds ML-DSA-87 signatures for software images only, not for TLS or IKE. For IPsec, Juniper documents post-quantum pre-shared keys (RFC 8784); an ML-KEM hybrid IKEv2 key exchange is not yet shipping as of Junos OS 26.2R1. No public Juniper PQC roadmap was found (checked December 2026).',
   },
   {
     id: 'check-point',
     name: 'Check Point',
-    product: 'Quantum Security Gateway (R82)',
+    product: 'Quantum Security Gateway (R82 / R82.10)',
     tier: 'enterprise',
     pqcReadiness: 'ga',
-    tlsInspectionPQC: false,
+    tlsInspectionPQC: true,
     mlKemSupport: true,
     mlDsaSupport: false,
     hybridSupport: true,
     roadmapYear: 2026,
     hardwareOffload: true,
     notes:
-      'R82 recommended release with QSKE (Quantum Safe Key Exchange). Supports quantum-safe key exchange for IKEv2 site-to-site VPNs using ML-KEM-512/768/1024.',
+      'R82 adds Quantum Safe Key Exchange for IKEv2 site-to-site VPNs. R82.10 adds X25519MLKEM768 in HTTPS Inspection and the final FIPS 203 form of ML-KEM.',
   },
   {
     id: 'sophos-xgs',
@@ -176,14 +175,15 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     name: 'SonicWall',
     product: 'NSa / TZ Series',
     tier: 'mid-market',
-    pqcReadiness: 'not-planned',
+    pqcReadiness: 'roadmap',
     tlsInspectionPQC: false,
     mlKemSupport: false,
     mlDsaSupport: false,
     hybridSupport: false,
+    roadmapYear: 2027,
     hardwareOffload: false,
     notes:
-      'The product catalog on this site (last verified 18 August 2026; latest SonicOS 8.2.2) says SonicOS firewall cryptography contains no post-quantum support today, and that the IPsec VPN documentation for SonicOS 7.0, 7.1 and 8.0 lists only classical algorithms.',
+      "SonicOS has no post-quantum support today. SonicWall's roadmap (updated 9 December 2026) plans hybrid ML-KEM for IPsec VPN, TLS 1.3 (including TLS decryption) and SSH on SonicOS firewalls in Q3 2027. The dates may change.",
   },
   {
     id: 'pfsense-opnsense',
@@ -318,7 +318,7 @@ export const INSPECTION_CHALLENGES: InspectionChallenge[] = [
     title: 'OCSP Stapling Size Limits',
     severity: 'medium',
     description:
-      'Online Certificate Status Protocol (OCSP) stapling responses contain certificate signatures. PQC OCSP responses with ML-DSA signatures are 3-5KB vs ~300 B for ECDSA, potentially exceeding TLS extension size limits on older firewalls.',
+      'Online Certificate Status Protocol (OCSP) stapling responses contain certificate signatures. An ML-DSA-65 signature alone is 3,309 B (FIPS 204 Table 2), against 64 B for a raw ECDSA P-256 signature, so a stapled response grows by more than 3,000 B and may exceed size limits on older firewalls.',
     mitigation:
       'Update TLS extension size limits in NGFW configuration. Evaluate CRLite or short-lived certificate approaches to avoid OCSP stapling overhead. Monitor TLS handshake failures for OCSP size issues during transition.',
     affectedVendors: ['cisco-firepower', 'sonicwall', 'sophos-xgs'],
@@ -378,9 +378,9 @@ export const ZTNA_COMPONENTS: ZeroTrustComponent[] = [
       'Network fabric enforcing workload-to-workload isolation with cryptographic policy enforcement.',
     pqcMigrationPath: 'hybrid',
     migrationComplexity: 'high',
-    keyAlgorithm: 'ML-KEM-768 (IPsec/WireGuard hybrid KEM)',
+    keyAlgorithm: 'ML-KEM-768 (IPsec hybrid key exchange)',
     notes:
-      'East-west micro-segmentation tunnels (IPsec, WireGuard) migrate to hybrid KEM. High density of short-lived sessions in containerized environments amplifies handshake overhead. Service mesh (Istio/Linkerd) mTLS migration requires PQC-aware certificate issuance.',
+      'East-west IPsec tunnels migrate to hybrid key exchange (RFC 9370). For WireGuard tunnels, check which post-quantum option your product offers. High density of short-lived sessions in containerized environments amplifies handshake overhead. Service mesh (Istio/Linkerd) mTLS migration requires PQC-aware certificate issuance.',
   },
   {
     id: 'application-gateway',
@@ -390,7 +390,7 @@ export const ZTNA_COMPONENTS: ZeroTrustComponent[] = [
     migrationComplexity: 'medium',
     keyAlgorithm: 'ML-DSA-65 server cert + ML-KEM-768 key exchange (TLS 1.3)',
     notes:
-      'Application gateway is the critical PQC chokepoint for external user access. Certificate compatibility depends on endpoint support for the selected protocol and certificate profile, plus a tested intended fallback policy; a hybrid label alone is insufficient. Vendors: Cloudflare Access, Zscaler ZPA, Prisma Access. Most have hybrid PQC TLS in GA or beta.',
+      'Application gateway is the critical PQC chokepoint for external user access. Certificate compatibility depends on endpoint support for the selected protocol and certificate profile, plus a tested intended fallback policy; a hybrid label alone is insufficient. Examples: Cloudflare Access, Zscaler ZPA, Prisma Access. Check what each one documents for hybrid post-quantum TLS.',
   },
 ]
 
@@ -415,7 +415,7 @@ export const IDS_RULE_CATEGORIES: IDSRuleCategory[] = [
     id: 'cert-size-anomaly',
     name: 'Certificate Size Threshold Anomalies',
     description:
-      'Alert on TLS Certificate messages where the certificate chain exceeds a size threshold that you set above your classical chains; the example thresholds below (4096 and 8192 B) are illustrations, not standard values. Identifies PQC certs, certificate stuffing attacks, and misconfigured chains.',
+      'Alert on TLS Certificate messages where the certificate chain exceeds a size threshold that you set above your classical chains; the example thresholds below (4096 and 8192 B) are illustrations, not standard values. TLS 1.3 encrypts the Certificate message, so this rule works only where the sensor sees decrypted traffic (behind a TLS-inspecting proxy, or from server or endpoint logs). Identifies PQC certs, certificate stuffing attacks, and misconfigured chains.',
     examplePatterns: [
       'TLS Certificate record size > 4096 B (example threshold)',
       'TLS Certificate record size > 8192 B (example threshold)',
@@ -429,11 +429,11 @@ export const IDS_RULE_CATEGORIES: IDSRuleCategory[] = [
     id: 'pqc-algorithm-inventory',
     name: 'PQC Algorithm Inventory',
     description:
-      'Log all connections using PQC algorithms for cryptographic asset inventory. Identifies ML-KEM, ML-DSA, SLH-DSA, Falcon usage across the network without blocking.',
+      'Log all connections using PQC algorithms for cryptographic asset inventory. Identifies ML-KEM, ML-DSA, SLH-DSA, Falcon usage across the network without blocking. A passive tap sees the TLS 1.3 ClientHello and ServerHello (offered and chosen groups, offered signature algorithms); certificates need decrypted traffic or server logs.',
     examplePatterns: [
-      'X.509 Subject Public Key Info: id-ML-KEM-768 (OID 2.16.840.1.101.3.4.4.2)',
-      'X.509 Signature Algorithm: id-ML-DSA-65 (OID 2.16.840.1.101.3.4.3.18)',
-      'TLS server certificate using PQC algorithm family',
+      'TLS ServerHello key_share group 0x11EC: hybrid ML-KEM was chosen (visible on the wire)',
+      'Certificate signature id-ML-DSA-65, OID 2.16.840.1.101.3.4.3.18 (decrypted traffic)',
+      'Server certificate using a PQC algorithm (decrypted traffic or server logs)',
     ],
     falsePositiveRisk: 'low',
     detectionCoverage: 78,
@@ -443,11 +443,11 @@ export const IDS_RULE_CATEGORIES: IDSRuleCategory[] = [
     id: 'classical-only-legacy',
     name: 'Classical-Only Legacy TLS Detection',
     description:
-      'Alert on TLS 1.2-only connections, TLS 1.3 without hybrid key_share, and certificates using RSA-2048 or ECDSA P-256 only (no PQC). Helps track migration progress and enforce policy.',
+      'Alert on TLS 1.2-only connections, TLS 1.3 without hybrid key_share, and certificates using RSA-2048 or ECDSA P-256 only (no PQC). Helps track migration progress and enforce policy. In TLS 1.3 the certificate check needs decrypted traffic or server logs.',
     examplePatterns: [
       'TLS 1.2 connection to internal resource (HNDL risk)',
       'TLS 1.3 ClientHello with no PQC key_share groups',
-      'Server certificate: RSA-2048 (quantum-vulnerable, no hybrid)',
+      'Server certificate: RSA-2048, quantum-vulnerable (decrypted traffic or server logs)',
     ],
     falsePositiveRisk: 'low',
     detectionCoverage: 96,
@@ -457,11 +457,11 @@ export const IDS_RULE_CATEGORIES: IDSRuleCategory[] = [
     id: 'downgrade-attack',
     name: 'PQC Downgrade Attack Detection',
     description:
-      'Detect MITM attempts that strip PQC key_share extensions from TLS ClientHello (forcing classical-only key exchange). Identifies active attacks against hybrid TLS deployments.',
+      'Alert when a client or server that used hybrid key exchange starts negotiating classical only, or its handshakes start failing. Editing the ClientHello in transit makes a TLS 1.3 handshake fail rather than turn classical, because the Finished messages cover the whole handshake. A silent classical session comes from an endpoint or proxy that does not offer or accept the post-quantum group.',
     examplePatterns: [
-      'TLS ClientHello modified to remove PQC key_share groups (MITM indicator)',
-      'Unexpected classical-only TLS from client known to support hybrid',
-      'TLS extension tampering: supported_groups changed mid-session',
+      'Classical-only TLS from a client known to support hybrid',
+      'Handshake failures after a ClientHello that offered a hybrid group',
+      'A server that chose a hybrid group before now chooses a classical one',
     ],
     falsePositiveRisk: 'high',
     detectionCoverage: 65,
@@ -493,17 +493,6 @@ export const IDS_RULE_CATEGORIES: IDSRuleCategory[] = [
 
 export const CIPHER_SUITES: CipherSuite[] = [
   {
-    id: 'tls-rsa-aes128',
-    name: 'TLS_RSA_WITH_AES_128_GCM_SHA256',
-    type: 'classical',
-    keyExchange: 'RSA-2048',
-    authentication: 'RSA-2048',
-    encryption: 'AES-128-GCM',
-    certSizeKB: 1.2,
-    hardwareOffloadRequired: false,
-    quantumSafe: false,
-  },
-  {
     id: 'tls13-x25519-aes256',
     name: 'TLS_AES_256_GCM_SHA384 (X25519)',
     type: 'classical',
@@ -511,6 +500,17 @@ export const CIPHER_SUITES: CipherSuite[] = [
     authentication: 'ECDSA P-256',
     encryption: 'AES-256-GCM',
     certSizeKB: 1.0,
+    hardwareOffloadRequired: false,
+    quantumSafe: false,
+  },
+  {
+    id: 'tls-rsa-aes128',
+    name: 'TLS_RSA_WITH_AES_128_GCM_SHA256',
+    type: 'classical',
+    keyExchange: 'RSA-2048 (TLS 1.2; removed in TLS 1.3)',
+    authentication: 'RSA-2048',
+    encryption: 'AES-128-GCM',
+    certSizeKB: 1.2,
     hardwareOffloadRequired: false,
     quantumSafe: false,
   },
@@ -533,7 +533,7 @@ export const CIPHER_SUITES: CipherSuite[] = [
     authentication: 'ECDSA P-384 + ML-DSA-87 (hybrid cert)',
     encryption: 'AES-256-GCM',
     certSizeKB: 7.2,
-    hardwareOffloadRequired: true,
+    hardwareOffloadRequired: false,
     quantumSafe: true,
   },
   {
@@ -544,7 +544,7 @@ export const CIPHER_SUITES: CipherSuite[] = [
     authentication: 'ML-DSA-65',
     encryption: 'AES-256-GCM',
     certSizeKB: 5.3,
-    hardwareOffloadRequired: true,
+    hardwareOffloadRequired: false,
     quantumSafe: true,
   },
   {
@@ -555,7 +555,7 @@ export const CIPHER_SUITES: CipherSuite[] = [
     authentication: 'ML-DSA-87',
     encryption: 'AES-256-GCM',
     certSizeKB: 7.2,
-    hardwareOffloadRequired: true,
+    hardwareOffloadRequired: false,
     quantumSafe: true,
   },
 ]

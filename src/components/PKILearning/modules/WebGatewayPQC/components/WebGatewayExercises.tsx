@@ -45,12 +45,12 @@ const SCENARIOS: Scenario[] = [
     title: 'CDN Origin Shield Migration',
     icon: Globe,
     context:
-      'You operate a SaaS platform serving 50M monthly users behind Cloudflare CDN. Cloudflare already terminates PQC hybrid TLS to clients, but your 12 origin servers still use classical RSA-2048 certificates with 1-year validity.',
+      'You operate a SaaS platform serving 50M monthly users behind Cloudflare CDN. Cloudflare already terminates PQC hybrid TLS to clients, but your 12 origin servers still use classical RSA-2048 certificates from a private CA with 1-year validity.',
     tasks: [
       'Compare re-encrypt-backend and split TLS patterns for your CDN-to-origin connection',
       'Evaluate whether origin shielding reduces your certificate migration scope',
-      'Plan the certificate rotation from RSA-2048 to ML-DSA-65 across 12 origin servers',
-      'Set a phased rollout (90 days) and identify the risk window where mixed algorithms exist',
+      'Plan the certificate rotation from RSA-2048 to ML-DSA-65 (private CA) across 12 origin servers',
+      'Set a phased rollout (90 days) and work out from the batch schedule which days have both certificate types',
     ],
     productionCheck:
       'Decision & evidence: Confirm both CDN edge-to-origin TLS settings and origin ACME/CLM automation support the target certificate profile, and capture negotiated groups on both the client-to-edge and edge-to-origin legs.',

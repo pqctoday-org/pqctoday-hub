@@ -122,7 +122,8 @@ function ConnectionDiagram({ mode, algorithm }: { mode: InspectionMode; algorith
       {mode === 'inspect' && (
         <div className="mt-2 type-small text-muted-foreground text-center">
           NGFW decrypts → inspects payload → re-encrypts with{' '}
-          <span className="font-bold text-foreground">{algorithm.name}</span> cert
+          <span className="font-bold text-foreground">{algorithm.name}</span> cert. The proxy runs a
+          separate TLS session on each side, so check the key exchange on both.
         </div>
       )}
     </div>

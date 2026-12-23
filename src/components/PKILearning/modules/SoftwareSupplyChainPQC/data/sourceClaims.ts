@@ -39,37 +39,38 @@ export const SOURCE_CLAIMS = {
   },
   'SC-2.2': {
     id: 'SC-2.2',
-    text: 'The CA/Browser Forum Baseline Requirements for Code Signing Certificates v3.11 set root and subordinate CA keys at an RSA modulus of at least 4096 bits, ECDSA on NIST P-256, P-384 or P-521, or DSA with a 2048-bit key length (L) and a 224- or 256-bit modulus length (N), and subscriber code-signing and timestamp authority keys at an RSA modulus of at least 3072 bits, ECDSA on the same curves, or the same DSA options.',
+    text: 'The CA/Browser Forum Baseline Requirements for Code Signing Certificates v3.12 set root and subordinate CA keys at an RSA modulus of at least 4096 bits, ECDSA on NIST P-256, P-384 or P-521, or DSA with a 2048-bit key length (L) and a 224- or 256-bit modulus length (N), and subscriber code-signing and timestamp authority keys at an RSA modulus of at least 3072 bits, ECDSA on the same curves, or the same DSA options.',
     sourceId: 'CABF-Code-Signing-BR-v3-11',
-    edition: 'CA/Browser Forum Code Signing BR v3.11',
+    edition: 'CA/Browser Forum Code Signing BR v3.12.0, 15 December 2026',
     locator: '6.1.5.1 and 6.1.5.2',
   },
   'SC-2.2n': {
     id: 'SC-2.2n',
-    text: 'The held text of the CA/Browser Forum Baseline Requirements for Code Signing Certificates v3.11 contains no post-quantum term.',
+    text: 'The text of the CA/Browser Forum Baseline Requirements for Code Signing Certificates v3.12 contains no post-quantum term.',
     sourceId: 'CABF-Code-Signing-BR-v3-11',
-    edition: 'CA/Browser Forum Code Signing BR v3.11',
+    edition: 'CA/Browser Forum Code Signing BR v3.12.0, 15 December 2026',
     locator: 'whole document',
   },
   'SC-2.3': {
     id: 'SC-2.3',
     text: 'In the same requirements, a CA SHALL protect its private key in a system or device validated at least FIPS 140-2 level 3, FIPS 140-3 level 3, or an appropriate Common Criteria Protection Profile or Security Target, EAL 4 or higher.',
     sourceId: 'CABF-Code-Signing-BR-v3-11',
-    edition: 'CA/Browser Forum — Baseline Requirements for Code Signing Certificates v3.11.0',
+    edition: 'CA/Browser Forum — Baseline Requirements for Code Signing Certificates v3.12.0',
     locator: '6.2.7.1',
   },
   'SC-2.4': {
     id: 'SC-2.4',
     text: 'For code signing certificates, Signing Services SHALL protect subscriber private keys in a Hardware Crypto Module conforming to at least FIPS 140-2 level 3 or Common Criteria EAL 4+.',
     sourceId: 'CABF-Code-Signing-BR-v3-11',
-    edition: 'CA/Browser Forum — Baseline Requirements for Code Signing Certificates v3.11.0',
+    edition: 'CA/Browser Forum — Baseline Requirements for Code Signing Certificates v3.12.0',
     locator: '6.2.7.3',
   },
   'SC-2.5': {
     id: 'SC-2.5',
-    text: 'Draft -37 of the SUIT manifest format (18 June 2026) says the authentication block contains a list of signatures or MACs of the manifest; that when several authentication blocks are present each must be computed over the same digest but with a different algorithm or signing/MAC authority; and that this feature also allows transition to new algorithms, such as post-quantum cryptography (PQC) algorithms.',
+    text: 'Draft -38 of the SUIT manifest format (4 November 2026), approved and waiting in the RFC Editor queue, says the authentication block contains a list of signatures or MACs of the manifest; that when several authentication blocks are present each must be computed over the same digest but with a different algorithm or signing/MAC authority; and that this feature also allows transition to new algorithms, such as post-quantum cryptography (PQC) algorithms.',
     sourceId: 'draft-ietf-suit-manifest',
-    edition: 'draft-ietf-suit-manifest-37, 18 June 2026 (Internet-Draft)',
+    edition:
+      'draft-ietf-suit-manifest-38, 4 November 2026 (Internet-Draft, in the RFC Editor queue)',
     locator: '5.2 Authentication Block; manifest authentication',
   },
   'SC-2.6': {
@@ -102,9 +103,9 @@ export const SOURCE_CLAIMS = {
   },
   'SC-2.7c': {
     id: 'SC-2.7c',
-    text: 'A working-group Internet-Draft (draft-ietf-cose-sphincs-plus-10, 28 July 2026) specifies JOSE and COSE serializations for SLH-DSA (FIPS 205); it is a draft and is not yet an RFC.',
+    text: 'A working-group Internet-Draft (draft-ietf-cose-sphincs-plus-13, 20 December 2026) specifies JOSE and COSE serializations for SLH-DSA (FIPS 205); the IESG has approved it, and it is not yet an RFC.',
     sourceId: 'SLH-DSA-for-JOSE-and-COSE',
-    edition: 'draft-ietf-cose-sphincs-plus-10, 28 July 2026',
+    edition: 'draft-ietf-cose-sphincs-plus-13, 20 December 2026',
     locator: 'Abstract; About This Document',
   },
   'SC-2.8a': {
@@ -159,7 +160,7 @@ export const SOURCE_CLAIMS = {
   },
   'SC-2.11': {
     id: 'SC-2.11',
-    text: 'ETSI TS 119 312 V2.1.1 says ML-DSA (FIPS 204), SLH-DSA (FIPS 205), and LMS (RFC 8554) and XMSS (RFC 8391) shall be used as recommended mechanisms; for LMS and XMSS it restricts use to deployment environments where state management can be strictly enforced, such as within a certified Hardware Security Module (HSM).',
+    text: 'ETSI TS 119 312 V2.1.1 says ML-DSA (FIPS 204), SLH-DSA (FIPS 205, only the 192-bit and 256-bit parameter sets, so not SLH-DSA-SHA2-128s), and LMS (RFC 8554) and XMSS (RFC 8391) shall be used as recommended mechanisms; for LMS and XMSS it restricts use to deployment environments where state management can be strictly enforced, such as within a certified Hardware Security Module (HSM). It also recommends using ML-DSA in a hybrid signature scheme.',
     sourceId: 'ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra',
     edition: 'ETSI TS 119 312 V2.1.1 (2026-06)',
     locator: '6.2.2.5 to 6.2.2.7',
@@ -234,6 +235,13 @@ export const SOURCE_CLAIMS = {
     edition: 'Uptane Standard 2.1.0',
     locator: '5.4.4.2 Full verification',
   },
+  'SC-3.11': {
+    id: 'SC-3.11',
+    text: 'Uptane 2.1.0 names partial verification as the smallest set of checks permitted for a Secondary ECU: the ECU checks the time and the Targets metadata from the Director repository, and does not compare it with the Image repository.',
+    sourceId: 'Uptane-Standard-2-1-0',
+    edition: 'Uptane Standard 2.1.0',
+    locator: '5.4.4.1 Partial verification',
+  },
   'SC-4.1': {
     id: 'SC-4.1',
     text: 'In SLSA v1.2 the Build track has levels L0 to L3: Build L1 asks for provenance showing how the package was built (which may be incomplete or unsigned), Build L2 for signed provenance generated by a hosted build platform, and Build L3 for a hardened platform that keeps the secret material used to sign the provenance away from user-defined build steps; the page adds that alternate means of verifying the authenticity of the provenance are also acceptable.',
@@ -250,7 +258,7 @@ export const SOURCE_CLAIMS = {
   },
   'SC-4.3': {
     id: 'SC-4.3',
-    text: "SLSA v1.2 says verification should include checking that the builder identity is one of the trusted builders, verifying the signature on the provenance envelope, and checking buildType and externalParameters against expected values; a verifier's roots of trust are likely a map from the builder's public key identity and builder.id to a SLSA Build level.",
+    text: "SLSA v1.2 says verification should include checking that the builder identity is one of the trusted builders, verifying the signature on the provenance envelope, and checking buildType and externalParameters against expected values; a verifier's roots of trust are likely a map from the builder's public key identity and builder.id to a SLSA Build level. Its Step 1 also says to check that the statement\u2019s subject matches the digest of the artifact and that the predicateType is SLSA provenance.",
     sourceId: 'SLSA-v1-2-Build-Verifying-Artifacts',
     edition: 'SLSA specification v1.2, Verifying artifacts (Status: Approved)',
     locator: 'How to verify; Step 1',

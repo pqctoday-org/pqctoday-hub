@@ -27,7 +27,9 @@ describe('AppliedQuantumCredit (CC BY 4.0 attribution)', () => {
         join(__dirname, '..', 'modules', mod, 'components', 'Introduction.tsx'),
         'utf8'
       )
-      expect(intro).toMatch(/<AppliedQuantumCredit section="[^"]+" pages="[^"]+" \/>/)
+      expect(intro).toMatch(
+        /<AppliedQuantumCredit section="[^"]+" pages="[^"]+"( version="[^"]+")? \/>/
+      )
     }
   )
 })

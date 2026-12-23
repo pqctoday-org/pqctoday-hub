@@ -103,7 +103,7 @@ const TPM_KEYS: TPMKey[] = [
     keySize: 'RSA: 256 B pub / P-256: 65 B pub',
     pqcStatus: 'spec-defined',
     pqcNote:
-      "TPM 2.0 Library v185 adds ML-DSA (TPM_ALG_MLDSA, 0x00A1, FIPS 204), and TCG's announcement names it for Attestation Keys; new sequence commands sign and verify messages of any size. A TPM that implements v185 can sign with an ML-DSA attestation key. On a TPM built to an earlier library version the interim path is hybrid: the TPM AIK signs a binding token that includes an ML-DSA software key's public key, and the relying party verifies the TPM RSA quote (proves hardware binding) and then the ML-DSA signature (quantum-safe).",
+      "TPM 2.0 Library v185 adds ML-DSA (TPM_ALG_MLDSA, 0x00A1, FIPS 204), and TCG's announcement names it for Attestation Keys; new sequence commands sign and verify messages of any size. A TPM that implements v185 can sign with an ML-DSA attestation key. On a TPM built to an earlier library version the interim path is hybrid: the TPM AIK signs a binding token that includes an ML-DSA software key's public key, and the relying party verifies the TPM RSA quote and then the ML-DSA signature. The binding is itself RSA-signed, so a CRQC could forge it: this is not quantum-safe attestation.",
     usedFor: [
       'TPM Quote (PCR attestation)',
       'Remote attestation',
@@ -150,16 +150,16 @@ const TPM_KEYS: TPMKey[] = [
 const HYBRID_APPROACH: HybridApproach = {
   name: 'Hybrid RSA TPM + ML-DSA Software Key',
   description:
-    'On a TPM built to a library version earlier than 185, ML-DSA is not available inside the TPM, so the practical short-term solution is a hybrid binding: use the TPM RSA AIK to attest the binding of an ML-DSA software signing key. This adds a quantum-safe signature while keeping hardware-backed proof of authenticity.',
+    'On a TPM built to a library version earlier than 185, ML-DSA is not available inside the TPM, so the practical short-term solution is a hybrid binding: use the TPM RSA AIK to attest the binding of an ML-DSA software signing key. This adds a post-quantum signature next to the hardware-backed quote. The binding itself is RSA-signed, so this is not quantum-safe attestation.',
   steps: [
     'Generate ML-DSA-65 key pair in software (using OpenSSL 3.5 or later, which has native ML-DSA)',
     'Use TPM AIK to sign a "key binding attestation" containing the ML-DSA-65 public key + TPM platform state',
     'Issue a certificate binding the ML-DSA public key to the device identity (signed by Privacy CA)',
-    'For attestation: produce both a TPM RSA quote (hardware proof) and ML-DSA signature (quantum-safe)',
-    'Relying party validates: RSA quote proves hardware binding, ML-DSA signature is quantum-safe',
+    'For attestation: produce both a TPM RSA quote (hardware proof) and an ML-DSA signature (post-quantum)',
+    'Relying party validates both: the RSA quote and binding show the hardware link, the ML-DSA signature is post-quantum. The hardware link still rests on RSA, so the pair is not quantum-safe',
   ],
   tradeoffs: [
-    'The RSA AIK is the hardware proof and stays quantum-vulnerable: once a CRQC exists, a quote could be forged, leaving the software ML-DSA signature as the only quantum-safe evidence (a forgery risk, not harvest-now-decrypt-later)',
+    'The RSA AIK is the hardware proof and stays quantum-vulnerable: once a CRQC exists, both the quote and the key binding it signed could be forged, so a verifier could no longer tell that the ML-DSA key belongs to this device (a forgery risk, not harvest-now-decrypt-later)',
     'Extra complexity: verifiers must validate two signatures',
     'Certificate management: need PKI for ML-DSA binding certs',
   ],

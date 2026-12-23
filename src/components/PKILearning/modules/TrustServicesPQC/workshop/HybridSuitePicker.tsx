@@ -2,10 +2,8 @@
 /**
  * Hybrid Suite Picker.
  *
- * ETSI TS 119 312 V2.1.1 Table 3.3, filtered by what you already deploy. The
- * point is that the recommended PQC partner is determined by the classical
- * component's strength — you do not get to mix a weak classical component with
- * a strong post-quantum one and call it high security.
+ * ETSI TS 119 312 V2.2.1 Table 3.3, filtered by use case. The recommended PQC
+ * partner depends on the classical component and on the use case.
  */
 import { useMemo, useState } from 'react'
 import { KeyRound, Info } from 'lucide-react'
@@ -104,7 +102,7 @@ export const HybridSuitePicker = () => {
           </table>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Source: ETSI TS 119 312 V2.1.1, Table 3.3.
+          Source: ETSI TS 119 312 V2.2.1 (December 2026), Table 3.3.
         </p>
       </section>
 

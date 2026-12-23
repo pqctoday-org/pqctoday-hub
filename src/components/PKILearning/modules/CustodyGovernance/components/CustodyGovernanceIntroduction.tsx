@@ -50,7 +50,7 @@ const TakeawaysTable: React.FC<{ rows: readonly ControlRow[] }> = ({ rows }) => 
           <th className="p-2.5 font-semibold">EU (MiCA + DORA)</th>
           <th className="p-2.5 font-semibold">HK (SFC)</th>
           <th className="p-2.5 font-semibold">Insurer Asks (Market Practice)</th>
-          <th className="p-2.5 font-semibold">Auditor Tests (Market Practice)</th>
+          <th className="p-2.5 font-semibold">Example Auditor Tests (Lesson’s Analysis)</th>
           <th className="p-2.5 font-semibold">Example Evidence</th>
         </tr>
       </thead>
@@ -114,10 +114,11 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
           <p>
             This module teaches how to evaluate a digital-asset custody architecture, read primary
             regulatory texts with their applicability gates, and interpret custody insurance, audit
-            reports, and proof-of-reserves statements. Every regulatory, insurance, and audit cell
-            below either cites an admitted Library document with its edition/as-of date or
-            explicitly states <strong>&ldquo;not stated&rdquo;</strong>. Completing this module does
-            not certify a deployed system or constitute legal advice.
+            reports, and proof-of-reserves statements. Every regulatory and insurance cell below
+            either cites an admitted Library document with its edition/as-of date or explicitly
+            states <strong>&ldquo;not stated&rdquo;</strong>. The auditor tests are examples from
+            this lesson&rsquo;s own analysis, not text quoted from an assurance standard. Completing
+            this module does not certify a deployed system or constitute legal advice.
           </p>
           <p className="text-xs">
             <strong>Related Hub resources:</strong> See the{' '}
@@ -502,8 +503,8 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               <p className="text-sm text-muted-foreground">
                 Compact reference mapping each custody control across representative regulatory
                 anchors (EU MiCA/DORA &amp; HK SFC shown; compare all 8 profiles side by side in
-                W11), insurer questions (market practice), auditor tests (market practice), and
-                typical evidence artifacts.
+                W11), insurer questions (market practice), example auditor tests (this
+                lesson&rsquo;s analysis), and typical evidence artifacts.
               </p>
             </div>
           </div>

@@ -570,7 +570,9 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                     </h3>
                     <p className="text-sm text-success mb-4">
                       Sample proof checks passed. Identity approval, issuer trust, status checks and
-                      the account decision remain simulated.
+                      the account decision remain simulated. This step does not verify the
+                      issuer&apos;s signature on either credential, or make a device proof for the
+                      PID.
                     </p>
                     <Button onClick={onBack} variant="outline" size="sm">
                       Return to Wallet
