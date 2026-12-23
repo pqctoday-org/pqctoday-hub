@@ -109,9 +109,9 @@ export const CRYPTO_SUBSYSTEMS: CryptoSubsystem[] = [
     platform: 'Linux (all distros)',
     type: 'kernel',
     pqcStatus: 'partial',
-    version: 'Linux 6.x',
+    version: 'Linux 7.0+ for ML-DSA module signing',
     notes:
-      'Linux kernel PQC support is in active development (experimental patchset stage). Most PQC operations occur in userspace via OpenSSL or other crypto libraries. Kernel CryptoAPI may gain ML-KEM/ML-DSA in future releases pending upstream acceptance.',
+      'ML-DSA kernel module signing is in mainline Linux from 7.0, and IMA ML-DSA signature verification from 7.2. Most PQC operations still occur in userspace via OpenSSL or other crypto libraries.',
   },
   {
     id: 'openssl-3x',
@@ -218,9 +218,10 @@ export const SSH_HOST_KEY_TYPES: SSHKeyType[] = [
     publicKeyBytes: 512,
     signatureBytes: 512,
     quantumSafe: false,
-    opensshSupport: 'OpenSSH 5.x+ (deprecated in 9.x)',
+    opensshSupport: 'OpenSSH 5.x+ (SHA-1 ssh-rsa signatures off by default since 8.8)',
     rfcStatus: 'RFC 4253 (2006)',
-    notes: 'Deprecated in OpenSSH 9.0. Still widely supported for legacy compatibility.',
+    notes:
+      'Quantum-vulnerable. OpenSSH 8.8 turned off the SHA-1 ssh-rsa signature scheme by default; RSA keys still work with rsa-sha2-256/512.',
   },
   {
     id: 'ecdsa-256',
@@ -255,7 +256,7 @@ export const SSH_HOST_KEY_TYPES: SSHKeyType[] = [
     rfcStatus:
       'draft-sfluhrer-ssh-mldsa (Internet-Draft, revision 08 when checked; not a standard)',
     notes:
-      'The Internet-Draft draft-sfluhrer-ssh-mldsa (revision 08 when checked; expires 1 March 2027) names the key types ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87, written with hyphens. Composite ML-DSA signatures for SSH are in draft-ietf-sshm-composite-sigs-01 (SSHM working group, 17 November 2026, Intended Status: Standards Track), which specifies ssh-mldsa44-ed25519 and ssh-mldsa87-p384; OpenSSH 10.6 (6 October 2026) enables ssh-mldsa44-ed25519. Another Internet-Draft, draft-sun-ssh-composite-sigs-03, describes further composite types such as ssh-mldsa65-es256. An Internet-Draft is a work in progress, not a standard.',
+      'The Internet-Draft draft-sfluhrer-ssh-mldsa (revision 08 when checked; expires 1 March 2027) names the key types ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87, written with hyphens. Composite ML-DSA signatures for SSH are in draft-ietf-sshm-composite-sigs-03 (SSHM working group, 21 December 2026, Intended Status: Standards Track), which specifies ssh-mldsa44-ed25519 and ssh-mldsa87-p384; OpenSSH 10.6 (6 October 2026) enables ssh-mldsa44-ed25519. Another Internet-Draft, draft-sun-ssh-composite-sigs-03, describes further composite types such as ssh-mldsa65-es256. An Internet-Draft is a work in progress, not a standard.',
   },
 ]
 

@@ -108,3 +108,11 @@ describe('FIPSCompatibilityChecker recommendation follows the certificate eviden
     expect(text).toMatch(/not settled here/)
   })
 })
+
+describe('RHEL 9 FIPS certificate', () => {
+  it('cites the active certificate #5573 and marks #4857 as Historical', () => {
+    const { container } = render(<FIPSCompatibilityChecker />)
+    expect(container.textContent).toContain('CMVP certificate #5573')
+    expect(container.textContent).toContain('#4857, which is now Historical')
+  })
+})

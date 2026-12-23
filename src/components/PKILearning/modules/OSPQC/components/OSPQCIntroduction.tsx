@@ -118,7 +118,9 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
       >
         <p>
           The most impactful PQC change for any OS is enabling{' '}
-          <strong>hybrid TLS key exchange</strong> at the system level. When you configure{' '}
+          <strong>hybrid TLS key exchange</strong> at the system level. On RHEL 10.1 and later and
+          on Ubuntu 26.04 LTS the hybrid group is already on by default, so check that it was
+          negotiated; older releases need a change. When you configure{' '}
           <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip> as a TLS 1.3 KEM
           group, applications must load the relevant system policy or library configuration. Restart
           them after a change and test their actual TLS connections: a local capability or a
@@ -134,14 +136,14 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               command: 'update-crypto-policies --set DEFAULT:PQ',
               effect:
                 'Red Hat documents the DEFAULT:PQ policy for RHEL 9.7; on RHEL 10.1 the DEFAULT policy is the documented route',
-              status: 'experimental',
+              status: 'available',
             },
             {
               os: 'Ubuntu 26.04 LTS (OpenSSL 3.5.5)',
               mechanism: '/etc/ssl/openssl.cnf',
               command: 'Groups = x25519mlkem768:x25519:prime256v1',
               effect:
-                'Adds ML-KEM hybrid as preferred TLS 1.3 group for OpenSSL 3.5.0 or later. Ubuntu 24.04 LTS ships OpenSSL 3.0.13, which has no ML-KEM.',
+                'OpenSSL 3.5.0 and later already offers this hybrid group by default; the line keeps it as the first choice. Ubuntu 24.04 LTS ships OpenSSL 3.0.13, which has no ML-KEM.',
               status: 'available',
             },
             {
@@ -150,14 +152,14 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               command: 'Enable X25519MLKEM768 via Group Policy or TLS cmdlets',
               effect:
                 'Disabled by default — hybrid groups are available from KB5089573 / KB5099536 and require explicit enablement',
-              status: 'experimental',
+              status: 'off by default',
             },
             {
               os: 'FreeBSD 14.x',
               mechanism: '/etc/ssl/openssl.cnf + oqsprovider',
               command: 'pkg install openssl-oqsprovider && configure openssl.cnf',
               effect:
-                'ML-KEM hybrid TLS available after installing the openssl-oqsprovider package (FreeBSD port security/openssl-oqsprovider) and activating it in openssl.cnf',
+                'FreeBSD 14.x has OpenSSL 3.0 in base: install the openssl-oqsprovider package (FreeBSD port security/openssl-oqsprovider) and activate it in openssl.cnf. FreeBSD 15.0 and later have OpenSSL 3.5 in base and do not need it.',
               status: 'manual',
             },
           ].map((entry) => (
@@ -173,7 +175,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                       ? 'text-status-success bg-status-success/10 border-status-success/30'
                       : entry.status === 'available'
                         ? 'text-primary bg-primary/10 border-primary/20'
-                        : entry.status === 'experimental'
+                        : entry.status === 'off by default'
                           ? 'text-status-warning bg-status-warning/10 border-status-warning/30'
                           : 'text-muted-foreground bg-muted border-border'
                   }`}
@@ -213,7 +215,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
       <LearnSection
         sectionId="ssh-host-keys"
         icon={<Key size={24} className="text-primary" />}
-        title="SSH Host Key Migration to ML-DSA-65"
+        title="SSH Host Keys: Planning the Move to ML-DSA"
       >
         <p>
           SSH has two separate quantum exposures that call for two separate fixes. Session
@@ -238,8 +240,8 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               {
                 year: '1995-2010',
                 keyType: 'ssh-rsa (RSA-1024/2048)',
-                status: 'deprecated',
-                note: 'Deprecated in OpenSSH 9.0 (2022)',
+                status: 'vulnerable',
+                note: 'OpenSSH 8.8 (2021) turned off its SHA-1 signatures by default; RSA keys still work with rsa-sha2-256/512',
               },
               {
                 year: '2009-present',
@@ -315,7 +317,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                 shorthand. An Internet-Draft is a work in progress, not a standard. The composite{' '}
                 <code className="type-small bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>{' '}
                 algorithm is specified in the SSHM working group draft
-                draft-ietf-sshm-composite-sigs-01, and OpenSSH 10.6 enables it.
+                draft-ietf-sshm-composite-sigs-03, and OpenSSH 10.6 enables it.
               </p>
             </div>
           </div>
@@ -326,7 +328,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
       <LearnSection
         sectionId="package-signing"
         icon={<Package size={24} className="text-primary" />}
-        title="Package Manager Signing: RPM/DEB Migration to ML-DSA"
+        title="Package Manager Signing: Post-Quantum Paths for RPM and DEB"
       >
         <p>
           Package signing is a supply chain integrity mechanism — it proves that the package you
@@ -389,9 +391,10 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
       >
         <p>
           <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip> compliance creates a
-          significant challenge for PQC migration: most current FIPS modules were certified before
-          ML-KEM and ML-DSA were standardized. Organizations in regulated industries (government,
-          finance, healthcare) face a temporary conflict between FIPS compliance and PQC deployment.
+          significant challenge for PQC migration: many current operating-system FIPS modules,
+          including ones validated in 2026, list no ML-KEM or ML-DSA. Organizations in regulated
+          industries (government, finance, healthcare) face a temporary conflict between FIPS
+          compliance and PQC deployment.
         </p>
 
         <div className="bg-muted/50 rounded-lg p-4 border border-border">

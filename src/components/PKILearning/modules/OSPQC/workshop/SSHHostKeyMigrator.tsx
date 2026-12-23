@@ -17,17 +17,21 @@ interface MigrationStep {
 const MIGRATION_STEPS: MigrationStep[] = [
   {
     id: 1,
-    title: 'Generate ML-DSA-65 Host Key',
+    title: 'Generate a Post-Quantum Host Key',
     description:
-      'Generate a new ML-DSA-65 (ssh-mldsa65) host key. ssh-mldsa65 is the shorthand this lesson uses for the key type that the Internet-Draft draft-sfluhrer-ssh-mldsa-08 names ssh-mldsa-65; an Internet-Draft is not a standard. The OpenSSH 10.4 and 10.6 release notes mention the composite ssh-mldsa44-ed25519 key type and do not mention a pure ML-DSA-65 host key, so treat the commands below as an illustration of the workflow (OpenSSH 10.0, released April 2025, already defaults to ML-KEM hybrid key exchange, and its release notes do not mention ML-DSA host keys).',
-    command: `# On the SSH server (illustrative command):
+      'OpenSSH 10.6 and later can use the composite (hybrid) ssh-mldsa44-ed25519 host key, which pairs ML-DSA-44 with Ed25519. The second command shows a pure ML-DSA-65 (ssh-mldsa65) host key. ssh-mldsa65 is the shorthand this lesson uses for the key type that the Internet-Draft draft-sfluhrer-ssh-mldsa-08 names ssh-mldsa-65; an Internet-Draft is not a standard. The OpenSSH 10.4 and 10.6 release notes mention the composite ssh-mldsa44-ed25519 key type and do not mention a pure ML-DSA-65 host key, so treat the commands below as an illustration of the workflow (OpenSSH 10.0, released April 2025, already defaults to ML-KEM hybrid key exchange, and its release notes do not mention ML-DSA host keys).',
+    command: `# On the SSH server, OpenSSH 10.6 or later (composite key):
+sudo ssh-keygen -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key -N ""
+
+# Pure ML-DSA-65 (illustrative command, not in a stock release):
 sudo ssh-keygen -t mldsa65 -f /etc/ssh/ssh_host_mldsa65_key -N ""
 
 # Verify the key was created:
 sudo ls -la /etc/ssh/ssh_host_mldsa65_key*
 # Expected output:
-# /etc/ssh/ssh_host_mldsa65_key       (ML-DSA-65 private key is 4,032 bytes)
-# /etc/ssh/ssh_host_mldsa65_key.pub   (ML-DSA-65 public key is 1,952 bytes)
+# /etc/ssh/ssh_host_mldsa65_key       (holds the private key; raw size 4,032 bytes)
+# /etc/ssh/ssh_host_mldsa65_key.pub   (holds the public key; raw size 1,952 bytes)
+# The files are larger than the raw keys: they store them as base64 text.
 
 # View the public key fingerprint:
 sudo ssh-keygen -lf /etc/ssh/ssh_host_mldsa65_key.pub`,
@@ -46,10 +50,11 @@ sudo ssh-keygen -lf /etc/ssh/ssh_host_mldsa65_key.pub`,
 sudo nano /etc/ssh/sshd_config
 
 # Add/update HostKey directives (order matters — PQC first):
-HostKey /etc/ssh/ssh_host_mldsa65_key     # New: ML-DSA-65 (PQC)
+HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key  # New: composite, OpenSSH 10.6+
+# HostKey /etc/ssh/ssh_host_mldsa65_key   # Illustrative: pure ML-DSA-65
 HostKey /etc/ssh/ssh_host_ed25519_key     # Keep: Ed25519 (classical fallback)
 HostKey /etc/ssh/ssh_host_ecdsa_key       # Keep: ECDSA-256 (legacy)
-# Optional: remove RSA (deprecated in OpenSSH 9.0)
+# Optional: remove RSA (quantum-vulnerable)
 # HostKey /etc/ssh/ssh_host_rsa_key
 
 # Validate config and restart:
@@ -84,7 +89,7 @@ ssh-keyscan -t mldsa65 server.example.com >> ~/.ssh/known_hosts
 # Option 3: Fleet management — distribute known_hosts via Ansible:
 # ansible-playbook update-known-hosts.yml -e "new_fp=SHA256:AbCdEfGh..."`,
     output: `# Known_hosts entry format for ML-DSA-65:
-server.example.com ssh-mldsa65 AAAAB3Nza...7Kp2Q== (illustrative; ML-DSA-65 public key, 1,952 octets)
+server.example.com ssh-mldsa65 AAAA... (illustrative; base64 text of a 1,952-byte public key)
 # Compare to Ed25519 entry (32 B):
 server.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... (32 B)`,
   },
@@ -106,7 +111,10 @@ ssh -v admin@server.example.com 2>&1 | grep "host key algorithm"
 # PuTTY 0.83+ (ML-KEM key exchange; its documentation names no ML-DSA host key,
 # so it falls back to ed25519)
 
-# Test with explicit host key algorithm preference:
+# Prefer the composite host key (OpenSSH 10.6+ on both ends):
+ssh -o "HostKeyAlgorithms=ssh-mldsa44-ed25519,ssh-ed25519" admin@server.example.com
+
+# Test with explicit host key algorithm preference (illustrative):
 ssh -o "HostKeyAlgorithms=ssh-mldsa65,ssh-ed25519" admin@server.example.com`,
     output: `# Connection summary:
 # PQC hybrid KEX: mlkem768x25519-sha256 (standard since OpenSSH 9.9, DEFAULT since 10.0)
@@ -231,8 +239,8 @@ export const SSHHostKeyMigrator: React.FC = () => {
             <strong className="text-foreground">Draft status:</strong> The Internet-Draft{' '}
             <span className="font-mono text-primary">draft-sfluhrer-ssh-mldsa-08</span> names the
             key types ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87. The SSHM working group draft{' '}
-            <span className="font-mono text-primary">draft-ietf-sshm-composite-sigs-01</span> (17
-            November 2026, Intended Status: Standards Track) specifies the composite types
+            <span className="font-mono text-primary">draft-ietf-sshm-composite-sigs-03</span> (21
+            December 2026, Intended Status: Standards Track) specifies the composite types
             ssh-mldsa44-ed25519 and ssh-mldsa87-p384, and OpenSSH 10.6 enables ssh-mldsa44-ed25519.
             Another Internet-Draft, draft-sun-ssh-composite-sigs-03, describes further composite
             types such as ssh-mldsa65-es256. An Internet-Draft is a work in progress, not a
