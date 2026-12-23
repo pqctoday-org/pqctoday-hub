@@ -34,7 +34,7 @@ export const BIOMETRIC_PROFILES: BiometricDataProfile[] = [
       kem: 'ML-KEM-768',
       signature: 'ML-DSA-65',
       rationale:
-        'A fingerprint cannot be reissued like a password, so a decrypted template stays sensitive for as long as it is kept. Whether it lets anyone authenticate depends on template protection, presentation attack detection (PAD) and a second factor. Early migration to ML-KEM-768 for storage encryption and ML-DSA-65 for enrollment authentication protects the confidentiality side.',
+        'A fingerprint cannot be reissued like a password, so a decrypted template stays sensitive for as long as it is kept. Whether it lets anyone authenticate depends on template protection, presentation attack detection (PAD) and a second factor. Early migration to ML-KEM-768 for storage encryption protects confidentiality; ML-DSA-65 for enrollment authentication protects authenticity.',
     },
   },
   {
@@ -443,7 +443,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
         algorithm: 'FN-DSA',
         feasible: true,
         rationale:
-          "In a firmware update the pacemaker only verifies; the manufacturer's signing system signs. FN-DSA (Falcon) signing needs floating-point arithmetic, which the Falcon specification names as a limitation for devices without an FPU, but that cost falls on the signer. Verification uses integer arithmetic modulo q = 12289, with a 897 B public key and a 666 B signature for Falcon-512. Modelled from pqm4 measurements of its provisional FN-DSA-512 code on a Cortex-M4F (not measured on this Cortex-M0+, so the device-side time is unknown here): about 0.4 million cycles and 2,976 B of stack to verify, against about 22.5 million cycles and 41,952 B of stack to sign. The feasible flag is a modelled outcome for this hypothetical build; confirm it with a measurement on the target core.",
+          "In a firmware update the pacemaker only verifies; the manufacturer's signing system signs. FN-DSA (Falcon) signing needs floating-point arithmetic, which the Falcon specification names as a limitation for devices without an FPU, but that cost falls on the signer. Verification uses integer arithmetic modulo q = 12289, with a 897 B public key and a 666 B signature for Falcon-512. Modelled from pqm4 measurements of its provisional FN-DSA-512 code on a Cortex-M4F (not measured on this Cortex-M0+, so the device-side time is unknown here): about 0.4 million cycles and 2,976 B of stack to verify, against about 22.5 million cycles and 41,952 B of stack to sign. The feasible flag is a modelled outcome for this hypothetical build; confirm it with a measurement on the target core. FIPS 206 (FN-DSA) is not yet final; do not plan firmware on it until it is.",
       },
     ],
   },
@@ -476,7 +476,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
         algorithm: 'ML-KEM-512',
         feasible: true,
         rationale:
-          "BLE pairing can use ML-KEM-512 for key exchange. This module's model assumes the Cortex-M4 has sufficient RAM (256 KB) and compute (a planning assumption, not a measurement).",
+          "BLE pairing could use ML-KEM-512 for key exchange, if the Bluetooth specification and the product add it. This module's model assumes the Cortex-M4 has sufficient RAM (256 KB) and compute (a planning assumption, not a measurement).",
       },
       {
         algorithm: 'ML-DSA-44',
@@ -861,7 +861,7 @@ export const COMPLIANCE_MILESTONES: ComplianceMilestone[] = [
     name: 'NIST IR 8547 Transition Guidance (Final, Oct 2026)',
     authority: 'NIST',
     year: 2030,
-    quarter: 'Q1',
+    quarter: 'Q4',
     description:
       'NIST IR 8547 (final, October 2026): NIST will deprecate quantum-vulnerable public-key cryptography after 2030 and disallow its use under NIST standards and guidelines after 2035. These dates govern NIST standards and federal guidance rather than serving as a healthcare-specific statutory deadline.',
     affectedLayers: [

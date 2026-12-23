@@ -154,10 +154,11 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Bringing a new drug to market costs <strong>billions of dollars</strong> and takes
-            10&ndash;15 years from discovery to FDA approval. Every stage of this pipeline generates
-            data that represents billions of dollars in competitive advantage &mdash; from molecular
-            structures and synthesis routes to clinical trial results and regulatory submissions.
+            As an illustration, bringing a new drug to market can cost{' '}
+            <strong>billions of dollars</strong> and take 10&ndash;15 years from discovery to FDA
+            approval. Every stage of this pipeline generates data that represents billions of
+            dollars in competitive advantage &mdash; from molecular structures and synthesis routes
+            to clinical trial results and regulatory submissions.
           </p>
 
           <p>
@@ -171,7 +172,9 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           {/* Drug pipeline data assets */}
-          <h3 className="type-block-title">Data Assets by Pipeline Phase</h3>
+          <h3 className="type-block-title">
+            Data Assets by Pipeline Phase (illustrative durations and costs)
+          </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {[
               {
@@ -366,7 +369,9 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             The horizons above are the same sample planning assumptions the Patient Privacy Mapper
             uses, not legal retention periods. HIPAA&apos;s 6-year rule covers required compliance
             documentation; medical-record retention is set mainly by state law and varies by record
-            type.
+            type. HIPAA also keeps a deceased person&apos;s health information protected for 50
+            years after death (45 CFR 164.502(f)), a limit on use and disclosure rather than a
+            retention period.
           </p>
 
           {/* Stigma amplifier */}
@@ -474,7 +479,8 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               verification. In this module&apos;s model, <strong>hash-based signatures</strong> like
               LMS (H5/W8) and XMSS (H10) fit, with verification needing a few KB of RAM (also a
               planning assumption). FN-DSA (Falcon) is modelled as feasible for verification too:
-              its floating-point cost is in signing, which the manufacturer&apos;s signing system
+              FIPS 206, its standard, is not yet final, so do not plan firmware on it until it is.
+              Its floating-point cost is in signing, which the manufacturer&apos;s signing system
               bears, while verification is integer-only. The hash-based schemes are stateful, but
               the state belongs to the signer: its signing system must make sure that no one-time
               key ever signs two messages (NIST SP 800-208) and must update its stored state before
@@ -577,8 +583,8 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               {
                 layer: '2. Clinical Workstations & EHR',
                 desc: 'HL7v2 MLLP, FHIR REST APIs, database encryption at rest',
-                priority: 'High',
-                color: 'bg-status-warning/10 border-status-warning/20',
+                priority: 'Critical',
+                color: 'bg-status-error/10 border-status-error/20',
               },
               {
                 layer: '3. Medical Imaging (PACS/DICOM)',
@@ -589,13 +595,13 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               {
                 layer: '4. Laboratory Information Systems',
                 desc: 'Lab orders and results, instrument interfaces, HL7 v2 and FHIR exchange',
-                priority: 'Medium',
+                priority: 'High',
                 color: 'bg-status-warning/10 border-status-warning/20',
               },
               {
                 layer: '5. Pharmacy Systems',
                 desc: 'Medication dispensing, controlled substance tracking, e-prescribing',
-                priority: 'Medium',
+                priority: 'High',
                 color: 'bg-status-warning/10 border-status-warning/20',
               },
               {

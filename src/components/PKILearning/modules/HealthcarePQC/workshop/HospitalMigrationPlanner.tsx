@@ -142,23 +142,23 @@ export const HospitalMigrationPlanner: React.FC = () => {
     const phases = [
       {
         phase: 1,
-        label: 'Phase 1: Critical Priority (2023\u20132027)',
+        label: 'Phase 1: Critical Priority (now\u20132027)',
         description:
-          'Internet-facing and highest-sensitivity layers. Deploy PQC hybrid TLS on patient portals, begin medical device firmware signing migration, and protect genomic research infrastructure.',
+          'Internet-facing and highest-sensitivity layers. Deploy PQC hybrid TLS on patient portals, upgrade EHR workstations, begin medical device firmware signing migration, and protect genomic research infrastructure.',
         layers: prioritizedLayers.filter((p) => p.phase === 1 && p.posture !== 'no-change'),
       },
       {
         phase: 2,
         label: 'Phase 2: High Priority (2027\u20132029)',
         description:
-          'Internal clinical systems with significant data sensitivity. Upgrade EHR workstations, medical imaging PACS, and laboratory systems during planned maintenance cycles.',
+          'Internal clinical systems with significant data sensitivity. Upgrade medical imaging PACS and DICOM links during planned maintenance cycles.',
         layers: prioritizedLayers.filter((p) => p.phase === 2 && p.posture !== 'no-change'),
       },
       {
         phase: 3,
         label: 'Phase 3: Standard Priority (2029\u20132031)',
         description:
-          'Internal pharmacy and remaining laboratory systems. Align with NIST classical algorithm deprecation timeline and vendor update availability.',
+          'Internal laboratory and pharmacy systems. Align with NIST classical algorithm deprecation timeline and vendor update availability.',
         layers: prioritizedLayers.filter((p) => p.phase === 3 && p.posture !== 'no-change'),
       },
     ]
@@ -695,7 +695,9 @@ export const HospitalMigrationPlanner: React.FC = () => {
             adversaries could be decrypted when cryptographically relevant quantum computers arrive,
             exposing irreplaceable patient information. Internet-facing layers (patient portals,
             research infrastructure) and high-sensitivity internal systems (medical devices, EHR)
-            should be prioritized for immediate PQC migration planning.
+            should be prioritized for immediate PQC migration planning. Re-wrapping stored keys
+            protects what is stored from now on, not copies an attacker already holds, so new data
+            moves first.
           </p>
         </div>
       </div>
