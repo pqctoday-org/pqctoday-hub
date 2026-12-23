@@ -312,7 +312,7 @@ export const SOURCE_CLAIMS = {
   'AI-2.4a': {
     id: 'AI-2.4a',
     recordType: 'PRIMARY',
-    text: `${binanceStageA.summary} (AI causal role assigned locally: none shown — an AI coding tool was the search lure, not the mechanism performing the attack.)`,
+    text: `${binanceStageA.summary} (our label for the role of AI: none shown — an AI coding tool was the search lure, not the mechanism performing the attack.)`,
     sourceId: binanceStageA.sourceId,
     edition: 'Binance Security Incident Update, 3 November 2026 (via shared canonical record)',
     locator: `Attack Preparation — ${binanceStageA.dateDisplay}`,
@@ -339,7 +339,7 @@ export const SOURCE_CLAIMS = {
   'AI-2.4b': {
     id: 'AI-2.4b',
     recordType: 'PRIMARY',
-    text: `${binanceStageB.summary} (AI causal role assigned locally: not stated — Binance’s report does not state whether AI was used in the social-engineering lure or malware.)`,
+    text: `${binanceStageB.summary} (our label for the role of AI: not stated — Binance’s report does not state whether AI was used in the social-engineering lure or malware.)`,
     sourceId: binanceStageB.sourceId,
     edition: 'Binance Security Incident Update, 3 November 2026 (via shared canonical record)',
     locator: `Attack Preparation — ${binanceStageB.dateDisplay}`,
@@ -365,7 +365,7 @@ export const SOURCE_CLAIMS = {
   'AI-2.4c': {
     id: 'AI-2.4c',
     recordType: 'PRIMARY',
-    text: `${binanceStageC.summary} (${BINANCE_INCIDENT_IMPACT.totalImpactedUsdDisplay} impacted; ${BINANCE_INCIDENT_IMPACT.frozenOrInterceptedUsdDisplay} frozen or intercepted; FBI 31 Oct 2026 alert attributes the theft to DPRK TraderTraitor. AI causal role assigned locally: tool-mediated.)`,
+    text: `${binanceStageC.summary} (${BINANCE_INCIDENT_IMPACT.totalImpactedUsdDisplay} impacted; ${BINANCE_INCIDENT_IMPACT.frozenOrInterceptedUsdDisplay} frozen or intercepted; FBI 31 Oct 2026 alert attributes the theft to DPRK TraderTraitor. our label for the role of AI: tool-mediated.)`,
     sourceId: binanceStageC.sourceId,
     extraSourceIds: [BINANCE_INCIDENT_SOURCE_IDS.fbiTraderTraitorAlert],
     edition:
@@ -1537,7 +1537,7 @@ export const SOURCE_CLAIMS = {
   'AI-7.7': {
     id: 'AI-7.7',
     recordType: 'PRIMARY',
-    text: 'On 2 Dec 2026 ONCD, NSA and CISA said American Super Intelligence (SI) companies, the statement’s term, had disclosed discoveries that "impact the security of some cryptography currently in use", without an immediate and widespread threat; it says the Administration has further accelerated its post-quantum transition effort (Executive Order 14412) and that industry and government must "expeditiously upgrade" digital infrastructure, and it names no algorithm and no deadline. Nine technology companies urged moving to the NIST PQC algorithms "as soon as possible". CIRG recommends continuing the transition, choosing "the highest security level each application can support", hybrids that combine different mathematical foundations, and standardising more diverse designs. IBM Research also advises the highest supportable level and evaluating hybrids.',
+    text: 'On 2 Dec 2026 ONCD, NSA and CISA said American AI companies (the statement calls them “Super Intelligence (SI)” companies) had disclosed discoveries that "impact the security of some cryptography currently in use", without an immediate and widespread threat; it says the Administration has further accelerated its post-quantum transition effort (Executive Order 14412) and that industry and government must "expeditiously upgrade" digital infrastructure, and it names no algorithm and no deadline. Nine technology companies urged moving to the NIST PQC algorithms "as soon as possible". CIRG recommends continuing the transition, choosing "the highest security level each application can support", hybrids that combine different mathematical foundations, and standardising more diverse designs. IBM Research also advises the highest supportable level and evaluating hybrids.',
     sourceId: 'Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe',
     extraSourceIds: [
       'Joint-Statement-Transition-to-PQC-Nine-Companies-2026',

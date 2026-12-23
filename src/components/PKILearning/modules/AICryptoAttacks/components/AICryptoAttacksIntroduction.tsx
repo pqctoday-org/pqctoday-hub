@@ -76,7 +76,7 @@ const TAKEAWAY_ROWS = [
   {
     layer: '5. Mathematical cryptanalysis',
     delta:
-      'Mythos Preview reduced unstandardised HAWK (withdrawn 29 Jul 2026) and sped up 7-round AES-128 MitM (2^105 CP); an internal Claude model produced an asymptotic quantum module-lattice algorithm (beyond 2^1000 quantum operations against ML-KEM-512/ML-DSA-44); separately, researchers at Anthropic and OpenAI reported undisclosed weaknesses in some deployed cryptography, found while testing unreleased models (5 Dec 2026; the models’ role is not stated).',
+      'Mythos Preview weakened HAWK, a signature candidate that was never standardised (withdrawn 29 Jul 2026), and sped up a meet-in-the-middle attack on 7-round AES-128 (2^105 chosen plaintexts); an internal Claude model produced an asymptotic quantum module-lattice algorithm (beyond 2^1000 quantum operations against ML-KEM-512/ML-DSA-44); separately, researchers at Anthropic and OpenAI reported undisclosed weaknesses in some deployed cryptography, found while testing unreleased models (5 Dec 2026; the models’ role is not stated).',
     maturity:
       'Demonstrated (HAWK, quantum lattice algorithm, reduced Speck, sparse LWE) / Reported (7r AES-128, 5 Dec statement)',
     impact:
@@ -385,10 +385,10 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         </ReaderSubsection>
         <ReaderSubsection
           subsectionId="ai-cryptanalysis-salsa-abstract-bounded"
-          title="SALSA (Abstract-Bounded)"
+          title="SALSA (from the paper’s abstract only)"
           className="space-y-4"
         >
-          <ClaimLine id="AI-6.2" chip="SALSA (Abstract-Bounded)" />
+          <ClaimLine id="AI-6.2" chip="SALSA (from the paper’s abstract only)" />
           <ClaimLine id="AI-6.6" chip="PICANTE, VERDE & SALSA FRESCA" />
           <ClaimLine id="AI-6.3" chip="LWE Benchmarking (Sparse Secrets)" />
         </ReaderSubsection>
@@ -424,7 +424,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           className="space-y-4"
         >
           <p className="text-muted-foreground">
-            Because the near-term AI delta falls on leaked software secrets, high-volume
+            Because what AI mostly changes in the near term is leaked software secrets, high-volume
             implementation-bug discovery, and physical side-channel evaluation—while the late-2026
             mathematical disclosures reinforce rather than overturn NIST&rsquo;s post-quantum
             standards—defences combine high-assurance engineering with firmer PQC migration

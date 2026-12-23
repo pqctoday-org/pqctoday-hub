@@ -30,7 +30,7 @@ export const DEFENCE_OPTIONS: readonly DefenceLayerOption[] = [
     layer: 'Keys & Secrets in Software',
     controlLabel: 'Push protection + short-lived OIDC workload identity',
     addressesDelta:
-      'Blocks static secrets pre-push and eliminates long-lived CI tokens targeted by infostealers and LLM enumeration.',
+      'Blocks the secrets it detects before the push. Short-lived OIDC tokens replace the long-lived CI tokens that infostealers and LLM-driven searches look for.',
     residualRisk:
       'Developer workstations still require endpoint hardening and immediate revocation playbooks; AI-agent wallet scoping is covered in Custody Key Threats & Controls (LM-083).',
     relatedLink: {
@@ -124,7 +124,7 @@ export const DEFENCE_OPTIONS: readonly DefenceLayerOption[] = [
     layer: 'Open-Weight Parity Planning',
     controlLabel: 'Assume ~4–7 month open-weight parity',
     addressesDelta:
-      'Stops treating closed-model refusals as a lasting control: plan patch capacity, inventory and exposure as if attackers gain frontier-level cyber tools within months (AI-1.3).',
+      'Do not rely for long on closed models refusing harmful requests: plan patch capacity, inventory and exposure as if attackers gain frontier-level cyber tools within months (AI-1.3).',
     residualRisk:
       'A planning assumption, not a measured guarantee: AISI says the lag does not predict whether open-weight models will match the most recent frontier jumps. It does not remove the patch-capacity bottleneck (AI-3.5).',
     relatedLink: {

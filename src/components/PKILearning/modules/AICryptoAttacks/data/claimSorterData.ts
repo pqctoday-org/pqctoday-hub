@@ -93,7 +93,7 @@ export const CLAIM_SORTER_ITEMS: readonly ClaimSortItem[] = [
     expectedTargetScope: 'reduced',
     claimId: 'AI-6.6',
     rationale:
-      'Demonstrated within weak/sparse-secret reduced parameters with heavy classical BKZ preprocessing; PICANTE and VERDE explicitly state they do not attack NIST-standardised dense Module-LWE.',
+      'Demonstrated within weak/sparse-secret reduced parameters, with heavy classical BKZ preprocessing in the later attacks; PICANTE and VERDE explicitly state they do not attack NIST-standardised dense Module-LWE.',
   },
   {
     id: 'sort-kyber-dl-sca',

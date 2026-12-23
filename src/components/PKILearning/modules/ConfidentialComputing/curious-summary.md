@@ -8,7 +8,7 @@ Quantum computers threaten the TEE trust model in two ways. Grover's algorithm r
 
 ### What to remember from Confidential Computing & TEEs
 
-The attestation signatures used today can be broken by a large quantum computer. Moving remote attestation to post-quantum signatures (ML-DSA) comes first. For memory encryption, prefer 256-bit keys where the processor offers them and data must stay secret for a long time.
+The attestation signatures used today can be broken by a large quantum computer. Two things have to move: the key exchange that delivers secrets to an enclave, because recorded traffic could be opened later, and then the attestation signatures (to ML-DSA). For memory encryption, prefer 256-bit keys where the processor offers them and data must stay secret for a long time.
 
 ### How Confidential Computing & TEEs is changing in practice
 
