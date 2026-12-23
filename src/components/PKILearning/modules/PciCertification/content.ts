@@ -35,6 +35,7 @@ export const content: ModuleContent = {
   standards: [
     // ── PCI (public PCI SSC pages only, plan r2 D4; Document Library PDFs are not declared) ──
     getStandard('PCI-SSC-Blog-Publishes-PTS-HSM-v5-0'),
+    getStandard('PCI-SSC-Bulletin-PTS-HSM-v4-Extension'),
     getStandard('PCI-PTS-Listing-Field-Definitions'),
     getStandard('PCI-SSC-P2PE-Program-Page'),
     getStandard('PCI-SSC-Blog-KMO-v1-0-Published'),

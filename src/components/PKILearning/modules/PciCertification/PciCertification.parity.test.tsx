@@ -73,7 +73,7 @@ describe('PciCertification render parity', () => {
 
   it('points to the other lessons by their titles, not by internal lesson codes', () => {
     renderModule()
-    const takeaway = screen.getByText(/PCI PTS HSM approval validates/)
+    const takeaway = screen.getByText(/PCI PTS HSM approval is about one device model/)
     expect(takeaway).toHaveTextContent(
       `Start with ${fundamentalsManifest.title} for what every scheme shares; FIPS 140-3 is covered in ${fips140Manifest.title}.`
     )

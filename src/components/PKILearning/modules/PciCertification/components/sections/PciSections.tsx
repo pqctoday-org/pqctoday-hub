@@ -340,7 +340,9 @@ export const PciPtsApproval = () => (
       Read the expiry table the way a vendor would. For HSMs it gives v4.x: requirements approval
       June 2027, device models April 2033; and v5.x: May 2030 and April 2036 (the columns are
       “Expiration of Requirements Approval” and “Expiration of Device Models”).{' '}
-      <PciCite refKey="listingFields" label="PTS listing field definitions" /> Applied to{' '}
+      <PciCite refKey="listingFields" label="PTS listing field definitions" /> The first date limits
+      new approvals: new device approvals against the v4 requirements can be issued until 30 June
+      2027. <PciCite refKey="v4Extension" label="PCI SSC bulletin, 2 March 2026" /> Applied to{' '}
       {anchorName}: a device evaluated under v4.x would carry a device-model expiry of April 2033,
       and one under v5.x April 2036. The v5.0 announcement states no separate effective date, so do
       not invent one — the dates in the table above are the ones the pages used here give.
@@ -356,7 +358,8 @@ export const PciPtsApproval = () => (
         evaluate HSMs against the PTS HSM requirements, and PCI SSC reviews the reports, approves
         the devices and lists them. <PciPlainCite sourceKey="htsmProgramPage" /> Whether another PCI
         programme accepts a FIPS certificate in place of a PTS approval is set in that programme’s
-        own requirement text, which this module does not state.
+        own requirement text. The one case cited here is the workshop device check, which uses the
+        PIN Security v3.1 reporting template.
       </p>
     </Panel>
   </Prose>
@@ -390,8 +393,8 @@ export const PciV5Changes = () => (
         multiple organizations at a cloud services provider”.{' '}
         <PciPlainCite sourceKey="htsmProgramPage" /> The v5.0 announcement says the multi-tenant
         requirements “have been consolidated and expanded” and adds modules for Key-Transfer
-        Functionality, Remote Administration and “HSM Solution Security”. The listing’s function
-        types already include “HSM Solution (v5 only)” and “Multi-tenant HSM (v4 only)”.{' '}
+        Functionality, Remote Administration and “HSM Solution Security”. The listing definitions
+        already name “HSM Solution (v5 only)” and “Multi-tenant HSM (v4 only)” as device classes.{' '}
         <PciCite refKey="listingFields" label="listing field definitions" />
       </li>
       <li>
@@ -610,7 +613,9 @@ export const PciOperatingStack = () => (
       anywhere in PCI. Whether a PCI operational standard accepts a FIPS 140-2 or 140-3 certificate
       in place of a PTS HSM approval — and what it requires the listing or certificate to match — is
       set in that standard’s own requirement text. That text is not a public PCI SSC page, so this
-      module does not state it. Read it in the current standard, and check which version applies.
+      module does not cover it, apart from the workshop device check, which cites requirements 1-3
+      and 1-4 of the PIN Security v3.1 reporting template. Read the current standard, and check
+      which version applies.
     </p>
     <p>
       One fact that is not PCI’s may matter when you do: NIST’s CMVP schedule moved all FIPS 140-2
@@ -809,7 +814,7 @@ export const PciKmo = () => (
     <h3 className="type-block-title">What the public material says</h3>
     <ul className="ml-5 list-disc space-y-1">
       <li>
-        <strong>Scope:</strong> initially PIN and P2PE keys — “consolidating, aligning, and updating
+        <strong>Initial focus:</strong> PIN and P2PE keys — “consolidating, aligning, and updating
         those requirements”. Future revisions “may address additional specific needs of other data
         types such as those covered by the PCI Card Production Standards”.
       </li>

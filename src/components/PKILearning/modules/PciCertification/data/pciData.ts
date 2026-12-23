@@ -14,9 +14,11 @@
  *    (30 Jun 2025), The Quantum Leap — Futurex (9 Sep 2026);
  *  - the P2PE program page and the PTS listing field definitions (listing
  *    popup).
- * A statement is one of the facts those pages give, a plain pointer without a
- * requirement number, or it is labelled as this module’s own scenario or
- * reasoning. A vendor’s statement is attributed to the vendor.
+ * The one exception is the workshop device check, which cites requirements 1-3
+ * and 1-4 of the PIN Security v3.1 ROC reporting template.
+ * Otherwise a statement is one of the facts those pages give, a plain pointer
+ * without a requirement number, or it is labelled as this module’s own scenario
+ * or reasoning. A vendor’s statement is attributed to the vendor.
  *
  * Reference ids are library `reference_id`s; PciSections/PciEvidenceReview
  * resolve them through getStandard() (throws on an unknown id). Documents that
@@ -40,6 +42,7 @@ export const PCI_REF = {
   cryptoGuidanceBlog: 'PCI-SSC-Blog-Authentication-Cryptography-Guidance',
   dss401: 'PCI-DSS-v4-0-1-Requirements-and-Testing-Procedures',
   fips140Historical: 'NIST-CMVP-140-2-to-140-3-Transition-Timeline',
+  v4Extension: 'PCI-SSC-Bulletin-PTS-HSM-v4-Extension',
 } as const
 
 export type PciRefKey = keyof typeof PCI_REF
@@ -236,7 +239,7 @@ export const PCI_PQC_FINDINGS: PqcFinding[] = [
   },
   {
     source: 'PIN Security v3.1 ROC template (document)',
-    says: NOT_USED_SAYS,
+    says: 'Not used in this PQC comparison. The workshop device check cites requirements 1-3 and 1-4 of this template, about HSM evidence.',
     doesNotSay: '—',
     status: 'not used',
   },
@@ -345,7 +348,7 @@ export const PCI_STACK: StackLayer[] = [
     artifact: 'CMVP certificate and Security Policy',
     listing: 'CMVP validated-modules list',
     anchorRole:
-      'Separate evidence under a separate scheme: a FIPS 140-3 certificate is not a PTS approval. Which HSM evidence a PCI standard accepts is set out in that standard, which this module does not read',
+      'Separate evidence under a separate scheme: a FIPS 140-3 certificate is not a PTS approval. Which HSM evidence a PCI standard accepts is set out in that standard; the only one cited here is PIN Security v3.1, in the workshop device check',
   },
 ]
 
@@ -618,7 +621,7 @@ export const EVIDENCE_SCENARIOS: EvidenceScenario[] = [
           'This listing is evidence that the tenant partitions meet PCI’s multi-tenant HSM requirements.',
         verdict: 'not-supported',
         doc: 'listing',
-        why: 'The listing’s function types include "Multi-tenant HSM (v4 only)"; this fictional listing’s type is HSM, and "Partitioned HSM" as a function is not that type. The PTS HSM standard page says the standard "has been expanded to include Multi-tenant HSMs" and the v5.0 announcement adds controls such as tenant key erasure and strict isolation between tenants; nothing in the packet shows those were evaluated for the tenant partitions.',
+        why: 'The listing definitions name "Multi-tenant HSM (v4 only)" as a device class; this fictional listing’s type is HSM, and "Partitioned HSM" as a function is not that class. The PTS HSM standard page says the standard "has been expanded to include Multi-tenant HSMs" and the v5.0 announcement adds controls such as tenant key erasure and strict isolation between tenants; nothing in the packet shows those were evaluated for the tenant partitions.',
       },
       {
         id: 'c-operator',
