@@ -324,7 +324,8 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
                   <Lock className="w-4 h-4" /> Identity Required
                 </h3>
                 <p className="text-sm mt-1">
-                  You must have a valid PID in your wallet to use QES services.
+                  This exercise asks for a PID in your wallet before you can sign. In real services,
+                  a PID in the wallet is one of several ways to verify your identity.
                 </p>
                 <Button onClick={onBack} variant="secondary" className="mt-3 w-full">
                   Go back to get PID

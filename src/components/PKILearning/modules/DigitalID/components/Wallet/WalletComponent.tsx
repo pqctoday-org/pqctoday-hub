@@ -58,8 +58,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
           <span className="text-muted-foreground">
             {' '}
             Target: the NIS Cooperation Group Coordinated Implementation Roadmap (2025) asks for
-            high-risk use cases to be migrated by the end of 2030 (it does not name EUDI Wallets) —
-            not ETSI TS 119 182-1, which is the unrelated JAdES JSON-signature format spec.
+            high-risk use cases to be migrated by the end of 2030 (it does not name EUDI Wallets).
           </span>
         </p>
       </div>

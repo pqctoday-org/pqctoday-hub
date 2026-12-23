@@ -130,6 +130,9 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
       { name: 'family_name', value: MARIA_IDENTITY.family_name },
       { name: 'given_name', value: MARIA_IDENTITY.given_name },
       { name: 'birth_date', value: wallet.owner.birthDate },
+      { name: 'birth_place', value: MARIA_IDENTITY.birth_place },
+      { name: 'nationality', value: wallet.owner.nationality },
+      // Simplified sample element, not part of the PID data set in Regulation (EU) 2024/2977.
       { name: 'age_over_18', value: true },
       { name: 'issuing_country', value: 'ES' },
     ]
@@ -288,24 +291,25 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
             {step === 'DISCOVERY' && (
               <div className="space-y-4">
                 <div className="bg-primary/5 p-3 rounded-lg border border-primary/20 text-sm text-muted-foreground">
-                  <p className="font-medium text-foreground mb-1">
-                    Note: Wallet Unit Attestation (WUA)
-                  </p>
+                  <p className="font-medium text-foreground mb-1">Note: wallet unit attestations</p>
                   <p>
                     In a production EUDI Wallet, activation begins with the Wallet Provider issuing
-                    a WUA. This process: (1) generates a key pair in the Wallet Secure Cryptographic
-                    Device (WSCD), (2) binds the wallet instance to the user&apos;s device, and (3)
-                    proves to PID Providers and Attestation Providers that the wallet is genuine,
-                    unmodified, and running on certified hardware. Commission Implementing
-                    Regulation (EU) 2024/2981 requires the WSCD to be assessed against assurance
+                    wallet unit attestations. In the Architecture and Reference Framework (ARF)
+                    these are a Wallet Instance Attestation (WIA), for the app installed on the
+                    device, and a Key Attestation (KA), for the secure store that holds the keys.
+                    Before issuing a PID, the PID Provider authenticates and validates the wallet
+                    unit attestation; Implementing Regulation (EU) 2024/2977 also allows another
+                    authentication mechanism under an electronic identity scheme notified at
+                    assurance level high. Commission Implementing Regulation (EU) 2024/2981 requires
+                    the wallet secure cryptographic device (WSCD) to be assessed against assurance
                     level high as a prerequisite to certification under national schemes. When that
                     hardware is provided, directly or indirectly, by the wallet solution and is
                     needed to meet the desired level of assurance, the evaluation also includes a
                     Common Criteria AVA_VAN.5 vulnerability assessment, unless it is duly justified
                     to the certification body that the security characteristics of the wallet secure
                     cryptographic application (WSCA) make a lower assessment level possible while
-                    the overall assurance level stays high. Without a valid WUA, no PID Provider
-                    will issue credentials. This simulation starts from PID issuance for simplicity.
+                    the overall assurance level stays high. This simulation starts from PID issuance
+                    for simplicity.
                   </p>
                 </div>
                 <Button variant="ghost" onClick={handleStart} className="w-full max-md:min-h-touch">

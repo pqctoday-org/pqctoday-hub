@@ -4,7 +4,7 @@ The eIDAS 2.0 regulation mandates that all 27 EU member states provide citizens 
 
 ### Why Digital ID matters now
 
-The OpenID4VP and OpenID4VCI specifications use classical ECDSA (P-256) signatures in most of their examples for issuing attestations and binding identities to devices. If an attacker leverages a quantum computer to forge these signatures, they can create perfectly valid but counterfeit credentials, enabling total identity impersonation and fraud across the entire European Union.
+The OpenID4VP and OpenID4VCI specifications use classical ECDSA (P-256) signatures in most of their examples for issuing attestations and binding identities to devices. If an attacker leverages a quantum computer to forge these signatures, they could create counterfeit credentials that pass the signature check.
 
 ### What to remember from Digital ID
 
