@@ -143,7 +143,7 @@ describe('acvp-lab-workflow ACVP vs module boundary & certificate cross-check ga
 
   it('includes the five suggested certificate checks and rejects sample Hub exports as certification evidence', () => {
     expect(PRODUCTION_CERTIFICATE_CROSSCHECK_CHECKLIST).toEqual([
-      'Certificate or module number and status (active, historical or revoked)',
+      'Certificate or module number and, for a module certificate, its status (active, historical or revoked)',
       'Exact module or product name and version',
       'Tested operational environment or evaluated configuration (CMVP Security Policy; CC certification report)',
       'CAVP algorithm certificate numbers for the algorithms you rely on',

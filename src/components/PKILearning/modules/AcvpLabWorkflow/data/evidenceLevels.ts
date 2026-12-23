@@ -155,7 +155,7 @@ export const ACVP_VS_MODULE_BOUNDARY_SCOPE = {
  * of sample Hub exports and vendor marketing datasheets.
  */
 export const PRODUCTION_CERTIFICATE_CROSSCHECK_CHECKLIST = [
-  'Certificate or module number and status (active, historical or revoked)',
+  'Certificate or module number and, for a module certificate, its status (active, historical or revoked)',
   'Exact module or product name and version',
   'Tested operational environment or evaluated configuration (CMVP Security Policy; CC certification report)',
   'CAVP algorithm certificate numbers for the algorithms you rely on',
