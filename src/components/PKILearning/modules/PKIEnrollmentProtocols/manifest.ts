@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'pki-enrollment-protocols',
   whyThisMatters:
-    'EST and CMP are how certificates actually get issued at scale in the real world — a PQC algorithm with no working enrollment protocol is a lab demo, not a deployable migration.',
+    'EST and CMP are two of the protocols that organizations use to issue and renew certificates automatically. A post-quantum algorithm cannot be rolled out widely until an enrollment protocol can request certificates for it.',
   learnSections: [
     { id: 'enrollment-overview', label: 'Enrollment Overview' },
     { id: 'est-protocol', label: 'EST RFC 7030' },

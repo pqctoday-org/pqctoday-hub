@@ -1180,7 +1180,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'rfc-editor-queue',
         stageNote:
-          'RFC Editor queue: the IESG approved draft-ietf-lamps-pq-composite-kem; the datatracker shows IESG state "RFC Ed Queue" (changed 2026-10-12), current revision -23 (2026-10-14). Not yet published as an RFC. Datatracker history checked 2026-10-30.',
+          'RFC Editor queue: the IESG approved draft-ietf-lamps-pq-composite-kem; the datatracker shows IESG state "RFC Ed Queue" (changed 2026-10-12), current revision -24 (2026-12-04). Not yet published as an RFC. Datatracker history checked 2026-10-30.',
         note: 'Composite mode pairs ML-KEM with RSA-OAEP / ECDH / X25519 / X448 classical KEMs.',
         refs: [
           {
@@ -1912,14 +1912,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       hybridSig: {
         value: 'draft',
         stage: 'wg-document',
-        stageNote: "WG document, 'I-D Exists' — draft-06 (2026-10-20)",
+        stageNote: "WG document, 'I-D Exists' — draft-07 (2026-11-23)",
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-jose-pq-composite-sigs',
             title: 'PQ/T Composite Sigs for JOSE/COSE',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/',
-            publishedOn: '2026-10-20',
+            publishedOn: '2026-11-23',
           },
           {
             kind: 'rfc',
@@ -2021,7 +2021,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'rfc',
         stage: 'rfc-published',
         stageNote: 'RFC 9810 (CMP KEM support, Jul 2025) + RFC 9935 (X.509 ML-KEM OIDs, Mar 2026)',
-        note: 'ML-KEM X.509 OIDs apply from the X.509 row; CMP adds KEM key-transport semantics on top.',
+        note: 'ML-KEM X.509 OIDs apply from the X.509 row; CMP adds a way to manage certificates for KEM keys on top.',
         refs: [
           {
             kind: 'rfc',
@@ -2043,7 +2043,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'rfc-editor-queue',
         stageNote:
-          'Inherits draft-ietf-lamps-pq-composite-kem (see X.509 row): IESG state "RFC Ed Queue" since 2026-10-12, current revision -23 (2026-10-14); not yet published as an RFC. Datatracker history checked 2026-10-30.',
+          'Inherits draft-ietf-lamps-pq-composite-kem (see X.509 row): IESG state "RFC Ed Queue" since 2026-10-12, current revision -24 (2026-12-04); not yet published as an RFC. Datatracker history checked 2026-10-30.',
         note: 'Composite enrollment uses PKCS#10 / CMP wrappers — see X.509 row for the composite KEM construction.',
         refs: [
           {

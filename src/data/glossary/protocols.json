@@ -328,7 +328,7 @@
     "id": "cmp",
     "term": "CMP",
     "acronym": "CMP",
-    "definition": "Certificate Management Protocol (RFC 4210), used for managing X.509 certificates including enrollment, updates, and revocation. PQC support via RFC 9810.",
+    "definition": "Certificate Management Protocol (RFC 9810, which replaced RFC 4210), used for managing X.509 certificates including enrollment, updates, and revocation. RFC 9810 adds support for certificates with KEM keys.",
     "relatedModule": "/library?ref=RFC 9810",
     "complexity": "advanced",
     "category": "protocol",

@@ -2838,7 +2838,7 @@
     "term": "Certificate Lifecycle Management",
     "acronym": "CLM",
     "definition": "The provisioning, rotation, revocation, and retirement workflow for X.509 certificates across an enterprise. Under CA/B Forum SC-081v3, the maximum validity of publicly trusted TLS certificates falls to 47 days from March 2029, so renewal has to be automated: manual renewal across a large certificate inventory becomes impractical.",
-    "technicalNote": "Modern CLM is driven by ACME (RFC 8555), EST (RFC 7030), and CMP (RFC 4210). Shadow-cert discovery via Certificate Transparency logs is a standard input. A Forrester TEI study (2025) modelled a 312% ROI on CLM automation for one vendor; that is a single vendor's model with its own assumptions, neither a general benchmark nor a limit for other organisations.",
+    "technicalNote": "Modern CLM is driven by ACME (RFC 8555), EST (RFC 7030), and CMP (RFC 9810). Shadow-cert discovery via Certificate Transparency logs is a standard input. A Forrester TEI study (2025) modelled a 312% ROI on CLM automation for one vendor; that is a single vendor's model with its own assumptions, neither a general benchmark nor a limit for other organisations.",
     "relatedModule": "/learn/crypto-mgmt-modernization",
     "complexity": "intermediate",
     "category": "concept"

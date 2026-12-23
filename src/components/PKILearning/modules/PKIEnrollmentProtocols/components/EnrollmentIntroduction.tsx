@@ -21,8 +21,8 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
           When an end-entity needs an X.509 certificate, it doesn't just hand a self-signed key to
           the CA — the request is wrapped in a structured <strong>enrollment protocol</strong>
           that carries the public key, attribute requests, proof-of-possession (POP), and
-          authentication. Four enrollment protocols shape enterprise and automated PKI migration:{' '}
-          <strong>EST</strong> (RFC 7030), <strong>CMPv3</strong> (RFC 9810, July 2025, which
+          authentication. Four enrollment protocols matter when an organization moves its PKI to
+          PQC: <strong>EST</strong> (RFC 7030), <strong>CMPv3</strong> (RFC 9810, July 2025, which
           obsoleted RFC 4210 and, together with RFC 9811, RFC 9480, alongside the RFC 9483
           Lightweight CMP Profile), <strong>SCEP</strong> (RFC 8894), and <strong>ACME</strong> (RFC
           8555).
@@ -112,8 +112,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
       <section id="pqc-enrollment" data-section-id="pqc-enrollment" className="space-y-3">
         <h3 className="type-block-title">Why this matters for PQC</h3>
         <p className="text-muted-foreground text-sm">
-          PQC migration introduces three distinct enrollment mechanics across signing, KEM, and
-          hybrid certificates:
+          PQC migration changes enrollment in three ways, for signing, KEM and hybrid certificates:
         </p>
         <ol className="text-sm text-muted-foreground space-y-2 list-decimal ml-5">
           <li>
@@ -146,11 +145,11 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             algorithms for X.509/PKIX, combining a classical signature with ML-DSA under composite
             identifiers. It does not require every CA or validator to support them. The separate
             Composite ML-KEM document is still an Internet-Draft: revision 24, dated December 4,
-            2026, submitted to the RFC Editor queue as a Proposed Standard. Its status is not an
-            assigned RFC number. Before adopting Composite ML-DSA, review RFC 10073&apos;s security
-            caveat: it provides EUF-CMA but not SUF-CMA security against quantum adversaries, and is
-            not recommended where the stronger property is required. The workshop demonstrates
-            separate parallel certificates; it does not create a composite certificate.
+            2026, submitted to the RFC Editor queue as a Proposed Standard. It has no RFC number
+            yet. Before adopting Composite ML-DSA, review RFC 10073&apos;s security caveat: it
+            provides EUF-CMA but not SUF-CMA security against quantum adversaries, and is not
+            recommended where the stronger property is required. The workshop demonstrates separate
+            parallel certificates; it does not create a composite certificate.
           </li>
         </ol>
       </section>
