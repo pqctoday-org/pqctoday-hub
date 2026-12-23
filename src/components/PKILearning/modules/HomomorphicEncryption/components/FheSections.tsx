@@ -339,7 +339,11 @@ export const FheFundamentalsSection: React.FC = () => (
               'Main attack surface',
               'Plaintext is absent, but timing, traffic, access patterns, circuit shape, dimensions and implementation leakage remain',
             ],
-            ['Speed', 'Near native', '10³–10⁶× slower; needs GPU/FPGA at scale'],
+            [
+              'Speed',
+              'Near native',
+              '10³–10⁶× slower; GPUs, FPGAs or purpose-built chips reduce it',
+            ],
             [
               'Integrity of the result',
               'Attested code',
@@ -883,8 +887,9 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
           </li>
           <li>
             <span className="text-status-error font-bold">No:</span> homomorphic evaluation and
-            bootstrapping. They need GBs of keys in memory plus GPU or FPGA acceleration. They need
-            no secret, so running them in the HSM would add nothing but load.
+            bootstrapping. They need GBs of keys in memory and heavy arithmetic. They run on
+            ordinary CPUs; GPUs or FPGAs make them faster. They need no secret, so running them in
+            the HSM would add nothing but load.
           </li>
         </ul>
         <p className="text-xs text-muted-foreground mt-2">

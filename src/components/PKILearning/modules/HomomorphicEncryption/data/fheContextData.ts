@@ -38,7 +38,7 @@ export const TAKEAWAYS = {
     'What can be validated today is the conventional cryptography around FHE, not FHE itself.',
   ],
   custody: [
-    'An HSM can hold the FHE secret key, stream out even a multi-GB evaluation-key set in bounded pieces, sign it and decrypt under policy; it cannot run the homomorphic computation.',
+    'An HSM can hold the FHE secret key, stream out even a multi-GB evaluation-key set in bounded pieces, sign it and decrypt under policy; this lesson’s HSM profile does not run the homomorphic computation.',
     'Whoever may ask the HSM to decrypt can recover the key, so decryption policy, compensating controls or threshold decryption carry the security model.',
   ],
   implementations: [
@@ -353,7 +353,7 @@ export const FHE_STANDARDS: FheStandardRow[] = [
     body: 'ISO/IEC 28033 (fully homomorphic encryption), parts 1–4',
     coversFhe: 'Yes',
     status:
-      'The Library records ISO/IEC 28033 as under development (Part 1, general, at Draft International Standard) and lists its other parts as the BGV/BFV, CKKS and look-up-table (TFHE) schemes. The EPC cryptography guidelines (v16.0.1) say that standardisation of FHE is very active, naming ISO/IEC 28033 as an example. The current stage of each part is not sourced in the Library; check the ISO project pages.',
+      'The Library records ISO/IEC 28033 as under development (Part 1, general, at Final Draft International Standard, ISO page, November 2026) and lists its other parts as the BGV/BFV, CKKS and look-up-table (TFHE) schemes. The EPC cryptography guidelines (v16.0.1) say that standardisation of FHE is very active, naming ISO/IEC 28033 as an example. The stages of parts 2 to 4 are not sourced in the Library; check the ISO project pages.',
     source: 'Library: ISO-IEC-28033; EPC 342-08 v16.0.1 section 5.7',
   },
   {

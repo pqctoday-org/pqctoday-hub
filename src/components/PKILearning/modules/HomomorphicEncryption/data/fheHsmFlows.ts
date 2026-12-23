@@ -226,7 +226,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
     id: 'single-hsm',
     baseline: {
       implementation:
-        'OpenFHE CKKS (KeyGen, EvalMultKeyGen, EvalRotateKeyGen, EvalBootstrapKeyGen, NOISE_FLOODING_DECRYPT)',
+        'OpenFHE CKKS (KeyGen, EvalMultKeyGen, EvalRotateKeyGen, EvalBootstrapKeyGen, Decrypt)',
       codeUrl: 'https://github.com/openfheorg/openfhe-development/tree/v1.6.0',
       paper:
         'Cheon, Kim, Kim, Song: Homomorphic Encryption for Arithmetic of Approximate Numbers (ASIACRYPT 2017); OpenFHE design paper (IACR ePrint 2022/915)',
@@ -375,13 +375,13 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
         from: 'hsm',
         to: 'hsm',
         label: 'policy · shape · decrypt',
-        api: 'Decrypt with DecryptionNoiseMode NOISE_FLOODING_DECRYPT',
+        api: 'Decrypt · flooding noise for third-party releases',
         deployment: true,
         title: 'Decrypt under policy',
         engineNote: `${CKKS_ENGINE_MERGED} ${CKKS_FLOOD_SIZING}`,
         evidenceNote: CKKS_DECRYPT_EVIDENCE,
         detail:
-          'Policy first, then decryption. This policy is not defined by ISO/IEC 28033 or by OpenFHE; it is the HSM’s deployment layer. (1) Only the data owner’s authenticated session may ask. (2) The HSM checks the ciphertext’s metadata (slot count, level, scale) against an allowed result shape before decrypting; this limits how much one release can reveal, not where the ciphertext came from. (3) It decrypts inside the HSM, adds noise flooding (OpenFHE NOISE_FLOODING_DECRYPT) so the approximate output does not leak the key, and releases the value only if it fits the allowed range; a refusal still counts against the rate limit. (4) Rate limit and audit. The HSM cannot verify which computation produced a ciphertext.',
+          'Policy first, then decryption. This policy is not defined by ISO/IEC 28033 or by OpenFHE; it is the HSM’s deployment layer. (1) Only the data owner’s authenticated session may ask. (2) The HSM checks the ciphertext’s metadata (slot count, level, scale) against an allowed result shape before decrypting; this limits how much one release can reveal, not where the ciphertext came from. (3) It decrypts inside the HSM, rounds the result, and releases it only if it fits the allowed range; a refusal still counts against the rate limit. By default, flooding noise is added only to releases sealed for third parties (width from the LMSS 2022 Corollary 2 analysis, not OpenFHE’s noise-flooding mode), and the default parameter set refuses those. (4) Rate limit and audit. The HSM cannot verify which computation produced a ciphertext.',
       },
       {
         id: 'release-result',
@@ -1061,7 +1061,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
     staysSecret:
       'Each party’s share. The joint secret is never assembled, and the result is only ever decryptable by the data owner.',
     watchOut:
-      'The protocols assume honest-but-curious parties. Each Galois key the application needs still costs every party a full-size share.',
+      'The protocols assume honest-but-curious parties. Each Galois key the application needs still costs every party a full-size share. Key-recovery attacks are reported on this t-of-N threshold decryption (IACR ePrint 2026/031, a preprint), so t-of-N such as 2-of-3 is not recommended.',
   },
   {
     id: 'hsm-compute-limits',

@@ -88,7 +88,7 @@ export const COMPUTE_SERVICE_ROWS: { topic: string; value: string }[] = [
   },
   {
     topic: 'Accuracy',
-    value: `On ${COMPUTE_SERVICE.heldOutRows} held-out rows the encrypted scores rank customers like the plaintext model: AUC ${COMPUTE_SERVICE.aucEncrypted} encrypted against ${COMPUTE_SERVICE.aucPlaintext} in plaintext, and the same decision on all ${COMPUTE_SERVICE.slots} slots. The cubic itself differs from the exact sigmoid by up to 0.104, so a score is a risk index, not a calibrated probability.`,
+    value: `On ${COMPUTE_SERVICE.heldOutRows} held-out rows the encrypted scores rank customers like the plaintext model: AUC ${COMPUTE_SERVICE.aucEncrypted} encrypted against ${COMPUTE_SERVICE.aucPlaintext} in plaintext, and the same decision as the plaintext cubic on all ${COMPUTE_SERVICE.slots} slots (99.0 % agreement with the exact-sigmoid model at a 0.5 threshold). The cubic itself differs from the exact sigmoid by up to 0.104, so a score is a risk index, not a calibrated probability.`,
   },
   {
     topic: 'Speed',

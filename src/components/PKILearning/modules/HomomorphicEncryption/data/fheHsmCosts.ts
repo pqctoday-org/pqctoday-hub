@@ -43,7 +43,7 @@ export const MEASURED_BASIS: Partial<Record<FheFlowId, string>> = {
   'single-hsm':
     'Evaluation-key and public-key sizes and the streaming times in this scenario are measured: Lattigo v6.2.0’s default bootstrappable set (N = 2¹⁶, 51 keys), streamed by a software token on one Cortex-A55 core of the MX95 and MX95 Pro boards to a Mac (M5 Max), and on one Mac (M4 Pro) core; generation with the token’s caches on one MX95 core and six MX95 Pro cores (2026-10-11); files linked from the step evidence. Ciphertext sizes and the other steps’ costs are order-of-magnitude estimates for CKKS at N = 2¹⁶.',
   'hsm-compute-limits':
-    'The evaluation-key size and its streamed generation are measured (Lattigo v6.2.0’s default bootstrappable set, a software token on one MX95 Cortex-A55 core; the second parameter set’s 4.41 GB key set on both boards; the 31.5 MB rotation key on a Mac; files linked from the CKKS single-HSM and key-rotation scenarios’ evidence). Evaluation and decryption costs are order-of-magnitude estimates; GPU bootstrap times are published figures.',
+    'The evaluation-key size and its streamed generation are measured (Lattigo v6.2.0’s default bootstrappable set, a software token on one MX95 Cortex-A55 core; the second parameter set’s 4.41 GB key set on both boards; the 31.5 MB rotation key on a Mac; files linked from the CKKS single-HSM and key-rotation scenarios’ evidence). Evaluation and decryption costs are order-of-magnitude estimates; the GPU bootstrap speed-up is a published figure.',
   'openfhe-threshold':
     'Data and key sizes and timings in this scenario are measured: OpenFHE v1.6.0, BFV at n = 16,384, log2 q = 300 with noise flooding, 3 parties in one process on an Apple M4 Pro (pqctoday-fhe de1d2b8d) and again on a KV260’s Cortex-A53 (pqctoday-fhe adab554, peak RAM about 384 MiB with every party on the one board); files linked from the step evidence. Without noise flooding the 5-party example runs at n = 8,192. Other key sizes in the panel are estimates.',
   'lattigo-threshold':
@@ -148,7 +148,7 @@ export const FHE_STEP_COSTS: Record<FheFlowId, StepCost[]> = {
       4,
       'sec–min',
       'cloud GPU/CPU',
-      'Additions are cheap. A multiply plus relinearize takes tens of ms, and each bootstrap takes seconds on a CPU (measured: 6.7–7.3 s on a Mac (M5 Max) with the keys the boards streamed out) or ~40–330 ms on a GPU (published N = 2¹⁶ figures). The cloud also needs the GB-scale keys in memory.'
+      'Additions are cheap. A multiply plus relinearize takes tens of ms, and each bootstrap takes seconds on a CPU (measured: 6.7–7.3 s on a Mac (M5 Max) with the keys the boards streamed out) and GPUs are faster: one peer-reviewed implementation (Jung et al., TCHES 2021) reports 257× over a single-threaded CPU. The cloud also needs the GB-scale keys in memory.'
     ),
     c(
       2,
@@ -482,15 +482,15 @@ export const FHE_STEP_COSTS: Record<FheFlowId, StepCost[]> = {
       4,
       'too slow',
       'HSM (rejected)',
-      'Bootstrapping needs GBs of keys resident in memory and GPU-class arithmetic. An HSM would take orders of magnitude longer, if it fit at all.'
+      'Bootstrapping needs GBs of keys resident in memory and heavy arithmetic. An HSM would take orders of magnitude longer, if it fit at all.'
     ),
     c(
       4,
       '~GB keys',
       3,
-      '~40–330 ms',
+      'below CPU',
       'GPU / FPGA',
-      'On a GPU a CKKS bootstrap at N = 2¹⁶ takes ~40–330 ms in published results, and cheaper operations take milliseconds.'
+      'GPUs shorten CKKS bootstrapping: one peer-reviewed implementation (Jung et al., TCHES 2021) reports 257× over a single-threaded CPU, measured against its own baseline.'
     ),
     c(2, '~1 MB', 0, '—', 'network', 'One small result ciphertext.'),
     c(2, '~1 MB', 0, '—', 'network', 'One small result ciphertext.'),
