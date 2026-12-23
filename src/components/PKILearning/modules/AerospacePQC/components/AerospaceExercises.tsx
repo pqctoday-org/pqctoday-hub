@@ -115,7 +115,7 @@ export const AerospaceExercises: React.FC<ExercisesProps> = ({
           Work through these scenarios to explore avionics protocol constraints, satellite link
           budgets, certification costs, fleet interoperability, export controls, and mission
           lifecycle planning. Each exercise opens the matching Workshop step &mdash; click
-          &quot;Load &amp; Run&quot; to begin.
+          &quot;Open step&quot; to begin.
         </p>
       </div>
 

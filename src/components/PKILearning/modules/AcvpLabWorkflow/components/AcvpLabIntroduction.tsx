@@ -161,14 +161,17 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
       </div>
 
       <ReaderSection sectionId="revision-discipline" kind="prerequisites" bare>
-        <Callout title="Revision discipline: ACVP is a moving protocol family">
+        <Callout title="Revision discipline: ACVP is in use, and its documents keep moving">
           <p>
-            The core protocol is <strong>draft-ietf-acvp-spec-01</strong> and this is still an
-            Internet-Draft, not a final standard <Cite s="acvpSpec" />. The Hub pins an older
-            repository snapshot for reproducible protocol examples; it is not the newest published
-            text. Algorithm JSON specifications evolve separately; ML-DSA, for example, has its own
-            draft, draft-celi-acvp-ml-dsa-01 <Cite s="acvpMlDsaCurrent" />. NIST re-dates these live
-            pages when it republishes them. Evidence must name the exact protocol and
+            ACVP testing is in production use: NIST&apos;s Production server runs ACVP version 1.0
+            and is the only way to create the algorithm validation certificates on NIST&apos;s list.
+            The protocol document is published under an Internet-Draft name,{' '}
+            <strong>draft-ietf-acvp-spec-01</strong> <Cite s="acvpSpec" />; that names the document
+            format, not the status of the testing. The Hub pins an older repository snapshot for
+            reproducible protocol examples; it is not the newest published text. Algorithm JSON
+            specifications evolve separately; ML-DSA, for example, has its own document,
+            draft-celi-acvp-ml-dsa-01 <Cite s="acvpMlDsaCurrent" />. NIST re-dates these live pages
+            when it republishes them. Evidence must name the exact protocol and
             algorithm-specification revisions, operational environment and vector-set source.
           </p>
           <p>
@@ -333,7 +336,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               ACVP-Server v1.1.0.43 release notes
             </a>{' '}
             report that FIPS204-tr1 sigGen and FIPS203-tr1 encapDecap are enabled on ACVTS
-            Production; the release is distinct from this draft specification.
+            Production; the release is distinct from this specification document.
           </li>
         </ul>
         <Callout title="Register what you can answer, not what you implement">

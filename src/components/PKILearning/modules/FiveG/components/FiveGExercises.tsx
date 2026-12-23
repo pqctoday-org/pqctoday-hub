@@ -111,8 +111,8 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Run these scenarios to compare classical and post-quantum 5G security configurations. Each
-          exercise pre-configures the simulator — click &quot;Load &amp; Run&quot; to apply the
-          settings and switch to the Workshop tab.
+          exercise pre-configures the simulator — click &quot;Open step&quot; to apply the settings
+          and switch to the Workshop tab.
         </p>
       </div>
 

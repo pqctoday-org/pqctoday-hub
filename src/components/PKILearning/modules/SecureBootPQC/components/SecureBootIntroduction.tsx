@@ -405,9 +405,9 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           <div className="p-3 space-y-2">
             <h4 className="type-block-title">1. The verifier: algorithm tests (CAVP)</h4>
             <p className="text-xs text-muted-foreground">
-              NIST&apos;s ACVP specification drafts include signature verification for ML-DSA
-              (ML-DSA / sigVer / FIPS204) and for LMS (LMS / sigVer). Both use the test type AFT
-              (algorithm functional test). For LMS:
+              NIST&apos;s ACVP specifications include signature verification for ML-DSA (ML-DSA /
+              sigVer / FIPS204) and for LMS (LMS / sigVer). Both use the test type AFT (algorithm
+              functional test). For LMS:
             </p>
             <LabQuote source="ACVP draft-celi-acvp-lms-01, 2 October 2026">
               The ACVP server generates a series of signatures to communicate to the IUT. The IUT is

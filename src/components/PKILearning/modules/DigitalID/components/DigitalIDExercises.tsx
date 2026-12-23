@@ -97,7 +97,7 @@ export const DigitalIDExercises: React.FC<DigitalIDExercisesProps> = ({
           Work through these scenarios to master the EUDI Wallet ecosystem: audit wallet keys, trace
           PID issuance trust chains, explore selective disclosure privacy, evaluate QTSP
           requirements, and map the EU PQC migration roadmap. Each exercise navigates directly to
-          the relevant workshop step &mdash; click &quot;Load &amp; Run&quot; to begin.
+          the relevant workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

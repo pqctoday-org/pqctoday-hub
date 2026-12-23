@@ -112,7 +112,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to explore TEE architectures, attestation flows, memory
           encryption, TEE-HSM integration, and quantum threat migration. Each exercise opens the
-          matching Workshop step &mdash; click &quot;Load &amp; Run&quot; to begin.
+          matching Workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

@@ -100,7 +100,7 @@ export const BlockchainExercises: React.FC<BlockchainExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios in order to compare the cryptographic primitives across
           Bitcoin, Ethereum, and Solana. Each exercise loads the corresponding workshop flow — click
-          &quot;Load &amp; Run&quot; to start.
+          &quot;Open step&quot; to start.
         </p>
       </div>
 

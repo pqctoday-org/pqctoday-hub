@@ -100,7 +100,7 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master OS-level PQC migration — from crypto component
           inventory to FIPS compatibility analysis. Each exercise opens the matching Workshop step
-          &mdash; click &quot;Load &amp; Run&quot; to begin.
+          &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

@@ -840,8 +840,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Sources: NIST ACVP draft specification for LMS and CAVP prerequisites page (October
-            2026);{' '}
+            Sources: NIST ACVP specification for LMS and CAVP prerequisites page (October 2026);{' '}
             <Link to="/library?ref=NIST-FIPS140-3-IG-PQC" className="text-primary hover:underline">
               CMVP Implementation Guidance for FIPS PUB 140-3
             </Link>{' '}

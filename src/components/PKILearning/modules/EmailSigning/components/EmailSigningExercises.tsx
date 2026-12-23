@@ -124,7 +124,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand S/MIME certificate structure, CMS signing, and
           KEM-based encryption. Each exercise opens the relevant Workshop step &mdash; click
-          &quot;Load &amp; Run&quot; to begin.
+          &quot;Open step&quot; to begin.
         </p>
       </div>
 

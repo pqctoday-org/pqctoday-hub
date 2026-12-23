@@ -93,7 +93,7 @@ export const CustodyPqcExercises: React.FC<ExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Scenarios</h2>
         <p className="text-muted-foreground text-sm">
           Work through these four fictional custody migration scenarios tied to Workshop Steps 1, 2,
-          3, and 4. Click &ldquo;Load &amp; Run&rdquo; to jump straight to the interactive lab.
+          3, and 4. Click &ldquo;Open step&rdquo; to jump straight to the interactive lab.
           Educational exercises use sample data and do not certify or validate deployed custody
           systems.
         </p>

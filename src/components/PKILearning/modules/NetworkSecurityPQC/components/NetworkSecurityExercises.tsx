@@ -125,8 +125,8 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master PQC migration for network security infrastructure.
-          Each exercise opens the matching Workshop step — click &quot;Load &amp; Run&quot;, then
-          set the inputs described.
+          Each exercise opens the matching Workshop step — click &quot;Open step&quot;, then set the
+          inputs described.
         </p>
       </div>
 

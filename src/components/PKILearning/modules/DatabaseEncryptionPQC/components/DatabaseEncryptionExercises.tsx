@@ -100,7 +100,7 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master database encryption layers, TDE migration
           procedures, BYOK/HYOK key ownership design, and fleet readiness assessment. Each exercise
-          opens the relevant Workshop step &mdash; click &ldquo;Load &amp; Run&rdquo; to begin.
+          opens the relevant Workshop step &mdash; click &ldquo;Open step&rdquo; to begin.
         </p>
       </div>
 

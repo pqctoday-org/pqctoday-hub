@@ -135,7 +135,7 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master PQC key management patterns, envelope encryption,
           hybrid wrapping, and compliance-driven rotation planning. Each exercise opens the relevant
-          Workshop step with a guided scenario &mdash; click &quot;Load &amp; Run&quot; to begin.
+          Workshop step with a guided scenario &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

@@ -94,7 +94,7 @@ export const MediaDrmExercises: React.FC<ExercisesProps> = ({
           Work through these scenarios to read content-protection and provenance specifications
           precisely: what each one specifies, what its text says about quantum computing, and what a
           sentence about it can and cannot support. Each exercise opens the matching Workshop step
-          &mdash; click &quot;Load &amp; Run&quot; to begin.
+          &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

@@ -112,7 +112,7 @@ export const IAMPQCExercises: React.FC<IAMPQCExercisesProps> = ({
           Work through these scenarios to master IAM PQC migration: audit cryptographic exposure,
           migrate token signing, analyze directory services, evaluate vendors, design a zero trust
           roadmap, and bridge legacy apps with an identity proxy. Each exercise opens the matching
-          Workshop step &mdash; click &quot;Load &amp; Run&quot; to begin.
+          Workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

@@ -388,7 +388,8 @@ const Step4WhoNeedsToAct: React.FC = () => {
     {
       name: 'IoT & Automotive',
       urgency: 'Medium',
-      reason: 'Long device lifecycles mean firmware signing must be PQC-ready now.',
+      reason:
+        'Devices that stay in use for many years need post-quantum firmware signing planned early.',
     },
   ]
 

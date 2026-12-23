@@ -111,7 +111,7 @@ export const SecureBootExercises: React.FC<SecureBootExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master UEFI Secure Boot key migration, firmware signing,
           TPM attestation, vendor selection, and boot-time verify latency on a microcontroller. Each
-          exercise pre-configures the Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          exercise pre-configures the Workshop &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

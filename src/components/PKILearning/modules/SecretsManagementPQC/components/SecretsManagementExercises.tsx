@@ -101,7 +101,7 @@ export const SecretsManagementExercises: React.FC<SecretsManagementExercisesProp
           Work through these scenarios to master PQC secrets management: classify secrets by HNDL
           risk, understand Vault transit algorithm impacts, design rotation policies, and select the
           right cloud provider for your compliance requirements. Each exercise pre-configures the
-          Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          Workshop &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

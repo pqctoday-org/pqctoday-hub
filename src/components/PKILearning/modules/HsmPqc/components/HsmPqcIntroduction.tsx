@@ -1275,10 +1275,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 1. Algorithm certificates (CAVP, run through ACVP)
               </h4>
               <p className="text-xs text-muted-foreground">
-                NIST&apos;s ACVP specification drafts (all dated 2 October 2026) cover ML-KEM
-                (keyGen and encapDecap), ML-DSA (keyGen, sigGen, sigVer), SLH-DSA (keyGen, sigGen,
-                sigVer) and LMS (keyGen, sigGen, sigVer). The CAVP overview page says what such a
-                certificate is for, and how it is tested:
+                NIST&apos;s ACVP specifications (all dated 2 October 2026) cover ML-KEM (keyGen and
+                encapDecap), ML-DSA (keyGen, sigGen, sigVer), SLH-DSA (keyGen, sigGen, sigVer) and
+                LMS (keyGen, sigGen, sigVer). The CAVP overview page says what such a certificate is
+                for, and how it is tested:
               </p>
               <LabQuote source="CAVP overview page, read 23 Oct 2026">
                 Cryptographic algorithm validation is a prerequisite of cryptographic module
@@ -1289,7 +1289,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 never provided to NIST or the CAVP in order to receive a validation certificate.
               </LabQuote>
               <p className="text-xs text-muted-foreground">
-                For ML-KEM the ACVP draft includes checks that an HSM rejects bad keys:
+                For ML-KEM the ACVP specification includes checks that an HSM rejects bad keys:
               </p>
               <LabQuote source="ACVP draft-celi-acvp-ml-kem-01, section 6.1">
                 For the encapsulation key check, the server will generate a potentially valid or

@@ -123,7 +123,7 @@ export const StatefulSigsExercises: React.FC<StatefulSigsExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand stateful hash-based signatures, parameter
           trade-offs, and the critical importance of state management. Each exercise pre-configures
-          the Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          the Workshop &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

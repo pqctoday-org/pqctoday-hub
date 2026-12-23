@@ -83,7 +83,7 @@ export const VULNERABILITY_MATRIX: VulnerabilityEntry[] = [
     classicalBestAttack: 'Pollard rho O(2^{128})',
     quantumBestAttack: "Shor's algorithm (polynomial time; resource cost depends on circuit/model)",
     quantumComplexity:
-      'No directly mapped estimate in the cited material; do not substitute the secp256k1 result.',
+      'The cited material gives no estimate for Curve25519. The 1,200 logical qubits shown in Key Size Analyzer is this lesson’s own approximation from secp256k1.',
     recommendation:
       'For key establishment choose a post-quantum KEM; for signing choose a post-quantum signature scheme, according to protocol and profile.',
   },

@@ -87,9 +87,8 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
         <p className="text-foreground/80 leading-relaxed mb-4">
           Peter Shor showed in 1994 (Polynomial-Time Algorithms for Prime Factorization and Discrete
           Logarithms on a Quantum Computer) that a sufficiently capable quantum computer can solve
-          integer factoring and discrete-log problems in polynomial time on a sufficiently capable
-          fault-tolerant quantum computer. No polynomial-time classical algorithm for these problems
-          is known:
+          integer factoring and discrete-log problems in polynomial time. No polynomial-time
+          classical algorithm for these problems is known:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           <div className="bg-destructive/5 rounded-lg p-4 border border-destructive/20">

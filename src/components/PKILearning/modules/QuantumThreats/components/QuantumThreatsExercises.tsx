@@ -126,7 +126,7 @@ export const QuantumThreatsExercises: React.FC<QuantumThreatsExercisesProps> = (
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand how quantum computing threatens current
           cryptography and why PQC algorithms are resistant. Each exercise pre-configures the
-          Workshop — click &quot;Load &amp; Run&quot; to begin.
+          Workshop — click &quot;Open step&quot; to begin.
         </p>
       </div>
 

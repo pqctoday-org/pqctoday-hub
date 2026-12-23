@@ -95,8 +95,8 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through four evidence-grounded scenarios across keys in software, KMS/HSM policy
           review, synthetic trace sensitivity, and capability-rubric classification. Every lab uses
-          Hub-authored toy data only—click &quot;Load &amp; Run&quot; to jump directly to the
-          matching Workshop step.
+          Hub-authored toy data only—click &quot;Open step&quot; to jump directly to the matching
+          Workshop step.
         </p>
       </div>
 

@@ -137,7 +137,7 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
           Work through these scenarios to explore payment network comparisons, EMV transaction
           flows, card provisioning, tokenization, DUKPT key management, PQC migration planning,
           interbank settlement exposure, and sector regulation. Each exercise opens the matching
-          Workshop step &mdash; click &quot;Load &amp; Run&quot; to begin.
+          Workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

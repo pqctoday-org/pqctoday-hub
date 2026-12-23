@@ -82,8 +82,7 @@ export const CustodyThreatsExercises: React.FC<ExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Scenarios</h2>
         <p className="text-muted-foreground text-sm">
           Work through these three fictional custody scenarios tied directly to Workshop Steps 1, 3,
-          and 4. Click &ldquo;Load &amp; Run&rdquo; to jump straight to the matching interactive
-          lab.
+          and 4. Click &ldquo;Open step&rdquo; to jump straight to the matching interactive lab.
         </p>
       </div>
 

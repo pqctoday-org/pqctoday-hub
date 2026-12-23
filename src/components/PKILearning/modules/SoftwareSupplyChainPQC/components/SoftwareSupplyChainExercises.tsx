@@ -101,7 +101,7 @@ export const SoftwareSupplyChainExercises: React.FC<ExercisesProps> = ({
           Work through these scenarios to read the signature links of a software supply chain from
           their documents: roles and thresholds, which documents specify an algorithm, and what a
           change involves when a verifier has already shipped. Each exercise opens the matching
-          Workshop step &mdash; click &quot;Load &amp; Run&quot; to begin.
+          Workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

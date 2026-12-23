@@ -82,7 +82,7 @@ export const CustodyLifecycleExercises: React.FC<ExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Scenarios</h2>
         <p className="text-muted-foreground text-sm">
           Work through three fictional custody-operations scenarios tied directly to Workshops W9,
-          W14, and W16. Click &ldquo;Load &amp; Run&rdquo; to open the matching interactive decision
+          W14, and W16. Click &ldquo;Open step&rdquo; to open the matching interactive decision
           drill.
         </p>
       </div>

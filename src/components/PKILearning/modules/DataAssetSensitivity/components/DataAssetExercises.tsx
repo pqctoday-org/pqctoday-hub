@@ -100,7 +100,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these real-world scenarios to apply data classification, compliance mapping,
           risk methodology comparison, and sensitivity scoring. Each exercise pre-configures the
-          Workshop to the relevant step — click &quot;Load &amp; Run&quot; to begin.
+          Workshop to the relevant step — click &quot;Open step&quot; to begin.
         </p>
       </div>
 

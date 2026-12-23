@@ -97,8 +97,9 @@ function SelfAssessmentStep() {
       <div className="glass-panel p-6 space-y-4">
         <h3 className="type-block-title">Developer PQC Exposure Checklist</h3>
         <p className="text-sm text-muted-foreground">
-          Check every statement that applies to your current work. Your score reflects how much of
-          your codebase is directly at risk from the quantum transition.
+          Check every statement that applies to your current work. Your score is a rough weighting
+          of where your work depends on cryptography that has to change. It is not a scan of your
+          code.
         </p>
         <div className="space-y-3">
           {items.map((item) => (

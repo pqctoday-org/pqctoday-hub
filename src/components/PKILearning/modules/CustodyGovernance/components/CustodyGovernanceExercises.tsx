@@ -96,8 +96,8 @@ export const CustodyGovernanceExercises: React.FC<ExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Scenarios</h2>
         <p className="text-muted-foreground text-sm">
           Work through these three fictional governance and assurance scenarios in Workshop W11
-          (Regulation &amp; Assurance Control Mapper). Click &ldquo;Load &amp; Run&rdquo; to open
-          the matching preset and jurisdiction comparison.
+          (Regulation &amp; Assurance Control Mapper). Click &ldquo;Open step&rdquo; to open the
+          matching preset and jurisdiction comparison.
         </p>
       </div>
 
