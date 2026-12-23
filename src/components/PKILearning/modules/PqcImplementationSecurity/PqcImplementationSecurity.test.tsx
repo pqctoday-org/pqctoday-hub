@@ -85,7 +85,7 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
 
     // Switch to ML-DSA rejection pattern
     const rejectionBtn = screen.getByRole('button', {
-      name: /ML-DSA Rejection-Sampling Early-Exit Branching/i,
+      name: /ML-DSA Norm Check: Branch on a Coefficient Sign/i,
     })
     fireEvent.click(rejectionBtn)
     expect(rejectionBtn).toHaveAttribute('aria-pressed', 'true')
@@ -130,6 +130,30 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     expect(screen.getByText(/Stage 5: Constant-Time Selection & Zeroization/i)).toBeInTheDocument()
   })
 
+  it('Step 1 says the failing coefficient is safe to reveal and the sign branch is the leak', () => {
+    render(<TimingLeakInspector />)
+    fireEvent.click(screen.getByRole('button', { name: /ML-DSA Norm Check/i }))
+    expect(screen.getByText(/Safe to reveal: the failing index/)).toBeInTheDocument()
+    expect(screen.queryByText(/early exit reveals failing coefficient/i)).not.toBeInTheDocument()
+  })
+
+  it('Step 2 tampered trace keeps the same decrypted message and still rejects', () => {
+    render(<FoRejectionLab />)
+    fireEvent.click(screen.getByRole('button', { name: /Implicit Reject/i }))
+    expect(screen.getByText(/usually still decrypts to the same m′/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Stage 2' }))
+    expect(screen.getAllByText(/one flipped bit usually decrypts unchanged/)[0]).toBeInTheDocument()
+    expect(screen.queryByText(/corrupted 32 B message/)).not.toBeInTheDocument()
+  })
+
+  it('Step 3 limits the fault add-on figure to ML-DSA signing and drops verify-only claims', () => {
+    render(<MaskingCostExplorer />)
+    expect(screen.getByText(/the example figures apply to ML-DSA signing only/)).toBeInTheDocument()
+    expect(screen.getByText(/does not protect SLH-DSA/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /ML-DSA-65 Signing/i }))
+    expect(screen.getByText(/ML-DSA signing example\): \+15% – 40%/)).toBeInTheDocument()
+  })
+
   it('Step 3 (MaskingCostExplorer) updates masking order, fault defense, and target primitive with educational caveat', () => {
     render(<MaskingCostExplorer />)
 
@@ -146,6 +170,7 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     const shuffleBtn = screen.getByRole('button', { name: 'Shuffling + Redundancy' })
     fireEvent.click(shuffleBtn)
     expect(shuffleBtn).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: /ML-DSA-65 Signing/i }))
     expect(screen.getByText(/\+25% – 60%/i)).toBeInTheDocument()
   })
 

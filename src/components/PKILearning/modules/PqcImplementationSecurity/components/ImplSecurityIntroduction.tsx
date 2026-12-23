@@ -70,20 +70,21 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             <h3 className="type-block-title">KyberSlash Division Timing (t / q)</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Dividing secret-dependent intermediate values by <code>q = 3329</code> in{' '}
-              <code>Compress_d</code> compiles to variable-latency hardware <code>DIV</code>/
-              <code>SDIV</code> instructions on many x86, ARM, and RISC-V cores. Replace divisions
-              with constant-time Barrett or Montgomery multiply-shift reductions and enforce
-              disassembly gates in CI.
+              <code>Compress_d</code> may compile to a variable-time division (<code>DIV</code>/
+              <code>SDIV</code>), depending on the compiler, its options and the target. Replace
+              divisions with constant-time Barrett or Montgomery multiply-shift reductions and check
+              the compiled binary with disassembly gates in CI.
             </p>
           </div>
           <div className="space-y-2">
-            <h3 className="type-block-title">ML-DSA Rejection-Sampling Branches</h3>
+            <h3 className="type-block-title">ML-DSA Norm-Check Branches</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              In FIPS 204 signing, the retry count is public, but early-exit loops checking{' '}
-              <code>||z||_∞</code>, <code>||r0||_∞</code>, or <code>||ct0||_∞</code> leak{' '}
-              <em>which</em> coefficient failed and bias recovery of masking vector <code>y</code>{' '}
-              and secret vectors <code>s1</code>/<code>s2</code>. Scan full vectors branchlessly and
-              aggregate a single failure mask.
+              In FIPS 204 signing, it is safe to reveal which check failed (on <code>||z||_∞</code>,{' '}
+              <code>||r0||_∞</code>, or <code>||ct0||_∞</code>) and at which coefficient, because
+              each coefficient&rsquo;s rejection probability does not depend on the secret
+              (Dilithium specification §5.5). What must not leak is the value or sign of the
+              secret-dependent coefficient being tested, so compute the absolute value without a
+              branch.
             </p>
           </div>
           <div className="space-y-2">
@@ -173,6 +174,13 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             </p>
           </div>
         </div>
+
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          FIPS 203 requires implicit rejection, forbids outputting the reject flag, and requires
+          intermediate values to be destroyed. NIST SP 800-227 adds that cryptographic modules
+          should resist timing attacks with constant-time code, which is why the comparison and the
+          key selection must not branch.
+        </p>
       </section>
 
       {/* Section 3: Hardware Masking & Fault-Injection Defenses */}
@@ -206,19 +214,29 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               linearly. The real cost bottleneck lies in <strong>non-linear operations</strong>:
               Arithmetic-to-Boolean (<code>A2B</code>/<code>B2A</code>) conversions for ML-KEM
               compression and ML-DSA norm checks, plus the non-linear Chi (<code>χ</code>) step in{' '}
-              <code>Keccak / SHAKE</code> (FIPS 202), which consumes substantial fresh randomness
-              from an approved DRBG.
+              <code>Keccak / SHAKE</code> (FIPS 202), which consumes substantial fresh,
+              unpredictable randomness. Masking raises the cost of an attack but does not end it:
+              published research (PROACT 2025) reports that masked, shuffled and higher-order masked
+              implementations may still be vulnerable, so test the real device.
             </p>
           </div>
           <div className="space-y-2">
             <h3 className="type-block-title">Fault Injection on FIPS 204 &amp; FIPS 205</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Passive masking does not prevent active faults. Glitching an ML-DSA rejection check or
-              corrupting a <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> (FIPS 205) WOTS+
-              hash chain during signing can leak secret key material from a single faulty signature.
-              <strong> Redundant verification</strong> (verifying the signature before releasing it)
-              and random operation shuffling mitigate single-fault and horizontal single-trace
-              attacks at a modest fraction of signing cost.
+              Passive masking does not prevent active faults. A glitch during ML-DSA signing can
+              leak secret key material, and a fault in an{' '}
+              <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> (FIPS 205) hash computation can
+              help an attacker forge signatures. <strong>Verifying before release</strong> catches
+              only faults that make the signature invalid. It does not protect SLH-DSA (RFC 9814): a
+              faulty signature can still verify, so sign twice and compare instead. For ML-DSA, also
+              check the secret nonce and use redundant computation, because some nonce faults
+              produce signatures that verify. Random operation shuffling targets single-trace
+              side-channel attacks.
+            </p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Use the default <strong>hedged</strong> signing, which mixes fresh randomness into
+              each signature. The deterministic variant makes side-channel and especially fault
+              attacks harder to stop (FIPS 204 §3.4, FIPS 205 §9.2).
             </p>
           </div>
         </div>
@@ -261,8 +279,11 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               Following the September 2026 transition of FIPS 140-2 to Historical status, new
               acquisitions rely on <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip>{' '}
               (ISO/IEC 19790), where NIST SP 800-140F currently lists “No additional requirements at
-              this time” for non-invasive attack mitigation test metrics. Verify active CMVP
-              certificate scope and Security Policy coverage of PQC primitives.
+              this time” for non-invasive attack mitigation test metrics. So a certificate does not
+              by itself show side-channel resistance: until SP 800-140F defines requirements, the
+              FIPS 140-3 Implementation Guidance places such mechanisms under section 7.12
+              (Mitigation of other attacks) of ISO/IEC 19790. Look for a claim there in the Security
+              Policy, check PQC coverage, and ask for separate lab evidence.
             </p>
           </div>
           <div className="space-y-2">
