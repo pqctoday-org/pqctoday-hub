@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { ROICalculatorSection, type ROISummary } from './ROICalculatorSection'
 import type { AssessmentResult } from '@/hooks/assessmentTypes'
+import { resolveIndustryBreachBaseline } from '@/utils/roiMath'
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
@@ -72,7 +73,7 @@ function makeResult(overrides: Partial<AssessmentResult> = {}): AssessmentResult
 // ── Tests ──────────────────────────────────────────────────────────────────
 
 describe('ROICalculatorSection', () => {
-  it('renders the five Phase-2 KPI cards including NPV and Cost of Inaction', () => {
+  it('renders the five Phase-2 KPI cards including NPV and Avoided Loss', () => {
     // Print-only table and on-screen cards duplicate some labels; both presences are fine.
     render(
       <ROICalculatorSection
@@ -83,7 +84,7 @@ describe('ROICalculatorSection', () => {
       />
     )
     expect(screen.getAllByText(/Total Cost \(3 yr\)/i).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/Cost of Inaction/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Avoided Loss/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/NPV @ 10%/i).length).toBeGreaterThan(0)
     expect(screen.getByText(/Net ROI \(3 yr\)/i)).toBeInTheDocument()
     expect(screen.getAllByText(/Payback/i).length).toBeGreaterThan(0)
@@ -108,35 +109,59 @@ describe('ROICalculatorSection', () => {
     expect(latest!.migrationCost).toBeGreaterThan(0)
   })
 
-  it('payback uses annual (not horizon-scaled) benefit — scales with horizon consistently', () => {
-    // Capture the summaries across horizon changes to verify F1 fix.
+  it('payback uses the annual benefit, not the total over the horizon', () => {
     const summaries: ROISummary[] = []
-    const Wrapper: React.FC = () => {
-      return (
-        <ROICalculatorSection
-          result={makeResult()}
-          industry="Finance & Banking"
-          defaultOpen
-          onSummaryChange={(s) => {
-            summaries.push(s)
-          }}
-        />
-      )
-    }
-    render(<Wrapper />)
+    render(
+      <ROICalculatorSection
+        result={makeResult()}
+        industry="Finance & Banking"
+        defaultOpen
+        onSummaryChange={(s) => {
+          summaries.push(s)
+        }}
+      />
+    )
     const horizonInput = screen.getByLabelText(/Planning horizon/i) as HTMLInputElement
-
-    // Baseline (horizon=3)
     expect(horizonInput.value).toBe('3')
     const base = summaries[summaries.length - 1]
-
-    // Change to horizon=5 — payback should NOT change (it uses annual benefit).
     fireEvent.change(horizonInput, { target: { value: '5' } })
     const extended = summaries[summaries.length - 1]
-    expect(extended.paybackMonths).toBeCloseTo(base.paybackMonths, 5)
-    // totalCost and costOfInaction SHOULD scale with horizon.
+    for (const [s, years] of [
+      [base, 3],
+      [extended, 5],
+    ] as const) {
+      const annualBenefit = (s.avoidedBreachCost + s.complianceSavings) / years
+      const annualOpex = (s.totalCost! - s.migrationCost) / years
+      const net = annualBenefit - annualOpex
+      if (net > 0) expect(s.paybackMonths).toBeCloseTo((s.migrationCost / net) * 12, 5)
+      else expect(s.paybackMonths).toBe(Infinity)
+    }
     expect(extended.totalCost! - base.totalCost!).toBeGreaterThan(0)
     expect(extended.costOfInaction! - base.costOfInaction!).toBeGreaterThan(0)
+  })
+
+  it('counts only the added quantum loss as avoided, never the ordinary breach loss', () => {
+    const summaries: ROISummary[] = []
+    render(
+      <ROICalculatorSection
+        result={makeResult()}
+        industry="Finance & Banking"
+        defaultOpen
+        onSummaryChange={(s) => {
+          summaries.push(s)
+        }}
+      />
+    )
+    const last = summaries[summaries.length - 1]
+    // Risk score 60 gives a 30% yearly breach probability.
+    const ordinaryLoss = resolveIndustryBreachBaseline('Finance & Banking') * 0.3 * 3
+    expect(last.avoidedBreachCost).toBeGreaterThan(0)
+    expect(last.avoidedBreachCost).toBeLessThan(ordinaryLoss)
+
+    fireEvent.change(screen.getByLabelText(/Annual breach probability/i), {
+      target: { value: '0' },
+    })
+    expect(summaries[summaries.length - 1].avoidedBreachCost).toBe(0)
   })
 
   it('including annual opex reduces the net ROI vs zero opex', () => {

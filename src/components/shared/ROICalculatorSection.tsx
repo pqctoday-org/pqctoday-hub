@@ -23,7 +23,6 @@ import { Button } from '@/components/ui/button'
 import {
   DEFAULT_COMPLIANCE_INCIDENT_RATE,
   breachProbabilityFromRiskScore,
-  computeAnnualBreachSavings,
   computeAnnualComplianceSavings,
   computeMigrationCostFromProfile,
   computeROI,
@@ -31,6 +30,16 @@ import {
   selectCompliancePenalty,
   type MigrationCostDetails,
 } from '@/utils/roiMath'
+import { computeBreachCosts } from '@/utils/breachCostModel'
+
+/**
+ * Only the loss a migration can avoid counts as a saving: the extra cost that
+ * later quantum decryption adds to a breach, weighted by the chance that such a
+ * computer exists within the horizon. Ordinary breaches happen either way.
+ * Sample data scope; the breakdown shows it to the reader.
+ */
+const SAMPLE_YEARS_OF_DATA = 5
+const SAMPLE_HARVESTED_PCT = 30
 
 export interface ROISummary {
   migrationCost: number
@@ -40,7 +49,7 @@ export interface ROISummary {
   paybackMonths: number
   /** Added in Phase 2. Lifetime cost = migrationCost + annualOpex × horizon. */
   totalCost?: number
-  /** Added in Phase 2. horizonYears × (annual breach savings + annual compliance savings). */
+  /** Added in Phase 2. horizonYears × (annual avoided quantum breach loss + annual compliance savings). */
   costOfInaction?: number
   /** Added in Phase 2. Present when a discount rate is in effect. */
   npv?: number
@@ -274,6 +283,11 @@ function ComputationBreakdown({
                 value={formatBreachBaselineUSD(breachBaseline)}
                 detail={describeIndustryBreachBaseline(industry).label}
               />
+              <BreakdownRow
+                label="Loss counted as avoided"
+                value="Quantum part only"
+                detail={`Ordinary breaches happen with or without a migration, so they are not a saving. Sample scope: ${SAMPLE_YEARS_OF_DATA} years of personal data, ${SAMPLE_HARVESTED_PCT}% of it harvested, weighted by the chance of a quantum computer able to decrypt it within the horizon.`}
+              />
             </div>
           </div>
 
@@ -352,10 +366,18 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
     const mandatedFrameworkCount =
       result.complianceImpacts?.filter((c) => c.requiresPQC === true).length ?? 0
 
-    const annualBreachSavings = computeAnnualBreachSavings({
-      breachBaseline,
-      breachProbabilityPct,
+    const breach = computeBreachCosts({
+      baseline: breachBaseline,
+      breachScale: 1,
+      yearsOfData: SAMPLE_YEARS_OF_DATA,
+      hndlFactorPct: SAMPLE_HARVESTED_PCT,
+      annualBreachProbPct: breachProbabilityPct,
+      dataSensitivityClass: 'general-pii',
+      asOfYear: new Date().getFullYear(),
+      planningHorizonYears: horizon,
+      discountRateAnnual: discountRatePct / 100,
     })
+    const annualBreachSavings = Math.max(0, breach.quantumALE - breach.classicalALE)
     const annualComplianceSavings = computeAnnualComplianceSavings({
       frameworkCount: mandatedFrameworkCount,
       penaltyPerIncident: compliancePenalty,
@@ -403,7 +425,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
 
   const chartData = [
     { name: 'Migration Cost', value: computed.migrationCost, fill: destructiveColor },
-    { name: 'Avoided Breach Cost', value: computed.avoidedBreachCost, fill: primaryColor },
+    { name: 'Avoided Quantum Breach Loss', value: computed.avoidedBreachCost, fill: primaryColor },
     { name: 'Compliance Savings', value: computed.complianceSavings, fill: accentColor },
   ]
 
@@ -437,7 +459,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
                 <td>{formatUSD(computed.totalCost ?? computed.migrationCost)}</td>
               </tr>
               <tr>
-                <td className="py-1 pr-4 font-medium">Avoided Breach Cost</td>
+                <td className="py-1 pr-4 font-medium">Avoided Quantum Breach Loss</td>
                 <td>{formatUSD(computed.avoidedBreachCost)}</td>
               </tr>
               <tr>
@@ -445,7 +467,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
                 <td>{formatUSD(computed.complianceSavings)}</td>
               </tr>
               <tr>
-                <td className="py-1 pr-4 font-medium">Cost of Inaction ({horizon} yr)</td>
+                <td className="py-1 pr-4 font-medium">Avoided Loss ({horizon} yr)</td>
                 <td>{formatUSD(computed.costOfInaction ?? 0)}</td>
               </tr>
               <tr>
@@ -604,7 +626,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
         </div>
         <div className="glass-panel p-4 text-center">
           <TrendingDown size={16} className="text-status-warning mx-auto mb-1" />
-          <p className="text-xs text-muted-foreground">Cost of Inaction</p>
+          <p className="text-xs text-muted-foreground">Avoided Loss</p>
           <p className="type-stat text-status-warning">{formatUSD(computed.costOfInaction ?? 0)}</p>
         </div>
         <div className="glass-panel p-4 text-center">

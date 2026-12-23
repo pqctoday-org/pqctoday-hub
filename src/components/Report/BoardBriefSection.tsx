@@ -269,7 +269,7 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
               <tbody>
                 {[
                   ['Migration Budget', formatUSD(roiSummary.migrationCost)],
-                  ['Avoided Breach Cost', formatUSD(roiSummary.avoidedBreachCost)],
+                  ['Avoided Quantum Breach Loss', formatUSD(roiSummary.avoidedBreachCost)],
                   ['Compliance Savings', formatUSD(roiSummary.complianceSavings)],
                   [
                     'Net ROI',
