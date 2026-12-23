@@ -57,7 +57,7 @@ describe('named HSM command recipe', () => {
       ],
       [
         'Sign the entered payload',
-        "openssl cms -sign -signer alice.crt -inkey 'pkcs11:object=alice;type=private?pin-value=1234' -in payload-alice.bin -binary -nodetach -outform DER -out signed-alice.p7m -md sha256",
+        "openssl cms -sign -signer alice.crt -inkey 'pkcs11:object=alice;type=private?pin-value=1234' -in payload-alice.bin -binary -nodetach -outform DER -out signed-alice.p7m -md sha512",
       ],
       [
         'Verify and recover the payload',

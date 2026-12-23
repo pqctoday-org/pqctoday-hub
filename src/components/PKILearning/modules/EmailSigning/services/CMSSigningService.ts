@@ -6,6 +6,7 @@ import {
   ecdsaRawRsToDer,
   verifyCompositeCmsSignedData,
 } from './compositeCms'
+import { cmsDigestFor } from './cmsDigest'
 
 /**
  * CMSSigningService — TypeScript wrapper around the CMS Web Worker.
@@ -333,7 +334,8 @@ export class CMSSigningService {
     if (opts.alg && isCompositeAlg(opts.alg)) {
       return this.signComposite(opts.alg, opts.keyId, opts.certId, opts.payload)
     }
-    return this.request('CMS_SIGN_RESULT', { type: 'CMS_SIGN', ...opts }, (msg) => ({
+    const digest = cmsDigestFor(opts.alg ?? this.dualKeys.get(opts.keyId)?.algorithm)
+    return this.request('CMS_SIGN_RESULT', { type: 'CMS_SIGN', ...opts, digest }, (msg) => ({
       signedP7m: msg.signedP7m,
     }))
   }
@@ -472,6 +474,8 @@ export class CMSSigningService {
     cipher?: CmsCipher
     /** Explicit SHA-256/MGF1-SHA-256 OAEP sample profile; empty label. */
     rsaOaep?: boolean
+    /** AES-256 key wrap, required for ML-KEM-768 and ML-KEM-1024 (RFC 9936). */
+    keyWrap?: 'aes256'
   }): Promise<EncryptResult> {
     await this.waitReady()
     return this.request('CMS_ENCRYPT_RESULT', { type: 'CMS_ENCRYPT', ...opts }, (msg) => ({
@@ -529,7 +533,7 @@ export class CMSSigningService {
       throw new Error('Unexpected workshop signer keys')
     const result = await this.request(
       'CMS_DUAL_SIGN_RESULT',
-      { type: 'CMS_DUAL_SIGN', ...opts },
+      { type: 'CMS_DUAL_SIGN', ...opts, digest: cmsDigestFor(context[0].key.algorithm) },
       (msg) => ({ signedP7m: msg.signedP7m })
     )
     const current = this.dualContext(opts.pqCertId, opts.classicalCertId, !!opts.useHsm)

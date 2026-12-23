@@ -272,8 +272,8 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           >
             RFC 10082 composite CMS <ExternalLink size={10} />
           </a>{' '}
-          is the strictly-stronger alternative; try its Composite ML-DSA profiles in the CMS signing
-          demo.
+          is the alternative that binds both algorithms, so no signer can be stripped; try its
+          Composite ML-DSA profiles in the CMS signing demo.
         </p>
         <Expander compact title="Why multi-SignerInfo is not Composite ML-DSA">
           Multi-SignerInfo (RFC 5652) is NOT Composite ML-DSA (RFC 10073 / RFC 10082). A malicious
