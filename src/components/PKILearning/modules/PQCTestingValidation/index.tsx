@@ -40,7 +40,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'The flows are a fixed sample written for the lab, not a capture, so the right answers are known in advance. A real probe is limited to the handshake fields it can parse and to where its tap sits.',
       withYourTools:
-        'Capture one handshake on a test link with tcpdump or Wireshark, then read the group in the TLS key_share extension to see whether it is a hybrid such as X25519MLKEM768.',
+        'Capture one handshake on a test link with tcpdump or Wireshark, then read the group in the ServerHello key_share extension (the ClientHello only shows what was offered) to see whether it is a hybrid such as X25519MLKEM768.',
     },
   },
   {
@@ -55,7 +55,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         "No connection leaves the page. The eight hosts and every result are written in advance for the lab, and the risk score is this module's own scale. A real scan sees only what each server offers to that probe on that port.",
       withYourTools:
-        'Point pqcscan, or openssl s_client with -groups X25519MLKEM768, at a test server you control and note which group it negotiates and which certificate key it presents.',
+        'Point pqcscan, or openssl s_client (3.5 or later) with -groups X25519MLKEM768, at a test server you control and note the group and certificate key. That command offers only one group, so it tests support, not what a normal client would get.',
     },
   },
   {

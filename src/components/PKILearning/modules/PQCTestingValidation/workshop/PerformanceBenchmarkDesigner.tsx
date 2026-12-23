@@ -255,18 +255,18 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
           {selectedMetric === 'saSetupMs' && networkProfile === 'satellite' && (
             <Insight
               label="Satellite pure-PQC renders VPN unusable"
-              text="Pure PQC SA setup exceeds 95 seconds on satellite links — effectively breaking site-to-site VPN. Hybrid stays at 7.2 seconds (this module's planning assumption, not a measurement). For satellite links, defer pure-PQC IPSec until NIST-standard hybrid IKEv2 is mature."
+              text="Pure PQC SA setup exceeds 95 seconds on satellite links — effectively breaking site-to-site VPN. Hybrid stays at 7.2 seconds (this module's planning assumption, not a measurement). For satellite links, defer pure-PQC IPSec and use hybrid ML-KEM in IKEv2 (an IETF specification, draft-ietf-ipsecme-ikev2-mlkem) once your gateways support it."
             />
           )}
           {networkProfile === 'lan' && (
             <Insight
-              label="LAN overhead is negligible"
-              text="On LAN/datacenter, hybrid PQC adds ≤25% overhead vs classical (our estimate). Pure PQC adds ≤50%. Both are below the perceptible threshold for most workloads — LAN is the safest environment to enable PQC first."
+              label="LAN overhead is small for TLS"
+              text="In this model, TLS handshake time on LAN rises by 25% for hybrid PQC and 50% for pure PQC, a few milliseconds. IKEv2 SA setup rises much more: 38ms to 68ms for hybrid and 380ms for pure PQC. Measure both before enabling PQC."
             />
           )}
           <Insight
             label="Large ClientHellos span several segments"
-            text={`A ClientHello of about 1,500 B spans two TCP segments at a 1,460 B MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB composite certificate chain, takes more than one round trip. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. One round trip on the selected network profile is ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms.`}
+            text={`A ClientHello of about 1,500 B spans two TCP segments at a 1,460 B MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB pure ML-DSA-65 certificate chain (a planning assumption), takes more than one round trip. Real sizes depend on what else the client sends, so a hybrid ClientHello can also fit in one segment. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. One round trip on the selected network profile is ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms.`}
           />
         </div>
       </Expander>
