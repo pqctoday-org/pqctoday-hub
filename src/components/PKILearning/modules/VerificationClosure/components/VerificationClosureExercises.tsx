@@ -19,9 +19,9 @@ const EXERCISES: {
     title: '1. Verify Classical Removal After Hybrid Cutover',
     badge: 'Decommission',
     prompt:
-      'An RSA-2048 TLS key has been replaced by an ML-KEM hybrid, and the change ticket is closed. Why is the migration still not "done", and what is the missing step?',
+      'A TLS endpoint that uses an RSA-2048 certificate now offers an ML-KEM hybrid key exchange, and the change ticket is closed. Why is the migration still not "done", and what is the missing step?',
     evidenceCheck:
-      'A closed change ticket proves workflow completion, not cryptographic retirement. In production, collect independent observation evidence — active/passive TLS handshake captures confirming classical-only cipher/group fallback is rejected and key-store/HSM destruction logs — before logging retirement.',
+      'A closed change ticket proves workflow completion, not cryptographic retirement. In production, collect independent observation evidence — active/passive TLS handshake captures confirming classical-only cipher/group fallback is rejected and key-store/HSM destruction logs — before logging retirement. The hybrid changes only the key exchange: the RSA certificate key is still in use and signatures need their own migration. Offering the hybrid also does not stop classical-only groups; the endpoint must refuse them.',
     step: 0,
     cta: 'Walk the decommission steps',
   },
