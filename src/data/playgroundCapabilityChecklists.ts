@@ -439,7 +439,7 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'email-signing': {
     whatCheckEstablishes:
-      'Executes real OpenSSL 3.6 WASM CMS (RFC 5652; RFC 9882 and RFC 9814 for SignedData; RFC 9629 / RFC 9936 for `KEMRecipientInfo`) `SignedData` (`ML-DSA`, `SLH-DSA`) and `AuthEnvelopedData` (`ML-KEM-768`) operations.',
+      'Executes real OpenSSL 4.1.1 WASM CMS (RFC 5652; RFC 9882 and RFC 9814 for SignedData; RFC 9629 / RFC 9936 for `KEMRecipientInfo`) `SignedData` (`ML-DSA`, `SLH-DSA`) and `AuthEnvelopedData` (`ML-KEM-768`) operations.',
     sandboxLimitation:
       'Operates on sample payloads in browser WASM; it does not test enterprise email gateway (SEG) MIME parsing, Outlook/Thunderbird client plugins, or corporate LDAP key directories.',
     productionToolRequirements: [
@@ -539,7 +539,7 @@ const SANDBOX_SCENARIO_CHECKLISTS: Record<string, PlaygroundCapabilitySpec> = {
   'sbx-smime': {
     toolId: 'sbx-smime',
     whatCheckEstablishes:
-      'Signs and encrypts containerized S/MIME / CMS messages with OpenSSL 3.6 (`ML-DSA`, `SLH-DSA`, and `ML-KEM-768` `KEMRecipientInfo`).',
+      'Signs and encrypts containerized S/MIME / CMS messages with OpenSSL 4.1.1 (`ML-DSA`, `SLH-DSA`, and `ML-KEM-768` `KEMRecipientInfo`).',
     sandboxLimitation:
       'Runs CLI CMS commands on sample messages without testing corporate Secure Email Gateways (SEGs), Outlook/Thunderbird plugins, or LDAP key directories.',
     productionToolRequirements: [

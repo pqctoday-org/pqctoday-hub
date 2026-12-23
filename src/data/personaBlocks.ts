@@ -318,7 +318,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/playground/email-signing': {
     developer:
-      'Run Sign + Verify with ML-DSA-65 on a payload, then Encrypt + Decrypt with ML-KEM-768 and aes-256-gcm: the CMS SignedData and AuthEnvelopedData are produced by OpenSSL 3.6 WASM, and Use HSM key routes the signing key through softhsmv3.',
+      'Run Sign + Verify with ML-DSA-65 on a payload, then Encrypt + Decrypt with ML-KEM-768 and aes-256-gcm: the CMS SignedData and AuthEnvelopedData are produced by OpenSSL 4.1.1 WASM, and Use HSM key routes the signing key through softhsmv3.',
     architect:
       'The Dual-sign + Verify step (ML-DSA-65 with EC, marked WIP and not LAMPS composite) shows the migration-period pattern of two SignerInfos; the CMS Encryption step shows KEMRecipientInfo replacing key transport.',
     researcher:
@@ -638,7 +638,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
       'Use the Algorithm Name Normalizer and the Curve Identifier Lookup to map the identifiers your libraries and tokens emit to the CycloneDX registry names a CBOM expects.',
     architect:
       'The registry is the shared vocabulary between discovery tools, HSMs, certificates and libraries; the lookups show where PQC families sit in it.',
-    ops: "Resolve the names your scanners and HSM logs emit to the registry's canonical entries so the same key does not appear as three assets.",
+    ops: "Resolve the names your scanners and HSM logs emit to the registry's canonical entries so the same algorithm does not appear under three names.",
   },
   '/learn/dnssec-pqc': {
     developer:
@@ -699,7 +699,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     architect:
       'The KEM-based encryption step (RFC 9629) replaces key transport with KEMRecipientInfo; the certificate-structure step shows what a PQC S/MIME certificate changes for relying parties.',
     researcher:
-      'The CMS SignedData and AuthEnvelopedData structures are shown in ASN.1 with the RFC references; the live step runs real OpenSSL 3.6 through the PKCS#11 provider.',
+      'The CMS SignedData and AuthEnvelopedData structures are shown in ASN.1 with the RFC references; the live step runs real OpenSSL 4.1.1 through the PKCS#11 provider.',
     curious:
       'A signature on an email has to be trustworthy for years; this module shows what a signed and an encrypted message are made of and what changes for post-quantum algorithms.',
   },
