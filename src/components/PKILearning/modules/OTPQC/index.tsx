@@ -100,11 +100,11 @@ const PARTS: WorkshopPart[] = [
     icon: FileSignature,
     frame: {
       shows:
-        'What LMS/HSS and ML-DSA cost for firmware and project signing in signature bytes, key lifetime and the number of devices or HSMs that must share one stateful key, with fixed reference signatures verified in the in-browser SoftHSM.',
+        'What LMS/HSS and ML-DSA cost for firmware and project signing in signature bytes, key lifetime and the number of signing HSMs, which cannot share one stateful tree, with fixed reference signatures verified in the in-browser SoftHSM.',
       limits:
         'Size and capacity figures are computed from published parameters, and the checks verify fixed reference signatures only. They do not sign firmware, test state management or check your plan, and no XMSS signature is computed.',
       withYourTools:
-        'Ask your PLC vendor which signature algorithm the bootloader verifies today and how a stateful signing key would be backed up and counted across your signing HSMs.',
+        'Ask your PLC vendor which signature algorithm the bootloader verifies today and how stateful signing keys would be counted across your signing HSMs and what happens if one HSM fails.',
     },
   },
 ]

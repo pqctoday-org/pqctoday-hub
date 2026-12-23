@@ -104,7 +104,7 @@ export const OT_PROTOCOLS: OTProtocol[] = [
         threat: 'both',
         pqcPath: 'PQC or hybrid authentication and key exchange for the KDC registration channel',
         notes:
-          'Runs out of band and infrequently. With certificate authentication this is classical public-key crypto: a CRQC could impersonate the KDC and hand out group keys. Fix it here, not in the GOOSE frame.',
+          'Runs out of band and infrequently. GDOI has no standard post-quantum option yet. With certificate authentication this is classical public-key crypto: a CRQC could impersonate the KDC and hand out group keys. Fix it here, not in the GOOSE frame.',
       },
     ],
   },
@@ -114,9 +114,10 @@ export const OT_PROTOCOLS: OTProtocol[] = [
     standard: 'IEC 61850-9-2 / IEC 61869-9 · security: IEC 62351-6, keys: IEC 62351-9',
     sectors: ['energy'],
     transport: 'Layer 2 multicast',
-    timingRequirement: '4,000 / 4,800 / 14,400 samples/s (IEC 61869-9): 250 / 208 / 69 µs apart',
+    timingRequirement:
+      '4,000 / 4,800 / 14,400 samples/s (IEC 61869-9): samples 250 / 208 / 69 µs apart',
     description:
-      'Streams of current and voltage samples from merging units to protection relays. Every sample is a frame, so per-message crypto must cost microseconds.',
+      'Streams of current and voltage samples from merging units to protection relays. One frame can carry several samples, and the preferred 4,800 and 14,400 samples/s profiles both send 2,400 frames a second, so per-message crypto must cost microseconds.',
     standardStatus:
       'Same IEC 62351-6 symmetric profiles and IEC 62351-9 group keys as GOOSE; the symmetric profiles need no PQC algorithm change.',
     cryptoLayers: [
@@ -126,7 +127,7 @@ export const OT_PROTOCOLS: OTProtocol[] = [
         threat: 'none',
         pqcPath: null,
         notes:
-          'Symmetric and fast enough for 14,400 frames per second. A 2,420 B ML-DSA-44 signature would not even fit in a 1,500 B Ethernet payload.',
+          'Symmetric and fast enough for thousands of frames per second. A 2,420 B ML-DSA-44 signature would not even fit in a 1,500 B Ethernet payload.',
       },
       {
         layerName: 'Group key management',
@@ -378,7 +379,7 @@ export const OT_PROTOCOLS: OTProtocol[] = [
     transport: 'Layer 2 multicast',
     timingRequirement: 'Cyclic real-time I/O (cycle times down to sub-millisecond)',
     description:
-      'Class 1 robustness (e.g. signed GSD device-description files); Class 2 integrity and authenticity of cyclic and acyclic traffic; Class 3 adds confidentiality.',
+      'Class 1 robustness (e.g. signed GSD device-description files); Class 2 integrity and authenticity of cyclic and acyclic traffic; Class 3 adds confidentiality of the traffic itself.',
     standardStatus:
       'Class 2/3 use device certificates for start-up key negotiation and a MAC over cyclic frames (HMAC-SHA256 was the best performer, not finally selected).',
     cryptoLayers: [
@@ -426,7 +427,7 @@ export const OT_PROTOCOLS: OTProtocol[] = [
         sizeBasis:
           'Illustrative X25519 32 B → X25519MLKEM768 server key_exchange 1,120 B; client 1,216 B (RFC 10024)',
         notes:
-          'Only where the Security variant is deployed — most installed Modbus is not. Illustrative group choice, not a sector-standard requirement or a claim of endpoint support. Sizes exclude TLS framing, certificates and the rest of the handshake; check the negotiated group, direction and actual serialized traffic with production tools.',
+          'Only where the Security variant is deployed — many installed Modbus systems are not. The specification also allows cipher suites with no encryption, so check that traffic is encrypted. Illustrative group choice, not a sector-standard requirement or a claim of endpoint support. Sizes exclude TLS framing, certificates and the rest of the handshake; check the negotiated group, direction and actual serialized traffic with production tools.',
       },
       {
         layerName: 'Legacy Modbus (port 502)',
@@ -566,7 +567,8 @@ export const OT_PROTOCOLS: OTProtocol[] = [
         mechanism: 'Authentication TLV with a symmetric group key',
         threat: 'none',
         pqcPath: null,
-        notes: 'Symmetric. Most installed PTP has no authentication at all — a present-day gap.',
+        notes:
+          'Symmetric. Many installed PTP networks have no authentication at all — a present-day gap.',
       },
       {
         layerName: 'Group key distribution',

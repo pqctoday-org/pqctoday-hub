@@ -33,3 +33,31 @@ describe('OT signing lab: CNSA 2.0 status of the hash-based schemes', () => {
     for (const s of multi) expect(s.cnsa2).not.toBe('firmware-signing')
   })
 })
+
+describe('OT signing lab: one-time keys never leave an HSM (NIST SP 800-208)', () => {
+  it('gives each HSM its own whole LMS or XMSS key instead of a share of one tree', () => {
+    for (const id of ['lms-h20-w8', 'xmss-h20'] as const) {
+      const plan = planSigning({ ...DEFAULT_SIGNING_PLAN, scheme: id, statePartitions: 4 })
+      expect(plan.perPartitionCapacity).toBe(2 ** 20)
+      expect(plan.publicKeyCount).toBe(4)
+      expect(plan.warnings.join(' ')).toMatch(/cannot share one (LMS|XMSS) tree/)
+      expect(plan.warnings.join(' ')).not.toMatch(/disjoint range/)
+    }
+  })
+
+  it('splits only whole HSS bottom trees, under one public key', () => {
+    const plan = planSigning({
+      ...DEFAULT_SIGNING_PLAN,
+      scheme: 'hss-l2-h10-w8',
+      statePartitions: 3,
+    })
+    expect(plan.perPartitionCapacity).toBe(341 * 1024)
+    expect(plan.publicKeyCount).toBe(1)
+    expect(plan.warnings.join(' ')).toMatch(/own bottom trees/)
+  })
+
+  it('keeps one public key when there is one HSM', () => {
+    const plan = planSigning({ ...DEFAULT_SIGNING_PLAN, statePartitions: 1 })
+    expect([plan.perPartitionCapacity, plan.publicKeyCount]).toEqual([2 ** 20, 1])
+  })
+})
