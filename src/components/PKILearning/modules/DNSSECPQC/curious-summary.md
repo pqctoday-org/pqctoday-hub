@@ -4,11 +4,11 @@ DNSSEC signs DNS answers so resolvers can prove they weren't forged. IANA has as
 
 ### Why DNSSEC & Post-Quantum Signatures matters now
 
-DNSSEC's PQC problem isn't cryptographic strength, it's size: an ML-DSA-44 signature is 2,420 B, about 38x larger than the ECDSA P-256 signatures DNSSEC mostly uses today, and exceeds a common conservative ~1,232 B UDP payload limit. Responses that large need another transport, normally TCP — a real operational cost that's one of several reasons this remains an individual IETF draft rather than a working-group standard.
+Today's RSA and ECDSA signatures could be forged by a future quantum computer. Replacing them is hard for two reasons. An ML-DSA-44 signature is 2,420 B, about 38x an ECDSA P-256 one, and exceeds a common conservative ~1,232 B UDP payload limit, so such responses normally need TCP. And keeping the old algorithm for older resolvers can leave a downgrade path. The specification is still an individual Internet-Draft.
 
 ### What to remember from DNSSEC & Post-Quantum Signatures
 
-Cloudflare's milestone proves a production resolver CAN validate ML-DSA-44 at scale, against a real signed zone. It does NOT mean any production zone is actually signed with a post-quantum algorithm yet. Resolver-side validation and authoritative-side signing are two different, still-separate steps.
+Cloudflare's milestone proves a production resolver CAN validate ML-DSA-44 at scale, against a real signed zone. It does NOT show that any production zone is signed with a post-quantum algorithm; the announcement reports none. Resolver-side validation and authoritative-side signing are two different, still-separate steps.
 
 ### How DNSSEC & Post-Quantum Signatures is changing in practice
 

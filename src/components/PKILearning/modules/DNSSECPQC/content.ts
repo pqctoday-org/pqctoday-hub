@@ -18,7 +18,7 @@ export const content: ModuleContent = {
   standards: [
     getStandard('RFC 4034'),
     getStandard('RFC 9364'),
-    // draft-westerbaan-dnssec-mldsa-04 — library reference_id derived from its
+    // draft-westerbaan-dnssec-mldsa-05 — library reference_id derived from its
     // own title by add_row.py, not the draft slug (verified against the CSV,
     // not guessed).
     getStandard('Module-Lattice-Digital-Signature-Algorithm-for-DNSSEC'),
@@ -54,7 +54,7 @@ export const content: ModuleContent = {
     ianaAlgorithmNumber: '18',
     ianaMnemonic: 'MLDSA44',
     cloudflareBlogDate: '2026-09-10',
-    testZone: 'dnstest.dev',
+    testZone: 'valid.mldsa44.dnstest.dev',
     cloudflareTarget:
       '~2029 (Cloudflare’s company-wide post-quantum security target, not a DNSSEC-specific completion date)',
     rootZoneRollover:
