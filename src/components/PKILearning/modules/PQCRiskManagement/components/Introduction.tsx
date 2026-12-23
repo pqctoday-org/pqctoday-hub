@@ -62,6 +62,12 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <em>when</em> this threat may become real, <em>what</em> assets are exposed, and{' '}
             <em>how</em> to prioritize migration efforts.
           </p>
+          <p>
+            NIST IR 8547 explains the urgency with Mosca&apos;s theorem. Let X be the number of
+            years data must be kept secure, Y the estimated time to complete the transition and Z
+            the expected time until a CRQC is built. Organizations must start the transition before
+            X + Y exceeds Z.
+          </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <blockquote className="text-sm italic text-foreground/90">
               &ldquo;This means that even if quantum computers are a decade away, organizations must
@@ -146,10 +152,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <InlineTooltip term="HNDL">HNDL</InlineTooltip> attacks involve adversaries
                 capturing encrypted sessions today with the intent to decrypt them later. The
                 exposure depends on the session using quantum-vulnerable public-key key
-                establishment, an adversary recording the ciphertext, and the session secrets being
-                recoverable from that exchange. Long-lived sensitive data warrants assessment; this
-                does not mean all stored records or encrypted traffic can be harvested and
-                decrypted.
+                establishment, an adversary recording the ciphertext, the session secrets being
+                recoverable from that exchange, and the data still needing secrecy when it can be
+                decrypted. Long-lived sensitive data warrants assessment; this does not mean all
+                stored records or encrypted traffic can be harvested and decrypted. Signatures are
+                not exposed to HNDL, but a CRQC could let an attacker forge signatures that
+                verifiers still trust. NIST IR 8547 calls the move to post-quantum signatures urgent
+                too, because it takes longer, is more complex and involves more parties.
               </p>
             </div>
             <div>
