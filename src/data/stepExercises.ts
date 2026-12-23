@@ -294,14 +294,14 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   // verification-closure
   'verification-closure/closure-handover-register': {
     prompt:
-      'You have picked an owner for all five capabilities, ticked all four closure criteria, but left the re-eval date blank on one capability. What does the gate show?',
+      'You have picked an owner for all five capabilities, ticked all four closure criteria, but left the handover date blank on one capability. What does the gate show?',
     options: [
       'Closure gate OPEN — program can close',
       'Not ready to close — 1 capability(ies) unassigned',
       'Not ready to close — 1 criterion(a) unmet',
     ],
     answer: 1,
-    why: 'A capability only counts as handed over when it has both a permanent owner and a re-evaluation date; an owner without a date is still orphaned, so the register stays at 4/5 assigned and the gate stays shut.',
+    why: 'A capability only counts as handed over when it has both a permanent owner and a handover date; an owner without a date is still orphaned, so the register stays at 4/5 assigned and the gate stays shut.',
   },
   // exec-quantum-impact
   'exec-quantum-impact/how-to-act': {
@@ -914,14 +914,14 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   // aerospace-pqc
   'aerospace-pqc/satellite-link-budget': {
     prompt:
-      'In the Handshake Latency panel, X25519 and ML-KEM-768 show exactly the same time (for example 1.80 s on GEO), yet the data overhead line says 35.5x classical. Why are the two latencies equal?',
+      'In the Handshake Latency panel, X25519 and ML-KEM-768 show exactly the same time (for example 1.80 s on GEO), yet the data overhead line says 36.5x classical. Why are the two latencies equal?',
     options: [
       'Because the PQC handshake is compressed to the same byte count as X25519',
       'Because both handshakes take the same 3 round trips, so latency is 3 x RTT either way; what grows is the bytes per round — 1,184 + 1,088 for ML-KEM-768 versus 32 + 32 for X25519',
       'Because ML-KEM-768 needs one fewer round trip, which cancels out its larger messages',
     ],
     answer: 1,
-    why: 'Over a satellite link, latency is dominated by propagation delay times the number of round trips, and a KEM-based handshake needs the same number of rounds as the classical key exchange. The PQC cost shows up as payload instead: 1,184 B key + 1,088 B ciphertext = 2,272 B per round (FIPS 203) against 64 against 64, which is the 35.5x overhead ratio, and matters most where every handshake is repeated for SEU-driven key refresh.',
+    why: 'Over a satellite link, latency is dominated by propagation delay times the number of round trips, and a KEM-based handshake needs the same number of rounds as the classical key exchange. The PQC cost shows up as payload instead: 1,184 B key + 1,088 B ciphertext (FIPS 203) on top of the two 32 B X25519 shares, 2,336 B against 64 B, which is the 36.5x overhead ratio, and matters most where every handshake is repeated for SEU-driven key refresh.',
   },
   'aerospace-pqc/fleet-interoperability-matrix': {
     prompt:
@@ -1190,12 +1190,12 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt:
       'With the default inputs (40 Tier-1, 600 Tier-2, 3,400 Tier-3, a 15% sample rate, 6 waves), what does the Total verifications row show?',
     options: [
-      '640 — 16% of 4,040',
+      '644 — 16% of 4,040',
       '606 — a flat 15% of 4,040',
       '4,040 — every system is verified',
     ],
     answer: 0,
-    why: 'Tier-1 is verified in full (40) while only the sample rate is applied to the lower tiers (90 of Tier-2, 510 of Tier-3), so the total lands slightly above a flat 15% of the estate; any sampled failure widens that wave to 100%.',
+    why: 'Tier-1 is verified in full (40) while only the sample rate is applied to the lower tiers (90 of Tier-2, 514 of Tier-3), so the total lands slightly above a flat 15% of the estate; any sampled failure widens that wave to 100%.',
   },
   // vendor-risk
   'vendor-risk/contract-clauses': {
