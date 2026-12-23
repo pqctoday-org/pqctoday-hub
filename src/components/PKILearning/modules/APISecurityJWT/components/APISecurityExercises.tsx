@@ -38,7 +38,7 @@ export const APISecurityExercises: React.FC<APISecurityExercisesProps> = ({
         'Paste a JWT into the inspector and examine the JOSE header. Identify the algorithm, token type, and claims. Switch between sample ES256 and ML-DSA-65 tokens to compare signature sizes.',
       badge: 'JWT Inspector',
       observe:
-        'The header is the only part that changes between algorithms. The ES256 signature is 86 unpadded base64url characters (64 B raw R || S per RFC 7518 §3.4) while the ML-DSA-65 signature is 4,412 characters (3,309 B × 4 ÷ 3 = 4,412 in base64url).',
+        "Between algorithms, the header's alg value and the signature change; the claims and the encoding stay the same. The ES256 signature is 86 unpadded base64url characters (64 B raw R || S per RFC 7518 §3.4) while the ML-DSA-65 signature is 4,412 characters (3,309 B × 4 ÷ 3 = 4,412 in base64url).",
       productionCheck:
         'Decision & evidence: Inventory every token issuer and verifier allowlist; verify that production verifiers resolve keys from a configured JWKS and pin expected algorithms per key rather than trusting the header alg claim.',
       config: { step: 0 },
@@ -50,7 +50,7 @@ export const APISecurityExercises: React.FC<APISecurityExercisesProps> = ({
         'Select an algorithm, generate a keypair, edit the payload claims, and sign. Compare the resulting JWT sizes between ES256 and ML-DSA-65. Note the verification status display.',
       badge: 'PQC Signing',
       observe:
-        'The JWT structure is identical for both algorithms. Only the signature length differs dramatically: ~300 B total for ES256 vs ~4,700 B for ML-DSA-65.',
+        'The JWT structure is identical for both algorithms. Only the signature length differs dramatically: with the default payload, 355 B total for ES256 vs 4,687 B for ML-DSA-65.',
       productionCheck:
         'Decision & evidence: Confirm your identity provider, JOSE library, and KMS/HSM support RFC 9964 AKP JWKs and ML-DSA signing/verification, and retain interoperability test traces between issuer and resource servers.',
       config: { step: 1 },
@@ -81,12 +81,12 @@ export const APISecurityExercises: React.FC<APISecurityExercisesProps> = ({
     },
     {
       id: 'size-analysis',
-      title: '5. Analyze token sizes across 7 algorithms',
+      title: '5. Analyze token sizes across 13 algorithms',
       description:
         'Edit the JWT payload and observe how total token size changes across all the signing algorithms. Note the segmented bar chart showing header, payload, and signature proportions. Identify which algorithms would use most of a configured HTTP header limit (limits vary; the 8 KB bar in the lesson is only an example budget).',
       badge: 'Size Analyzer',
       observe:
-        'SLH-DSA-SHA2-128s produces the largest signature (7,856 B) but the smallest public key (32 B). ML-DSA-65 sits in the middle (NIST Level 3, 3,309 B signature). Only classical algorithms fit comfortably in standard HTTP headers.',
+        'SLH-DSA-SHA2-128s produces the largest signature (7,856 B) but the smallest public key among the PQC options (32 B). ML-DSA-65 sits in the middle (NIST Level 3, 3,309 B signature). ML-DSA tokens are several times larger than classical ones, and SLH-DSA-128s tokens exceed the 8 KB example budget. Check your own limits.',
       productionCheck:
         'Decision & evidence: Measure actual Authorization and DPoP header lines against configured per-header and aggregate limits on your API gateways, load balancers, and CDNs before choosing self-contained PQC JWTs versus reference tokens.',
       config: { step: 4 },

@@ -11,6 +11,7 @@ import {
   verifyJWS,
   base64urlDecode,
   base64urlEncode,
+  es256CompactLength,
   isSoftHsmSupported,
   type JwsKeyPair,
   type SignedJwsResult,
@@ -45,8 +46,9 @@ interface CompositeResult {
 
 type HybridResult = NestedResult | CompositeResult
 
-const ES256_INFO = JOSE_SIGNING_ALGORITHMS.find((a) => a.jose === 'ES256')!
 const MLDSA44_INFO = JOSE_SIGNING_ALGORITHMS.find((a) => a.jose === 'ML-DSA-44')!
+// The ES256-only token over the same sample claims.
+const ES256_BASELINE_BYTES = es256CompactLength(createJWTPayload(SAMPLE_JWT_PAYLOAD).length)
 
 export const HybridJWT: React.FC = () => {
   const [selectedApproach, setSelectedApproach] = useState<HybridApproach>('nested')
@@ -522,14 +524,14 @@ export const HybridJWT: React.FC = () => {
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">Classical baseline (~ES256 only)</span>
-                <span className="font-mono text-foreground">~{ES256_INFO.sigBytes! + 200} B</span>
+                <span className="text-muted-foreground">Classical baseline (ES256 only)</span>
+                <span className="font-mono text-foreground">{ES256_BASELINE_BYTES} B</span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">
                 <div
                   className="bg-warning/60 h-3 rounded-full transition-all"
                   style={{
-                    width: `${Math.min(100, ((ES256_INFO.sigBytes! + 200) / totalSize) * 100)}%`,
+                    width: `${Math.min(100, (ES256_BASELINE_BYTES / totalSize) * 100)}%`,
                   }}
                 />
               </div>
