@@ -269,7 +269,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-060/s:cbom-discovery':
     'Because no single method finds all ghost crypto, discovery combines five layers and reuses existing tools before scanning net-new where blind.',
   'LM-060/s:cbom-estate':
-    'Recording 13 mandatory fields per instance supports risk scoring, though four fields alone can unblock prioritization for the highest-risk systems.',
+    'Recording the 13 fields for each cryptographic instance supports risk scoring, and a starter record of six fields is enough to begin setting priorities.',
   'LM-060/s:cbom-formats':
     'CycloneDX v1.7 offers a released cryptographic asset model today while SPDX support is still evolving, and a PKI Consortium working group is mapping both.',
   'LM-060/s:cbom-verify':

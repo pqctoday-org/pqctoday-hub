@@ -178,7 +178,7 @@ export const SAMPLE_INVENTORY: InventoryAsset[] = [
     tags: ['PCI', 'FIPS-required'],
     riskScore: 4,
     remediation:
-      'Swap to BC FIPS 2.0.0 (CMVP #4616); re-run ACVP tests when implementation guidance updates land',
+      'Swap to BC FIPS 2.0.0 (CMVP #4743); re-run ACVP tests when implementation guidance updates land',
     initialStage: 'remediate',
     layer: 'source',
     discoverableBy: ['sbom', 'cbomkit-source'],

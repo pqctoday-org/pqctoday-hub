@@ -99,14 +99,13 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           end-2026 milestone for Member States whose first steps include mature cryptographic asset
           management, saying they &ldquo;should promote and support that useful cryptographic
           inventories are being created and maintained&rdquo; and naming CBOM as a recommended
-          format. It is guidance to Member States rather than a direct obligation on you — but it is
-          what national rules will be built from. In the US, <strong>Executive Order 14412</strong>{' '}
-          (22 Jun 2026) directs CISA, with NIST, to publish guidance on the{' '}
-          <strong>minimum elements of a CBOM</strong> within 270 days, by 19 March 2027, and{' '}
-          <strong>OMB M-26-15</strong> (24 Jun 2026) says federal civilian agencies&apos; inventory
-          data should populate a central CBOM. The order&apos;s own migration deadlines for
-          high-value and high-impact federal systems are 31 December 2030 for key establishment and
-          31 December 2031 for digital signatures.
+          format. It is guidance to Member States rather than a direct obligation on you. In the US,{' '}
+          <strong>Executive Order 14412</strong> (22 Jun 2026) directs CISA, with NIST, to publish
+          guidance on the <strong>minimum elements of a CBOM</strong> within 270 days, by 19 March
+          2027, and <strong>OMB M-26-15</strong> (24 Jun 2026) says federal civilian agencies&apos;
+          inventory data should populate a central CBOM. The order&apos;s own migration deadlines
+          for high-value and high-impact federal systems are 31 December 2030 for key establishment
+          and 31 December 2031 for digital signatures.
         </p>
       </Section>
 
@@ -130,8 +129,7 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           <Badge kind="std" />
           The <strong>PKI Consortium CBOM-Profiles Working Group</strong> (launched 8 Jun 2026) is
-          building a neutral methodology so a CBOM profile maps onto <em>both</em> formats — the
-          format-neutral future.
+          building a neutral methodology so a CBOM profile maps onto <em>both</em> formats.
         </p>
       </Section>
 
@@ -181,8 +179,8 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       >
         <p>
           <Badge kind="view" />
-          Applied Quantum PQC Migration Framework v2.1 (Activity 1.3) defines{' '}
-          <strong>13 mandatory fields</strong> per cryptographic instance. Recording them
+          Applied Quantum PQC Migration Framework v3.0 (Activity 1.3) lists{' '}
+          <strong>13 fields</strong> to record for each cryptographic instance. Recording them
           consistently is what turns a raw discovery export into a queryable, risk-rankable backlog
           that Phase 3 can score and Phase 4 can sequence.
         </p>
@@ -214,7 +212,7 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             },
             {
               f: 'Certificate Details',
-              d: 'Issuer, validity period, chain depth. Long-lived roots (20-year) are a TNFL risk; expiry gaps are a classical risk.',
+              d: 'Issuer, validity period, chain depth. Long-lived roots (20-year) are a trust-now-forge-later (TNFL) risk; expiry gaps are a classical risk.',
             },
             {
               f: 'Key Lifetime',
@@ -226,7 +224,7 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             },
             {
               f: 'Quantum Vulnerability',
-              d: 'Shor-vulnerable (RSA, ECC, DH), Grover-weakened (symmetric, hashes), or neither. Set by algorithm + key size.',
+              d: 'Shor-vulnerable (RSA, ECC, DH), Grover-weakened (symmetric, hashes), or neither. Write “unknown” when you can’t tell yet. Set by algorithm + key size.',
             },
             {
               f: 'Owner',
@@ -271,9 +269,9 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           <Badge kind="view" />
           Discovery finds <em>artifacts</em>; risk needs <em>context</em>. Attach to each key what
-          it protects (+ confidentiality horizon = the HNDL input), its purpose (Track A,
-          cryptographic usage, vs Track B, data classification), location, owner, vendor-dependency,
-          and active-vs-dormant. That enrichment turns an inventory into a risk-rankable backlog.
+          it protects (+ confidentiality horizon = the HNDL input), its purpose (what the key is
+          used for, and how sensitive the data is), location, owner, vendor-dependency, and
+          active-vs-dormant. That enrichment turns an inventory into a risk-rankable backlog.
         </p>
         <p>
           <Badge kind="std" />
@@ -377,9 +375,9 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           revoked; that the evidence is bound to the specific public key in front of you; what it
           says about origin (generated on the device or imported) and the enforcement level (for
           Android key attestation, the attestationSecurityLevel must be TrustedEnvironment or
-          StrongBox, and only the first key-description extension in the chain can be trusted); and,
-          where the format has one, that a fresh challenge ties it to your request. Hardware
-          residency is not the same as non-exportability: export and backup behavior is
+          StrongBox, and only the key-description extension nearest the root of the chain can be
+          trusted); and, where the format has one, that a fresh challenge ties it to your request.
+          Hardware residency is not the same as non-exportability: export and backup behavior is
           configuration (in PKCS#11, <code>CKA_EXTRACTABLE</code>,{' '}
           <code>CKA_NEVER_EXTRACTABLE</code> and <code>CKA_LOCAL</code> for keys generated on the
           token), so read what the attestation claims about export and backup instead of assuming
@@ -400,15 +398,16 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <code>CKM_ECDSA_SHA256</code> to an HSM and OID <code>1.2.840.10045.4.3.2</code> in a
           certificate, with the curve taken from the key&apos;s parameters; <code>ES256</code> to a
           JWT and <code>0x0403</code> to TLS 1.3 also name P-256 — and the curve alone is P-256 =
-          secp256r1 = prime256v1. Six codification layers (spec, OID, protocol code point, key-mgmt
-          enum, library string, CBOM) with no shared key.
+          secp256r1 = prime256v1. Names come from six places (the specification, OIDs, protocol code
+          points, key-management enums, library strings and the CBOM), and no common identifier
+          links them.
         </p>
         <p>
           <Badge kind="std" />
           <strong>PQC makes it worse.</strong> Each parameter set is its own algorithm: ML-DSA chose{' '}
           <em>one OID per parameter set, parameters absent</em> (<code>id-ml-dsa-44/65/87</code>,
           RFC 9881), so OIDs proliferate. Hybrid KEMs (X25519MLKEM768) and composite signatures each
-          get their own identifier — combination × nomenclature.
+          get their own identifier, so every new combination adds another name.
         </p>
         <p>
           <Badge kind="std" />
