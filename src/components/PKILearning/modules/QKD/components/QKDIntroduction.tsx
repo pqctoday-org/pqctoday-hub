@@ -30,7 +30,9 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           computationally hard problems, QKD derives its security from the{' '}
           <InlineTooltip term="No-Cloning Theorem">no-cloning theorem</InlineTooltip> and the
           principle that measuring a quantum state inevitably disturbs it — providing{' '}
-          <strong>information-theoretic security</strong>.
+          <strong>information-theoretic security</strong>. That guarantee is for the key exchange,
+          in theory. It carries over to the data only with one-time-pad encryption; if the QKD key
+          is used with AES, the data has only the computational security of AES.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -54,7 +56,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Security from physics (information-theoretic)</li>
               <li>Requires dedicated quantum channel</li>
-              <li>Provably secure if implemented correctly</li>
+              <li>Provably secure in a theoretical model</li>
             </ul>
           </div>
         </div>
@@ -68,8 +70,8 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
         <p className="text-foreground/80 leading-relaxed mb-4">
           <InlineTooltip term="BB84">BB84</InlineTooltip>, proposed by Bennett and Brassard in 1984,
           was the first QKD protocol. It uses single photons encoded in two conjugate bases to
-          establish a shared secret key between two parties (Alice and Bob) while detecting any
-          eavesdropper (Eve).
+          establish a shared secret key between two parties (Alice and Bob). An eavesdropper (Eve)
+          who measures the photons causes errors that they can look for.
         </p>
         <div className="space-y-3">
           <div className="flex items-start gap-3">
@@ -121,11 +123,19 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <p className="text-xs text-muted-foreground">
                 They sacrifice a random sample of the sifted key to check for errors. If the{' '}
                 <InlineTooltip term="QBER">QBER (Quantum Bit Error Rate)</InlineTooltip> exceeds
-                ~11%, eavesdropping is detected and the key is discarded.
+                ~11%, they discard the key: the errors could come from an eavesdropper or from
+                noise, and no secret key can be guaranteed.
               </p>
             </div>
           </div>
         </div>
+        <p className="text-sm text-foreground/80 leading-relaxed mt-4">
+          The public channel that Alice and Bob talk over must be authenticated, for example with a
+          pre-shared key or post-quantum signatures. Otherwise an attacker in the middle can pose as
+          each of them. If the key is kept, error correction then removes the remaining differences,
+          and privacy amplification shortens the key to cut what an eavesdropper might know about
+          it.
+        </p>
       </section>
 
       {/* Section 3: State of the Art */}
@@ -160,8 +170,8 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             <tbody className="text-foreground/80">
               <tr className="border-b border-border/50">
                 <td className="p-2 font-medium">Fiber (single link)</td>
-                <td className="p-2">~100 km</td>
-                <td className="p-2">~1-10 Mbps (short), ~1 kbps (long)</td>
+                <td className="p-2">~100 km typical, up to ~150 km</td>
+                <td className="p-2">Up to ~1 Mbps (short), ~300 kbps at 50 km</td>
                 <td className="p-2">
                   <span className="text-xs px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">
                     Commercial
@@ -213,13 +223,14 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           <Satellite size={20} /> Satellite QKD
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
-          Fiber-based QKD is limited to roughly 100 km per link due to exponential photon loss in
-          optical fiber. <InlineTooltip term="Trusted Node">Trusted node</InlineTooltip> chains can
-          extend range, but each relay is a potential point of compromise. Satellite QKD bypasses
-          this fundamental constraint: free-space optical links through vacuum suffer no fiber
-          absorption, and the atmosphere is thin (~10–20 km), meaning a low-Earth-orbit satellite
-          pass traverses a relatively short atmospheric path. This makes satellites the leading
-          approach for intercontinental and trans-oceanic quantum key distribution — including
+          Commercial fiber QKD links typically reach about 100 km (some 150 km), because photon loss
+          in optical fiber grows exponentially; research has gone further at very low key rates.{' '}
+          <InlineTooltip term="Trusted Node">Trusted node</InlineTooltip> chains can extend range,
+          but each relay is a potential point of compromise. Satellite QKD bypasses this fundamental
+          constraint: free-space optical links through vacuum suffer no fiber absorption, and the
+          atmosphere is thin (~10–20 km), meaning a low-Earth-orbit satellite pass traverses a
+          relatively short atmospheric path. This makes satellites the leading approach for
+          intercontinental and trans-oceanic quantum key distribution — including
           Earth-to-satellite, satellite-to-ground, and inter-satellite links.
         </p>
 
@@ -365,10 +376,10 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
         </p>
       </ReaderSection>
 
-      {/* Section 5: Limitations & NIST Position */}
+      {/* Section 5: Limitations & Agency Positions */}
       <ReaderSection sectionId="limitations-nist-position" className="border-l-4 border-l-warning">
         <h2 className="type-section-title flex items-center gap-2 mb-3">
-          <AlertTriangle size={20} /> Limitations &amp; NIST Position
+          <AlertTriangle size={20} /> Limitations &amp; Agency Positions
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
           While QKD offers unique theoretical security guarantees, it faces significant practical
@@ -389,13 +400,15 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             <div className="text-sm font-bold text-destructive mb-2">Limitations</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
-                <strong>Distance:</strong> ~100 km fiber without trusted nodes
+                <strong>Distance:</strong> ~100 to 150 km of fiber without trusted nodes
               </li>
               <li>
-                <strong>Trusted nodes:</strong> compromise any relay → all keys exposed
+                <strong>Trusted nodes:</strong> a compromised relay exposes every key that passes
+                through it
               </li>
               <li>
-                <strong>Cost:</strong> dedicated fiber, cryogenic detectors, specialized hardware
+                <strong>Cost:</strong> dedicated fiber, single-photon sources and detectors,
+                specialized hardware
               </li>
               <li>
                 <strong>Side channels:</strong> real devices have implementation vulnerabilities
@@ -415,16 +428,16 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               NSA Position on QKD (CNSA 2.0 FAQ v2.2, October 2026)
             </div>
             <p className="text-xs text-muted-foreground italic">
-              &quot;NSA does not recommend the usage of quantum key distribution and quantum
-              cryptography for securing the transmission of data in National Security Systems
-              &hellip;&quot; QKD addresses only the key distribution problem, requires
-              special-purpose equipment, and is only proven secure under theoretical models that may
-              not match real-world implementations.
+              &quot;NSA does not generally consider QKD a practical security solution for protecting
+              NSS. NSS owners should not use or research QKD at this time without consulting NSA
+              directly.&quot;
             </p>
             <p className="text-xs text-muted-foreground mt-1.5">
-              NSA does not generally consider QKD a practical security solution for protecting NSS,
-              instructs NSS owners not to use or research QKD without consulting NSA, and instead
-              considers mathematically based post-quantum cryptography a better alternative.
+              NSS means National Security Systems. The FAQ adds that QKD only distributes keys, so
+              it is just one part of a cryptographic system, that it addresses only some security
+              threats, and that it needs significant engineering changes to NSS communications
+              systems. In earlier QKD guidance (2020), NSA called cryptography based on mathematical
+              algorithms a better alternative.
             </p>
           </div>
           <div className="border-t border-border/60 pt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -433,18 +446,22 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
                 BSI (Germany) &amp; ANSSI (France)
               </div>
               <p className="text-xs text-muted-foreground">
-                In their joint European technical position, BSI and ANSSI state that QKD can in
-                practice only be considered for niche use cases (such as dedicated point-to-point
-                links) and only in hybrid combination with PQC or symmetric keying, which remain the
-                primary migration solutions.
+                A 2024 paper by ANSSI, BSI and the Dutch and Swedish agencies says QKD can in
+                practice only be considered for some niche uses, and that PQC and symmetric keying
+                must be the primary solutions. BSI (TR-02102-1, 2026) does not recommend QKD
+                protocols at this time. ANSSI (2022) accepts QKD in niche uses only as extra
+                protection on top of algorithmic cryptography, not as a replacement.
               </p>
             </div>
             <div>
               <div className="text-xs font-bold text-foreground mb-1">NCSC (United Kingdom)</div>
               <p className="text-xs text-muted-foreground">
-                NCSC does not endorse QKD for any government or military applications, citing lack
-                of built-in authentication, trusted-node exposure, hardware cost, denial-of-service
-                risks, and absence of certified assurance, and directs organizations toward PQC.
+                In its August 2025 paper on quantum networking, NCSC says it will not support the
+                use of QKD for government or military applications, and that PQC is the best
+                mitigation. For other sectors, QKD should not be solely relied upon, and robust
+                quantum-resistant authentication should be used with it. NCSC points to the missing
+                authentication, added complexity and the difficulty of building secure
+                implementations.
               </p>
             </div>
           </div>
