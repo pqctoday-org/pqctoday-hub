@@ -22,7 +22,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'tee-hsm-channel',
-    text: 'Design the TEE-HSM Trusted Channel in step 4: mutual attestation between enclave and HSM, then PQC key provisioning across it.',
+    text: 'Design the TEE-HSM Trusted Channel in step 4: mutual authentication between enclave and HSM, then PQC key provisioning across it.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.ConfidentialComputingModule })),
