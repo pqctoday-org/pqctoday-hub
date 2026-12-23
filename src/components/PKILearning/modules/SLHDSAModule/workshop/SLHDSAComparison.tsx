@@ -49,12 +49,17 @@ const ROWS = [
     xmss: bytesLabel(COMPARED_SIZES.xmss.signature),
     slhdsa: `${bytesLabel(COMPARED_SIZES.slhdsa192s.signature)} (-s) / ${bytesLabel(COMPARED_SIZES.slhdsa192f.signature)} (-f)`,
   },
-  { label: 'Signing speed', lms: 'Fast (ms)', xmss: 'Fast (ms)', slhdsa: 'Slower (10s ms to ~1s)' },
+  {
+    label: 'Signing speed',
+    lms: 'Fast (ms)',
+    xmss: 'Fast (ms)',
+    slhdsa: 'Slower (varies widely by set and platform)',
+  },
   { label: 'Verification speed', lms: 'Fast', xmss: 'Fast', slhdsa: 'Moderate' },
   {
     label: 'State management risk',
-    lms: 'High — key exhaustion fatal',
-    xmss: 'High — key exhaustion fatal',
+    lms: 'High — reusing a leaf index lets an attacker forge; running out stops signing',
+    xmss: 'High — reusing a leaf index lets an attacker forge; running out stops signing',
     slhdsa: 'None',
   },
   {
@@ -73,7 +78,7 @@ const ROWS = [
     label: 'Best use cases',
     lms: 'HSM, firmware signing',
     xmss: 'Offline root CA, code signing',
-    slhdsa: 'General PQC signing, code signing, certificates',
+    slhdsa: 'Low-frequency signing: roots, code signing, firmware',
   },
 ]
 

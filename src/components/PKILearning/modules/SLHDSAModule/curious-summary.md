@@ -10,7 +10,7 @@ Hash-based signatures were the first quantum-safe construction anyone trusted, b
 
 ## What to remember from SLH-DSA: Stateless Hash Signatures
 
-Reach for SLH-DSA when you want **the longest, most conservative security argument available** and you don't sign often: root CAs that issue once a year, firmware images stamped at the factory, code-signing certificates for ten-year-life embedded devices. (Note: SLH-DSA is not part of CNSA 2.0 — NSA's FAQ says it "is not approved for any use in NSS"; NSA's picks there are LMS/XMSS for firmware signing and ML-DSA-87 for general signing.) Reach for ML-DSA when signature size or throughput actually matters — TLS handshakes, JWTs, anything high-volume.
+Reach for SLH-DSA when you want **the longest, most conservative security argument available** and you don't sign often: root CAs that issue once a year, firmware images stamped at the factory, code-signing certificates for ten-year-life embedded devices. (Note: SLH-DSA is not part of CNSA 2.0 — NSA's FAQ says it "is not approved for any use in NSS"; NSA's picks there are ML-DSA-87 for all signing, firmware included, and also LMS/XMSS for firmware and software signing.) Reach for ML-DSA when signature size or throughput actually matters — TLS handshakes, JWTs, anything high-volume.
 
 ## How SLH-DSA: Stateless Hash Signatures is changing in practice
 

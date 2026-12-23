@@ -80,7 +80,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
       badge: 'Decision Check',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'Stateless SLH-DSA avoids OTS state-exhaustion and rollback risk across ephemeral runners, at the cost of larger signatures (7,856–49,856 B). For CNSA 2.0 National Security Systems, NSA CNSA 2.0 FAQ v2.2 states SLH-DSA is not part of CNSA and not approved for any NSS use — single-tree LMS or XMSS (SP 800-208) is required for firmware/software signing, or ML-DSA-87 for general signing.',
+        'Stateless SLH-DSA avoids OTS state-exhaustion and rollback risk across ephemeral runners, at the cost of larger signatures (7,856–49,856 B). For CNSA 2.0 National Security Systems, NSA CNSA 2.0 FAQ v2.2 states SLH-DSA is not part of CNSA and not approved for any NSS use — single-tree LMS and XMSS (SP 800-208) are approved for firmware and software signing, and ML-DSA-87 is approved for all signing, firmware included.',
       config: { step: 3 },
     },
   ]
