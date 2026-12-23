@@ -93,12 +93,14 @@ export const content: ModuleContent = {
       source: 'CNSA 2.0',
     },
     {
-      label: 'EO 14412 / OMB M-26-15: federal civilian agency key establishment on PQC',
+      label:
+        'EO 14412 / OMB M-26-15: federal high-value and high-impact systems (not NSS): key establishment on PQC',
       year: EO_14412.keyEstablishment,
       source: 'EO 14412 / OMB M-26-15',
     },
     {
-      label: 'EO 14412 / OMB M-26-15: federal civilian agency digital signatures on PQC',
+      label:
+        'EO 14412 / OMB M-26-15: federal high-value and high-impact systems (not NSS): digital signatures on PQC',
       year: EO_14412.digitalSignatures,
       source: 'EO 14412 / OMB M-26-15',
     },
@@ -110,7 +112,7 @@ export const content: ModuleContent = {
     keyConcepts:
       'Crypto agility is the ability to switch cryptographic algorithms, protocols, and implementations without rewriting the applications that call them. Three dimensions of agility: Algorithm agility — select algorithms in configuration rather than hard-coding them; moving from RSA encryption to ML-KEM still changes the call pattern (a KEM cannot encrypt data directly — NIST SP 800-227) and key and ciphertext sizes. Protocol agility — support multiple protocol versions simultaneously (TLS 1.2/1.3, hybrid key exchange). Implementation agility — switch between crypto providers (OpenSSL, BoringSSL, AWS-LC) without changing application call sites.',
     workshopSummary:
-      'The workshop has 4 interactive steps: (1) Abstraction Layer Demo — interactive demonstration of how algorithm-agnostic APIs keep call sites unchanged when the backend changes, and what still changes around them (key/ciphertext sizes, encodings, negotiation, tests). (2) CBOM Scanner — scan a sample enterprise architecture to discover and catalog quantum-vulnerable cryptographic algorithms in a CycloneDX-format CBOM with risk assessments. (3) Migration Planning Exercise — walk through the 7-phase PQC migration teaching framework to practice prioritization, tooling selection, and phased rollout decisions. (4) Agility Readiness Assessment — score an organization across four crypto-agility dimensions (Algorithm, Protocol, Implementation, Inventory & Visibility) to pinpoint the weakest dimension to address first.',
+      'The workshop has 4 interactive steps: (1) Abstraction Layer Demo — interactive demonstration of how algorithm-agnostic APIs keep call sites unchanged when the backend changes, and what still changes around them (key/ciphertext sizes, encodings, negotiation, tests). (2) CBOM Scanner — read a fixed sample CBOM for a fictional enterprise, with risk statuses and a CycloneDX view; nothing is scanned. (3) Migration Planning Exercise — read through the seven-phase PQC migration checklist, a teaching framework covering prioritization, tooling and phased rollout. (4) Agility Readiness Assessment — score an organization across four crypto-agility dimensions (Algorithm, Protocol, Implementation, Inventory & Visibility) to pinpoint the weakest dimension to address first.',
     relatedStandards:
       'NIST CSWP 39-upd1 (Considerations for Achieving Crypto Agility: Strategies and Practices). NIST IR 8547 (Transition to Post-Quantum Cryptography Standards). NSA CNSA 2.0 (Commercial National Security Algorithm Suite 2.0). CISA Post-Quantum Cryptography Initiative. CycloneDX CBOM Specification. NIST SP 800-227 (Recommendations for Key-Encapsulation Mechanisms). RFC 9846 (TLS 1.3).',
   },

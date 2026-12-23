@@ -16,27 +16,24 @@ import { TagChip } from '@/components/grammar'
 const AGILITY_KAT_SPECS: KatTestSpec[] = [
   {
     id: 'agility-mldsa-primary',
-    useCase: 'Example PQC signature parameter set (ML-DSA-65)',
+    useCase: 'Verify a published PQC signature (ML-DSA-65)',
     standard: 'FIPS 204',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/204/final',
-    kind: { type: 'mldsa-functional', variant: 65 },
-    message: 'CryptoAgility migration test: algorithm=ML-DSA-65,epoch=2026',
+    kind: { type: 'mldsa-sigver-nist', variant: 65, expect: 'valid' },
   },
   {
     id: 'agility-slhdsa-fallback',
-    useCase: 'Hash-based fallback (SLH-DSA-SHA2-128s)',
+    useCase: 'Verify a published hash-based fallback signature (SLH-DSA-SHA2-128s)',
     standard: 'FIPS 205',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/205/final',
-    kind: { type: 'slhdsa-functional', variant: 'SHA2-128s' },
-    message: 'CryptoAgility fallback test: algorithm=SLH-DSA-SHA2-128s,epoch=2026',
+    kind: { type: 'slhdsa-sigver', variant: 'SHA2-128s' },
   },
   {
     id: 'agility-classical-ecdsa',
-    useCase: 'Classical baseline (ECDSA P-256)',
+    useCase: 'Verify a published classical signature (ECDSA P-256)',
     standard: 'FIPS 186-5',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/186-5/final',
-    kind: { type: 'ecdsa-functional', curve: 'P-256' },
-    message: 'CryptoAgility classical baseline: algorithm=ECDSA-P256',
+    kind: { type: 'ecdsa-sigver', curve: 'P-256' },
   },
   {
     id: 'agility-sha3-256',
@@ -44,7 +41,6 @@ const AGILITY_KAT_SPECS: KatTestSpec[] = [
     standard: 'FIPS 202',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/202/final',
     kind: { type: 'sha3-256-hash', testIndex: 1 },
-    message: 'CryptoAgility: hash algorithm rotation test',
   },
   {
     id: 'agility-sha3-512',
@@ -52,7 +48,6 @@ const AGILITY_KAT_SPECS: KatTestSpec[] = [
     standard: 'FIPS 202',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/202/final',
     kind: { type: 'sha3-512-hash', testIndex: 1 },
-    message: 'CryptoAgility: hash algorithm rotation test (512-bit)',
   },
 ]
 

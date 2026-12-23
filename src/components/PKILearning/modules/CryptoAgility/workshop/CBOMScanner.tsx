@@ -368,8 +368,8 @@ export const CBOMScanner: React.FC = () => {
           <strong>About CBOM:</strong> The CycloneDX 1.7 standard includes a cryptographic extension
           for tracking cryptographic assets. A CBOM enables organizations to identify
           quantum-vulnerable algorithms, plan migration priorities, and verify compliance with
-          frameworks like NIST IR 8547. Tools like IBM&apos;s Quantum Safe Explorer and
-          Keyfactor&apos;s CBOM Generator can automate this inventory process.
+          frameworks like NIST IR 8547. Tools like IBM&apos;s Quantum Safe Explorer and Keyfactor
+          AgileSec can help automate this inventory process.
         </p>
       </div>
     </div>

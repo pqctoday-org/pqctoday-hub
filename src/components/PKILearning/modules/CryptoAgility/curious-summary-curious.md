@@ -2,4 +2,4 @@ Think of Crypto-Agility like designing a high-tech building with universal plug 
 
 This strategy is absolutely crucial today. Because we know that the current mathematical locks defending our data will eventually be broken by quantum computers, companies have to find every single outdated lock in their massive networks. If those locks are hardcoded strictly into the apps, replacing them takes years of painstaking rewrites.
 
-By adopting "Crypto-Agility", network engineers can seamlessly upgrade to the new, massive Post-Quantum locks overnight. This ensures businesses can protect their data against future threats immediately, without causing disruptive crashes or slowing down their services.
+By adopting "Crypto-Agility", network engineers can move to the new, larger Post-Quantum locks with far less rewriting. It still takes testing, and it can slow connections a little.

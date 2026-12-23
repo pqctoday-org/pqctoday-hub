@@ -111,7 +111,7 @@ const DIMENSIONS: DimensionDef[] = [
       {
         id: 'inv-certs',
         text: 'Certificate lifecycle management tooling tracks algorithm families and expiry dates, with automated alerts when a certificate approaching renewal uses a quantum-vulnerable algorithm.',
-        hint: 'Most CLM tools (Venafi, Keyfactor, EJBCA) now have PQC-readiness dashboards. Check if yours does.',
+        hint: 'Check whether your certificate lifecycle tool can report certificates by algorithm family.',
       },
     ],
   },

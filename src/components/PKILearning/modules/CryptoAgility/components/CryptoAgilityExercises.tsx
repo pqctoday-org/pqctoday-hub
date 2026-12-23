@@ -62,7 +62,7 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
       badge: 'CBOM',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        'The majority of asymmetric algorithms (RSA, ECDSA, ECDH, Ed25519) are quantum-vulnerable. Symmetric algorithms (AES-256) and hashes (SHA-256) are generally safe. This is typical — most enterprises have 60-70% vulnerable assets (our estimate, not a survey figure).',
+        'The majority of asymmetric algorithms (RSA, ECDSA, ECDH, Ed25519) are quantum-vulnerable. Symmetric algorithms (AES-256) and hashes (SHA-256) are generally safe.',
       config: { step: 1 },
     },
     {
@@ -80,7 +80,7 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
       id: 'full-migration',
       title: '5. Complete Migration Walkthrough',
       description:
-        'Walk through all 7 phases of the migration framework. Mark each phase complete as you go. Notice how the phases align with NIST IR 8547 and NSA CNSA 2.0 timelines.',
+        'Walk through all 7 phases of the migration framework. Mark each phase complete as you go. The phases and durations are this module\u2019s teaching model. NIST IR 8547 gives the dates for deprecating (after 2030) and disallowing (after 2035) quantum-vulnerable algorithms.',
       badge: 'Full Plan',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:

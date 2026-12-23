@@ -126,7 +126,10 @@ export const MIGRATION_STEPS: PhaseTaggedMigrationStep[] = [
       },
     ],
     frameworks: [
-      { source: 'NIST IR 8547', mapping: 'Inventory phase' },
+      {
+        source: 'NIST IR 8547',
+        mapping: 'Algorithm dates only: deprecated after 2030, disallowed after 2035',
+      },
       { source: 'CISA', mapping: 'Inventory & Risk Assessment' },
       { source: 'ETSI TR 103 619', mapping: 'Asset Inventory' },
     ],
@@ -170,7 +173,10 @@ export const MIGRATION_STEPS: PhaseTaggedMigrationStep[] = [
       },
     ],
     frameworks: [
-      { source: 'NIST IR 8547', mapping: 'Risk Assessment & Prioritization' },
+      {
+        source: 'NIST IR 8547',
+        mapping: 'Algorithm dates only: deprecated after 2030, disallowed after 2035',
+      },
       { source: 'CISA', mapping: 'Risk Assessment' },
       { source: 'ETSI TR 103 619', mapping: 'Detailed Planning' },
     ],
@@ -214,7 +220,10 @@ export const MIGRATION_STEPS: PhaseTaggedMigrationStep[] = [
       },
     ],
     frameworks: [
-      { source: 'NIST IR 8547', mapping: 'Preparation' },
+      {
+        source: 'NIST IR 8547',
+        mapping: 'Algorithm dates only: deprecated after 2030, disallowed after 2035',
+      },
       { source: 'CISA', mapping: 'Vendor Engagement' },
       {
         source: 'NSA CNSA 2.0',
@@ -268,7 +277,10 @@ export const MIGRATION_STEPS: PhaseTaggedMigrationStep[] = [
       },
     ],
     frameworks: [
-      { source: 'NIST IR 8547', mapping: 'Pilot deployment' },
+      {
+        source: 'NIST IR 8547',
+        mapping: 'Algorithm dates only: deprecated after 2030, disallowed after 2035',
+      },
       { source: 'CISA', mapping: 'Automated Discovery & Testing' },
       { source: 'ETSI TR 103 619', mapping: 'Implementation (testing)' },
     ],
@@ -312,7 +324,10 @@ export const MIGRATION_STEPS: PhaseTaggedMigrationStep[] = [
       },
     ],
     frameworks: [
-      { source: 'NIST IR 8547', mapping: 'Hybrid deployment' },
+      {
+        source: 'NIST IR 8547',
+        mapping: 'Algorithm dates only: deprecated after 2030, disallowed after 2035',
+      },
       {
         source: 'NSA CNSA 2.0',
         mapping: 'NSS only: new deployments expected to comply from 1 Jan 2027 (CNSSP 15)',
@@ -361,7 +376,10 @@ export const MIGRATION_STEPS: PhaseTaggedMigrationStep[] = [
       },
     ],
     frameworks: [
-      { source: 'NIST IR 8547', mapping: 'Full migration' },
+      {
+        source: 'NIST IR 8547',
+        mapping: 'Algorithm dates only: deprecated after 2030, disallowed after 2035',
+      },
       {
         source: 'NSA CNSA 2.0',
         mapping: 'NSS only: unsupported equipment phased out by 31 Dec 2030 unless excepted',
@@ -406,11 +424,14 @@ export const MIGRATION_STEPS: PhaseTaggedMigrationStep[] = [
       {
         title: 'Track emerging PQC standards',
         description:
-          'Monitor NIST Round 4 (HQC), new signature schemes, and evolving best practices.',
+          'Monitor the HQC standard (selected March 2025, FIPS still in development), new signature schemes, and evolving best practices.',
       },
     ],
     frameworks: [
-      { source: 'NIST IR 8547', mapping: 'Ongoing monitoring' },
+      {
+        source: 'NIST IR 8547',
+        mapping: 'Algorithm dates only: deprecated after 2030, disallowed after 2035',
+      },
       {
         source: 'NSA CNSA 2.0',
         mapping: 'NSS only: CNSA 2.0 algorithms mandated by 31 Dec 2031 unless otherwise noted',
