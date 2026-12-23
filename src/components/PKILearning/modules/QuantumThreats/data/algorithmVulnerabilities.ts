@@ -50,7 +50,7 @@ export const VULNERABILITY_MATRIX: VulnerabilityEntry[] = [
     classicalBestAttack: 'Pollard rho O(2^{128})',
     quantumBestAttack: "Shor's algorithm (polynomial time; resource cost depends on circuit/model)",
     quantumComplexity:
-      'No directly mapped estimate in the cited material; do not substitute the secp256k1 result.',
+      '1,193 logical qubits with 2^{38.98} Toffoli gates per run, 22 runs (Chevignard et al., EUROCRYPT 2026); 2,330 in the 2017 circuit (Roetteler et al.).',
     recommendation:
       'Plan migration to a post-quantum signature scheme for signing use, according to protocol and applicable profile.',
   },
@@ -60,7 +60,8 @@ export const VULNERABILITY_MATRIX: VulnerabilityEntry[] = [
     otherQuantumImpact: 'n/a',
     classicalBestAttack: 'Pollard rho O(2^{128})',
     quantumBestAttack: "Shor's algorithm (polynomial time; resource cost depends on circuit/model)",
-    quantumComplexity: '≤1,200 logical qubits + ≤90M Toffoli gates (Google Quantum AI, Mar 2026)',
+    quantumComplexity:
+      '≤1,200 logical qubits + ≤90M Toffoli gates (Google Quantum AI, Mar 2026); 835 with about 2^{30.88} Toffoli gates (Luo et al., July 2026 preprint).',
     recommendation:
       'Plan migration for the chain and signing use case under applicable ecosystem guidance; this row is not a universal deadline.',
   },

@@ -111,8 +111,9 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 </div>
               </div>
               <p>
-                RSA-2048 requires ~1,537 logical qubits (Gidney 2025, down from the 2016-era ~4,098
-                estimate). A CRQC could factor it in under a week, not billions of years.
+                Gidney’s 2025 circuit factors RSA-2048 with ~1,537 logical qubits (down from the
+                2016-era ~4,098 estimate). A CRQC could factor it in under a week, not billions of
+                years.
               </p>
             </div>
           </div>
@@ -139,7 +140,11 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 Google Quantum AI (30 March 2026) gives, for the 256-bit elliptic-curve discrete
                 logarithm on secp256k1, at most 1,200 logical qubits with at most 90 million Toffoli
                 gates, or at most 1,450 logical qubits with at most 70 million Toffoli gates; its
-                paper gives no estimate for P-256. All ECC variants (P-256, P-384,{' '}
+                paper gives no estimate for P-256. For P-256, Chevignard et al. (EUROCRYPT 2026)
+                need 1,193 logical qubits, at a far higher gate count (2<sup>38.98</sup> Toffoli
+                gates per run, 22 runs). Fewer qubits usually cost more gates: a July 2026 preprint
+                (Luo et al.) reports 835 logical qubits for secp256k1 with about 2<sup>30.88</sup>{' '}
+                (2 billion) Toffoli gates. All ECC variants (P-256, P-384,{' '}
                 <InlineTooltip term="X25519">X25519</InlineTooltip>,{' '}
                 <InlineTooltip term="Ed25519">Ed25519</InlineTooltip>) are vulnerable to Shor&apos;s
                 algorithm.
