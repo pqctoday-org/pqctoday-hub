@@ -932,7 +932,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   <span className="text-muted-foreground">FIPS:</span>{' '}
                   <span className="text-foreground">
                     FIPS 140-2 Level 3 (Azure documents client software 7.2 and validated firmware
-                    7.0.3)
+                    7.0.3). FIPS 140-2 certificates have been Historical since September 2026.
                   </span>
                 </div>
               </div>
@@ -970,7 +970,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 </div>
                 <div>
                   <span className="text-muted-foreground">FIPS:</span>{' '}
-                  <span className="text-foreground">FIPS 140-2 Level 3</span>
+                  <span className="text-foreground">
+                    Google states FIPS 140-3 Level 3 or FIPS 140-2 Level 3 hardware
+                  </span>
                 </div>
               </div>
               <div className="mt-3 text-xs text-muted-foreground space-y-1">
@@ -982,9 +984,11 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   single-tenant HSM protection levels list none (page read 23 Oct 2026).
                 </p>
                 <p>
-                  <strong>Hardware:</strong> Google&apos;s Cloud HSM architecture page says Cloud
-                  HSM uses Marvell LiquidSecurity HSMs (certificate #4399) in FIPS 140-2 Level 3
-                  certified hardware security modules.
+                  <strong>Hardware:</strong> Google&apos;s Cloud HSM architecture page (updated 16
+                  Dec 2026) says Cloud HSM uses Marvell LiquidSecurity HSMs and cites certificate
+                  #4700 (firmware 2.09; FIPS 140-3, Active) and certificate #4399 (firmware 3.4;
+                  FIPS 140-2, now Historical). Neither lists ML-KEM or ML-DSA, and both name the
+                  Marvell module, not Cloud HSM.
                 </p>
               </div>
             </div>

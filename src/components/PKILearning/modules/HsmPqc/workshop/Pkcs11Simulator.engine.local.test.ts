@@ -41,6 +41,10 @@ describe('HSM workshop sample checks with the Rust engine', () => {
     const state = freshState()
     await runStep(4, engine, session, state)
     expect(await runStep(5, engine, session, state)).toContain('Verification:    VALID')
+    const signOutput = await runStep(4, engine, session, state)
+    expect(signOutput).toContain('the token may sign hedged')
+    expect(signOutput).not.toContain('Hedged Signing:     YES')
+    expect(await runStep(6, engine, session, state)).toContain('CKA_ID: not set in this live run')
     const originalMessage = state.mlDsaMessage
     state.mlDsaMessage += ' altered'
     await expect(runStep(5, engine, session, state)).rejects.toThrow(/did not pass/)
@@ -52,7 +56,9 @@ describe('HSM workshop sample checks with the Rust engine', () => {
     const state = freshState()
     await runStep(0, engine, session, state)
     await runStep(2, engine, session, state)
-    expect(await runStep(3, engine, session, state)).toContain('Secrets Match:        YES')
+    const decapsulated = await runStep(3, engine, session, state)
+    expect(decapsulated).toContain('Secrets Match:        YES')
+    expect(decapsulated).toContain('CKA_EXTRACTABLE:      TRUE')
     const changed = new Uint8Array(state.mlKemCiphertext!)
     changed[0] ^= 1
     state.mlKemCiphertext = changed

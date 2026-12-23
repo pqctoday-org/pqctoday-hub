@@ -28,11 +28,26 @@ export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0780-02',
-          text: 'PCI PTS HSM Modular Security Requirements v4.0 requires firmware updates for HSM processing elements to be signed using a dual-control process with keys held in a FIPS 140-2/3 level 3 or higher HSM or a PCI-approved HSM.',
+          text: 'For cloud multi-tenant HSM solutions, PCI PTS HSM Modular Security Requirements v4.0 requires firmware updates for HSM processing elements to be signed using a dual-control process with keys held in a FIPS 140-2/3 level 3 or higher HSM or a PCI-approved HSM.',
           sourceId: 'PCI-PTS-HSM-Modular-Security-Requirements-v4-0',
           edition:
             'PCI PTS Hardware Security Module (HSM) Modular Security Requirements v4.0, 2021-12',
           locator: 'Requirement J8, PDF p. 23',
+        },
+        {
+          id: 'K0780-12',
+          text: 'PCI SSC published PCI PTS HSM v5.0 on 18 May 2026.',
+          sourceId: 'PCI-SSC-Blog-Publishes-PTS-HSM-v5-0',
+          edition: 'PCI SSC Publishes PCI PTS HSM v5.0 (PCI Perspectives blog), 2026-05-18',
+          locator: 'Opening paragraph',
+        },
+        {
+          id: 'K0780-13',
+          text: 'A PCI SSC bulletin of 2 March 2026 keeps the v4 requirements usable for new device approvals until 30 June 2027.',
+          sourceId: 'PCI-SSC-Bulletin-PTS-HSM-v4-Extension',
+          edition:
+            'PCI SSC Bulletin: Extension of PCI PTS HSM v4 Security Requirements and Device Approval Expiration Dates, 2026-03-02',
+          locator: 'PDF p. 1',
         },
         {
           id: 'K0780-04',
@@ -80,8 +95,8 @@ export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
           id: 'K0780-08',
           text: 'Under CMVP rules, reaching the sunset date shown on a validation may make a FIPS 140 validation historical, whereas a revoked module validation is no longer valid and may not be referenced to demonstrate FIPS 140-3 compliance.',
           sourceId: 'CMVP-MGMT-MANUAL',
-          edition: 'FIPS 140-3 Cryptographic Module Validation Program Management Manual, 2026-04',
-          locator: 'Section 4.7, PDF pp. 46-47',
+          edition: 'FIPS 140-3 Cryptographic Module Validation Program Management Manual, 2026-11',
+          locator: 'Section 4.7, PDF pp. 47-48',
         },
         {
           id: 'K0780-11',

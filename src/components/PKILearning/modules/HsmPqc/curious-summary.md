@@ -6,7 +6,7 @@ Hardware Security Modules (HSMs) are physical, highly secure, tamper-resistant d
 
 ## Why HSM & PQC Operations matters now
 
-Classical cryptography used tiny memory buffers. For example, ECDSA uses roughly 64 B, while ML-KEM-768 requires 1,184 B. If an HSM isn't specifically upgraded to handle PQC, its internal buffers will instantly overflow. Additionally, new stateful signatures (like LMS) require atomic NVRAM writes to track every single signature made, making HSMs the only truly safe platform to run them.
+Classical cryptography used tiny memory buffers. For example, ECDSA uses roughly 64 B, while ML-KEM-768 requires 1,184 B. An HSM that has not been upgraded may not support these algorithms or their larger objects, and rejects the request. Additionally, new stateful signatures (like LMS) require atomic NVRAM writes to track every single signature made, which is why SP 800-208 requires hardware modules for validated implementations.
 
 Checking a PQC-capable HSM means checking four different things: NIST's algorithm tests (CAVP), the module's own certificate and its Security Policy (CMVP), the self-tests the module runs on its own algorithms and key pairs, and the submission route a firmware update takes. Passing the algorithm tests does not make a product validated, and firmware that runs ML-KEM or ML-DSA in a non-approved mode does not need the self-tests a validated approved mode needs. Under NIST's CMVP Management Manual, adding PQC to a validated module is an Update only if each category of security change stays under 30%; otherwise it is a full submission.
 

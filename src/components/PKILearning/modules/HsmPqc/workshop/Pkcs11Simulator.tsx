@@ -167,6 +167,8 @@ export const runStep = async (
         '  Key Size:             256 bits (32 B)',
         `  Secrets Match:        ${match ? 'YES ✓  ← KEM correctness verified' : 'NO ✗  ← ERROR'}`,
         '  CKA_SENSITIVE:        FALSE (extractable for demo)',
+        '  CKA_EXTRACTABLE:      TRUE, so the demo can read both secrets and compare them;',
+        '                        a real template sets CKA_EXTRACTABLE=FALSE',
         '  Mechanism:            CKM_ML_KEM (0x00000017)',
       ].join('\n')
     }
@@ -188,7 +190,8 @@ export const runStep = async (
         '  Algorithm:          CKM_ML_DSA (0x0000001d)',
         '  NIST Level:         3',
         '  Calls used:         C_MessageSignInit + C_SignMessage + C_MessageSignFinal',
-        '  Hedged Signing:     YES (CKH_HEDGE_PREFERRED)',
+        '  Hedge Variant:      CKH_HEDGE_PREFERRED (default): the token may sign hedged',
+        '                      or deterministically; CKH_HEDGE_REQUIRED requires hedging',
       ].join('\n')
     }
 
@@ -232,6 +235,7 @@ export const runStep = async (
         wrapped
           ? `  Wrapped Secret:     ${wrapped.length} B (CKM_AES_KEY_WRAP, 0x00002109)`
           : '  Note: Run steps 1-3 first to wrap the ML-KEM shared secret',
+        '  CKA_ID: not set in this live run, so the two pairs are not grouped',
       ].join('\n')
     }
 
@@ -734,7 +738,7 @@ export const Pkcs11Simulator: React.FC = () => {
 
       <KatValidationPanel
         specs={HSMPQC_KAT_SPECS}
-        label="HSM PQC Known Answer Tests"
+        label="HSM PQC mechanism tests"
         authorityNote="PKCS#11 v3.2 · FIPS 203 · FIPS 204 · SP 800-38D · RFC 3394"
       />
     </div>
