@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { SAMPLE_INVENTORY } from './cryptoEstate'
+import { DISCOVERY_TOOLS, SAMPLE_INVENTORY } from './cryptoEstate'
 
 describe('sample crypto estate: remediation text', () => {
   const liboqs = SAMPLE_INVENTORY.find((a) => a.id === 'lib-liboqs')
@@ -42,4 +42,11 @@ it('keeps the Python migration on its documented C-library build path, distinct 
     'module certificate, approved algorithm, operating environment and security policy'
   )
   expect(signer.remediation).not.toContain('with aws-lc-rs FIPS backend')
+})
+
+it('needs binary analysis, not a file scanner, to find the statically bundled library', () => {
+  const openssl = SAMPLE_INVENTORY.find((asset) => asset.id === 'lib-openssl-1.1.1')!
+  expect(openssl.discoverableBy).toEqual(['binary-analysis'])
+  expect(DISCOVERY_TOOLS.find((tool) => tool.id === 'binary-analysis')?.netNew).toBe(true)
+  expect(DISCOVERY_TOOLS.some((tool) => /theia/i.test(tool.name))).toBe(false)
 })

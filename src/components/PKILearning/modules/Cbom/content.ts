@@ -65,7 +65,8 @@ export const content: ModuleContent = {
       // management"; on inventories it says Member States "should promote and support"
       // their creation, and that using a standardised format "like CBOM ... is
       // recommended". The date was wrong too: the document is dated 11.06.2025.
-      label: 'EU milestone: Member States complete First Steps (incl. cryptographic inventories)',
+      label:
+        'EU milestone: Member States complete First Steps (incl. support for cryptographic inventories)',
       year: 2026,
       source: 'EU NIS CG Coordinated Implementation Roadmap v1.1 (11 Jun 2025)',
     },

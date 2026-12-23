@@ -87,8 +87,8 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         </p>
         <p>
           <Badge kind="view" />
-          Start with a <strong>Minimum Viable CBOM</strong> — six fields per instance so teams can
-          locate and rank exposure without stalling on a complete catalogue:{' '}
+          Start with our <strong>six-field starter record</strong> — six fields per instance so
+          teams can locate and rank exposure without stalling on a complete catalogue:{' '}
           <strong>where it is used</strong> (System / Asset ID),{' '}
           <strong>fully qualified algorithm and key size</strong>,{' '}
           <strong>what data and confidentiality lifetime it protects</strong> (needed to rank
@@ -154,14 +154,15 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="std" />
           No single method finds it all — layer five: <strong>source code</strong>{' '}
           (sonar-cryptography / CBOMkit, IBM Quantum Safe Explorer),{' '}
-          <strong>binary / container</strong> (CBOMkit-theia for statically linked or vendored
-          cryptography missed by SBOMs), <strong>network / traffic</strong> (passive handshake
-          capture + active scanning — note that in TLS 1.3 the server certificate and
-          CertificateVerify are encrypted, so passive capture reveals key-exchange groups such as
-          X25519MLKEM768 while certificates require active handshakes or certificate-manager data),{' '}
-          <strong>infrastructure / runtime</strong> (HSM/KMS, CLM, CT logs for public domains), and{' '}
-          <strong>cloud</strong> (KMS/cert APIs + CSPM — no host to scan, provider-managed crypto,
-          shared responsibility). Coverage = the union.
+          <strong>binary / container</strong> (CBOMkit-theia finds certificates, keys, secrets and
+          TLS settings in files and container images; a statically linked or vendored library that
+          an SBOM misses needs a separate binary-analysis tool), <strong>network / traffic</strong>{' '}
+          (passive handshake capture + active scanning — note that in TLS 1.3 the server certificate
+          and CertificateVerify are encrypted, so passive capture reveals key-exchange groups such
+          as X25519MLKEM768 while certificates require active handshakes or certificate-manager
+          data), <strong>infrastructure / runtime</strong> (HSM/KMS, CLM, CT logs for public
+          domains), and <strong>cloud</strong> (KMS/cert APIs + CSPM — no host to scan,
+          provider-managed crypto, shared responsibility). Coverage = the union.
         </p>
         <Button
           variant="outline"
@@ -247,11 +248,11 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          <strong>Minimum Viable CBOM starter (6 fields):</strong> if full 13-field capture is too
-          slow, start with System / Asset ID + Algorithm and Key Size + Data Sensitivity and Key
-          Lifetime + Owner + Control Posture + Vendor Dependency. Those six fields locate the
-          system, support both classical and harvest-now-decrypt-later ranking, and identify who can
-          execute the migration.
+          <strong>Our six-field starter record:</strong> if full 13-field capture is too slow, start
+          with System / Asset ID + Algorithm and Key Size + Data Sensitivity and Key Lifetime +
+          Owner + Control Posture + Vendor Dependency. Those six fields locate the system, support
+          both classical and harvest-now-decrypt-later ranking, and identify who can execute the
+          migration.
         </p>
         <p className="text-xs text-muted-foreground">
           To record these fields for your own systems, use the{' '}
@@ -413,8 +414,8 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="std" />
           The answer is to map every source onto a canonical model (the CycloneDX Cryptography
           Registry) while <strong>never over-collapsing</strong> security-relevant parameters (mode,
-          padding, curve, hash). The PKIC CBOM-Profiles WG is the neutral venue maintaining this as
-          registries keep moving.
+          padding, curve, hash). CycloneDX maintains the registry itself; the PKIC CBOM-Profiles WG
+          is developing a neutral way to define CBOM profiles.
         </p>
         <p className="text-xs text-muted-foreground">
           For the full family/curve reference and a hands-on normalizer, see the dedicated{' '}
@@ -428,9 +429,11 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       <Section id="cbom-verify" icon={ShieldCheck} title="Make it machine-verifiable & protect it">
         <p>
           <Badge kind="std" />
-          <strong>Machine-verifiable</strong> in practice = policy-as-code. CBOMkit runs an OPA/Rego
-          check classifying each asset quantum-safe / quantum-vulnerable / na / unknown, queryable
-          over a REST API. Normalized names (above) are what make the rules match reliably.
+          <strong>Machine-verifiable</strong> in practice = policy-as-code. CBOMkit 2.x classifies
+          each asset quantum-safe / quantum-vulnerable / na / unknown with a built-in quantum-safe
+          check, or with OPA/Rego policies if you connect OPA (Open Policy Agent), and the results
+          are queryable over a REST API. Normalized names (above) are what make the rules match
+          reliably.
         </p>
         <p>
           <Badge kind="view" />
