@@ -80,9 +80,9 @@ export function SbomFormatExplorer() {
           <h3 className="type-block-title">SPDX vs CycloneDX for a generic component</h3>
         </div>
         <p className="text-sm text-muted-foreground">
-          Same package, both formats. Neither expresses cryptographic properties — that&apos;s the
-          CBOM module&apos;s job, one layer up. These are illustrative excerpts: dependency
-          relationships are represented elsewhere in a complete BOM document.
+          Same package, both formats. Neither of these two component entries describes cryptographic
+          properties — that&apos;s the CBOM module&apos;s job, one layer up. These are illustrative
+          excerpts: dependency relationships are represented elsewhere in a complete BOM document.
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {SAMPLE_COMPONENTS.map((c) => {
@@ -112,7 +112,7 @@ export function SbomFormatExplorer() {
           </pre>
         </div>
         <div className="rounded-2xl border border-border bg-card p-3">
-          <div className="mb-2 text-xs font-semibold text-status-info">SPDX package entry</div>
+          <div className="mb-2 text-xs font-semibold text-status-info">SPDX 2.3 package entry</div>
           <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(spdx(component), null, 2)}
           </pre>
@@ -120,7 +120,9 @@ export function SbomFormatExplorer() {
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-4">
-        <h3 className="type-block-title mb-2">Example mappings for nine minimum elements</h3>
+        <h3 className="type-block-title mb-2">
+          Example mappings for ten minimum elements (hash algorithm and value share a row)
+        </h3>
         <div className="space-y-1">
           {ELEMENT_MAP.map((m) => (
             <div
@@ -149,7 +151,12 @@ export function SbomFormatExplorer() {
           Two elements — <strong>Author of SBOM Data</strong> and <strong>Timestamp</strong> — live
           at the document level, not per component:{' '}
           <code>
-            {SBOM_DOCUMENT_META.createdBy}, {SBOM_DOCUMENT_META.created}
+            Author: {SBOM_DOCUMENT_META.author}; Timestamp: {SBOM_DOCUMENT_META.created}
+          </code>
+          . The author is the organization or person that creates the SBOM data, not the tool. The
+          2026 update records the tool separately, as SBOM Tool Name and SBOM Tool Version:{' '}
+          <code>
+            {SBOM_DOCUMENT_META.toolName}, {SBOM_DOCUMENT_META.toolVersion}
           </code>
           . The two <span className="text-status-info">2026</span>-tagged rows show fields the 2026
           update adds. Element names follow the 2021 baseline; CISA&apos;s Appendix B renames four

@@ -26,7 +26,7 @@ const EXERCISES: SbomExercise[] = [
     prompt:
       'Your org is standardised on SPDX for license compliance, but a new client demands VEX-linked vulnerability data. Does that force a format migration, or can you keep both?',
     observe:
-      'Compare how CycloneDX and SPDX represent the same component in Step 1. SPDX excels at license and provenance workflows, while CycloneDX has native VEX/vulnerability linkage — and many generators emit both formats from the same build.',
+      'Compare how CycloneDX and SPDX represent the same component in Step 1. SPDX excels at license and provenance workflows, while CycloneDX can embed VEX data in the BOM — and many generators emit both formats from the same build.',
     selfCheck:
       'A strong answer avoids an all-or-nothing rewrite: check whether your build pipeline can emit CycloneDX alongside SPDX (or attach OpenVEX/CSAF documents to your SPDX artifacts) and verify that both outputs carry consistent purl identifiers and hashes.',
     step: 0,
