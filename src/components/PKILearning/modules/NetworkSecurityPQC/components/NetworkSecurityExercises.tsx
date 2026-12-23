@@ -64,7 +64,7 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
       id: 'ids-rule-update',
       title: '3. IDS Rule Update',
       description:
-        'Update your IDS/IPS signature library for PQC traffic detection. Enable and disable rule categories covering hybrid KEM handshake detection, certificate size anomalies, PQC algorithm inventory, and downgrade attack detection. Adjust the base false positive rate slider to see how high-risk rules amplify alert noise.',
+        'Update your IDS/IPS signature library for PQC traffic detection. Enable and disable rule categories covering hybrid KEM handshake detection, certificate size anomalies, PQC algorithm inventory, and downgrade attack detection. TLS 1.3 encrypts certificates, so certificate rules need decrypted traffic or server logs. Adjust the base false positive rate slider to see how high-risk rules amplify alert noise.',
       badge: 'IDS/IPS',
       badgeColor: 'bg-warning/20 text-foreground border-warning/50',
       observe:
@@ -96,7 +96,7 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
       observe:
         'In this illustrative scoring model, all five components set to Hybrid produce 28 (Low Risk). Leaving the Identity Provider on Classical while the other four remain Hybrid produces 40 (Moderate Risk), so review the IdP dependency even though this model does not label that case High Risk. Selecting Hybrid does not establish compatibility: check matching endpoint, protocol and certificate or token profile support, define the intended fallback policy, and test it with your own tools.',
       productionCheck:
-        'Decision & evidence: Sequence ZTNA migration starting with your Identity Provider and Policy Engine, verify end-to-end token/mTLS algorithm compatibility across gateways and clients, and document explicit fallback rules.',
+        'Decision & evidence: Move key exchange first wherever data must stay secret; among signature migrations, start with your Identity Provider. Verify end-to-end token/mTLS algorithm compatibility across gateways and clients, and document explicit fallback rules.',
       config: { step: 4 },
     },
     {

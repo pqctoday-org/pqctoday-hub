@@ -323,7 +323,8 @@ export const ZTNAPQCDesigner: React.FC = () => {
                   <AlertTriangle size={12} className="text-status-error shrink-0 mt-0.5" />
                   <span>
                     High transition risk — multiple critical components remain on classical crypto.
-                    Prioritize Identity Provider and Policy Engine migration first.
+                    Move key exchange first wherever data must stay secret; among signature
+                    migrations, start with the Identity Provider.
                   </span>
                 </div>
               )}
@@ -338,18 +339,28 @@ export const ZTNAPQCDesigner: React.FC = () => {
                   </span>
                 </div>
               )}
-              {riskScore <= 30 && (
+              {riskScore <= 30 && weakestLink && (
+                <div className="flex items-start gap-2 bg-warning/5 rounded-lg p-3 border border-warning/30">
+                  <AlertTriangle size={12} className="text-status-warning shrink-0 mt-0.5" />
+                  <span>
+                    Low score, but {weakestLink.name} still uses classical cryptography, so this
+                    design is not fully protected. Move it to hybrid at minimum.
+                  </span>
+                </div>
+              )}
+              {riskScore <= 30 && !weakestLink && (
                 <div className="flex items-start gap-2 bg-success/5 rounded-lg p-3 border border-success/30">
                   <CheckCircle size={12} className="text-status-success shrink-0 mt-0.5" />
                   <span>
-                    Low risk configuration. All critical ZTNA components protected against
-                    harvest-now-decrypt-later attacks. Document current state for compliance audit.
+                    Low risk configuration. All five ZTNA components use hybrid or post-quantum
+                    algorithms. Document current state for compliance audit.
                   </span>
                 </div>
               )}
               <p>
-                <strong className="text-foreground">Recommended order:</strong> Identity Provider →
-                Policy Engine → Application Gateway → Device Posture → Micro-Segmentation
+                <strong className="text-foreground">Recommended order:</strong> Key exchange first
+                wherever data must stay secret. For signatures: Identity Provider → Policy Engine →
+                Application Gateway → Device Posture → Micro-Segmentation
               </p>
               <p>
                 <strong className="text-foreground">Hybrid mode:</strong> Keeps classical protection
