@@ -105,11 +105,12 @@ const PE_DEFAULT: Record<string, string[]> = {
   ],
   provision_usim: [
     'The SIM card was loaded with the home network public key at the factory.',
-    'It also learned which scheme ID to use (1 = X25519, 2 = P-256, 3 = PQC).',
+    'It also holds the protection scheme number (1 = Profile A, 2 = Profile B; no post-quantum number is assigned) and, separately, the identifier of the home network key.',
     'A routing indicator was stored so roaming networks can forward your SUCI to the right home UDM.',
   ],
   retrieve_key: [
     'The SIM just read the home network public key out of its own secure storage.',
+    'This walkthrough has the SIM do the calculation. The operator may instead have the phone do it, which is the default.',
     'No network traffic happened — this is a local file read inside the USIM.',
     'Everything needed to encrypt the identity is now on the SIM.',
   ],
@@ -124,7 +125,7 @@ const PE_DEFAULT: Record<string, string[]> = {
     'The walkthrough assumes uncompromised private keys; this sample does not establish that assumption for production tools.',
   ],
   derive_keys: [
-    'Z was expanded into two purpose-specific keys using the ANSI X9.63 KDF.',
+    'Z was expanded into two keys and a counter block using the ANSI X9.63 KDF.',
     'K_enc will encrypt your identity; K_mac will authenticate the ciphertext.',
     'Separate keys for separate jobs — a standard cryptographic hygiene pattern.',
     'For production isolation, evaluate opaque-handle derivation, export controls and the lifecycle of plaintext inputs and copies; this browser exposes sample Z and keys in JavaScript.',
@@ -146,11 +147,11 @@ const PE_DEFAULT: Record<string, string[]> = {
   ],
   assemble_suci: [
     'All the pieces are now packed into the final SUCI byte string.',
-    'This is what the SIM will broadcast in its 5G NAS registration message.',
-    'An IMSI catcher listening on radio will see only this — no plaintext identity.',
+    'This is what the phone will send in its 5G NAS registration message.',
+    'An IMSI catcher listening on radio sees your network (MCC/MNC) and routing indicator, not your subscriber number.',
   ],
   sidf_decryption: [
-    'The home network SIDF re-derived Z using its private key and the SUCI ephemeral key.',
+    'The home network SIDF gets the same Z from its private key and the ephemeral public key in the SUCI (the software-only run reuses the value from step 5).',
     'It verified the MAC FIRST — if that failed, decryption would not even start.',
     'After MAC passed, it decrypted the MSIN and recovered the original SUPI.',
   ],
@@ -168,7 +169,7 @@ const PE_PROFILE_C_OVERRIDES: Record<string, string[]> = {
     'Hybrid mode uses this project’s SHA-256(Z_ecdh ‖ Z_kem) construction. This sample does not establish a general security guarantee for hybrid designs.',
   ],
   derive_keys: [
-    'Z was expanded using SHA3-256 (instead of SHA-256) for added resilience; ATIS describes SHA-256 as secure against quantum attacks for now and advises planning for larger margins such as SHA-384.',
+    'Z was expanded using SHA3-256 instead of SHA-256. That is this project’s choice, not a larger security margin; ATIS describes SHA-256 as secure against quantum attacks for now and advises planning for larger margins such as SHA-384.',
     'K_enc is now 256 bits (AES-256); ML-KEM-768 is in NIST security category 3 (FIPS 203).',
     'K_mac uses HMAC-SHA3-256 — the full 32 B output; only 8 B go on air.',
   ],
@@ -179,7 +180,7 @@ const PE_PROFILE_C_OVERRIDES: Record<string, string[]> = {
   ],
   compute_mac: [
     'The ciphertext got an HMAC-SHA3-256 integrity tag, truncated to 64 bits on air.',
-    'This design uses SHA3 for the MAC for added resilience; ATIS describes SHA-256 as secure against quantum attacks for now and advises planning for larger margins such as SHA-384.',
+    'This design uses SHA3 for the MAC. That is this project’s choice, not a larger security margin; ATIS describes SHA-256 as secure against quantum attacks for now and advises planning for larger margins such as SHA-384.',
     'The home network will verify this BEFORE touching the ciphertext.',
   ],
   sidf_decryption: [

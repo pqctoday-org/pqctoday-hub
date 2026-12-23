@@ -37,7 +37,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       id: 'profile-a',
       title: '1. Profile A: Classical SUCI (X25519)',
       description:
-        'Run the full SUCI concealment flow using Profile A — Curve25519 (X25519) key exchange with AES-128-CTR encryption. This is the most common 5G privacy scheme deployed today.',
+        'Run the full SUCI concealment flow using Profile A — Curve25519 (X25519) key exchange with AES-128-CTR encryption.',
       badge: 'Classical',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
@@ -46,9 +46,8 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
     },
     {
       id: 'profile-b',
-      title: '2. Profile B: NIST-Compliant SUCI (P-256)',
-      description:
-        'Switch to Profile B — NIST P-256 (secp256r1) curve. This profile is common in legacy-compliant deployments and US federal 5G networks requiring FIPS-approved algorithms.',
+      title: '2. Profile B: Classical SUCI (P-256)',
+      description: 'Switch to Profile B, which uses the NIST P-256 (secp256r1) curve.',
       badge: 'NIST',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -59,7 +58,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       id: 'profile-c-hybrid',
       title: '3. Proposed Profile C: Post-Quantum SUCI (Hybrid — Research Proposal)',
       description:
-        'Use the proposed Profile C (not yet a normative 3GPP TS 33.501 Rel-19 profile; 3GPP Rel-20 TR 33.703 / SUCI PQC migration work is underway) in hybrid mode — combining X25519 classical ECDH with ML-KEM-768 lattice-based KEM. The shared secret is derived from both algorithms, providing quantum resistance with a classical fallback.',
+        'Use the proposed Profile C (not yet a normative 3GPP TS 33.501 Rel-19 profile; 3GPP’s Release 20 study TR 33.703 recommends adding post-quantum profiles, and that work is not finished) in hybrid mode — combining X25519 classical ECDH with ML-KEM-768 lattice-based KEM. The shared secret is derived from both algorithms. This sample’s simplified combiner is not analysed, so it does not show that the secret stays safe if one part breaks.',
       badge: 'Hybrid',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
@@ -74,7 +73,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       badge: 'PQC',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'Compare with hybrid mode: no X25519 ephemeral key, only ML-KEM encapsulation. Notice AES-256 (vs AES-128 in Profile A/B) and SHA3-256 (vs SHA-256), chosen here for added resilience.',
+        'Compare with hybrid mode: no X25519 ephemeral key, only ML-KEM encapsulation. Notice AES-256 (vs AES-128 in Profile A/B) and SHA3-256 (vs SHA-256), which is this project’s choice and not a larger security margin.',
       config: { part: 0, profile: 'C', pqcMode: 'pure' },
     },
     {
@@ -111,9 +110,9 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       <div className="glass-panel p-6">
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
-          Run these scenarios to compare classical, NIST-compliant, and post-quantum 5G security
-          configurations. Each exercise pre-configures the simulator — click &quot;Load &amp;
-          Run&quot; to apply the settings and switch to the Workshop tab.
+          Run these scenarios to compare classical and post-quantum 5G security configurations. Each
+          exercise pre-configures the simulator — click &quot;Load &amp; Run&quot; to apply the
+          settings and switch to the Workshop tab.
         </p>
       </div>
 
