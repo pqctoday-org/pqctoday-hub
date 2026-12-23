@@ -29,6 +29,8 @@ import {
   LIFECYCLE_PHASES,
 } from './data/lifecycleComplianceData'
 import ragSummary from './rag-summary.md?raw'
+import { ECU_ZONES } from './data/vehicleArchitectureData'
+import { BUS_PROFILES } from './data/vehicleArchitectureData'
 
 /** The lesson with every collapsed section opened, as one string. */
 function lessonText(): string {
@@ -191,5 +193,26 @@ describe('regulatory milestones and summary', () => {
       }
     }
     expect(ragSummary).not.toMatch(/TISAX v7/i)
+  })
+})
+
+describe('AutomotivePQC corrected workshop data', () => {
+  it('does not count symmetric chassis command authentication as quantum-vulnerable', () => {
+    const chassis = ECU_ZONES.find((zone) => zone.id === 'chassis')!
+    expect(chassis.quantumVulnerablePoints).toEqual(['ECU secure boot (ECDSA P-256)'])
+  })
+
+  it('says both PQC signatures need fragmentation on FlexRay', () => {
+    const notes = BUS_PROFILES.find((bus) => bus.id === 'flexray')!.notes
+    expect(notes).toContain('needs 3 frames')
+    expect(notes).toContain('needs 10')
+    expect(notes).not.toContain('but not ML-DSA')
+  })
+
+  it('gives Japan the published 2035 government target, not a projected guideline', () => {
+    const japan = AUTOMOTIVE_COMPLIANCE_MILESTONES.filter((m) => m.region === 'japan')
+    expect(japan).toHaveLength(1)
+    expect(japan[0]).toMatchObject({ year: 2035, confidence: 'published' })
+    expect(japan[0].description).toContain('not a vehicle rule')
   })
 })

@@ -152,8 +152,8 @@ export const AUTOMOTIVE_HSM_TIERS: AutomotiveHSMTier[] = [
     // ETSI TS 103 097 V2.2.1 (2026-03) specify ECC/ECDSA. ETSI TR 103 949 V1.1.1 (2023-05)
     // is a quantum-safe migration study for ITS and C-ITS, not a standard amendment.
     pqcSupport:
-      'No public PQC amendment identified; IEEE 1609.2-2025 and ETSI TS 103 097 specify ECC/ECDSA. ETSI TR 103 949 (2023) is a quantum-safe migration study',
-    typicalVendors: ['Qualcomm / Autotalks SCMS', 'CAMP LLC (US V2X PKI)', 'C-ITS (EU V2X PKI)'],
+      'No public PQC amendment identified; IEEE 1609.2-2025 and ETSI TS 103 097 specify ECC/ECDSA. ETSI TR 103 949 (2023) is a quantum-safe migration study. GSMA PQ.08 (October 2026) reports that work on IEEE 1609.2 PQC extensions is starting',
+    typicalVendors: ['CAMP LLC (US V2X PKI)', 'C-ITS (EU V2X PKI)'],
     keyTypes: ['Root CA', 'Enrollment CA', 'Pseudonym CA', 'Linkage Authority keys'],
     operationsPerSecond: '50,000+ ECDSA pseudonym certs/sec',
     quantumThreat: 'Pseudonym CA compromise enables mass V2X forgery — critical infrastructure',
@@ -295,7 +295,7 @@ export const AUTOMOTIVE_COMPLIANCE_MILESTONES: AutomotiveComplianceMilestone[] =
     year: 2023,
     quarter: 'Q2',
     description:
-      'ETSI TR 103 949 (V1.1.1, May 2023) is a technical report, not a standard: a quantum-safe migration study for ITS and C-ITS. The public V2X specifications still use ECC: IEEE 1609.2-2025 specifies ECC-based security services, ETSI TS 103 097 approves ECDSA, and no public post-quantum amendment is identified.',
+      'ETSI TR 103 949 (V1.1.1, May 2023) is a technical report, not a standard: a quantum-safe migration study for ITS and C-ITS. The public V2X specifications still use ECC: IEEE 1609.2-2025 specifies ECC-based security services, ETSI TS 103 097 approves ECDSA, and no public post-quantum amendment is identified. GSMA PQ.08 (October 2026) reports that the IEEE 1609 Working Group is starting to develop post-quantum extensions to IEEE 1609.2.',
     pqcRelevance: 'direct',
     confidence: 'published',
     affectedSystems: ['V2X module', 'V2X PKI/SCMS', 'Roadside units'],
@@ -350,17 +350,17 @@ export const AUTOMOTIVE_COMPLIANCE_MILESTONES: AutomotiveComplianceMilestone[] =
     affectedSystems: ['All vehicles for China market', 'SM2 → national PQC migration'],
   },
   {
-    id: 'japan-nisc-pqc',
-    name: 'Japan NISC PQC Guidelines (Projected)',
-    authority: 'NISC',
+    id: 'japan-government-pqc-2035',
+    name: 'Japan: 2035 PQC Target for Government Systems',
+    authority: 'National Cybersecurity Office',
     region: 'japan',
-    year: 2026,
-    quarter: 'Q2',
+    year: 2035,
+    quarter: 'Q4',
     description:
-      'Cybersecurity guidelines for critical infrastructure including connected vehicles. No official timeline published; date is an estimate based on Japan CRYPTREC activity.',
-    pqcRelevance: 'indirect',
-    confidence: 'projected',
-    affectedSystems: ['Connected vehicle services', 'V2I infrastructure'],
+      'An interim summary (November 2025) by the inter-ministerial council on PQC use in government agencies aims, in principle, to migrate to PQC by 2035. It covers government systems and is not a vehicle rule.',
+    pqcRelevance: 'informational',
+    confidence: 'published',
+    affectedSystems: ['Government systems'],
   },
   {
     id: 'tisax-v7',
