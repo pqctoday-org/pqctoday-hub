@@ -215,7 +215,7 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         category: 'Inventory',
         requirement:
           'Complete cryptographic inventory as recommended by the Canadian Centre for Cyber Security',
-        framework: 'CCCS ITSAP.40.006',
+        framework: 'CCCS ITSM.40.001',
         commonGap: true,
         effort: 'Medium',
       },

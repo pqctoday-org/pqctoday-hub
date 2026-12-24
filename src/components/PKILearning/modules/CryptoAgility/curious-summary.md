@@ -6,7 +6,7 @@ Crypto agility is the engineering capability to rapidly switch cryptographic alg
 
 ## Why Crypto Agility matters now
 
-Migrating to new algorithms requires locating every piece of cryptography in an enterprise via a Cryptographic Bill of Materials (CBOM). Without agility patterns—like relying on Provider Models, Service Meshes, or External HSMs—replacing these broken algorithms forces massive, expensive code rewrites.
+Migrating to new algorithms requires locating every piece of cryptography in an enterprise via a Cryptographic Bill of Materials (CBOM). Without agility patterns—like relying on Provider Models, Service Meshes, or External HSMs—replacing these algorithms forces massive, expensive code rewrites.
 
 ## What to remember from Crypto Agility
 

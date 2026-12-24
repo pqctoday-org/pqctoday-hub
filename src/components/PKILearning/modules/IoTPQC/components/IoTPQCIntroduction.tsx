@@ -525,9 +525,9 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           Rotating keys on millions of devices is a scheduling problem. Devices sit in thousands of
           cells or collectors that work in parallel, but every key update passes through the same
           head-end HSM. In the step 5 default — {n(F.fleet.fleetSize)} smart meters, ML-KEM-768, an
-          illustrative {n(F.fleet.hsmOpsPerSec)} operations/s HSM — a cell finishes its radio
-          exchange in about {F.fleet.networkMinutesPerCell} minutes while the HSM needs about{' '}
-          {F.fleet.hsmHours} hours: the HSM, not the radio, sets the pace in this model (an
+          illustrative {n(F.fleet.hsmOpsPerSec)} operations/s HSM — a cell finishes its exchanges
+          over the power line in about {F.fleet.networkMinutesPerCell} minutes while the HSM needs
+          about {F.fleet.hsmHours} hours: the HSM, not the link, sets the pace in this model (an
           incomplete comparison that leaves out signature bytes).
         </p>
         <p>

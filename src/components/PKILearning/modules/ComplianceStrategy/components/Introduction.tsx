@@ -144,8 +144,8 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
               NIST&apos;s transition guidance for post-quantum cryptography standards (final,
               October 2026; it replaced the November 2024 draft). Deprecates RSA, ECC, and other
               quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST
-              standards and guidelines after 2035. Emphasizes cryptographic agility and hybrid
-              approaches during the transition period.
+              standards and guidelines after 2035. Allows hybrid solutions during the transition and
+              points to cryptographic agility.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -440,7 +440,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                   <td className="py-2 px-2 font-mono text-primary">2030</td>
                   <td className="py-2 px-2">
                     Coordinated Implementation Roadmap (v1.1, June 2025): high-risk systems by 2030,
-                    full transition by 2035 &mdash; aligned with NIST timelines
+                    as many systems as practically feasible by 2035
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
@@ -495,10 +495,10 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                     proposed them in a November 2026 consultation paper (comments closed 23 November
                     2026). The proposal is not yet final and would not be legally binding: a
                     migration plan by 31 December 2027, critical systems migrated by 31 December
-                    2030 and all remaining systems by 31 December 2034. Critical information
-                    infrastructure (CII) owners, domestic systemically important banks and NETS
-                    would also send MAS their plan by 30 June 2027, and CII owners would migrate
-                    their CII systems by 31 December 2029.{' '}
+                    2030 and all remaining systems by 31 December 2034. Financial institutions that
+                    own critical information infrastructure (CII), domestic systemically important
+                    banks and NETS would also send MAS their plan by 30 June 2027, and those that
+                    own CII would migrate it by 31 December 2029.{' '}
                     <strong>CII owners, government agencies and other organisations</strong>: CSA,
                     GovTech and IMDA published Version 1 of the Quantum-Safe Migration Handbook (16
                     July 2026). It states requirements for CII owners: a migration plan to CSA by 31

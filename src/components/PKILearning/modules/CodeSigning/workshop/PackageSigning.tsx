@@ -256,7 +256,7 @@ export const PackageSigning: React.FC = () => {
               </div>
               <div className="bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground space-y-1">
                 <div className="text-muted-foreground">
-                  # rpm --query --qf &apos;%&#123;SIGPGP&#125;\n&apos;
+                  # rpm --query --qf &apos;%&#123;OPENPGP&#125;\n&apos;
                 </div>
                 <div>
                   <span className="text-primary">Header Tag:</span>{' '}
@@ -363,7 +363,8 @@ export const PackageSigning: React.FC = () => {
           the RPM 6 header format verify both, and older systems validate only the RSA signature.
           Signing your own packages this way with Sequoia PGP is a Technology Preview in RHEL, which
           Red Hat does not intend for production use. Red Hat describes RHEL as the first and
-          currently only major Linux distribution to achieve this.
+          currently only major Linux distribution to sign its packages with hybrid post-quantum
+          keys.
         </p>
       </div>
     </div>

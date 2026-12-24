@@ -496,7 +496,7 @@ export const SELECTOR_CLAIMS: SelectorClaim[] = [
     claim:
       'Show that the PIN-processing environment we run on this HSM meets the PIN security requirements.',
     answer: 'pci-entity',
-    why: 'In this module’s reading, PIN Security looks at the entity’s operations, not the device. The device is one component of the processor’s environment, and the assessment is of the processor.',
+    why: 'This module reads PIN Security as looking at the entity’s operations, not the device. The device is one component of the processor’s environment, and the assessment is of the processor.',
     timed: true,
   },
   {
@@ -609,7 +609,7 @@ export const CUSTOMER_APPLICABILITY: Record<AnchorCustomerId, CustomerApplicabil
       'For this EUCC scenario, check the applicable ECCG ACM guidance for the PQC mechanism. Do not apply that guidance automatically to every eIDAS assessment route.',
     ],
     cloudNote:
-      'Under EUCC Annex I’s FPT_PHP state-of-the-art interpretation for EN 419 221-5, the OE.ENV protected-environment assumption places physical attacks by non-administrators out of scope because physical access is restricted to authorized administrators, while logical and administrator interfaces are still penetration-tested under the CEM. On shared cloud hardware, ask whether tenant-isolation SFRs sit inside the certified TOE or only in an unevaluated cloud wrapper, and how third-party hosting aligns with the QTSP’s remote-QSCD management conformity assessment (CIR (EU) 2025/1567).',
+      'Under EUCC Annex I’s FPT_PHP state-of-the-art interpretation for EN 419 221-5, the HSM is assumed to run in a protected room (OE.ENV) that only authorized administrators can enter. Physical attacks by anyone else are therefore out of scope. Logical and administrator interfaces are still penetration-tested under the CEM. On shared cloud hardware, ask whether tenant-isolation SFRs sit inside the certified TOE or only in an unevaluated cloud wrapper, and how third-party hosting aligns with the QTSP’s remote-QSCD management conformity assessment (CIR (EU) 2025/1567).',
   },
   'secure-element-manufacturer': {
     rows: [

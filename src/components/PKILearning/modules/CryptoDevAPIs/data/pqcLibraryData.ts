@@ -381,7 +381,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
       'Powers production AWS services at massive scale',
     ],
     limitations: [
-      'Limited PQC algorithm set (ML-KEM, ML-DSA only — no SLH-DSA, FN-DSA)',
+      'No FN-DSA; SLH-DSA was added inside the FIPS module in v5.19.0, and we found no public API for it',
       'Smaller community than OpenSSL',
       'FIPS boundary restricts available algorithms',
       'API compatibility with BoringSSL, not OpenSSL (different from most Linux deployments)',
@@ -403,14 +403,14 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     maintainer: 'Google',
     language: 'C',
     category: 'fork',
-    license: 'ISC / OpenSSL',
+    license: 'Apache-2.0',
     yearStarted: 2014,
     description:
       "Google's fork of OpenSSL, stripped down for Google's needs. Powers Chrome, Android, and Google Cloud. First major deployment of a NIST PQC candidate in TLS at scale — Chrome shipped draft Kyber-768 in 2023 (before FIPS 203 was finalised); the algorithm is now standardised as ML-KEM.",
     algorithmSupport: {
       mlKem: true,
       mlDsa: true,
-      slhDsa: false,
+      slhDsa: true,
       fnDsa: false,
       lms: false,
       hqc: false,
@@ -429,7 +429,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     bindings: [
       'C (native)',
       'Go (GOEXPERIMENT=boringcrypto builds)',
-      'Rust (ring crate wraps BoringSSL)',
+      'Rust (the ring crate reuses BoringSSL code)',
     ],
     dependencies: [],
     keyDifferentiator:
@@ -495,14 +495,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     performanceNotes:
       'Optimized for small footprint (20-100KB). ARM assembly optimizations. Designed for microcontrollers and IoT devices. Performance competitive with OpenSSL on constrained platforms.',
     bindings: ['C (native)', 'Python (wolfssl-py)', 'Java (wolfJSSE)', 'C# (.NET wrapper)', 'Ada'],
-    dependencies: [
-      {
-        target: 'liboqs',
-        relationship: 'uses',
-        description:
-          'Optional liboqs integration for broader PQC algorithm support; the Falcon wrapper no longer needs it as of 5.9.4',
-      },
-    ],
+    dependencies: [],
     keyDifferentiator: 'The embedded/IoT PQC choice — smallest footprint with FIPS validation',
     strengths: [
       'Smallest footprint — runs on microcontrollers (ARM Cortex-M)',
@@ -567,7 +560,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
       'Modern C++20 API — type-safe, RAII-based',
       'Broad algorithm coverage including LMS/XMSS stateful signatures',
       'BSI evaluated for German government use',
-      'Clean build system (cmake/meson) with fine-grained feature selection',
+      'Python-based configure script with fine-grained feature selection',
       'TLS 1.3 implementation with PQC key exchange',
     ],
     limitations: [

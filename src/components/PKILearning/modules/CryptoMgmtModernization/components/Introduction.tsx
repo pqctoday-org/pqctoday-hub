@@ -100,11 +100,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             user-generated content, communication protocols, enterprise services, and systems.
           </Quote>
           <p>
-            The four classes compound. A pristine certificate inventory does not save you when the
-            underlying library is stuck in the CMVP queue; an upgraded library does not help if the
-            application still calls a deprecated API; a clean codebase still fails audit if the keys
-            it consumes live in an HSM that cannot rotate fast enough. Each driver below already has
-            a published rule or deadline.
+            A weakness in one class undoes the work in the others. A pristine certificate inventory
+            does not save you when the underlying library is stuck in the CMVP queue; an upgraded
+            library does not help if the application still calls a deprecated API; a clean codebase
+            still fails audit if the keys it consumes live in an HSM that cannot rotate fast enough.
+            Each driver below already has a published rule or deadline.
           </p>
           <ul className="list-disc list-outside pl-5 space-y-2 text-sm">
             <li>
@@ -499,7 +499,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="text-xs font-bold text-status-warning mb-1">5. Assurance (FIPS)</div>
               <p className="type-small text-muted-foreground">
                 Audit, attestation, CMVP validation tracking for libraries &amp; HSMs, CAVP
-                algorithm re-validation, IG-delta compliance.
+                algorithm re-validation, and tracking changes to the FIPS Implementation Guidance
+                (IG).
               </p>
             </div>
           </div>
@@ -512,7 +513,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </div>
                 <p className="text-xs text-muted-foreground">
                   When a validated module is revalidated, the CMVP Management Manual (section
-                  7.1.14) marks, route by route, whether the submission must meet all the latest
+                  7.1.15) marks, route by route, whether the submission must meet all the latest
                   guidance or only the requirements of the original validation (apart from
                   exceptions its table lists). The Assurance pillar subscribes to CMVP change
                   notices and flags drift within the same loop as CVE triage.
@@ -639,7 +640,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Crypto library CVEs introduce a constraint that generic vulnerability management
-                  does not encounter: <strong>patch-then-revalidate bind.</strong> Patching the
+                  does not encounter: <strong>patch, or stay validated?</strong> Patching the
                   library can leave the validated FIPS provider unchanged: provider versions 3.5.9
                   (#5586) and 3.1.2 (#4985) are on Active FIPS 140-3 certificates, while the
                   certificate for 3.0.8 and 3.0.9 (#4282, FIPS 140-2) is Historical. The OpenSSL
@@ -671,9 +672,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   Thursday morning requires knowing, within hours, which services in production are
                   running a 3.1.x build. If CBOM completeness is below, say, 80% (an example
                   threshold of this module), a significant fraction of the affected surface is
-                  invisible until discovered manually. CBOM completeness directly gates crypto CVE
-                  mean-time-to-detect and is therefore a security metric, not just a compliance
-                  metric.
+                  invisible until discovered manually. The more complete the CBOM, the sooner you
+                  find what a new CVE affects, so completeness is a security metric, not just a
+                  compliance metric.
                 </p>
               </div>
             </div>

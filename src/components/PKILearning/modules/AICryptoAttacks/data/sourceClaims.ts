@@ -698,7 +698,7 @@ export const SOURCE_CLAIMS = {
   'AI-4.1': {
     id: 'AI-4.1',
     recordType: 'PRIMARY',
-    text: 'Cagli et al. (ePrint 2017/740) show a profiled Convolutional Neural Network with shift and add-remove data augmentation (SH20AR200) trained on 98,000 traces (+1,000 validation) breaks a 90 nm hardware AES smartcard protected by clock jitter in N* = 54 attack traces (Guessing Entropy = 1), requiring physical lab access to an identical profiling device.',
+    text: 'Cagli et al. (ePrint 2017/740) show a profiled Convolutional Neural Network with shift and add-remove data augmentation (SH20AR200) trained on 98,000 traces (+1,000 validation) breaks a 90 nm hardware AES smartcard protected by clock jitter: one AES key byte is recovered in N* = 54 attack traces (Guessing Entropy = 1), requiring physical lab access to an identical profiling device.',
     sourceId: 'SCA-2017-AES-CNN-Jitter',
     edition: 'IACR ePrint 2017/740, 25 September 2017',
     locator: 'p.1 Abstract; p.21 §5.2; p.22 Table 4 & Fig. 9',
@@ -710,7 +710,7 @@ export const SOURCE_CLAIMS = {
     discovery: 'demonstrated in authors’ lab experiment',
     reproduction: 'demonstrated on hardware smartcard traces and RDI datasets',
     patch: 'not applicable (requires hardware jitter-independent hiding/masking)',
-    successfulExploitation: 'demonstrated key recovery in lab (N* = 54 traces)',
+    successfulExploitation: 'demonstrated recovery of one key byte in lab (N* = 54 traces)',
     independentlyReproduced: 'no (authors’ lab experiment; widely cited baseline)',
     modelAndTools: 'Keras CNN + shift/add-remove (SH20AR200) trace augmentation',
     humanEffort: 'lab EM/power acquisition + 2,500-sample window selection + GPU training',

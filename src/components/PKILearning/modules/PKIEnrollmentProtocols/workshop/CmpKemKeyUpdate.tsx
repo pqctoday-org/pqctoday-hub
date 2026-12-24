@@ -221,8 +221,8 @@ export const CmpKemKeyUpdate: React.FC = () => {
           </p>
           <p className="mt-2 text-muted-foreground">
             The starting enrollment is pre-authorized for this fictional identity. Its issuer and
-            serial are checked separately from the new-key proof. Standard OpenSSL cannot do this,
-            so the sample uses a modified OpenSSL CMP server.
+            serial are checked separately from the new-key proof. Standard OpenSSL cannot do these
+            checks, so the sample uses a modified OpenSSL CMP server.
           </p>
           <p className="mt-2 text-muted-foreground">
             To create that starting ML-KEM certificate, the sample requester sends{' '}

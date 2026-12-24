@@ -116,7 +116,7 @@ describe('JurisdictionMapper — early-deadline conflict', () => {
         />
       </MemoryRouter>
     )
-    const early = screen.getByText(/have deadlines significantly earlier than/)
+    const early = screen.getByText(/have dated milestones much earlier than/)
     expect(early).toHaveTextContent('Australia (2030)')
     expect(early).toHaveTextContent('Czech Republic (end of 2030, NUKIB annex estimate)')
     expect(early).not.toHaveTextContent('Taiwan')
@@ -135,7 +135,7 @@ describe('JurisdictionMapper — early-deadline conflict', () => {
         />
       </MemoryRouter>
     )
-    expect(screen.queryByText(/have deadlines significantly earlier than/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/have dated milestones much earlier than/)).not.toBeInTheDocument()
   })
 })
 
@@ -174,9 +174,7 @@ describe('JurisdictionMapper — CNSA 2.0 applies to national security systems',
     expect(screen.queryByText(/^CNSA 2\.0 requires ML-KEM-1024/)).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('checkbox', { name: NSS_LABEL }))
     expect(
-      screen.getByText(
-        /^CNSA 2\.0 requires ML-KEM-1024 and ML-DSA-87 minimum security levels for U\.S\. NSS/
-      )
+      screen.getByText(/^CNSA 2\.0 requires ML-KEM-1024 and ML-DSA-87 for U\.S\. NSS/)
     ).toBeInTheDocument()
     expect(
       screen.queryByText(/^If the system is a national security system, CNSA 2\.0/)
@@ -198,11 +196,11 @@ describe('JurisdictionMapper — CNSA 2.0 applies to national security systems',
 
   it('names the NSM-10 goal of 2035 as the U.S. full-transition target in the early-deadline conflict', () => {
     renderWith(['us', 'au'])
-    expect(screen.getByText(/have deadlines significantly earlier than/)).toHaveTextContent(
+    expect(screen.getByText(/have dated milestones much earlier than/)).toHaveTextContent(
       'earlier than US full transition (by 2035, NSM-10).'
     )
     fireEvent.click(screen.getByRole('checkbox', { name: NSS_LABEL }))
-    expect(screen.getByText(/have deadlines significantly earlier than/)).toHaveTextContent(
+    expect(screen.getByText(/have dated milestones much earlier than/)).toHaveTextContent(
       'earlier than US full transition (by 2035, NSM-10).'
     )
     expect(screen.queryByText(/2033/)).toBeNull()

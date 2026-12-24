@@ -120,7 +120,7 @@ export const CBOMScanner: React.FC = () => {
         <h3 className="type-section-title mb-2">CBOM Scanner</h3>
         <p className="text-sm text-muted-foreground">
           A Cryptographic Bill of Materials (CBOM) catalogs every cryptographic asset in your
-          organization. This sample scan maps assets across the{' '}
+          organization. This sample inventory maps assets across the{' '}
           <strong className="text-foreground">nine-layer enterprise infrastructure stack</strong> to
           identify quantum-vulnerable algorithms.
         </p>
@@ -367,9 +367,9 @@ export const CBOMScanner: React.FC = () => {
         <p className="text-xs text-muted-foreground">
           <strong>About CBOM:</strong> The CycloneDX 1.7 standard includes a cryptographic extension
           for tracking cryptographic assets. A CBOM enables organizations to identify
-          quantum-vulnerable algorithms, plan migration priorities, and verify compliance with
-          frameworks like NIST IR 8547. Tools like IBM&apos;s Quantum Safe Explorer and Keyfactor
-          AgileSec can help automate this inventory process.
+          quantum-vulnerable algorithms, plan migration priorities, and check them against the dates
+          in NIST IR 8547. Tools like IBM&apos;s Quantum Safe Explorer and Keyfactor AgileSec can
+          help automate this inventory process.
         </p>
       </div>
     </div>

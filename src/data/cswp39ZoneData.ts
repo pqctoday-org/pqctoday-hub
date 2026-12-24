@@ -125,7 +125,7 @@ export const CSWP39_ZONE_DETAILS: Record<ZoneId, CSWP39ZoneDetail> = {
   },
   migration: {
     title: 'Migration',
-    what: 'Full algorithm replacement — the preferred long-term path when the system has crypto agility (modular APIs, updatable firmware).',
+    what: 'Full algorithm replacement — possible when the system has crypto agility (modular APIs, updatable firmware).',
     contains: [
       'Library upgrades',
       'Firmware updates',

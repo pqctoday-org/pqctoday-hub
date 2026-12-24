@@ -280,7 +280,7 @@ export const RUNTIME_SUPPORT: RuntimeSupportRow[] = [
     status: 'stable',
     minVersion: 'Windows 11 24H2 (desktop apps; BCRYPT identifiers; verify target build/provider)',
     backend:
-      'Microsoft lists BCRYPT_MLKEM support beginning with Windows 11 24H2. The documented end-to-end BCrypt sample is marked prerelease. This describes the primitive API; verify the target build and provider. It does not establish NCrypt/KSP persisted-key support.',
+      'Microsoft lists BCRYPT_MLKEM support beginning with Windows 11 24H2. This describes the primitive API; verify the target build and provider. It does not establish NCrypt/KSP persisted-key support.',
     protocolNote:
       'A CNG primitive does not by itself mean Schannel negotiates ML-KEM in TLS; check the Schannel documentation for your Windows build.',
     evidenceUrl: CNG_IDS,
@@ -295,7 +295,7 @@ export const RUNTIME_SUPPORT: RuntimeSupportRow[] = [
     status: 'stable',
     minVersion: 'Windows 11 24H2 (desktop apps; BCRYPT identifiers; verify target build/provider)',
     backend:
-      'Microsoft lists BCRYPT_MLDSA support beginning with Windows 11 24H2. The documented end-to-end BCrypt sample is marked prerelease. This describes the primitive API; verify the target build and provider. It does not establish NCrypt/KSP persisted-key support.',
+      'Microsoft lists BCRYPT_MLDSA support beginning with Windows 11 24H2. This describes the primitive API; verify the target build and provider. It does not establish NCrypt/KSP persisted-key support.',
     protocolNote:
       'BCrypt primitive availability does not establish NCrypt/KSP persisted-key, certificate, or Schannel TLS support; verify each API and negotiated protocol on the target build.',
     evidenceUrl: CNG_IDS,
@@ -857,7 +857,7 @@ export const ROADMAP_EVENTS: RoadmapEvent[] = [
     apiId: 'ksp-cng',
     date: '2025-Q4',
     event:
-      'Windows 11 24H2 CNG identifiers list ML-KEM and ML-DSA support. The current BCrypt samples are marked prerelease; primitive support does not establish NCrypt/KSP persistence or Schannel TLS integration. SLH-DSA is not implemented by the default provider.',
+      'Windows 11 24H2 CNG identifiers list ML-KEM and ML-DSA support. Primitive support does not establish NCrypt/KSP persistence or Schannel TLS integration. SLH-DSA is not implemented by the default provider.',
     algorithms: ['ml-kem', 'ml-dsa'],
   },
   {

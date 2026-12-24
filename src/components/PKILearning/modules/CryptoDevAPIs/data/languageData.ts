@@ -136,7 +136,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       },
       {
         name: 'ring',
-        description: 'BoringSSL-backed, high-performance, limited algorithm set',
+        description: 'Reuses BoringSSL code, high-performance, limited algorithm set',
         pqcSupport: false,
       },
       {

@@ -51,7 +51,7 @@ export const MIDDLEWARE_PROVIDERS_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'K0841-05',
-          text: 'For OpenSSL (>=v3), oqs-provider implements a single shared library enabling TLS 1.3 KEM key establishment, OpenSSL (3.0) provider key management, and hybrid KEM schemes, plus EVP QSC signatures (with CMS/CMP), adding TLS 1.3 signatures and resolving final CMS glitches from OpenSSL 3.2.',
+          text: 'For OpenSSL (>=v3), oqs-provider implements a single shared library enabling TLS 1.3 KEM key establishment, OpenSSL (3.0) provider key management, and hybrid KEM schemes, plus quantum-safe signatures through EVP, including CMS and CMP. TLS 1.3 signatures work from OpenSSL 3.2.',
           sourceId: 'oqs-provider-OpenSSL-3-provider-containing-post-quantum-algo',
           edition: 'oqs-provider: OpenSSL 3 provider containing post-quantum algorithms',
           locator: 'README, purpose and status',

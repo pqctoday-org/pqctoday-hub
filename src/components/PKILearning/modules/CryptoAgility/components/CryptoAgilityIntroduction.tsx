@@ -299,8 +299,8 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             <div className="text-xs font-bold text-primary mb-2">Apple</div>
             <p className="text-xs text-muted-foreground">
               iMessage adopted PQ3 protocol (P-256 ECDH + Kyber-1024 initial keys, Kyber-768
-              rekeying ratchet — both now standardized as ML-KEM-1024 / ML-KEM-768 per FIPS 203) in
-              iOS 17.4. Apple rebuilt the iMessage protocol and rolled it out in phases.
+              rekeying ratchet — Kyber was later standardized, with changes, as ML-KEM in FIPS 203)
+              in iOS 17.4. Apple rebuilt the iMessage protocol and rolled it out in phases.
             </p>
           </div>
         </div>

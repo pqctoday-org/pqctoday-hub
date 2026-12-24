@@ -479,7 +479,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
               signature, as in ML-DSA-87+Ed448 (RFC 9980 for OpenPGP). Red Hat keeps a separate RSA
               signature in the package alongside the composite signature, so older tools validate
               only the RSA signature while PQC-aware tools verify both. Red Hat&apos;s RPM PQC
-              signing uses OpenPGP v6 (RFC 9580, via Sequoia) with the RPM v6 package format.
+              signing uses OpenPGP v6 (RFC 9580, via Sequoia) with RPM v6 signatures.
             </p>
           </div>
         </div>
@@ -665,7 +665,8 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 &mdash; ideal for hardware-constrained boot ROM. Fast verification (~0.1 ms,
                 indicative). CNSA 2.0 compliant. Security derives solely from hash functions
                 (minimal cryptographic assumptions). Trade-off: the signer must manage a monotonic
-                state counter, typically in an HSM; verification keeps no state.
+                state counter, and SP 800-208 requires a hardware cryptographic module to hold the
+                key and its state; verification keeps no state.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-success/20">

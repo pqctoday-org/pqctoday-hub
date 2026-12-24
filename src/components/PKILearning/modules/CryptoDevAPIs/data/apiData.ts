@@ -298,7 +298,7 @@ export const CRYPTO_APIS: CryptoAPI[] = [
       'NTSTATUS return codes (STATUS_SUCCESS, STATUS_INVALID_PARAMETER, STATUS_NOT_SUPPORTED). HRESULT wrappers in .NET. Error codes documented but not always descriptive.',
     providerPattern:
       'BCryptOpenAlgorithmProvider(&hAlg, BCRYPT_RSA_ALGORITHM, NULL, 0); NCryptOpenStorageProvider(&hProv, MS_KEY_STORAGE_PROVIDER, 0);',
-    pqcStatus: `${describeRuntimeSupport('windows-cng')}. Microsoft lists ML-KEM and ML-DSA BCRYPT identifiers beginning with Windows 11 24H2 for desktop apps, while the current end-to-end BCrypt examples are marked prerelease. Confirm the target build/provider; primitive availability does not establish NCrypt/KSP persisted-key, certificate, or Schannel TLS support. BCRYPT_SLHDSA_ALGORITHM is defined but not implemented by the default CNG provider. See the algorithm identifier page for currently documented composite-algorithm status.`,
+    pqcStatus: `${describeRuntimeSupport('windows-cng')}. Microsoft lists ML-KEM and ML-DSA BCRYPT identifiers beginning with Windows 11 24H2 for desktop apps. Confirm the target build/provider; primitive availability does not establish NCrypt/KSP persisted-key, certificate, or Schannel TLS support. BCRYPT_SLHDSA_ALGORITHM is defined but not implemented by the default CNG provider. See the algorithm identifier page for currently documented composite-algorithm status.`,
     strengths: [
       'Deep Windows OS integration — certificate store, smart card, TPM 2.0',
       'Key isolation — keys can be non-exportable and process-isolated',

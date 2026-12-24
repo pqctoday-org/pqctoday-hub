@@ -368,7 +368,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     lessonsLearned: [
       'Only viable with a dedicated crypto engineering team',
       'Forking is more practical than building from zero',
-      "The module reads Google's early PQC deployment (a draft Kyber hybrid, then ML-KEM from Chrome 131) as a first-mover advantage",
+      'Google deployed PQC early (a draft Kyber hybrid, then ML-KEM from Chrome 131), which this module counts as an advantage',
       'Ongoing maintenance cost is substantial but manageable at Google scale',
     ],
   },

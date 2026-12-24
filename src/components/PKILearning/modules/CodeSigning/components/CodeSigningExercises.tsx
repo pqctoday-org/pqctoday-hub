@@ -57,7 +57,7 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
       id: 'rpm-size-compare',
       title: '3. Compare signature sizes: RSA-4096 vs ML-DSA-87 for RPM packages',
       description:
-        'In the Package Signing workshop, toggle between Classical (RSA-4096), PQC (ML-DSA-87), and Hybrid (ML-DSA-87+Ed448) modes. Compare the RPM signature header sizes and observe the size of the hybrid signature that RPM 6 adds alongside the RSA signature.',
+        'In the Package Signing workshop, toggle between Classical (RSA-4096), PQC (ML-DSA-87), and Hybrid (ML-DSA-87+Ed448) modes. Compare the RPM signature header sizes and observe the size of the hybrid signature that RHEL 10.1 adds alongside the RSA signature.',
       badge: 'Packages',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
@@ -72,7 +72,7 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
       badge: 'Sigstore',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'The key advantage of Sigstore is that developers have no long-term artifact-signing private keys to manage, rotate, or protect. The ephemeral keypair is ECDSA P-256 today; ML-DSA is a possible post-quantum upgrade. The private key is destroyed after signing, the certificate is valid for 10 minutes, and the transparency log (Rekor) serves as the permanent verification anchor.',
+        'The key advantage of Sigstore is that developers have no long-term artifact-signing private keys to manage, rotate, or protect. The ephemeral keypair is ECDSA P-256 today; ML-DSA is a possible post-quantum upgrade. Sigstore’s October 2026 proposal would drop the short-lived key and certificate from the default post-quantum flow; this view shows today’s flow with ML-DSA swapped in. The private key is destroyed after signing, the certificate is valid for 10 minutes, and the transparency log (Rekor) serves as the permanent verification anchor.',
       config: { step: 3 },
     },
     {

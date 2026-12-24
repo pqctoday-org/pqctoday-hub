@@ -58,8 +58,7 @@ const STAGE_DETAILS: Record<
     xmss: {
       detail:
         'XMSS public key (68 B: 4 B parameter type, 32 B root, 32 B seed; RFC 8391) stored in secure element. An LMS public key is 56 B, or 60 B in the one-level HSS encoding.',
-      verification:
-        'ROM code reads the XMSS public key and verifies the bootloader signature. WOTS+ hash chain provides multi-target resistance.',
+      verification: 'ROM code reads the XMSS public key and verifies the bootloader signature.',
     },
     'ml-dsa': {
       detail:

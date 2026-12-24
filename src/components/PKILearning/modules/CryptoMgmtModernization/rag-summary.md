@@ -18,7 +18,7 @@ Each binds only the organisations in its scope.
    Validity reduces from 398d → 200d (from 2026-03-15) → 100d (from 2027-03-15) → 47d (from 2029-03-15), per TLS BR §6.3.2.
    The schedule applies to publicly trusted TLS server certificates under the Baseline Requirements, not to
    private PKI, device, code-signing or document-signing certificates, which follow their own policies. Manual CLM
-   becomes mathematically impossible at this cadence. From 2029-03-15, domain and IP address validation can be reused
+   becomes impractical at this cadence. From 2029-03-15, domain and IP address validation can be reused
    for only 10 days (TLS BR §4.2.1), so validation has to be automated too.
 2. **FIPS 140-3 validation drift**. Every CMVP certificate is bound to a specific
    version, firmware, and platform. The FIPS 140-3 Implementation Guidance added self-test

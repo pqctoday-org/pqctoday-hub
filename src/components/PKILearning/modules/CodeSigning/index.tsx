@@ -77,7 +77,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A firmware signing and secure boot trust chain, stage by stage, with LMS/HSS, XMSS or ML-DSA-65 signing a sample firmware image, and what each algorithm costs in key size, signature size and state handling.',
       limits:
-        'The run is a staged simulation on a mock firmware image with fixed sizes, and no real firmware is signed or verified. In production the signing keys usually sit in HSMs and verification is anchored in hardware such as ROM, a TPM or a secure element.',
+        'The run is a staged simulation on a mock firmware image with fixed sizes, and no real firmware is signed or verified. In production, LMS and XMSS signing keys must sit in a hardware cryptographic module (SP 800-208), ML-DSA keys usually do, and verification is anchored in hardware such as ROM, a TPM or a secure element.',
       withYourTools:
         "Find out from your device vendor's documentation which signature algorithm your boot ROM or firmware signing service supports, and whether it needs state kept for each signature.",
     },

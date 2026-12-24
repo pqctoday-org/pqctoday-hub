@@ -4,11 +4,11 @@ Global governments and standards bodies—including NIST (NIST IR 8547, final Oc
 
 ### Why Compliance & Regulatory Strategy matters now
 
-Failure to map compliance correctly means missing the dates that actually bind you — for example CNSA 2.0 acquisition milestones from 2027 for U.S. National Security Systems. Organizations cannot simply migrate unilaterally; they are gated by external dependencies such as FIPS 140-3 Cryptographic Module Validation Program (CMVP) queues and sector rules. DORA requires financial firms to keep their cryptography up to date (its technical standards mention quantum threats), and eIDAS 2.0 requires state-of-the-art protection for digital identity wallets; neither sets a post-quantum date. Furthermore, the June 2026 PQC Executive Order (EO 14412) directs CISA to publish guidance on the minimum elements of a Cryptographic Bill of Materials (CBOM), due 19 March 2027 (EO 14306 had earlier removed EO 14144's binding procurement trigger).
+Failure to map compliance correctly means missing the dates that actually bind you — for example CNSA 2.0 acquisition milestones from 2027 for U.S. National Security Systems. Organizations cannot migrate alone: they also wait on others, such as FIPS 140-3 Cryptographic Module Validation Program (CMVP) queues and sector rules. DORA requires financial firms to keep their cryptography up to date (its technical standards mention quantum threats), and eIDAS 2.0 requires state-of-the-art protection for digital identity wallets; neither sets a post-quantum date. Furthermore, the June 2026 PQC Executive Order (EO 14412) directs CISA to publish guidance on the minimum elements of a Cryptographic Bill of Materials (CBOM), due 19 March 2027 (EO 14306 had earlier removed EO 14144's binding procurement trigger).
 
 ### What to remember from Compliance & Regulatory Strategy
 
-Many jurisdictions follow a two-phase arc — hybrid first, pure PQC later — but not all: CNSA 2.0 targets pure PQC and does not require hybrids. Organizations must construct a Jurisdiction Map to identify their earliest global deadlines, compile a strict CBOM to assess exposure, and prepare Audit Readiness Checklists aligned across all jurisdictions in which they operate.
+Many jurisdictions follow a two-phase arc — hybrid first, pure PQC later — but not all: CNSA 2.0 targets pure PQC and does not require hybrids. Organizations must construct a Jurisdiction Map to identify their earliest global deadlines, compile a strict CBOM to assess exposure, and prepare a list of audit planning topics aligned across all jurisdictions in which they operate.
 
 ### How Compliance & Regulatory Strategy is changing in practice
 

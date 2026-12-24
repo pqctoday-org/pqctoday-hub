@@ -181,20 +181,20 @@ export const PqcImpact = () => (
     </div>
 
     <p>
-      Three distinct observations matter here. First, <strong>EUCC has PQC guidance</strong>: the
-      applicable ECCG ACM v3 (<SourceLink source={SHARED_SOURCES.acm3} />) already names the PQC
-      mechanisms and parameter sets (its hybrid rules are in the table below). Do not turn that
-      guidance into a blanket legal requirement; check the applicable scheme rules, PP and Security
-      Target. Second, <strong>FIPS 140-3 certificates with PQC already exist</strong>: six active
-      Level 3 HSM certificates (#5282, #5450, #5497, #5503, #5567 and #5588, checked 13 December
-      2026) approve ML-KEM and ML-DSA, so “no validated PQC module exists” is false (
+      Three points matter here. First, <strong>EUCC has PQC guidance</strong>: the applicable ECCG
+      ACM v3 (<SourceLink source={SHARED_SOURCES.acm3} />) already names the PQC mechanisms and
+      parameter sets (its hybrid rules are in the table below). Do not turn that guidance into a
+      blanket legal requirement; check the applicable scheme rules, PP and Security Target. Second,{' '}
+      <strong>FIPS 140-3 certificates with PQC already exist</strong>: six active Level 3 HSM
+      certificates (#5282, #5450, #5497, #5503, #5567 and #5588, checked 13 December 2026) approve
+      ML-KEM and ML-DSA, so “no validated PQC module exists” is false (
       <SourceLink source={SHARED_SOURCES.cmvpValidated} />
       ). However, vendor cloud documentation and CMVP records still diverge — for example AWS KMS
       documents ML-DSA on Level 3 HSMs while #4884 lists classical algorithms only, AWS CloudHSM
       cites classical-only #4703 alongside Marvell’s PQC-approved #5588, and Google Cloud KMS runs
-      PQC in software only while citing Historical FIPS 140-2 #4399 for Cloud HSM. Third,{' '}
-      <strong>PCI names no PQC algorithm or date</strong> in its standards: the listing notation
-      says only that PQC support exists (
+      PQC in software only while citing #4700 (FIPS 140-3, active) and #4399 (FIPS 140-2,
+      Historical) for Cloud HSM. Third, <strong>PCI names no PQC algorithm or date</strong> in its
+      standards: the listing notation says only that PQC support exists (
       <SourceLink source={SHARED_SOURCES.ptsListing} />
       ), and the public PCI DSS v4.0.1 announcement states no PQC algorithm, parameter set or
       deadline for the standard (
@@ -263,8 +263,8 @@ export const PqcImpact = () => (
       Hash-based signatures are the exception almost everywhere: they may stand alone.
     </p>
     <p className="text-xs text-muted-foreground">
-      How to build a hybrid signature has now been standardised: IETF Composite ML-DSA (ML-DSA
-      paired with RSA, ECDSA, Ed25519 or Ed448) was published as RFC 10073 in November 2026 (
+      There is now a standard for building a hybrid signature: IETF Composite ML-DSA (ML-DSA paired
+      with RSA, ECDSA, Ed25519 or Ed448) was published as RFC 10073 in November 2026 (
       <SourceLink source={SHARED_SOURCES.compositeMlDsa} label="RFC 10073" />; tracked in ENISA’s{' '}
       <SourceLink source={SHARED_SOURCES.enisaHybrid} label="hybridisation status report" />
       ). Neither the FIPS 140-3 Implementation Guidance nor the ECCG mechanisms (v3) names it yet.
@@ -716,10 +716,10 @@ export const AgilityLatency = () => (
 
     <H3>The honest conclusion</H3>
     <p>
-      Recent improvements reduce avoidable friction for the card-payment device program: minor
-      changes that do not affect security can be handled by submitting documentation to the lab,
-      while changes that do affect security requirements still need another evaluation. NIST
-      describes its CMVP automation work as in progress.
+      Recent improvements reduce avoidable friction for card-payment devices: minor changes that do
+      not affect security can be handled by submitting documentation to the lab, while changes that
+      do affect security requirements still need another evaluation. NIST describes its CMVP
+      automation work as in progress.
     </p>
     <p>
       So the goal is not “the certificate never changes”. It is{' '}

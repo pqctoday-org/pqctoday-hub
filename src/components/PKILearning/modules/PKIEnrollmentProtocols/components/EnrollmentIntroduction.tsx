@@ -137,8 +137,8 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             <code>challengePassword</code>) provides native KEM private-key POP. RFC 9883 (An
             Attribute for Statement of Possession of a Private Key, October 2025) adds another
             route: when requesting a key-establishment certificate, in PKCS#10 or CRMF, the
-            requester signs a statement with the key of an existing signature certificate. A CA may
-            accept that instead of a technical proof with the new key.
+            requester signs a statement with the key of an existing signature certificate for the
+            same subject. A CA may accept that instead of a technical proof with the new key.
           </li>
           <li>
             <strong>Composite &amp; parallel enrollment.</strong> RFC 10073 defines Composite ML-DSA
@@ -148,8 +148,8 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             2026, submitted to the RFC Editor queue as a Proposed Standard. It has no RFC number
             yet. Before adopting Composite ML-DSA, review RFC 10073&apos;s security caveat: it
             provides EUF-CMA but not SUF-CMA security against quantum adversaries, and is not
-            recommended where the stronger property is required. The workshop demonstrates separate
-            parallel certificates; it does not create a composite certificate.
+            recommended unless EUF-CMA is shown to be acceptable for the application. The workshop
+            demonstrates separate parallel certificates; it does not create a composite certificate.
           </li>
         </ol>
       </section>

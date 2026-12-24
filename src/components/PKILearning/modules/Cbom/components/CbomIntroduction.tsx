@@ -253,12 +253,13 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           migration.
         </p>
         <p className="text-xs text-muted-foreground">
-          To record these fields for your own systems, use the{' '}
+          To start your own inventory from a list of software, libraries and HSMs, use the{' '}
           <Link to="/business/tools/crypto-cbom-builder" className="text-primary hover:underline">
             Crypto BOM (CBOM) Builder
           </Link>{' '}
-          tool in the Business Center.
-        </p>
+          tool in the Business Center. It does not have fields for owner, data lifetime or control
+          posture, so keep those beside it.{' '}
+        </p>{' '}
       </Section>
 
       <Section

@@ -51,7 +51,7 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
       badge: 'Architecture',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'Each anti-pattern would require code changes across multiple services to migrate. The provider model centralizes the algorithm choice in configuration.',
+        'Each anti-pattern would require code changes across multiple services to migrate. The provider model moves the algorithm choice into configuration.',
       config: { step: 0, backend: 'hybrid' },
     },
     {

@@ -37,14 +37,14 @@ const AGILITY_KAT_SPECS: KatTestSpec[] = [
   },
   {
     id: 'agility-sha3-256',
-    useCase: 'SHA3-256 post-quantum hash alternative',
+    useCase: 'SHA3-256 sample check',
     standard: 'FIPS 202',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/202/final',
     kind: { type: 'sha3-256-hash', testIndex: 1 },
   },
   {
     id: 'agility-sha3-512',
-    useCase: 'SHA3-512 post-quantum hash alternative',
+    useCase: 'SHA3-512 sample check',
     standard: 'FIPS 202',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/202/final',
     kind: { type: 'sha3-512-hash', testIndex: 1 },

@@ -326,7 +326,7 @@ export const FIRMWARE_SIGNING_ALGORITHMS: FirmwareSigningAlgorithm[] = [
     publicKeySize: 60,
     stateful: true,
     stateRequirement:
-      'Monotonic counter in TPM or secure element. Must never be cloned, rolled back, or reset.',
+      'SP 800-208 requires a hardware cryptographic module that keeps the state. The state must never be cloned, rolled back, or reset.',
     cnsa2Status:
       'Listed for software and firmware signing in NSS (advisory Table I), single-tree LMS only (the FAQ says HSS is not allowed); NSA wants LMS and XMSS used whenever possible; the NSA CNSA 2.0 FAQ (version 2.2) mandates CNSA 2.0 algorithms for NSS by 31 December 2031 unless otherwise noted',
     bestFor: 'Firmware signing, secure boot (controlled environments with HSM)',
@@ -343,7 +343,7 @@ export const FIRMWARE_SIGNING_ALGORITHMS: FirmwareSigningAlgorithm[] = [
     publicKeySize: 68,
     stateful: true,
     stateRequirement:
-      'Monotonic state counter that must never be reused or rolled back. HSM recommended for state persistence.',
+      'Monotonic state counter that must never be reused or rolled back. SP 800-208 requires a hardware cryptographic module that keeps the state.',
     cnsa2Status: 'Accepted alternative to LMS under SP 800-208',
     bestFor: 'Firmware signing where a stateful scheme with HSM-managed state is acceptable',
     signingSpeed: '~2 ms',

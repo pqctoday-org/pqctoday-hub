@@ -254,12 +254,12 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
           <p className="text-muted-foreground">
             CNG integrates with the Windows certificate store and is the foundation for Windows FIPS
             mode. Microsoft lists ML-KEM and ML-DSA BCRYPT identifiers beginning with Windows 11
-            24H2 for desktop apps, while the current end-to-end BCrypt examples are marked
-            prerelease. Verify support on the target build and provider. A BCRYPT primitive does not
-            establish persisted-key support through NCrypt/KSP, certificate support, or TLS
-            negotiation through Schannel. SLH-DSA has an identifier but is not implemented by the
-            default CNG provider. Do not infer FIPS validation from an algorithm identifier; check
-            the exact module certificate and approved-mode scope for the target system.
+            24H2 for desktop apps. Verify support on the target build and provider. A BCRYPT
+            primitive does not establish persisted-key support through NCrypt/KSP, certificate
+            support, or TLS negotiation through Schannel. SLH-DSA has an identifier but is not
+            implemented by the default CNG provider. Do not infer FIPS validation from an algorithm
+            identifier; check the exact module certificate and approved-mode scope for the target
+            system.
           </p>
         </LearnSection>
       </div>
@@ -589,7 +589,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                 <Link to="/learn/crypto-agility" className="text-primary underline">
                   Crypto Agility
                 </Link>{' '}
-                — Surface-level provider patterns → this module for deep dive
+                — introduces provider patterns; this module covers them in depth
               </li>
               <li>
                 •{' '}

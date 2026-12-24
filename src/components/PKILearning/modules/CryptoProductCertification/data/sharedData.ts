@@ -277,7 +277,7 @@ export const PQC_SCHEME_TABLE: SchemePqcRow[] = [
   {
     scheme: 'EUCC',
     current:
-      'The applicable ECCG Agreed Cryptographic Mechanisms v3 (published 3 December 2026) lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, XMSS and LMS as recommended, and recommends ML-KEM-768/1024 and ML-DSA-65/87. Its rules on combining them with classical algorithms are in the hybrid table below. This is guidance: it does not make PQC mandatory (and only SLH-DSA security levels 3 and 5 are agreed).',
+      'The applicable ECCG Agreed Cryptographic Mechanisms v3 (published 3 December 2026) lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, XMSS and LMS as recommended, and recommends ML-KEM-768/1024 and ML-DSA-65/87. Its rules on combining them with classical algorithms are in the hybrid table below. This is guidance: it does not make PQC mandatory ; for SLH-DSA, only security levels 3 and 5 are agreed.',
     currentSources: [SHARED_SOURCES.acm3],
     planning:
       'ACM v3 is now the applicable version (published 3 December 2026 after public review); v2 is archived. ENISA’s hybridisation report (30 April 2026) and the NIS Cooperation Group roadmap v1.1 are guidance, not EUCC mandates.',
@@ -480,7 +480,7 @@ export const ROUTE_DECISION_AID: RouteAid[] = [
     steps: [
       {
         ask: 'Is the change minor under the amended EUCC rules (CIR 2025/2462)?',
-        then: 'A maintenance report, and “no new certificate shall be issued”; a subset evaluation or partial ETR is optional.',
+        then: 'A maintenance report, and “no new certificate shall be issued”; if the security measures of the development environment change, the certification body may ask for a subset evaluation.',
       },
       {
         ask: 'Is it major — a new primitive changing the ST, cryptographic SFRs, key management or attack potential?',
@@ -936,7 +936,7 @@ export const CHANGE_CASES: ChangeCase[] = [
     detail: 'A timing leak in the existing ECDSA code is fixed. No new features.',
     likely: ['bounded'],
     explanation:
-      'Under the CMVP, a fix without new features or cryptography is what the CVE route is for — as long as nothing else is bundled in. Under Common Criteria and EUCC, a change made to resolve an exploitable vulnerability is listed as a major change.',
+      'Under the CMVP, a fix without new features or cryptography is what the CVE route is for — as long as nothing else is bundled in. Under EUCC, a change made to resolve an exploitable vulnerability is a major change; under other Common Criteria schemes a bug fix may be major or minor.',
     fips: {
       affected: 'The affected algorithm code (algorithm retesting may be needed) and regression.',
       candidates: 'CVE — changes “shall not introduce new features or cryptography”.',

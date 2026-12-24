@@ -326,7 +326,7 @@ export const WIZARD_RECOMMENDATIONS: WizardRecommendation[] = [
     to: 'CNG BCRYPT_MLKEM_ALGORITHM and BCRYPT_MLDSA_ALGORITHM',
     effort: 'medium',
     description:
-      'Microsoft lists ML-KEM and ML-DSA BCRYPT identifiers beginning with Windows 11 24H2 for desktop apps, while the current end-to-end BCrypt examples are marked prerelease. Confirm the target build/provider; this does not establish NCrypt/KSP persisted-key or Schannel TLS support. SLH-DSA is defined but not implemented by the default CNG provider.',
+      'Microsoft lists ML-KEM and ML-DSA BCRYPT identifiers beginning with Windows 11 24H2 for desktop apps. Confirm the target build/provider; this does not establish NCrypt/KSP persisted-key or Schannel TLS support. SLH-DSA is defined but not implemented by the default CNG provider.',
     steps: [
       'Confirm each target build and provider; Microsoft lists the BCRYPT identifiers for Windows 11 24H2 desktop apps. Check server editions separately, and do not infer persisted-key support from a BCrypt primitive.',
       'Open BCRYPT_MLKEM_ALGORITHM / BCRYPT_MLDSA_ALGORITHM and set BCRYPT_PARAMETER_SET_NAME before finalizing the key',

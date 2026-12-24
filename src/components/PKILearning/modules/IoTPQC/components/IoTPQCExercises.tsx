@@ -95,7 +95,7 @@ export const SCENARIOS: Scenario[] = [
       'The Fleet Key Manager opens on its default fleet: 2M smart meters, 1,000 per collector, G3-PLC, ML-KEM-768, standard HSM. Then switch the HSM to high-throughput, the baseline to Suite 0, and the link to LoRaWAN.',
     badge: 'Fleet keys',
     observe:
-      'Each collector finishes its radio exchanges in about 16 minutes (2,472 B per meter, 7.5× today’s 328 B), but the head-end HSM needs about 1.1 hours for 4 million operations — in this model the HSM is the bottleneck (the radio figure leaves out signature bytes, so it is an incomplete comparison). A high-throughput HSM moves the bottleneck back to the network. Suite 0 has no public-key exchange to break. LoRaWAN raises the warning that its air interface has no public-key key establishment at all.',
+      'Each collector finishes its exchanges over the power line in about 16 minutes (2,472 B per meter, 7.5× today’s 328 B), but the head-end HSM needs about 1.1 hours for 4 million operations — in this model the HSM is the bottleneck (the link figure leaves out signature bytes, so it is an incomplete comparison). A high-throughput HSM moves the bottleneck back to the network. Suite 0 has no public-key exchange to break. LoRaWAN raises the warning that its air interface has no public-key key establishment at all.',
     config: { step: 4 },
   },
   {

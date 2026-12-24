@@ -118,8 +118,8 @@ function detectConflicts(
   if (hasUS && hasEU) {
     conflicts.push({
       description: nationalSecuritySystem
-        ? 'CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87 minimum security levels for U.S. NSS. ANSSI/BSI recommend a hybrid classical+PQC approach during transition. These requirements can be reconciled only where NSA has identified a hybrid for the protocol; otherwise they conflict, so check which authority governs the system.'
-        : 'If the system is a national security system, CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87 minimum security levels. ANSSI/BSI recommend a hybrid classical+PQC approach during transition. These requirements can be reconciled only where NSA has identified a hybrid for the protocol; otherwise they conflict, so check which authority governs the system.',
+        ? 'CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87 for U.S. NSS. ANSSI/BSI recommend a hybrid classical+PQC approach during transition. These requirements can be reconciled only where NSA has identified a hybrid for the protocol; otherwise they conflict, so check which authority governs the system.'
+        : 'If the system is a national security system, CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87. ANSSI/BSI recommend a hybrid classical+PQC approach during transition. These requirements can be reconciled only where NSA has identified a hybrid for the protocol; otherwise they conflict, so check which authority governs the system.',
       jurisdictions: ['United States', 'EU/ANSSI/BSI'],
       severity: 'medium',
     })
@@ -164,7 +164,7 @@ function detectConflicts(
       ? 'US full transition (by 2035, NSM-10)'
       : 'EU full transition (2035)'
     conflicts.push({
-      description: `${earlyDeadlineCountries.join(', ')} have deadlines significantly earlier than ${latestTarget}. Your migration plan must meet the earliest deadline across all jurisdictions.`,
+      description: `${earlyDeadlineCountries.join(', ')} have dated milestones much earlier than ${latestTarget}. Check which of them bind you, and plan to the earliest that does.`,
       jurisdictions: [...earlyDeadlineCountries, hasUS ? 'United States' : 'EU'] as string[],
       severity: 'high',
     })

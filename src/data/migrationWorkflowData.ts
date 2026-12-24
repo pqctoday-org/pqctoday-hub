@@ -196,7 +196,7 @@ export const MIGRATION_STEPS: PhaseTaggedMigrationStep[] = [
       {
         title: 'Evaluate and select PQC libraries',
         description:
-          'Choose libraries with ML-KEM, ML-DSA, and SLH-DSA support (e.g., OpenSSL 3.5+, AWS-LC, BoringSSL).',
+          'Choose libraries with ML-KEM, ML-DSA, and SLH-DSA support (e.g., OpenSSL 3.5+ or BoringSSL; AWS-LC for ML-KEM and ML-DSA).',
       },
       {
         title: 'Upgrade HSM firmware for PQC',
@@ -436,7 +436,6 @@ export const MIGRATION_STEPS: PhaseTaggedMigrationStep[] = [
         source: 'NSA CNSA 2.0',
         mapping: 'NSS only: CNSA 2.0 algorithms mandated by 31 Dec 2031 unless otherwise noted',
       },
-      { source: 'ETSI TR 103 619', mapping: 'Continuous improvement' },
     ],
     relevantSoftwareCategories: ['CSC-028', 'CSC-023', 'CSC-030', 'CSC-025'],
     nsaTimeline:
