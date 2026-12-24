@@ -15,7 +15,7 @@ export const EXEC_QUANTUM_EXERCISES: ExecExercise[] = [
     workshopStepIndex: 0,
     workshopStepLabel: 'Step 1: Why It Matters',
     decisionChecklist: [
-      'Known facts: 30-year confidentiality requirement + multi-year migration duration exceeds early/moderate CRQC timelines under Mosca’s inequality (shelf life + migration time > time to CRQC); NIST finalized FIPS 203/204/205 in August 2024 and final NIST IR 8547 in October 2026.',
+      'Known facts: 30-year confidentiality requirement + multi-year migration duration is longer than some estimates of the time to a CRQC under Mosca’s inequality (shelf life + migration time > time to CRQC); NIST finalized FIPS 203/204/205 in August 2024 and final NIST IR 8547 in October 2026.',
       'Potentially applicable obligations: DORA / NIS2 (if EU financial operations apply) impose ICT/cryptography risk-management duties rather than fixed PQC dates; EO 14412 binds US federal agencies; it reaches a contractor only once a final FAR rule is in its contract. CNSA 2.0 matters if the institution supplies or runs US National Security Systems.',
       'Three board questions & owners: (1) What long-lived customer/transaction archives are transmitted over quantum-vulnerable key exchange today? (Owner: CISO / Chief Architect); (2) Which top-10 core banking and custody vendors have published FIPS 203/204 roadmaps vs. Unknown? (Owner: Chief Procurement Officer / TPRM); (3) What multi-year budget and steering structure will govern our PQC inventory and pilot phase? (Owner: CFO / CIO).',
     ],
@@ -39,8 +39,8 @@ export const EXEC_QUANTUM_EXERCISES: ExecExercise[] = [
     workshopStepIndex: 2,
     workshopStepLabel: 'Step 3: How to Act',
     decisionChecklist: [
-      'Broader cyber-resilience statutes (DORA Regulation (EU) 2022/2554; NIS2 Directive (EU) 2022/2555): require state-of-the-art cryptographic risk management and policies, verified by General Counsel / Chief Compliance Officer.',
-      'Standards transition baseline (NIST IR 8547, final October 2026): sets 2030 deprecation and post-2035 disallowance of quantum-vulnerable public-key algorithms in NIST standards; not a self-executing statute, verified by CISO / Head of Standards.',
+      'Broader cyber-resilience statutes (DORA Regulation (EU) 2022/2554; NIS2 Directive (EU) 2022/2555): require risk-based security measures, including cryptography policies, verified by General Counsel / Chief Compliance Officer.',
+      'Standards transition baseline (NIST IR 8547, final October 2026): sets deprecation after 2030 and disallowance after 2035 of quantum-vulnerable public-key algorithms in NIST standards; not a self-executing statute, verified by CISO / Head of Standards.',
       'Scoped government mandates and milestones (NSA CNSA 2.0 FAQ v2.2 for US NSS; EO 14412 & OMB M-26-15 for US federal civilian agencies with 2030 key-establishment / 2031 signature dates and a proposed FAR contractor rule; EU Coordinated PQC Roadmap v1.1 for 2030/2035 milestones, which are recommendations to Member States, not law): verify contract and jurisdictional scope with Legal & Government Contracts lead before prioritizing spend.',
     ],
   },

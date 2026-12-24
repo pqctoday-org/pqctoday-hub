@@ -26,7 +26,7 @@ export const EXEC_GUIDE_DATA: RoleGuideData = {
       id: 'regulatory-deadlines',
       title: 'Regulatory Compliance Deadlines',
       description:
-        'CNSA 2.0 (national security systems) and EO 14412 (US federal civilian systems) set scoped milestones, and the EU PQC roadmap provides coordinated targets. NIS2 and DORA impose broader cyber risk-management duties, not standalone PQC deadlines.',
+        'CNSA 2.0 (national security systems) and EO 14412 (US federal civilian systems) set scoped milestones, and the EU PQC roadmap recommends dates to Member States. NIS2 and DORA impose broader cyber risk-management duties, not standalone PQC deadlines.',
       severity: 'critical',
       timeframe: '2025-2035 deadlines',
       exampleScenario:
@@ -339,7 +339,7 @@ export const EXEC_GUIDE_DATA: RoleGuideData = {
       label: 'HNDL Exposure',
       target: 'Organization-set',
       description:
-        'Margin between confidentiality lifetime plus migration duration and the selected CRQC scenarios; a negative margin needs treatment.',
+        'Years until a CRQC in the selected scenario, minus the confidentiality period and the migration time. A result below zero means the data is exposed and needs treatment.',
     },
     {
       label: 'Vendor PQC Readiness',
@@ -393,7 +393,7 @@ export const EXEC_SERVICE_CHECKLISTS: ExecutiveServiceChecklist[] = [
     protectedAsset:
       'Live customer sessions, authentication tokens, and confidential transaction payloads in transit',
     productionToolCapabilities:
-      'Production edge proxies and load balancers must support hybrid TLS 1.3 key exchange (such as X25519MLKEM768 under FIPS 203), export per-group negotiation telemetry to SIEM/observability tools, and provide immediate configuration rollback if legacy middleboxes drop larger ClientHello messages.',
+      'Production edge proxies and load balancers must support hybrid TLS 1.3 key exchange (such as X25519MLKEM768, which uses ML-KEM from FIPS 203), export per-group negotiation telemetry to SIEM/observability tools, and provide immediate configuration rollback if legacy middleboxes drop larger ClientHello messages.',
     capabilityQuestions: [
       'Which external hostnames terminate TLS at gateways we control versus vendor-managed SaaS edges, and what percentage of live handshakes negotiate hybrid ML-KEM key exchange today?',
       'Do our internal hops behind the edge gateway re-terminate on classical-only TLS across shared or untrusted networks?',

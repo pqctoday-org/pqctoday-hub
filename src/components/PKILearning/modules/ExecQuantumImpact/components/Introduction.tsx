@@ -119,9 +119,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             Nation Against Advanced Cryptographic Attacks&rdquo; (signed 22 June 2026), sets
             deadlines for federal <em>civilian</em> systems — with OMB Memorandum M-26-15 (24 June
             2026) as its implementing guidance — and separately directs a proposed FAR rule for
-            covered contractors, which is not itself a contractor requirement. If you sell to the US
-            government, the second clock is the one that can reach you, once a contract clause
-            adopts it.
+            covered contractors, which is not itself a contractor requirement. If you sell to
+            civilian agencies, the second clock can reach you once a contract clause adopts it. If
+            you supply National Security Systems, the first clock applies to what you deliver.
           </p>
           <ul className="space-y-2 list-none">
             <li className="flex items-start gap-2">
@@ -164,8 +164,8 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
                 <strong>2031 (federal agencies):</strong> EO 14412 Sec. 4 — the same agency systems
-                on PQC for <em>digital signatures</em> by 31 December 2031. The split is deliberate:
-                key establishment carries the harvest-now-decrypt-later risk, so it moves first. The
+                on PQC for <em>digital signatures</em> by 31 December 2031. Key establishment comes
+                a year earlier; it is the part that carries the harvest-now-decrypt-later risk. The
                 2031 date is for agency systems; the contractor direction above carries only the
                 2030 date
               </span>
