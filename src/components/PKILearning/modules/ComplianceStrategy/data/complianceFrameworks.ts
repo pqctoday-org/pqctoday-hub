@@ -43,9 +43,9 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'us-inv-1',
         category: 'Inventory',
         requirement:
-          'Maintain a complete cryptographic inventory of all assets using classical public-key algorithms',
-        framework: 'NIST IR 8547',
-        csvId: 'NIST-IR-8547',
+          'If you are a federal agency: keep a prioritized cryptographic inventory of systems that use quantum-vulnerable algorithms and submit it every year',
+        framework: 'OMB M-23-02',
+        csvId: 'OMB-M-23-02',
         commonGap: true,
         effort: 'Medium',
       },
@@ -106,7 +106,7 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'us-sc-1',
         category: 'Supply Chain',
         requirement:
-          'Assess all third-party software and hardware vendors for PQC migration readiness',
+          'Include PQC migration readiness when you assess software and hardware vendors (SP 800-161 covers supply chain risk in general and sets no PQC test)',
         framework: 'NIST SP 800-161',
         commonGap: true,
         effort: 'Medium',

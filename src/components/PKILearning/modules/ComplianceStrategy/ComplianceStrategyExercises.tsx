@@ -39,7 +39,7 @@ const EXERCISES = [
     prompt:
       'A hospital network operates a records archiving and retrieval service (the business service) that protects long-lived patient records (the protected data asset, 30-year retention) under HIPAA while tracking NIST IR 8547 (final, October 2026 — deprecating classical public-key algorithms after 2030 and disallowing them after 2035). Build a compliance timeline covering assessment, hybrid deployment, and full PQC migration phases, and identify where the HNDL risk window overlaps with compliance deadlines.',
     workshopHint:
-      'Use the Compliance Timeline Builder (Step 3) to overlay NIST IR 8547 and HIPAA milestones with your migration phases. Factor in the 2030 deprecation and 2035 disallowance dates against 30-year record confidentiality.',
+      'Use the Compliance Timeline Builder (Step 3) to overlay the NIST IR 8547 dates with your migration phases (HIPAA sets no PQC date). Factor in the 2030 deprecation and 2035 disallowance dates against 30-year record confidentiality.',
     evidenceCheck:
       'In production, back timeline milestones with a verified CBOM for the archiving service, vendor upgrade commitments, and observed handshake/storage-encryption test results.',
   },
