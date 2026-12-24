@@ -55,7 +55,7 @@ export const content: ModuleContent = {
 
   narratives: {
     overview:
-      'Intermediate module on the standardised post-quantum algorithms. It reads FIPS 203, FIPS 204 and FIPS 205, NIST SP 800-208, NIST SP 800-227, NIST IR 8413 and NIST IR 8547, the NSA CNSA 2.0 FAQ, BSI TR-02102-1, the ANSSI follow-up paper and guide ANSSI-PG-083, the UK NCSC white paper, RFC 10024 and draft-ietf-tls-mlkem-11, one sentence at a time with the document, edition and place each sentence comes from.',
+      'Intermediate module on the standardized post-quantum algorithms. It reads FIPS 203, FIPS 204 and FIPS 205, NIST SP 800-208, NIST SP 800-227, NIST IR 8413 and NIST IR 8547, the NSA CNSA 2.0 FAQ, BSI TR-02102-1, the ANSSI follow-up paper and guide ANSSI-PG-083, the UK NCSC white paper, RFC 10024 and draft-ietf-tls-mlkem-11, one sentence at a time with the document, edition and place each sentence comes from.',
     keyConcepts: [
       claimText('ALG-A01'),
       claimText('ALG-A03'),

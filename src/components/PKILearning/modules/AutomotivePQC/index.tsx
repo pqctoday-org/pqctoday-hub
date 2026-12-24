@@ -25,7 +25,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'ECU counts, bus setups and recommendations are typical sample values, and real vehicles vary by carmaker and model year. The risk level only counts the vulnerable points listed for a zone.',
       withYourTools:
-        "Take one vehicle programme's E/E architecture diagram and list, per zone, where it uses RSA or ECC today and which bus carries those messages.",
+        "Take one vehicle program's E/E architecture diagram and list, per zone, where it uses RSA or ECC today and which bus carries those messages.",
     },
   },
   {

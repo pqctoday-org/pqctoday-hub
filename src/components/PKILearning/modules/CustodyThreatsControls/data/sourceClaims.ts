@@ -98,7 +98,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-2.3': {
     id: 'DA-2.3',
-    text: 'The Safe Ecosystem Foundation’s 28 February 2025 statement confirmed the targeted attack on the Bybit Safe was achieved through a compromised Safe{Wallet} developer machine leading to a disguised malicious transaction proposal.',
+    text: 'The Safe Ecosystem Foundation’s 28 February 2025 statement reported that the targeted attack on the Bybit Safe was achieved through a compromised Safe{Wallet} developer machine leading to a disguised malicious transaction proposal.',
     sourceId: 'February-28th-2025-Statement-by-the-Safe-Ecosystem-Foundatio',
     edition: 'Safe Ecosystem Foundation Statement (2025-02-28)',
     locator: 'Forensic review paragraph',
@@ -253,7 +253,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-3.3': {
     id: 'DA-3.3',
-    text: 'Securosys Smart Key Attributes (SKA) bind m-of-n authorization policies, timelocks, and key-blocking rules directly to keys and enforce them inside the HSM’s protected environment rather than in the host application.',
+    text: 'Securosys Smart Key Attributes (SKA) bind m-of-n authorization policies, timelocks, and timeouts directly to keys and enforce them inside the HSM’s protected environment rather than in the host application.',
     sourceId: 'Securosys-Smart-Key-Attributes-SKA-and-Transaction-Security',
     edition: 'Securosys SKA & TSB Documentation',
     locator: 'Why SKA?',

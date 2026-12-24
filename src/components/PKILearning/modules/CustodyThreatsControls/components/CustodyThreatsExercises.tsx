@@ -65,7 +65,7 @@ export const CustodyThreatsExercises: React.FC<ExercisesProps> = ({
       badge: 'W4 · Decision',
       badgeColor: 'bg-status-success/15 text-status-success border-status-success/40',
       observe:
-        'See which incident patterns (Bybit UI tamper, Drift durable nonce, Binance signing-service abuse) are mitigated and which Rule G1 authority assumptions remain. ' +
+        'See which incident patterns (Bybit UI tamper, Drift durable nonce, Binance signing-service abuse) are mitigated and which authority assumptions remain. ' +
         claimText('DA-3.5'),
       config: { step: 3, preset: 'treasury' },
     },

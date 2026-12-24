@@ -64,11 +64,11 @@ const PARTS: WorkshopPart[] = [
     id: 'combination-builder',
     title: 'Step 4: Control Combination Builder',
     description:
-      'Assemble HSM, MPC, enclave, trusted display, and timelock controls across three account types to inspect mitigated incident patterns, Rule G1 assumptions, and residual risks.',
+      'Assemble HSM, MPC, enclave, trusted display, and timelock controls across three account types to inspect mitigated incident patterns, authority assumptions, and residual risks.',
     icon: Layers,
     frame: {
       shows:
-        'Which of a set of past incident patterns an HSM, MPC, enclave, trusted-display or timelock choice would stop, with the authority assumptions and the risks left over for a treasury, an exchange hot wallet or a cold reserve.',
+        'Which of a set of past incident patterns an HSM, MPC, enclave, trusted-display or timelock choice would stop, with the authority assumptions and the risks left over. The account type (treasury, exchange hot wallet or cold reserve) changes only the risk notes.',
       limits:
         'The incident patterns, the account types and the verdicts are a fixed rule table written for the lesson, not a measured risk score. It covers only the controls on the page and cannot judge how well any real product implements one.',
       withYourTools:

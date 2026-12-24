@@ -36,7 +36,7 @@ export interface AnalysisClaim {
   text: string
   /** Claim IDs or module cross-references this analysis/negative conclusion rests on */
   premiseIds: readonly string[]
-  /** Explicit Rule G1 authority assumptions */
+  /** Explicit authority assumptions */
   g1Authorities: string
   /** As-of date for this analysis or negative verdict */
   asOfDate: string
@@ -134,7 +134,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.7d': {
     id: 'DA-18.7d',
-    text: 'Hong Kong SFC Circular 25EC44 (15 August 2025) sets minimum custody standards that licensed VATP operators must meet, effective immediately, addressing senior-management accountability, cold-wallet isolation and infrastructure controls, HSM/key-management governance, transaction verification, monitoring/alerting (cross-referenced to Module A2 §5h), and third-party/supply-chain threats.',
+    text: 'Hong Kong SFC Circular 25EC44 (15 August 2025) sets minimum custody standards that licensed VATP operators must meet, effective immediately, addressing senior-management accountability, cold-wallet isolation and infrastructure controls, HSM/key-management governance, transaction verification, monitoring/alerting (cross-referenced to Custody Key Lifecycle Operations), and third-party/supply-chain threats.',
     sourceId: 'SFC-Circular-25EC44-Custody-Virtual-Assets',
     edition: 'Hong Kong SFC Circular 25EC44 (15 August 2025)',
     locator: 'Minimum custody standards for licensed VATPs',
@@ -370,34 +370,34 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.14-pq-nist': {
     id: 'DA-18.14-pq-nist',
-    text: 'Quantum-specific transition timelines such as NIST IR 8547 (deprecating quantum-vulnerable signatures after 2030 and disallowing them after 2035) are taught in Module B §8c (optional further reading) rather than appearing in today’s general digital-asset custody rulebooks.',
+    text: 'Quantum-specific transition timelines such as NIST IR 8547 (deprecating quantum-vulnerable signatures after 2030 and disallowing them after 2035) are taught in Custody PQC Migration (optional further reading) rather than appearing in today’s general digital-asset custody rulebooks.',
     sourceId: 'NIST IR 8547',
     edition: 'NIST IR 8547 (Final, 27 October 2026)',
-    locator: 'Transition timeline summary (cross-ref Module B §8c)',
+    locator: 'Transition timeline summary (cross-ref Custody PQC Migration)',
     force: 'supervisory-guidance',
   },
   'DA-18.14-pq-bis': {
     id: 'DA-18.14-pq-bis',
-    text: 'BIS Paper 158 (July 2025) provides a global financial-system quantum-readiness roadmap (cryptographic inventory and migration governance), covered as optional further reading in Module B §8c.',
+    text: 'BIS Paper 158 (July 2025) provides a global financial-system quantum-readiness roadmap (cryptographic inventory and migration governance), covered as optional further reading in Custody PQC Migration.',
     sourceId: 'BIS-Paper-158',
     edition: 'BIS Paper 158 (July 2025)',
-    locator: 'Quantum-readiness roadmap (cross-ref Module B §8c)',
+    locator: 'Quantum-readiness roadmap (cross-ref Custody PQC Migration)',
     force: 'international-policy',
   },
   'DA-18.14-pq-mas': {
     id: 'DA-18.14-pq-mas',
-    text: 'MAS Advisory on Addressing Cybersecurity Risks Associated with Quantum Computing (February 2024) addresses quantum risk governance for Singapore financial institutions, separate from MAS PS-G03 custody rules (see Module B §8c, optional further reading).',
+    text: 'MAS Advisory on Addressing Cybersecurity Risks Associated with Quantum Computing (February 2024) addresses quantum risk governance for Singapore financial institutions, separate from MAS PS-G03 custody rules (see Custody PQC Migration, optional further reading).',
     sourceId: 'SG-MAS-Quantum-Advisory-2024',
     edition: 'MAS Quantum Advisory (20 February 2024)',
-    locator: 'Quantum risk management expectations (cross-ref Module B §8c)',
+    locator: 'Quantum risk management expectations (cross-ref Custody PQC Migration)',
     force: 'supervisory-guidance',
   },
   'DA-18.14-pq-hkma': {
     id: 'DA-18.14-pq-hkma',
-    text: 'HKMA Fintech Promotion Blueprint (February 2026) introduces a Quantum Preparedness Index for Hong Kong banks, distinct from SFC VATP custody rules (see Module B §8c, optional further reading).',
+    text: 'HKMA Fintech Promotion Blueprint (February 2026) introduces a Quantum Preparedness Index for Hong Kong banks, distinct from SFC VATP custody rules (see Custody PQC Migration, optional further reading).',
     sourceId: 'HKMA-Fintech-Blueprint-2026',
     edition: 'HKMA Fintech Promotion Blueprint (3 February 2026)',
-    locator: 'Quantum Preparedness Index (cross-ref Module B §8c)',
+    locator: 'Quantum Preparedness Index (cross-ref Custody PQC Migration)',
     force: 'supervisory-guidance',
   },
 } as const satisfies Record<string, SourceClaim>
@@ -422,7 +422,7 @@ export const ANALYSIS_CLAIMS = {
       'DA-18.17',
     ],
     g1Authorities:
-      'Regulatory silence on an algorithm or architecture does not validate a design; check who holds signing, policy-update, and recovery authority under Rule G1.',
+      'Regulatory silence on an algorithm or architecture does not validate a design; check who holds signing, policy-update, and recovery authority.',
     asOfDate: '2026-11-21',
   },
   'DA-19.11': {
@@ -438,54 +438,54 @@ export const ANALYSIS_CLAIMS = {
     id: 'DA-20.1',
     kind: 'ANALYSIS',
     text: 'Q1 (Where is policy checked?): Strong pattern — policy is evaluated inside the signing boundary (HSM/enclave/co-signer) before signing. Acceptable alternatives — enough indispensable threshold/multisig signers enforce it independently, or an on-chain verifier enforces it. Residual risk — a host broker sitting in front of a policy-free signer can be bypassed if compromised.',
-    premiseIds: ['Module A1 §5', 'DA-18.2b'],
+    premiseIds: ['Custody Key Threats & Controls', 'DA-18.2b'],
     g1Authorities:
-      'Rule G1 check: Who can modify the policy-engine code, firmware, or configuration, and what quorum gates that change?',
+      'Authority check: Who can modify the policy-engine code, firmware, or configuration, and what quorum gates that change?',
     asOfDate: '2026-11-21',
   },
   'DA-20.2': {
     id: 'DA-20.2',
     kind: 'ANALYSIS',
     text: 'Q2 (Full transaction or hash only?): Strong pattern — the signing boundary parses the full transaction it signs, or verifies a decoded form cryptographically bound to the raw transaction bytes. Acceptable alternatives — independent verifier devices decode the raw calldata before co-signing. Residual risk — blind-signing a 32 B digest allows UI/proxy substitution.',
-    premiseIds: ['Module A1 §5', 'DA-20.2-erc7730'],
+    premiseIds: ['Custody Key Threats & Controls', 'DA-20.2-erc7730'],
     g1Authorities:
-      'Rule G1 check: Who controls the transaction parser, ABI metadata, and clear-signing descriptor registry (e.g., ERC-7730 registry trust)?',
+      'Authority check: Who controls the transaction parser, ABI metadata, and clear-signing descriptor registry (e.g., ERC-7730 registry trust)?',
     asOfDate: '2026-11-21',
   },
   'DA-20.3': {
     id: 'DA-20.3',
     kind: 'ANALYSIS',
-    text: 'Q3 (Policy-change governance): Strong pattern — policy changes require at least the same or a higher quorum than spending, enforced inside the signing boundary with a time delay and out-of-band alerting (Module A2 §5h, §5i). Residual risk — a single admin or vendor support role that can lower thresholds or add allowlist entries collapses spending controls.',
-    premiseIds: ['Module A1 §5', 'Module A2 §5h', 'Module A2 §5i'],
+    text: 'Q3 (Policy-change governance): Strong pattern — policy changes require at least the same or a higher quorum than spending, enforced inside the signing boundary with a time delay and out-of-band alerting (Custody Key Lifecycle Operations). Residual risk — a single admin or vendor support role that can lower thresholds or add allowlist entries collapses spending controls.',
+    premiseIds: ['Custody Key Threats & Controls', 'Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Rule G1 check: Can a contract-upgrade key, smart-account module, vendor master key, or admin role bypass the policy-change quorum?',
+      'Authority check: Can a contract-upgrade key, smart-account module, vendor master key, or admin role bypass the policy-change quorum?',
     asOfDate: '2026-11-21',
   },
   'DA-20.4': {
     id: 'DA-20.4',
     kind: 'ANALYSIS',
-    text: 'Q4 (Attested approver hardware & trusted display): Strong pattern — approver keys live in attested hardware checked by the signing boundary or an independent verifier, with approvals cryptographically bound to decoded transaction content and revocable cleanly (Module A2 §5e). Residual risk — device attestation alone proves neither display correctness nor that the approval matches the decoded content.',
-    premiseIds: ['Module A1 §5', 'Module A2 §5e', 'Module A2 §5i'],
+    text: 'Q4 (Attested approver hardware & trusted display): Strong pattern — approver keys live in attested hardware checked by the signing boundary or an independent verifier, with approvals cryptographically bound to decoded transaction content and revocable cleanly (Custody Key Lifecycle Operations). Residual risk — device attestation alone proves neither display correctness nor that the approval matches the decoded content.',
+    premiseIds: ['Custody Key Threats & Controls', 'Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Rule G1 check: Can a single operator, IT admin, or vendor enrol a new approver device or substitute attestation root certificates?',
+      'Authority check: Can a single operator, IT admin, or vendor enrol a new approver device or substitute attestation root certificates?',
     asOfDate: '2026-11-21',
   },
   'DA-20.5': {
     id: 'DA-20.5',
     kind: 'ANALYSIS',
-    text: 'Q5 (State, replay, and expiry): Strong pattern — approvals carry fresh nonces and short expiries, with replay counters and rate limits held inside the signing boundary, in correctly bound on-chain state, or in distributed consensus state (Module A2 §5j); no long-lived pre-signed transactions. Residual risk — a stateless HSM cannot hold durable monotonic counters without authenticated external state, and host-stored state can be rolled back.',
-    premiseIds: ['Module A1 §5', 'Module A2 §5j'],
+    text: 'Q5 (State, replay, and expiry): Strong pattern — approvals carry fresh nonces and short expiries, with replay counters and rate limits held inside the signing boundary, in correctly bound on-chain state, or in distributed consensus state (Custody Key Lifecycle Operations); no long-lived pre-signed transactions. Residual risk — a stateless HSM cannot hold durable monotonic counters without authenticated external state, and host-stored state can be rolled back.',
+    premiseIds: ['Custody Key Threats & Controls', 'Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Rule G1 check: Who can reset replay counters, restore a VM snapshot to roll back rate-limit state, or extend approval expiry?',
+      'Authority check: Who can reset replay counters, restore a VM snapshot to roll back rate-limit state, or extend approval expiry?',
     asOfDate: '2026-11-21',
   },
   'DA-20.6': {
     id: 'DA-20.6',
     kind: 'ANALYSIS',
-    text: 'Q6 (Recovery, rotation, and time locks): Strong pattern — time locks and veto windows are enforced inside the signing boundary or on-chain; recovery uses an independently satisfiable trigger (Module A2 §5f); key rotation does not bypass the signing quorum (Module A2 §5e). Residual risk — an opaque recovery backdoor or unmonitored guardian set undermines day-to-day quorum controls.',
-    premiseIds: ['Module A2 §5e', 'Module A2 §5f', 'Module A2 §5j', 'Module A2 §5k'],
+    text: 'Q6 (Recovery, rotation, and time locks): Strong pattern — time locks and veto windows are enforced inside the signing boundary or on-chain; recovery uses an independently satisfiable trigger (Custody Key Lifecycle Operations); key rotation does not bypass the signing quorum (Custody Key Lifecycle Operations). Residual risk — an opaque recovery backdoor or unmonitored guardian set undermines day-to-day quorum controls.',
+    premiseIds: ['Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Rule G1 check: Who holds recovery shares, guardian keys, and upgrade authority, and could a subset collude to bypass the operational quorum?',
+      'Authority check: Who holds recovery shares, guardian keys, and upgrade authority, and could a subset collude to bypass the operational quorum?',
     asOfDate: '2026-11-21',
   },
 } as const satisfies Record<string, AnalysisClaim>

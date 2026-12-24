@@ -34,7 +34,7 @@ export function buildW1Payload(kind: PayloadKind): W1TransactionPayload {
   if (kind === 'transfer') {
     return {
       kind: 'transfer',
-      displayedSummary: 'Transfer 12.50 ETH to Treasury Sweeper (0x7a25...488D)',
+      displayedSummary: 'Transfer 12.50 ETH to allowlisted DeFi router (0x7a25...488D)',
       to: W1_ALLOWLISTED_DESTINATIONS[0],
       method: 'transfer(address,uint256)',
       valueEth: '12.50',
@@ -47,7 +47,7 @@ export function buildW1Payload(kind: PayloadKind): W1TransactionPayload {
   return {
     kind: 'delegatecall-upgrade',
     // Spoofed frontend UI shows the exact same benign summary!
-    displayedSummary: 'Transfer 12.50 ETH to Treasury Sweeper (0x7a25...488D)',
+    displayedSummary: 'Transfer 12.50 ETH to allowlisted DeFi router (0x7a25...488D)',
     to: '0x96221423681A6d52E184D440a8eFCEbB105C7242',
     method: 'transfer(address,uint256)',
     valueEth: '0.00',

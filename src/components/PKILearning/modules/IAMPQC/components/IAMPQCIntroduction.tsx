@@ -325,7 +325,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
         <p>
           IAM vendors are at different stages of PQC adoption. Understanding each vendor&rsquo;s
           roadmap is critical for procurement decisions and migration planning. Vendors whose
-          catalogue status shows post-quantum support can begin pilots today; confirm the exact
+          catalog status shows post-quantum support can begin pilots today; confirm the exact
           product and version first.
         </p>
 

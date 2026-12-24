@@ -111,8 +111,9 @@ const DataAtRestStrategyChooser: React.FC = () => {
     <div className="space-y-4">
       <p>
         Not all data-at-rest needs the same treatment. Describe the dataset and this chooser
-        recommends a migration strategy. It simplifies a framework with five: re-encrypt, key-wrap,
-        crypto-shred, delete, and accept and monitor. If you may delete the data outright, do that.
+        recommends a migration strategy. It simplifies a framework with five strategies: re-encrypt,
+        key-wrap, crypto-shred, delete, and accept and monitor. If you may delete the data outright,
+        do that.
       </p>
 
       <div className="space-y-3 p-4 rounded-lg bg-muted/40 border border-border">
@@ -288,6 +289,8 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
             <li>
               &bull; <strong>SQL Server TDE:</strong> a certificate or an asymmetric key in an
               external key module. Both use RSA, so a large quantum computer could break this layer.
+              Azure SQL Database can also use an AES key in Azure Key Vault, which Microsoft
+              recommends for new protectors.
             </li>
             <li>
               &bull; <strong>SQL Server Always Encrypted:</strong> an RSA column master key
@@ -675,7 +678,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               framework:
                 'NIST IR 8547 (Final, Oct 2026) & U.S. Federal PQC (EO 14412 / OMB M-26-15)',
               requirement:
-                'Deprecate quantum-vulnerable public-key algorithms after 2030 and disallow them after 2035; federal acquisitions require FIPS 140-3 validated modules.',
+                'Deprecate quantum-vulnerable public-key algorithms after 2030 and disallow them after 2035. Federal agencies must use validated cryptographic modules (FIPS 140-3 for new systems).',
               pqcNote:
                 'NIST IR 8547 (finalized October 2026) establishes the transition schedule for classical RSA/ECC key establishment and signatures, while EO 14412 and OMB M-26-15 drive civilian federal agency PQC migration planning and procurement. Because FIPS 140-2 certificates moved to the CMVP Historical List in September 2026, verify that any database KMS or HSM target carries an active FIPS 140-3 validation.',
               color: 'border-primary/30 bg-primary/5',

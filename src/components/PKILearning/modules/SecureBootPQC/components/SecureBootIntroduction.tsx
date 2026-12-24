@@ -133,8 +133,14 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             depends on how long the device and its trust anchors stay in the field. NSA&apos;s CNSA
             2.0 FAQ (v2.2, p.13) notes that in many firmware-signing cases the validation algorithm
             is not easily updated, so firmware-signing algorithms are &ldquo;frequently locked in
-            for the life of a system&rdquo;. Harvest-now-decrypt-later applies to confidentiality,
-            such as the TLS key exchange that carries remote attestation, not to signatures.
+            for the life of a system&rdquo;. For National Security Systems the same FAQ sets the
+            dates: new acquisitions must use CNSA 2.0 by January 1, 2027, equipment that cannot
+            support it must be phased out by December 31, 2030, and CNSA 2.0 is mandated by December
+            31, 2031, each unless otherwise noted (p.17&ndash;18). It adds that, &ldquo;starting in
+            2027, no new product for NSS should have a burned-in root of trust relying on a non-QR
+            primitive&rdquo; (p.24; QR means quantum-resistant). Harvest-now-decrypt-later applies
+            to confidentiality, such as the TLS key exchange that carries remote attestation, not to
+            signatures.
           </p>
         </div>
 

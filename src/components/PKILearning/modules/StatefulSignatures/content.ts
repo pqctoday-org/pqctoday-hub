@@ -86,7 +86,7 @@ export const content: ModuleContent = {
     stateManagement:
       'State must be persistent, atomic, and never cloned. Keep it in a Hardware Security Module (HSM); a monotonic counter helps where the module has one.',
     lmsVsXmss:
-      'SP 800-208 states that the hardness assumptions underlying LMS and XMSS unforgeability may be viewed as substantially similar, deserving essentially equal confidence.',
+      'SP 800-208 states that the hardness assumptions underlying LMS and XMSS unforgeability may be viewed as “substantially similar and worthy of essentially equal confidence”.',
     w4Size: '2.5 KB',
     w8Size: '1.7 KB',
   },

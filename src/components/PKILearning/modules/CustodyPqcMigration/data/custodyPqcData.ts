@@ -73,7 +73,8 @@ export const THRESHOLD_COMPARISON_ROWS: ThresholdComparisonRow[] = [
     example: 'Aker (ePrint 2026/2899) / Discrete-CKKS FHE (ePrint 2026/2360)',
     maturity: 'research',
     verifierCompatibility: 'FIPS 205 SLH-DSA / XMSS (research trade-offs)',
-    rounds: '2-party stateful cap (Aker) or 1-round FHE (2026/2360)',
+    rounds:
+      'Two parties with a limited number of signatures per key (Aker), or 1-round FHE (2026/2360)',
     partyModel: '2-party or threshold FHE committee',
     signatureSize: '7,856 B (SLH-DSA-128s) / 17,088 B (128f)',
     claimId: 'DA-9.8a',
@@ -212,7 +213,7 @@ export const QUANTUM_STACK_SCENARIOS: QuantumStackScenario[] = [
       claimId: 'DA-7.4',
     },
     g1Note:
-      'Rule G1: Hybrid channel encryption protects confidentiality against passive recording, but holds only if no single orchestrator or compromised quorum of t parties can command unauthorized signing.',
+      'Authority check: Hybrid channel encryption protects confidentiality against passive recording, but holds only if no single orchestrator or compromised quorum of t parties can command unauthorized signing.',
   },
   {
     id: 'nitro-enclave-custody',
@@ -249,7 +250,7 @@ export const QUANTUM_STACK_SCENARIOS: QuantumStackScenario[] = [
       claimId: 'DA-3.17',
     },
     g1Note:
-      'Rule G1: Enclave attestation verifies measured code only under the vendor endorsement PKI; forging that classical root breaks the enclave trust boundary.',
+      'Authority check: Enclave attestation verifies measured code only under the vendor endorsement PKI; forging that classical root breaks the enclave trust boundary.',
   },
   {
     id: 'hsm-reused-taproot',
@@ -287,7 +288,7 @@ export const QUANTUM_STACK_SCENARIOS: QuantumStackScenario[] = [
       claimId: 'DA-7.1a',
     },
     g1Note:
-      'Rule G1: CAVP validates algorithm math only — verify exact firmware version, CMVP module boundary, and approved operating mode before relying on HSM PQC claims.',
+      'Authority check: CAVP validates algorithm math only — verify exact firmware version, CMVP module boundary, and approved operating mode before relying on HSM PQC claims.',
   },
 ]
 
@@ -427,7 +428,7 @@ export const PLANNER_COMPONENTS: PlannerComponent[] = [
     correctPlane: 'account',
     correctPhase: 'P2',
     isHndl: false,
-    why: 'Account-controlled: programmable smart accounts can pilot hybrid PQ verification without a consensus fork, watching gas and Rule G1.',
+    why: 'Account-controlled: programmable smart accounts can pilot hybrid PQ verification without a consensus fork, watching gas costs and who holds the authority.',
   },
   {
     id: 'btc-bip360-sweep',
@@ -509,7 +510,7 @@ export const ACCOUNT_TYPE_PROFILES: AccountTypeProfile[] = [
     label: 'ERC-4337 Hybrid Smart Account (ECDSA + ML-DSA)',
     controlClock: 'Account-controlled (deployable on EVM today at high prototype gas cost)',
     authorizationResidual: [
-      'Classical recovery guardians, social-recovery keys, or proxy upgrade admins can bypass hybrid validation unless also PQ (Rule G1).',
+      'Classical recovery guardians, social-recovery keys, or proxy upgrade admins can bypass hybrid validation unless also PQ.',
       'L2 bridge multisigs that custody bridged assets remain classical authorization dependencies.',
     ],
     livenessResidual: [
@@ -539,7 +540,7 @@ export const ACCOUNT_TYPE_PROFILES: AccountTypeProfile[] = [
     controlClock:
       'Account-controlled (prototype Solidity today; awaits precompiles EIP-8051/8052/8355)',
     authorizationResidual: [
-      'Any classical guardian, recovery timelock key, or upgrade proxy admin breaks Rule G1 isolation.',
+      'Any classical guardian, recovery timelock key, or upgrade proxy admin breaks that separation.',
       'Unaudited prototype Solidity verifiers carry smart-contract bug risk and high gas costs (about 1 to 8 million per verification) until precompiles ship.',
     ],
     livenessResidual: [
@@ -713,7 +714,7 @@ export const HW_CLAIM_CARDS: HwClaimCard[] = [
     correctPart: 'transaction-signing',
     correctMaturity: 'research',
     explanation:
-      'Covers Part 2 (transaction signing): whether wallet hardware can sign with these schemes fast enough. A benchmark is research, not a shipped signing feature. Physical side channels are a separate question (see LM-081).',
+      'Covers Part 2 (transaction signing): whether wallet hardware can sign with these schemes fast enough. A benchmark is research, not a shipped signing feature. Physical side channels are a separate question (see PQC Implementation Security).',
     claimId: 'DA-14.4a',
   },
 ]

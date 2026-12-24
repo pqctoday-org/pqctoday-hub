@@ -60,7 +60,7 @@ const PARTS: WorkshopPart[] = [
 export const PQCAlgorithmsModule: FC = () => (
   <ModuleShell
     manifest={manifest}
-    description="The standardised post-quantum algorithms read from their documents: ML-KEM and ML-DSA in full, hash-based signatures in brief, what named bodies say about choosing, and a workshop that runs ML-KEM and ML-DSA in the browser."
+    description="The standardized post-quantum algorithms read from their documents: ML-KEM and ML-DSA in full, hash-based signatures in brief, what named bodies say about choosing, and a workshop that runs ML-KEM and ML-DSA in the browser."
     learn={(api) => <PQCAlgorithmsIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (
       <PQCAlgorithmsExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step ?? 0)} />

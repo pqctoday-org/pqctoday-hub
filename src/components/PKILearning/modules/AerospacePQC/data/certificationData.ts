@@ -201,7 +201,7 @@ export const CERTIFICATION_AUTHORITIES = [
     framework: 'ED-202A / ED-203A / ED-204',
     status: 'Accepted means of compliance',
     notes:
-      'AMC 20-42 (ED Decision 2020/006/R) recognises ED-202A, ED-203A and ED-204 as acceptable means of compliance for airworthiness information security risk assessment. Compliance with the AMC is not mandatory: an applicant may use an alternative means of compliance that EASA accepts. ED-202A is the European equivalent of DO-326A.',
+      'AMC 20-42 (ED Decision 2020/006/R) recognizes ED-202A, ED-203A and ED-204 as acceptable means of compliance for airworthiness information security risk assessment. Compliance with the AMC is not mandatory: an applicant may use an alternative means of compliance that EASA accepts. ED-202A is the European equivalent of DO-326A.',
   },
   {
     id: 'tcca',

@@ -286,7 +286,10 @@ const Step2LmsXmss: React.FC = () => (
                   &bull; Small public key: 24 B plus the hash output length &ndash; 48 B for the
                   SHA-256/192 sets, 56 B for the SHA-256 sets (RFC 8554, SP 800-208)
                 </li>
-                <li>&bull; Signature size: 1.3 &ndash; 9.3 KB depending on H, W (RFC 8554)</li>
+                <li>
+                  &bull; Signature size with SHA-256: 1.3 &ndash; 9.3 KB depending on H, W (RFC
+                  8554); smaller with SHA-256/192
+                </li>
               </ul>
             </div>
             <div className="p-3">
@@ -369,9 +372,9 @@ const Step2LmsXmss: React.FC = () => (
             The <strong>eXtended Merkle Signature Scheme (XMSS)</strong> is defined in RFC 8391. It
             shares the same Merkle tree approach as LMS but uses a bitmask-based tree hash
             construction and a different OTS scheme (WOTS+). Both guard against attacks on many
-            targets at once by giving every hash call its own input: LMS with a prefix, XMSS with a
-            prefix and a bitmask. <strong>XMSS^MT</strong> is the multi-tree variant, analogous to
-            HSS.
+            targets at once by giving each hash call in the chains and the tree its own input: LMS
+            with a prefix, XMSS with a key and a bitmask. <strong>XMSS^MT</strong> is the multi-tree
+            variant, analogous to HSS.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">LMS vs XMSS Comparison</div>
@@ -426,7 +429,7 @@ const Step2LmsXmss: React.FC = () => (
                       <InlineTooltip term="Forward Secrecy">Forward Security</InlineTooltip>
                     </td>
                     <td className="py-2 pr-4 text-muted-foreground">No</td>
-                    <td className="py-2 text-muted-foreground">No, as standardised</td>
+                    <td className="py-2 text-muted-foreground">No, as standardized</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 font-medium text-foreground">Adoption</td>

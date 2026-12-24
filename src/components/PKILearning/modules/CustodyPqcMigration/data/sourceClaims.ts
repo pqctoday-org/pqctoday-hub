@@ -11,6 +11,7 @@ export type ClaimMaturity =
   | 'research'
   | 'vendor-shipped'
   | 'vendor-announced'
+  | 'guidance'
   | 'prototype'
 
 export type Lm045Overlap = 'LINK' | 'DELTA' | 'NEW'
@@ -26,9 +27,9 @@ export interface SourceClaim {
   locator: string
   /** Maturity classification for learner decision-making */
   maturity: ClaimMaturity
-  /** Relationship to LM-045 (Digital Assets) */
+  /** Relationship to Digital Assets */
   lm045Overlap: Lm045Overlap
-  /** Rule G1 authority assumptions where applicable */
+  /** authority assumptions where applicable */
   g1Authorities?: string
   /** Explicit as-of date for negative or time-sensitive status statements */
   asOfDate?: string
@@ -221,9 +222,9 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.3a': {
     id: 'DA-7.3a',
-    text: 'Bitcoin BIP-360 (Draft) proposes Pay-to-Merkle-Root (P2MR), a soft-fork output type removing the vulnerable Taproot key-path spend; mechanics are covered in LM-045 Part 2.',
+    text: 'Bitcoin BIP-360 (Draft) proposes Pay-to-Merkle-Root (P2MR), a soft-fork output type removing the vulnerable Taproot key-path spend; mechanics are covered in Digital Assets, PQC Defense part 2.',
     sourceId: 'Bitcoin-BIP360-P2QRH',
-    edition: 'Bitcoin BIP-360 (Draft, v0.12.1)',
+    edition: 'Bitcoin BIP-360 (Draft, v0.13.0)',
     locator: 'Abstract & Specification',
     maturity: 'draft',
     lm045Overlap: 'LINK',
@@ -284,7 +285,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.5d': {
     id: 'DA-7.5d',
-    text: 'DMTF SPDM 1.4.1 adds post-quantum signature and key-exchange support for device authentication and hardware measurement attestation.',
+    text: 'DMTF SPDM added post-quantum signature and key-exchange support in version 1.4.0, and version 1.4.1 carries it, for device authentication and hardware measurement attestation.',
     sourceId: 'DMTF-DSP0274-SPDM-1.4.1',
     edition: 'DMTF DSP0274 SPDM 1.4.1 (2026-06-26)',
     locator: 'PQC Algorithms & Measurements',
@@ -386,7 +387,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-9.4a': {
     id: 'DA-9.4a',
-    text: 'Threshold Raccoon (ePrint 2024/184) modifies the signature scheme to eliminate rejection sampling via additive masking, improving round efficiency at the cost of FIPS 204 verifier incompatibility.',
+    text: 'Threshold Raccoon (ePrint 2024/184) builds on Raccoon, a signature scheme that needs no rejection sampling, and uses one-time additive masks so that partial signatures do not leak the signers’ key shares. Its signatures do not verify under FIPS 204.',
     sourceId: 'IACR-ePrint-2024-184-Threshold-Raccoon',
     edition: 'IACR ePrint 2024/184 (2024-02-07)',
     locator: 'Abstract & Masking Design',
@@ -444,7 +445,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'NIST-MPTS-2026',
     edition: 'NIST MPTS 2026 Workshop Proceedings (2026-01-26)',
     locator: 'Program & Threshold PQC Sessions',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-9.8a': {
@@ -624,7 +625,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-14.4b': {
     id: 'DA-14.4b',
-    text: 'Ledger Donjon’s analysis examines embedded RAM/flash constraints and electromagnetic side-channel key recovery against an unprotected pqm4 ML-KEM decryption on an STM32F4 microcontroller (cross-reference LM-081).',
+    text: 'Ledger Donjon’s analysis examines embedded RAM/flash constraints and electromagnetic side-channel key recovery against an unprotected pqm4 ML-KEM decryption on an STM32F4 microcontroller (see PQC Implementation Security).',
     sourceId: 'Ledger-Donjon-Side-Channel-PQC',
     edition: 'Ledger Donjon (2026-04-29)',
     locator: 'Side-Channel Attacks on PQC Implementations',
@@ -807,7 +808,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'SG-MAS-Quantum-Advisory-2024',
     edition: 'MAS Advisory (2024-02-20)',
     locator: 'Recommended Actions for Financial Institutions',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.5': {
@@ -839,7 +840,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-11.8': {
     id: 'DA-11.8',
-    text: 'CISA/NSA/NIST Quantum-Readiness guidance recommends starting with cryptographic discovery, HNDL prioritization, and structured vendor questionnaires.',
+    text: 'CISA/NSA/NIST Quantum-Readiness guidance recommends starting with cryptographic discovery, putting data at risk of harvest-now-decrypt-later first, and discussing post-quantum roadmaps with technology vendors.',
     sourceId: 'CISA-Quantum-Readiness-Roadmap',
     edition: 'CISA/NSA/NIST Quantum-Readiness (2023-08-21)',
     locator: 'Discovery & Vendor Engagement Steps',
@@ -928,7 +929,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'RFC 8554',
     edition: 'IRTF RFC 8554 (Informational, April 2019)',
     locator: 'LMS One-Time State Requirement',
-    maturity: 'research',
+    maturity: 'published',
     lm045Overlap: 'NEW',
   },
 } as const satisfies Record<string, SourceClaim>

@@ -97,7 +97,8 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <h3 className="type-block-title">
-            1. Choose a Built-in Custody Design Preset (Standalone from Module A1 W4)
+            1. Choose a Built-in Custody Design Preset (separate from Custody Key Threats &amp;
+            Controls, Step 4)
           </h3>
           <div className="space-y-2">
             {CUSTODY_DESIGN_PRESETS.map((preset) => {

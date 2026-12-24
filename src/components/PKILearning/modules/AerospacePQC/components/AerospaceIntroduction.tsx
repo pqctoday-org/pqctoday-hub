@@ -279,9 +279,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                   <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> signing, for example, the
                   private-key seed K only feeds the signature&apos;s masking randomness (FIPS 204,
                   Algorithm 7), so a flip there need not invalidate signatures, whereas a flip in
-                  the other private-key components would be expected to make signatures fail
-                  verification (FIPS 204, Algorithm 8). A signer can catch the second case by
-                  verifying its own output before releasing it.
+                  the secret vector s1 would be expected to make signatures fail verification (FIPS
+                  204, Algorithm 8). For the other private-key components it depends on the size of
+                  the change. A signer can catch signatures that fail by verifying its own output
+                  before releasing it.
                 </p>
               </div>
             </div>
@@ -498,12 +499,12 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <EstimateNote
               className="mt-2"
               what="the certification cost and duration band per DAL level."
-              basis="Order-of-magnitude figures from public avionics programme experience; no certification authority publishes a tariff."
+              basis="Order-of-magnitude figures from public avionics program experience; no certification authority publishes a tariff."
             />
           </div>
 
           <p>
-            EASA&rsquo;s AMC 20-42 (airworthiness information security risk assessment) recognises
+            EASA&rsquo;s AMC 20-42 (airworthiness information security risk assessment) recognizes
             three EUROCAE/RTCA document pairs as acceptable means of compliance: ED-202A /{' '}
             <InlineTooltip term="DO-326A">DO-326A</InlineTooltip> (Airworthiness Security Process
             Specification), ED-203A / DO-356 (Airworthiness Security Methods and Considerations) and

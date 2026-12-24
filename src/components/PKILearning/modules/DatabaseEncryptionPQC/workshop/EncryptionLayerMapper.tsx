@@ -48,7 +48,7 @@ const LAYER_INFO: LayerInfo[] = [
     classicalAlgorithm:
       'MongoDB FLE 2.0: HMAC-SHA-256 tokens + AES-CBC. SQL Server AE: RSA-OAEP (CMK) + AES-256 (CEK).',
     pqcUpgradePath:
-      'CMK/DEK wrapping: where it uses RSA (SQL Server Always Encrypted), replace it with ML-KEM-1024 (key store and provider support required). For MongoDB, check what your KMS provider uses. Token MAC: HMAC-SHA-256 is already quantum-safe, so no change is needed. Range query schemes under PQC standardization review.',
+      'CMK/DEK wrapping: where it uses RSA (SQL Server Always Encrypted), replace it with ML-KEM-1024 (key store and provider support required). For MongoDB, check what your KMS provider uses. Token MAC: HMAC-SHA-256 is already quantum-safe, so no change is needed. We found no post-quantum standard for range query schemes.',
     depth: 'Upper-middle',
   },
   {

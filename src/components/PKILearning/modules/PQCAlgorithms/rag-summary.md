@@ -4,7 +4,7 @@ Intermediate-level module (40 min, 3 workshop steps) in the Foundations track (`
 
 ## Overview
 
-The PQC Algorithms: How They Work and How to Choose module reads the standardised post-quantum algorithms from the documents that define and guide their use, one sentence at a time. Each sentence below comes from a named document; the lesson shows the document, its edition and the place in it beside every sentence. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes across ML-KEM, ML-DSA, SLH-DSA, single-tree LMS, and classical RSA/ECDSA.
+The PQC Algorithms: How They Work and How to Choose module reads the standardized post-quantum algorithms from the documents that define and guide their use, one sentence at a time. Each sentence below comes from a named document; the lesson shows the document, its edition and the place in it beside every sentence. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes across ML-KEM, ML-DSA, SLH-DSA, single-tree LMS, and classical RSA/ECDSA.
 
 ## Key Concepts
 
@@ -184,7 +184,7 @@ The PQC Algorithms: How They Work and How to Choose module reads the standardise
 - ANSSI's follow-up paper, titled ANSSI views on the Post-Quantum Cryptography transition, is dated December 21, 2023.
 - ANSSI's 2023 follow-up paper does not give a closed list of recommended algorithms, and names CRYSTALS-Kyber (ML-KEM) and FrodoKEM as appropriate post-quantum KEMs, preferring NIST security level 5 or level 3.
 - In its non-exhaustive list of post-quantum digital signatures, ANSSI's 2023 follow-up paper names CRYSTALS-Dilithium (ML-DSA), Falcon (FN-DSA), XMSS/LMS, and SPHINCS+ (SLH-DSA) as appropriate choices.
-- ANSSI’s guide ANSSI-PG-083 (version 3.00, March 2026) states that ML-KEM and ML-DSA used without hybridisation do not meet its security rules, whatever the parameter set, so each must be combined with a classical mechanism; SLH-DSA may be used on its own.
+- ANSSI’s guide ANSSI-PG-083 (version 3.00, March 2026) states that ML-KEM and ML-DSA used without hybridization do not meet its security rules, whatever the parameter set, so each must be combined with a classical mechanism; SLH-DSA may be used on its own.
 
 **UK NCSC**
 

@@ -226,15 +226,14 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
     tdeMechanism: 'Enterprise Encryption at Rest — AES-128/256 store key, rotated via CLI',
     columnEncryption: 'No native CLE — application layer via SQL functions',
     catalogName: 'CockroachDB Encryption',
-    pqcTimeline:
-      'No CockroachDB PQC date is cited in this module; KMIP v2 integration is available for external key management.',
+    pqcTimeline: 'No CockroachDB PQC date is cited in this module.',
     keyManagement: ['byok'],
     hsmIntegration: false,
     fipsScope:
       'Unverified here: confirm the cryptographic module, its CMVP certificate and the approved configuration for the release and platform you run. Algorithm availability in the product says nothing about validation scope.',
     migrationComplexity: 'low',
     notes:
-      'CockroachDB encrypts store keys using AES-256; rotation via cockroach debug encryption-status. KMIP v2 support for enterprise customers allows external KMS. Distributed architecture complicates key rotation.',
+      'CockroachDB encrypts store keys using AES-256; to rotate them, restart the node with the new key and the old key in the encryption flag. Distributed architecture complicates key rotation.',
   },
   {
     id: 'oracle-ai',
@@ -360,7 +359,7 @@ export const TDE_MIGRATION_STEPS: TDEMigrationStep[] = [
     description:
       'After all tablespaces/collections confirm the new protector is active, deactivate the old RSA protector keys. Destroy them only after you have inventoried every backup, archive and replica that depends on them, proven that restores work without them or that those copies are re-protected, and checked legal and contractual retention. Update KMS policy to reject new RSA key wrapping requests.',
     classicalApproach:
-      'Deactivate or archive the old key in the key manager (for example Oracle Key Vault key state management) and keep it available until every backup, archive and replica that needs it is accounted for. Example only, with a fictional 12-month hold: no destruction decision before that hold ends and the checks in this step pass. Retention length comes from your own policy and legal requirements, not from this module.',
+      'Deactivate or archive the old key in the key manager (for example Oracle Key Vault key state management) and keep it available until every backup, archive and replica that needs it is accounted for. For example, with a fictional 12-month hold, decide nothing about destruction until that hold ends and the checks in this step pass. Retention length comes from your own policy and legal requirements, not from this module.',
     pqcApproach:
       'Mark RSA keys as DEACTIVATED in KMS (not deleted — they may be needed to decrypt old backups). Move them to Destroyed (KMIP lifecycle: Deactivated → Destroyed) only after the dependency inventory, restore tests and retention checks pass; the 12-month hold in the classical column is a fictional example, not a rule. Enforce a policy that rejects new RSA wrapping once the replacement is proven.',
     downtime: 'None',
@@ -491,9 +490,9 @@ export const QUERYABLE_ENCRYPTION_SCHEMES: QueryableEncryptionScheme[] = [
     queryTypes: ['equality', 'range', 'prefix', 'substring'],
     pqcCompatible: false,
     encryptionScheme:
-      'Queryable Encryption with deterministic indexes + random encryption for non-indexed fields. Uses HMAC-SHA-256 for equality tokens, AES-CBC for data encryption (not sourced in the Library).',
+      'Queryable Encryption uses randomized encryption based on structured encryption, so the same value encrypts differently each time. Uses HMAC-SHA-256 for equality tokens, AES-CBC for data encryption (not sourced in the Library).',
     limitations:
-      'Prefix, suffix and substring search are generally available from MongoDB 9.0 (public preview in 8.2). Aggregate pipelines limited on encrypted fields. Index size overhead ~2-3x. No support for multi-collection transactions on encrypted fields.',
+      'Prefix, suffix and substring search are generally available from MongoDB 9.0 (public preview in 8.2). Aggregate pipelines limited on encrypted fields. Encrypted, queryable fields take more storage and slow queries and writes.',
     pqcRoadmap:
       'This module’s projection, not a MongoDB statement: ML-KEM-1024 for DEK wrapping in the key management endpoint. Equality tokens use HMAC-SHA-256, which is symmetric. A range query encryption scheme that is compatible with PQC is an open question.',
   },

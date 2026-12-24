@@ -204,7 +204,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
           )}
         </div>
         <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
-          <h4 className="type-block-title">Rule G1 Authority Assumptions</h4>
+          <h4 className="type-block-title">Authority Assumptions</h4>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
             {evaluation.g1Assumptions.map((g) => (
               <li key={g}>{g}</li>

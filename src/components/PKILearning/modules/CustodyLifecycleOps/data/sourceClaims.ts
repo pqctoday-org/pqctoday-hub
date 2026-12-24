@@ -41,7 +41,7 @@ export const SOURCE_CLAIMS = {
     text: 'In the Ethereum Yellow Paper, an Externally Owned Account (EOA) address is derived directly from the Keccak-256 hash of its secp256k1 public key, so rotating an EOA key means migrating assets to a new address rather than revoking the old key.',
     sourceId: 'Ethereum-Yellow-Paper',
     edition: 'Ethereum Yellow Paper (Shanghai efc5f9a)',
-    locator: '§4.1 World State & §4.2 The Transaction',
+    locator: '§4.1 World State & Appendix F Signing Transactions',
   },
   'DA-16.2': {
     id: 'DA-16.2',
@@ -90,7 +90,7 @@ export const SOURCE_CLAIMS = {
     text: 'NIST SP 800-57 Part 1 Rev. 5 (final) defines key-lifecycle states, cryptoperiod selection factors, and guidance for key rotation, backup, archival, and destruction.',
     sourceId: 'NIST-SP-800-57-Pt1-R5',
     edition: 'NIST SP 800-57 Part 1 Rev. 5 (Final, May 2020)',
-    locator: '§5.3.6 Cryptoperiods & §7 Key Management Lifecycle',
+    locator: '§5.3.6 Cryptoperiods & §8 Key-Management Phases and Functions',
   },
   'DA-16.6b': {
     id: 'DA-16.6b',
@@ -115,7 +115,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-16.8c': {
     id: 'DA-16.8c',
-    text: `In the 29 October 2026 Binance incident report, ${BINANCE_INCIDENT_CONTAINMENT.keyFinding} (${BINANCE_INCIDENT_CONTAINMENT.onChainRevocation.procedureSummary}).`,
+    text: `In Binance’s 3 November 2026 report on the 29 October incident, ${BINANCE_INCIDENT_CONTAINMENT.keyFinding} (${BINANCE_INCIDENT_CONTAINMENT.onChainRevocation.procedureSummary}).`,
     sourceId: BINANCE_INCIDENT_SOURCE_IDS.binanceInitialReport,
     edition: 'Binance Security Incident Update & Initial Findings (2026-11-03)',
     locator: 'EIP-7702 Exploitation & On-Chain Revocation',
@@ -199,9 +199,9 @@ export const SOURCE_CLAIMS = {
   },
   'DA-21.1': {
     id: 'DA-21.1',
-    text: 'The ICANN Root Zone KSK Operator DNSSEC Practice Statement (8th Edition) enumerates separated trusted roles for HSM smart-card and safe ceremonies: System Administrators, Crypto Officers, Recovery Key Share Holders, Safe Security Controllers, Internal Witnesses, and Ceremony Administrators.',
+    text: 'The ICANN Root Zone KSK Operator DNSSEC Practice Statement (9th Edition) enumerates separated trusted roles for HSM smart-card and safe ceremonies: System Administrators, Crypto Officers, Recovery Key Share Holders, Safe Security Controllers, Internal Witnesses, and Ceremony Administrators.',
     sourceId: 'ICANN-Root-Zone-KSK-DPS-8th-Edition',
-    edition: 'ICANN Root Zone KSK DPS 8th Edition (2025-04-14)',
+    edition: 'ICANN Root Zone KSK DPS 9th Edition (2026-10-07)',
     locator: '§4.2.1 Trusted Roles',
   },
   'DA-21.2': {
@@ -213,9 +213,9 @@ export const SOURCE_CLAIMS = {
   },
   'DA-21.1b': {
     id: 'DA-21.1b',
-    text: 'The ICANN Root Zone KSK Operator DNSSEC Practice Statement (8th Edition) has critical signer hardware transported in tamper-evident bags, and has share holders and Crypto Officers keep their credentials in tamper-evident bags; a Crypto Officer’s bag carries an individual ID.',
+    text: 'The ICANN Root Zone KSK Operator DNSSEC Practice Statement (9th Edition) has critical signer hardware transported in tamper-evident bags, and has share holders and Crypto Officers keep their credentials in tamper-evident bags; a Crypto Officer’s bag carries an individual ID.',
     sourceId: 'ICANN-Root-Zone-KSK-DPS-8th-Edition',
-    edition: 'ICANN Root Zone KSK DPS 8th Edition (2025-04-14)',
+    edition: 'ICANN Root Zone KSK DPS 9th Edition (2026-10-07)',
     locator:
       '§5.2.4 Private Key Backup, §5.4.3 Activation Data & §5.8.3 Life Cycle Security Controls',
   },
@@ -236,7 +236,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-21.4': {
     id: 'DA-21.4',
-    text: 'IANA’s public Root KSK Ceremonies archive publishes executed ceremony scripts, signed minutes, witness attestations, file hashes, and video recordings as a transparent public reference for ceremony evidence.',
+    text: 'IANA’s public Root KSK Ceremonies archive publishes executed ceremony scripts, computer and HSM audit logs, file hashes, and video recordings as a transparent public reference for ceremony evidence.',
     sourceId: 'Root-KSK-Ceremonies',
     edition: 'IANA Root KSK Ceremonies Archive',
     locator: 'Published Ceremony Scripts & Evidence Artifacts',
@@ -313,7 +313,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-23.1b': {
     id: 'DA-23.1b',
-    text: 'The PKCS#11 v3.2 Usage Guide specifies the session-state and user-login access matrix: the SO cannot access private user objects, but on many tokens the SO can initialize or reset the user PIN — an authority assumption Rule G1 must account for.',
+    text: 'The PKCS#11 v3.2 Usage Guide specifies the session-state and user-login access matrix: the SO cannot access private user objects, but on many tokens the SO can initialize or reset the user PIN — an authority assumption to account for.',
     sourceId: 'PKCS-11-Cryptographic-Token-Interface-Usage-Guide-Version-3',
     edition: 'OASIS PKCS#11 v3.2 Usage Guide (2025-04-15)',
     locator: 'Session States & User/SO Access Matrix',
@@ -327,7 +327,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-23.3a': {
     id: 'DA-23.3a',
-    text: 'NIST SP 800-207 (Zero Trust Architecture) frames access control around authenticating and authorizing every request independently regardless of network location.',
+    text: 'NIST SP 800-207 (Zero Trust Architecture) frames access control around authenticating and authorizing access to each resource per session, before access is allowed, regardless of network location.',
     sourceId: 'NIST SP 800-207',
     edition: 'NIST SP 800-207 (August 2020)',
     locator: '§2.1 Tenets of Zero Trust',

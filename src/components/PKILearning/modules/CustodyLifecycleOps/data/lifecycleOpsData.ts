@@ -161,7 +161,7 @@ export const W9_ITEMS: RevokeOrRotateItem[] = [
       'A Bitcoin cold-storage address was reused after spending, exposing its classical public key on-chain (no private key theft suspected today).',
     expectedActions: ['sweep-funds'],
     explanation:
-      'Nothing can un-expose a public key already recorded on-chain. Moving funds to a fresh, unused address (sweep) restores hash-shielded address hygiene today; post-quantum migration details are covered in Module B (optional further reading).',
+      'Nothing can un-expose a public key already recorded on-chain. Moving funds to a fresh, unused address (sweep) of a hash-based type, such as P2WPKH and not Taproot, keeps the new public key hidden until you spend; post-quantum migration details are covered in Custody PQC Migration (optional further reading).',
     mustExistBeforehand:
       'Pre-verified fresh cold destination address generated and checked on an independent device.',
     claimId: 'DA-16.1a',
@@ -174,7 +174,7 @@ export const W9_ITEMS: RevokeOrRotateItem[] = [
       'A compromised DeFi router holds an active ERC-20 allowance granted earlier via approve() or an EIP-2612 permit().',
     expectedActions: ['revoke-allowances'],
     explanation:
-      'Pausing off-chain withdrawals does not cancel an on-chain token allowance. Submit an on-chain approve(spender, 0) transaction to revoke the allowance before the spender drains remaining tokens. A signed EIP-2612 permit that has not been submitted stays usable until its deadline or until your nonce changes: submit a new permit yourself (for example, value 0) to use up the nonce, then confirm the allowance is zero.',
+      'Pausing off-chain withdrawals does not cancel an on-chain token allowance. Submit an on-chain approve(spender, 0) transaction to revoke the allowance before the spender drains remaining tokens. A signed EIP-2612 permit that has not been submitted stays usable until its deadline or until your permit nonce on that token changes: submit a new permit yourself (for example, value 0) to use up the nonce, then confirm the allowance is zero.',
     mustExistBeforehand:
       'On-chain allowance inventory, gas reserve on the wallet, and pre-approved emergency revocation workflow.',
     claimId: 'DA-16.8a',
@@ -305,7 +305,7 @@ export function evaluateW10Plan(cfg: W10PlanConfig): W10Evaluation {
     eventLabel: '1. Lost or broken approver device',
     status: 'handled',
     detail:
-      'Handled via device re-enrollment and removal of the lost credential (§5e) without invoking full quorum recovery, provided threshold t < n.',
+      'Handled via device re-enrollment and removal of the lost credential without invoking full quorum recovery, provided threshold t < n.',
   }
 
   const lostQuorum: W10EventOutcome = {
@@ -333,7 +333,7 @@ export function evaluateW10Plan(cfg: W10PlanConfig): W10Evaluation {
         : 'partial',
     detail:
       cfg.mechanism === 'hsm-quorum-backup'
-        ? 'HSM backup cards restore within a compatible HSM security domain; confirm independent hardware availability if the custodian fails (regulatory asset return is covered in Module C, optional further reading).'
+        ? 'HSM backup cards restore within a compatible HSM security domain; confirm independent hardware availability if the custodian fails (regulatory asset return is covered in Custody Governance & Assurance, optional further reading).'
         : 'Client-held recovery material or on-chain timelock/guardian path lets the holder recover without the custodian’s live servers.',
   }
 
@@ -361,7 +361,7 @@ export function evaluateW10Plan(cfg: W10PlanConfig): W10Evaluation {
   const delayedDetail =
     cfg.mechanism === 'miniscript-timelock'
       ? 'The recovery branch cannot be spent before its timelock expires, and independent verification channels warn the owners, who can move the coins first with the normal signing keys.'
-      : 'Delay plus owner veto window and independent guardian verification channels alert all owners; owners who still meet the threshold can reject the request before it executes.'
+      : 'The delay gives owners time to reject the request before it executes, but only if they are watching: monitor for recovery proposals and verify them on independent channels. Rejecting takes enough owners to meet the threshold.'
 
   const exposedDetail = w10SupportsDelay(cfg.mechanism)
     ? 'Exposed/Partial: without a delay + veto window and out-of-band guardian channels, an attacker can exploit the rarely checked recovery path.'
@@ -554,7 +554,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'pre-signing',
     expectedSeverity: 'critical',
     expectedResponse: 'auto-pause',
-    caseStudyMatch: 'Rule G1 governance pre-positioning (Bybit / Drift pattern)',
+    caseStudyMatch: 'Governance keys taken over in advance (Bybit / Drift pattern)',
     whatResponseCanChange:
       'Pre-signing stage: automatic pause blocks the allowlist update and any dependent withdrawals before a signature is produced.',
     claimId: 'DA-22.2',
@@ -607,7 +607,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'confirmed-chain',
     expectedSeverity: 'low',
     expectedResponse: 'log',
-    caseStudyMatch: 'Address poisoning reconnaissance (Module A1 §2)',
+    caseStudyMatch: 'Address poisoning reconnaissance (Custody Key Threats & Controls)',
     whatResponseCanChange:
       'Confirmed-chain stage: cannot undo incoming dust; log, suppress poisoned addresses from UI history, and remind operators to use allowlists only.',
     claimId: 'DA-22.4a',
@@ -646,7 +646,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'confirmed-chain',
     expectedSeverity: 'critical',
     expectedResponse: 'auto-pause',
-    caseStudyMatch: 'Smart-account governance bypass (Rule G1 guard/module authority)',
+    caseStudyMatch: 'Smart-account governance bypass (guard or module authority)',
     whatResponseCanChange:
       'Confirmed-chain stage: cannot undo the guard replacement; auto-pause halts outgoing proposals and pages quorum/SEAL 911 to investigate and restore the guard.',
     claimId: 'DA-22.3b',
@@ -687,7 +687,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'confirmed-chain',
     expectedSeverity: 'high',
     expectedResponse: 'page',
-    caseStudyMatch: 'Retired-address deposit hazard (§5k)',
+    caseStudyMatch: 'Retired-address deposit hazard',
     whatResponseCanChange:
       'Confirmed-chain stage: paging custody ops halts key destruction so the deposit can be swept under quorum instead of burned.',
     claimId: 'DA-16.1a',
@@ -700,7 +700,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'pre-signing',
     expectedSeverity: 'critical',
     expectedResponse: 'page',
-    caseStudyMatch: 'Privileged admin-path misuse (§5i)',
+    caseStudyMatch: 'Privileged admin-path misuse',
     whatResponseCanChange:
       'Pre-signing stage: immediate dual-channel page verifies whether a real emergency is underway or revokes the session before policy changes occur.',
     claimId: 'DA-22.5',
@@ -759,7 +759,7 @@ export const W15_ACCESS_ROWS: W15AccessRow[] = [
     effectivePermission: 'Single SO can reset CKU_USER PIN and log in on an unattended HSM console',
     isConflict: true,
     explanation:
-      'Conflict: PKCS#11 Usage Guide notes CKU_SO cannot use private objects directly, but resetting CKU_USER PIN without M-of-N administrative quorum violates Rule G1.',
+      'Conflict: PKCS#11 Usage Guide notes CKU_SO cannot use private objects directly, but resetting CKU_USER PIN without M-of-N administrative quorum breaks the separation of authority.',
     claimId: 'DA-23.1b',
   },
   {
@@ -790,7 +790,7 @@ export const W15_ACCESS_ROWS: W15AccessRow[] = [
     effectivePermission: 'Shared password stored in team wiki; login emits no out-of-band alert',
     isConflict: true,
     explanation:
-      'Conflict: break-glass accounts must be sealed under dual control (M-of-N), never shared informally, and every use must trigger high-severity alerting (§5h).',
+      'Conflict: break-glass accounts must be sealed under dual control (M-of-N), never shared informally, and every use must trigger high-severity alerting.',
     claimId: 'DA-23.5',
   },
   {
@@ -892,7 +892,7 @@ export function evaluateW16Drill(choice: W16Choice): W16Result {
 
   if (!choice.quorumPresent) {
     issues.push(
-      'Single-person restore violates Rule G1 backup authority: restore must enforce the same quorum as live signing.'
+      'Single-person restore violates the backup authority rule: restore must enforce the same quorum as live signing.'
     )
   }
   if (choice.restoreOrder === 'keys-first') {
@@ -957,7 +957,7 @@ export function evaluateW16Drill(choice: W16Choice): W16Result {
     configRollbackRisk,
     undiscoveredCopiesNote:
       issues.length === 0
-        ? 'Verify authoritative inventory for any orphaned clones or cloud snapshots in the failed site/vendor and schedule destruction (§5k).'
+        ? 'Verify authoritative inventory for any orphaned clones or cloud snapshots in the failed site/vendor and schedule destruction.'
         : issues.join(' '),
   }
 }
@@ -1096,7 +1096,8 @@ export const W17_CASES: W17Case[] = [
           'Run MPC membership-change reshare to the remaining/replacement members (confirm new quorum signs)',
         disposition: 'execute-first',
         correctOrder: 2,
-        hazardIfWrong: 'Destroying the share before resharing can drop the wallet below threshold.',
+        hazardIfWrong:
+          'Destroying the share before resharing leaves the wallet with fewer spare shares, or below the threshold if there were none.',
         claimId: 'DA-16.3b',
       },
       {
@@ -1196,7 +1197,7 @@ export const TAKEAWAYS_MATRIX: LifecycleTakeawayRow[] = [
   {
     stage: '5k. Destruction & Decommission',
     control:
-      'Sweep -> unlink -> monitor retention window -> KMIP deactivate/revoke (Active keys) -> C_DestroyObject + retired clones -> module zeroisation & SP 800-88 Rev. 2 verification',
+      'Sweep -> remove allowances and roles -> monitor retention window -> KMIP deactivate/revoke (Active keys) -> C_DestroyObject + retired clones -> module zeroization & SP 800-88 Rev. 2 verification',
     evidence:
       'Witnessed destruction attestations, sanitization verification logs, retained audit logs & retired address inventory',
     residualRisk:

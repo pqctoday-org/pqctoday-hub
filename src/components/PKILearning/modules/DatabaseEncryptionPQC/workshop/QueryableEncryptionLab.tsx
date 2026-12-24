@@ -240,7 +240,7 @@ export const QueryableEncryptionLab: React.FC = () => {
                     &darr; wraps (method set by the KMS provider)
                   </div>
                   <div className="p-2 rounded bg-primary/10 text-primary text-xs">
-                    Data Encryption Key (DEK) per collection
+                    Data Encryption Key (DEK) per encrypted field
                   </div>
                   <div className="text-muted-foreground text-xs">&darr; AES-CBC encrypt</div>
                   <div className="p-2 rounded bg-muted text-foreground text-xs">

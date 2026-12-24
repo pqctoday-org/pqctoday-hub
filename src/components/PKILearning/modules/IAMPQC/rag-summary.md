@@ -16,7 +16,7 @@ Module covering PQC migration for enterprise IAM systems including JWT/SAML toke
 1. IAM Crypto Inventory — audit 8 components by quantum risk level and migration priority
 2. Token Migration Lab — compare RS256/ES256 vs ML-DSA-44/65/87 signature sizes and header changes
 3. Directory Services Analyzer — AD/LDAP/Azure AD quantum risk scoring and attack scenario analysis
-4. Vendor Readiness Scorer — review IAM vendors' catalogue-derived PQC status and notes on token signing, MFA, API security and roadmap
+4. Vendor Readiness Scorer — review IAM vendors' catalog-derived PQC status and notes on token signing, MFA, API security and roadmap
 5. Zero Trust Identity Architect — assign migration years to 5 identity pillars and generate a phased roadmap
 6. Identity Proxy Simulator — test authentication flows by translating ML-DSA SAML assertions into classical RSA assertions for legacy downstream apps.
 

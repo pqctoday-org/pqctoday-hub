@@ -35,7 +35,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
     <div className="space-y-8 w-full">
       {/* Educational Scope Banner */}
       <ReaderSection sectionId="educational-scope" kind="prerequisites" bare>
-        <ReadingNote title="Educational scope & Rule G1 authority assumptions">
+        <ReadingNote title="Educational scope & authority assumptions">
           <p>
             This module teaches how custody keys are created, guarded, watched, recovered, and
             retired in daily operation using fictional scenarios and sample workflows. Completing
@@ -43,11 +43,11 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             — apply these checks inside your own production HSM, MPC, IAM, and monitoring tools.
           </p>
           <p>
-            <strong>Rule G1 (authority assumptions):</strong> every lifecycle control below states
-            which signer, guardian, recovery, backup, and upgrade authorities an attacker must{' '}
+            <strong>Authority assumptions:</strong> every lifecycle control below states which
+            signer, guardian, recovery, backup, and upgrade authorities an attacker must{' '}
             <em>not</em> hold for the control to hold. Prerequisite:{' '}
             <Link to="/learn/custody-threats-controls" className="text-primary hover:underline">
-              Module A1 (Custody Key Threats &amp; Controls)
+              Custody Key Threats &amp; Controls
             </Link>
             .
           </p>
@@ -123,11 +123,11 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             <p className="text-sm text-foreground/90">
               Foundational digital-asset key concepts are in{' '}
               <Link to="/learn/digital-assets" className="text-primary hover:underline">
-                Digital Assets (LM-045)
+                Digital Assets
               </Link>{' '}
               and generic KMIP / SP 800-57 key-lifecycle states are in{' '}
               <Link to="/learn/kms-pqc" className="text-primary hover:underline">
-                KMS &amp; PQC (LM-016)
+                KMS &amp; PQC
               </Link>
               . In custody operations, revocation and rotation behave very differently depending on
               the layer:
@@ -149,21 +149,22 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
                 <code>approve</code>, EIP-2612 <code>permit</code>, Permit2) and EIP-7702
                 delegations must be revoked on-chain — pausing off-chain withdrawals does not
                 invalidate existing on-chain authorizations. A signed EIP-2612 permit that nobody
-                has submitted stays usable until its deadline or until your nonce changes; submit a
-                new permit yourself (for example, value 0) to use up the nonce, then confirm the
-                allowance is zero.
+                has submitted stays usable until its deadline or until your permit nonce on that
+                token changes; submit a new permit yourself (for example, value 0) to use up the
+                nonce, then confirm the allowance is zero.
               </li>
               <li>
                 <strong>Multisig &amp; smart accounts:</strong> Safe <code>OwnerManager.sol</code>{' '}
                 and ERC-4337 smart accounts rotate owners on-chain without moving funds (an
-                account-design property, not an ERC-4337 default). <em>Rule G1:</em> modules,
-                guards, and upgrade keys can bypass owner quorum unless equally constrained.
+                account-design property, not an ERC-4337 default). <em>Authority check:</em>{' '}
+                modules, guards, and upgrade keys can bypass owner quorum unless equally
+                constrained.
               </li>
               <li>
                 <strong>MPC share refresh is not key rotation:</strong> proactive refresh keeps the
                 same public key and address, so it does nothing against a compromised or
                 quantum-exposed key (which still needs a sweep). Refresh security assumes old-epoch
-                shares are erased (§5k); a retained threshold of old shares can still sign.
+                shares are erased; a retained threshold of old shares can still sign.
               </li>
               <li>
                 <strong>Removing a person or device:</strong> revoke device and API credentials
@@ -181,10 +182,10 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
                 defines no expiry.
               </li>
               <li>
-                <strong>Incident-response order (Module A1 §3):</strong> stop the signing path →
-                revoke credentials and sessions → revoke on-chain allowances/delegations and sweep
-                reachable funds with pre-approved tooling → contact issuers/exchanges for freezes →
-                rotate the control plane.
+                <strong>Incident-response order (Custody Key Threats &amp; Controls):</strong> stop
+                the signing path → revoke credentials and sessions → revoke on-chain
+                allowances/delegations and sweep reachable funds with pre-approved tooling → contact
+                issuers/exchanges for freezes → rotate the control plane.
               </li>
             </ul>
           </ReaderSubsection>
@@ -210,8 +211,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             </div>
             <p className="text-xs text-muted-foreground">
               Quantum view: changing the signature algorithm and moving backup envelopes to
-              post-quantum wrapping are covered in Module B (Custody PQC Migration, optional further
-              reading).
+              post-quantum wrapping are covered in Custody PQC Migration.
             </p>
           </ReaderSubsection>
         </SubsectionSteps>
@@ -236,16 +236,16 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         <p className="text-sm text-foreground/90">
           Cold-wallet Shamir basics appear in{' '}
           <Link to="/learn/digital-assets" className="text-primary hover:underline">
-            Digital Assets (LM-045)
+            Digital Assets
           </Link>{' '}
           and general M-of-N backup splitting in{' '}
           <Link to="/learn/kms-pqc" className="text-primary hover:underline">
-            KMS &amp; PQC (LM-016)
+            KMS &amp; PQC
           </Link>
-          . Operational recovery matches the mechanism to the failure: lost approver device (§5e),
-          lost MPC share (§5a reshare), lost quorum (pre-built recovery path), site/HSM loss (§5j),
-          or custodian insolvency (client-held recovery material; regulatory asset-return rules are
-          in Module C, optional further reading).
+          . Operational recovery matches the mechanism to the failure: lost approver device, lost
+          MPC share (reshare), lost quorum (pre-built recovery path), site/HSM loss, or custodian
+          insolvency (client-held recovery material; regulatory asset-return rules are in Custody
+          Governance &amp; Assurance, optional further reading).
         </p>
         <ul className="list-disc pl-5 text-sm text-foreground/90 space-y-1.5">
           <li>
@@ -266,11 +266,11 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           </li>
           <li>
             <strong>Recovery is an attack surface:</strong> attackers target rarely checked recovery
-            paths via social engineering, forged incapacity claims, coercion (Module A1 §2), and the
-            rebuild-in-one-place moment. Mitigate with delays + owner veto alerts, independent
-            guardian channels, scheduled rehearsals, and logging every recovery attempt. Delay and
-            veto exist only where a smart account or script enforces them: whoever gathers enough
-            Shamir shares, backup cards or kit material can recover at once.
+            paths via social engineering, forged incapacity claims, coercion (Custody Key Threats
+            &amp; Controls), and the rebuild-in-one-place moment. Mitigate with delays + owner veto
+            alerts, independent guardian channels, scheduled rehearsals, and logging every recovery
+            attempt. Delay and veto exist only where a smart account or script enforces them:
+            whoever gathers enough Shamir shares, backup cards or kit material can recover at once.
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -285,8 +285,8 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <ClaimLine id="DA-17.3b" chip="ERC-4337 Account Abstraction" />
         </div>
         <p className="text-xs text-muted-foreground">
-          Quantum view: post-quantum seed and recovery horizons are covered in Module B (Custody PQC
-          Migration, optional further reading).
+          Quantum view: post-quantum seed and recovery horizons are covered in Custody PQC
+          Migration.
         </p>
       </section>
 
@@ -310,7 +310,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         </div>
         <p className="text-sm text-foreground/90">
           <Link to="/learn/digital-assets" className="text-primary hover:underline">
-            Digital Assets (LM-045)
+            Digital Assets
           </Link>{' '}
           introduces what a key ceremony is. Here we focus on operational procedure, verifiable
           evidence, and failure modes — distinguishing physical root-key ceremonies from automated
@@ -334,13 +334,14 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             <strong>Backup, evidence &amp; close-out:</strong> seal shares in the room with recorded
             holder, location, and seal number; retain signed minutes, executed script with
             deviations, hashes of all output files, witness attestations, and video where policy
-            requires it (auditor/insurer evidence use is in Module C, optional further reading).
-            Sanitize temporary media (§5k), reseal HSMs, and schedule the next rehearsal.
+            requires it (auditor/insurer evidence use is in Custody Governance &amp; Assurance,
+            optional further reading). Sanitize temporary media, reseal HSMs, and schedule the next
+            rehearsal.
           </li>
           <li>
-            <strong>Distributed remote ceremonies:</strong> MPC DKG across sites relies on attested
-            enclaves/HSMs (Module A1 §4), authenticated channels, a shared signed transcript hash,
-            and out-of-band public-key verification.
+            <strong>Distributed remote ceremonies:</strong> MPC DKG across sites can use attested
+            enclaves or HSMs (Custody Key Threats &amp; Controls), authenticated channels, a shared
+            signed transcript hash, and out-of-band public-key verification.
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -353,8 +354,8 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <ClaimLine id="DA-21.9" chip="Contrast: ZK Trusted Setup" />
         </div>
         <p className="text-xs text-muted-foreground">
-          Quantum view: dual-algorithm and post-quantum ceremony transitions are covered in Module B
-          (Custody PQC Migration, optional further reading).
+          Quantum view: dual-algorithm and post-quantum ceremony transitions are covered in Custody
+          PQC Migration (Custody PQC Migration, optional further reading).
         </p>
       </section>
 
@@ -377,11 +378,11 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         <p className="text-sm text-foreground/90">
           Tamper-evident HMAC-chained logs and front-running mempool checks are introduced in{' '}
           <Link to="/learn/digital-assets" className="text-primary hover:underline">
-            Digital Assets (LM-045)
+            Digital Assets
           </Link>
           , and general SOC operations in{' '}
           <Link to="/learn/soc-implementation-pqc" className="text-primary hover:underline">
-            SOC Implementation &amp; PQC (LM-057)
+            SOC Implementation &amp; PQC
           </Link>
           . Custody monitoring spans four signal classes across three finality stages:
         </p>
@@ -405,8 +406,8 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <li>
             <strong>Alert design &amp; limits:</strong> route high-severity alerts to at least two
             people on independent channels, alert on monitor heartbeat silence, ship logs off-box to
-            immutable storage, and wire automatic circuit breakers because in real incidents (Module
-            A1 §3) funds moved within minutes. Monitoring detects — it does not prevent.
+            immutable storage, and wire automatic circuit breakers because in real incidents funds
+            moved within minutes. Monitoring detects — it does not prevent.
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -420,8 +421,8 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         </div>
         <p className="text-xs text-muted-foreground">
           Quantum view: long-term verifiability of signed logs and alert evidence is covered in
-          Module B (optional further reading); incident-reporting deadlines are in Module C
-          (optional further reading).
+          Custody PQC Migration (optional further reading); incident-reporting deadlines are in
+          Custody Governance &amp; Assurance (optional further reading).
         </p>
       </section>
 
@@ -444,11 +445,11 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         <p className="text-sm text-foreground/90">
           General IAM is covered in{' '}
           <Link to="/learn/iam-pqc" className="text-primary hover:underline">
-            IAM &amp; PQC (LM-028)
+            IAM &amp; PQC
           </Link>{' '}
           and secrets handling in{' '}
           <Link to="/learn/secrets-management-pqc" className="text-primary hover:underline">
-            Secrets Management (LM-022)
+            Secrets Management
           </Link>
           . The custody controls below are operational design patterns (analysis), each with stated
           residual authority:
@@ -474,14 +475,14 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <li>
             <strong>Privileged access &amp; limits:</strong> just-in-time elevation with
             second-person approval, recorded admin sessions, dual-controlled break-glass accounts
-            with mandatory alerting (§5h), and joiner/mover/leaver reviews tied to quorum membership
-            (§5e). Access control decides who can ask; it does not stop a deceived or coerced
-            authorized signer.
+            with mandatory alerting, and joiner/mover/leaver reviews tied to quorum membership .
+            Access control decides who can ask; it does not stop a deceived or coerced authorized
+            signer.
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <ClaimLine id="DA-23.1a" chip="PKCS#11 v3.2 Per-Use Auth" />
-          <ClaimLine id="DA-23.1b" chip="PKCS#11 SO PIN-Reset (Rule G1)" />
+          <ClaimLine id="DA-23.1b" chip="PKCS#11 SO PIN-Reset" />
           <ClaimLine id="DA-23.2" chip="NIST SP 800-63B-4" />
           <ClaimLine id="DA-23.3a" chip="NIST SP 800-207" />
           <ClaimLine id="DA-23.3b" chip="NIST SP 800-207A" />
@@ -489,8 +490,9 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <ClaimLine id="DA-23.5" chip="HSM M-of-N Admin (Vendor Pattern)" />
         </div>
         <p className="text-xs text-muted-foreground">
-          Regulatory access-privilege rules are mapped in Module C (optional further reading);
-          FIDO2/WebAuthn post-quantum status is in Module B (optional further reading).
+          Regulatory access-privilege rules are mapped in Custody Governance &amp; Assurance
+          (optional further reading); FIDO2/WebAuthn post-quantum status is in Custody PQC Migration
+          (optional further reading).
         </p>
       </section>
 
@@ -523,10 +525,10 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             mappings — backed up or reconstructable via tested resynchronization).
           </li>
           <li>
-            <strong>Backup authority (Rule G1) &amp; placement:</strong> whoever can read, restore,
-            or delete a backup holds signing-equivalent authority. Store across at least two sites
-            in separate risk areas under live-key quorum, keep KEKs separate from backups, alert on
-            every backup access (§5h), and maintain an authoritative inventory against rollback.
+            <strong>Backup authority &amp; placement:</strong> whoever can read, restore, or delete
+            a backup holds signing-equivalent authority. Store across at least two sites in separate
+            risk areas under live-key quorum, keep KEKs separate from backups, alert on every backup
+            access, and maintain an authoritative inventory against rollback.
           </li>
           <li>
             <strong>Drills &amp; restore-after-compromise rule:</strong> run scheduled restore
@@ -543,9 +545,9 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
           <ClaimLine id="DA-24.5" chip="CloudHSM Cross-Region (Vendor)" />
         </div>
         <p className="text-xs text-muted-foreground">
-          Regulatory business-continuity duties (e.g. DORA) are in Module C §6b (optional further
-          reading); harvest-now-decrypt-later backup re-wrapping is in Module B (optional further
-          reading).
+          Regulatory business-continuity duties (e.g. DORA) are in Custody Governance &amp;
+          Assurance (optional further reading); harvest-now-decrypt-later backup re-wrapping is in
+          Custody PQC Migration (optional further reading).
         </p>
       </section>
 
@@ -568,17 +570,17 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         <p className="text-sm text-foreground/90">
           Generic KMIP and SP 800-57 destruction states are in{' '}
           <Link to="/learn/kms-pqc" className="text-primary hover:underline">
-            KMS &amp; PQC (LM-016)
+            KMS &amp; PQC
           </Link>
           . In custody, this section is the single operational home for retiring chain keys,
-          old-epoch MPC shares (§5e), ceremony media (§5g), and retired backups (§5j):
+          old-epoch MPC shares, ceremony media, and retired backups:
         </p>
         <ul className="list-disc pl-5 text-sm text-foreground/90 space-y-1.5">
           <li>
             <strong>Chain keys — destruction can burn funds:</strong> follow the sequence{' '}
             <em>
-              sweep → revoke allowances, EIP-7702 delegations, and Safe owner roles (§5e) → announce
-              retirement and monitor address (§5h) → cold retention period → destroy with recorded
+              sweep → revoke allowances, EIP-7702 delegations, and Safe owner roles → announce
+              retirement and monitor address → cold retention period → destroy with recorded
               decision
             </em>
             . Destruction never replaces sweeping after a compromise.
@@ -598,7 +600,8 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             <strong>Procedural evidence &amp; what NOT to destroy:</strong> secret destruction
             cannot be proved cryptographically; retain witnessed destruction attestations, SP 800-88
             Rev. 2 sanitization records, audit logs, ceremony records, and retired public
-            keys/addresses (retention duties are mapped in Module C, optional further reading).
+            keys/addresses (retention duties are mapped in Custody Governance &amp; Assurance,
+            optional further reading).
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -611,7 +614,7 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
         <p className="text-xs text-muted-foreground">
           Quantum view: destroying a classical key does not protect funds behind an already-exposed
           public key, and retired encrypted backups remain harvest-now-decrypt-later targets until
-          destroyed (Module B, optional further reading).
+          destroyed (Custody PQC Migration, optional further reading).
         </p>
       </section>
 

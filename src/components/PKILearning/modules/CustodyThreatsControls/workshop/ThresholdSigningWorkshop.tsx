@@ -135,7 +135,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
         ]}
         simulatedOps={[
           'Separate MPC party trust domains (executed in one browser session rather than isolated hosts)',
-          '§5b "Share inside the HSM" mode (conceptual architectural diagram only — PKCS#11 v3.2 has no MPC mechanism)',
+          '"Share inside the HSM" mode (conceptual architectural diagram only — PKCS#11 v3.2 has no MPC mechanism)',
         ]}
       />
 
@@ -144,7 +144,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="type-block-title flex items-center gap-2">
             <Cpu size={16} className="text-primary" aria-hidden="true" />
-            §5b Architecture Toggle: Where Does the MPC Share Execute?
+            Where Does the MPC Share Execute?
           </h3>
           <div className="flex flex-wrap gap-2" role="group" aria-label="MPC share execution mode">
             <Button

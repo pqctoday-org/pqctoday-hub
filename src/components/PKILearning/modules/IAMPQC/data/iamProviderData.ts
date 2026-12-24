@@ -26,14 +26,14 @@ export interface IAMVendorStatus {
 }
 
 // ── Catalog-derived headline status ───────────────────────────────────────────
-/** Catalogue availability does not establish a vendor's GA or preview release stage. */
+/** Catalog availability does not establish a vendor's GA or preview release stage. */
 export function getVendorPqcStatus(v: IAMVendorStatus): PQCStatus {
   return getCatalogStatus(v.catalogName)?.availability ?? 'unverified'
 }
 
 export const PQC_STATUS_LABELS: Record<PQCStatus, { label: string; className: string }> = {
   available: {
-    label: 'Available (catalogue)',
+    label: 'Available (catalog)',
     className: 'bg-primary/10 text-primary border-primary/30',
   },
   partial: {
@@ -41,7 +41,7 @@ export const PQC_STATUS_LABELS: Record<PQCStatus, { label: string; className: st
     className: 'bg-warning/10 text-warning border-warning/30',
   },
   roadmap: {
-    label: 'Roadmap (catalogue)',
+    label: 'Roadmap (catalog)',
     className: 'bg-warning/10 text-warning border-warning/30',
   },
   unverified: {
@@ -110,14 +110,14 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
     category: 'Enterprise IAM / Federation',
     catalogName: 'Ping Identity PingFederate',
     tokenSigning:
-      'Our product catalogue records no post-quantum support for PingFederate; we found no published Ping Identity date for post-quantum JWT signing.',
+      'Our product catalog records no post-quantum support for PingFederate; we found no published Ping Identity date for post-quantum JWT signing.',
     mfaPqc:
       'PingID MFA — TOTP uses HMAC, a symmetric construction; we found no published Ping Identity date for post-quantum FIDO2 attestation.',
     apiSecurity: 'We found no published Ping Identity date for post-quantum TLS in PingAccess.',
     roadmapYear: null,
     certifications: ['FIPS 140-3 (Bouncy Castle FIPS)', 'SOC 2 Type II', 'ISO 27001'],
     notes:
-      'Our product catalogue lists PingFederate 13.0.3 with FIPS 140-3 validation via Bouncy Castle FIPS and records no post-quantum support.',
+      'Our product catalog lists PingFederate 13.0.3 with FIPS 140-3 validation via Bouncy Castle FIPS and records no post-quantum support.',
   },
   {
     id: 'forgerock',
@@ -126,7 +126,7 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
     category: 'Enterprise IAM',
     catalogName: 'ForgeRock Access Management (AM)',
     tokenSigning:
-      'Our product catalogue records no post-quantum support for ForgeRock Access Management (now PingAM); we found no published date for ML-DSA OAuth2/OIDC token signing.',
+      'Our product catalog records no post-quantum support for ForgeRock Access Management (now PingAM); we found no published date for ML-DSA OAuth2/OIDC token signing.',
     mfaPqc:
       'ForgeRock MFA — TOTP uses HMAC, a symmetric construction; we found no published date for post-quantum push notification channels.',
     apiSecurity:
@@ -177,7 +177,7 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
     category: 'Secrets Management / IAM',
     catalogName: 'HashiCorp Vault',
     tokenSigning:
-      'Vault 2.2.0 (15 October 2026) added ML-DSA keys to the PKI secrets engine, which issues certificates. Our product catalogue records experimental ML-DSA and SLH-DSA signature support in the Transit secrets engine of Vault Enterprise 2.0.0+ (ML-DSA sign/verify since 1.19). We found no released post-quantum signing of sign-in tokens.',
+      'Vault 2.2.0 (15 October 2026) added ML-DSA keys to the PKI secrets engine, which issues certificates. Our product catalog records experimental ML-DSA and SLH-DSA signature support in the Transit secrets engine of Vault Enterprise 2.0.0+ (ML-DSA sign/verify since 1.19). We found no released post-quantum signing of sign-in tokens.',
     mfaPqc:
       'Vault MFA (TOTP/TOTP-backed) — TOTP uses HMAC, a symmetric construction; we found no published HashiCorp date for a post-quantum OIDC provider.',
     apiSecurity:
@@ -198,7 +198,7 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
     category: 'Open-Source IAM',
     catalogName: 'Keycloak',
     tokenSigning:
-      'Our product catalogue records Keycloak PQC readiness as planned (feature issue #43690, milestone 27.0); we found no released post-quantum JWT signing.',
+      'Our product catalog records Keycloak PQC readiness as planned (feature issue #43690, milestone 27.0); we found no released post-quantum JWT signing.',
     mfaPqc:
       'TOTP uses HMAC, a symmetric construction; we found no published Keycloak statement of post-quantum FIDO2/WebAuthn authenticator support.',
     apiSecurity:
@@ -209,6 +209,6 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
       'FIPS 140-2 (RHSSO with NSS; on the CMVP Historical List since September 2026)',
     ],
     notes:
-      "Keycloak is open source. Our product catalogue records PQC readiness as planned (feature issue #43690, milestone 27.0): the issue aims to review Keycloak's cryptography and provide PQC-safe algorithms where applicable, and PQC is not intended to be the default.",
+      "Keycloak is open source. Our product catalog records PQC readiness as planned (feature issue #43690, milestone 27.0): the issue aims to review Keycloak's cryptography and provide PQC-safe algorithms where applicable, and PQC is not intended to be the default.",
   },
 ]

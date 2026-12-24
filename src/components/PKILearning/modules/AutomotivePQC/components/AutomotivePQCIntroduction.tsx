@@ -359,7 +359,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             when crypto verification fails or times out. A fail-operational function must keep
             operating safely even during crypto failures, which can call for a verification path
             that does not depend on the PQC code and for a worst-case timing bound on it. Which
-            behaviour a function needs, and how much redundancy, comes from its own hazard analysis
+            behavior a function needs, and how much redundancy, comes from its own hazard analysis
             and safety goals (including the time within which a fault must be handled, the fault
             tolerant time interval), not from the ASIL letter alone.
           </p>
@@ -377,7 +377,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <tr className="border-b border-border">
                   <th className="text-left py-2 px-3 text-muted-foreground font-medium">ASIL</th>
                   <th className="text-left py-2 px-3 text-muted-foreground font-medium">
-                    Example Safety Behaviour
+                    Example Safety Behavior
                   </th>
                   <th className="text-right py-2 px-3 text-muted-foreground font-medium">
                     Assumed Latency Budget
@@ -753,7 +753,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             behavior, cabin occupancy, voice commands, and biometric data from driver monitoring
             systems. This data flows from the vehicle&rsquo;s Telematics Control Unit (TCU) to OEM
             cloud backends over LTE/5G connections protected by classical TLS. GDPR Article 25 (data
-            protection by design) asks for technical and organisational measures appropriate to the
+            protection by design) asks for technical and organizational measures appropriate to the
             risk. Keeping data for many years, possibly into the CRQC era, is a reason to plan
             post-quantum protection now.
           </p>
@@ -1137,7 +1137,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           <p>
             <InlineTooltip term="TISAX">TISAX</InlineTooltip> (Trusted Information Security
             Assessment Exchange) is governed by the ENX Association and is based on the Information
-            Security Assessment (ISA) catalogue, which ENX maintains and the VDA (Verband der
+            Security Assessment (ISA) catalog, which ENX maintains and the VDA (Verband der
             Automobilindustrie) publishes. A TISAX assessment is carried out at one of three
             assessment levels (AL 1&ndash;3) that tell the audit provider how much to verify: AL 1
             is a self-assessment that TISAX does not use for results, AL 2 is a plausibility check
@@ -1145,8 +1145,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             issued as labels tied to the assessment objectives a partner asks for, such as
             information security, data protection or prototype protection; for example, &ldquo;Info
             high&rdquo; maps to AL 2 and &ldquo;Info very high&rdquo; to AL 3, and labels are valid
-            for three years. Cryptography enters through the ISA catalogue&rsquo;s own control
-            (5.1.1 in ISA2027.1): how the use of cryptographic procedures is managed, with a concept
+            for three years. Cryptography enters through the ISA catalog&rsquo;s own control (5.1.1
+            in ISA2027.1): how the use of cryptographic procedures is managed, with a concept
             covering methods, key strengths and the key lifecycle. ISA2027.1 contains no
             post-quantum criteria, so whether a customer asks suppliers about PQC is that
             customer&rsquo;s own requirement, not part of a TISAX label.

@@ -24,7 +24,7 @@ const EXERCISES: SbomExercise[] = [
     id: 'spdx-vs-vex',
     title: '1. Format Choice Under Mixed Customer Requirements',
     prompt:
-      'Your org is standardised on SPDX for license compliance, but a new client demands VEX-linked vulnerability data. Does that force a format migration, or can you keep both?',
+      'Your org is standardized on SPDX for license compliance, but a new client demands VEX-linked vulnerability data. Does that force a format migration, or can you keep both?',
     observe:
       'Compare how CycloneDX and SPDX represent the same component in Step 1. SPDX excels at license and provenance workflows, while CycloneDX can embed VEX data in the BOM — and many generators emit both formats from the same build.',
     selfCheck:
@@ -52,7 +52,7 @@ const EXERCISES: SbomExercise[] = [
     observe:
       'In Step 2 (Generation Tool Picker), compare container-image scanners with ecosystem-native generators (Python and Maven). Image scanners inspect OS packages and installed layers, whereas build-time generators see lock files and exact build-time dependencies.',
     selfCheck:
-      'Check that your plan combines a container-image generator with build-time Python/Maven SBOM output (or verifies that one tool covers all layers), standardises on one output format for downstream ingestion, and verifies supplier, version, hash, and dependency fields in your actual build.',
+      'Check that your plan combines a container-image generator with build-time Python/Maven SBOM output (or verifies that one tool covers all layers), standardizes on one output format for downstream ingestion, and verifies supplier, version, hash, and dependency fields in your actual build.',
     step: 1,
     cta: 'Pick generation tools',
   },

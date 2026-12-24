@@ -75,7 +75,7 @@ export const CustodyGovernanceExercises: React.FC<ExercisesProps> = ({
       badge: 'W11 · Cert-Engineer',
       badgeColor: 'bg-status-success/15 text-status-success border-status-success/40',
       observe:
-        'Even when every control row maps in the preset, W11 issues no compliance verdict — you must still check Rule G1 authority assumptions and assurance-report boundaries. ' +
+        'Even when every control row maps in the preset, W11 issues no compliance verdict — you must still check authority assumptions and assurance-report boundaries. ' +
         analysisText('DA-19.11'),
       config: {
         step: 0,

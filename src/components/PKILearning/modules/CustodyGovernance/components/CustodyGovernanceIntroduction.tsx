@@ -139,7 +139,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             </Link>{' '}
             for general SOC 2 and insurance context; and{' '}
             <Link to="/learn/digital-assets" className="text-primary hover:underline">
-              Digital Assets (LM-045)
+              Digital Assets
             </Link>{' '}
             for foundational blockchain curves and HSM certification quotes (linked, not repeated).
           </p>
@@ -164,9 +164,9 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               <p className="text-sm text-muted-foreground">
                 Use these six evaluation patterns to test a vendor’s &ldquo;policy enforced in
                 hardware&rdquo; claim. Each pattern states a strong answer, acceptable alternatives,
-                residual risks, and the Rule G1 authority check (who can change the enforcing
-                policy, code or configuration, and what quorum gates that change) — never a
-                one-size-fits-all mandate.
+                residual risks, and the authority check (who can change the enforcing policy, code
+                or configuration, and what quorum gates that change) — never a one-size-fits-all
+                mandate.
               </p>
             </div>
           </div>
@@ -207,7 +207,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
                           {q.residualRisk}
                         </p>
                         <p className="text-foreground bg-status-info/10 border border-status-info/30 rounded p-2">
-                          <strong className="text-status-info">Rule G1 check:</strong> {q.g1Check}
+                          <strong className="text-status-info">Authority check:</strong> {q.g1Check}
                         </p>
                       </div>
                     </div>
@@ -355,19 +355,21 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             <div className="space-y-3">
               <h3 className="type-block-title flex items-center gap-2">
                 <BookOpen size={15} className="text-primary" aria-hidden="true" />
-                Quantum-Specific Supervisory Roadmaps (Optional Further Reading — Module B §8c)
+                Quantum-Specific Supervisory Roadmaps (Optional Further Reading — Custody PQC
+                Migration)
               </h3>
               <p className="text-xs text-muted-foreground">
                 General custody rulebooks rarely specify post-quantum algorithms today.
                 Quantum-specific supervisory roadmaps — NIST IR 8547, BIS Paper 158, the MAS Quantum
-                Advisory, and the HKMA Fintech Promotion Blueprint — are taught in Module B §8c
-                (optional further reading; nothing in Module C depends on Module B).
+                Advisory, and the HKMA Fintech Promotion Blueprint — are taught in Custody PQC
+                Migration (optional further reading; nothing in Custody Governance &amp; Assurance
+                depends on Custody PQC Migration).
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <ClaimLine id="DA-18.14-pq-nist" chip="Optional · Module B §8c" />
-                <ClaimLine id="DA-18.14-pq-bis" chip="Optional · Module B §8c" />
-                <ClaimLine id="DA-18.14-pq-mas" chip="Optional · Module B §8c" />
-                <ClaimLine id="DA-18.14-pq-hkma" chip="Optional · Module B §8c" />
+                <ClaimLine id="DA-18.14-pq-nist" chip="Optional · Custody PQC Migration" />
+                <ClaimLine id="DA-18.14-pq-bis" chip="Optional · Custody PQC Migration" />
+                <ClaimLine id="DA-18.14-pq-mas" chip="Optional · Custody PQC Migration" />
+                <ClaimLine id="DA-18.14-pq-hkma" chip="Optional · Custody PQC Migration" />
               </div>
             </div>
           </ReaderSubsection>
@@ -438,10 +440,10 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               </h3>
               <p className="text-sm text-muted-foreground">
                 Key-ceremony procedures and the evidence they generate are owned by{' '}
-                <strong>Module A2 §5g</strong>; this section focuses strictly on what auditors and
-                insurers request or conclude from that evidence. For long-term cryptographic
-                evidence durability under quantum timelines, see Module B (optional further
-                reading).
+                <strong>Custody Key Lifecycle Operations</strong>; this section focuses strictly on
+                what auditors and insurers request or conclude from that evidence. For long-term
+                cryptographic evidence durability under quantum timelines, see Custody PQC Migration
+                (optional further reading).
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

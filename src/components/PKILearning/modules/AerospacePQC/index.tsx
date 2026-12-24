@@ -68,7 +68,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A mixed-generation fleet of real aircraft types, their declared upgrade category (native, retrofit or gateway-only), and a pair-by-pair matrix of which links could be protected end to end.',
       limits:
-        'Upgrade categories, fleet sizes and the adoption slider are sample planning assumptions, and the pair labels are not tested interoperability. A real link depends on both endpoints, the protocol and fallback behaviour.',
+        'Upgrade categories, fleet sizes and the adoption slider are sample planning assumptions, and the pair labels are not tested interoperability. A real link depends on both endpoints, the protocol and fallback behavior.',
       withYourTools:
         'List your own fleet by airframe and avionics bus, mark which units can take new software, and write down which pairs would talk to each other if only half were upgraded.',
     },

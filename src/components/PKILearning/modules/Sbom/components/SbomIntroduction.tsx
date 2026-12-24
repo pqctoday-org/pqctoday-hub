@@ -208,11 +208,15 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           M-23-16 and states that agencies may choose to adopt contractual terms requiring a
           software producer to provide a current SBOM upon request; this depends on the agency and
           contract rather than imposing a blanket rule that every federal software vendor must
-          provide one. The <strong>EU Cyber Resilience Act</strong> (Regulation EU 2024/2847)
-          requires manufacturers of in-scope products with digital elements to document components
-          and vulnerabilities, including an SBOM in a commonly used machine-readable format covering
-          at least top-level dependencies. Its general application date is{' '}
-          <strong>11 December 2027</strong>, with earlier dates for specified provisions.
+          provide one. Some US law does require an SBOM: section 524B of the{' '}
+          <strong>Federal Food, Drug, and Cosmetic Act</strong> (21 U.S.C. 360n-2) makes companies
+          that ask the FDA to authorize a connected medical device submit one covering its
+          commercial, open-source and off-the-shelf software components. The{' '}
+          <strong>EU Cyber Resilience Act</strong> (Regulation EU 2024/2847) requires manufacturers
+          of in-scope products with digital elements to document components and vulnerabilities,
+          including an SBOM in a commonly used machine-readable format covering at least top-level
+          dependencies. Its general application date is <strong>11 December 2027</strong>, with
+          earlier dates for specified provisions.
         </p>
         <p>
           <Badge kind="view" />

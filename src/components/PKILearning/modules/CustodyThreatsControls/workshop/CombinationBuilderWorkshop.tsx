@@ -160,7 +160,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
       {/* Rule G1 + Residual Risk */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
         <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
-          <h4 className="type-block-title">Rule G1 Authority Assumptions Required</h4>
+          <h4 className="type-block-title">Authority Assumptions Required</h4>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
             {evaluation.g1Assumptions.map((a) => (
               <li key={a}>{a}</li>

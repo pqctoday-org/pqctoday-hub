@@ -433,7 +433,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <ul className="space-y-1 text-xs text-foreground/80 list-disc pl-4">
               <li>Surfacing candidate crypto call-sites for human triage.</li>
               <li>Drafting CBOM entries and migration-ticket boilerplate.</li>
-              <li>Summarising vendor docs and standards for reviewers.</li>
+              <li>Summarizing vendor docs and standards for reviewers.</li>
             </ul>
           </div>
           <div className="rounded-lg p-4 border border-destructive/30 bg-destructive/5">

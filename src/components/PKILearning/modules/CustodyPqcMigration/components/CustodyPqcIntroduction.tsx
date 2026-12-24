@@ -28,15 +28,15 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         <p className="text-sm text-foreground/90">
           Prerequisites:{' '}
           <Link to="/learn/digital-assets" className="text-primary hover:underline">
-            Digital Assets (LM-045)
+            Digital Assets
           </Link>{' '}
-          , Module A1 (Custody Key Threats &amp; Controls) and Module A2 (Custody Lifecycle &amp;
-          Operations). This module links LM-045 for chain primitives, BIP-360/ERC-4337/Solana
-          mechanics, and HD wallet fundamentals rather than repeating them, focusing strictly on
-          what a cryptographically relevant quantum computer (CRQC) changes across HSMs, MPC,
-          enclaves, seed backups, hardware wallets, and smart accounts.
+          , Custody Key Threats &amp; Controls and Custody Key Lifecycle Operations. This lesson
+          links to Digital Assets for chain primitives, BIP-360/ERC-4337/Solana mechanics, and HD
+          wallet fundamentals rather than repeating them, focusing strictly on what a
+          cryptographically relevant quantum computer (CRQC) changes across HSMs, MPC, enclaves,
+          seed backups, hardware wallets, and smart accounts.
         </p>
-        <ReadingNote title="Rule G1 (authority assumptions) & educational scope">
+        <ReadingNote title="Authority assumptions & educational scope">
           <p>
             Every claim that a custody control holds states which signer, guardian, recovery, and
             upgrade authorities an attacker must <em>not</em> control for it to hold. All
@@ -64,17 +64,17 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
 
         <p className="text-sm text-muted-foreground">
           <Link to="/learn/digital-assets" className="text-primary hover:underline">
-            LM-045 PQC Defense Part 1
+            Digital Assets, PQC Defense part 1
           </Link>{' '}
           already establishes that Shor’s algorithm breaks exposed elliptic-curve public keys
           regardless of whether keys sit in an HSM, MPC cluster, or enclave, and that classical
-          enclave ECDSA attestation is forgeable. Below are the custody-specific deltas beyond
-          LM-045:
+          enclave ECDSA attestation is forgeable. Below are the custody-specific differences that
+          lesson does not cover:
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <ClaimLine id="DA-6.1a" chip="LM-045 Link" />
-          <ClaimLine id="DA-6.1b" chip="LM-045 Link" />
+          <ClaimLine id="DA-6.1a" chip="Digital Assets" />
+          <ClaimLine id="DA-6.1b" chip="Digital Assets" />
         </div>
 
         <div className="space-y-3">
@@ -116,7 +116,8 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             Today’s TEE attestation chains verify under classical roots: elliptic-curve (SGX DCAP,
             Nitro COSE ES384, Intel TDX DCAP) or RSA-4096 (AMD SEV-SNP ARK/ASK, with an ECDSA P-384
             VCEK leaf). Forging attestation lets a rogue enclave receive keys or signing approvals.
-            Meanwhile, attested TLS requires hybrid key exchange to stop passive recording.
+            Attested TLS also needs hybrid key exchange, or traffic recorded today can be decrypted
+            later.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <ClaimLine id="DA-6.5a" chip="Intel SGX" />
@@ -175,7 +176,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         </div>
 
         <div className="space-y-3">
-          <h3 className="type-block-title">Chain-Side Proposals (Linked to LM-045)</h3>
+          <h3 className="type-block-title">Chain-Side Proposals (Linked to Digital Assets)</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <ClaimLine id="DA-7.3a" chip="Bitcoin Draft" />
             <ClaimLine id="DA-7.3b" chip="Bitcoin Draft" />
@@ -261,11 +262,12 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
 
         <p className="text-sm text-muted-foreground">
           <Link to="/learn/digital-assets" className="text-primary hover:underline">
-            LM-045 (Cold Wallet &amp; HD Wallet steps)
+            Digital Assets (Cold Wallet &amp; HD Wallet steps)
           </Link>{' '}
-          covers Grover on seeds, Shamir-vs-MPC, and PQ-capable wrapping; Module A2 owns recovery
-          operations. Here we examine the format internals, quantum reach into BIP-32/VSS, and
-          envelope deltas.
+          covers Grover on seeds, Shamir-vs-MPC, and PQ-capable wrapping; Custody Key Lifecycle
+          Operations covers recovery operations. Here we look inside the formats, at what a quantum
+          computer changes for BIP-32 and verifiable secret sharing (VSS), and at how share
+          envelopes have to change.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -316,12 +318,12 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         <p className="text-sm text-muted-foreground">
           Always split any hardware-wallet post-quantum claim into four parts: (1) device integrity
           &amp; attestation, (2) chain-accepted transaction signing, (3) seed &amp; derivation, and
-          (4) device-to-host channel &amp; clear-signing display. In institutional custody (Module
-          A1 §5), hardware wallets also act as approver devices with trusted displays: PQ device
-          attestation does not establish PQ approval signing without separate vendor evidence. For
-          physical side channels during PQ signing, see{' '}
+          (4) device-to-host channel &amp; clear-signing display. In institutional custody ,
+          hardware wallets also act as approver devices with trusted displays: PQ device attestation
+          does not establish PQ approval signing without separate vendor evidence. For physical side
+          channels during PQ signing, see{' '}
           <Link to="/learn/pqc-implementation-security" className="text-primary hover:underline">
-            PQC Implementation Security (LM-081)
+            PQC Implementation Security
           </Link>
           .
         </p>
@@ -364,13 +366,13 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         <p className="text-sm text-muted-foreground">
           Mechanics of ERC-4337, EIP-7702, EIP-8141, and Solana are covered in{' '}
           <Link to="/learn/digital-assets" className="text-primary hover:underline">
-            LM-045 PQC Defense Parts 3–4
+            Digital Assets, PQC Defense parts 3–4
           </Link>
           . From a custody perspective, a smart account enforces on-chain quorum, timelock,
           allowlist, and recovery rules that hold against a compromised custodian stack{' '}
-          <strong>only if</strong> (Rule G1) that stack does not hold enough signer, guardian,
-          recovery, or upgrade authority to alter them — combining with Module A1 §5 off-chain
-          policy boundaries.
+          <strong>only if</strong> that stack does not hold enough signer, guardian, recovery, or
+          upgrade authority to alter them — combining with Custody Key Threats &amp; Controls
+          off-chain policy boundaries.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -412,13 +414,13 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           </p>
         </ReadingNote>
 
-        <ReadingNote title="Hybrid accounts & key-storage recursion (Rule G1)">
+        <ReadingNote title="Hybrid accounts & key-storage recursion">
           <p>
             A hybrid smart account requiring both ECDSA and ML-DSA protects against a break of
             either signature <em>only if</em> no classical recovery guardian, upgrade admin, or
             EIP-7702 legacy key can bypass the check. Remember also that the smart account’s PQ
-            signing key must itself live inside a protected boundary (hardware wallet §5d, ML-DSA
-            HSM, or enclave) — Module A1’s signing-authority rules still apply.
+            signing key must itself live inside a protected boundary (hardware wallet, ML-DSA HSM,
+            or enclave) — Custody Key Threats &amp; Controls’ signing-authority rules still apply.
           </p>
         </ReadingNote>
       </section>
@@ -440,7 +442,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
         </div>
 
         <p className="text-sm text-muted-foreground">
-          Builds on LM-045 component readiness notes and links{' '}
+          Builds on the Digital Assets component readiness notes and links{' '}
           <Link to="/learn/migration-program" className="text-primary hover:underline">
             Migration Program
           </Link>
@@ -474,8 +476,8 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           </li>
           <li>
             <strong>Phase 2 — Chain-Dependent (Track &amp; Prepare):</strong> Maintain per-chain
-            watch lists (BIP-360/361, Ethereum, Solana via LM-045 Parts 2–4), prepare sweep tooling,
-            and budget for downtime/fee congestion.
+            watch lists (BIP-360/361, Ethereum, Solana via Digital Assets, PQC Defense parts 2–4),
+            prepare sweep tooling, and budget for downtime/fee congestion.
           </li>
           <li>
             <strong>Phase 3 — MPC &amp; Threshold:</strong> Keep classical threshold for L1 output
@@ -515,17 +517,21 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-muted-foreground">
           <div className="border-t border-border pt-4 space-y-1.5">
-            <h3 className="type-block-title">MPC + HSM Hybrids (Module A1 §5b)</h3>
+            <h3 className="type-block-title">
+              MPC + HSM Hybrids (Custody Key Threats &amp; Controls)
+            </h3>
             <p>
               Output remains classical ECDSA/EdDSA; replace RSA/ECDH share wrapping with a KEM-DEM
               envelope (ML-KEM encapsulation + KDF + AEAD, not ML-KEM wrapping alone; PKCS#11 v3.2
               defines encapsulate/decapsulate), secure peer channels with RFC 10024, and use ML-DSA
               HSM firmware for protocol auth. Future threshold ML-DSA would still need in-HSM party
-              computation to preserve Variant (b) (Section 8b).
+              computation if each party’s work is to stay inside an HSM.
             </p>
           </div>
           <div className="border-t border-border pt-4 space-y-1.5">
-            <h3 className="type-block-title">Rotation &amp; Revocation (Module A2 §5e)</h3>
+            <h3 className="type-block-title">
+              Rotation &amp; Revocation (Custody Key Lifecycle Operations)
+            </h3>
             <p>
               After a CRQC arrives, an exposed on-chain key cannot be revoked — only outrun. MPC
               refresh and classical HSM rotation do not remove on-chain Shor exposure; planned
@@ -534,11 +540,13 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             </p>
           </div>
           <div className="border-t border-border pt-4 space-y-1.5">
-            <h3 className="type-block-title">Recovery &amp; Inheritance (Module A2 §5f)</h3>
+            <h3 className="type-block-title">
+              Recovery &amp; Inheritance (Custody Key Lifecycle Operations)
+            </h3>
             <p>
               Recovery envelopes are long-lived HNDL targets — re-wrap them under hybrid KEM-DEM now
-              (§5c). That protects copies taken from now on; if an old envelope may already have
-              been copied, make new keys or shares and move the funds. A classical heir key behind a
+              . That protects copies taken from now on; if an old envelope may already have been
+              copied, make new keys or shares and move the funds. A classical heir key behind a
               multi-year timelock may outlive CRQC arrival; a hidden Taproot script leaf does not
               help if the tweaked key-path public key is broken by Shor, whereas P2WSH/P2SH or draft
               BIP-360 P2MR hide keys only until first spend (mempool race). PQ smart accounts can
@@ -547,7 +555,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           </div>
           <div className="border-t border-border pt-4 space-y-1.5">
             <h3 className="type-block-title">
-              Key Ceremonies &amp; Backup DR (Module A2 §5g, §5j)
+              Key Ceremonies &amp; Backup DR (Custody Key Lifecycle Operations)
             </h3>
             <p>
               Dual-algorithm ceremonies generate ML-DSA (<code>ξ</code>) and ML-KEM (
@@ -561,8 +569,8 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           </div>
           <div className="border-t border-border pt-4 space-y-1.5">
             <h3 className="type-block-title">
-              Audit Evidence, Monitoring &amp; Insurance (Module A2 §5h; Module C §6c, optional
-              further reading)
+              Audit Evidence, Monitoring &amp; Insurance (Custody Key Lifecycle Operations; Custody
+              Governance &amp; Assurance, optional further reading)
             </h3>
             <p>
               Ceremony minutes, signed logs, and Proof-of-Reserves records that must remain
@@ -577,7 +585,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           </div>
           <div className="border-t border-border pt-4 space-y-1.5">
             <h3 className="type-block-title">
-              Access Control &amp; Destruction (Module A2 §5i, §5k)
+              Access Control &amp; Destruction (Custody Key Lifecycle Operations)
             </h3>
             <p>
               FIDO2/WebAuthn hardware PQ deployment is not yet established despite RFC 9964 COSE IDs

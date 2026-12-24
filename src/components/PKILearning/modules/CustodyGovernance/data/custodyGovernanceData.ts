@@ -40,7 +40,7 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
     g1Check:
       'Who can modify the policy-engine code, firmware, or configuration, and what quorum gates that change?',
     analysisClaimId: 'DA-20.1',
-    crossRef: 'Module A1 §5 (Control combinations & signing boundaries)',
+    crossRef: 'Custody Key Threats & Controls (Control combinations & signing boundaries)',
   },
   {
     id: 'q2-full-tx-or-hash',
@@ -59,7 +59,7 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
     analysisClaimId: 'DA-20.2',
     sourceClaimId: 'DA-20.2-erc7730',
     crossRef:
-      'Module A1 §5 & W1 (Clear signing); Module B §5d (hardware-wallet PQ specialisation — optional further reading)',
+      'Custody Key Threats & Controls, Step 1 (Clear signing); Custody PQC Migration (hardware-wallet PQ specialization — optional further reading)',
   },
   {
     id: 'q3-policy-change-quorum',
@@ -76,7 +76,8 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
     g1Check:
       'Can a contract-upgrade key, smart-account module, vendor master key, or admin role bypass the policy-change quorum?',
     analysisClaimId: 'DA-20.3',
-    crossRef: 'Module A2 §5h (Governance-change monitoring) & §5i (Separation of duties)',
+    crossRef:
+      'Custody Key Lifecycle Operations (Governance-change monitoring and Separation of duties)',
   },
   {
     id: 'q4-attested-approvers',
@@ -94,7 +95,7 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
       'Can a single operator, IT admin, or vendor enrol a new approver device or substitute attestation root certificates?',
     analysisClaimId: 'DA-20.4',
     crossRef:
-      'Module A1 §5 (Approver devices); Module A2 §5e (Approver revocation) & §5i (Enrolment)',
+      'Custody Key Threats & Controls (Approver devices); Custody Key Lifecycle Operations (Approver revocation and Enrollment)',
   },
   {
     id: 'q5-state-replay-expiry',
@@ -112,7 +113,7 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
       'Who can reset replay counters, restore a VM snapshot to roll back rate limits, or extend approval expiry?',
     analysisClaimId: 'DA-20.5',
     crossRef:
-      'Module A1 §5; Module A2 §5j (No rollback of counters/nonces); Module B §5d (optional further reading)',
+      'Custody Key Threats & Controls; Custody Key Lifecycle Operations (No rollback of counters/nonces); Custody PQC Migration (optional further reading)',
   },
   {
     id: 'q6-recovery-rotation-timelocks',
@@ -129,7 +130,8 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
     g1Check:
       'Who holds recovery shares, guardian keys, and upgrade authority, and could they collude to bypass the operational quorum?',
     analysisClaimId: 'DA-20.6',
-    crossRef: 'Module A2 §5e (Rotation), §5f (Recovery), §5j (Backup/DR) & §5k (Key destruction)',
+    crossRef:
+      'Custody Key Lifecycle Operations (Rotation, Recovery, Backup/DR and Key destruction)',
   },
 ]
 
@@ -158,73 +160,73 @@ export const CONTROL_ROWS: readonly ControlRow[] = [
   {
     id: 'key-gen-storage',
     label: 'Secure key generation & storage',
-    moduleLink: 'Module A1 §4–§5b',
+    moduleLink: 'Custody Key Threats & Controls',
     shortScope: 'Offline/HSM generation, certified environment, protected key boundary',
   },
   {
     id: 'multi-party-control',
     label: 'Multi-party control (M-of-N / quorum)',
-    moduleLink: 'Module A1 §5 & Module C §6 (Q1–Q4)',
+    moduleLink: 'Custody Key Threats & Controls; Custody Governance & Assurance (Q1–Q4)',
     shortScope: 'Dual control, split knowledge, quorum approval over decoded transactions',
   },
   {
     id: 'client-segregation',
     label: 'Segregation of client assets & keys',
-    moduleLink: 'Module C §6b',
+    moduleLink: 'Custody Governance & Assurance',
     shortScope: 'Legal and operational separation from custodian proprietary assets',
   },
   {
     id: 'hot-cold-split',
     label: 'Hot / warm / cold split & limits',
-    moduleLink: 'Module A1 §5 & Module C §6b',
+    moduleLink: 'Custody Key Threats & Controls; Custody Governance & Assurance',
     shortScope: 'Offline cold-storage ratio expectations, hot-wallet caps & backing',
   },
   {
     id: 'access-control-mfa',
     label: 'Access control & MFA for key operations',
-    moduleLink: 'Module A2 §5i',
+    moduleLink: 'Custody Key Lifecycle Operations',
     shortScope: 'Least-privilege access reviews, MFA, separation of duties',
   },
   {
     id: 'recovery-access',
     label: 'Recovery of access',
-    moduleLink: 'Module A2 §5f & Module C §6 (Q6)',
+    moduleLink: 'Custody Key Lifecycle Operations; Custody Governance & Assurance (Q6)',
     shortScope: 'Independently satisfiable recovery trigger without bypassing quorum',
   },
   {
     id: 'backup-dr-bcp',
     label: 'Backup, disaster recovery & BCP',
-    moduleLink: 'Module A2 §5j',
+    moduleLink: 'Custody Key Lifecycle Operations',
     shortScope: 'Tamper-evident encrypted backups, tested DR/BCP, counter-rollback protection',
   },
   {
     id: 'rotation-revocation',
     label: 'Key rotation & revocation',
-    moduleLink: 'Module A2 §5e',
+    moduleLink: 'Custody Key Lifecycle Operations',
     shortScope: 'Planned rotation, compromised-key revocation, approver de-enrolment',
   },
   {
     id: 'key-destruction',
     label: 'Key destruction',
-    moduleLink: 'Module A2 §5k',
+    moduleLink: 'Custody Key Lifecycle Operations',
     shortScope: 'Verified zeroisation / destruction of retired keys and shares',
   },
   {
     id: 'third-party-ict',
     label: 'Third-party / sub-custodian & ICT risk',
-    moduleLink: 'Module A1 §5 (Vendor patterns)',
+    moduleLink: 'Custody Key Threats & Controls (Vendor patterns)',
     shortScope: 'Sub-custodian due diligence, ICT vendor concentration & outsourcing',
   },
   {
     id: 'audit-logging-ceremonies',
     label: 'Audit trail, logging, monitoring & ceremonies',
-    moduleLink: 'Module A2 §5g & §5h',
+    moduleLink: 'Custody Key Lifecycle Operations',
     shortScope: 'Immutable signing logs, governance-change alerting, witnessed ceremonies',
   },
   {
     id: 'incident-testing',
     label: 'Incident reporting & resilience testing',
-    moduleLink: 'Module C §6b & §6c',
+    moduleLink: 'Custody Governance & Assurance',
     shortScope: 'Regulatory incident notice windows, penetration testing & TLPT scoping',
   },
 ]
@@ -289,7 +291,7 @@ export const CUSTODY_DESIGN_PRESETS: readonly CustodyDesignPreset[] = [
       'incident-testing',
     ],
     architectureNotes:
-      'All 12 control categories have a mapped design element — yet a mapped control still requires verifying Rule G1 authority assumptions and assurance scope rather than claiming compliance.',
+      'All 12 control categories have a mapped design element — yet a mapped control still requires verifying authority assumptions and assurance scope rather than claiming compliance.',
   },
   {
     id: 'omni-subcustody',
@@ -312,6 +314,7 @@ export interface RegulatoryCell {
     | 'must / SFC minimum standard'
     | 'should / guidance'
     | 'policy / voluntary'
+    | 'shall / binding (PSN05); should / guidance (TRM)'
     | 'not stated'
   text: string
 }
@@ -506,7 +509,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         claimId: 'DA-18.7d',
         citation: 'SFC Circular 25EC44',
         bindingVerb: 'must / SFC minimum standard',
-        text: 'Sets monitoring, alerting, and transaction-verification expectations (mapped to Module A2 §5h).',
+        text: 'Sets monitoring, alerting, and transaction-verification expectations (mapped to Custody Key Lifecycle Operations).',
       },
       'incident-testing': {
         claimId: 'DA-19.2',
@@ -1263,7 +1266,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     auditorTests: {
       claimId: 'DA-18.16',
       sourceLabel: 'ISAE 3000 (Revised) / SOC 2',
-      text: 'Inspects ceremony witness evidence (procedures taught in Module A2 §5g) and log immutability over the review period.',
+      text: 'Inspects ceremony witness evidence (procedures taught in Custody Key Lifecycle Operations) and log immutability over the review period.',
     },
     evidenceExample:
       'Witnessed ceremony attestation pack, SIEM governance-alert runbooks, immutable log hashes.',

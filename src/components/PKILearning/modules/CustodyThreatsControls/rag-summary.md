@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Custody Key Threats & Controls module (35 minutes, intermediate, Industries track, LM-083) examines who can make a digital-asset custody system sign and which control combinations mitigate unauthorized signing today. It complements Digital Assets (LM-045), which covers foundational curves, RFC 6979 nonces, HD wallets, and the five custody layers, without repeating them. It covers keys versus signing authority, nine exfiltration and misuse paths, a nine-row adversary model, AI agent spend authority, chronological case studies (Bybit, Drift, Binance), technical limits of HSMs, MPC, and confidential computing enclaves, control combinations with Rule G1 authority assumptions, and five hybrid MPC + HSM architecture variants. Educational simulations do not verify or certify production custody deployments.
+The Custody Key Threats & Controls module (35 minutes, intermediate, Industries track) examines who can make a digital-asset custody system sign and which control combinations mitigate unauthorized signing today. It complements Digital Assets, which covers foundational curves, RFC 6979 nonces, HD wallets, and the five custody layers, without repeating them. It covers keys versus signing authority, nine exfiltration and misuse paths, a nine-row adversary model, AI agent spend authority, chronological case studies (Bybit, Drift, Binance), technical limits of HSMs, MPC, and confidential computing enclaves, control combinations with authority assumptions, and five hybrid MPC + HSM architecture variants. Educational simulations do not verify or certify production custody deployments.
 
 ## Key Concepts
 
@@ -44,7 +44,7 @@ The Custody Key Threats & Controls module (35 minutes, intermediate, Industries 
 1. **Blind vs Clear Signing (HSM)** — Compare raw `CKM_ECDSA` blind signing, parse-only warnings, and parse-plus-policy blocking on a hidden `delegatecall` payload in browser SoftHSMv3.
 2. **Quorum Approvals (ML-DSA-65 + secp256k1)** — Require 2-of-3 HSM `ML-DSA-65` approvals over decoded payload, nonce, and expiry before `CKM_ECDSA` signing, with tamper, expiry, and replay fault injection.
 3. **Threshold Signing (RFC 9591 FROST)** — Run 3-round DKG and 2-of-3 `secp256k1_FROST` signing in page JS (the DKG is an addition: RFC 9591 does not specify key generation) with a demonstration HSM `ML-DSA-65` signature per approving party that does not gate signing, independent per-party policy refusals, and the host-RAM vs in-HSM conceptual diagram toggle.
-4. **Control Combination Builder** — Combine HSM, MPC, enclave, trusted display, and timelock controls across three account types to inspect mitigated incidents, Rule G1 assumptions, and residual risks.
+4. **Control Combination Builder** — Combine HSM, MPC, enclave, trusted display, and timelock controls across three account types to inspect mitigated incidents, authority assumptions, and residual risks.
 5. **Agent Wallet Scoping** — Configure spend caps, signer allowlists, human approval thresholds, grant TTLs, and key isolation against three agent mistake scenarios.
 
 ## Related Standards

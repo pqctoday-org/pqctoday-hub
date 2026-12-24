@@ -211,7 +211,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                 to="/learn/custody-threats-controls"
                 className="text-primary font-medium hover:underline"
               >
-                Continue to Custody Key Threats &amp; Controls (LM-083)
+                Continue to Custody Key Threats &amp; Controls
               </Link>{' '}
               (optional further reading) for key-compromise paths, control combinations, and
               incident case studies.
