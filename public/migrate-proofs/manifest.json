@@ -41794,6 +41794,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "OpenFHE",
+      "refId": "OpenFHE",
+      "file": "OpenFHE-be86dbe6.html",
+      "sizeBytes": 155985,
+      "content_type": "text/html",
+      "url": "https://github.com/openfheorg/openfhe-development/releases/tag/v1.6.2",
+      "sha256": "7bf2ca6c1128fe71516a4ac58fc20bc600fbe719c230e56f1f5043f72b35cb0b",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-24T02:09:50.031276+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
