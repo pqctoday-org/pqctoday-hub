@@ -186,7 +186,7 @@ export const BUS_PROFILES: BusProfile[] = [
   },
   {
     id: 'can-fd',
-    name: 'CAN FD (ISO 11898-1:2015)',
+    name: 'CAN FD (ISO 11898-1:2024)',
     maxBandwidthMbps: 5,
     maxPayloadBytes: 64,
     authenticationSupport: 'SecOC with CMAC; CAN XL (future) up to 2048 B',

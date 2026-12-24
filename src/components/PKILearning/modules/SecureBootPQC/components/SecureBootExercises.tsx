@@ -90,11 +90,11 @@ export const SecureBootExercises: React.FC<SecureBootExercisesProps> = ({
       id: 'boot-verify-latency',
       title: '6. Boot Verify Latency on an MCU',
       description:
-        'Open the Boot Verify Latency calculator at its defaults (2 MB/s SPI flash, 120 MHz Cortex-M4-class core). Compare the load and verify columns for ECDSA P-256, RSA-3072, ML-DSA-44 and LMS H10/W4, note that RSA-3072 is already over the illustrative 100 ms budget at 120 MHz, then drop the clock to 48 MHz and check whether any of the others crosses it.',
+        'Open the Boot Verify Latency calculator at its defaults (2 MB/s SPI flash, 120 MHz Cortex-M4-class core). Compare the load and verify columns for ECDSA P-256, RSA-3072, ML-DSA-44 and LMS H10/W4, note that RSA-3072 has the longest verify time, then drop the clock to 48 MHz and see how close each one gets to the illustrative 100 ms budget.',
       badge: 'Embedded',
       badgeColor: 'bg-status-info/20 text-status-info border-status-info/30',
       observe:
-        'Flash read is never the problem. Verify time dominates. ML-DSA-44 and LMS verify in the same league as ECDSA P-256. RSA-3072 in software is the one that blows the budget. These are model estimates; the 100 ms budget is illustrative, not a standard.',
+        'Flash read is never the problem. Verify time dominates. ML-DSA-44 and LMS verify in the same league as ECDSA P-256. RSA-3072 in software is the slowest, and at 48 MHz it almost uses up the budget. These are model estimates; the 100 ms budget is illustrative, not a standard.',
       config: { step: 5 },
     },
   ]

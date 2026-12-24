@@ -40,7 +40,7 @@ const EXERCISES: SbomExercise[] = [
     observe:
       'CycloneDX uses component.supplier.name, component.purl, component.hashes[], and component.licenses[], while SPDX uses supplier, externalRefs[] (purl), checksums[], and licenseDeclared. Dependency graphs live at the document level, and neither base component entry describes cryptographic algorithms or key lengths.',
     selfCheck:
-      'Confirm you can locate supplier, version, purl, hash, and license in both JSON excerpts and explain why cryptographic properties require CycloneDX’s CBOM extension (covered in the CBOM module) rather than a plain SBOM.',
+      'Confirm you can locate supplier, version, purl, hash, and license in both JSON excerpts and explain why cryptographic properties need CycloneDX’s cryptographic-asset components, the CBOM model covered in the CBOM module, rather than a plain software component entry.',
     step: 0,
     cta: 'Compare formats & fields',
   },

@@ -101,11 +101,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 <p className="text-xs text-muted-foreground">
                   Adversaries can intercept encrypted satellite command uplinks and telemetry
                   downlinks today. With a future <InlineTooltip term="CRQC">CRQC</InlineTooltip>,
-                  they could decrypt command sequences and forge authenticated commands &mdash;
-                  potentially taking control of communications satellites, GPS constellations, or
-                  military reconnaissance platforms. A GEO satellite launched in 2028 with RSA-2048
-                  key exchange will still be operating in 2043, which may be after a
-                  cryptographically relevant quantum computer exists.
+                  they could decrypt them. Separately, a CRQC could forge commands to a satellite
+                  that still trusts an RSA or ECDSA key, and so take control of it. A GEO satellite
+                  launched in 2028 with RSA-2048 key exchange will still be operating in 2043, which
+                  may be after a cryptographically relevant quantum computer exists.
                 </p>
               </div>
             </div>
@@ -212,7 +211,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             Only <strong>ARINC 664/AFDX</strong> (modern Ethernet-based avionics bus in A350, B787)
             can accommodate PQC overhead. Legacy protocols require{' '}
             <strong>gateway-mediated PQC</strong>: a quantum-safe appliance terminates the legacy
-            session and re-wraps traffic in <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>
+            session and sends the traffic on through{' '}
+            <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>
             -protected channels. The link from the unchanged equipment to the gateway stays as it
             was.
           </p>
@@ -562,11 +562,11 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </div>
 
           <p>
-            <strong>Sovereignty mandates</strong> compound the problem: France (ANSSI) requires
-            national crypto evaluation for military platforms. Germany (BSI) mandates independent
-            validation. An aircraft manufacturer cannot ship a single global PQC firmware build
-            &mdash; each destination may require different algorithm configurations, key management
-            regimes, and compliance evidence.
+            <strong>Sovereignty mandates</strong> compound the problem: countries set their own
+            evaluation and approval rules for the cryptography in military platforms. An aircraft
+            manufacturer may not be able to ship a single global PQC firmware build &mdash; each
+            destination may require different algorithm configurations, key management regimes, and
+            compliance evidence.
           </p>
         </div>
       </LearnSection>

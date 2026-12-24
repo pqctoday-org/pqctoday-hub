@@ -11,7 +11,7 @@ const algo = (name: string) => {
 describe('BOOT_VERIFY_ALGORITHMS', () => {
   it('carries the corrected Cortex-M4 cycle counts and standard sizes', () => {
     expect(algo('ECDSA P-256').verifyCycles).toBe(980_000)
-    expect(algo('RSA-3072').verifyCycles).toBe(25_330_000)
+    expect(algo('RSA-3072').verifyCycles).toBe(4_554_000)
     expect(algo('ML-DSA-44').verifyCycles).toBe(1_420_000)
     expect(algo('LMS H10/W4').verifyCycles).toBe(2_660_000)
     expect(algo('ML-DSA-44').sigBytes).toBe(2420)
@@ -55,14 +55,14 @@ describe('calculateSecureBootLatency', () => {
     expect(r.exceedsBudget).toBe(false)
   })
 
-  it('RSA-3072 is the one that blows a 100 ms budget at 120 MHz', () => {
-    const r = calculateSecureBootLatency(384, 384, 25_330_000, 2, 120)
-    expect(r.verifyTimeMs).toBeCloseTo(211.083, 2)
-    expect(r.exceedsBudget).toBe(true)
-    // ...and reproduces the source benchmark: 149 ms at 170 MHz
-    expect(calculateSecureBootLatency(384, 384, 25_330_000, 2, 170).verifyTimeMs).toBeCloseTo(
-      149,
-      0
+  it('RSA-3072 is the slowest to verify but stays under a 100 ms budget at 120 MHz', () => {
+    const r = calculateSecureBootLatency(384, 384, 4_554_000, 2, 120)
+    expect(r.verifyTimeMs).toBeCloseTo(37.95, 2)
+    expect(r.exceedsBudget).toBe(false)
+    // ...and reproduces the source benchmark: 25.3 ms at 180 MHz
+    expect(calculateSecureBootLatency(384, 384, 4_554_000, 2, 180).verifyTimeMs).toBeCloseTo(
+      25.3,
+      1
     )
   })
 

@@ -925,7 +925,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   },
   'aerospace-pqc/fleet-interoperability-matrix': {
     prompt:
-      'In the default fleet, what does the Crypto Interoperability Matrix show for the Boeing 737-800 paired with the Airbus A350 XWB?',
+      'In the default fleet, what does the Sample Upgrade-Category Matrix show for the Boeing 737-800 paired with the Airbus A350 XWB?',
     options: [
       'Gateway-Mediated — the A350 is PQC-native, so a ground gateway bridges the link',
       'Native PQC — both are in-service airframes',
@@ -1062,10 +1062,10 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     options: [
       'ML-DSA-44 — its 2,420 B signature makes it the slowest',
       'LMS H10/W4 — hash-based verification needs thousands of hash calls',
-      'RSA-3072 — about 25 M cycles in software, roughly 211 ms at 120 MHz',
+      'RSA-3072 — about 4.6 M cycles in software, roughly 38 ms at 120 MHz',
     ],
     answer: 2,
-    why: 'Verify time is cycles divided by clock. On a Cortex-M4, software RSA-3072 verify costs about 25 M cycles (Oryx STM32G4: 149 ms at 170 MHz), against ~1.42 M for ML-DSA-44 (pqm4) and ~2.66 M for LMS H10/W4 (ePrint 2020/470). Signature size mostly affects flash read time, which is under 2 ms for every algorithm here.',
+    why: 'Verify time is cycles divided by clock. On a Cortex-M4, software RSA-3072 verify costs about 4.6 M cycles (Oryx STM32F4: 25.3 ms at 180 MHz), against ~1.42 M for ML-DSA-44 (pqm4) and ~2.66 M for LMS H10/W4 (ePrint 2020/470). Signature size mostly affects flash read time, which is under 2 ms for every algorithm here.',
   },
   'automotive-pqc/sensor-data-integrity': {
     prompt:

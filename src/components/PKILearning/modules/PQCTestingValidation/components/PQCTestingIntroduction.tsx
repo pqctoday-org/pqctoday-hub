@@ -102,9 +102,8 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <p>
           Classical crypto testing assumed algorithms were computationally secure if implemented
-          correctly. PQC testing adds a third dimension:{' '}
-          <em>are implementations physically secure</em> against side-channel attacks on the new
-          mathematical structures?
+          correctly. PQC testing also asks: <em>are implementations physically secure</em> against
+          side-channel attacks on the new mathematical structures?
         </p>
 
         <div className="p-4 rounded-lg bg-muted border border-border mt-2">
@@ -201,7 +200,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
               </li>
               <li className="flex gap-2">
                 <AlertTriangle size={12} className="text-status-warning mt-0.5 shrink-0" />
-                <span>May miss ephemeral or inbound-only services</span>
+                <span>May miss short-lived services and clients that only connect outward</span>
               </li>
             </ul>
             <p className="text-xs text-muted-foreground">Tools: pqcscan, SSLyze, CryptoLyzer</p>
@@ -314,9 +313,9 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             <p className="text-xs mt-2">
               In an enterprise proxy chain (NGFW → SGW → DLP) where all three terminate TLS, one
               connection becomes four TLS legs, so it pays the PQC handshake cost{' '}
-              <strong>four times</strong>. Where VIAVI&apos;s white paper Testing, Measuring and
-              Managing PQC Migration reports a sharp drop in connection rate on a clean path,
-              enterprises with inspection chains should expect a much larger one (our estimate).
+              <strong>four times</strong>. VIAVI&apos;s white paper Testing, Measuring and Managing
+              PQC Migration reports a sharp drop in connection rate on a clean path. With an
+              inspection chain, expect a much larger drop (our estimate).
             </p>
           </div>
 
@@ -512,9 +511,9 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <p className="mt-3">
           The NTT (Number Theoretic Transform) is the core of lattice operations. Unmasked
-          implementations consistently leak at this stage. First-order masking mitigates
-          single-trace attacks but higher-order leakage can persist — requiring additional analysis
-          rounds.
+          implementations consistently leak at this stage. First-order masking counters first-order
+          power analysis, but single-trace and higher-order attacks can still work, so further
+          analysis is needed.
         </p>
 
         <p className="text-xs text-muted-foreground mt-2">
@@ -670,10 +669,10 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
         sectionId="capacity-verification"
       >
         <p>
-          PQC is not free at scale. Larger keys and signatures, plus heavier key generation, change
-          the load profile of every endpoint that terminates a handshake. Before a wave cutover,
-          size the infrastructure: model the <strong>per-handshake cost increase</strong> against
-          peak connections-per-second, not just average load.
+          PQC is not free at scale. Larger keys, ciphertexts and signatures change the load profile
+          of every endpoint that terminates a handshake. Before a wave cutover, size the
+          infrastructure: model the <strong>per-handshake cost increase</strong> against peak
+          connections-per-second, not just average load.
         </p>
 
         <div className="overflow-x-auto mt-2">
@@ -709,7 +708,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
                 {
                   dim: 'Session memory / state',
                   base: 'Small per-session keys',
-                  pqc: 'Larger KEM secrets & buffers — multiply by concurrent sessions',
+                  pqc: 'Larger public keys, ciphertexts & buffers — multiply by concurrent sessions',
                 },
                 {
                   dim: 'HSM throughput',
@@ -729,12 +728,13 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <div className="p-4 rounded-lg bg-status-success/10 border border-status-success/30 mt-3">
           <p className="font-semibold text-status-success text-sm mb-1 flex items-center gap-2">
-            <CheckCircle size={16} />A successful PQC handshake states a fact
+            <CheckCircle size={16} />
+            What a successful PQC handshake shows
           </p>
           <p className="text-xs">
-            A completed hybrid or pure-PQC handshake is positive proof: both endpoints negotiated,
-            exchanged, and verified post-quantum material end to end. It is the cheapest, most
-            trustworthy verification signal you have — far stronger than a config flag or an
+            A completed hybrid or pure-PQC handshake shows that this connection used a post-quantum
+            key exchange between these two endpoints. It says nothing about the certificate, or
+            about later hops behind a proxy. It is still stronger evidence than a config flag or an
             inventory record. Instrument your edge to{' '}
             <strong>count negotiated PQC handshakes</strong> as a live migration KPI: the curve
             climbing toward the 100% target is your real cutover evidence, and a stalled curve

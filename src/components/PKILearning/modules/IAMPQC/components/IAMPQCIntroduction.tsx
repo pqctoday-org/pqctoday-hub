@@ -52,7 +52,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
           <strong>
             <InlineTooltip term="Shor's Algorithm">Shor&rsquo;s Algorithm</InlineTooltip>
           </strong>{' '}
-          can break the RSA and ECDSA signatures that protect every identity assertion in your
+          could break the RSA and ECDSA signatures that protect most identity assertions in your
           enterprise.
         </p>
 
@@ -61,7 +61,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             Harvest Now, Decrypt Later (HNDL) Threat to IAM
           </div>
           <p className="text-xs text-muted-foreground">
-            Adversaries are recording encrypted network traffic today. When a Cryptographically
+            Adversaries can record encrypted network traffic today. When a Cryptographically
             Relevant Quantum Computer (CRQC) becomes available, they can decrypt captured Kerberos
             PKINIT exchanges and the TLS sessions that carry identity traffic. Signed tokens (JWT,
             SAML, OIDC) are signed, not encrypted: breaking a signing key later reveals nothing that
@@ -367,7 +367,8 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
               },
               {
                 item: 'FIPS 204 (ML-DSA) compliance',
-                detail: 'Only NIST-standardized algorithms qualify for regulated environments',
+                detail:
+                  'US federal systems need NIST-approved algorithms; check the rules that apply to you',
               },
               {
                 item: 'JWK Set (JWKS) PQC key publishing',

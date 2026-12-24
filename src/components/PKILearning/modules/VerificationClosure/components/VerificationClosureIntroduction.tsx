@@ -105,7 +105,7 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
           it — the handshake negotiates ML-KEM, and the certificate and handshake signature use
           ML-DSA — not when a change ticket says so. A passive capture of TLS 1.3 shows the
           key-exchange group, but the certificate and signature are encrypted, so read those from
-          the client&apos;s own handshake log. The <strong>Active PQC Scanner</strong> (in the PQC
+          the client&apos;s own handshake log. The <strong>Active Scanner</strong> (in the PQC
           Testing module) simulates this kind of probe; collect real evidence with your own scanner
           or capture tool. <em>(Evidence-by-observed-behavior is practitioner guidance.)</em>
         </p>

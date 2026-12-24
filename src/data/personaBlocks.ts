@@ -847,7 +847,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/os-pqc': {
     developer:
-      'Audit the OS crypto components, then configure system-wide TLS policy on RHEL, Ubuntu and Windows, migrate SSH host keys to ML-DSA-65 with the sshd_config changes, and move RPM and DEB signing from RSA-4096 to ML-DSA-65.',
+      'Audit the OS crypto components, then configure system-wide TLS policy on RHEL, Ubuntu and Windows, plan post-quantum SSH host keys with the sshd_config changes, and move RPM and DEB signing from RSA-4096 to ML-DSA-65.',
     architect:
       'FIPS 140-3 module PQC inclusion and the hybrid FIPS design in Step 5 decide what the platform layer can offer applications; the audit in Step 1 is the inventory.',
     researcher:

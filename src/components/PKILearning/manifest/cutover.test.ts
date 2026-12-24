@@ -19,7 +19,7 @@ import {
   buildTaxonomy,
 } from './derive'
 import goldenMaps from './__golden__/legacyMaps.golden.json'
-import readerSections4229 from './__golden__/readerSections4229.json'
+import readerSections4229Frozen from './__golden__/readerSections4229.json'
 
 // The former VPN/IPsec & SSH lesson was split into vpn-pqc and ssh-pqc (20 December 2026). The old
 // id is left out of the snapshot and its two successors out of the live set; what the two lessons
@@ -40,7 +40,23 @@ function withoutSplit<T>(value: T): T {
     ) as T
   return value
 }
-const golden = withoutSplit(goldenMaps)
+
+/** The site moved to US spelling (24 December 2026). The snapshots stay frozen; only their labels are read this way. */
+function usLabels<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(usLabels) as T
+  if (typeof value === 'object' && value !== null)
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [
+        k,
+        k === 'label' && typeof v === 'string'
+          ? v.replace(/tandardisation/g, 'tandardization').replace(/behaviour/g, 'behavior')
+          : usLabels(v),
+      ])
+    ) as T
+  return value
+}
+const golden = usLabels(withoutSplit(goldenMaps))
+const readerSections4229 = usLabels(readerSections4229Frozen)
 
 /** Strip editable prose descriptions when comparing structural legacy contracts against the frozen golden. */
 function omitDescription<T extends { description?: string }>(entry: T): Omit<T, 'description'> {

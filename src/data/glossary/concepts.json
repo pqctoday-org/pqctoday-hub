@@ -597,7 +597,7 @@
     "id": "sbom",
     "term": "SBOM",
     "acronym": "SBOM",
-    "definition": "Software Bill of Materials, a formal record of the components in a software product and their supply-chain relationships. Increasingly required alongside CBOM for security compliance.",
+    "definition": "Software Bill of Materials, a formal record of the components in a software product and their supply-chain relationships. It does not by itself list the cryptography a product uses; a CBOM does that.",
     "relatedModule": "/learn/vendor-risk",
     "complexity": "intermediate",
     "category": "concept",
@@ -3191,7 +3191,7 @@
     "id": "vex",
     "term": "VEX",
     "acronym": "Vulnerability Exploitability eXchange",
-    "definition": "A machine-readable statement, typically paired with an SBOM, declaring whether a product is actually affected by a specific known vulnerability (CVE) — cutting down alert fatigue from CVEs that exist in a dependency but aren't reachable or exploitable in that product.",
+    "definition": "A machine-readable statement, typically paired with an SBOM, giving the supplier's assessment of whether a product is affected by a specific known vulnerability (CVE) — cutting down alert fatigue from CVEs that exist in a dependency but aren't reachable or exploitable in that product.",
     "relatedModule": "/learn/sbom",
     "complexity": "intermediate",
     "category": "concept"

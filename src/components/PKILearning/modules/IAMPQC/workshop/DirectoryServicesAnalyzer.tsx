@@ -44,7 +44,7 @@ const ATTACK_SCENARIOS: Record<
 > = {
   'active-directory': [
     {
-      title: 'PKINIT RSA Decryption Attack',
+      title: 'PKINIT Key Recovery Attack',
       description:
         "A CRQC recovers the PKINIT reply key from a recorded Kerberos exchange. PKINIT (RFC 4556) delivers that key either by Diffie-Hellman or by RSA encryption to the client public key; both can be broken by Shor's algorithm. The reply key decrypts one AS-REP, which carries that client's TGT session key. Expiry limits how long the attacker can act as that one client (10 hours by default in Active Directory, longer if the ticket is renewed). It does not protect recorded traffic: the same key opens the recorded ticket replies and the sessions keyed from them, at any later date. It does not reveal the KRBTGT key, so it does not by itself let the attacker forge tickets for other accounts or compromise the domain. A separate quantum attack reaches further: recovering the private key of a CA the domain trusts for smart card logon would let the attacker issue a certificate for any user. Stopping that needs post-quantum signatures in the CA and KDC certificates, not only new key delivery.",
       mitigation:
@@ -92,14 +92,14 @@ const ATTACK_SCENARIOS: Record<
     {
       title: 'Refresh Token Interception',
       description:
-        'Refresh tokens are bearer credentials whose lifetime and storage depend on the identity provider and client. For Microsoft Entra, defaults vary by client type; for example, refresh tokens last 24 hours for single-page applications and 90 days for other scenarios, and replacement tokens inherit the original expiration. Token theft or replay is an access-token security risk, not a consequence of decrypting a recorded TLS session; TLS key establishment is the HNDL exposure for the channel carrying tokens.',
+        'Refresh tokens are bearer credentials whose lifetime and storage depend on the identity provider and client. For Microsoft Entra, defaults vary by client type; refresh tokens last 24 hours for single-page applications and 90 days for most member users in other applications, while some federated and one-time-passcode sign-ins get 12 or 24 hours. Token theft or replay is a bearer-token risk, not a consequence of decrypting a recorded TLS session; TLS key establishment is the HNDL exposure for the channel carrying tokens.',
       mitigation:
         'Enable refresh token rotation and revocation. Use device-bound tokens with TPM attestation (Windows Hello for Business). Monitor for anomalous refresh token usage via Entra ID Sign-in logs.',
     },
     {
-      title: 'SAML Federation Assertion Replay',
+      title: 'SAML Federation Assertion Forgery',
       description:
-        'SAML 2.0 assertions signed with RSA-SHA256 can be replayed if the signature is quantum-forged. This would allow an attacker to authenticate as any user to all SAML federated relying parties.',
+        'A CRQC could recover the RSA key that signs SAML 2.0 assertions and forge new ones. This would allow an attacker to authenticate as any user to all SAML federated relying parties.',
       mitigation:
         'Set assertion validity windows to the shortest duration compatible with clock skew and application behavior; there is no universal five-minute requirement. Enforce audience, recipient, NotBefore/NotOnOrAfter, and request correlation/replay checks as applicable. Changing from SAML to OIDC does not by itself provide a PQC migration path; both depend on the signing algorithms and TLS used by the deployment.',
     },

@@ -106,7 +106,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'How picking a transport, authentication method, message signature, session KEM and message format changes the estimated handshake size, message overhead and bandwidth of an agent-to-agent protocol.',
       limits:
-        'The sizes use fixed ML-KEM and ML-DSA parameter sizes, but latency and bandwidth are model estimates, and the star ratings are a teaching rubric. No handshake or interoperability check runs, and a KEM category does not rate the whole protocol.',
+        'The estimate uses the standard ML-KEM and ML-DSA sizes, but latency and bandwidth are model estimates, and the star ratings are a teaching rubric. No handshake or interoperability check runs, and a KEM category does not rate the whole protocol.',
       withYourTools:
         'Capture a real handshake between two of your agents with a packet tool, read the certificate and key-share sizes, and compare them with the estimate for the same choices.',
     },

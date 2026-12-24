@@ -267,7 +267,7 @@ export const CUSTODY_DESIGN_PRESETS: readonly CustodyDesignPreset[] = [
       'incident-testing',
     ],
     architectureNotes:
-      'Strong operational stack that still surfaces targeted gaps on key destruction (DORA RTS Art. 7) and third-party/sub-custodian governance (DORA Arts. 28–30 / NYDFS Sept 2025).',
+      'A strong operational stack that still has gaps on key destruction (DORA RTS Art. 7) and third-party/sub-custodian governance (DORA Arts. 28–30 / NYDFS Sept 2025).',
   },
   {
     id: 'airgapped-cold-vault',
@@ -527,7 +527,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       licenceScope:
         'Dubai Emirate (excluding DIFC); Custody VASPs must follow Custody, Technology & Company Rulebooks',
       effectiveVersion:
-        'VARA Custody Services, Technology & Information, and Company Rulebooks (Version 2, May 2025)',
+        'VARA Custody Services, Technology & Information, and Company Rulebooks (19 May 2025, effective 19 June 2025)',
       exemptionsAndLimits:
         'Direct text check confirms zero occurrences of FIPS 140 or Common Criteria in Custody and Technology Rulebooks; insurance rules sit in the Company Rulebook (Part VI.D), not the Custody Rulebook.',
       bindingForceSummary:
@@ -780,9 +780,9 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'incident-testing': {
         claimId: 'DA-18.6',
-        citation: 'MAS TRM Guidelines',
-        bindingVerb: 'should / guidance',
-        text: 'Expects periodic vulnerability assessments, penetration testing, and timely incident notification.',
+        citation: 'MAS Notice PSN05, paragraph 7; MAS TRM Guidelines',
+        bindingVerb: 'shall / binding (PSN05); should / guidance (TRM)',
+        text: 'PSN05: notify MAS as soon as possible, and no later than 1 hour after discovering a relevant incident. TRM: expects periodic vulnerability assessments and penetration testing.',
       },
     },
   },
@@ -879,13 +879,13 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
     gates: {
       entityType: 'Swiss custodians & banks holding crypto-based assets (DLT Act amendments)',
       licenceScope:
-        'DEBA (SR 281.1) Art. 242a; Banking Act (SR 952.0) Art. 16(1bis) & Art. 37d; FINMA Guidance 08/2023 (staking only)',
+        'DEBA (SR 281.1) Art. 242a; Banking Act (SR 952.0) Art. 16(1bis) & Art. 37d; FINMA Guidance 01/2026 (custody) and 08/2023 (staking)',
       effectiveVersion:
-        'DEBA status 1 Jan 2026; Banking Act status 1 Oct 2026; FINMA Guidance 08/2023 (20 Dec 2023)',
+        'DEBA status 1 Jan 2026; Banking Act status 1 Oct 2026; FINMA Guidance 01/2026 (12 Jan 2026) and 08/2023 (20 Dec 2023)',
       exemptionsAndLimits:
-        'FINMA Guidance 08/2023 is scoped specifically to staking — not general custody key management. DEBA Art. 242a focuses on insolvency segregation conditions.',
+        'FINMA Guidance 01/2026 covers custody, including bankruptcy protection and custody abroad; Guidance 08/2023 covers staking. DEBA Art. 242a focuses on insolvency segregation conditions.',
       bindingForceSummary:
-        'DEBA & BankG are binding federal statutes; FINMA Guidance 08/2023 is staking-scoped supervisory guidance.',
+        'DEBA & BankG are binding federal statutes; FINMA Guidance 01/2026 (custody) and 08/2023 (staking) are supervisory guidance.',
     },
     cells: {
       'key-gen-storage': {
@@ -936,9 +936,9 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'third-party-ict': {
         claimId: 'DA-18.11c',
-        citation: 'FINMA Guidance 08/2023 (Staking only)',
+        citation: 'FINMA Guidance 01/2026, section 3.2',
         bindingVerb: 'should / guidance',
-        text: 'Scoped strictly to staking: addresses validator operational risk, custody chain, and risk disclosures for staked assets (not general custody outsourcing).',
+        text: 'Custody may be delegated to a third party that has equivalent prudential supervision and equivalent bankruptcy protection; for assets held abroad, FINMA expects supervision equivalent to that in Switzerland. Guidance 08/2023 adds points on staking.',
       },
       'audit-logging-ceremonies': {
         claimId: 'DA-18.11b',
@@ -949,7 +949,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       'incident-testing': {
         notStated: true,
         bindingVerb: 'not stated',
-        text: 'Not stated in DEBA Art. 242a, BankG Art. 16(1bis), or FINMA Guidance 08/2023.',
+        text: 'Not stated in DEBA Art. 242a, BankG Art. 16(1bis), or FINMA Guidance 01/2026 and 08/2023.',
       },
     },
   },

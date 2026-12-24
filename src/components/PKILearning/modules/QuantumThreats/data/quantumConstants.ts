@@ -144,7 +144,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 6681,
     status: 'safe',
     notes:
-      'Idealized Grover query bound of 128 bits. NIST uses AES-256 key search as its Category 5 reference, and NSA CNSA 2.0 asks national security systems to use 256-bit AES keys. The bound is a query count, not a proof that no better attack exists.',
+      'Idealized Grover query bound of 128 bits. NIST uses AES-256 key search as its Category 5 reference, and NSA CNSA 2.0 asks national security systems to use 256-bit AES keys. The margin is smaller on paper, but AES-256 is not broken. The bound is a query count, not a proof that no better attack exists.',
   },
   // Hash functions (weakened by Grover's for preimage, BHT for collision)
   {
@@ -157,7 +157,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: null,
     status: 'safe',
     notes:
-      'Collision resistance: 128-bit classical → ~85-bit quantum (BHT algorithm). Preimage: 256 → 128-bit.',
+      'Collision resistance: 128-bit classical → ~85-bit quantum (BHT algorithm). Preimage: 256 → 128-bit. The margin is smaller on paper, but SHA-256 is not broken.',
   },
   {
     name: 'SHA-384',

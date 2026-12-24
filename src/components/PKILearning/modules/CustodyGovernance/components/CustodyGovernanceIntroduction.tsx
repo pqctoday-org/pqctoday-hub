@@ -115,10 +115,10 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             This module teaches how to evaluate a digital-asset custody architecture, read primary
             regulatory texts with their applicability gates, and interpret custody insurance, audit
             reports, and proof-of-reserves statements. Every regulatory and insurance cell below
-            either cites an admitted Library document with its edition/as-of date or explicitly
-            states <strong>&ldquo;not stated&rdquo;</strong>. The auditor tests are examples from
-            this lesson&rsquo;s own analysis, not text quoted from an assurance standard. Completing
-            this module does not certify a deployed system or constitute legal advice.
+            either cites a document in the Library, with its edition or date, or explicitly states{' '}
+            <strong>&ldquo;not stated&rdquo;</strong>. The auditor tests are examples from this
+            lesson&rsquo;s own analysis, not text quoted from an assurance standard. Completing this
+            module does not certify a deployed system or constitute legal advice.
           </p>
           <p className="text-xs">
             <strong>Related Hub resources:</strong> See the{' '}
@@ -322,7 +322,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               <div className="flex items-center gap-2">
                 <AlertTriangle size={16} className="text-status-warning" aria-hidden="true" />
                 <h3 className="type-block-title">
-                  Instrument-Type Gate: US Federal Accounting &amp; Permissibility Context Band
+                  US federal context: accounting and permission rules, not custody controls
                 </h3>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -346,12 +346,9 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
           {/* Algorithm-neutral vs architecture-neutral negative verdict + PQ link */}
           <ReaderSubsection
             subsectionId="algorithm-neutral"
-            title="Algorithm-neutral vs architecture-neutral across held texts"
+            title="Algorithm-neutral and architecture-neutral rules"
           >
-            <AnalysisLine
-              id="DA-18.14"
-              title="Algorithm-neutral vs architecture-neutral across held texts"
-            />
+            <AnalysisLine id="DA-18.14" title="Algorithm-neutral and architecture-neutral rules" />
           </ReaderSubsection>
 
           <ReaderSubsection subsectionId="quantum-supervisory-roadmaps">

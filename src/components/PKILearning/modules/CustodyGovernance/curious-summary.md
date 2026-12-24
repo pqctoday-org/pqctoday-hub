@@ -10,7 +10,7 @@ Governance teams often face bold vendor claims ("policy enforced in hardware", "
 
 ## What to remember from Custody Governance & Assurance
 
-Judge custody governance by three tests: (1) where transaction parsing, policy checks, and recovery authority actually sit under explicit Rule G1 assumptions; (2) which regulatory texts legally apply to your entity and licence — summarised with a citation or explicitly marked "not stated"; and (3) whether an audit or insurance policy actually covers the signing boundary rather than merely reporting on a narrow perimeter or capping financial loss after a breach.
+Judge custody governance by three tests: (1) where transaction parsing, policy checks, and recovery authority actually sit, and who can change them; (2) which regulatory texts legally apply to your entity and licence — summarised with a citation or explicitly marked "not stated"; and (3) whether an audit or insurance policy actually covers the signing boundary rather than merely reporting on a narrow perimeter or capping financial loss after a breach.
 
 ## How Custody Governance & Assurance is changing in practice
 

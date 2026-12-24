@@ -1,6 +1,6 @@
 ### AI Security & PQC: the core shift
 
-Every AI system relies on an immense data pipeline—from ingestion and storage to training and inference—secured by cryptography. When dealing with billion-parameter model weights and petabytes of training data, securing this intellectual property is paramount. We use TLS for data in transit, AES wrapped with RSA for storage, and ECDSA for signing models to ensure authenticity. Furthermore, as AI agents become autonomous, they require their own machine identities to transact securely.
+Every AI system relies on an immense data pipeline—from ingestion and storage to training and inference—secured by cryptography. When dealing with billion-parameter model weights and petabytes of training data, securing this intellectual property is paramount. We use TLS for data in transit, AES for storage, with its keys wrapped by RSA, and ECDSA for signing models to ensure authenticity. Furthermore, as AI agents become autonomous, they require their own machine identities to transact securely.
 
 ### Why AI Security & PQC matters now
 

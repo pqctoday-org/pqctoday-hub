@@ -202,7 +202,8 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           5G-AKA (Authentication and Key Agreement) provides mutual authentication between the
           subscriber and the network. At its core is the MILENAGE algorithm, which uses AES-128 to
           compute five cryptographic functions from the subscriber key (K) and a random challenge
-          (RAND):
+          (RAND). The message authentication code (f1) also takes a sequence number (SQN) and a
+          management field (AMF):
         </p>
         <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">

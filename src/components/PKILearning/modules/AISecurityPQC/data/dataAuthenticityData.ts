@@ -31,7 +31,7 @@ export const VERIFICATION_LAYERS: VerificationLayerProfile[] = [
     description:
       'Generates fingerprints based on content perception (visual/semantic features) rather than exact bytes. Robust to minor modifications (resizing, compression) while detecting substantive changes. Used for near-duplicate detection in training datasets.',
     cryptoInvolved:
-      'Non-cryptographic hashing (pHash, dHash, SSIM). Can combine with HMAC for authentication.',
+      'Non-cryptographic hashing (pHash, dHash). Can combine with HMAC for authentication.',
     pqcRelevance:
       'Perceptual hashes themselves are not quantum-vulnerable, but HMAC-authenticated hash databases use symmetric keys that benefit from PQC key wrapping.',
     accuracy:
@@ -43,7 +43,7 @@ export const VERIFICATION_LAYERS: VerificationLayerProfile[] = [
     id: 'watermark-detection',
     name: 'AI Watermark Detection',
     description:
-      'Identifies invisible watermarks embedded by AI generators (e.g., SynthID, C2PA AI markers, statistical watermarks in LLM outputs). Detects whether content was AI-generated to prevent synthetic data from contaminating training sets.',
+      'Identifies invisible watermarks embedded by AI generators (e.g., SynthID, statistical watermarks in LLM outputs). Detects whether content was AI-generated to prevent synthetic data from contaminating training sets.',
     cryptoInvolved:
       'Watermark embedding uses keyed PRNGs, detection uses statistical hypothesis testing. Key management via KMS.',
     pqcRelevance:
@@ -284,7 +284,7 @@ export const DATASET_SCENARIOS: DatasetScenarioProfile[] = [
     id: 'federated',
     name: 'Federated Learning Dataset',
     description:
-      'Data remains distributed across participants — only encrypted gradients are shared. Each participant must verify local data quality, and gradient integrity must be cryptographically guaranteed.',
+      'Data remains distributed across participants — only model updates (gradients) are shared, not the raw data. Each participant must verify local data quality, and gradient integrity must be cryptographically guaranteed.',
     typicalSyntheticPercent: 15,
     riskLevel: 'medium',
     recommendedVerification: ['provenance-chain', 'statistical-detection'],

@@ -66,17 +66,19 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
     category: 'Cloud IAM',
     catalogName: 'Okta Workforce Identity',
     tokenSigning:
-      'Our product catalogue records no post-quantum token signing for Okta Workforce Identity; we found no published Okta date or pilot.',
+      'Not available yet. Okta’s December 2026 roadmap plans ML-DSA token signing for the Okta Platform in the second half of 2027.',
     mfaPqc:
-      'TOTP/HOTP use HMAC, a symmetric construction; we found no published Okta date for post-quantum FIDO2/WebAuthn attestation.',
-    apiSecurity: 'We found no published Okta date for hybrid ML-KEM on its API endpoints.',
-    roadmapYear: null,
+      'TOTP/HOTP use HMAC, a symmetric construction. Okta’s roadmap plans ML-DSA passkeys in Q2 2027.',
+    apiSecurity:
+      'Okta’s roadmap plans hybrid key exchange (X25519MLKEM768) on TLS connections in Q2 2027.',
+    roadmapYear: 2027,
     certifications: [
       'FIPS 140-2 (on the CMVP Historical List since September 2026)',
       'SOC 2 Type II',
       'ISO 27001',
     ],
-    notes: 'Our product catalogue records no post-quantum support for Okta Workforce Identity.',
+    notes:
+      'Our product catalog records no post-quantum support for Okta Workforce Identity yet. The dates come from Okta’s roadmap of 16 December 2026 and are plans, not commitments.',
   },
   {
     id: 'microsoft-entra',
@@ -140,7 +142,7 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
     category: 'Identity Governance',
     catalogName: 'SailPoint Identity Security Cloud',
     tokenSigning:
-      'IGA workflow tokens — token signing via cloud IdP delegation; we found no published SailPoint PQC date.',
+      'The connected identity provider signs the tokens; we found no published SailPoint PQC date.',
     mfaPqc:
       'Delegated to integrated IdP (Okta/Entra); SailPoint-native MFA uses TOTP, an HMAC-based symmetric construction',
     apiSecurity: 'REST API TLS — vendor-managed infrastructure upgrade; no direct PQC timeline',
@@ -200,7 +202,7 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
     mfaPqc:
       'TOTP uses HMAC, a symmetric construction; we found no published Keycloak statement of post-quantum FIDO2/WebAuthn authenticator support.',
     apiSecurity:
-      "Undertow (WildFly) TLS — hybrid ML-KEM via the JDK's own TLS stack (JDK 27, Oracle JDK 25.0.5) or the BouncyCastle JSSE extension",
+      "Keycloak (Quarkus) TLS — hybrid ML-KEM via the JDK's own TLS stack (JDK 27, Oracle JDK 25.0.5) or the BouncyCastle JSSE extension",
     roadmapYear: null,
     certifications: [
       'Common Criteria (RHSSO)',

@@ -40,7 +40,7 @@ export const CERT_QUANTUM_EXERCISES: CertExercise[] = [
     workshopStepLabel: 'Step 4: Certification Evidence Scope',
     decisionChecklist: [
       'US federal civilian scope: governed by FIPS 140-3 (CMVP) plus ACVP and ESV, with EO 14412 / OMB M-26-15 setting 2030 key-establishment and 2031 signature dates for agency HVAs/high-impact systems (and NIST IR 8547 setting 2030 deprecation / post-2035 disallowance).',
-      'European QTSP / eIDAS scope: governed by EUCC (CIR (EU) 2024/482) and eIDAS QSCD Protection Profiles (e.g., EN 419 221-5) with EUCC ACM v3 recommending PQC parameter sets (ML-KEM and ML-DSA in hybrid with a classical mechanism); a FIPS 140-3 certificate does not substitute for an EUCC certificate or QSCD conformity assessment.',
+      'European QTSP / eIDAS scope: signature creation devices are certified under eIDAS by bodies that Member States designate, against Protection Profiles (e.g., EN 419 221-5). EUCC (CIR (EU) 2024/482) is a voluntary Common Criteria scheme unless a law requires it, with EUCC ACM v3 recommending PQC parameter sets (ML-KEM and ML-DSA in hybrid with a classical mechanism); a FIPS 140-3 certificate does not substitute for an EUCC certificate or QSCD conformity assessment.',
       'Payment network scope: device approval is governed by PCI PTS HSM v5.0 (check its requirements document for any PQC obligation), while operational cryptographic inventory and key-management controls fall under PCI DSS v4.0.1, PIN Security v3.1, P2PE, and KMO v1.0 — keep device approval and operational assessment evidence strictly separated.',
     ],
   },

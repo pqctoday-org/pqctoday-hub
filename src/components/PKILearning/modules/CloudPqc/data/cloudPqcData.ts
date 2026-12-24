@@ -147,7 +147,7 @@ export const CLOUD_WORKLOAD_SURFACES: CloudWorkloadSurface[] = [
     hndlUrgency: 'high',
     customerActions: [
       'Distinguish the archiving service from the protected long-lived records it stores.',
-      'Verify AES-256 encryption at rest, configure upload and download clients to use hybrid PQ TLS, and confirm the negotiated group to limit HNDL capture in transit.',
+      'Verify AES-256 encryption at rest, configure upload and download clients to use hybrid PQ TLS, and confirm the negotiated group, so that traffic recorded today cannot be decrypted later.',
       'Symmetric AES-256 KMS keys need no PQC re-wrapping; review any RSA or ECC wrapping step.',
     ],
     providerResponsibility:
@@ -232,11 +232,11 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     summary:
       'AWS KMS offers FIPS 204 ML-DSA signing keys (ML_DSA_44, ML_DSA_65, ML_DSA_87) backed by FIPS 140-3 Level 3 validated HSMs.',
     regionalOrTierCaveat:
-      'Key policy must constrain kms:KeySpec and kms:KeyUsage (SIGN_VERIFY) on CreateKey; no key policy condition can require post-quantum TLS.',
+      'Use an IAM policy to limit kms:KeySpec and kms:KeyUsage (SIGN_VERIFY) on CreateKey; no key policy condition can require post-quantum TLS.',
     verificationCommand:
       'aws kms describe-key --key-id <key-arn> --query "KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage,Origin:Origin}"',
     evidenceToCollect:
-      'DescribeKey output confirming ML_DSA_* KeySpec and IAM/key-policy review confirming classical CreateKey paths are restricted.',
+      'DescribeKey output confirming ML_DSA_* KeySpec and an IAM policy review confirming classical CreateKey paths are restricted.',
   },
   {
     id: 'aws-kms-mlkem',
@@ -268,7 +268,7 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     summary:
       'AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072, or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys.',
     regionalOrTierCaveat:
-      'Even when the ImportKeyMaterial API call rides hybrid PQ TLS, the wrapping layer itself remains classical RSA.',
+      'Even when the ImportKeyMaterial API call uses hybrid PQ TLS, the wrapping layer itself remains classical RSA.',
     verificationCommand:
       'aws kms get-parameters-for-import --key-id <key-id> --wrapping-algorithm RSA_AES_KEY_WRAP_SHA_256 --wrapping-key-spec RSA_4096',
     evidenceToCollect:
@@ -415,7 +415,7 @@ export const CUTOVER_FAILURE_MODES: CutoverFailureMode[] = [
     sampleTelemetry:
       'SYN -> SYN-ACK -> ClientHello (1,682 B, 2 TCP segments) -> TCP RST from inline inspection appliance (timeout 3000ms).',
     mitigation:
-      'Run canary probes from representative client/partner networks, update inline WAF/proxy firmware to RFC 9846/10024 multi-segment ClientHello parsing, and keep X25519 fallback enabled during staged rollout.',
+      'Run canary probes from representative client/partner networks, update inline WAF/proxy firmware so it can read a ClientHello split across TCP segments, and keep X25519 fallback enabled during staged rollout.',
     rollbackTrigger:
       'Handshake failure rate increases >0.5% on canary VIP or partner synthetic probe fails 3 consecutive cycles.',
     productionCheck:
@@ -450,7 +450,7 @@ export const CUTOVER_FAILURE_MODES: CutoverFailureMode[] = [
     sampleTelemetry:
       'AWS CloudTrail GetParametersForImport: tlsDetails.keyExchange=X25519MLKEM768, requestParameters.wrappingAlgorithm=RSA_AES_KEY_WRAP_SHA_256.',
     mitigation:
-      'Document the exact transport vs. wrapping boundary: hybrid PQ TLS protects the API call in transit, while the RSA wrap remains classical. Evaluate cloud-native KMS key generation vs. BYOK risk trade-offs and track provider HPKE/ML-KEM import updates.',
+      'Write down what each layer protects: hybrid PQ TLS protects the API call in transit, while the RSA wrap remains classical. Evaluate cloud-native KMS key generation vs. BYOK risk trade-offs and track provider HPKE/ML-KEM import updates.',
     rollbackTrigger:
       'Compliance audit flags undocumented classical wrapping in a regulated BYOK workflow.',
     productionCheck:

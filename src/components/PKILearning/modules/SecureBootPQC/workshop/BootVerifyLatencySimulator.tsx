@@ -192,8 +192,9 @@ export const BootVerifyLatencySimulator: React.FC = () => {
               costs only a couple of milliseconds of flash reading (this module&apos;s planning
               assumption, not a measurement). In this module&apos;s model, verify time is what
               dominates — ML-DSA-44 (~1.4 M cycles) and LMS (~2.7 M) stay within a few times ECDSA
-              P-256 (~1 M), while RSA-3072 verify in software is roughly 25 M cycles and is by far
-              the slowest of the four.
+              P-256 (~1 M), and RSA-3072 verify in software (~4.6 M) is the slowest of the four.
+              Results depend on the library: an older build of the same RSA code took about 25 M
+              cycles.
             </p>
           </div>
         </div>

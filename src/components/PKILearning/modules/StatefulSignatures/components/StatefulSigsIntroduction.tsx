@@ -418,8 +418,8 @@ const Step2LmsXmss: React.FC = () => (
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">Signature Size</td>
-                    <td className="py-2 pr-4">Slightly larger</td>
-                    <td className="py-2">Slightly smaller at same tree height</td>
+                    <td className="py-2 pr-4">Depends on W</td>
+                    <td className="py-2">Close to LMS with W=4; larger than LMS with W=8</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">

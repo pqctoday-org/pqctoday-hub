@@ -125,7 +125,7 @@ export const PRIVACY_TECH_PROFILES: PrivacyTechProfile[] = [
     id: 'fhe',
     name: 'Fully Homomorphic Encryption (FHE)',
     description:
-      'Perform computations directly on encrypted data without decryption. Lattice-based FHE schemes (BGV, BFV, CKKS) with suitably chosen parameters are believed to resist quantum attacks because they rely on the hardness of lattice problems (FIPS 203 says this of ML-KEM).',
+      'Perform computations directly on encrypted data without decryption. Lattice-based FHE schemes (BGV, BFV, CKKS) with suitably chosen parameters are believed to resist quantum attacks because they rely on the hardness of lattice problems.',
     performanceOverhead: '1,000–10,000x slowdown vs plaintext computation',
     pqcRelevance:
       'Common libraries use ring learning-with-errors schemes, and the Homomorphic Encryption Standard gives separate parameter tables for classical and quantum attack-cost estimates. Quantum resistance therefore depends on the scheme and the parameters chosen, and is an estimate rather than a proof. Channels and key management still need their own protection.',
@@ -174,7 +174,7 @@ export const PRIVACY_TECH_PROFILES: PrivacyTechProfile[] = [
     id: 'federated-learning',
     name: 'Federated Learning (FL)',
     description:
-      'Train ML models across decentralized data sources without centralizing raw data. Each participant trains locally and shares only encrypted model updates (gradients), which are aggregated centrally.',
+      'Train ML models across decentralized data sources without centralizing raw data. Each participant trains locally and shares only model updates (gradients), which are aggregated centrally. Updates can leak training data, so they need added protection.',
     performanceOverhead: '2–5x training time due to communication rounds and aggregation',
     pqcRelevance:
       'Shared gradients can leak training data, so deployments add protection such as secure aggregation, homomorphic encryption or differential privacy. Channels that use ECDH or ECDSA need ML-KEM or ML-DSA. Whether the channels and key agreement inside those protections are quantum-vulnerable has to be checked for each deployment.',

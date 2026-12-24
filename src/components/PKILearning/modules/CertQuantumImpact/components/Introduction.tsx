@@ -97,7 +97,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Certification takes a long lead time from lab engagement to active listing. Because
+            Certification takes a long time, from hiring a test lab to an active listing. Because
             multiple scheme and regulatory clocks are now active simultaneously, engineering teams
             that wait until a customer mandate arrives will miss the submission window:
           </p>
@@ -105,8 +105,8 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             <p className="text-sm text-foreground/90">
               PQC Today summary: FIPS 140-2 certificates moved to the CMVP Historical List in
               September 2026, NIST finalized SP 800-90C in September 2025 and NIST IR 8547 in
-              October 2026, and scoped NSS and federal civilian mandates now set concrete
-              2027&ndash;2031 gates.
+              October 2026, and rules for National Security Systems and federal civilian agencies
+              set deadlines from 2027 to 2031.
             </p>
             <p className="text-xs text-muted-foreground mt-2">
               Sources: NIST CMVP FIPS 140-2 to 140-3 Transition Timeline; NIST IR 8547 (final,

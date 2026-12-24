@@ -58,9 +58,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           <p>
-            <InlineTooltip term="V2X Communication">V2X</InlineTooltip> communication defined by
-            IEEE 1609.2 adds an external attack surface: vehicles broadcast Basic Safety Messages
-            (BSMs) 10 times per second, each signed with ECDSA P-256. A future{' '}
+            <InlineTooltip term="V2X Communication">V2X</InlineTooltip> messages, secured with IEEE
+            1609.2, add an external attack surface: vehicles broadcast Basic Safety Messages (BSMs)
+            10 times per second, each signed with ECDSA P-256. A future{' '}
             <InlineTooltip term="CRQC">CRQC</InlineTooltip> could forge BSMs to cause phantom
             braking or mask real obstacles &mdash; a direct safety-of-life threat. Transitioning V2X
             to PQC signatures is complicated by the size of PQC signatures (2,420 B for ML-DSA-44)
@@ -123,7 +123,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span>Bandwidth</span>
-                  <span className="text-foreground font-medium">1 Mbps vs 1 Gbps</span>
+                  <span className="text-foreground font-medium">
+                    1 to 5 Mbps (CAN) vs 1 Gbps (Ethernet)
+                  </span>
                 </div>
               </div>
             </div>
@@ -132,8 +134,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           <p>
             In-vehicle bus protocols create hard constraints:{' '}
             <InlineTooltip term="CAN Bus">CAN 2.0</InlineTooltip> frames are limited to 8 B of
-            payload &mdash; impossibly small for any PQC signature. CAN FD extends this to 64 B,
-            still insufficient for <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (3,309 B at
+            payload &mdash; far too small for any PQC signature. CAN FD extends this to 64 B, still
+            insufficient for <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (3,309 B at
             security level 3). Both would need the signature split across several frames by a
             transport or application protocol. That is why these buses use short message
             authentication codes (MACs, checks made with a shared secret key). AUTOSAR SecOC, the
@@ -614,7 +616,10 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="glass-panel p-4">
               <h3 className="type-block-title mb-2">2. Road Life</h3>
               <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside">
-                <li>Real-time V2X BSM signing (10 signatures/sec, PQC latency-critical)</li>
+                <li>
+                  Real-time V2X BSM signing (10 signatures/sec, so post-quantum signing speed
+                  matters)
+                </li>
                 <li>
                   <InlineTooltip term="OTA Updates">OTA</InlineTooltip> firmware verification via
                   Gateway HSM
@@ -1214,11 +1219,11 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 without changing the API the application calls. That is provider abstraction, not a
                 transparent PQC migration: the provider must support the algorithm, and keys,
                 certificates and message formats must be agreed with every peer and tested. The
-                R23-11 text names no post-quantum algorithm; it has a generic key-encapsulation
-                interface whose naming example is RSA-based (KEM/RSA-2048).
+                R25-11 release lists ML-KEM, ML-DSA and SLH-DSA in its algorithm naming; R23-11
+                named no post-quantum algorithm.
               </p>
               <p className="type-small text-status-success font-medium mt-2">
-                Pluggable providers; no PQC algorithm named in R23-11
+                Pluggable providers; PQC algorithms named from R25-11
               </p>
             </div>
           </div>
@@ -1296,8 +1301,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="space-y-1.5">
               <h3 className="type-block-title">In-Vehicle Networks</h3>
               <ul className="space-y-1 list-disc list-inside">
-                <li>ISO 11898-1:2015 / -2:2016 &mdash; CAN &amp; CAN FD</li>
-                <li>ISO 11898-1:2024 &mdash; CAN XL (up to 2,048 B)</li>
+                <li>ISO 11898-1:2024 &mdash; CAN, CAN FD and CAN XL (up to 2,048 B)</li>
                 <li>ISO 10681:2010 &mdash; FlexRay communication</li>
                 <li>IEEE 802.3 100BASE-T1/1000BASE-T1 &mdash; Automotive Ethernet</li>
                 <li>AUTOSAR SecOC &mdash; Secure Onboard Communication</li>

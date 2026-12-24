@@ -131,7 +131,7 @@ export const UEFI_KEY_TYPES: UEFIKeyTypeInfo[] = [
       'Contains forbidden image digests and certificate revocation entries. Certificate digest records can carry a revocation time. Keep the list current under the platform’s update policy.',
     currentAlgorithm: 'Image digests and certificate revocation records',
     typicalSize: 'Variable (grows over time)',
-    pqcAlgorithm: 'Preserve applicable revocation records',
+    pqcAlgorithm: 'Keep the revocation records that still apply',
     cnsaAlgorithm: 'SHA-384 or SHA-512 (CNSA 2.0 hash algorithms)',
 
     pqcSize: 'Depends on the record type and the number of entries',
@@ -317,8 +317,8 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
     name: 'Kernel Modules & Drivers',
     order: 4,
     description:
-      'Kernel modules (device drivers, security modules) must be signed to load on systems with Secure Boot enabled. On Linux, module signing uses the same key as kernel signing. On Windows 10 version 1607 and later, new kernel-mode drivers must be signed through Microsoft’s Dev Portal; older cross-signed drivers are still accepted in some cases.',
-    signingKey: 'Module Signing Key (same as kernel signing key)',
+      'Kernel modules (device drivers, security modules) must be signed to load on systems with Secure Boot enabled. On Linux, modules have their own signing key; by default the kernel build generates it. On Windows 10 version 1607 and later, new kernel-mode drivers must be signed through Microsoft’s Dev Portal; older cross-signed drivers are still accepted in some cases.',
+    signingKey: 'Module signing key (generated during the kernel build by default)',
     currentAlgorithm: 'RSA-2048 or RSA-4096',
     pqcStatus: 'Dependent on kernel signing migration; follows OS kernel timeline',
     forgeryUrgency: 'medium',

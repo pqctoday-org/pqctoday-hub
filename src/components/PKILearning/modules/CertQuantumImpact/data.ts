@@ -16,7 +16,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'fips-140-2-historical-cmvp-queue',
       title: 'FIPS 140-2 Historical List Transition & CMVP Queue Pressure',
       description:
-        'Active FIPS 140-2 certificates transitioned to the CMVP Historical List on 21 September 2026. Adding PQC algorithms to legacy modules requires FIPS 140-3 submissions through a congested Modules in Process (MIP) queue, making submission-route planning (Full Submission or Update) critical. The Update (UPDT) route is for security-relevant changes under 30%.',
+        'Active FIPS 140-2 certificates transitioned to the CMVP Historical List on 21 September 2026. Adding PQC algorithms to legacy modules requires FIPS 140-3 submissions through a congested Modules in Process (MIP) queue, so plan the submission route early. The Update (UPDT) route is for security-relevant changes under 30%.',
       severity: 'critical',
       timeframe: 'Active now (Sept 2026 sunset)',
       exampleScenario:
@@ -26,7 +26,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'acvp-aft-cast-pct',
       title: 'ACVP Seed-Driven AFT keyGen & CAST/PCT (IG 10.3.A)',
       description:
-        'PQC algorithm validation introduces deterministic seed-driven Algorithm Functional Tests (AFT) for keyGen alongside encapsulation/decapsulation and signing/verification vectors. Inside the module, FIPS 140-3 IG 10.3.A requires conditional Cryptographic Algorithm Self-Tests (CASTs, run before first operational use) and conditional Pairwise Consistency Tests (PCTs) for ML-KEM, ML-DSA, and SLH-DSA.',
+        'PQC algorithm validation adds key-generation tests (AFT) that start from a given seed, alongside encapsulation/decapsulation and signing/verification vectors. Inside the module, FIPS 140-3 IG 10.3.A requires conditional Cryptographic Algorithm Self-Tests (CASTs, run before first operational use) and conditional Pairwise Consistency Tests (PCTs) for ML-KEM, ML-DSA, and SLH-DSA.',
       severity: 'critical',
       timeframe: 'Immediate lab & firmware impact',
       exampleScenario:
@@ -36,7 +36,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'esv-entropy-validation',
       title: 'Entropy Source Validation (ESV / SP 800-90B / SP 800-90C)',
       description:
-        'FIPS 140-3 modules claiming entropy from a source inside their TOEPP (tested operational environment’s physical perimeter) need that source validated under NIST SP 800-90B through the CMVP Entropy Source Validation (ESV) program. NIST SP 800-90C (final, September 2025) covers random bit generator (RBG) constructions; CMVP does not require evidence of 90C compliance until 20 May 2028, after which new submissions reference an RBG certificate. PQC key generation (especially ML-KEM and ML-DSA seed material) depends on full-entropy seeding and documented health tests.',
+        'FIPS 140-3 modules claiming entropy from a source inside their TOEPP (tested operational environment’s physical perimeter) need that source validated under NIST SP 800-90B through the CMVP Entropy Source Validation (ESV) program. NIST SP 800-90C (final, September 2025) covers random bit generator (RBG) constructions; CMVP does not require evidence of 90C compliance until 20 May 2028, after which new submissions reference an RBG certificate. PQC key generation (especially ML-KEM and ML-DSA seed material) needs an approved random bit generator with enough security strength for the parameter set.',
       severity: 'high',
       timeframe: 'ESV now where entropy is in the TOEPP; 90C from 20 May 2028',
       exampleScenario:

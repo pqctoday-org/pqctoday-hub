@@ -379,9 +379,28 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             ML-DSA, so it waits for specification and firmware support. Some vendors already
             dual-sign their own firmware updates (Dell states classical plus LMS). This
             dual-signature approach requires careful UEFI variable budget planning — the combined
-            overhead is approximately 3,565 B (3,309 B ML-DSA-65 + 256 B RSA-2048 ≈ 3,565 B) per
-            signed component; with an RSA-4096 second signature it is about 3,821 B (3,309 B + 512
-            B).
+            overhead is 3,565 B (3,309 B ML-DSA-65 + 256 B RSA-2048) per signed component; with an
+            RSA-4096 second signature it is about 3,821 B (3,309 B + 512 B).
+          </p>
+        </div>
+
+        <div className="p-4 space-y-2">
+          <h3 className="type-block-title">What Microsoft plans for Windows</h3>
+          <p className="text-xs text-muted-foreground">
+            ML-DSA-65 is this lesson&apos;s example, not the Windows choice. Microsoft&apos;s{' '}
+            <a
+              href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/pqc-uefi-secure-boot-requirements-windows-devices?view=windows-11"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
+              guidance for device makers
+            </a>{' '}
+            (updated 10 December 2026) says systems must plan to support the composite signature
+            MLDSA87-ECDSA-P384-SHA512, and that ML-DSA on its own is not a substitute. It asks for
+            at least 256 KB of UEFI variable storage and a maximum variable size of at least 128 KB.
+            Microsoft plans to add the capability in its 2027 Windows feature update, off by
+            default, and targets the 2028 release to make it the default on qualifying new devices.
           </p>
         </div>
 

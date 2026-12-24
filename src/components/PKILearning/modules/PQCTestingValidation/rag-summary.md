@@ -16,7 +16,7 @@ This module teaches how to design and execute testing strategies for post-quantu
 
 PQC testing introduces challenges absent from classical cryptography assessments:
 
-1. **Algorithm size explosion** — ML-KEM public keys (1,184 B), ciphertexts (1,088 B), and ML-DSA signatures (3,309 B) are orders of magnitude larger than ECDH/ECDSA equivalents. This causes TCP fragmentation, ClientHello oversize, and certificate chain size issues that standard TLS testing tools miss.
+1. **Algorithm size explosion** — ML-KEM public keys (1,184 B), ciphertexts (1,088 B), and ML-DSA signatures (3,309 B) are tens of times larger than ECDH/ECDSA equivalents. This causes TCP fragmentation, ClientHello oversize, and certificate chain size issues that standard TLS testing tools miss.
 
 2. **Hybrid scheme complexity** — Testing hybrid PQC (X25519+ML-KEM-768) requires validating that both the classical and PQC components complete successfully. Test practice: no silent downgrade — if either component fails, the shared secret is invalid. (RFC 9794 defines the hybrid terminology; it does not set this rule.)
 
@@ -39,7 +39,7 @@ Key limitation: passive tools can only detect algorithms in _current_ flows. If 
 
 **Tools**: CryptoNext COMPASS (commercial, NCCoE PQC migration project collaborator; no CAVP certificate is stated for the probe itself), pqc-flow (open source, CipherIQ), VIAVI Observer Analyzer (commercial, no PQC detection described on the vendor's product page) (not sourced in the Library).
 
-**Active scanning** initiates TLS/SSH/IKEv2 connections to probe which algorithms an endpoint supports. Provides complete algorithm support matrix but generates detectable connection attempts — requires security operations coordination.
+**Active scanning** initiates TLS/SSH/IKEv2 connections to probe which algorithms an endpoint supports. Shows support for the algorithms the probe offers, but generates detectable connection attempts — requires security operations coordination.
 
 **Tools**: pqcscan (Anvil Secure, open source, Rust, BSD license), CryptoLyzer (community, multi-protocol), SSLyze (open source).
 
@@ -104,7 +104,7 @@ TLS session resumption (PSK reuse) lets returning clients skip the certificate a
 | VPN Tunnel Rate                  | 17,768 tunnels/s   | 4,471 tunnels/s            | 75% drop        |
 | VPN Setup Time                   | 3.422ms            | 4.28ms                     | 25% increase    |
 
-These numbers represent **clean-path** overhead. Enterprise middlebox chains (NGFW, SGW, DLP proxy) multiply them by 2–3×. Bursty traffic patterns (login storms, microservice chatter) compound the impact further.
+These numbers represent **clean-path** overhead. Enterprise middlebox chains (NGFW, SGW, DLP proxy) multiply them (this module's model uses 2× and 3×). Bursty traffic patterns (login storms, microservice chatter) compound the impact further.
 
 **Environment simulation**: The workshop Performance Benchmark Designer supports three scenarios: Clean Path (1× baseline), NGFW Inspection (2× overhead), and Multi-Hop Proxy Chain (3× overhead), combined with traffic patterns: Steady State, Burst (Login Storm, 5× connection spike), and Microservice Chatter (10× multiplier).
 

@@ -255,7 +255,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
           {selectedMetric === 'saSetupMs' && networkProfile === 'satellite' && (
             <Insight
               label="Satellite pure-PQC renders VPN unusable"
-              text="Pure PQC SA setup exceeds 95 seconds on satellite links — effectively breaking site-to-site VPN. Hybrid stays at 7.2 seconds (this module's planning assumption, not a measurement). For satellite links, defer pure-PQC IPSec and use hybrid ML-KEM in IKEv2 (an IETF specification, draft-ietf-ipsecme-ikev2-mlkem) once your gateways support it."
+              text="In this model, pure PQC SA setup reaches 95 seconds on satellite links, which would make a site-to-site VPN unusable. Hybrid stays at 7.2 seconds (this module's planning assumption, not a measurement). For satellite links, defer pure-PQC IPSec and use hybrid ML-KEM in IKEv2 (an IETF specification, draft-ietf-ipsecme-ikev2-mlkem) once your gateways support it."
             />
           )}
           {networkProfile === 'lan' && (
@@ -339,7 +339,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                   {id === 'ngfw-inspection'
                     ? '2× crypto overhead per hop'
                     : id === 'multi-hop-proxy'
-                      ? '3× crypto overhead (NGFW+SGW+DLP)'
+                      ? '3× crypto overhead in this model (NGFW+SGW+DLP)'
                       : 'Baseline — no middlebox overhead'}
                 </div>
               </Button>

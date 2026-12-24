@@ -78,9 +78,9 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Link to="/learn/cbom" className="text-primary underline underline-offset-2">
             CBOM module
           </Link>
-          &apos;s job, one layer up. An SBOM lists software components. A CBOM records cryptographic
-          assets and related properties; discovery can also require scanners, certificate and key
-          inventories, runtime observation, and manual investigation.
+          &apos;s job. An SBOM lists software components. A CBOM records cryptographic assets and
+          related properties; discovery can also require scanners, certificate and key inventories,
+          runtime observation, and manual investigation.
         </p>
       </Section>
 
@@ -97,9 +97,10 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           <Badge kind="view" />
           General software inventory does not establish a complete cryptographic asset inventory.
-          CycloneDX includes a cryptographic-asset model; the extension and the SPDX-vs-CycloneDX
-          trade-off <em>for a crypto inventory specifically</em> are covered in the CBOM module.
-          CycloneDX&apos;s own cross-tool algorithm/curve naming registry is covered in the{' '}
+          CycloneDX includes a cryptographic-asset model (CBOM); that model and the
+          SPDX-vs-CycloneDX trade-off <em>for a crypto inventory specifically</em> are covered in
+          the CBOM module. CycloneDX&apos;s own cross-tool algorithm/curve naming registry is
+          covered in the{' '}
           <Link to="/learn/crypto-registry" className="text-primary underline underline-offset-2">
             CycloneDX Cryptography Registry module
           </Link>
@@ -130,8 +131,8 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             <em>2026 Minimum Elements for a Software Bill of Materials</em>
           </Link>
           , v2.1 — co-authored with NSA, FBI, and 15 international partner cyber agencies. It
-          revises or replaces several 2021 fields and adds ten new elements; it is not a strict
-          superset. See the next section for what changed and why.
+          revises or replaces several 2021 fields and adds ten new elements; some 2021 items are
+          renamed or removed. See the next section for what changed and why.
         </p>
       </Section>
 
@@ -178,7 +179,7 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         </div>
       </Section>
 
-      <Section id="sbom-vex" icon={Bug} title="VEX closes the vulnerability-triage gap">
+      <Section id="sbom-vex" icon={Bug} title="VEX helps with vulnerability triage">
         <p>
           <Badge kind="std" />
           An SBOM lists components; it does not determine whether a vulnerable code path is
@@ -224,12 +225,12 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       <Section id="sbom-to-cbom" icon={ArrowRightLeft} title="Bridge: from SBOM to CBOM">
         <p>
           <Badge kind="view" />
-          In this module&apos;s staged model, an SBOM is a discovery input, not the CBOM output. A
-          crypto-discovery effort can cross-reference its component and dependency information
-          rather than assume it already describes cryptographic assets. US policy draws the same
-          distinction: CISA&apos;s July 2026 guidance defines minimum <em>SBOM</em> elements, while
-          Executive Order 14412 (22 Jun 2026) directs CISA to publish separate guidance on minimum{' '}
-          <em>CBOM</em> elements by 19 March 2027.
+          An SBOM is a discovery input, not the CBOM output. A crypto-discovery effort can
+          cross-reference its component and dependency information rather than assume it already
+          describes cryptographic assets. US policy draws the same distinction: CISA&apos;s July
+          2026 guidance defines minimum <em>SBOM</em> elements, while Executive Order 14412 (22 Jun
+          2026) directs CISA to publish separate guidance on minimum <em>CBOM</em> elements by 19
+          March 2027.
         </p>
         <p>
           <Badge kind="view" />

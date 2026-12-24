@@ -33,7 +33,7 @@ describe('DirectoryServicesAnalyzer scenarios', () => {
 
   it('does not tell learners a recovered PKINIT reply key gives domain compromise', () => {
     openScenarios('Active Directory')
-    const card = scenarioCard('PKINIT RSA Decryption Attack')
+    const card = scenarioCard('PKINIT Key Recovery Attack')
     expect(card).toMatch(/Diffie-Hellman/)
     expect(card).toMatch(/RSA/)
     expect(card).toMatch(/one client/i)

@@ -169,8 +169,8 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
       {
         actor: 'Device',
         action: 'Receive credentials, complete onboarding',
-        crypto: 'AES-256 session encryption (quantum-safe)',
-        pqcStatus: 'quantum-safe',
+        crypto: 'AES session; its key comes from a classical key exchange (ECDH, DH or RSA)',
+        pqcStatus: 'vulnerable',
       },
     ],
     fieldLifeYears: 12,
@@ -205,8 +205,8 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
       {
         actor: 'Both',
         action: 'Establish encrypted session',
-        crypto: 'AES-256-GCM (quantum-safe for confidentiality)',
-        pqcStatus: 'quantum-safe',
+        crypto: 'AES-256-GCM; its key comes from a classical TLS key exchange',
+        pqcStatus: 'vulnerable',
       },
     ],
     fieldLifeYears: 15,

@@ -377,7 +377,7 @@ export const SCAN_RESULTS: Record<string, ScanResult> = {
     ],
     riskScore: 68,
     recommendation:
-      'Upgrade SSH host key to ML-DSA-65. Enable hybrid ML-KEM key exchange in sshd_config.',
+      'Plan a post-quantum host key: OpenSSH 10.6 offers ssh-mldsa44-ed25519. Enable hybrid ML-KEM key exchange in sshd_config.',
   },
   t6: {
     targetId: 't6',
@@ -630,7 +630,7 @@ export const ENVIRONMENT_SCENARIOS: Record<
   'multi-hop-proxy': {
     label: 'Multi-Hop Proxy Chain',
     description:
-      'Traffic traverses NGFW → Secure Web Gateway → DLP proxy. Each hop performs TLS decrypt/re-encrypt, tripling the PQC handshake cost.',
+      'Traffic traverses NGFW → Secure Web Gateway → DLP proxy. Each hop performs TLS decrypt/re-encrypt, which this model counts as three times the PQC handshake cost.',
     overheadMultiplier: 3.0,
   },
 }
@@ -713,7 +713,7 @@ export interface InteropEntry {
 }
 
 export const CLIENT_CONFIGS = [
-  { id: 'oqs-openssl', label: 'OQS-OpenSSL (ML-KEM-768)' },
+  { id: 'oqs-openssl', label: 'OQS-OpenSSL (X25519MLKEM768)' },
   { id: 'chrome-hybrid', label: 'Chrome 131+ (hybrid key agreement default)' },
   { id: 'firefox-hybrid', label: 'Firefox 132+ desktop / 145+ Android (hybrid default)' },
   { id: 'classical-only', label: 'Legacy Client (ECDH only)' },
@@ -734,7 +734,7 @@ export const INTEROP_MATRIX: Record<string, Record<string, InteropEntry>> = {
       client: 'oqs-openssl',
       server: 'oqs-server',
       status: 'compatible',
-      note: 'Expected only when the selected OQS test-server port and this client use the same ML-KEM-768 profile. This exercise includes no handshake trace; check the endpoint documentation and capture the negotiated group.',
+      note: 'Expected only when the selected OQS test-server port and this client use the same X25519MLKEM768 group. This exercise includes no handshake trace; check the endpoint documentation and capture the negotiated group.',
     },
     cloudflare: {
       client: 'oqs-openssl',
@@ -916,7 +916,7 @@ export const TVLA_TARGETS: TVLATarget[] = [
     algorithm: 'ML-KEM-768',
     implementation: 'masked',
     description:
-      'First-order masked implementation. Resistant to single-trace attacks but may leak at higher orders.',
+      'First-order masked implementation. Counters first-order power analysis; single-trace and higher-order attacks can still work.',
   },
   {
     id: 'mldsa-unmasked',

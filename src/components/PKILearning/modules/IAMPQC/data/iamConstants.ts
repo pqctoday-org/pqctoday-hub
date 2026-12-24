@@ -296,7 +296,7 @@ export const ZERO_TRUST_LAYERS: ZeroTrustLayer[] = [
     id: 'device-trust',
     name: 'Device Trust / Attestation',
     pillar: 'Device',
-    currentCrypto: 'TPM 2.0 RSA-2048 / ECDSA P-256 endorsement keys',
+    currentCrypto: 'TPM 2.0 RSA or ECC endorsement keys; RSA or ECDSA attestation signatures',
     quantumRisk: 'high',
     pqcApproach:
       'TPM firmware with PQC support once your TPM vendor offers it (not verified here; check the vendor and the TCG specifications); interim: hybrid RSA+ML-DSA device certificates',

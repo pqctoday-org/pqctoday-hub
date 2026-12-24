@@ -76,7 +76,7 @@ describe('Secure Boot: claims kept to what is supported', () => {
       </MemoryRouter>
     )
     expect(pageText()).not.toContain('certificate chain structures')
-    expect(pageText()).toContain('already over the illustrative 100 ms budget at 120 MHz')
+    expect(pageText()).toContain('RSA-3072 has the longest verify time')
   })
 
   it('names DICE correctly and drops unsupported boot-chain details', () => {

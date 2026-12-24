@@ -50,7 +50,8 @@ export const content: ModuleContent = {
 
   deadlines: [
     {
-      label: 'FIPS 140-2 moved to Historical status; new acquisitions require FIPS 140-3',
+      label:
+        'FIPS 140-2 moved to Historical status; federal agencies should not include these modules in new procurements',
       year: 2026,
       source: 'NIST CMVP (Sept 2026)',
     },

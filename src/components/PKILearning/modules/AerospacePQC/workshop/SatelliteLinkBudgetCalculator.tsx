@@ -279,7 +279,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
           Bandwidth Consumption: Handshake Overhead (% of one second of link capacity)
         </h3>
         <p className="text-xs text-muted-foreground">
-          The bar lengths compare the two handshake sizes with each other.
+          The bars show the two handshake sizes to the same scale.
         </p>
         <div className="space-y-3">
           <div className="space-y-1">

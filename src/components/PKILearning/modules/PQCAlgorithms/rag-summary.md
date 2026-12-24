@@ -36,7 +36,7 @@ The PQC Algorithms: How They Work and How to Choose module reads the standardise
 - NIST IR 8413 explains that NIST selected hash-based SPHINCS+ so its signature standards do not rely entirely on lattices, providing a fallback against unforeseen cryptanalytic attacks.
 - NIST IR 8413 describes CRYSTALS-Kyber as a module-learning-with-errors-based KEM and notes that CRYSTALS-Dilithium and Falcon are both based on structured lattices.
 - NIST IR 8413 describes SPHINCS+ as a stateless hash-based signature scheme whose cryptographic security relies only on the security of its underlying hash functions.
-- NIST IR 8413 explains that the learning with errors (LWE) problem for public-key encryption relates quantum security to the worst-case hardness of finding short vectors in lattices, known as the approximate Shortest Vector Problem (SVP).
+- NIST IR 8413 explains that Regev asymptotically related the quantum security of his encryption scheme, based on learning with errors (LWE), to the worst-case hardness of finding short vectors in lattices, known as the approximate Shortest Vector Problem (SVP).
 
 **FALCON and HQC**
 
@@ -161,13 +161,13 @@ The PQC Algorithms: How They Work and How to Choose module reads the standardise
 
 **NIST**
 
-- NIST IR 8547 gives its document number as NIST IR 8547, lists its publication date as October 2026, and records NIST Editorial Review Board approval on 2026-10-21.
+- NIST IR 8547 is dated October 2026. The NIST Editorial Review Board approved it on October 21, 2026.
 - FIPS 203 states that NIST recommends ML-KEM-768 as the default parameter set because it provides a large security margin at a reasonable performance cost, while other parameter sets may be used when needed.
 - For post-quantum digital signatures, NIST IR 8547 names FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), and SP 800-208 for stateful hash-based signature schemes, and notes a Falcon-based FIPS is under development.
 
 **NSA CNSA 2.0**
 
-- The NSA CNSA 2.0 FAQ document is dated October 2026 and marked as Version 2.2 in its page footer.
+- The NSA CNSA 2.0 FAQ is Version 2.2, dated October 2026.
 - The NSA CNSA 2.0 FAQ states that CNSA 2.0 requirements are for National Security System (NSS) owners, operators, and vendors, and are not mandated outside NSS, though they may serve as guidance.
 - The NSA CNSA 2.0 FAQ lists ML-KEM (previously CRYSTALS-Kyber) as the asymmetric algorithm for key establishment, using ML-KEM-1024 for all classification levels.
 - The NSA CNSA 2.0 FAQ lists ML-DSA (previously CRYSTALS-Dilithium) for digital signatures in any use case, using ML-DSA-87 for all classification levels.
@@ -175,20 +175,20 @@ The PQC Algorithms: How They Work and How to Choose module reads the standardise
 
 **BSI**
 
-- BSI TR-02102-1 identifies itself as Version 2026-01, dated January 23, 2026, and its version-history table lists 23.01.2026 in the Date column for version 2026-01.
+- BSI TR-02102-1, Version 2026-01, is dated January 23, 2026.
 - BSI TR-02102-1 recommends ML-KEM with the parameter sets ML-KEM-768 and ML-KEM-1024, corresponding to NIST Security Strength Categories 3 and 5, for long-term protection of confidential information. BSI recommends it only in hybrid form, combined with a classical method.
 - BSI TR-02102-1 recommends the hedged variant of ML-DSA with parameter sets ML-DSA-65 and ML-DSA-87, corresponding to NIST Security Strength Categories 3 and 5. BSI recommends it only in a hybrid signature together with a classical scheme.
 
 **ANSSI**
 
-- ANSSI's follow-up paper, titled ANSSI views on the Post-Quantum Cryptography transition, states a date of December 21, 2023 on its first page.
+- ANSSI's follow-up paper, titled ANSSI views on the Post-Quantum Cryptography transition, is dated December 21, 2023.
 - ANSSI's 2023 follow-up paper does not give a closed list of recommended algorithms, and names CRYSTALS-Kyber (ML-KEM) and FrodoKEM as appropriate post-quantum KEMs, preferring NIST security level 5 or level 3.
 - In its non-exhaustive list of post-quantum digital signatures, ANSSI's 2023 follow-up paper names CRYSTALS-Dilithium (ML-DSA), Falcon (FN-DSA), XMSS/LMS, and SPHINCS+ (SLH-DSA) as appropriate choices.
 - ANSSI’s guide ANSSI-PG-083 (version 3.00, March 2026) states that ML-KEM and ML-DSA used without hybridisation do not meet its security rules, whatever the parameter set, so each must be combined with a classical mechanism; SLH-DSA may be used on its own.
 
 **UK NCSC**
 
-- The UK NCSC white paper states that it was originally published in November 2023, updated in August 2024, and published on 14 August 2024.
+- The UK NCSC white paper was first published in November 2023 and updated on 14 August 2024.
 - The UK NCSC white paper states that ML-KEM and ML-DSA are suitable for general-purpose use and recommends ML-KEM-768 and ML-DSA-65 for most use cases.
 
 **TLS 1.3**

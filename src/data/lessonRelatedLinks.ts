@@ -194,7 +194,7 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
       {
         to: '/learn/cc-eucc-certification',
         title: 'Common Criteria & EUCC',
-        reason: 'EUCC ACM v2, eIDAS QSCDs, and NIAP Policy #33',
+        reason: 'EUCC ACM v3, eIDAS QSCDs, and NIAP Policy #33',
       },
     ],
     pages: [],

@@ -23,7 +23,7 @@ export const AGENT_IDENTITY_PROFILES: AgentIdentityProfile[] = [
       'An agent authorized by a human to perform specific tasks on their behalf — booking flights, making purchases, or filing documents. Receives a scoped delegation token with time and action constraints.',
     typicalCredentialLifetimeHours: 1,
     renewalStrategy:
-      'Per-session delegation token issued by identity provider. Short-lived by design. Refreshed via OAuth2 DPoP with proof-of-possession.',
+      'Per-session delegation token issued by identity provider. Short-lived by design. Bound to the agent’s own key with OAuth 2.0 DPoP (proof of possession).',
     hndlExposureNotes:
       "A short credential lifetime shortens the window for a forged token, but the delegation signing key (human's private key) is the critical target. If the human's key is compromised via CRQC, all delegation tokens can be forged.",
   },

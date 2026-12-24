@@ -38,8 +38,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           Every AI system depends on a <strong>data pipeline</strong> — the flow from raw data
           ingestion through preprocessing, storage, training, and inference. Each stage involves
           cryptographic operations that protect data confidentiality and integrity. With the advent
-          of cryptographically relevant quantum computers (CRQCs), these protections face an
-          existential threat.
+          of cryptographically relevant quantum computers (CRQCs), the public-key parts of these
+          protections face a serious threat.
         </p>
 
         <div className="glass-panel p-4 border-l-4 border-status-warning">
@@ -164,13 +164,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             PQC Imperative
           </h4>
           <p className="text-sm text-foreground/70 mt-1">
-            Provenance signatures must outlive the data they protect — potentially decades.
-            Provenance records signed with ECDSA, RSA-PSS or Ed25519 become forgeable post-CRQC,
-            allowing retroactive injection of synthetic data into verified datasets. Migrating to{' '}
-            <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> signatures removes that quantum
-            forgery risk for the signature algorithm. C2PA 2.4 does not allow ML-DSA; version 2.5
-            (October 2026) adds ML-DSA-44, ML-DSA-65 and ML-DSA-87. Trust in the signer, its key
-            management and what its claims say remains a separate question.
+            Provenance signatures must stay trustworthy for as long as the data is used, potentially
+            decades. Provenance records signed with ECDSA, RSA-PSS or Ed25519 become forgeable
+            post-CRQC, allowing retroactive injection of synthetic data into verified datasets.
+            Migrating to <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> signatures removes that
+            quantum forgery risk for the signature algorithm. C2PA 2.4 does not allow ML-DSA;
+            version 2.5 (October 2026) adds ML-DSA-44, ML-DSA-65 and ML-DSA-87. Trust in the signer,
+            its key management and what its claims say remains a separate question.
           </p>
         </div>
         <ReadingCompleteButton />
@@ -185,9 +185,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         <p className="text-foreground/80 leading-relaxed">
           <InlineTooltip term="Model Weights">Model weights</InlineTooltip> are the crown jewels of
           an AI organization — billions of parameters representing multi-million dollar intellectual
-          property (IP). Protecting this IP from Harvest-Now-Decrypt-Later (HNDL) attacks requires
-          ML-KEM wrapping for confidentiality and ML-DSA signing for integrity to ensure long-term
-          protection.
+          property (IP). Against Harvest-Now-Decrypt-Later (HNDL), protect the keys that encrypt the
+          weights with quantum-resistant key establishment such as ML-KEM. Separately, sign models
+          with ML-DSA to protect their integrity.
         </p>
 
         <h3 className="type-block-title mt-4">Three Layers of Protection</h3>
@@ -329,11 +329,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             entire transaction histories, business strategies, and negotiation patterns. Long-lived
             agent credentials (certificates with 1-year validity) are exposed once a CRQC exists: it
             could forge the agent&apos;s identity and impersonate it. That is a forgery risk, not
-            harvest-now-decrypt-later, which concerns encrypted data (NIST IR 8547, final October
-            2026 — deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them
-            after 2035; EO 14412 and OMB M-26-15 set earlier deadlines for US federal high value
+            harvest-now-decrypt-later, which concerns encrypted data. NIST IR 8547 (final, October
+            2026) deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them
+            after 2035. EO 14412 and OMB M-26-15 set earlier deadlines for US federal high value
             assets and high impact systems, not national security systems: 31 December 2030 for key
-            establishment and 31 December 2031 for digital signatures).
+            establishment and 31 December 2031 for digital signatures.
           </p>
         </div>
 

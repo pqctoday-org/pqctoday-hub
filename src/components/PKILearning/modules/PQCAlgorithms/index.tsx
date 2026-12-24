@@ -35,7 +35,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A real ML-DSA key pair signing a message in OpenSSL running in your browser, and whether verification passes when the message or the context string differs from the one signed.',
       limits:
-        'Only the OpenSSL signing options are exercised, with a short typed message and a context string of printable characters. Do not reuse any signing key made here, because it never leaves this page.',
+        'Only the OpenSSL signing options are exercised, with a short typed message and a context string of printable characters. The signing keys never leave this page. Do not reuse them for anything real.',
       withYourTools:
         'Sign a file with your own OpenSSL 3.5 or later using openssl pkeyutl -sign -rawin with an ML-DSA key, then verify it with -verify -rawin and a changed byte to see the failure.',
     },
