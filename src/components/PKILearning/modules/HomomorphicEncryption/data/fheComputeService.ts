@@ -84,7 +84,7 @@ export const COMPUTE_SERVICE = {
 export const COMPUTE_SERVICE_ROWS: { topic: string; value: string }[] = [
   {
     topic: 'What it computes',
-    value: `A logistic-regression credit-risk score for ${COMPUTE_SERVICE.slots} customers per request, on encrypted data only. The model was fitted on the ${COMPUTE_SERVICE.dataset}; the sigmoid is replaced by a cubic, so the program is ${COMPUTE_SERVICE.multiplications} multiplications deep and needs no refresh (bootstrapping).`,
+    value: `A logistic-regression credit-risk score for up to ${COMPUTE_SERVICE.slots} customers per request, one in each slot, on encrypted data only. The model was fitted on the ${COMPUTE_SERVICE.dataset}; the sigmoid is replaced by a cubic, so the program is ${COMPUTE_SERVICE.multiplications} multiplications deep and needs no refresh (bootstrapping).`,
   },
   {
     topic: 'Accuracy',

@@ -379,7 +379,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
             `    extendedKeyUsage = serverAuth\n` +
             `      Restricts this cert to TLS server authentication (OID 1.3.6.1.5.5.7.3.1).\n` +
             `    subjectKeyIdentifier = hash\n` +
-            `      OpenSSL's "hash" method computes a SHA-1 truncation of the SubjectPublicKeyInfo BIT STRING.\n` +
+            `      OpenSSL's "hash" method computes the SHA-1 hash of the subjectPublicKey BIT STRING.\n` +
             `      RFC 5280 §4.2.1.2 does not mandate SHA-1 — it allows any method that produces a unique identifier.\n` +
             `      OpenSSL defaults to SHA-1 for historical compatibility; the RFC is algorithm-agnostic at this point.\n` +
             `    authorityKeyIdentifier = keyid,issuer\n` +

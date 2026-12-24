@@ -7,6 +7,6 @@ describe('SSH host key step', () => {
   it('gives the composite key command that OpenSSH 10.6 supports', () => {
     const { container } = render(<SSHHostKeyMigrator />)
     expect(container.textContent).toContain('sudo ssh-keygen -t mldsa44-ed25519')
-    expect(container.textContent).toContain('draft-ietf-sshm-composite-sigs-03')
+    expect(container.textContent).toContain('draft-ietf-sshm-composite-sigs-04')
   })
 })

@@ -289,9 +289,9 @@ export const SSH_AUTH_KEY_TYPES: SSHAuthKeyConfig[] = [
     id: 'ssh-mldsa44-ed25519',
     publicKeyBytes: 1344,
     signatureBytes: 2484,
-    spec: 'draft-ietf-sshm-composite-sigs-03',
+    spec: 'draft-ietf-sshm-composite-sigs-04',
     quantumSafe: true,
-    note: 'Composite ML-DSA-44 plus Ed25519 key (1344-byte public key, 2484-byte signature) from draft-ietf-sshm-composite-sigs-03; enabled in OpenSSH 10.6 (2026-10-06).',
+    note: 'Composite ML-DSA-44 plus Ed25519 key (1344-byte public key, 2484-byte signature) from draft-ietf-sshm-composite-sigs-04; enabled in OpenSSH 10.6 (2026-10-06).',
   },
 ]
 

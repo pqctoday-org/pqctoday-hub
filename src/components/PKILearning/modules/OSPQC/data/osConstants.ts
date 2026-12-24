@@ -201,9 +201,10 @@ export const PACKAGE_FORMATS: PackageFormat[] = [
     id: 'homebrew',
     name: 'Homebrew (macOS)',
     tool: 'brew, git, SHA-256 checksums',
-    currentSigningAlgo: 'SHA-256 checksums + HTTPS (no package signature)',
+    currentSigningAlgo:
+      'SHA-256 checksums + HTTPS; Sigstore build attestations on homebrew/core bottles (checked when verification is enabled)',
     pqcMigrationPath:
-      'No traditional package signing — relies on HTTPS and git commit signing. Could adopt ML-DSA for bottle signing.',
+      'homebrew/core bottles carry a Sigstore build attestation instead of a traditional package signature, so a post-quantum change would come through Sigstore.',
     status: 'planned',
     notes:
       'Homebrew uses HTTPS download integrity, not cryptographic signatures. A proposal for ML-DSA bottle signing exists but is not scheduled. Migration risk is lower than RPM/DEB.',
@@ -256,7 +257,7 @@ export const SSH_HOST_KEY_TYPES: SSHKeyType[] = [
     rfcStatus:
       'draft-sfluhrer-ssh-mldsa (Internet-Draft, revision 08 when checked; not a standard)',
     notes:
-      'The Internet-Draft draft-sfluhrer-ssh-mldsa (revision 08 when checked; expires 1 March 2027) names the key types ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87, written with hyphens. Composite ML-DSA signatures for SSH are in draft-ietf-sshm-composite-sigs-03 (SSHM working group, 21 December 2026, Intended Status: Standards Track), which specifies ssh-mldsa44-ed25519 and ssh-mldsa87-p384; OpenSSH 10.6 (6 October 2026) enables ssh-mldsa44-ed25519. Another Internet-Draft, draft-sun-ssh-composite-sigs-03, describes further composite types such as ssh-mldsa65-es256. An Internet-Draft is a work in progress, not a standard.',
+      'The Internet-Draft draft-sfluhrer-ssh-mldsa (revision 08 when checked; expires 1 March 2027) names the key types ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87, written with hyphens. Composite ML-DSA signatures for SSH are in draft-ietf-sshm-composite-sigs-04 (SSHM working group, 23 December 2026, Intended Status: Standards Track), which specifies ssh-mldsa44-ed25519 and ssh-mldsa87-p384; OpenSSH 10.6 (6 October 2026) enables ssh-mldsa44-ed25519. Another Internet-Draft, draft-sun-ssh-composite-sigs-03, describes further composite types such as ssh-mldsa65-es256. An Internet-Draft is a work in progress, not a standard.',
   },
 ]
 

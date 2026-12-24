@@ -50,7 +50,7 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
       badge: 'TLS',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'Windows Server 2025 has begun shipping X25519MLKEM768 support through its 2025-2026 servicing updates (verify the exact build/KB and whether it is on by default in your image).',
+        'Windows Server 2025 added X25519MLKEM768 support in update KB5099536, and it is off by default.',
       config: { step: 1 },
     },
     {

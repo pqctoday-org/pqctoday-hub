@@ -528,9 +528,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         id: 'draft-ietf-sshm-composite-sigs',
         title:
-          'draft-ietf-sshm-composite-sigs-01 — Post-Quantum Composite Signatures in SSH (WG document; ssh-mldsa44-ed25519, ssh-mldsa87-p384; was draft-miller-sshm-composite-sigs)',
+          'draft-ietf-sshm-composite-sigs-04 — Post-Quantum Composite Signatures in SSH (WG document; ssh-mldsa44-ed25519, ssh-mldsa87-p384; was draft-miller-sshm-composite-sigs)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/',
-        date: '2026-11-17',
+        date: '2026-12-23',
       },
       {
         id: 'draft-becker-cnsa2-ssh-profile-08',
@@ -609,8 +609,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          'Verified live 2026-12-18: draft-ietf-sshm-composite-sigs-01 is an SSHM working group document (IESG state "I-D Exists"); it replaced the earlier individual submission.',
-        note: 'draft-ietf-sshm-composite-sigs-01 (2026-11-17) defines ssh-mldsa44-ed25519 (ML-DSA-44 + Ed25519) and ssh-mldsa87-p384 (ML-DSA-87 + ECDSA P-384); both names are in the IANA SSH public key registry. OpenSSH 10.4 (2026-07-06) shipped experimental, opt-in support under a vendor-suffixed name; OpenSSH 10.6 (2026-10-06) enabled ssh-mldsa44-ed25519 under its final name (keys from the experimental version must be regenerated), and 10.6p2 (2026-11-05) allowed it as a CA signature algorithm. A second, individual proposal exists (draft-sun-ssh-composite-sigs).',
+          'Verified live 2026-12-24: draft-ietf-sshm-composite-sigs-04 is an SSHM working group document (IESG state "I-D Exists"); it replaced the earlier individual submission.',
+        note: 'draft-ietf-sshm-composite-sigs-04 (2026-12-23) defines ssh-mldsa44-ed25519 (ML-DSA-44 + Ed25519) and ssh-mldsa87-p384 (ML-DSA-87 + ECDSA P-384); both names are in the IANA SSH public key registry. OpenSSH 10.4 (2026-07-06) shipped experimental, opt-in support under a vendor-suffixed name; OpenSSH 10.6 (2026-10-06) enabled ssh-mldsa44-ed25519 under its final name (keys from the experimental version must be regenerated), and 10.6p2 (2026-11-05) allowed it as a CA signature algorithm. A second, individual proposal exists (draft-sun-ssh-composite-sigs).',
         refs: [
           {
             kind: 'draft',
@@ -3303,7 +3303,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stage: 'individual-draft',
         stageNote:
           'Individual drafts active (draft-westerbaan-dnssec-mldsa, draft-fregly-dnsop-slh-dsa-mtl-dnssec, draft-sheth-pqc-dnssec-strategy) — still no WG-chartered work',
-        note: 'IANA has assigned DNSSEC algorithm number 18 to ML-DSA-44 (draft-westerbaan-dnssec-mldsa). Constraint unchanged: an ML-DSA-44 signature alone is 2,420 B, and SLH-DSA runs 7.8–49.8 KB — both exceed the ~1232 B DNS UDP limit, forcing TCP fallback. No IETF WG currently addresses the IP fragmentation issue.',
+        note: 'IANA has assigned DNSSEC algorithm number 18 to ML-DSA-44 (draft-westerbaan-dnssec-mldsa). Constraint unchanged: an ML-DSA-44 signature alone is 2,420 B, and SLH-DSA runs from 7,856 to 49,856 B — both exceed the ~1232 B DNS UDP limit, forcing TCP fallback. No IETF WG currently addresses the IP fragmentation issue.',
         deploymentPosture: 'pilot',
         deploymentNote:
           'Cloudflare enabled ML-DSA-44 (alg 18) DNSSEC validation by default on the 1.1.1.1 resolver on 2026-09-10, and publishes a signed public test zone (valid.mldsa44.dnstest.dev). This is resolver-side pilot support; the announcement does not report any production zone, registry or the DNS root signed with a PQ algorithm.',
@@ -3373,7 +3373,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
     ],
     noDeploymentReason:
-      "IANA has now assigned DNSSEC algorithm 18 to ML-DSA-44 (draft-westerbaan-dnssec-mldsa), and Cloudflare enabled ML-DSA-44 validation by default on 1.1.1.1 on 2026-09-10, alongside a live signed test zone (valid.mldsa44.dnstest.dev) — but this is resolver-side pilot support, not production zone signing. Signature size remains the core barrier: an ML-DSA-44 signature alone is 2,420 B, and SLH-DSA runs 7.8–49.8 KB, both blowing past the ~1232 B DNS UDP limit and forcing TCP fallback. Resolver compatibility studies (SIDN Labs on .nl/.se/.nu zones) find roughly half of Internet resolvers fail when zones carry unknown algorithms. Verisign's Merkle Tree Ladder (MTL) mode draft and IETF 122/123 Hackathon work (BIND, NSD, CoreDNS extensions) remain lab/R&D for the SLH-DSA path. The announcement does not report any production zone, registry or the DNS root signed with a PQ algorithm, and the downgrade-safety design Cloudflare relies on (requiring an authenticated PQ path via parent-zone DS records) only becomes post-quantum-secure once that adoption reaches every delegation up to the root. Verisign’s December 2023 comments describe a possible later root rollover in the mid-2030s that may involve post-quantum cryptography, a conditional scenario rather than a forecast.",
+      "IANA has now assigned DNSSEC algorithm 18 to ML-DSA-44 (draft-westerbaan-dnssec-mldsa), and Cloudflare enabled ML-DSA-44 validation by default on 1.1.1.1 on 2026-09-10, alongside a live signed test zone (valid.mldsa44.dnstest.dev) — but this is resolver-side pilot support, not production zone signing. Signature size remains the core barrier: an ML-DSA-44 signature alone is 2,420 B, and SLH-DSA runs from 7,856 to 49,856 B, both blowing past the ~1232 B DNS UDP limit and forcing TCP fallback. Resolver compatibility studies (SIDN Labs on .nl/.se/.nu zones) find roughly half of Internet resolvers fail when zones carry unknown algorithms. Verisign's Merkle Tree Ladder (MTL) mode draft and IETF 122/123 Hackathon work (BIND, NSD, CoreDNS extensions) remain lab/R&D for the SLH-DSA path. The announcement does not report any production zone, registry or the DNS root signed with a PQ algorithm, and the downgrade-safety design Cloudflare relies on (requiring an authenticated PQ path via parent-zone DS records) only becomes post-quantum-secure once that adoption reaches every delegation up to the root. Verisign’s December 2023 comments describe a possible later root rollover in the mid-2030s that may involve post-quantum cryptography, a conditional scenario rather than a forecast.",
   },
   {
     id: 'rpki-bgpsec',

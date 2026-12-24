@@ -261,8 +261,8 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           &quot; attacks, long-lived CAs are vulnerable to &quot;forge later&quot; attacks, where a
           cryptographically relevant quantum computer could forge signatures and issue rogue
           certificates. <InlineTooltip term="NIST IR 8547">NIST IR 8547</InlineTooltip> recommends
-          beginning the transition to post-quantum algorithms immediately, with{' '}
-          <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> (NSA) setting requirements for
+          beginning the transition to post-quantum algorithms immediately.{' '}
+          <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> (NSA) sets requirements for
           national security systems only. In NSA&apos;s FAQ (version 2.2, October 2026), CNSA 2.0
           algorithms are required in new acquisitions from 1 January 2027, equipment and services
           that cannot support them are phased out by 31 December 2030 absent an exception, and the
@@ -331,7 +331,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
               </li>
               <li>2 public keys (leaf, intermediate) — 2 × 1,312 B = 2,624 B</li>
               <li className="font-bold text-foreground">
-                Total: 7,260 + 2,624 B, which gives 9,884 B (~9.9 KB) per handshake
+                Total: 7,260 B + 2,624 B = 9,884 B (~9.9 KB) per handshake
               </li>
             </ul>
           </div>

@@ -889,9 +889,9 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
                 and <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-87</code> (2592,
                 4627). The working group Internet-Draft{' '}
                 <code className="text-xs bg-muted px-1 rounded">
-                  draft-ietf-sshm-composite-sigs-03
+                  draft-ietf-sshm-composite-sigs-04
                 </code>{' '}
-                (21 December 2026) defines{' '}
+                (23 December 2026) defines{' '}
                 <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>{' '}
                 (1312+32-byte key, 2420+64-byte signature) and{' '}
                 <code className="text-xs bg-muted px-1 rounded">ssh-mldsa87-p384</code>. OpenSSH

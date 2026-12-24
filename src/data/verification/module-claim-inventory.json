@@ -1464,7 +1464,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 218,
+      "line": 219,
       "field": "publicKeyBytes",
       "encoding": "raw-modulus",
       "value": 512,
@@ -1475,7 +1475,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 219,
+      "line": 220,
       "field": "signatureBytes",
       "encoding": "modulus-width",
       "value": 512,
@@ -1486,7 +1486,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 230,
+      "line": 231,
       "field": "publicKeyBytes",
       "encoding": "sec1-uncompressed",
       "value": 65,
@@ -1497,7 +1497,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 231,
+      "line": 232,
       "field": "signatureBytes",
       "encoding": "raw-signature",
       "value": 64,
@@ -1508,7 +1508,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 241,
+      "line": 242,
       "field": "publicKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1518,7 +1518,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 242,
+      "line": 243,
       "field": "signatureBytes",
       "value": 64,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1528,7 +1528,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 252,
+      "line": 253,
       "field": "publicKeyBytes",
       "value": 1952,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1540,7 +1540,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 253,
+      "line": 254,
       "field": "signatureBytes",
       "value": 3309,
       "units": "bytes (field-name claim; encoding scope requires review)",

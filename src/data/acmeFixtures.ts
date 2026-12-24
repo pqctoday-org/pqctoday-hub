@@ -79,9 +79,9 @@ export const ACME_STEPS: AcmeStep[] = [
       'The client submits a certificate order listing the domain names it wants certified. The server returns an order object with authorization URLs.',
     rfc: 'RFC 8555 §7.4',
     sidebarLines: [
-      'The "identifiers" array lists each domain name. Wildcards (*.example.com) require DNS-01 challenges.',
+      'The "identifiers" array lists each domain name. Wildcards (*.example.com) need a DNS-based challenge such as DNS-01 at most CAs.',
       'The server responds with "authorizations" — one per identifier — and a "finalize" URL.',
-      'Order expiry is typically short (minutes to hours). Start the challenge flow immediately.',
+      'Each order has an expiry time set by the CA, so start the challenge flow promptly.',
     ],
     mockRequest: {
       method: 'POST',

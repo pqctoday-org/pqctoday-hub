@@ -71,7 +71,7 @@ Kubernetes 1.33+ (with clients built on Go 1.24+) and Linkerd 2.19+ use X25519ML
 
 ## SSH deploy-key status (checked 23 December 2026)
 
-OpenSSH 10.4 added experimental ML-DSA-44+Ed25519 hybrid signatures, initially off by default. OpenSSH 10.6 includes the `ssh-mldsa44-ed25519` algorithm, and 10.6p2 permits it as a CA signature algorithm. This hybrid signature does not establish support for a pure ML-DSA SSH key. The current SSHM composite-signature document is draft-ietf-sshm-composite-sigs-03, an Internet-Draft published 21 December 2026. Verify the installed release, algorithm configuration, and the needed user, host, or CA role. [OpenSSH release notes](https://www.openssh.org/releasenotes.html) · [Current SSHM draft](https://datatracker.ietf.org/doc/html/draft-ietf-sshm-composite-sigs-03)
+OpenSSH 10.4 added experimental ML-DSA-44+Ed25519 hybrid signatures, initially off by default. OpenSSH 10.6 includes the `ssh-mldsa44-ed25519` algorithm, and 10.6p2 permits it as a CA signature algorithm. This hybrid signature does not establish support for a pure ML-DSA SSH key. The current SSHM composite-signature document is draft-ietf-sshm-composite-sigs-04, an Internet-Draft published 23 December 2026. Verify the installed release, algorithm configuration, and the needed user, host, or CA role. [OpenSSH release notes](https://www.openssh.org/releasenotes.html) · [Current SSHM draft](https://datatracker.ietf.org/doc/html/draft-ietf-sshm-composite-sigs-04)
 
 ## Key Data Points
 

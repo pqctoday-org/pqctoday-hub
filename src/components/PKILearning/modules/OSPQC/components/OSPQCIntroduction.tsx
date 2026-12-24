@@ -317,7 +317,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                 shorthand. An Internet-Draft is a work in progress, not a standard. The composite{' '}
                 <code className="type-small bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>{' '}
                 algorithm is specified in the SSHM working group draft
-                draft-ietf-sshm-composite-sigs-03, and OpenSSH 10.6 enables it.
+                draft-ietf-sshm-composite-sigs-04, and OpenSSH 10.6 enables it.
               </p>
             </div>
           </div>

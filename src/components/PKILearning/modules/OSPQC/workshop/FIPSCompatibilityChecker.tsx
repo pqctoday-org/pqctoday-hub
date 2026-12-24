@@ -115,7 +115,7 @@ openssl list -kem-algorithms | grep -i ml-kem
     fipsCertDate:
       'SymCrypt: CMVP certificate #5313 (FIPS 140-3, Level 1, Active, initial validation 5 June 2026). The certificate applies when the module is operated in approved mode; its Security Policy lists the tested operational environments, which this lesson has not matched to a specific Windows Server 2025 build.',
     pqcFipsCertTarget:
-      'Certificate #5313 lists no ML-KEM or ML-DSA (the CMVP snapshot shows No PQC Mechanisms Detected); check the CMVP listing for a later certificate.',
+      'Certificate #5313 lists no ML-KEM or ML-DSA in the copy of the CMVP list we saved; check the CMVP listing for a later certificate.',
     hybridStrategy:
       'Treat hybrid ML-KEM TLS and FIPS-validated operation as two separate questions on Windows. ML-KEM and ML-DSA APIs ship in the SymCrypt / CNG stack since November 2025, but certificate #5313 lists no PQC mechanisms, and the Microsoft TLS Supported Groups page shows the hybrid groups (x25519_mlkem768, secp256r1_mlkem768, secp384r1_mlkem1024) as supported but not enabled by default, with "Available in FIPS mode (legacy)" set to No. Microsoft\'s TLS and post-quantum FAQ says regulated environments should use a hybrid group and implementation permitted by the applicable policy and validated cryptographic module, which may mean SecP256r1_MLKEM768 or SecP384r1_MLKEM1024 rather than X25519_MLKEM768. Until the exact module, approved algorithm and operational environment are shown to include the group you negotiate, the position is unresolved, not compliant.',
     notes:
@@ -304,9 +304,9 @@ export const FIPSCompatibilityChecker: React.FC = () => {
           </table>
         </div>
         <p className="type-small text-muted-foreground mt-3">
-          The Windows SymCrypt certificate (#5313) lists no PQC mechanisms in our CMVP snapshot,
-          whereas the Go Cryptographic Module (certificate #5247, a library for Go applications
-          rather than an operating system) lists ML-KEM key generation and
+          The Windows SymCrypt certificate (#5313) lists no PQC mechanisms in the copy of the CMVP
+          list we saved, whereas the Go Cryptographic Module (certificate #5247, a library for Go
+          applications rather than an operating system) lists ML-KEM key generation and
           encapsulation/decapsulation.
         </p>
       </div>

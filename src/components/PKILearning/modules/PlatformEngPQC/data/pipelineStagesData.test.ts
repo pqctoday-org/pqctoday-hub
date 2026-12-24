@@ -15,9 +15,9 @@ describe('SSH deploy-key migration evidence', () => {
     )
     expect(deployKey.notes).toContain('10.6p2 permits it as a CA signature algorithm')
     expect(deployKey.notes).toContain('not a pure ML-DSA SSH key')
-    expect(deployKey.notes).toContain('draft-ietf-sshm-composite-sigs-03')
+    expect(deployKey.notes).toContain('draft-ietf-sshm-composite-sigs-04')
     expect(deployKey.notes).toContain(
-      'https://datatracker.ietf.org/doc/html/draft-ietf-sshm-composite-sigs-03'
+      'https://datatracker.ietf.org/doc/html/draft-ietf-sshm-composite-sigs-04'
     )
   })
 })
