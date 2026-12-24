@@ -136,8 +136,8 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand hybrid cryptography in practice. Each exercise
-          opens the relevant Workshop step with a guided scenario &mdash; click &quot;Load &amp;
-          Run&quot; to begin.
+          opens the relevant Workshop step with a guided scenario &mdash; click the &quot;Open
+          step&quot; button on a card to begin.
         </p>
       </div>
 

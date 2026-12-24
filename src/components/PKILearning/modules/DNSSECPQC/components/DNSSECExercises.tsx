@@ -86,8 +86,8 @@ export const DNSSECExercises: React.FC<DNSSECExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to see exactly why DNSSEC’s PQC transition is constrained by
           message size, and where the real Cloudflare deployment sits in the bigger migration
-          picture. Each exercise pre-configures the Workshop &mdash; click &quot;Load &amp;
-          Run&quot; to begin.
+          picture. Each exercise pre-configures the Workshop &mdash; click the &quot;Open step&quot;
+          button on a card to begin.
         </p>
       </div>
 

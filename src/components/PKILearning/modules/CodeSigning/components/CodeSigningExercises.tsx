@@ -100,8 +100,8 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand binary signing, certificate chains, package
           signing, keyless Sigstore verification, and secure boot firmware verification. Each
-          exercise opens the relevant Workshop step with a guided scenario &mdash; click &quot;Load
-          &amp; Run&quot; to begin.
+          exercise opens the relevant Workshop step with a guided scenario &mdash; click the
+          &quot;Open step&quot; button on a card to begin.
         </p>
       </div>
 

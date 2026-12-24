@@ -140,9 +140,9 @@ export const OTPQCExercises: React.FC<OTPQCExercisesProps> = ({
       <div className="glass-panel p-6">
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
-          Six scenarios, one per workshop step. Each pre-configures its step — click &quot;Load
-          &amp; Run&quot; — and every number in &quot;What to observe&quot; is what that step
-          computes.
+          Six scenarios, one per workshop step. Each pre-configures its step — click the &quot;Open
+          step&quot; button on a card — and every number in &quot;What to observe&quot; is what that
+          step computes.
         </p>
       </div>
 

@@ -127,8 +127,8 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
       <div className="glass-panel p-6">
         <h2 className="type-section-title mb-2">QKD Exercises</h2>
         <p className="text-muted-foreground text-sm">
-          Each exercise pre-configures the workshop with specific parameters. Click &quot;Load &amp;
-          Run&quot; to jump directly into the scenario.
+          Each exercise pre-configures the workshop with specific parameters. Click the &quot;Open
+          step&quot; button on a card to jump directly into the scenario.
         </p>
       </div>
 
