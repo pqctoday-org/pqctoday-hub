@@ -587,7 +587,7 @@ tlsCfg := &tls.Config{
       interopAndFallback:
         'Listing tls.X25519 after tls.X25519MLKEM768 preserves fallback to classical-only peers. Note that crypto/mlkem ships ML-KEM-768 and ML-KEM-1024 (not ML-KEM-512), and ML-DSA in stdlib requires Go 1.27+ (crypto/mldsa).',
       verificationScope:
-        'A compiling Go build does not verify negotiated TLS groups in staging, middlebox ClientHello handling, or FIPS 140-3 module mode (GOFIPS140). Inspect tls.ConnectionState.CurveID in integration tests.',
+        'A compiling Go build does not verify negotiated TLS groups in staging, middlebox ClientHello handling, or FIPS 140-3 module mode (GOFIPS140). Inspect tls.ConnectionState.CurveID (Go 1.25 or later) in integration tests.',
     },
   },
   {

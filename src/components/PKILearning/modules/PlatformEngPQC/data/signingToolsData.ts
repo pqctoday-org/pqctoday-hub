@@ -159,7 +159,7 @@ export const SIGNING_TOOLS: SigningTool[] = [
     transparencyLog: false,
     pqcReadiness: 'retiring',
     pqcNotes:
-      "Docker's retirement notice says Docker Content Trust and notary.docker.io are being fully retired, with the service shutdown scheduled for December 8, 2026 (that date has now passed); Docker names Sigstore/Cosign and Notation as migration alternatives and makes no PQ signature-support claim. Recheck the service status and migration guidance before acting. Source: https://docs.docker.com/retired/. Ed25519 is quantum-vulnerable to Shor's algorithm despite being resistant to classical attacks.",
+      "Docker has retired Docker Content Trust and notary.docker.io (shutdown date December 8, 2026); Docker names Sigstore/Cosign and Notation as migration alternatives and makes no PQ signature-support claim. Source: https://docs.docker.com/retired/. Ed25519 is quantum-vulnerable to Shor's algorithm despite being resistant to classical attacks.",
     sources: [
       { label: 'Docker retired products and features', url: 'https://docs.docker.com/retired/' },
       {
@@ -174,7 +174,7 @@ export const SIGNING_TOOLS: SigningTool[] = [
     ],
     limitations: [
       "Ed25519 is quantum-vulnerable (Shor's algorithm breaks discrete log)",
-      'DCT and the Notary v1 service are being fully retired (full shutdown 8 December 2026, now past; verify service status)',
+      'DCT and the Notary v1 service have been retired (full shutdown date 8 December 2026)',
       'Not OCI-native: signatures stored in separate Notary server',
       'Migrate to an OCI-native signing tool such as Sigstore/Cosign or Notation (Docker’s guidance)',
     ],

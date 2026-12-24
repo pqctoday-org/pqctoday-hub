@@ -23,7 +23,7 @@ export const STACK_MIGRATION_DIFFS: readonly StackMigrationDiff[] = [
     runtimeFloor: 'Go 1.24+ (crypto/mlkem, crypto/tls); Go 1.27+ for crypto/mldsa',
     language: 'Go',
     summary:
-      'Replace X25519 ECDH with crypto/mlkem and unblock hybrid X25519MLKEM768 negotiation in crypto/tls.',
+      'Replace X25519 ECDH with crypto/mlkem and let crypto/tls negotiate hybrid X25519MLKEM768.',
     sizeImpact:
       'ML-KEM-768: 1,184 B encapsulation key, 1,088 B ciphertext, 32 B shared secret (vs 32 B X25519 public key).',
     beforeTitle: 'Before (Classical X25519 + Pinned Classical TLS)',
@@ -68,7 +68,7 @@ tlsCfg := &tls.Config{
     interopCaveats:
       'Go 1.24+ ignores the order of CurvePreferences; keep tls.X25519 in the list so classical-only peers can still connect. Do not assume ML-KEM-512 (omitted from crypto/mlkem) or stdlib ML-DSA on Go < 1.27.',
     verificationBoundary:
-      'Compiling this diff does not prove your services negotiate X25519MLKEM768 through corporate proxies or satisfy FIPS 140-3 requirements. Assert tls.ConnectionState.CurveID in staging tests and verify GOFIPS140 scope separately.',
+      'Compiling this diff does not prove your services negotiate X25519MLKEM768 through corporate proxies or satisfy FIPS 140-3 requirements. Assert tls.ConnectionState.CurveID (Go 1.25 or later) in staging tests and verify GOFIPS140 scope separately.',
   },
   {
     id: 'openssl',
