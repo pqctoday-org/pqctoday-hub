@@ -482,7 +482,7 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
     },
     'hybrid-alt-sig.pem': {
       title: 'Alternative Signature (Alt-Sig) — ITU-T X.509 (2019) §7.2.2, §9.8',
-      note: 'A classical ECDSA certificate carrying a PQC key and signature in extensions 2.5.29.72/73/74. Classical verifiers ignore the extensions; PQC-aware verifiers can also check the alternative signature, which covers the TBSCertificate without its signature field and without the AltSignatureValue extension. OpenSSL shows the extensions as unrecognised.',
+      note: 'A classical ECDSA certificate carrying a PQC key and signature in extensions 2.5.29.72/73/74. Classical verifiers ignore the extensions; PQC-aware verifiers can also check the alternative signature, which covers the TBSCertificate without its signature field and without the AltSignatureValue extension. OpenSSL shows the extensions as unrecognized.',
     },
     'hybrid-related-certs-cert-a.pem': {
       title: 'Related Certificates — existing Cert A (RFC 9763)',
@@ -497,8 +497,8 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
       note: 'The subject key is ML-KEM-768 (1,184 B); it encapsulates and decapsulates but cannot sign, so the ML-DSA-65 workshop CA signs the certificate. Critical keyUsage keyEncipherment only.',
     },
     'hybrid-composite-kem.pem': {
-      title: 'Composite ML-KEM (draft-ietf-lamps-pq-composite-kem-23)',
-      note: 'An ML-KEM-768 + X25519 composite public key under id-MLKEM768-X25519-SHA3-256 (1.3.6.1.5.5.7.6.58), ML-KEM component first, issued by the ML-DSA-65 workshop CA. Encoding only — no encapsulation is performed. OpenSSL 3.6.3 cannot parse the composite key.',
+      title: 'Composite ML-KEM (draft-ietf-lamps-pq-composite-kem)',
+      note: 'An ML-KEM-768 + X25519 composite public key under id-MLKEM768-X25519-SHA3-256 (1.3.6.1.5.5.7.6.58), ML-KEM component first, issued by the ML-DSA-65 workshop CA. Encoding only — no encapsulation is performed. The sample follows draft -23; revision -24 (4 December 2026, in the RFC Editor queue) keeps this identifier. OpenSSL 3.6.3 cannot parse the composite key.',
     },
     'hybrid-chameleon.pem': {
       title: 'Chameleon Certificate — historical (expired draft-bonnell-lamps-chameleon-certs-07)',

@@ -59,7 +59,7 @@ describe('sample trust selection', () => {
     expect(sampleCaForCertificate('unknown sample certificate')).toBeUndefined()
     expect(sampleCaForCertificate()).toBeUndefined()
   })
-  it('initialises fresh sessions to 3-tier RSA-2048 and tracks known presets in default mode', () => {
+  it('initializes fresh sessions to 3-tier RSA-2048 and tracks known presets in default mode', () => {
     renderHook(useSampleTrustDefaults)
     expect(useTLSStore.getState().serverConfig.certificates.certPem).toBe(
       THREE_TIER_DEFAULT_SERVER_CHAIN

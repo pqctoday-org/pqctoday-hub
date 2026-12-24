@@ -250,6 +250,14 @@ export const ProviderPatternWorkshop: React.FC = () => {
             ({examples.length} APIs)
           </span>
         </h3>
+        {operation === 'kem-encapsulate' && (
+          <p className="text-sm text-muted-foreground">
+            A key encapsulation mechanism (KEM) does not encrypt your message. It gives both sides
+            the same shared secret. To protect data, use that secret as a symmetric key, usually
+            through a key-derivation function (KDF), with authenticated encryption (AEAD) such as
+            AES-GCM.
+          </p>
+        )}
         {examples.length === 0 && (
           <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
             No code examples for this combination. Try a different operation or API.

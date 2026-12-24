@@ -269,7 +269,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-060/s:cbom-discovery':
     'Because no single method finds all ghost crypto, discovery combines five layers and reuses existing tools before scanning net-new where blind.',
   'LM-060/s:cbom-estate':
-    'Recording 13 mandatory fields per instance supports risk scoring, though four fields alone can unblock prioritization for the highest-risk systems.',
+    'Recording the 13 fields for each cryptographic instance supports risk scoring, and a starter record of six fields is enough to begin setting priorities.',
   'LM-060/s:cbom-formats':
     'CycloneDX v1.7 offers a released cryptographic asset model today while SPDX support is still evolving, and a PKI Consortium working group is mapping both.',
   'LM-060/s:cbom-verify':
@@ -341,7 +341,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-068/s:eidas-chain':
     'Under eIDAS, certifying a qualified signature creation device against a Protection Profile is separate from assessing the remote trust service managing it.',
   'LM-068/s:eucc-pqc-today':
-    'EUCC cryptographic guidance currently uses ACM v2, which recommends larger post-quantum parameters and hybridising lattice schemes rather than standalone use.',
+    'EUCC cryptographic guidance now uses ACM v3, which recommends larger post-quantum parameters and combining lattice schemes with a classical mechanism rather than using them alone.',
   'LM-068/s:eucc-scheme':
     'EUCC is an EU legal scheme built on Common Criteria that replaces national EU schemes and adds assurance levels and change rules.',
   'LM-068/s:niap-pqc-route':

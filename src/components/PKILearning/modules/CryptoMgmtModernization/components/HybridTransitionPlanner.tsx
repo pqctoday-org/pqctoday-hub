@@ -99,7 +99,7 @@ function suggestKemPair(
   // CNSA 2.0 mandates ML-KEM-1024 (Category 5) and discourages hybrid for NSS.
   if (cnsa2) return 'ML-KEM-1024 (FIPS 203 — CNSA 2.0 Category 5 mandate)'
   if (targetState === 'pure-PQC') return 'ML-KEM-768 (FIPS 203)'
-  if (targetState === 'hybrid-PQC+PQC') return 'ML-KEM-768 + HQC-128 (PQC + PQC defence-in-depth)'
+  if (targetState === 'hybrid-PQC+PQC') return 'ML-KEM-768 + HQC-128 (PQC + PQC defense-in-depth)'
   if (targetState === 'crypto-gateway') {
     return 'Gateway-terminated ML-KEM-768 (legacy peer keeps classical KEM)'
   }
@@ -183,7 +183,7 @@ function rationaleForTarget(targetState: TargetState): string {
     case 'hybrid-PQC+PQC':
       return 'Two PQC algorithms provide belt-and-suspenders coverage during the early-PQC confidence period — CSWP-39 §3.2.4 notes that SDOs are considering hybrids of more than one PQC algorithm.'
     case 'pure-PQC':
-      return 'Pure-PQC is the preferred long-term target — CSWP-39 §3.2.4 names this end-state directly in Fig.1; choose it when the system has the crypto-agility to swap algorithms again later if needed.'
+      return 'CSWP-39 §3.2.4 (Fig. 1) shows pure PQC as one path from traditional algorithms, directly or after a hybrid step; choose it when the system has the crypto-agility to swap algorithms again later if needed.'
     case 'crypto-gateway':
       return 'CSWP-39 §4.6 describes an external crypto gateway that can help provide system-level crypto agility when direct legacy modifications are not feasible. Review/exit planning here is Hub guidance, not a sunset requirement from that section.'
   }
@@ -299,7 +299,7 @@ export function recommendTransitionPathway(inputs: TransitionInputs): Transition
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CSWP-39 §3.2.4 verbatim quote (sanitised to ASCII)
+// CSWP-39 §3.2.4 verbatim quote (sanitized to ASCII)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const CSWP39_324_QUOTE =
@@ -517,7 +517,7 @@ function targetStateLabel(targetState: TargetState): string {
     case 'hybrid-traditional+PQC':
       return 'Hybrid (Traditional + PQC)'
     case 'hybrid-PQC+PQC':
-      return 'Hybrid (PQC + PQC) - defence in depth'
+      return 'Hybrid (PQC + PQC) - defense in depth'
     case 'pure-PQC':
       return 'Pure PQC'
     case 'crypto-gateway':

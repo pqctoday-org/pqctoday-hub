@@ -82,7 +82,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
       const meta = PHASE_META[phase]
       const items = actionsByPhase[phase]
       if (items.length === 0) continue
-      lines.push(`## ${meta.label}`, '')
+      lines.push(`## ${data.phaseLabels?.[phase] ?? meta.label}`, '')
       for (const item of items) {
         lines.push(`### ${item.title}`, '', item.description, '')
         for (const check of item.checklist) {
@@ -198,7 +198,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
                   <span
                     className={`px-2.5 py-1 text-xs font-bold rounded-full border ${meta.bgClass}`}
                   >
-                    {meta.label}
+                    {data.phaseLabels?.[phase] ?? meta.label}
                   </span>
                 </div>
                 <div className="space-y-4 ml-1 pl-4 border-l-2 border-border">

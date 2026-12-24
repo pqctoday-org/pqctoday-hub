@@ -12,8 +12,8 @@ export const content: ModuleContent = {
   version: '2.2.0',
   // The latest recorded claim review is 24 Aug. This release changes content,
   // so it updates lastEdited without presenting the edit as an evidence review.
-  lastReviewed: '2026-08-24',
-  lastEdited: '2026-11-18',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 186-5'),
@@ -96,6 +96,9 @@ export const content: ModuleContent = {
     // SECTOR_BODIES as a recommended roadmap only; add it here once its library row is reviewed.
     getStandard('RFC-10024'),
     getStandard('EMVCo-Quantum-Position-Statement'),
+    getStandard('EMVCo-JCF-Webinar-2024'),
+    getStandard('EMV-Break-Fix-Verify-2021'),
+    getStandard('EMV-Key-Management-Explained'),
     getStandard('Post-Quantum-Protocols-for-Banking-Applications'),
     getStandard('Mastercard-Migration-to-Post-Quantum-Cryptography-White-Pape'),
     getStandard('PKCS11-V32-OS-OASIS'),
@@ -145,7 +148,7 @@ export const content: ModuleContent = {
     keyConcepts:
       'EMV card authentication: SDA (static RSA), DDA (dynamic RSA per transaction), CDA (combined with application cryptogram). Settlement rails: Swift messaging, domestic RTGS, and correspondent chains. Key blocks: a key wrapped together with its usage attributes so it cannot be repurposed — the attribute binding is the security property. Harvest-now-decrypt-later drives the timetable: exposure is a function of how long data stays sensitive, not of a guessed CRQC date.',
     workshopSummary:
-      'Payment Network Comparator — official stance, public evidence, and a clearly labelled public or tentative plan for Visa, Mastercard, American Express, UnionPay and Discover. Transaction Simulator. Card Provisioning Visualizer. Tokenization Explorer. POS Crypto Analyzer. Migration Risk Matrix. Settlement Exposure Modeller — HNDL exposure per rail, driven by retention rather than a guessed CRQC year. Sector Regulation Timeline — sector bodies filtered by jurisdiction, each linked to its cached source document.',
+      'Payment Network Comparator — official stance, public evidence, and a clearly labeled public or tentative plan for Visa, Mastercard, American Express, UnionPay and Discover. Transaction Simulator. Card Provisioning Visualizer. Tokenization Explorer. POS Crypto Analyzer. Migration Risk Matrix. Settlement Exposure Modeller — HNDL exposure per rail, driven by retention rather than a guessed CRQC year. Sector Regulation Timeline — sector bodies filtered by jurisdiction, each linked to its cached source document.',
     relatedStandards:
       'EPC 342-08 v16.0.1 (24 June 2026) anchors the banking half: it names ML-KEM, ML-DSA, SLH-DSA and FN-DSA. Planned FIPS 206 is listed by NIST as in development (checked 29 October 2026), so this hub cites the distinct Falcon v1.2 candidate specification rather than presenting it as FIPS text. EPC also cites ANSI X9.143 as the current key-block standard. Swift CSCF v2026 controls 2.1/2.4/2.5A/2.6 point at Swift cryptography guidance that Swift states will follow its post-quantum strategy. BIS Project Leap Phase 2 is the central-bank experiment. This module works against PCI DSS v4.0.1, the edition retained in its standards library; consult the PCI SSC Document Library for the applicable document and access terms. ANSI X9.143, X9.24-1/-2 and TR-31 are paywalled, and are cited here as normative but unobtainable rather than paraphrased.',
   },

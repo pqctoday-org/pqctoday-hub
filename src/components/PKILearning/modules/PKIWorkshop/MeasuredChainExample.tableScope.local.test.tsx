@@ -5,7 +5,7 @@ import { MeasuredChainExample } from './MeasuredChainExample'
 import type { MeasuredChain } from './measuredChainSample'
 
 // Markup fixture only: these placeholder byte strings are not certificates. The test checks how
-// the results table is labelled for assistive technology, not any measurement.
+// the results table is labeled for assistive technology, not any measurement.
 const fixture = vi.hoisted(() => {
   const certificate = (role: 'root' | 'intermediate' | 'leaf', length: number) => ({
     role,

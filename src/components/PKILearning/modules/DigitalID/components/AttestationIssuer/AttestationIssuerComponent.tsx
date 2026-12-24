@@ -178,14 +178,14 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
 
       // 1. Generate Holder Key for Diploma Binding (P-384/ES384 per ARF attestation profile)
       if (hsm.isReady) {
-        hsm.addStepLog("🔑 The Wallet's Proof of Possession (PoP) Key")
+        hsm.addStepLog('🔑 The Diploma Holder Binding Key')
       }
       const holderKey = await provider.generateKeyPair('ES384', 'P-384', addOpenSSLLog)
       addLog(`Generated Holder Key for Binding: ${holderKey.id} (P-384/ES384)`)
 
       // 2. University (Issuer) generates SD-JWT
       if (hsm.isReady) {
-        hsm.addStepLog('🛡️ The Diploma Holder Binding Key')
+        hsm.addStepLog('🏛️ The University Issuer Key')
       }
       const issuerKey = await provider.generateKeyPair('ES384', 'P-384', addOpenSSLLog) // Mock issuer key
 
@@ -358,11 +358,11 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                       this example.
                     </p>
                     <p>
-                      For online verification scenarios (like University Diplomas), EUDI ARF
-                      mandates
-                      <InlineTooltip term="SD-JWT VC"> SD-JWT </InlineTooltip> (Selective Disclosure
-                      JWT). Your attributes will be mapped into hashed disclosures safely bundled
-                      through strict Base64Url bindings.
+                      EUDI wallets support both mdoc and SD-JWT VC. This diploma uses
+                      <InlineTooltip term="SD-JWT VC"> SD-JWT VC </InlineTooltip> (built on
+                      Selective Disclosure JWT), which suits online use. Your attributes will be
+                      mapped into hashed disclosures safely bundled through strict Base64Url
+                      bindings.
                     </p>
                   </div>
                   <Button

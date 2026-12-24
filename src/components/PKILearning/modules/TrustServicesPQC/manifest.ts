@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'trust-services-pqc',
   whyThisMatters:
-    'A qualified signature made today may need to be evaluated in 2050 — outliving the certificate, the revocation data, and very probably the algorithm underneath it. That is a migration problem no amount of new-signature planning solves, because the work is proportional to the archive you already have.',
+    'A qualified signature made today may need to be evaluated in 2050 — outliving the certificate, the revocation data, and very probably the algorithm underneath it. Planning for new signatures alone cannot solve that: records already archived that must outlive the algorithm need their protection renewed in time.',
   learnSections: [
     { id: 'qualified-signatures', label: 'Qualified vs Advanced Signatures' },
     { id: 'timestamping', label: 'Timestamping & Proof of Existence' },
@@ -19,7 +19,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'longevity-calculator',
-    text: 'Set how long a signature must stay evaluable in the Signature Longevity Calculator: it shows which degradation stages fall inside that window and when the archive must be re-timestamped.',
+    text: 'Set how long a signature must stay evaluable in the Signature Longevity Calculator: it shows which degradation stages fall inside that window, and you practice choosing a renewal year in a sample archive.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.TrustServicesPQCModule })),

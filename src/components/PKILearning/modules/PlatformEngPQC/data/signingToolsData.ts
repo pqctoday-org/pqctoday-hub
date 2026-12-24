@@ -19,7 +19,7 @@ export const SIGNING_TOOLS: SigningTool[] = [
       { label: 'Cosign releases', url: 'https://github.com/sigstore/cosign/releases' },
       {
         label: 'Sigstore algorithm registry',
-        url: 'https://github.com/sigstore/protobuf-specs/blob/main/protos/sigstore_common.proto',
+        url: 'https://github.com/sigstore/architecture-docs/blob/main/algorithm-registry.md',
       },
     ],
     estimatedPqcYear: 'Not stated',
@@ -89,12 +89,16 @@ export const SIGNING_TOOLS: SigningTool[] = [
     transparencyLog: false,
     pqcReadiness: 'unconfirmed',
     pqcNotes:
-      'RFC 9980 specifies composite ML-DSA+EdDSA signatures and ML-KEM+ECDH encryption for OpenPGP. GnuPG 2.5.24 adds --allow-9980 and documents ML-KEM hybrid encryption in that mode; its release notes do not document RFC 9980 signature creation or verification. GnuPG’s default mode remains oriented toward LibrePGP, which has a distinct PQC format. Do not infer signing support from RFC 9980 parsing or encryption support, and verify the selected implementation and mode. Sources: https://www.rfc-editor.org/rfc/rfc9980.html, https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000516.html, https://gnupg.org/documentation/manuals/gnupg/GPG-Esoteric-Options.html',
+      'RFC 9980 specifies composite ML-DSA+EdDSA signatures and ML-KEM+ECDH encryption for OpenPGP. GnuPG 2.5.24 adds --allow-9980 and documents ML-KEM hybrid encryption in that mode; neither its release notes nor those of 2.5.25 (December 2026) document RFC 9980 signature creation or verification. GnuPG’s default mode remains oriented toward LibrePGP, which has a distinct PQC format. Do not infer signing support from RFC 9980 parsing or encryption support, and verify the selected implementation and mode. Sources: https://www.rfc-editor.org/rfc/rfc9980.html, https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000516.html, https://lists.gnupg.org/pipermail/gnupg-announce/2026q4/000518.html, https://gnupg.org/documentation/manuals/gnupg/GPG-Esoteric-Options.html',
     sources: [
       { label: 'RFC 9980', url: 'https://www.rfc-editor.org/rfc/rfc9980.html' },
       {
         label: 'GnuPG 2.5.24 release announcement',
         url: 'https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000516.html',
+      },
+      {
+        label: 'GnuPG 2.5.25 release announcement',
+        url: 'https://lists.gnupg.org/pipermail/gnupg-announce/2026q4/000518.html',
       },
       {
         label: 'GnuPG --allow-9980 manual',
@@ -131,7 +135,7 @@ export const SIGNING_TOOLS: SigningTool[] = [
       { label: 'Sigstore PQC proposal', url: 'https://blog.sigstore.dev/pqc-sigstore/' },
       {
         label: 'Sigstore algorithm registry',
-        url: 'https://github.com/sigstore/protobuf-specs/blob/main/protos/sigstore_common.proto',
+        url: 'https://github.com/sigstore/architecture-docs/blob/main/algorithm-registry.md',
       },
     ],
     pqcAlgorithm: 'ml-dsa',
@@ -159,7 +163,7 @@ export const SIGNING_TOOLS: SigningTool[] = [
     transparencyLog: false,
     pqcReadiness: 'retiring',
     pqcNotes:
-      "Docker's retirement notice says Docker Content Trust and notary.docker.io are being fully retired, with the service shutdown scheduled for December 8, 2026 (that date has now passed); Docker names Sigstore/Cosign and Notation as migration alternatives and makes no PQ signature-support claim. Recheck the service status and migration guidance before acting. Source: https://docs.docker.com/retired/. Ed25519 is quantum-vulnerable to Shor's algorithm despite being resistant to classical attacks.",
+      "Docker has retired Docker Content Trust and notary.docker.io (shutdown date December 8, 2026); Docker names Sigstore/Cosign and Notation as migration alternatives and makes no PQ signature-support claim. Source: https://docs.docker.com/retired/. Ed25519 is quantum-vulnerable to Shor's algorithm despite being resistant to classical attacks.",
     sources: [
       { label: 'Docker retired products and features', url: 'https://docs.docker.com/retired/' },
       {
@@ -174,7 +178,7 @@ export const SIGNING_TOOLS: SigningTool[] = [
     ],
     limitations: [
       "Ed25519 is quantum-vulnerable (Shor's algorithm breaks discrete log)",
-      'DCT and the Notary v1 service are being fully retired (full shutdown 8 December 2026, now past; verify service status)',
+      'DCT and the Notary v1 service have been retired (full shutdown date 8 December 2026)',
       'Not OCI-native: signatures stored in separate Notary server',
       'Migrate to an OCI-native signing tool such as Sigstore/Cosign or Notation (Docker’s guidance)',
     ],

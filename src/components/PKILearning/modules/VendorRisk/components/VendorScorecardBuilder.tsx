@@ -48,6 +48,15 @@ export interface Dimension {
   catalogueLevel?: (item: SoftwareItem) => CatalogueLevel
 }
 
+/**
+ * A FIPS 140-3 certificate that validates the listed product itself. The catalogue's FIPS
+ * status reads None when the only certificate the entry cites belongs to a separately
+ * distributed edition.
+ */
+export function holdsOwnFips1403Certificate(item: SoftwareItem): boolean {
+  return isFips1403Certified(item) && item.fipsStatus !== 'None'
+}
+
 export const DIMENSIONS: Dimension[] = [
   {
     id: 'pqc-algorithm-support',
@@ -61,9 +70,9 @@ export const DIMENSIONS: Dimension[] = [
     id: 'fips-validation',
     label: 'FIPS 140-3 Validation',
     description:
-      'Product entry cites a FIPS 140-3 module certificate (the certificate algorithm scope is not checked)',
+      'Product entry cites its own FIPS 140-3 module certificate, not one held only by a separate edition (algorithm scope is not checked)',
     weight: 0.2,
-    autoDetect: (item) => isFips1403Certified(item),
+    autoDetect: (item) => holdsOwnFips1403Certificate(item),
   },
   {
     id: 'pqc-roadmap',
@@ -265,7 +274,7 @@ export function buildScorecardMarkdown(
   }
   md += '\n'
   md +=
-    "Scores use the selected catalogue entries and entered manual values. Unassessed dimensions have no weight in the result. An explicit manual zero contributes its full weight. The Hub defines these teaching thresholds. FIPS 140-3 Validation counts cited module certificates regardless of algorithm scope. Hybrid Mode Support is scored only from the catalogue's structured hybrid fields. For that dimension, Not assessed means the catalogue has no structured hybrid entry.\n\n"
+    "Scores use the selected catalogue entries and entered manual values. Unassessed dimensions have no weight in the result. An explicit manual zero contributes its full weight. The Hub defines these teaching thresholds. FIPS 140-3 Validation counts cited module certificates regardless of algorithm scope, but not a certificate held only by a separate edition of the product. Hybrid Mode Support is scored only from the catalogue's structured hybrid fields. For that dimension, Not assessed means the catalogue has no structured hybrid entry.\n\n"
   md += '| Dimension | Score | Weight | Method |\n'
   md += '|-----------|-------|--------|--------|\n'
   for (const d of dimensionRows) {
@@ -285,7 +294,7 @@ export function buildScorecardMarkdown(
     }
   }
 
-  md += '\n## Observability Tooling Notes (CSWP.39 §5.3)\n\n'
+  md += '\n## Observability Tooling Notes (CSWP.39 §5)\n\n'
   md += `**Crypto scanner:** ${notes.scannerNotes.trim() || '_Not specified_'}\n\n`
   md += `**CVE / vuln-mgmt feed:** ${notes.cveNotes.trim() || '_Not specified_'}\n\n`
   md += `**SIEM crypto-drift rules:** ${notes.siemNotes.trim() || '_Not specified_'}\n\n`
@@ -516,7 +525,7 @@ function VendorWorksheet({
   }, [])
 
   // Export and save to module store
-  // CSWP.39 §5.3 — Observability tooling notes per vendor relationship.
+  // CSWP.39 §5 — Observability tooling notes per vendor relationship.
   const [scannerNotes, setScannerNotes] = useState(savedInputs?.scannerNotes ?? '')
   const [cveNotes, setCveNotes] = useState(savedInputs?.cveNotes ?? '')
   const [siemNotes, setSiemNotes] = useState(savedInputs?.siemNotes ?? '')
@@ -640,8 +649,8 @@ function VendorWorksheet({
             </>
           ) : (
             <>
-              Use the sliders to set each score. Select your infrastructure on /migrate (or Step 1
-              in the Learn workshop) for product-level scoring.
+              Use the sliders to set each score. Select your products on /migrate for product-level
+              scoring.
             </>
           )}
         </p>
@@ -724,27 +733,28 @@ function VendorWorksheet({
         <p className="text-xs text-muted-foreground mt-3 pt-3 border-t border-border/50">
           <strong className="text-foreground/80">How this is scored:</strong> each dimension score
           (0–100) is the share of your products ticked for it, multiplied by its weight; the
-          weighted scores are summed and divided by the total weight. The weights, the colour bands
+          weighted scores are summed and divided by the total weight. The weights, the color bands
           (75 and 50) and the 50-point low-readiness line are Hub teaching choices, not an industry
           standard, and no dimension measures how far a product is actually deployed. Three
           dimensions pre-tick products from the catalogue, each by a different rule.{' '}
-          <em>PQC Algorithm Support</em> ticks products whose catalogue support wording starts with
-          Yes or mentions partial or hybrid support; wording that only says planned, pilot or
-          roadmap is not ticked, though a planned entry that also mentions hybrid can be ticked by
-          mistake, so review the ticks. The wording does not say which operations, versions or
-          settings are in use. <em>FIPS 140-3 Validation</em> follows the certificate stage: it
-          ticks only products whose entry cites an Active FIPS 140-3 CMVP module certificate
-          (ACVP/CAVP algorithm-validation-only, in-process, and FIPS 140-2 entries — which moved to
-          the CMVP Historical List in September 2026 — do not count), and the certificate scope is
-          not checked, so it can cover classical algorithms only. <em>Hybrid Mode Support</em> reads
-          only the catalogue&apos;s structured hybrid key-exchange and composite-signature fields,
-          never the description text. Hybrid TLS or a hybrid API counts in full, support that is
-          only experimental counts half, and a product with no structured entry is shown as Not
-          assessed. Not assessed means the catalogue has no structured hybrid entry for it, which
-          says nothing about the product itself: it is left out of that dimension&apos;s score, and
-          if none of your products has an entry the dimension is left out of the total and the
-          remaining weights are divided among themselves. Confirm hybrid support in the
-          vendor&apos;s documentation. You tick the other three dimensions yourself.
+          <em>PQC Algorithm Support</em> ticks products whose catalogue PQC status is available or
+          partial. Where an entry has no status, its support wording decides: it must start with Yes
+          or mention partial or hybrid support. Review the ticks, because neither says which
+          operations, versions or settings are in use. <em>FIPS 140-3 Validation</em> follows the
+          certificate stage: it ticks only products whose entry cites an Active FIPS 140-3 CMVP
+          module certificate (ACVP/CAVP algorithm-validation-only, in-process, and FIPS 140-2
+          entries — which moved to the CMVP Historical List in September 2026 — do not count). Nor
+          does a certificate that belongs only to a separately distributed edition of the product.
+          The certificate scope is not checked, so it can cover classical algorithms only.{' '}
+          <em>Hybrid Mode Support</em> reads only the catalogue&apos;s structured hybrid
+          key-exchange and composite-signature fields, never the description text. Hybrid TLS or a
+          hybrid API counts in full, support that is only experimental counts half, and a product
+          with no structured entry is shown as Not assessed. Not assessed means the catalogue has no
+          structured hybrid entry for it, which says nothing about the product itself: it is left
+          out of that dimension&apos;s score, and if none of your products has an entry the
+          dimension is left out of the total and the remaining weights are divided among themselves.
+          Confirm hybrid support in the vendor&apos;s documentation. You tick the other three
+          dimensions yourself.
         </p>
       </div>
 
@@ -1072,16 +1082,16 @@ function VendorWorksheet({
         <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted/30 rounded-lg p-3 border border-border">
           <Info size={14} className="mt-0.5 shrink-0" />
           <span>
-            Using manual slider scoring. Select your infrastructure on /migrate (or Step 1 in the
-            Learn workshop) to enable product-level scoring.
+            Using manual slider scoring. Select your products on /migrate to enable product-level
+            scoring.
           </span>
         </div>
       )}
 
-      {/* CSWP.39 §5.3 — Observability tooling notes */}
+      {/* CSWP.39 §5 — Observability tooling notes */}
       <div className="glass-panel p-4 space-y-3">
         <div>
-          <h2 className="type-block-title">Observability Tooling Notes (CSWP.39 §5.3)</h2>
+          <h2 className="type-block-title">Observability Tooling Notes (CSWP.39 §5)</h2>
           <p className="text-xs text-muted-foreground mt-1">
             Document which observability tooling this vendor relationship relies on. Educational —
             these notes export with the scorecard. Browse{' '}

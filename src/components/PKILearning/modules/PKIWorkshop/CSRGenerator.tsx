@@ -146,7 +146,7 @@ const INITIAL_ATTRIBUTES: X509Attribute[] = [
     value: 'Example Org',
     enabled: true,
     placeholder: 'e.g., Example Corp',
-    description: 'Legal name of the organisation requesting the certificate.',
+    description: 'Legal name of the organization requesting the certificate.',
     elementType: 'SubjectRDN',
   },
   {
@@ -157,7 +157,7 @@ const INITIAL_ATTRIBUTES: X509Attribute[] = [
     value: 'US',
     enabled: true,
     placeholder: 'ISO 3166-1 alpha-2, e.g., US',
-    description: 'Two-letter ISO 3166-1 country code of the organisation.',
+    description: 'Two-letter ISO 3166-1 country code of the organization.',
     elementType: 'SubjectRDN',
   },
 ]

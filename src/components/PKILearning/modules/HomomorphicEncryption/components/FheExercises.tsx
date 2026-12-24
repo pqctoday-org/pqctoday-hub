@@ -63,7 +63,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Threshold',
     badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
     observe:
-      "OpenFHE's threshold extension with BFV uses additive key shares and chained key generation, and every party must contribute a partial decryption. Lattigo's multiparty protocols with BGV use t-of-N shares and collective key generation, with an interactive refresh among the key holders instead of bootstrapping keys, so no GB-scale bootstrapping keys are generated. Each party still produces a full-size share of every Galois key the application needs.",
+      "OpenFHE's threshold extension with BFV uses additive key shares and chained key generation, and every party must contribute a partial decryption. Lattigo's multiparty protocols with BGV use t-of-N shares and collective key generation, with an interactive refresh among the key holders instead of bootstrapping keys, so no GB-scale bootstrapping keys are generated. Each party still produces a full-size share of every Galois key the application needs. Key-recovery attacks are reported on this t-of-N threshold decryption (IACR ePrint 2026/031, a preprint), so t-of-N such as 2-of-3 is not recommended.",
     paths: ['hsm-custody'],
     workshopStep: 1,
   },

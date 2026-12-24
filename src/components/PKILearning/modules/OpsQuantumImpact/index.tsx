@@ -153,7 +153,7 @@ function SelfAssessmentStep() {
           {pct >= 70
             ? 'High operational exposure. Start with a certificate inventory and automate any remaining manual renewal processes before migrating algorithms.'
             : pct >= 40
-              ? 'Moderate exposure. Prioritise building PQC operational playbooks and identifying which CA and VPN vendors have published migration timelines.'
+              ? 'Moderate exposure. Prioritize building PQC operational playbooks and identifying which CA and VPN vendors have published migration timelines.'
               : 'Lower direct exposure. Review your monitoring baselines now so you have a clean pre-migration benchmark when the time comes.'}
         </p>
       </div>

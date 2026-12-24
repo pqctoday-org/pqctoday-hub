@@ -8,7 +8,7 @@ Some IaC configurations and software supply-chain signatures still use classical
 
 ### What to remember from Platform Engineering & PQC
 
-Automation is the only way to manage PQC correctly at scale. Platform teams should use Policy-as-Code via OPA Gatekeeper or Kyverno to block classical algorithms at cluster admission, and check which monitoring sources can report certificate algorithms (expiry metrics alone do not carry the key algorithm) to watch for algorithmic drift.
+At scale, PQC is hard to manage without automation. Platform teams should use Policy-as-Code via OPA Gatekeeper or Kyverno to block classical algorithms at cluster admission, and check which monitoring sources can report certificate algorithms (expiry metrics alone do not carry the key algorithm) to watch for algorithmic drift.
 
 ### How Platform Engineering & PQC is changing in practice
 

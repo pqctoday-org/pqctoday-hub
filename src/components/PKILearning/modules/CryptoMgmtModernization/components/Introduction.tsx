@@ -62,8 +62,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Quantum-safe migration gets the headlines, but four compounding forcing functions
-            &mdash; one per crypto asset class &mdash; already bite every enterprise, whether a{' '}
+            Quantum-safe migration gets the headlines, but four compounding pressures &mdash; one
+            per crypto asset class &mdash; do not wait for a quantum computer. Each binds the
+            organizations in its scope, whether a{' '}
             <InlineTooltip term="CRQC">cryptographically relevant quantum computer</InlineTooltip>{' '}
             arrives in 2030 or never. Certificates, libraries, application software, and key
             material each have their own deadline; managing one without the others leaves the chain
@@ -73,7 +74,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <StatTile
               label="Certificates & PKI — 47-day public TLS by 2029"
               value="47 d"
-              note="CA/B Forum SC-081v3 (April 2025), ratified into TLS BR §6.3.2: 398d until 2026-03-15, then 200d, then 100d from 2027-03-15, then 47d from 2029-03-15. It applies to publicly trusted TLS server certificates only; private PKI, device, code-signing and document-signing certificates follow their own policies. Manual CLM breaks mathematically at this cadence."
+              note="CA/B Forum SC-081v3 (April 2025), ratified into TLS BR §6.3.2: 398d until 2026-03-15, then 200d, then 100d from 2027-03-15, then 47d from 2029-03-15. It applies to publicly trusted TLS server certificates only; private PKI, device, code-signing and document-signing certificates follow their own policies. From 2029-03-15, validation of a domain name or IP address can be reused for only 10 days (TLS BR §4.2.1), so validation has to be automated too. Renewing certificates by hand is not realistic at this pace."
             />
             <StatTile
               label="Crypto Libraries — FIPS 140-3 CMVP queue"
@@ -99,11 +100,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             user-generated content, communication protocols, enterprise services, and systems.
           </Quote>
           <p>
-            The four classes compound. A pristine certificate inventory does not save you when the
-            underlying library is stuck in the CMVP queue; an upgraded library does not help if the
-            application still calls a deprecated API; a clean codebase still fails audit if the keys
-            it consumes live in an HSM that cannot rotate fast enough. Each driver below is already
-            in force today.
+            A weakness in one class undoes the work in the others. A pristine certificate inventory
+            does not save you when the underlying library is stuck in the CMVP queue; an upgraded
+            library does not help if the application still calls a deprecated API; a clean codebase
+            still fails audit if the keys it consumes live in an HSM that cannot rotate fast enough.
+            Each driver below already has a published rule or deadline.
           </p>
           <ul className="list-disc list-outside pl-5 space-y-2 text-sm">
             <li>
@@ -121,16 +122,16 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <li>
               <strong>Application Software</strong> &mdash; OMB Memorandum M-23-02 mandates{' '}
               <strong>annual</strong> cryptographic-inventory submissions for US federal agencies
-              through 2035, and EU DORA (Art. 9 &mdash; ICT risk management) and NIS2 (Art. 21
-              &mdash; cybersecurity measures) demand demonstrable cryptographic governance across
-              the entire application portfolio &mdash; not just the TLS edge.
+              through 2035, while EU DORA (Art. 9, financial entities) and NIS2 (Art. 21, essential
+              and important entities) require the organizations they cover to have cryptography
+              measures such as policies on the use of cryptography &mdash; not just at the TLS edge.
             </li>
             <li>
               <strong>Key Material</strong> &mdash; CNSA 2.0 forces HSM and KMS roadmaps now (new
               NSS acquisitions from 1 January 2027, unsupported equipment phased out by 31 December
               2030); NIST SP 800-57 Pt 1 Rev 5 key-validity periods drive rekey cadence (Rev 6 is an
               initial public draft, not yet final); and orphaned keys, secrets-in-repo, and
-              unrotated service credentials remain a top breach vector.
+              unrotated service credentials are further risks to manage.
             </li>
           </ul>
         </div>
@@ -147,9 +148,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             NIST CSWP.39 (December 2025, updated June 2026,{' '}
-            <em>Considerations for Achieving Crypto Agility</em>) defines the{' '}
+            <em>Considerations for Achieving Crypto Agility</em>) proposes a{' '}
             <strong>Crypto Agility Strategic Plan</strong> as a continuously repeated five-step
-            process. CPM is the organisational discipline that executes this loop.
+            process. CPM is the organizational discipline that executes this loop.
           </p>
           <ol className="space-y-2 list-decimal list-inside">
             <li>
@@ -166,7 +167,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               configuration, and enforcement coverage.
             </li>
             <li>
-              <strong>Prioritise</strong> — run a Risk Analysis Prioritisation Engine informed by
+              <strong>Prioritize</strong> — run a Risk Analysis Prioritization Engine informed by
               crypto policy to produce a ranked asset list and KPIs.
             </li>
             <li>
@@ -234,7 +235,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               },
               {
                 name: 'Data classification scanners',
-                detail: 'Classify data assets by sensitivity; drive inventory prioritisation.',
+                detail: 'Classify data assets by sensitivity; drive inventory prioritization.',
                 pillar: 'Inventory',
               },
               {
@@ -264,7 +265,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            CSWP.39 §6.5 defines a 4-tier maturity model derived from the NIST Cybersecurity
+            CSWP.39 §6.5 suggests a 4-tier maturity model derived from the NIST Cybersecurity
             Framework (CSF). The Workshop&apos;s Maturity Self-Assessment maps your CPM score to the
             corresponding CSWP.39 tier automatically.
           </p>
@@ -292,8 +293,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     L2 · Risk-Informed
                   </td>
                   <td className="p-2 border-b border-border text-muted-foreground">
-                    Management-approved crypto policy exists but not organisation-wide; crypto
-                    architecture being developed; risk assessments drive prioritisation.
+                    Management-approved crypto policy exists but not organization-wide; crypto
+                    architecture being developed; risk assessments drive prioritization.
                   </td>
                 </tr>
                 <tr>
@@ -393,8 +394,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <p className="text-sm text-foreground/80 mt-4">
             This module&apos;s view: an organization that stands up a Cryptographic Center of
             Excellence and a formal posture management program is in a better position to run PQC
-            migration as a managed program than one that treats it as a one-off project. The module
-            gives no cost figure for this.
+            migration as a managed program than one that treats it as a one-off project. Step 4 of
+            the Workshop lets you model the saving with assumed figures, which you should replace
+            with your own.
           </p>
         </div>
       </section>
@@ -497,7 +499,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="text-xs font-bold text-status-warning mb-1">5. Assurance (FIPS)</div>
               <p className="type-small text-muted-foreground">
                 Audit, attestation, CMVP validation tracking for libraries &amp; HSMs, CAVP
-                algorithm re-validation, IG-delta compliance.
+                algorithm re-validation, and tracking changes to the FIPS Implementation Guidance
+                (IG).
               </p>
             </div>
           </div>
@@ -510,7 +513,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </div>
                 <p className="text-xs text-muted-foreground">
                   When a validated module is revalidated, the CMVP Management Manual (section
-                  7.1.14) marks, route by route, whether the submission must meet all the latest
+                  7.1.15) marks, route by route, whether the submission must meet all the latest
                   guidance or only the requirements of the original validation (apart from
                   exceptions its table lists). The Assurance pillar subscribes to CMVP change
                   notices and flags drift within the same loop as CVE triage.
@@ -637,15 +640,16 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Crypto library CVEs introduce a constraint that generic vulnerability management
-                  does not encounter: <strong>patch-then-revalidate bind.</strong> Patching the
-                  library can leave the validated FIPS provider unchanged: the OpenSSL project lists
-                  validated provider versions 3.1.2, 3.0.9, 3.0.8 and 3.0.0 and says other OpenSSL
-                  releases &ldquo;MAY use the validated FIPS provider&rdquo;. Which provider build
-                  is in use, and whether it is on the validated list, therefore has to be tracked
-                  separately from the library version. The remediation workflow must treat the CVE
-                  fix and the validation status as two separate work items with separate timelines,
-                  and the CBOM must carry a &ldquo;patch applied, revalidation in progress&rdquo;
-                  state that is distinct from both &ldquo;vulnerable&rdquo; and
+                  does not encounter: <strong>patch, or stay validated?</strong> Patching the
+                  library can leave the validated FIPS provider unchanged: provider versions 3.5.9
+                  (#5586) and 3.1.2 (#4985) are on Active FIPS 140-3 certificates, while the
+                  certificate for 3.0.8 and 3.0.9 (#4282, FIPS 140-2) is Historical. The OpenSSL
+                  project says other releases &ldquo;MAY use the validated FIPS provider&rdquo;.
+                  Which provider build is in use, and whether it is on the validated list, therefore
+                  has to be tracked separately from the library version. The remediation workflow
+                  must treat the CVE fix and the validation status as two separate work items with
+                  separate timelines, and the CBOM must carry a &ldquo;patch applied, revalidation
+                  in progress&rdquo; state that is distinct from both &ldquo;vulnerable&rdquo; and
                   &ldquo;validated.&rdquo;
                 </p>
                 <p className="text-xs text-muted-foreground mt-2">
@@ -666,10 +670,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   The third constraint is detection prerequisite: you cannot triage a crypto CVE
                   against components you have not enumerated. An OpenSSL 3.1.x CVE published on a
                   Thursday morning requires knowing, within hours, which services in production are
-                  running a 3.1.x build. If CBOM completeness is below 80%, a significant fraction
-                  of the affected surface is invisible until discovered manually. CBOM completeness
-                  directly gates crypto CVE mean-time-to-detect and is therefore a security metric,
-                  not just a compliance metric.
+                  running a 3.1.x build. If CBOM completeness is below, say, 80% (an example
+                  threshold of this module), a significant fraction of the affected surface is
+                  invisible until discovered manually. The more complete the CBOM, the sooner you
+                  find what a new CVE affects, so completeness is a security metric, not just a
+                  compliance metric.
                 </p>
               </div>
             </div>
@@ -735,10 +740,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               </ul>
             </div>
           </div>
-          <Quote cite="CISA, Strategy for Migrating to Automated PQC Discovery and Inventory Tools (Sep 2024)">
-            Cryptographic inventory is a foundational, continuous activity &mdash; not a one-time
-            project. Agencies should prioritize automated discovery capabilities that can run
-            alongside existing vulnerability-management workflows.
+          <Quote cite="CISA, Strategy for Migrating to Automated PQC Discovery and Inventory Tools (15 August 2024), on the nine data items M-23-02 asks for">
+            Most of the nine data items cannot be detected or collected using currently available
+            automated tools, and therefore, are manually collected.
           </Quote>
           <div className="bg-accent/5 rounded-lg p-3 border border-accent/20">
             <div className="text-xs font-bold text-accent mb-1">Canonical worked examples</div>
@@ -763,7 +767,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Five potential operational benefit streams do not depend on CRQC arrival. Whether they
-            outweigh programme costs depends on the selected scope and assumptions.
+            outweigh program costs depends on the selected scope and assumptions.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
             <div className="p-3">
@@ -777,7 +781,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="text-sm font-bold text-status-success">CLM automation</div>
               <p className="type-small text-muted-foreground mt-1">
                 A DigiCert-commissioned Forrester composite model reported 312% ROI and $10.1M NPV
-                over three years; these are modeled total-programme results, not measured CLM labour
+                over three years; these are modeled total-program results, not measured CLM labour
                 savings.
               </p>
             </div>
@@ -803,10 +807,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="space-y-2 border-t border-border pt-4">
             <p className="font-semibold">Study summary — Hub paraphrase</p>
             <p>
-              The July 2025 DigiCert-commissioned Forrester TEI models one composite organisation,
+              The July 2025 DigiCert-commissioned Forrester TEI models one composite organization,
               with $13.3M in three-year risk-adjusted benefit present value. This total combines
               several benefit types; it is not annual labour savings or an established upper bound
-              for another organisation. The workshop uses the study’s Year 1 renewal-labour amount
+              for another organization. The workshop uses the study’s Year 1 renewal-labour amount
               as an editable benchmark and exposes its own projection assumptions.
             </p>
             <a
@@ -849,7 +853,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             A CPM program stalls when it is owned by nobody or owned by everyone. The five roles
-            below map to pillar ownership; headcount scales with organizational complexity.
+            below map to pillar ownership; headcount scales with organizational complexity. The FTE
+            figures are this module&apos;s own estimate, not a published benchmark.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border border-border">
@@ -1131,10 +1136,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Three frameworks independently converge on the same progression arc — from unstructured,
-            ad-hoc crypto practices to continuous, executive-reported quantum readiness. The table
-            aligns them by readiness band so you can map your organization across models used by
-            different stakeholders and regulators.
+            Three models describe a similar progression — from unstructured, ad-hoc crypto practices
+            to continuous, executive-reported readiness. The table is this module&apos;s own
+            alignment of them by readiness band so you can map your organization across models used
+            by different stakeholders and regulators.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border border-border">
@@ -1205,8 +1210,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="font-bold text-foreground mb-1">Scale difference</div>
               <p className="text-muted-foreground">
                 CSWP.39 uses 4 tiers — this module&apos;s native scale. Meta and CMMI use 5 levels.
-                CSWP.39 Tier 1 spans two Meta levels (PQ-Unaware and PQ-Aware) because the spec
-                treats both as &ldquo;Partial&rdquo; practice.
+                This module places both Meta levels PQ-Unaware and PQ-Aware under CSWP.39 Tier 1;
+                CSWP.39 itself does not map to Meta or CMMI.
               </p>
             </div>
           </div>

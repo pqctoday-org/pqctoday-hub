@@ -46,7 +46,7 @@ export const SecureBootExercises: React.FC<SecureBootExercisesProps> = ({
       id: 'firmware-signing-migration',
       title: '2. Firmware Signing Migration',
       description:
-        'Walk through the 4-step firmware signing migration wizard. Inspect the current RSA-2048 firmware manifest, generate an ML-DSA-65 signing key, sign the firmware, and verify the signature. Compare signature sizes and certificate chain structures at each step.',
+        'Walk through the 4-step firmware signing migration wizard. Inspect the current RSA-2048 firmware manifest, generate an ML-DSA-65 signing key, sign the firmware, and verify the signature. Compare signature sizes at each step.',
       badge: 'Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -61,7 +61,7 @@ export const SecureBootExercises: React.FC<SecureBootExercisesProps> = ({
       badge: 'TPM',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'The EK, SRK and AIK show "Defined in TPM 2.0 v185"; the Device Identity key shows "Roadmap". Expanding the Hybrid Approach section shows an illustrative interim sketch for a TPM built to an earlier library version: the RSA TPM quote proves hardware binding, and a software ML-DSA signature added next to it would have to cover the quote, the PCR claims and the nonce. The sketch has limits: a software key has no hardware root of trust and how the verifier trusts its public key is unresolved, so it is not by itself quantum-safe attestation. The timeline lists the March 2026 specification.',
+        'The EK, SRK and AIK show "Defined in TPM 2.0 v185"; the Device Identity key shows "Roadmap". Expanding the Hybrid Approach section shows an illustrative interim sketch for a TPM built to an earlier library version: the TPM’s RSA key signs a statement that vouches for a software ML-DSA key, a Privacy CA certifies that key, and attestation then carries both signatures. The sketch has limits: the ML-DSA key lives in software, and the link to the TPM is still signed with RSA, so the pair is not quantum-safe attestation. The timeline lists the March 2026 specification.',
       config: { step: 2 },
     },
     {
@@ -90,11 +90,11 @@ export const SecureBootExercises: React.FC<SecureBootExercisesProps> = ({
       id: 'boot-verify-latency',
       title: '6. Boot Verify Latency on an MCU',
       description:
-        'Open the Boot Verify Latency calculator at its defaults (2 MB/s SPI flash, 120 MHz Cortex-M4-class core). Compare the load and verify columns for ECDSA P-256, RSA-3072, ML-DSA-44 and LMS H10/W4, then drop the clock to 48 MHz and see which algorithm crosses the illustrative 100 ms budget.',
+        'Open the Boot Verify Latency calculator at its defaults (2 MB/s SPI flash, 120 MHz Cortex-M4-class core). Compare the load and verify columns for ECDSA P-256, RSA-3072, ML-DSA-44 and LMS H10/W4, note that RSA-3072 has the longest verify time, then drop the clock to 48 MHz and see how close each one gets to the illustrative 100 ms budget.',
       badge: 'Embedded',
       badgeColor: 'bg-status-info/20 text-status-info border-status-info/30',
       observe:
-        'Flash read is never the problem. Verify time dominates. ML-DSA-44 and LMS verify in the same league as ECDSA P-256. RSA-3072 in software is the one that blows the budget. These are model estimates; the 100 ms budget is illustrative, not a standard.',
+        'Flash read is never the problem. Verify time dominates. ML-DSA-44 and LMS verify in the same league as ECDSA P-256. RSA-3072 in software is the slowest, and at 48 MHz it almost uses up the budget. These are model estimates; the 100 ms budget is illustrative, not a standard.',
       config: { step: 5 },
     },
   ]
@@ -111,7 +111,7 @@ export const SecureBootExercises: React.FC<SecureBootExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master UEFI Secure Boot key migration, firmware signing,
           TPM attestation, vendor selection, and boot-time verify latency on a microcontroller. Each
-          exercise pre-configures the Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          exercise pre-configures the Workshop &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

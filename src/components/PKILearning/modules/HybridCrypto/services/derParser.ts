@@ -142,7 +142,7 @@ const OID_LABELS: Record<string, string> = {
   // Ed25519 / X25519
   '1.3.101.110': 'X25519',
   '1.3.101.112': 'Ed25519',
-  // Composite KEM (draft-ietf-lamps-pq-composite-kem-23)
+  // Composite KEM (draft-ietf-lamps-pq-composite-kem-24)
   '1.3.6.1.5.5.7.6.58': 'id-MLKEM768-X25519-SHA3-256 (Composite KEM)',
   // Unsigned certificates (RFC 9925)
   '1.3.6.1.5.5.7.6.36': 'id-alg-unsigned (RFC 9925)',

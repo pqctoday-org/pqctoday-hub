@@ -63,7 +63,7 @@ describe('module manifest conformance (A1)', () => {
     }
   })
 
-  // bplus-programme WS2 (2026-08-07): `difficulty` is optional on
+  // bplus-program WS2 (2026-08-07): `difficulty` is optional on
   // ModuleManifest, but 64 of today's 65 modules already declare it — only
   // the synthetic `custom: true` quiz module legitimately has none (a quiz
   // has no difficulty tier of its own). Nothing enforced that split; a new

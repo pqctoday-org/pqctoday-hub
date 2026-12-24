@@ -29,10 +29,10 @@ export const STAKEHOLDER_COMMS_SAMPLE: ArtifactFormData = {
     'stakeholder-concerns':
       'Cost and timing of migration; service stability during cutover; audit evidence',
     'influence-level': 'manage-closely',
-    'decision-audience': 'Board risk committee',
-    'decision-initiative': 'Approve Phase 1 PQC discovery and inventory budget',
   },
   'message-framework': {
+    'decision-audience': 'board',
+    'decision-initiative': 'PQC discovery and inventory (Phase 1)',
     'board-message':
       'Quantum risk is a dated, budgetable program — here is the roadmap, the gates, and the quarterly KPI pack.',
     'technical-leadership-message':

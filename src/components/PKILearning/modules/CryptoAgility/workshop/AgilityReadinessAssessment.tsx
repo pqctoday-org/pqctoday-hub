@@ -106,12 +106,12 @@ const DIMENSIONS: DimensionDef[] = [
       {
         id: 'inv-discovery',
         text: 'You can enumerate within 24 hours all services using RSA or ECDH/ECDSA — i.e., the services most at risk from a quantum-capable adversary.',
-        hint: 'If your answer is "we\'d have to grep logs or ask service owners", score Partial. Automated CBOM scoring scores Yes.',
+        hint: 'If your answer is "we\'d have to grep logs or ask service owners", score Partial. If an automated CBOM answers it, score Yes.',
       },
       {
         id: 'inv-certs',
         text: 'Certificate lifecycle management tooling tracks algorithm families and expiry dates, with automated alerts when a certificate approaching renewal uses a quantum-vulnerable algorithm.',
-        hint: 'Most CLM tools (Venafi, Keyfactor, EJBCA) now have PQC-readiness dashboards. Check if yours does.',
+        hint: 'Check whether your certificate lifecycle tool can report certificates by algorithm family.',
       },
     ],
   },

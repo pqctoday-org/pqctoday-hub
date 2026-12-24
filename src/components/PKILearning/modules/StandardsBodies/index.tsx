@@ -20,7 +20,7 @@ const PARTS: WorkshopPart[] = [
     id: 'body-classifier',
     title: 'Step 1: Body Classifier',
     description:
-      'Classify 12 organizations by type, scope, and authority. Get color-coded feedback for each.',
+      'Classify 12 bodies, frameworks and rules by type, scope, and authority. Get color-coded feedback for each.',
     icon: Puzzle,
     frame: {
       shows:
@@ -34,8 +34,7 @@ const PARTS: WorkshopPart[] = [
   {
     id: 'org-explorer',
     title: 'Step 2: Organization Explorer',
-    description:
-      'Deep-dive into 12 key standards and certification bodies — founding, decision-making, and PQC outputs.',
+    description: 'Deep-dive into 12 bodies — founding, decision-making, and PQC outputs.',
     icon: Search,
     frame: {
       shows:
@@ -43,7 +42,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'Each entry is the module’s summary as of its read date. Membership and process details change, and the entries do not give a complete account of any body.',
       withYourTools:
-        'Find one body’s published work programme or PQC project list on its own site and check whether the output named in its entry is listed there.',
+        'Find one body’s published work program or PQC project list on its own site and check whether the output named in its entry is listed there.',
     },
   },
   {
@@ -86,7 +85,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Whether you can match five workplace situations to the right body type, organization and standard, scored against the module’s answers.',
       limits:
-        'The scenarios are short and fictional, and the score counts matches with the module’s own key. It does not test judgement in a real procurement, audit or product decision.',
+        'The scenarios are short and fictional, and the score counts matches with the module’s own key. It does not test judgment in a real procurement, audit or product decision.',
       withYourTools:
         'Take one real question from your team, such as a customer compliance request or a tender clause, write down the body type, organization and standard it names, and check each against its source.',
     },

@@ -559,9 +559,9 @@ describe('libraryData', () => {
     const guidance = libraryData.find(
       (item) => item.referenceId === 'EUCC-Guidelines-on-Cryptography'
     )
-    expect(guidance?.shortDescription).toContain('v2')
-    expect(guidance?.shortDescription).toContain('ACM v3 as a draft')
-    expect(guidance?.shortDescription).toContain('not an applicable certification requirement')
+    expect(guidance?.shortDescription).toContain(
+      'version 3 (3 December 2026) as the applicable version'
+    )
 
     const amendment = libraryData.find(
       (item) => item.referenceId === 'CIR-EU-2025-2462-EUCC-Amendment'

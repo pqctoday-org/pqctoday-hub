@@ -318,7 +318,7 @@ const COMPARISON_ROWS = [
   {
     label: 'Best use',
     lms: 'Firmware, code signing (CNSA 2.0)',
-    slhdsa: 'CA roots, stateless contexts, no persistent state',
+    slhdsa: 'CA roots, and signers that cannot keep a record of used keys',
     mldsa: 'TLS, general-purpose signing',
   },
 ]
@@ -1057,12 +1057,12 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
 
       {/* What the sizes above mean (explains the result; the step's limits are in its frame). */}
       <p className="type-small text-muted-foreground">
-        <strong>The cost of statefulness elimination:</strong> SLH-DSA (FIPS 205, formerly SPHINCS+)
+        <strong>What it costs to remove the state:</strong> SLH-DSA (FIPS 205, formerly SPHINCS+)
         signs with a Merkle hypertree whose path proof must be included in full, so signatures run
         from 7,856 B to 49,856 B depending on the parameter set, versus 1.3–9.3 KB for SHA-256 LMS
-        (about 1 KB for 192-bit parameter sets). The &quot;s&quot; variants optimize for smaller
-        signatures; the &quot;f&quot; variants optimize for faster signing at the expense of larger
-        output.
+        (about 0.8 to 5.4 KB for 192-bit parameter sets). The &quot;s&quot; variants optimize for
+        smaller signatures; the &quot;f&quot; variants optimize for faster signing at the expense of
+        larger output.
         {!isLive && ' Turn on the browser HSM above for browser-sandbox cryptographic operations.'}
       </p>
 

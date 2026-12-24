@@ -91,7 +91,7 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
       badge: 'Safety',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'ML-DSA-44 verification (~0.3ms on automotive SoC) easily fits the 10ms budget. However, in this module’s example, braking is assumed to need fail-operational behaviour: if the PQC path stalls, a second verification path that does not depend on the PQC code could keep braking while the failure is logged. Whether a design needs this, and what the second path is, comes from the function’s hazard analysis and safety goals, not from the ASIL letter; no standard cited here requires a classical backup.',
+        'ML-DSA-44 verification (~0.3ms on automotive SoC) easily fits the 10ms budget. However, in this module’s example, braking is assumed to need fail-operational behavior: if the PQC path stalls, a second verification path that does not depend on the PQC code could keep braking while the failure is logged. Whether a design needs this, and what the second path is, comes from the function’s hazard analysis and safety goals, not from the ASIL letter; no standard cited here requires a classical backup.',
       config: { step: 2 },
     },
     {
@@ -99,7 +99,7 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
       title:
         '4. Fleet OTA Campaign with PQC Signatures — Assess signature overhead for mass firmware updates',
       description:
-        'Open the OTA Orchestration Planner and compare its illustrative signature-overhead and campaign calculations. Load & Run opens this step without resetting your current fleet size or signature selection. The observations below describe the default six-target teaching sample with ML-DSA-65, not every current configuration.',
+        'Open the OTA Orchestration Planner and compare its illustrative signature-overhead and campaign calculations. The button opens this step without resetting your current fleet size or signature selection. The observations below describe the default six-target teaching sample with ML-DSA-65, not every current configuration.',
       badge: 'OTA',
       badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
       observe:
@@ -143,7 +143,7 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
           Work through these scenarios to explore zonal architecture crypto audits, sensor signing
           throughput, V2X channel load, safety-critical timing, OTA campaigns, car key protocols,
           and vehicle lifecycle planning. Each exercise opens the matching Workshop step &mdash;
-          click &quot;Load &amp; Run&quot; to begin.
+          click &quot;Open step&quot; to begin.
         </p>
       </div>
 

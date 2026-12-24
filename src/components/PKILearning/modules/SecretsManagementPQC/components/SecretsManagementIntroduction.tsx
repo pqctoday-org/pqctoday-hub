@@ -118,8 +118,8 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                   type: 'API Keys / Tokens',
                   classical: 'AES-256 DEK wrapped with RSA-OAEP (asymmetric transport)',
                   pqc: 'ML-KEM-derived wrapping key (where supported); an AES-256 KEK stays as is',
-                  priority: 'High',
-                  priorityCls: 'text-status-warning',
+                  priority: 'Critical',
+                  priorityCls: 'text-status-error',
                 },
                 {
                   type: 'DB Credentials',
@@ -146,12 +146,12 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                 {
                   type: 'OAuth JWT Signing',
                   classical: 'RS256 (RSA-2048)',
-                  pqc: 'ML-DSA-65 JWK (JOSE PQC draft)',
+                  pqc: 'ML-DSA-65 JWK (RFC 9964)',
                   priority: 'High',
                   priorityCls: 'text-status-warning',
                 },
                 {
-                  type: 'AES-256-GCM DEKs',
+                  type: 'AES-256-GCM DEKs (the cipher, not its wrapping)',
                   classical: 'AES-256-GCM (direct)',
                   pqc: 'AES-256-GCM (unchanged, already safe)',
                   priority: 'Low',
@@ -253,7 +253,8 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                 {
                   type: 'Code Signing Keys',
                   lifetime: '1–2 years',
-                  exposure: 'Immediate — forgeable signatures',
+                  exposure:
+                    'None — the risk is forged signatures once a CRQC can recover the signing key',
                   risk: 'Critical',
                   riskCls: 'text-status-error',
                 },
@@ -269,8 +270,8 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                   type: 'API Keys',
                   lifetime: '90–365 days',
                   exposure: 'Delayed — key still valid at CRQC arrival',
-                  risk: 'High',
-                  riskCls: 'text-status-warning',
+                  risk: 'Critical',
+                  riskCls: 'text-status-error',
                 },
                 {
                   type: 'Service Accounts',
@@ -289,7 +290,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                 {
                   type: 'OAuth Access Tokens',
                   lifetime: '1 hour',
-                  exposure: 'Minimal — expired immediately',
+                  exposure: 'Minimal — expires within the hour',
                   risk: 'Low',
                   riskCls: 'text-status-success',
                 },
@@ -308,9 +309,10 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Strategic insight:</strong> Switching static DB
-            credentials to dynamic secrets (Vault DB engine, 8h TTL) eliminates their HNDL risk
-            entirely — no algorithm migration needed. This &quot;quick win&quot; should be the first
-            operational step before any cryptographic algorithm change.
+            credentials to dynamic secrets (Vault DB engine, 8h TTL) removes the later-reuse risk of
+            each credential — no algorithm migration needed. The data sent in a recorded database
+            session still needs hybrid post-quantum TLS. This &quot;quick win&quot; should be the
+            first operational step before any cryptographic algorithm change.
           </p>
         </div>
       </LearnSection>
@@ -333,9 +335,8 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
           The PQC consideration for dynamic secrets is not the secrets themselves (they expire too
           quickly to matter for HNDL) but the{' '}
           <strong>mechanisms that generate and deliver them</strong>. The TLS channel from Vault to
-          the database backend must use hybrid <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>,
-          and the Vault token used by the application to request secrets must be issued via an
-          ML-DSA-verified identity.
+          the database backend should use hybrid <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>{' '}
+          key exchange where the database and your Vault build support it.
         </p>
 
         {/* Rotation flow */}
@@ -357,7 +358,8 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               &darr; Vault Agent authenticates via K8s SA JWT &darr;
             </div>
             <div className="p-2 rounded bg-muted text-foreground type-small font-bold">
-              Vault Issues Scoped Token (TTL = 24h) — Auth via ML-DSA K8s JWT (planned)
+              Vault Issues Scoped Token (TTL = 24h) — Auth via an RS256 or ES256 K8s JWT (Kubernetes
+              documents no ML-DSA option)
             </div>
             <div className="text-muted-foreground text-xs">
               &darr; Token presented to DB secrets engine &darr;
@@ -372,7 +374,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               Application Reads Credentials from tmpfs (never stored in env vars)
             </div>
             <div className="text-muted-foreground text-xs">
-              &darr; On expiry or pod shutdown &darr;
+              &darr; On expiry (or at shutdown if agent-revoke-on-shutdown is set) &darr;
             </div>
             <div className="p-2 rounded bg-status-error/10 text-status-error type-small font-bold border border-status-error/20">
               Vault Revokes Lease → DB User Dropped Automatically
@@ -387,15 +389,14 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               Upgrade Path
             </div>
             <p className="text-xs text-muted-foreground">
-              Vault Transit Engine performs crypto operations server-side. Migrating key types from{' '}
-              <code className="bg-muted px-1 rounded border border-border">rsa-4096</code> to{' '}
-              <code className="bg-muted px-1 rounded border border-border">ml-dsa-65</code> (an
-              Enterprise-only transit key type in the Vault documentation) — with{' '}
-              <code className="bg-muted px-1 rounded border border-border">ml-kem-768</code> not
-              among the documented transit key types — changes the internal transit key store
-              without breaking the API surface. Applications simply update the <code>key_type</code>{' '}
-              parameter during key creation, and Vault mechanically handles the larger PQC
-              ciphertexts and nested encapsulation transparency.
+              Vault Transit Engine performs crypto operations server-side. An RSA <em>signing</em>{' '}
+              key can move to{' '}
+              <code className="bg-muted px-1 rounded border border-border">type=ml-dsa</code> with{' '}
+              <code className="bg-muted px-1 rounded border border-border">parameter_set=65</code>{' '}
+              (an Enterprise-only transit key type); verifiers must accept the new, larger
+              signatures. Vault Enterprise 2.2.0 and later can also change a signing key&apos;s
+              algorithm when it creates a new key version. There is no transit replacement for RSA
+              encryption: Vault documents no ML-KEM key type.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -403,10 +404,11 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               <InlineTooltip term="Lease/Renewal">Dynamic TTL vs Key Rotation</InlineTooltip>
             </div>
             <p className="text-xs text-muted-foreground">
-              Dynamic credential TTLs (e.g., 1-8 hour bounds) completely eliminate HNDL risk for the
-              credential itself, as it expires long before a CRQC appears. Contrast this with PQC
-              rotation bounds for static KEKs (30-90 days), which require complex re-wrapping
-              operations. Short TTLs negate the need for PQC migration of the secret value itself.
+              Dynamic credential TTLs (e.g., 1-8 hour bounds) remove the later-reuse risk of the
+              credential itself, as it expires long before a CRQC appears, so the secret value needs
+              no PQC migration of its own. Data sent in a recorded session still needs hybrid
+              post-quantum TLS. Contrast this with rotation of static KEKs (30-90 days), where
+              existing data keys have to be re-wrapped before the old KEK can be retired.
             </p>
           </div>
         </div>
@@ -416,7 +418,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
       <LearnSection
         sectionId="provider-roadmaps"
         icon={<Cloud size={24} className="text-primary" />}
-        title="AWS / Azure / GCP / HashiCorp Vault / Delinea PQC Roadmaps"
+        title="AWS / Azure / GCP / HashiCorp Vault PQC Roadmaps"
       >
         <p>
           Cloud secrets managers vary significantly in their PQC readiness. Understanding each
@@ -432,10 +434,11 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               statusCls: 'text-status-warning bg-status-warning/10 border-status-warning/30',
               details: [
                 'Transit ml-dsa, slh-dsa and hybrid sign/verify key types — Enterprise only, per the Vault transit documentation',
-                'ML-KEM transit key types and PQC seal/unseal — not documented; we found none announced',
+                'ML-KEM transit key types and PQC seal/unseal — not documented yet; in 2024 HashiCorp announced plans to add all three NIST algorithms to transit',
+                'Vault 2.2.0 (15 October 2026) added ML-DSA keys to the PKI secrets engine',
                 'Hybrid TLS (X25519MLKEM768) for the Vault API: the Vault 1.19.4 and 1.20.0 changelogs list X25519MLKEM768 key agreement in the Go TLS stack, so check your build and listener; TLS hybrid key-exchange groups are defined in RFC 10024 and RFC 9954, not by HPKE (RFC 9180)',
               ],
-              note: 'On-premises deployment gives full control over upgrade timing. Dynamic secrets are available now and eliminate many HNDL risks without waiting for PQC algorithms.',
+              note: 'On-premises deployment gives full control over upgrade timing. Dynamic secrets are available now and remove the later-reuse risk of the credentials they issue, without waiting for PQC algorithms.',
             },
             {
               provider: 'AWS Secrets Manager',
@@ -452,15 +455,15 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               note: 'Keep the distinction explicit: AWS KMS now offers ML-KEM keys for key establishment, but Secrets Manager at-rest encryption still uses AES-256 data keys under symmetric KMS keys, so a secret is not ML-KEM-encrypted at rest. Use hybrid post-quantum TLS for the KMS / Secrets Manager API calls and an ML-KEM KMS key only where your own design needs key establishment. Re-check the AWS KMS documentation and region scope before relying on this.',
             },
             {
-              provider: 'Azure Key Vault (Managed HSM)',
-              status: 'Planned 2026',
-              statusCls: 'text-status-warning bg-status-warning/10 border-status-warning/30',
+              provider: 'Azure Key Vault (vaults for secrets; Managed HSM for keys)',
+              status: 'No PQC key type documented (checked 23 Dec 2026)',
+              statusCls: 'text-status-info bg-status-info/10 border-status-info/30',
               details: [
-                'SymCrypt (underlying crypto library) already supports ML-KEM/ML-DSA internally',
-                'Key Vault API exposure is the remaining gap',
-                'Managed HSM HSM SKU required for PQC (Standard tier HSMs excluded)',
+                'Secrets are stored in Key Vault vaults; Managed HSM holds keys only',
+                'Neither documents an ML-KEM or ML-DSA key type: the listed key types are RSA, EC and AES',
+                'Microsoft’s SymCrypt library supports ML-KEM and ML-DSA; Key Vault does not offer them as key types',
               ],
-              note: 'Use Azure Key Vault with "Key Vault references" in App Service/Container Apps to avoid storing secrets in app config. When PQC keys are available, only the Key Vault config changes.',
+              note: 'Use Azure Key Vault with "Key Vault references" in App Service/Container Apps to avoid storing secrets in app config.',
             },
             {
               provider: 'GCP Secret Manager',
@@ -470,7 +473,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                 'No direct PQC — relies on Cloud KMS CMEK for secret encryption',
                 'Cloud KMS PQC: ML-DSA, SLH-DSA and ML-KEM generally available (Google’s 28 July 2026 announcement)',
                 'CMEK uses a symmetric AES-256 Cloud KMS key, which is already quantum-resistant; PQC keys cannot be used as CMEK',
-                'FIPS mode not available for Secret Manager',
+                'No FIPS mode setting of its own: Google says its cloud services rely on underlying FIPS 140–validated cryptographic modules',
               ],
               note: 'Secret Manager has no PQC setting of its own. Data at rest is protected with AES-256 (optionally your own CMEK); the quantum-relevant exposure is the TLS connection to the API.',
             },
@@ -536,10 +539,11 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
         <p>
           Kubernetes Secrets are base64-encoded, not encrypted — they are stored in etcd as
           plaintext unless encryption-at-rest is explicitly enabled. The CIS Kubernetes Benchmark
-          v1.9 (section 1.2.33) mandates{' '}
-          <InlineTooltip term="Secrets Manager">secrets encryption</InlineTooltip> for production
-          clusters. Without it, <InlineTooltip term="Secret Sprawl">secret sprawl</InlineTooltip>{' '}
-          into etcd creates a massive HNDL attack surface.
+          v1.9 (items 1.2.27 and 1.2.28) recommends{' '}
+          <InlineTooltip term="Secrets Manager">secrets encryption</InlineTooltip> in the API server
+          configuration. Without it,{' '}
+          <InlineTooltip term="Secret Sprawl">secret sprawl</InlineTooltip> into etcd creates a
+          massive HNDL attack surface.
         </p>
 
         <div className="space-y-3">
@@ -557,12 +561,12 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             {
               title: 'SPIFFE/SPIRE Workload Identity',
               content:
-                'SPIFFE (Secure Production Identity Framework for Everyone) issues X.509-SVIDs (SPIFFE Verifiable Identity Documents) to workloads via short-lived certificates (TTL 5-60min). SPIRE (SPIFFE Runtime Environment) is the reference implementation. Migrating SVID signing from ECDSA to ML-DSA eliminates HNDL risk for workload identity entirely.',
+                'SPIFFE (Secure Production Identity Framework for Everyone) is a set of standards that gives workloads short-lived certificates called X.509-SVIDs (SPIFFE Verifiable Identity Documents). SPIRE (SPIFFE Runtime Environment) is the reference implementation that issues them. ECDSA is its default; SPIRE 1.16.1 (December 2026) added ML-DSA keys. Migrating SVID signing from ECDSA to ML-DSA addresses the risk of certificates forged with a quantum computer.',
             },
             {
               title: 'CI/CD OIDC Token Federation',
               content:
-                'Modern CI/CD (GitHub Actions, GitLab CI, CircleCI) supports OIDC JWT tokens issued per job. These tokens authenticate to Vault or cloud IAM without static credentials. The OIDC JWT is currently RS256-signed (RSA). Migration to ML-DSA-signed OIDC tokens is pending provider roadmap. Short token TTL (15min per job) means HNDL risk is low despite classical signing.',
+                'Modern CI/CD (GitHub Actions, GitLab CI, CircleCI) supports OIDC JWT tokens issued per job. These tokens authenticate to Vault or cloud IAM without static credentials. The OIDC JWT is currently RS256-signed (RSA). Migration to ML-DSA-signed OIDC tokens is pending provider roadmap. Each token is short-lived and tied to one job, so a recorded token has little later use; the signing key still needs to move to stop future forgery.',
             },
           ].map((item) => (
             <div key={item.title} className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -609,7 +613,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
           Start Workshop <ArrowRight size={18} />
         </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
-          Classify secrets by risk, simulate Vault transit PQC, design rotation policies, and
+          Classify secrets by risk, compare Vault transit operations, design rotation policies, and
           compare cloud providers.
         </p>
       </div>

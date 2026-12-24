@@ -7,6 +7,7 @@ import {
   scoreAsset,
   getPriorityBand,
   formatConfidentialityPeriod,
+  getEffectiveWeights,
   DEFAULT_SCORING_WEIGHTS,
   SENSITIVITY_TIERS,
   RETENTION_CONFIGS,
@@ -119,6 +120,9 @@ function AssetScoreRow({
   const band = getPriorityBand(scored.compositeScore)
   const tierConfig = SENSITIVITY_TIERS.find((t) => t.id === scored.sensitivityTier)
   const retConfig = RETENTION_CONFIGS.find((r) => r.id === scored.retentionPeriod)
+  const signingOnly = scored.confidentialityPeriod === 'not-applicable'
+  const used = getEffectiveWeights(scored, weights)
+  const pct = (w: number) => Math.round(w * 10) / 10
 
   return (
     <div className="border border-border rounded-lg px-3">
@@ -171,8 +175,8 @@ function AssetScoreRow({
               <p className="type-stat">{scored.sensitivityScore}</p>
               <p className="type-small text-muted-foreground">{tierConfig?.label}</p>
               <p className="type-small text-primary font-semibold">
-                +{Math.round(scored.sensitivityScore * (weights.sensitivity / 100))} pts (
-                {weights.sensitivity}%)
+                +{Math.round(scored.sensitivityScore * (used.sensitivity / 100))} pts (
+                {pct(used.sensitivity)}%)
               </p>
             </div>
             <div className="bg-muted/30 rounded p-2 text-center">
@@ -180,8 +184,8 @@ function AssetScoreRow({
               <p className="type-stat">{scored.retentionScore}</p>
               <p className="type-small text-muted-foreground">{retConfig?.label}</p>
               <p className="type-small text-primary font-semibold">
-                +{Math.round(scored.retentionScore * (weights.retention / 100))} pts (
-                {weights.retention}%)
+                +{Math.round(scored.retentionScore * (used.retention / 100))} pts (
+                {pct(used.retention)}%)
               </p>
             </div>
             <div className="bg-muted/30 rounded p-2 text-center">
@@ -193,28 +197,29 @@ function AssetScoreRow({
                   : 'Applicability not stated (scored 0)'}
               </p>
               <p className="type-small text-primary font-semibold">
-                +{Math.round(scored.complianceScore * (weights.compliance / 100))} pts (
-                {weights.compliance}%)
+                +{Math.round(scored.complianceScore * (used.compliance / 100))} pts (
+                {pct(used.compliance)}%)
               </p>
             </div>
             <div className="bg-muted/30 rounded p-2 text-center">
               <p className="type-small text-muted-foreground">HNDL Window</p>
-              <p className="type-stat">{scored.hndlScore}</p>
+              <p className="type-stat">{signingOnly ? '—' : scored.hndlScore}</p>
               <p className="type-small text-muted-foreground">
                 {formatConfidentialityPeriod(scored)}
               </p>
               <p className="type-small text-primary font-semibold">
-                +{Math.round(scored.hndlScore * (weights.hndlWindow / 100))} pts (
-                {weights.hndlWindow}%)
+                {signingOnly
+                  ? 'Left out: signing only, so the other weights are scaled to 100%'
+                  : `+${Math.round(scored.hndlScore * (used.hndlWindow / 100))} pts (${pct(used.hndlWindow)}%)`}
               </p>
             </div>
           </div>
 
           <div className="border-t border-border pt-3 text-xs text-muted-foreground">
             <strong className="text-foreground">Composite: </strong>
-            {scored.sensitivityScore}×{weights.sensitivity}% + {scored.retentionScore}×
-            {weights.retention}% + {scored.complianceScore}×{weights.compliance}% +{' '}
-            {scored.hndlScore}×{weights.hndlWindow}% ={' '}
+            {scored.sensitivityScore}×{pct(used.sensitivity)}% + {scored.retentionScore}×
+            {pct(used.retention)}% + {scored.complianceScore}×{pct(used.compliance)}%
+            {signingOnly ? '' : ` + ${scored.hndlScore}×${used.hndlWindow}%`} ={' '}
             <span className="text-primary font-bold">{scored.compositeScore}</span>
           </div>
         </div>
@@ -341,6 +346,14 @@ export const SensitivityScoringEngine: React.FC<SensitivityScoringEngineProps> =
         <p className="text-xs text-muted-foreground">
           Weights auto-adjust to maintain 100% total. Drag sliders to reflect your
           organization&apos;s priorities.
+        </p>
+        <p className="text-xs text-muted-foreground">
+          This score is the Hub&apos;s own teaching model, not a NIST or legal formula. Compliance
+          counts 20 for each ticked law or standard (at most 60), plus 20 if CNSA 2.0, NIS2, DORA or
+          PCI DSS is ticked; it uses no dates. Compliance stops at 80, so with the default weights
+          the highest score is 95. A signing-only asset has nothing to keep private: its HNDL part
+          is left out and the other weights are scaled to 100%. Forgery still makes it a migration
+          task.
         </p>
       </div>
 

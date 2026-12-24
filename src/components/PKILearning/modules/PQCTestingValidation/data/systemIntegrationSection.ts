@@ -13,7 +13,7 @@ export const SYSTEM_INTEGRATION_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'K0958-01',
-          text: 'ETSI TR 103 966 notes that hybrid schemes can provide backwards compatibility during a gradual migration to post-quantum algorithms for protocols without flexible negotiation and clients supporting both traditional and post-quantum algorithms.',
+          text: 'ETSI TR 103 966 notes that hybrid schemes can provide backwards compatibility during a gradual migration to post-quantum algorithms, while some clients still support only traditional algorithms.',
           sourceId: 'ETSI-TR-103-966',
           edition: 'Deployment Considerations for Hybrid Schemes, 2024-10',
           locator: 'Clause 5.2 Hybrid interoperability, PDF pages 12-13',

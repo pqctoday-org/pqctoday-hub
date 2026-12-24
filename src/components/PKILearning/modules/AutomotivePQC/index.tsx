@@ -25,7 +25,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'ECU counts, bus setups and recommendations are typical sample values, and real vehicles vary by carmaker and model year. The risk level only counts the vulnerable points listed for a zone.',
       withYourTools:
-        "Take one vehicle programme's E/E architecture diagram and list, per zone, where it uses RSA or ECC today and which bus carries those messages.",
+        "Take one vehicle program's E/E architecture diagram and list, per zone, where it uses RSA or ECC today and which bus carries those messages.",
     },
   },
   {
@@ -53,7 +53,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         "How a PQC signature-verification time compares with each safety function's timing budget, grouped by ASIL level, with a risk matrix and live checks: ML-DSA-44, ML-KEM-768 and AES-GCM round trips and an AES-CMAC known-answer vector.",
       limits:
-        'Timings and budgets are authored sample figures, and the colours do not prove full-pipeline worst-case execution time or deployment feasibility. The ASIL table is example design assumptions, not ISO 26262 requirements, and only the live check panel runs real cryptography.',
+        'Timings and budgets are authored sample figures, and the colors do not prove full-pipeline worst-case execution time or deployment feasibility. The ASIL table is example design assumptions, not ISO 26262 requirements, and only the live check panel runs real cryptography.',
       withYourTools:
         'Take the worst-case timing budget of one real safety function from your safety case, and measure verification of your chosen signature on the target ECU against it.',
     },

@@ -29,5 +29,5 @@ const LEVEL_TONE: Record<PqcSupportLevel, Tone> = {
   'PSK only': 'warning',
 }
 
-/** Token classes for the chip of a level; the word is always shown beside the colour. */
+/** Token classes for the chip of a level; the word is always shown beside the color. */
 export const pqcSupportToneClass = (level: PqcSupportLevel): string => TONE_CLASS[LEVEL_TONE[level]]

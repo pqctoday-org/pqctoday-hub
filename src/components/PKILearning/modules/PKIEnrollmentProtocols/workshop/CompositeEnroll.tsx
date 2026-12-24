@@ -167,11 +167,12 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
         <div>
           <div className="font-medium text-foreground">Parallel certificate issuance</div>
           <p className="mt-1 text-muted-foreground">
-            This sample issues separate ECDSA and ML-DSA leaf certificates under the sample ML-DSA
-            CA. It does not create a composite certificate, bind the two certificates together, or
-            demonstrate a policy requiring both paths to validate. A classical subject key does not
-            make a chain signed by a PQC CA compatible with a classical-only validator. Run Step 2
-            first to make its ML-DSA certificate available alongside the ECDSA output here.
+            This sample issues separate ECDSA and post-quantum leaf certificates under the sample
+            ML-DSA CA. It does not create a composite certificate, bind the two certificates
+            together, or demonstrate a policy requiring both paths to validate. A classical subject
+            key does not make a chain signed by a PQC CA compatible with a classical-only validator.
+            Run Step 2 first to make its post-quantum certificate available alongside the ECDSA
+            output here.
           </p>
         </div>
       </div>
@@ -183,15 +184,17 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
         className="flex items-center gap-2"
       >
         {busy ? <Loader2 className="animate-spin" size={16} /> : <Layers size={16} />}
-        {busy ? 'Issuing ECDSA leg via CMP…' : 'Issue parallel ECDSA-P256 cert (CMP IR)'}
+        {busy
+          ? 'Issuing the ECDSA certificate via CMP…'
+          : 'Issue parallel ECDSA-P256 cert (CMP IR)'}
       </Button>
 
       {!eeMlDsaCertPem && (
         <div className="rounded border border-status-warning/30 bg-status-warning/10 p-3 text-sm text-status-warning flex items-start gap-2">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <span>
-            Run <strong>Step 2 (CMP Initial Request)</strong> first to also see the post-quantum leg
-            side-by-side. The ECDSA leg works standalone.
+            Run <strong>Step 2 (CMP Initial Request)</strong> first to also see the post-quantum
+            certificate side-by-side. You can also issue the ECDSA certificate on its own.
           </span>
         </div>
       )}
@@ -205,8 +208,8 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
           <div className="flex items-center gap-2 text-status-success text-sm">
             <CheckCircle2 size={16} />
             <span>
-              <strong>Separate certificate output.</strong> The sample issuer is{' '}
-              <code>/CN=PQC_Workshop_Mock_CA</code> trust anchor.
+              <strong>Separate certificate output.</strong> Both certificates are issued by the
+              sample root CA, <code>/CN=PQC_Workshop_Mock_CA</code>.
             </span>
           </div>
 
@@ -255,7 +258,7 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
           </div>
 
           <Expander
-            title="ECDSA leg: PEM artifacts (key + cert)"
+            title="ECDSA certificate: PEM files (key + cert)"
             className="border-t border-border"
           >
             <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3">

@@ -13,13 +13,13 @@ const PARTS: WorkshopPart[] = [
     id: 'keygen',
     title: 'Step 1: Key Generation & Parameter Explorer',
     description:
-      'Generate SLH-DSA key pairs across all 12 FIPS 205 parameter sets. Observe key sizes and explore the FIPS 205 §11 internal parameter table.',
+      'Generate SLH-DSA key pairs across all 12 FIPS 205 parameter sets. Observe key and signature sizes; the n, h, d, a, k table is on the Learn page under Parameter Sets.',
     icon: KeyRound,
     frame: {
       shows:
         'The twelve FIPS 205 parameter sets, and the key pair the in-browser SoftHSM engine generates for the one you choose, with its public key shown in hex beside that set’s listed key and signature sizes.',
       limits:
-        'The engine is a browser WebAssembly build of SoftHSM for teaching, not a FIPS 140-3 validated module, so these keys are for practice only, and each key pair can sign at most 2^64 messages in total with copies counting towards that same total (FIPS 205 section 11). The size figures in the parameter table are fixed constants, and production keys need your own module’s key-protection and signing-mode policy, checked against ACVP and CMVP evidence.',
+        'The engine is a browser WebAssembly build of SoftHSM for teaching, not a FIPS 140-3 validated module, so these keys are for practice only, and each key pair is designed to sign at most 2^64 messages in total and copies of the key count toward that same total (FIPS 205 section 11). The listed size figures are fixed constants, and production keys need your own module’s key-protection and signing-mode policy, checked against ACVP and CMVP evidence.',
       withYourTools:
         'Generate one SLH-DSA key pair on a PKCS#11 token or library your team already uses, and compare the public key length it reports with the size shown here for the same parameter set.',
     },

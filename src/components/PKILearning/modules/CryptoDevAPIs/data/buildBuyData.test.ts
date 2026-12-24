@@ -22,7 +22,7 @@ describe('commercial licensing is not presented as automatic compliance or liabi
 
   it('labels warranties and support as contract-dependent', () => {
     const warranty = commercial.pros.find((p) => /Warranties/i.test(p.text))!
-    expect(warranty.text).toMatch(/depend on the licence agreement/i)
+    expect(warranty.text).toMatch(/depend on the license agreement/i)
     expect(warranty.text).toMatch(/does not transfer/i)
     const support = commercial.pros.find((p) => /Vendor support/i.test(p.text))!
     expect(support.text).toMatch(/contract/i)

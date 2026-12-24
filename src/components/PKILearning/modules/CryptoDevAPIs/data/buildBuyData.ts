@@ -89,7 +89,7 @@ export const SOURCING_STRATEGIES: SourcingStrategyData[] = [
       'You are a small/medium enterprise',
     ],
     pqcImplications:
-      'Building PQC from scratch is especially risky — NIST standards are recent, implementation subtleties are still being discovered, and side-channel attacks against lattice-based schemes are an active research area. Only Google, Amazon, and a handful of organizations have successfully built PQC implementations.',
+      'Building PQC from scratch is especially risky — NIST standards are recent, implementation subtleties are still being discovered, and side-channel attacks against lattice-based schemes are an active research area. Correct, side-channel-resistant implementations take specialist effort; use a maintained library.',
     estimatedTCO: {
       year1: '$500K-2M (team, tooling, initial implementation)',
       year3: '$1.5M-5M (certification, ongoing patches, algorithm updates)',
@@ -141,7 +141,7 @@ export const SOURCING_STRATEGIES: SourcingStrategyData[] = [
       'Your team cannot maintain and patch open-source dependencies',
     ],
     pqcImplications:
-      'Open source leads PQC adoption. OpenSSL 3.5+ (native), Bouncy Castle, liboqs, and the Go, Java, .NET and Python standard crypto libraries provide the fastest path to PQC. However, of the libraries named in this module, AWS-LC 3 (#5298/#5314) and the Go Cryptographic Module (#5247, validated 27 Apr 2026) have ML-KEM listed on an active CMVP certificate. Bouncy Castle #4943 approves LMS signature verification only; wolfCrypt #4718 lists no PQC algorithm.',
+      'Open source leads PQC adoption. OpenSSL 3.5+ (native), Bouncy Castle, liboqs, and the Go, Java, .NET and Python standard crypto libraries provide the fastest path to PQC. However, a certificate covers only the module version it names. Among active CMVP certificates for libraries named in this module, OpenSSL FIPS Provider 3.5.9 (#5586) lists ML-KEM, ML-DSA and SLH-DSA; AWS-LC 4 (#5595/#5596) lists ML-KEM and ML-DSA; AWS-LC 3 (#5298/#5314) and the Go Cryptographic Module (#5247, validated 27 Apr 2026) list ML-KEM. Bouncy Castle #4943 approves LMS signature verification only; wolfCrypt #4718 lists no PQC algorithm.',
     estimatedTCO: {
       year1: '$50K-200K (integration engineering, testing)',
       year3: '$150K-500K (maintenance, patching, compliance verification)',
@@ -170,7 +170,7 @@ export const SOURCING_STRATEGIES: SourcingStrategyData[] = [
       },
       { text: 'Professional services for integration and migration', impact: 'medium' },
       {
-        text: 'Warranties and indemnities depend on the licence agreement; licensing does not transfer your integration, configuration or compliance responsibility',
+        text: 'Warranties and indemnities depend on the license agreement; licensing does not transfer your integration, configuration or compliance responsibility',
         impact: 'medium',
       },
       {
@@ -194,8 +194,8 @@ export const SOURCING_STRATEGIES: SourcingStrategyData[] = [
     ],
     bestFor: [
       'Financial services where your regulator, customer contract or internal policy requires a validated module',
-      'Healthcare organisations whose contracts or risk assessment call for a validated module (check what applies to you)',
-      'US federal agencies and their contractors, where FIPS 140 validation applies when cryptography protects sensitive information, and programmes that require Common Criteria; the security level is chosen from the system\u2019s requirements',
+      'Healthcare organizations whose contracts or risk assessment call for a validated module (check what applies to you)',
+      'US federal agencies and their contractors, where FIPS 140 validation applies when cryptography protects sensitive information, and programs that require Common Criteria; the security level is chosen from the system\u2019s requirements',
       'Organizations without crypto engineering expertise',
       'Companies needing HSM hardware key protection',
     ],
@@ -368,7 +368,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     lessonsLearned: [
       'Only viable with a dedicated crypto engineering team',
       'Forking is more practical than building from zero',
-      "The module reads Google's early PQC deployment (a draft Kyber hybrid, then ML-KEM from Chrome 131) as a first-mover advantage",
+      'Google deployed PQC early (a draft Kyber hybrid, then ML-KEM from Chrome 131), which this module counts as an advantage',
       'Ongoing maintenance cost is substantial but manageable at Google scale',
     ],
   },
@@ -383,7 +383,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     decision:
       'Forked BoringSSL, added FIPS 140-3 validation process, integrated ML-KEM into the FIPS boundary, and created Rust bindings (aws-lc-rs) for memory safety.',
     outcome:
-      'AWS-LC 3 certificates #5298 and #5314 (June 2026) approve ML-KEM. Powers S2N-TLS across all AWS services. aws-lc-rs enables Rust developers to use FIPS-validated crypto. Cost: a dedicated team.',
+      'AWS-LC 3 certificates #5298 and #5314 (June 2026) approve ML-KEM; AWS-LC 4 certificates #5595 and #5596 (November 2026) add ML-DSA. Powers S2N-TLS across all AWS services. aws-lc-rs enables Rust developers to use FIPS-validated crypto. Cost: a dedicated team.',
     libraryUsed: 'AWS-LC (fork of BoringSSL)',
     lessonsLearned: [
       'FIPS validation with PQC is possible but requires dedicated effort',
@@ -399,7 +399,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     strategy: 'build',
     title: 'Signal built custom crypto in Rust for messaging',
     situation:
-      'Signal Protocol requires unique cryptographic constructions (Double Ratchet, X3DH) not available in any standard library. Privacy requirements demand full control over implementation.',
+      'Signal Protocol requires unique cryptographic constructions (PQXDH and the Triple Ratchet, which add post-quantum key encapsulation) not available in any standard library. Privacy requirements demand full control over implementation.',
     decision:
       'Built libsignal-protocol-rust from scratch using Rust for memory safety. Uses standard primitives (Curve25519, AES-GCM) from established crates but implements protocol logic in-house.',
     outcome:

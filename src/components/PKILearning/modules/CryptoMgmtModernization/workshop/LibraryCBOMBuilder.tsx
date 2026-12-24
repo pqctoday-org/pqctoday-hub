@@ -38,6 +38,7 @@ import {
   hsmToCbomInput,
   libraryToCbomInput,
   matchLibrary,
+  componentValidation,
   eolLabel,
   isPastEol,
   type CbomRow,
@@ -297,17 +298,18 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       const name = component.name
       const version = (component.version as string | undefined) ?? ''
       const lib = matchLibrary(name, version)
+      const validation = lib ? componentValidation(lib, version) : undefined
       rows.push({
         name,
         version,
         matched: Boolean(lib),
         // A component with no catalogue record has no known validation status; saying
         // "not-validated" would state a fact the record cannot support.
-        fipsStatus: lib?.fipsStatus ?? 'unknown',
+        fipsStatus: validation?.fipsStatus ?? 'unknown',
         esvStatus: lib?.esvStatus ?? 'unknown',
         pqcSupport: lib?.pqcSupport ?? '—',
         posture: lib?.posture ?? 'yellow',
-        notes: lib?.notes ?? 'No posture record — add to inventory and research.',
+        notes: validation?.notes ?? 'No posture record — add to inventory and research.',
         eolDate: lib ? lib.eolDate : undefined,
       })
     }
@@ -808,7 +810,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             ) : cbomSlice.length === 0 ? (
               <p role="status" className="text-xs text-muted-foreground italic">
                 Supported empty components sample: no rows were supplied. This does not establish
-                that an organisation has no cryptographic dependencies.
+                that an organization has no cryptographic dependencies.
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -896,7 +898,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             <thead>
               <tr className="bg-muted/60 text-left">
                 <th className="p-2 font-bold">Library</th>
-                <th className="p-2 font-bold">Latest</th>
+                <th className="p-2 font-bold">Version</th>
                 <th className="p-2 font-bold">EoL</th>
                 <th className="p-2 font-bold">Reported FIPS status</th>
                 <th className="p-2 font-bold">ESV (SP 800-90B)</th>
@@ -1023,9 +1025,9 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             </tbody>
           </table>
           <p className="type-small text-muted-foreground mt-3">
-            Posture colour shows PQC availability from the product catalog (green: available;
-            yellow: partial, roadmap or unverified; red: none). The FIPS level and certificate
-            column is separate: green does not mean the PQC algorithms are FIPS-validated.
+            Posture color shows PQC availability from the product catalog (green: available; yellow:
+            partial, roadmap or unverified; red: none). The FIPS level and certificate column is
+            separate: green does not mean the PQC algorithms are FIPS-validated.
           </p>
           <p className="type-small text-muted-foreground italic mt-3">
             CMVP certificates bind to a specific firmware revision and platform list. A firmware
@@ -1099,7 +1101,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
           {recognisedAssessAlgorithms.length > 0 && (
             <p className="type-small text-muted-foreground">
               Seeds <strong className="text-foreground">{recognisedAssessAlgorithms.length}</strong>{' '}
-              recognised algorithm{recognisedAssessAlgorithms.length === 1 ? '' : 's'} into Risk
+              recognized algorithm{recognisedAssessAlgorithms.length === 1 ? '' : 's'} into Risk
               Assessment Step 3 (Crypto in use).
             </p>
           )}

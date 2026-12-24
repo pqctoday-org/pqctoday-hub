@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from 'react'
 import { KeyRound, ShieldCheck, AlertTriangle, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { splitBytes2of3, reconstruct2of3, toyDigest4, toHex } from '../data/custodyPqcData'
+import { splitBytes2of3, reconstruct2of3, toHex } from '../data/custodyPqcData'
 import { ClaimLine, ReadingNote } from '../components/ClaimLine'
 
 const SAMPLE_SEED = new Uint8Array([
@@ -23,14 +23,6 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
   // With ONLY share1 (t-1 = 1 share) in ideal Shamir, ANY candidate secret byte yields a unique
   // consistent slope a1' = s1[0] ^ candidateByte, so all 256 byte values remain equally likely.
   const consistentSlopeForGuess = share1[0] ^ (candidateGuessByte & 0xff)
-  const trueDigest = useMemo(() => toyDigest4(SAMPLE_SEED), [])
-  const guessedSeed = useMemo(() => {
-    const copy = new Uint8Array(SAMPLE_SEED)
-    copy[0] = candidateGuessByte & 0xff
-    return copy
-  }, [candidateGuessByte])
-  const guessedDigest = useMemo(() => toyDigest4(guessedSeed), [guessedSeed])
-
   const reconstructed = useMemo(() => {
     if (selectedPair === '1-2') return reconstruct2of3(1, share1, 2, share2)
     if (selectedPair === '1-3') return reconstruct2of3(1, share1, 3, share3)
@@ -105,19 +97,16 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
               SLIP-39 Concrete Encoding (Interpolated 4-Byte Digest)
             </p>
             <p className="text-xs text-muted-foreground">
-              SLIP-39 interpolates a 4 B digest alongside the secret (and wraps it in a four-round
-              PBKDF2-HMAC-SHA256 Feistel passphrase layer plus RS1024 checksum). That digest gives a
-              validity check on candidate reconstructions:
+              SLIP-39 puts a 4 B digest of the secret (HMAC-SHA256 with random bytes as the key) on
+              the polynomial at share index 254, and wraps the secret in a four-round
+              PBKDF2-HMAC-SHA256 Feistel passphrase layer plus an RS1024 checksum. Whoever combines
+              t shares can check the digest to confirm the result.
             </p>
-            <div className="text-xs font-mono space-y-1">
-              <p>
-                True secret digest: <span className="text-foreground">{trueDigest}</span>
-              </p>
-              <p>
-                Candidate digest: <span className="text-foreground">{guessedDigest}</span> (
-                {guessedDigest === trueDigest ? 'MATCH' : 'REJECTED'})
-              </p>
-            </div>
+            <p className="text-xs text-foreground">
+              The price: SLIP-39 shares are not perfectly secret below t. Someone with t−1 shares
+              can test guesses against the digest and, by brute force, cut the uncertainty about the
+              secret by 32 bits. This is why SLIP-39 requires a secret of at least 128 bits.
+            </p>
             <p className="type-small text-muted-foreground">
               No Shor attack applies to PBKDF2/HMAC, but Grover gives a quadratic search speedup, so
               weak passphrases or low-entropy secrets stay vulnerable.
@@ -218,9 +207,11 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
             </p>
             <p className="text-xs text-foreground">
               Uses ML-KEM encapsulation combined with X25519 in HPKE (draft-ietf-hpke-pq), a KDF,
-              and an AEAD cipher (e.g., AES-256-GCM) to protect stored share backups. Note: a bare
-              KEM-DEM envelope is for stored backups — live MPC peer channels still require
-              authenticated, transcript-bound hybrid TLS (RFC 10024).
+              and an AEAD cipher (e.g., AES-256-GCM) to protect stored share backups. Re-wrapping
+              does not protect copies of the old envelopes that someone already took: if that may
+              have happened, make new keys or shares and move the funds. Note: a bare KEM-DEM
+              envelope is for stored backups — live MPC peer channels still require authenticated,
+              transcript-bound hybrid TLS (RFC 10024).
             </p>
           </div>
         )}
@@ -233,17 +224,18 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
             className="mt-0.5"
           />
           <span className="text-xs text-foreground">
-            <strong>Authenticate share + bind ceremony metadata:</strong> sign (share index,
-            ceremony ID, holder ID, envelope version) with ML-DSA or SLH-DSA.
+            <strong>Authenticate share + bind ceremony metadata:</strong> sign (the share or its
+            encrypted envelope, share index, ceremony ID, holder ID, envelope version) with ML-DSA
+            or SLH-DSA.
           </span>
         </label>
 
         <ReadingNote title="Why bare per-share signatures are not enough">
           {bindCeremonyMetadata ? (
             <p>
-              Binding share index, ceremony ID, holder identity, and metadata inside the ML-DSA /
-              SLH-DSA signature prevents cross-ceremony share substitution and detects tampered
-              backup envelopes during recovery.
+              Signing the share itself together with its share index, ceremony ID, holder identity
+              and other metadata (ML-DSA / SLH-DSA) prevents cross-ceremony share substitution and
+              detects tampered backup envelopes during recovery.
             </p>
           ) : (
             <p>

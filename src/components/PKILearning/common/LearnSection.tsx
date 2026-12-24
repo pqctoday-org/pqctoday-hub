@@ -14,7 +14,7 @@
  *      `ReadingCompleteButton` at the very bottom moved the needle.
  *   3. Per-path completion (LearnPath) had no per-section signal to evaluate.
  *
- * This component keeps the accordion behaviour those modules already have and
+ * This component keeps the accordion behavior those modules already have and
  * adds the missing anchor, URL-driven opening, and read tracking. It is a
  * drop-in replacement for the per-module `CollapsibleSection`: same props plus
  * a required `sectionId` that must match the module manifest's
@@ -65,7 +65,7 @@ export interface LearnSectionProps {
  * Without a dwell, `IntersectionObserver` fires on the very first frame, so
  * every section visible at page load was marked read before the reader touched
  * anything — and a module with only its top section left would complete itself
- * the instant it was opened. Exported so tests can assert the behaviour rather
+ * the instant it was opened. Exported so tests can assert the behavior rather
  * than sleep on a magic number.
  */
 export const SECTION_READ_DWELL_MS = 1500
@@ -102,7 +102,7 @@ export { useDeepLinkTarget }
  * Deliberately NOT implemented by wrapping those blocks in {@link LearnSection}.
  * That would collapse content which is meant to read continuously, changing
  * how shipped modules present for no benefit. This hook adds exactly the two
- * missing behaviours and leaves the markup alone.
+ * missing behaviors and leaves the markup alone.
  *
  * Call once from a module's learn tab. Safe on modules with no anchors at all.
  */
@@ -259,8 +259,8 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
   const isTarget = target === sectionId
 
   // WS-0 learn-path scope (manifest/learnPathScope.ts). `optional` sections are
-  // reference material: labelled, never required. Sections off the active path
-  // are labelled ('mark', the default) or not rendered ('hide') — except when
+  // reference material: labeled, never required. Sections off the active path
+  // are labeled ('mark', the default) or not rendered ('hide') — except when
   // the URL deep-links to them, so a shared link never lands on nothing.
   const manifest = MANIFEST_BY_ID[moduleId]
   const activePathId = useActiveLearnPathId(moduleId)

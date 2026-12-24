@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   fallbackPath,
   nativeAvailable,
   nativePath,
+  probeGroup,
   rawFromSpki,
   runVectors,
   sameBytes,
 } from './pqcPaths'
+import { PROBE_GROUPS } from '../data/workshopData'
 
 /** Every bundled vector, byte for byte: the counts are the files' own case counts. */
 const EXPECTED = [
@@ -63,4 +65,26 @@ describe('Native Web Cryptography API', async () => {
     },
     120_000
   )
+})
+
+describe('probe on a runtime without the Modern Algorithms draft', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('answers "no" for every name, including the KEMs that fail on the unknown usage', async () => {
+    // Such a runtime has no supports(); it rejects "decapsulateBits" with a TypeError before it
+    // reads the algorithm name, and an unknown signature name with NotSupportedError.
+    vi.stubGlobal('SubtleCrypto', undefined)
+    vi.stubGlobal('crypto', {
+      subtle: {
+        generateKey: (_alg: unknown, _extractable: boolean, usages: string[]) =>
+          Promise.reject(
+            usages.includes('decapsulateBits')
+              ? new TypeError('not a valid KeyUsage')
+              : new DOMException('Unrecognized name', 'NotSupportedError')
+          ),
+      },
+    })
+    for (const group of PROBE_GROUPS)
+      expect((await probeGroup(group)).map((r) => r.support)).toEqual(group.names.map(() => 'no'))
+  })
 })

@@ -425,7 +425,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
     <div className="space-y-6">
       <ScopeTransparencyBanner
         realOps={[
-          'Optional C_DeriveKey call; a failed call has no derived result and returned bytes are displayed in JavaScript',
+          'Optional C_DeriveKey call: if it fails, no key is shown; if it works, the page displays the returned bytes',
           'Optional C_CreateObject — sample session secret, sensitive=false and extractable=true',
           'KAT validation: HMAC-SHA-256 and HKDF against FIPS 198-1 / RFC 5869 vectors',
         ]}
@@ -499,7 +499,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             <div className="text-muted-foreground space-y-1">
               <div>
                 <span className="font-semibold text-foreground">Where:</span> Software layer or HSM
-                via <span className="font-mono">CKM_HKDF_DERIVE</span> (PKCS#11 v3.0)
+                via <span className="font-mono">CKM_HKDF_DERIVE</span> (PKCS#11 v3.0 and later)
               </div>
               <div>
                 <span className="font-semibold text-foreground">Input:</span> Variable-length IKM +
@@ -539,12 +539,12 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           </a>{' '}
           key retrieval API →{' '}
           <a
-            href="https://docs.oasis-open.org/pkcs11/pkcs11-curr/v3.0/os/pkcs11-curr-v3.0-os.html"
+            href="https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:underline"
           >
-            PKCS#11 v3.0
+            PKCS#11 v3.2{' '}
           </a>{' '}
           HSM import →{' '}
           <a
@@ -697,12 +697,12 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             </a>
             <span className="text-xs text-muted-foreground">—</span>
             <a
-              href="https://docs.oasis-open.org/pkcs11/pkcs11-curr/v3.0/os/pkcs11-curr-v3.0-os.html"
+              href="https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-primary flex items-center gap-1 hover:underline"
             >
-              PKCS#11 v3.0 Mechanisms <ExternalLink size={11} />
+              PKCS#11 v3.2 Mechanisms <ExternalLink size={11} />
             </a>
           </div>
           <WhyThisMatters title="Why KDF After Key Exchange?" variant="info">
@@ -791,16 +791,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             <p className="text-xs text-muted-foreground">
               QKD continuously generates fresh key material. The HSM can be programmed to rotate
               session keys on a schedule by fetching a new key_ID from the QKD key manager and
-              repeating the SP 800-108 derivation with an incremented context counter. See{' '}
-              <a
-                href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-108r1.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                NIST SP 800-108 §5.1
-              </a>
-              .
+              repeating the SP 800-108 derivation with an incremented context counter.
             </p>
           </div>
         </div>
@@ -827,7 +818,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             </a>{' '}
             ·{' '}
             <a href="/library?ref=PKCS11-V32-OS-OASIS" className="text-primary hover:underline">
-              PKCS#11 v3.0
+              PKCS#11 v3.2
             </a>{' '}
             ·{' '}
             <a href="/library?ref=NIST-SP-800-108-R1" className="text-primary hover:underline">

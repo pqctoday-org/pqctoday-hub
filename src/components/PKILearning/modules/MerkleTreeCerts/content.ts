@@ -9,8 +9,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'merkle-tree-certs',
   version: '1.3.0',
-  lastReviewed: '2026-08-22',
-  lastEdited: '2026-12-18',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     // The MTC spec itself — cited by section (§2.1 roles, §5.3 TreeHead, §6.2-6.4
@@ -40,7 +40,6 @@ export const content: ModuleContent = {
     // module already names to a reader. Mechanical since the four-document
     // sampler cap was lifted the same day — declaring no longer costs coverage.
     getStandard('NIST SP 800-208'),
-    getStandard('draft-sheffer-tls-pqc-continuity'),
     getStandard('WebPKI PQC Timeline'),
     getStandard('A-Post-Quantum-Future-for-Let-s-Encrypt'),
     getStandard('Radboud-MTC-Thesis-2025'),
@@ -86,7 +85,7 @@ export const content: ModuleContent = {
     // unverifiable "900 bytes" approximation.
     mtcOverhead: '736 B (landmark) / 384 B (standalone)',
     // Single sig+key for ML-DSA-65 — the default CA algorithm in CTLogSimulator.tsx,
-    // illustrating MTC's "one signature covers the whole batch" model (vs. the 3x sums above).
+    // illustrating that one CA signature can cover many certificates (vs. the 3x sums above).
     mlDsa65Chain: `${(
       (1 * getAlgorithm('ML-DSA-65').signatureOrCiphertextBytes +
         1 * getAlgorithm('ML-DSA-65').publicKeyBytes) /

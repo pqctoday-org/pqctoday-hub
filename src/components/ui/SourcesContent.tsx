@@ -100,10 +100,10 @@ export const SourcesContent = ({
                 {typeSources.map((source) => (
                   <div
                     key={source.sourceId}
-                    className="glass-panel p-4 hover:border-primary/30 transition-colors"
+                    className="glass-panel min-w-0 p-4 hover:border-primary/30 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1">
+                      <div className="min-w-0 flex-1 break-words">
                         <a
                           href={source.primaryUrl}
                           target="_blank"

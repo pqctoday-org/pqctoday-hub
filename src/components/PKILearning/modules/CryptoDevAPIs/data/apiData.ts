@@ -23,7 +23,7 @@ export interface CryptoAPI {
   name: string
   fullName: string
   origin: string
-  yearIntroduced: number
+  yearIntroduced?: number
   platform: PlatformScope
   keyStorage: KeyStorageModel
   abstractionLevel: AbstractionLevel
@@ -66,12 +66,12 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     sessionModel:
       'Stateless engine instances. Each Cipher/Signature instance maintains internal state through init → update → final lifecycle. Thread safety depends on provider implementation.',
     errorHandling:
-      'Java checked exceptions: NoSuchAlgorithmException, InvalidKeyException, SignatureException, NoSuchProviderException. Provider-not-found errors are compile-time catchable.',
+      'Java checked exceptions: NoSuchAlgorithmException, InvalidKeyException, SignatureException, NoSuchProviderException. These are checked exceptions, so the compiler requires code to handle them; a missing provider is detected at run time.',
     providerPattern:
       'KeyPairGenerator kpg = KeyPairGenerator.getInstance("ML-DSA"); // JDK 24+ built-in\n// or a third-party provider: Security.addProvider(new BouncyCastleProvider()); KeyPairGenerator.getInstance("ML-DSA-65", "BC");',
     pqcStatus: `Built-in JDK support — ${describeRuntimeSupport('java')}. JDK 24+ adds native ML-KEM (JEP 496) and ML-DSA (JEP 497); JDK 25 LTS has them, and Oracle backported them to Oracle JDK 21.0.13 and 17.0.21 in October 2026. As of 17 November 2026, Oracle's latest security updates are 25.0.5.1, 21.0.13.1 and 17.0.21.1; JDK 11 and 8 PQC backports are planned for the second half of 2027. The javax.crypto.KEM API arrived in JDK 21 (JEP 452). Bouncy Castle adds SLH-DSA (and Falcon) on any JDK and ML-KEM/ML-DSA on older JDKs. For a Thales Luna HSM, the JCA/JCE provider (Luna JSP) and the separate JCPROV PKCS#11 wrapper are different Java routes to the same HSM; see the JCProv / Luna entry.`,
     strengths: [
-      'Mature provider architecture — swap algorithms without code changes',
+      'Mature provider architecture — call sites stay similar when the algorithm changes',
       'Extensive ecosystem — hundreds of providers available',
       'Strong type safety with checked exceptions',
       'Built into every JDK installation',
@@ -93,14 +93,13 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     name: 'JCProv',
     fullName: 'Thales Luna JCPROV (Java PKCS#11 wrapper) and Luna JSP (JCA/JCE provider)',
     origin: 'Thales (formerly SafeNet/Gemalto)',
-    yearIntroduced: 2005,
     platform: 'java',
     keyStorage: 'hardware',
     abstractionLevel: 'medium',
     description:
       'Thales Luna HSMs have two separate Java integration routes. JCPROV (jcprov.jar, package com.safenetinc.jcprov) is a Java wrapper for the PKCS#11 API, designed to be as similar to PKCS#11 as Java allows. Luna JSP (LunaProvider.jar, package com.safenetinc.luna) is a single JCA/JCE provider that applications reach through standard java.security classes. Thales documents them as separate components: its JSP provider-registration steps apply to JSP, not to JCPROV.',
     architectureSummary:
-      'JCPROV: you write PKCS#11-style code against the wrapper classes; a native library (jcprov.dll or libjcprov.so) reaches the PKCS#11 library, and your application initialises Cryptoki (choosing a locking model for multi-threaded use), opens sessions on a slot and logs in. Luna JSP: you register LunaProvider with the JRE (statically in java.security, or dynamically after a LunaSlotManager login), then use KeyPairGenerator, Signature and the other engine classes; keys are reached through a KeyStore of type "Luna".',
+      'JCPROV: you write PKCS#11-style code against the wrapper classes; a native library (jcprov.dll or libjcprov.so) reaches the PKCS#11 library, and your application initializes Cryptoki (choosing a locking model for multi-threaded use), opens sessions on a slot and logs in. Luna JSP: you register LunaProvider with the JRE (statically in java.security, or dynamically after a LunaSlotManager login), then use KeyPairGenerator, Signature and the other engine classes; keys are reached through a KeyStore of type "Luna".',
     keyObjects: [
       {
         name: 'com.safenetinc.jcprov (jcprov.jar)',
@@ -124,7 +123,7 @@ export const CRYPTO_APIS: CryptoAPI[] = [
       },
     ],
     sessionModel:
-      'JCPROV follows the PKCS#11 model: initialise the library, open a session on a slot, log in with the slot password, operate, close. Luna JSP hides sessions behind the JCA/JCE classes: you log in through the Luna KeyStore or LunaSlotManager, and session-only (ephemeral) keys are destroyed when you log out while persisted keys stay on the HSM.',
+      'JCPROV follows the PKCS#11 model: initialize the library, open a session on a slot, log in with the slot password, operate, close. Luna JSP hides sessions behind the JCA/JCE classes: you log in through the Luna KeyStore or LunaSlotManager, and session-only (ephemeral) keys are destroyed when you log out while persisted keys stay on the HSM.',
     errorHandling:
       'JCPROV reports PKCS#11 conditions to the application (check the JCPROV javadocs for the exact exception types). Luna JSP follows the JCA/JCE exceptions, and sensitive key attributes cannot be read back, so methods such as getPrivateExponent() on an HSM-held key throw. Thales documents how to re-establish a connection and how to recover from the loss of all HA members.',
     providerPattern:
@@ -182,13 +181,13 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     errorHandling:
       'Return codes (1 = success, 0 = failure) plus error queue (ERR_get_error, ERR_error_string). Error queue is thread-local. Must drain queue after failures.',
     providerPattern:
-      'EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "ML-DSA-65", NULL); // OpenSSL 3.5+ default provider\n// before 3.5, or for non-standardised algorithms: OSSL_PROVIDER_load(NULL, "oqsprovider");',
-    pqcStatus: `${describeRuntimeSupport('openssl')}. OpenSSL 3.5+ ships these natively — no external provider needed, and its default TLS key shares offer X25519MLKEM768. oqsprovider (wrapping liboqs) is for OpenSSL before 3.5 or for algorithms that are not standardised (e.g. FN-DSA, HQC).`,
+      'EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "ML-DSA-65", NULL); // OpenSSL 3.5+ default provider\n// before 3.5, or for non-standardized algorithms: OSSL_PROVIDER_load(NULL, "oqsprovider");',
+    pqcStatus: `${describeRuntimeSupport('openssl')}. OpenSSL 3.5+ ships these natively — no external provider needed, and its default TLS key shares offer X25519MLKEM768. oqsprovider (wrapping liboqs) is for OpenSSL before 3.5 or for algorithms that are not standardized (e.g. FN-DSA, HQC).`,
     strengths: [
       'Ubiquitous — default on most Linux/BSD/macOS systems',
       'Native ML-KEM, ML-DSA and SLH-DSA since 3.5; provider model for anything else',
       'Massive community and ecosystem',
-      'FIPS 140-3 validated provider module available',
+      'FIPS 140-3 validated provider module available (version 3.5.9, CMVP #5586, lists ML-KEM, ML-DSA and SLH-DSA)',
       'Bindings for every major language (Rust, Python, Go, Ruby, Node.js)',
     ],
     limitations: [
@@ -299,11 +298,11 @@ export const CRYPTO_APIS: CryptoAPI[] = [
       'NTSTATUS return codes (STATUS_SUCCESS, STATUS_INVALID_PARAMETER, STATUS_NOT_SUPPORTED). HRESULT wrappers in .NET. Error codes documented but not always descriptive.',
     providerPattern:
       'BCryptOpenAlgorithmProvider(&hAlg, BCRYPT_RSA_ALGORITHM, NULL, 0); NCryptOpenStorageProvider(&hProv, MS_KEY_STORAGE_PROVIDER, 0);',
-    pqcStatus: `${describeRuntimeSupport('windows-cng')}. Microsoft lists ML-KEM and ML-DSA BCRYPT identifiers beginning with Windows 11 24H2 for desktop apps, while the current end-to-end BCrypt examples are marked prerelease. Confirm the target build/provider; primitive availability does not establish NCrypt/KSP persisted-key, certificate, or Schannel TLS support. BCRYPT_SLHDSA_ALGORITHM is defined but not implemented by the default CNG provider. See the algorithm identifier page for currently documented composite-algorithm status.`,
+    pqcStatus: `${describeRuntimeSupport('windows-cng')}. Microsoft lists ML-KEM and ML-DSA BCRYPT identifiers beginning with Windows 11 24H2 for desktop apps. Confirm the target build/provider; primitive availability does not establish NCrypt/KSP persisted-key, certificate, or Schannel TLS support. BCRYPT_SLHDSA_ALGORITHM is defined but not implemented by the default CNG provider. See the algorithm identifier page for currently documented composite-algorithm status.`,
     strengths: [
       'Deep Windows OS integration — certificate store, smart card, TPM 2.0',
       'Key isolation — keys can be non-exportable and process-isolated',
-      'BCrypt operations are FIPS 140-2 validated on Windows',
+      'Windows cryptographic modules are validated per Windows release — check the current FIPS 140-3 certificate',
       'Pluggable KSP model — hardware vendors ship custom providers',
       '.NET System.Security.Cryptography wraps CNG transparently',
     ],
@@ -323,7 +322,7 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     },
     languages: ['C', 'C++', 'C# (.NET)', 'PowerShell', 'Rust (windows crate)'],
     standards: [
-      'FIPS 140-2 (Windows)',
+      'FIPS 140 (Windows module certificates)',
       'TPM 2.0',
       'PKCS#12 (import/export)',
       'MS-specific certstore',
@@ -369,7 +368,7 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     ],
     limitations: [
       'Pure Java/.NET — performance gap vs native C implementations',
-      'BC-FIPS has restricted algorithm set (some PQC excluded)',
+      'BC-FIPS has a restricted algorithm set: its released certificates do not approve ML-KEM, ML-DSA or SLH-DSA',
       'Large JAR size (~6MB) — can be an issue for mobile/embedded',
       'API surface area is enormous — steep learning curve',
       'Some legacy APIs still expose deprecated patterns',

@@ -73,7 +73,7 @@ describe('modeled per-direction TCP segment teaching', () => {
     render(<PerformanceBenchmarkDesigner />)
     fireEvent.click(screen.getByRole('button', { name: 'Certificate Size' }))
     const note = screen.getByRole('note', { name: 'Hybrid PQC Certificate flight scope' })
-    expect(note).toHaveTextContent('Server → client: modeled certificate size 4.8KB')
+    expect(note).toHaveTextContent('Server → client: modeled certificate size 1.2KB')
     expect(note).toHaveTextContent('not the complete Certificate message or server flight')
     expect(note).toHaveTextContent('chain, framing and other handshake messages')
     expect(

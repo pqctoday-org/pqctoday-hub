@@ -12,7 +12,7 @@ Start by mapping every place your codebase and dependencies use RSA, ECDSA, or E
 
 ### How Developer Quantum Impact is changing in practice
 
-Core post-quantum standards are now published, including FIPS 203 for ML-KEM, FIPS 204 for ML-DSA, FIPS 205 for SLH-DSA, NIST SP 800-227, and RFC 9846 for TLS 1.3. Major runtimes and libraries already ship these algorithms, such as OpenSSL 3.5+, Go 1.24+, Node.js 24+, JDK 24+, BoringSSL, AWS-LC, and Bouncy Castle 1.79+, while Chrome 131+ enables ML-KEM by default for TLS 1.3. Some pieces remain in progress, including standard-library ML-DSA in Go 1.27+ and hybrid TLS in JDK 27.
+Core post-quantum standards are now published, including FIPS 203 for ML-KEM, FIPS 204 for ML-DSA, FIPS 205 for SLH-DSA, NIST SP 800-227, and RFC 9846 for TLS 1.3. Major runtimes and libraries already ship these algorithms, such as OpenSSL 3.5+, Go 1.24+, Node.js 24.7+, JDK 24+, BoringSSL, AWS-LC, and Bouncy Castle 1.79+, while Chrome 131+ enables ML-KEM by default for TLS 1.3. Go 1.27 (August 2026) added standard-library ML-DSA, and JDK 27 (September 2026) added hybrid TLS.
 
 ### What You Can Do Here
 

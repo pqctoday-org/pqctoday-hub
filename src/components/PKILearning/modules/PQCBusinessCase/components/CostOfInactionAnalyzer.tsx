@@ -821,7 +821,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           <div>
             <dt className="font-semibold text-foreground">Shelf life</dt>
             <dd>
-              {shelfLifeYears} years for {DATA_SENSITIVITY_LABELS[dataSensitivityClass]} — modelling
+              {shelfLifeYears} years for {DATA_SENSITIVITY_LABELS[dataSensitivityClass]} — modeling
               assumption
             </dd>
           </div>
@@ -850,7 +850,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-foreground">Modelled direction</dt>
+              <dt className="font-semibold text-foreground">Modeled direction</dt>
               <dd className="text-muted-foreground">
                 {nearZero
                   ? 'The two choices are within $1,000 in the central scenario.'
@@ -860,7 +860,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-foreground">Largest modelled driver</dt>
+              <dt className="font-semibold text-foreground">Largest modeled driver</dt>
               <dd className="text-muted-foreground">
                 {largestDriver.label} ({fmt(largestDriver.value)} incremental NPV).
               </dd>
@@ -911,7 +911,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                   {!consequenceIncluded && ' and with no verified consequence included'}, deferring
                   the migration spend lowers the total expected discounted cost under these
                   assumptions. That is a financing result, not a safety verdict. Set the discount
-                  rate to 0% to inspect undiscounted modelled dollars; that is not the same as an
+                  rate to 0% to inspect undiscounted modeled dollars; that is not the same as an
                   inflation-adjusted real-dollar analysis.
                 </span>
               ) : undefined,
@@ -1071,7 +1071,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           document" — the tool produced correct figures and left the reader to
           work out what they meant. Every value below is read from the same
           computation the panels above render, so the sentence cannot disagree
-          with the numbers it is summarising. */}
+          with the numbers it is summarizing. */}
       <div className="glass-panel border-l-4 border-l-primary p-4">
         <h2 className="type-block-title mb-1">What this is telling you</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
@@ -1084,7 +1084,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
             <>
               Waiting {delayYears} year{delayYears === 1 ? '' : 's'} adds approximately{' '}
               <strong className="text-foreground">{fmt(costOfInaction)}</strong> over{' '}
-              {inputs.horizonYears} years in the central scenario. The largest modelled driver is{' '}
+              {inputs.horizonYears} years in the central scenario. The largest modeled driver is{' '}
               {largestDriver.label}.
             </>
           ) : (
@@ -1212,7 +1212,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           <p>
             <strong>NPV:</strong> cash flows are discounted at the learner-adjustable{' '}
             {inputs.discountRatePct}% rate over {inputs.horizonYears} years. Migration capex is
-            modelled as one payment when migration starts; it is not spread across the programme.
+            modeled as one payment when migration starts; it is not spread across the program.
           </p>
           <p className="italic">
             Illustrative financial scenario, not a forecast, actuarial opinion or investment

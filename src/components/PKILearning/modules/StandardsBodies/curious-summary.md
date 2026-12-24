@@ -2,7 +2,7 @@
 
 The post-quantum ecosystem involves three distinct roles: Standards bodies (like NIST) write the algorithm specifications, Certification bodies (like CMVP) test the products, and Compliance frameworks (like CNSA 2.0) mandate their use in specific sectors.
 
-### Why Standards, Certification & Compliance Bodies matters now
+### Why these bodies matter now
 
 Confusing these roles is a common source of compliance failure. For example, purchasing a product that merely uses a "NIST algorithm" is insufficient if your framework requires a CMVP FIPS 140-3 validation, which itself involves a long certification queue.
 

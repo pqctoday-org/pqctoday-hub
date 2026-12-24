@@ -88,9 +88,9 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           >
             15 July 2026 newsletter
           </a>
-          . This is a global fleet total, not a count of cards using RSA-2048 or offline
-          authentication. The RSA-based examples here coexist with other EMV profiles, including
-          ECC-based authentication.
+          . This is a global fleet total, not a count of cards using RSA or offline authentication.
+          The RSA-based examples here coexist with other EMV profiles, including ECC-based
+          authentication.
         </p>
 
         <div className="glass-panel p-4">
@@ -182,14 +182,17 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
         <p className="text-sm text-muted-foreground border-l-2 border-border pl-3">
           <strong className="text-foreground">Scope of this model.</strong> The workshops use an RSA
-          profile as a modelling simplification (the RSA-2048 sizes shown are round figures: Book 2
-          v4.3 limits the CA public key modulus to 248 B). EMVCo&rsquo;s public pages show that EMV
-          is not RSA-only everywhere: its quantum position statement discusses ephemeral keys in C-8
-          contactless, and its EMV Contact Chip page lists a specification bulletin titled
-          &ldquo;ECC ODE Key Derivation&rdquo;. So &ldquo;all offline authentication is RSA&rdquo;
-          is not a safe general statement, and the prevalence figures on the cards below are this
-          module&rsquo;s illustrative numbers, not deployment statistics. Check the current EMVCo
-          specifications for the ECC alternatives.
+          profile as a modeling simplification, at EMV&rsquo;s limit of 1984 bits (248 B). EMV is
+          not RSA-only: EMV Book 2 v4.4 adds XDA (Extended Data Authentication), an elliptic-curve
+          method for contact cards (EC-SDSA, a Schnorr signature, on curve P-256), and the
+          contactless Kernel 8 in Book E uses elliptic-curve key agreement (blinded Diffie-Hellman)
+          with an AES-based MAC (
+          <Link to="/library?ref=EMVCo-JCF-Webinar-2024" className="text-primary hover:underline">
+            EMVCo, 2024
+          </Link>
+          ). Shor&apos;s algorithm breaks elliptic-curve cryptography too. So &ldquo;all offline
+          authentication is RSA&rdquo; is not a safe general statement. The prevalence figures on
+          the cards below are this module&rsquo;s illustrative numbers, not deployment statistics.
         </p>
 
         <div className="grid gap-4">
@@ -225,8 +228,8 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
 
         <div className="p-3 rounded-lg bg-status-warning/10 border border-status-warning/20">
           <p className="text-sm text-status-warning">
-            <strong>Key insight:</strong> In the RSA profile modelled here, all three methods rely
-            on RSA. A quantum computer capable of running Shor&apos;s algorithm could forge ICC
+            <strong>Key insight:</strong> In the RSA profile modeled here, all three methods rely on
+            RSA. A quantum computer capable of running Shor&apos;s algorithm could forge ICC
             certificates, enabling counterfeit cards to pass offline terminal verification.
           </p>
         </div>
@@ -257,7 +260,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             <div className="flex items-start gap-3">
               <span className="shrink-0 w-28 font-medium text-foreground">Card → Terminal</span>
               <span className="text-muted-foreground">
-                RSA certificate chain verification (offline auth, in the modelled RSA profile) +
+                RSA certificate chain verification (offline auth, in the modeled RSA profile) +
                 3DES/AES ARQC generation (symmetric)
               </span>
             </div>
@@ -277,7 +280,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             <div className="flex items-start gap-3">
               <span className="shrink-0 w-28 font-medium text-foreground">Network → Issuer</span>
               <span className="text-muted-foreground">
-                ARQC verification in issuer HSM (symmetric) + HSM key wrapping (RSA-2048)
+                TLS where the link uses it, with ARQC verification in the issuer HSM (symmetric)
               </span>
             </div>
           </div>
@@ -286,7 +289,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <p className="text-sm text-muted-foreground">
           <strong className="text-foreground">Online vs Offline:</strong> Online transactions get
           real-time issuer authorization, providing a second layer of defense. In the RSA profile
-          modelled here, offline transactions rely entirely on the RSA certificate chain — the
+          modeled here, offline transactions rely entirely on the RSA certificate chain — the
           quantum attack surface is larger.
         </p>
       </LearnSection>
@@ -330,9 +333,10 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
 
         <div className="p-3 rounded-lg bg-status-info/10 border border-status-info/20">
           <p className="text-sm text-status-info">
-            <strong>Key insight:</strong> Per-transaction cryptograms (AES-256) are quantum-safe.
-            The quantum vulnerability is in the <em>provisioning</em> phase — RSA/ECDSA device
-            attestation and TLS key exchange to the TSP.
+            <strong>Key insight:</strong> Per-transaction cryptograms are symmetric (3DES or AES)
+            and are not the quantum weak point. The quantum vulnerability is in the{' '}
+            <em>provisioning</em> phase — RSA/ECDSA device attestation and TLS key exchange to the
+            TSP.
           </p>
         </div>
       </LearnSection>
@@ -410,6 +414,20 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           .
         </p>
 
+        <p className="text-sm text-muted-foreground">
+          PIN protection has two cases. An online PIN block is protected with symmetric keys (3DES
+          or AES). The optional offline enciphered PIN, used with contact cards, is different: the
+          terminal encrypts the PIN with the card&rsquo;s RSA public key, so that step is
+          quantum-vulnerable too (
+          <Link
+            to="/library?ref=EMV-Break-Fix-Verify-2021"
+            className="text-primary hover:underline"
+          >
+            The EMV Standard: Break, Fix, Verify
+          </Link>
+          ).
+        </p>
+
         <div className="glass-panel p-4">
           <h3 className="type-block-title mb-3">Terminal Types</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -432,7 +450,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
               <strong>Key Injection Facilities</strong>
             </InlineTooltip>
             , the quantum attack point is the RSA key transport of the terminal&rsquo;s derived
-            initial key. The BDK is meant to stay inside the authorised HSM: PCI PIN Security
+            initial key. The BDK is meant to stay inside the authorized HSM: PCI PIN Security
             Requirements v3.1 (requirement 20-3) say base derivation keys must never be loaded onto
             POI devices, only the derived key. Compromising the BDK would allow deriving the
             transaction keys of every terminal that shares it, which is why it is kept in the HSM.
@@ -578,8 +596,8 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
       >
         <p className="text-muted-foreground">
           No single authority sets the financial sector&rsquo;s post-quantum timetable. The nine
-          bodies below publish across six jurisdictions, and which of them binds a given institution
-          depends on where it is regulated — not on where it operates.
+          bodies below include global, regional and national ones, and which of them binds a given
+          institution depends on where it is regulated — not on where it operates.
         </p>
         <div className="space-y-2">
           {SECTOR_BODIES.map((b) => (
@@ -607,12 +625,13 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           Coordinated Implementation Roadmap (above) is the closest exception: it sets a dated{' '}
           <strong className="text-foreground">transition expectation</strong> for EU Member States —
           high-risk use cases transitioned by end-2030 — that reaches EU-regulated banks indirectly
-          through NIS2 and DORA&rsquo;s state-of-the-art-cryptography requirements. It is a
-          Commission Recommendation, not a law, and it names no algorithm. The Nacha roadmap (above)
-          is a recommendation, not a mandate: an industry alliance project team recommends that all
-          requests for information and proposals require vendors to be quantum-safe by 2030.
-          Otherwise, the sector&rsquo;s pressure comes from operational-resilience regulation and
-          from harvest-now-decrypt-later exposure, not from a compliance cliff.
+          through NIS2 and DORA&rsquo;s cryptography rules, which expect firms to keep up with
+          advances in cryptanalysis. It is a Commission Recommendation, not a law, and it names no
+          algorithm. The Nacha roadmap (above) is a recommendation, not a mandate: an industry
+          alliance project team recommends that all requests for information and proposals require
+          vendors to be quantum-safe by 2030. Otherwise, the sector&rsquo;s pressure comes from
+          operational-resilience regulation and from harvest-now-decrypt-later exposure, not from a
+          compliance cliff.
         </p>
         <p className="text-sm text-muted-foreground border-l-2 border-border pl-3">
           <strong className="text-foreground">Out of scope.</strong> This module covers card
@@ -808,21 +827,22 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
       >
         <p className="text-muted-foreground">
           The payment industry is at an inflection point. EMVCo does not expect quantum computing to
-          threaten EMV infrastructure before <strong className="text-foreground">2040</strong> — and
-          says it may never — while the G7 Cyber Expert Group points to{' '}
-          <strong className="text-foreground">the early 2030s</strong> for the most critical
-          financial systems, against a broader <strong className="text-foreground">2035</strong>{' '}
-          horizon. The G7 CEG is explicit that this is not a deadline: the period &ldquo;is
-          reflective of the variety of envisaged approaches taken across G7 jurisdictions&rdquo;,
-          and the statement &ldquo;does not set guidance or regulatory expectations&rdquo;. Among
-          the card networks, <strong className="text-foreground">Mastercard</strong> has published
-          financial-sector migration guidance and described prototype testing;{' '}
+          threaten EMV infrastructure before <strong className="text-foreground">2040</strong> — its
+          2024 statement calls the threat unlikely before then — while the G7 Cyber Expert Group
+          points to <strong className="text-foreground">the early 2030s</strong> for the most
+          critical financial systems, against a broader{' '}
+          <strong className="text-foreground">2035</strong> horizon. The G7 CEG is explicit that
+          this is not a deadline: the period &ldquo;is reflective of the variety of envisaged
+          approaches taken across G7 jurisdictions&rdquo;, and the statement &ldquo;does not set
+          guidance or regulatory expectations&rdquo;. Among the card networks,{' '}
+          <strong className="text-foreground">Mastercard</strong> has published financial-sector
+          migration guidance and described prototype testing;{' '}
           <strong className="text-foreground">Visa</strong> has published quantum-readiness steps
           for stablecoins and digital payments; and{' '}
           <strong className="text-foreground">American Express</strong> publicly describes an
           enterprise PQC-readiness and crypto-agility program. UnionPay and Discover have no
           network-specific public roadmap located in this review, so their rows show the shared
-          EMVCo work separately from a clearly labelled tentative dependency plan.
+          EMVCo work separately from a clearly labeled tentative dependency plan.
         </p>
 
         <div className="glass-panel p-4 space-y-3">
@@ -831,10 +851,11 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             <li>
               <strong className="text-foreground">FN-DSA (Falcon, FIPS 206 in development):</strong>{' '}
               Compact signatures (666 B, a fixed padded size, vs ML-DSA&apos;s 2,420 B) make it
-              attractive for constrained card chips on size alone. In its March 2024 position
-              statement, EMVCo names no post-quantum algorithm for EMV cards; the card-side evidence
-              is research, such as a 2022 IDEMIA prototype that tried Falcon and Dilithium on a
-              banking card
+              attractive for constrained card chips on size alone. EMVCo&apos;s March 2024 position
+              statement named no post-quantum algorithm for EMV cards. It published a second
+              statement on 24 August 2026, which this lesson has not reviewed. The card-side
+              evidence is research, such as a 2022 IDEMIA prototype that tried Falcon and Dilithium
+              on a banking card
             </li>
             <li>
               <strong className="text-foreground">Hybrid approach:</strong> Dual-signature cards
@@ -847,9 +868,9 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             </li>
             <li>
               <strong className="text-foreground">HSM dependency:</strong> Payment HSMs must support
-              PQC key wrapping before any downstream migration can begin. PCI PTS HSM v5.0
-              (announced 18 May 2026) adds, in PCI SSC&rsquo;s words, &ldquo;support for
-              post-quantum cryptography considerations&rdquo;; the announcement names no
+              PQC key wrapping before keys can be delivered to terminals under PQC protection. PCI
+              PTS HSM v5.0 (announced 18 May 2026) adds, in PCI SSC&rsquo;s words, &ldquo;support
+              for post-quantum cryptography considerations&rdquo;; the announcement names no
               post-quantum algorithm (
               <Link
                 to="/library?ref=PCI-SSC-Blog-Publishes-PTS-HSM-v5-0"

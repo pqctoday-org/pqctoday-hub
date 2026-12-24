@@ -73,7 +73,7 @@ describe('PciCertification render parity', () => {
 
   it('points to the other lessons by their titles, not by internal lesson codes', () => {
     renderModule()
-    const takeaway = screen.getByText(/PCI PTS HSM approval validates/)
+    const takeaway = screen.getByText(/PCI PTS HSM approval is about one device model/)
     expect(takeaway).toHaveTextContent(
       `Start with ${fundamentalsManifest.title} for what every scheme shares; FIPS 140-3 is covered in ${fips140Manifest.title}.`
     )
@@ -90,7 +90,7 @@ describe('PciCertification render parity', () => {
     // The notice must not present the earlier review as approval of the changed content.
     expect(notes[0]).toHaveTextContent('Owner review recorded on 1 November 2026.')
     expect(notes[0]).toHaveTextContent(
-      'Content updated 18 December 2026 since that review; these changes are not covered by that recorded review.'
+      'Content updated 24 December 2026 since that review; these changes are not covered by that recorded review.'
     )
     expect(notes[0]).not.toHaveTextContent('Reviewed and signed off by the PQC Today owner')
     expect(notes[0]).toHaveTextContent(NOT_LAB_REVIEWED)

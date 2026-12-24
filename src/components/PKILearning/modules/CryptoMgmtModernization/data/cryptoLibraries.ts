@@ -6,7 +6,9 @@
  * NOTE: EoL dates and CVE counts are illustrative for educational use. CMVP
  * certificate numbers, FIPS statuses and SP 800-90B ESV statuses were re-checked
  * against the CMVP certificate pages, the Modules-in-Process list and the ESV
- * certificate search on 2026-09-24 (rows marked lastVerified 2026-09-24). An ESV
+ * certificate search on 2026-09-24 (rows marked lastVerified 2026-09-24; rows marked
+ * 2026-12-23 were re-checked on the certificate pages that day). A certificate status
+ * belongs only to the module versions the certificate names (moduleVersions). An ESV
  * status here means the vendor holds an entropy-source certificate for that
  * product line; check the module's Security Policy for which one it uses.
  * Always verify live against csrc.nist.gov/projects/
@@ -36,7 +38,10 @@ export interface CryptoLibrary {
   id: string
   name: string
   vendor: string
+  /** Version this record describes; for a row with a certificate, the validated module version. */
   latestVersion: string
+  /** Module versions named on the certificate(s) in cmvpCertNumber. */
+  moduleVersions?: string[]
   eolDate: string | null // ISO date, null = actively supported
   fipsStatus: FipsStatus
   cmvpCertNumber: string | null
@@ -53,23 +58,42 @@ export const CRYPTO_LIBRARIES: CryptoLibrary[] = [
     id: 'openssl-3.5',
     name: 'OpenSSL',
     vendor: 'OpenSSL Project',
-    latestVersion: '3.5.0 LTS',
+    latestVersion: '3.5.9 LTS',
+    moduleVersions: ['3.5.9'],
     eolDate: '2030-04-08',
-    fipsStatus: 'active',
-    cmvpCertNumber: '#4985 (OpenSSL FIPS Provider; FIPS 140-3 L1, 11 Mar 2025)',
+    fipsStatus: 'active-pqc',
+    cmvpCertNumber: '#5586 (OpenSSL FIPS Provider 3.5.9; FIPS 140-3 L1)',
     esvStatus: 'not-validated',
-    pqcSupport: 'ML-KEM, ML-DSA, SLH-DSA in OpenSSL 3.5',
+    pqcSupport: 'ML-KEM, ML-DSA, SLH-DSA in OpenSSL 3.5; approved in FIPS Provider 3.5.9 on #5586',
     openCveHigh: 1,
-    lastVerified: '2026-09-24',
+    lastVerified: '2026-12-23',
     posture: 'green',
     notes:
-      'This module’s advice: OpenSSL 3.5 is the recommended production target in this module. Its PQC algorithms are not yet inside a validated boundary: another OpenSSL FIPS Provider entry is on the NIST CMVP Modules In Process (MIP) List (Comment Resolution - Lab, 21 Sep 2026), which is not evidence of the outcome. No ESV certificate is held by the OpenSSL project itself; several distributions hold ESV certificates for their own OpenSSL jitter entropy sources.',
+      'This module’s advice: OpenSSL 3.5 is the recommended production target in this module. CMVP certificate #5586 names the OpenSSL FIPS Provider version 3.5.9 only; another 3.5.x release is not that module, although the project says other OpenSSL releases may use a validated FIPS provider. No ESV certificate is held by the OpenSSL project itself; several distributions hold ESV certificates for their own OpenSSL jitter entropy sources.',
+  },
+  {
+    id: 'openssl-3.1',
+    name: 'OpenSSL',
+    vendor: 'OpenSSL Project',
+    latestVersion: '3.1.2',
+    moduleVersions: ['3.1.2'],
+    eolDate: '2025-03-14',
+    fipsStatus: 'active',
+    cmvpCertNumber: '#4985 (OpenSSL FIPS Provider 3.1.2; FIPS 140-3 L1, 11 Mar 2025)',
+    esvStatus: 'not-validated',
+    pqcSupport: 'None',
+    openCveHigh: 1,
+    lastVerified: '2026-12-23',
+    posture: 'yellow',
+    notes:
+      'The OpenSSL 3.1 release series reached end of life on 14 March 2025, while the FIPS provider 3.1.2 certificate (#4985) is still Active: library support and module validation have separate dates.',
   },
   {
     id: 'openssl-1.1.1',
     name: 'OpenSSL',
     vendor: 'OpenSSL Project',
     latestVersion: '1.1.1w',
+    moduleVersions: [],
     eolDate: '2023-09-11',
     fipsStatus: 'historical',
     cmvpCertNumber: '#3622 (Canonical Ubuntu 18.04 OpenSSL module; FIPS 140-2, historical)',
@@ -85,10 +109,11 @@ export const CRYPTO_LIBRARIES: CryptoLibrary[] = [
     id: 'boringssl',
     name: 'BoringSSL / BoringCrypto',
     vendor: 'Google',
-    latestVersion: '20250310',
+    latestVersion: '20240805',
+    moduleVersions: ['20240805'],
     eolDate: null,
     fipsStatus: 'active',
-    cmvpCertNumber: '#5244 (BoringCrypto; FIPS 140-3 L1, 18 Apr 2026)',
+    cmvpCertNumber: '#5244 (BoringCrypto 20240805; FIPS 140-3 L1, 18 Apr 2026)',
     esvStatus: 'active',
     pqcSupport:
       'Hybrid X25519MLKEM768 in Chrome/Android production; ML-DSA experimental; no PQC algorithm in the approved-algorithm list of #5244',
@@ -102,7 +127,7 @@ export const CRYPTO_LIBRARIES: CryptoLibrary[] = [
     id: 'liboqs',
     name: 'liboqs',
     vendor: 'Open Quantum Safe',
-    latestVersion: '0.12.0',
+    latestVersion: '0.17.0',
     eolDate: null,
     fipsStatus: 'not-validated',
     cmvpCertNumber: null,
@@ -110,7 +135,7 @@ export const CRYPTO_LIBRARIES: CryptoLibrary[] = [
     pqcSupport:
       'ML-KEM, ML-DSA, SLH-DSA (NIST standards); Falcon and HQC (selected by NIST, standards not final); FrodoKEM and Classic McEliece (under ISO consideration). The project says names other than the three NIST standards may change.',
     openCveHigh: 0,
-    lastVerified: '2026-04-19',
+    lastVerified: '2026-12-23',
     posture: 'yellow',
     notes:
       'No FIPS validation. The project describes liboqs as meant for research and prototyping and does not recommend relying on it in production or to protect sensitive data. A provider or wrapper that loads liboqs does not bring its algorithms inside a validated boundary: a CMVP certificate covers only the named module, its approved algorithms and its tested configuration. Treat liboqs-backed algorithms as outside any certificate and as experimental, for evaluation and interoperability testing.',
@@ -120,9 +145,10 @@ export const CRYPTO_LIBRARIES: CryptoLibrary[] = [
     name: 'wolfCrypt FIPS',
     vendor: 'wolfSSL',
     latestVersion: '5.2.1',
+    moduleVersions: ['5.2.1'],
     eolDate: null,
     fipsStatus: 'active',
-    cmvpCertNumber: '#4718 (wolfCrypt; FIPS 140-3 L1)',
+    cmvpCertNumber: '#4718 (wolfCrypt v5.2.1; FIPS 140-3 L1)',
     esvStatus: 'active',
     pqcSupport:
       'ML-KEM, ML-DSA available in the library; not yet inside the FIPS 140-3 boundary (CMVP #4718 shows no PQC mechanisms)',
@@ -130,13 +156,14 @@ export const CRYPTO_LIBRARIES: CryptoLibrary[] = [
     lastVerified: '2026-09-24',
     posture: 'yellow',
     notes:
-      'FIPS 140-3 boundary does not yet cover PQC algorithms per NIST CMVP. PQC APIs available outside the FIPS module; verify CAVP algorithm validation status at csrc.nist.gov. NIST ESV Certificate E335 (wolfEntropy, 1 Jul 2026).',
+      'FIPS 140-3 boundary does not yet cover PQC algorithms per NIST CMVP. PQC APIs available outside the FIPS module; verify CAVP algorithm validation status at csrc.nist.gov. NIST ESV Certificate E335 (wolfEntropy, 1 Jul 2026). A later wolfCrypt certificate, #5548 (v5.2.3), is also Active and lists no PQC algorithm either.',
   },
   {
     id: 'bc-fips',
     name: 'Bouncy Castle FIPS (Java)',
     vendor: 'Legion of the Bouncy Castle',
     latestVersion: '2.1.1',
+    moduleVersions: ['2.1.1'],
     eolDate: null,
     fipsStatus: 'active',
     cmvpCertNumber: '#4943 (BC-FJA v2.1.1; FIPS 140-3 L1)',
@@ -147,20 +174,20 @@ export const CRYPTO_LIBRARIES: CryptoLibrary[] = [
     lastVerified: '2026-09-24',
     posture: 'yellow',
     notes:
-      'ML-KEM and ML-DSA are not inside the #4943 boundary. A BC-FJA entry is on the NIST CMVP Modules In Process (MIP) List (Review, 4 Sep 2026), which is not evidence of the outcome. NIST ESV Certificate E266 (Jentropy Engine, 27 Jun 2025).',
+      'ML-KEM and ML-DSA are not inside the #4943 boundary. BC-FJA entries are on the NIST CMVP Modules In Process (MIP) List (Comment Resolution - Lab, checked 23 Dec 2026), which is not evidence of the outcome. NIST ESV Certificate E266 (Jentropy Engine, 27 Jun 2025). This entry covers version 2.1.1 only. Version 2.0.0 has its own FIPS 140-3 certificate, #4743 (Active, checked 24 Dec 2026).',
   },
   {
     id: 'mbedtls',
     name: 'Mbed TLS',
     vendor: 'TrustedFirmware / Arm',
     latestVersion: '3.6.2 LTS',
-    eolDate: '2027-07-01',
+    eolDate: '2027-03-31',
     fipsStatus: 'not-validated',
     cmvpCertNumber: null,
     esvStatus: 'not-validated',
-    pqcSupport: 'Experimental ML-KEM; no FIPS path',
+    pqcSupport: 'LMS signatures only; no ML-KEM or ML-DSA for applications yet; no FIPS path',
     openCveHigh: 1,
-    lastVerified: '2026-04-14',
+    lastVerified: '2026-12-23',
     posture: 'yellow',
     notes:
       'Common in IoT/embedded. FIPS not part of the project charter; regulated workloads must pair with a validated module.',
@@ -174,7 +201,7 @@ export const CRYPTO_LIBRARIES: CryptoLibrary[] = [
     fipsStatus: 'not-validated',
     cmvpCertNumber: null,
     esvStatus: 'not-validated',
-    pqcSupport: 'ml-kem, ml-dsa crates (beta); SLH-DSA in progress',
+    pqcSupport: 'ml-kem, ml-dsa and slh-dsa crates (pre-1.0)',
     openCveHigh: 0,
     lastVerified: '2026-04-16',
     posture: 'yellow',
@@ -185,17 +212,17 @@ export const CRYPTO_LIBRARIES: CryptoLibrary[] = [
     id: 'aws-lc',
     name: 'AWS-LC / aws-lc-rs',
     vendor: 'Amazon Web Services',
-    latestVersion: '1.38.x',
+    latestVersion: '4.0.0',
+    moduleVersions: ['4.0.0'],
     eolDate: null,
     fipsStatus: 'active-pqc',
-    cmvpCertNumber: '#5298 / #5314 (AWS-LC 3, dynamic / static; FIPS 140-3 L1, June 2026)',
+    cmvpCertNumber: '#5595 / #5596 (AWS-LC 4, dynamic / static; FIPS 140-3 L1, 19 Nov 2026)',
     esvStatus: 'active',
-    pqcSupport:
-      'ML-KEM (KeyGen, Encap/Decap) approved on #5298 and #5314; ML-DSA available in the library but not in their approved-algorithm list',
+    pqcSupport: 'ML-KEM and ML-DSA approved on #5595 and #5596',
     openCveHigh: 0,
-    lastVerified: '2026-09-24',
+    lastVerified: '2026-12-23',
     posture: 'green',
     notes:
-      'AWS-LC 4 entries are on the CMVP Modules-in-Process list, which is not evidence of the outcome.',
+      'The version here is the FIPS module version, not the AWS-LC release number. The AWS-LC 3 certificates #5298 and #5314 (module 3.1.0) are also Active; they list ML-KEM as approved and no ML-DSA.',
   },
 ]

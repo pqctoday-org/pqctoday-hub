@@ -624,7 +624,7 @@ export function AlgorithmsView({
     if (filterStatus === 'candidate' || filterStatus === 'Candidate')
       out.push({
         id: 'pqc-candidates',
-        title: 'PQC Candidates & Standardisation Lifecycle',
+        title: 'PQC Candidates & Standardization Lifecycle',
         summary: 'What an active candidate is, and where to read about it',
         defaultOpen: true,
         content: (
@@ -636,7 +636,7 @@ export function AlgorithmsView({
               to="/learn/pqc-candidates"
               className="font-semibold text-primary-legible underline underline-offset-4"
             >
-              PQC Candidates &amp; Standardisation Lifecycle
+              PQC Candidates &amp; Standardization Lifecycle
             </Link>{' '}
             learn module.
           </p>

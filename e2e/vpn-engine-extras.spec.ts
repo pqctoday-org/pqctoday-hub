@@ -346,7 +346,7 @@ test.describe('VPN workshop extras on the real engine', () => {
       await pick(page, 'Client composite ML-DSA variant', label)
       // The label must say this is not standardised for IKEv2.
       await expect(page.locator('[data-testid="vpn-client-composite-note"]')).toContainText(
-        'not yet standardised'
+        'not yet standardized'
       )
       await startCert(page)
       await page

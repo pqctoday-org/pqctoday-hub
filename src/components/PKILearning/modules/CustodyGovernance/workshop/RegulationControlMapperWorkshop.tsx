@@ -97,7 +97,8 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <h3 className="type-block-title">
-            1. Choose a Built-in Custody Design Preset (Standalone from Module A1 W4)
+            1. Choose a Built-in Custody Design Preset (separate from Custody Key Threats &amp;
+            Controls, Step 4)
           </h3>
           <div className="space-y-2">
             {CUSTODY_DESIGN_PRESETS.map((preset) => {
@@ -138,7 +139,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
             2. Select Jurisdictions / Baselines to Compare Side by Side
           </h3>
           <p className="text-xs text-muted-foreground">
-            Pick one or more jurisdictions below. Each column keeps its own entity scope, licence
+            Pick one or more jurisdictions below. Each column keeps its own entity scope, license
             gate, effective version, and binding verb (&ldquo;shall&rdquo; vs &ldquo;should&rdquo;).
           </p>
           <div className="flex flex-wrap gap-2">
@@ -231,7 +232,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                 <strong className="text-foreground">Entity type:</strong> {profile.gates.entityType}
               </p>
               <p className="text-muted-foreground">
-                <strong className="text-foreground">Licence scope:</strong>{' '}
+                <strong className="text-foreground">License scope:</strong>{' '}
                 {profile.gates.licenceScope}
               </p>
               <p className="text-muted-foreground">
@@ -282,9 +283,9 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                       </div>
                     </th>
                     <th className="p-2.5 font-semibold min-w-[200px] bg-status-info/10">
-                      <div>Auditor Tests</div>
+                      <div>Example Auditor Tests</div>
                       <div className="type-small font-normal text-status-info">
-                        Market practice — not a mandate
+                        Lesson’s analysis — not a mandate
                       </div>
                     </th>
                   </>

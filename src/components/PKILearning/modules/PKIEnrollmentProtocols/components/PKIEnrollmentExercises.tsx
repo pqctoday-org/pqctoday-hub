@@ -25,7 +25,7 @@ const SCENARIOS: Scenario[] = [
     prompt:
       'Generate an ML-DSA-65 end-entity key in Step 1, issue a certificate via CMP Initial Request (Step 2) and via EST simpleenroll (Step 3), and then inspect the issued certificate in Step 6. Compare the message artifacts and proof-of-possession flows to decide which protocol fits your CA and client fleet.',
     selfCheck:
-      'CMP (RFC 9810, which obsoletes RFC 4210 and RFC 9480) exchanges CRMF/PKIMessage structures with built-in MAC or signature protection, while EST (RFC 7030) posts a signed PKCS#10 CSR over HTTPS and returns PKCS#7 SignedData. Note that the workshop uses an in-browser mock CA with no network TLS or real authorization—validate transport authentication and CA policy against your own test CA.',
+      'CMP (RFC 9810, which obsoletes RFC 4210 and, together with RFC 9811, RFC 9480) exchanges CRMF/PKIMessage structures with built-in MAC or signature protection, while EST (RFC 7030) posts a signed PKCS#10 CSR over HTTPS and returns PKCS#7 SignedData. Note that the workshop uses an in-browser mock CA with no network TLS or real authorization—validate transport authentication and CA policy against your own test CA.',
   },
   {
     id: 'est-mlkem-pop-failure',
@@ -53,9 +53,9 @@ const SCENARIOS: Scenario[] = [
     step: 4,
     stepLabel: 'Open Step 5',
     prompt:
-      'After issuing a post-quantum leaf in Step 2 or Step 3, run Step 5 (Parallel certificate issuance) to issue a separate ECDSA P-256 leaf under the sample ML-DSA-65 CA, then verify the decoded certificate in Step 6. Decide what your relying parties must support before deploying parallel chains versus waiting for composite standards.',
+      'After issuing a post-quantum leaf in Step 2 or Step 3, run Step 5 (Parallel certificate issuance) to issue a separate ECDSA P-256 leaf under the sample ML-DSA-65 CA, then compare the two certificates and their chain checks in Step 5. Decide what your relying parties must support before deploying parallel chains versus waiting for composite standards.',
     selfCheck:
-      'Step 5 issues two independent leaves—an ECDSA P-256 leaf and an ML-DSA leaf—chained to an ML-DSA-65 CA root; it does not create a composite certificate or cryptographically bind the two leaves together. Even the classical ECDSA leaf requires every validator in the path to verify the ML-DSA-65 CA signature, so inventory verifier support and run openssl verify -CAfile ca.pem leaf.pem on every target platform.',
+      'Step 5 issues an ECDSA P-256 leaf and shows it beside the post-quantum leaf from Step 2 or Step 3, both chained to an ML-DSA-65 CA root; it does not create a composite certificate or cryptographically bind the two leaves together. Even the classical ECDSA leaf requires every validator in the path to verify the ML-DSA-65 CA signature, so inventory verifier support and run openssl verify -CAfile ca.pem leaf.pem on every target platform.',
   },
 ]
 

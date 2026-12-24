@@ -76,7 +76,7 @@ function classifyPhase(inputs: CryptoApiInputs): { phase: string; rationale: str
     return {
       phase: 'Phase 1 - Wrap, do not refactor',
       rationale:
-        'A large fully-hardcoded surface cannot be refactored in one pass. Introduce a thin facade module that intercepts current calls and exposes algorithm-parameterised methods; migrate call sites incrementally behind that facade.',
+        'A large fully-hardcoded surface cannot be refactored in one pass. Introduce a thin facade module that intercepts current calls and exposes algorithm-parameterized methods; migrate call sites incrementally behind that facade.',
     }
   }
   if (cryptoAgilityNow === 'fully-hardcoded') {
@@ -115,7 +115,7 @@ const UNIVERSAL_PATTERNS: string[] = [
   'Replace hardcoded algorithm names with run-time-selected algorithm parameters',
   'Push provider selection above the call sites (config or dependency injection) - the call site should not know whether the provider is software, HSM, TPM, or KMS',
   'Enforce the application policy at the facade before dispatch. Test loss of the primary provider and record the reason for the result.',
-  'Centralise algorithm IDs (OIDs, IANA codepoints, JWA names) in one constant table - the facade reads from this table, never inlines literals',
+  'Centralize algorithm IDs (OIDs, IANA codepoints, JWA names) in one constant table - the facade reads from this table, never inlines literals',
   'Wrap the facade with a feature flag so a problematic algorithm can be hot-disabled without redeploy',
 ]
 
@@ -178,7 +178,7 @@ const LANGUAGE_CHECKLISTS: Record<string, string[]> = {
     'Grep for `SecKeyCreate*`, `SecKeyRawSign`, `CryptoKit` `P256.Signing.PrivateKey` direct uses',
     'Wrap with a `CryptoFacade` protocol; the rest of the app speaks the protocol, not the underlying framework',
     'CryptoKit provides MLDSA65 and MLKEM768 on iOS 26 and macOS 26 or later. Gate their use on the deployment target and runtime availability; older supported systems need a separately evaluated compatible provider. References: [MLDSA65](https://developer.apple.com/documentation/cryptokit/mldsa65) and [MLKEM768](https://developer.apple.com/documentation/cryptokit/mlkem768)',
-    'Use `SecKey` attribute parameterisation rather than hardcoding `kSecAttrKeyType` values',
+    'Use `SecKey` attribute parameterization rather than hardcoding `kSecAttrKeyType` values',
   ],
   Kotlin: [
     'Grep for direct JCA calls (`Signature.getInstance`, `KeyPairGenerator.getInstance`) outside the facade module',
@@ -393,7 +393,7 @@ export function auditCryptoApi(inputs: CryptoApiInputs): CryptoApiRecommendation
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CSWP-39 Section 4 quote (sanitised to ASCII) — two verbatim sentences from
+// CSWP-39 Section 4 quote (sanitized to ASCII) — two verbatim sentences from
 // the Section 4 introduction (opening and closing sentences of that intro,
 // separated by several other sentences), joined with an ellipsis rather than
 // presented as one contiguous quotation. Note: this text precedes the 4.1

@@ -145,7 +145,7 @@ export function CoveragePlanner() {
                 {[
                   { label: 'Tier-1', checks: tier1, evidence: 'handshake evidence' },
                   { label: 'Tier-2', checks: tier2Total, evidence: 'sampled scan' },
-                  { label: 'Tier-3', checks: tier3Total, evidence: 'drift monitoring' },
+                  { label: 'Tier-3', checks: tier3Total, evidence: 'sampled check' },
                 ].map(({ label, checks, evidence }) => (
                   <tr key={label} className="border-b border-border/50">
                     <th scope="row" className="py-1 text-left font-normal text-foreground">

@@ -264,7 +264,7 @@ function WorkshopStepperBody({
   // `currentPart` and every callback stay in `parts` index space — so module
   // renderWorkshopStep switches, ?step= deep links and completion ids are
   // unchanged. With no path-tagged steps visibleIndices is 0..n-1 and this is
-  // exactly the previous behaviour.
+  // exactly the previous behavior.
   const pos = Math.max(0, visibleIndices.indexOf(currentPart))
   const currentOptional = optionalStepIds.has(parts[currentPart].id)
   const stepTitleRef = useRef<HTMLHeadingElement>(null)

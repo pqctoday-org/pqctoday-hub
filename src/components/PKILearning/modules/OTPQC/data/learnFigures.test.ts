@@ -33,7 +33,7 @@ const cons = (id: string) => consequenceDefaults[id]
 describe('workshop figures quoted in Learn / exercises / rag-summary', () => {
   it('SV intervals', () => {
     expect(svIntervals.map((s) => s.micros)).toEqual([250, 208, 69])
-    expect(rag).toContain('(250, 208 and 69 µs apart)')
+    expect(rag).toContain('(samples 250, 208 and 69 µs apart; a frame can carry several samples')
   })
 
   it('Zone planner defaults', () => {
@@ -101,7 +101,7 @@ describe('workshop figures quoted in Learn / exercises / rag-summary', () => {
       `${roadmapDefault.totalMonths} months, ending ${roadmapDefault.finishYear}, signing roots done ${roadmapDefault.signingRootsFinish}`
     )
     expect(rag).toContain(
-      `rollout runs ${rollout} months and the programme ends in ${roadmapLargeFleet.finishYear}`
+      `rollout runs ${rollout} months and the program ends in ${roadmapLargeFleet.finishYear}`
     )
   })
 

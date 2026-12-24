@@ -99,7 +99,7 @@ export interface LearnSectionDef {
   id: string
   label: string
   /**
-   * Optional reference section: rendered (labelled "Optional reference") but
+   * Optional reference section: rendered (labeled "Optional reference") but
    * excluded from completion and from the module's and every path's
    * `duration`.
    */
@@ -150,7 +150,7 @@ export interface ModuleManifest {
    * Follows the same rule as {@link PathScoped}: a reference that is absent
    * here, or maps to an empty list, is shared and shows on every path. So
    * only the path-specific ones need listing, and a module that omits the
-   * field entirely keeps today's unfiltered behaviour.
+   * field entirely keeps today's unfiltered behavior.
    */
   referencePaths?: Record<string, string[]>
   /** step count for modules with no workshopSteps (quiz/assess only) */
@@ -209,7 +209,7 @@ export const STANDARD_TABS: TabItem[] = [
 /**
  * A manifest joined with its row in the lessons data file
  * (`src/data/learn_modules_*.csv`, via `learnModules.generated.ts`). The
- * organising fields (title, minutes, level, track, phase, taxonomy, ...) are
+ * organizing fields (title, minutes, level, track, phase, taxonomy, ...) are
  * stored once in that file, never in the manifest; the registry adds them here
  * so every consumer reads one resolved shape.
  */

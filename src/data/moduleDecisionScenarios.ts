@@ -138,9 +138,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional substation IED firmware update ML-DSA-65 manifest signature',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
-      'A valid ML-DSA-65 signature over the fictional substation IED firmware manifest verifies cleanly at the gateway/provisioning boundary, protecting 20-year field devices without touching the sub-4 ms GOOSE trip path.',
+      'A valid ML-DSA-65 signature over the fictional substation IED firmware manifest verifies cleanly at the gateway/provisioning boundary, protecting 20-year field devices without touching the GOOSE trip path and its 3 ms transfer limit.',
     adverseFailureExplanation:
-      'Flipping byte 0 of the ML-DSA-65 firmware manifest causes deterministic FIPS 204 verification failure and blocks deployment; conversely, forcing asymmetric PQC signatures into real-time GOOSE frames violates the 4 ms protection-relay latency budget.',
+      'Flipping byte 0 of the ML-DSA-65 firmware manifest causes deterministic FIPS 204 verification failure and blocks deployment; conversely, forcing asymmetric PQC signatures into real-time GOOSE frames breaks the 3 ms transfer-time limit for GOOSE trip messages.',
     recoveryActionExplanation:
       'Restore the intact ML-DSA-65 signed firmware manifest to pass verification, and keep real-time protection-relay traffic on symmetric IEC 62351-6 MACs with PQC-protected key distribution at the substation gateway.',
     transferQuestion: {
@@ -582,15 +582,15 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     adverseFailureExplanation:
       'Flipping 1 byte of the `ML-KEM-768` ciphertext triggers implicit rejection and fails AEAD confirmation, terminating the payment gateway session safely.',
     recoveryActionExplanation:
-      'Restore valid key establishment and record the negotiated hybrid cipher suites in the annual PCI DSS Req. 12.3.3 cryptographic inventory.',
+      'Restore valid key establishment and record the negotiated hybrid cipher suites in the PCI DSS Req. 12.3.3 cryptographic inventory.',
     transferQuestion: {
       prompt:
         'What changes if a QSA review checks whether PCI DSS v4.0.1 itself mandates post-quantum cryptography by 2030 versus an internal bank policy?',
       changedAssumptionOutcome:
-        'PCI DSS v4.0.1 Req. 12.3.3 mandates an annual cryptographic inventory and industry-trend monitoring rather than a hard PQC cutover date, whereas an internal bank policy with a 2030 deadline enforces a binding organizational milestone.',
+        'PCI DSS v4.0.1 Req. 12.3.3 requires an up-to-date cryptographic inventory, industry-trend monitoring and a documented response plan rather than a hard PQC cutover date, whereas an internal bank policy with a 2030 deadline enforces a binding organizational milestone.',
     },
     productionToolCheck:
-      'Audit your annual PCI DSS Req. 12.3.3 inventory artifact and verify payment-gateway TLS 1.3 configurations in staging.',
+      'Audit your PCI DSS Req. 12.3.3 inventory artifact and verify payment-gateway TLS 1.3 configurations in staging.',
   },
   'data-asset-sensitivity': {
     moduleId: 'data-asset-sensitivity',
@@ -1919,11 +1919,10 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
   },
   'skills-team-structure': {
     moduleId: 'skills-team-structure',
-    domainTitle:
-      'NICE Workforce Framework (SP 800-181r1) PQC Center of Excellence Lab Verification',
+    domainTitle: 'NICE Workforce Framework (SP 800-181r1) PQC Lab Verification',
     roleDecisionPrompt:
       'Assess cross-functional engineering and GRC readiness through practical `ML-DSA-65` tamper diagnosis and policy-scope evaluation rather than slide-only completion.',
-    artifactLabel: 'Fictional PQC CoE practitioner lab verification artifact (ML-DSA-65)',
+    artifactLabel: 'Fictional PQC practitioner lab verification artifact (ML-DSA-65)',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
       'The practitioner verifies the positive `ML-DSA-65` control and aligns role responsibilities across Architecture, DevSecOps, PKI Ops, and GRC.',
@@ -1933,7 +1932,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
       'Restore the valid signature artifact and remediate the policy/primitive configuration to demonstrate operational competency.',
     transferQuestion: {
       prompt:
-        'What changes if a PQC Center of Excellence trains only central cryptographers, without equipping application developers and SREs to handle 3–5 KB PQC artifacts andMTU fragmentation?',
+        'What changes if the program trains only central cryptographers, without equipping application developers and SREs to handle 3–5 KB PQC artifacts and MTU fragmentation?',
       changedAssumptionOutcome:
         'Central standards stall at the deployment phase because product and SRE teams lack the practical debugging skills to resolve buffer and handshake failures.',
     },

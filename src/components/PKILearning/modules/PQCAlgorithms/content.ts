@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-algorithms',
   version: '1.0.0',
   // lastReviewed is left unset: it is written together with the module's review record.
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -29,6 +29,7 @@ export const content: ModuleContent = {
     getStandard('NSA CNSA 2.0 FAQ'),
     getStandard('BSI TR-02102-1'),
     getStandard('ANSSI PQC Follow-up Paper'),
+    getStandard('ANSSI-PG-083-v3-2026'),
     getStandard('UK-NCSC-PQC-Whitepaper-2024'),
     getStandard('RFC-10024'),
     getStandard('draft-ietf-tls-mlkem-11'),
@@ -54,7 +55,7 @@ export const content: ModuleContent = {
 
   narratives: {
     overview:
-      'Intermediate module on the standardised post-quantum algorithms. It reads FIPS 203, FIPS 204 and FIPS 205, NIST SP 800-208, NIST SP 800-227, NIST IR 8413 and NIST IR 8547, the NSA CNSA 2.0 FAQ, BSI TR-02102-1, the ANSSI follow-up paper, the UK NCSC white paper, RFC 10024 and draft-ietf-tls-mlkem-11, one sentence at a time with the document, edition and place each sentence comes from.',
+      'Intermediate module on the standardized post-quantum algorithms. It reads FIPS 203, FIPS 204 and FIPS 205, NIST SP 800-208, NIST SP 800-227, NIST IR 8413 and NIST IR 8547, the NSA CNSA 2.0 FAQ, BSI TR-02102-1, the ANSSI follow-up paper and guide ANSSI-PG-083, the UK NCSC white paper, RFC 10024 and draft-ietf-tls-mlkem-11, one sentence at a time with the document, edition and place each sentence comes from.',
     keyConcepts: [
       claimText('ALG-A01'),
       claimText('ALG-A03'),
@@ -62,8 +63,8 @@ export const content: ModuleContent = {
       claimText('ALG-C01'),
     ].join(' '),
     workshopSummary:
-      'ML-KEM Round Trip: generate a key pair, encapsulate, decapsulate, then change one byte of the ciphertext and decapsulate again. ML-DSA Sign and Verify: generate a key pair, sign in the hedged or deterministic mode with or without a context string, and verify against the same or a changed message or context. Size Comparator: compare key, signature and ciphertext sizes from the algorithm registry next to the sentences that state them.',
+      'ML-KEM Round Trip: generate a key pair, encapsulate, decapsulate, then change one byte of the ciphertext and decapsulate again. ML-DSA Sign and Verify: generate a key pair, sign in the hedged or deterministic mode with or without a context string, and verify against the same or a changed message or context. Size Comparator: compare key, signature and ciphertext sizes from the algorithm registry, with source sentences for the ML-KEM, ML-DSA and SLH-DSA sizes.',
     relatedStandards:
-      'FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), NIST SP 800-208 (LMS and XMSS), NIST SP 800-227, NIST IR 8547, the NSA CNSA 2.0 FAQ, BSI TR-02102-1, the ANSSI follow-up paper, the UK NCSC white paper, RFC 10024 and draft-ietf-tls-mlkem-11.',
+      'FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), NIST SP 800-208 (LMS and XMSS), NIST SP 800-227, NIST IR 8547, the NSA CNSA 2.0 FAQ, BSI TR-02102-1, the ANSSI follow-up paper and guide ANSSI-PG-083, the UK NCSC white paper, RFC 10024 and draft-ietf-tls-mlkem-11.',
   },
 }

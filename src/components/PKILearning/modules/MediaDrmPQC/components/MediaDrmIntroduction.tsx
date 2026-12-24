@@ -15,8 +15,21 @@ import {
   RUNGS_BY_SCHEME,
   type LadderRung,
 } from '../data/ladderData'
-import { CLOUDFLARE_REPORT, RFC_10024, SURVEY, SURVEY_FINDINGS } from '../data/streamingData'
-import { C2PA_ALLOWED, C2PA_EDITION, C2PA_FACTS, COSE_PQ_DOCUMENTS } from '../data/provenanceData'
+import {
+  CLOUDFLARE_REPORT,
+  PLAYREADY_DOC,
+  RFC_10024,
+  SURVEY,
+  SURVEY_FINDINGS,
+} from '../data/streamingData'
+import {
+  C2PA_ALLOWED,
+  C2PA_EDITION,
+  C2PA_EDITION_URL,
+  C2PA_FACTS,
+  C2PA_VERSIONS,
+  COSE_PQ_DOCUMENTS,
+} from '../data/provenanceData'
 import { LINKS } from '../data/leverData'
 
 interface Props {
@@ -55,9 +68,9 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         defaultOpen
       >
         <p className="text-muted-foreground">
-          In consumer content protection a compromised device is part of the threat model, so
-          &ldquo;is it quantum-safe?&rdquo; has to be asked link by link: which secret does the
-          system rely on, and which signature does it rely on.
+          Consumer content protection has to assume that some devices will be broken into. One
+          answer to &ldquo;is it quantum-safe?&rdquo; is therefore not enough. Ask it for each link
+          in the chain: which secret does this link rely on, and which signature?
         </p>
         <p className="text-muted-foreground">
           This section draws on the {ECP_EDITION} ({ECP_DATE}), ECP for short. {ECP_STATUS_NOTE} ECP
@@ -79,6 +92,13 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
             ))}
           </div>
         ))}
+
+        <p className="text-muted-foreground">
+          HDCP, the output protection ECP asks for, uses public-key cryptography itself. In HDCP 2.3
+          on HDMI a receiver is authenticated with RSA: it has a 1024-bit RSA key, certified by a
+          3072-bit RSA signature of the licensor, Digital Content Protection LLC. The session is
+          then protected with symmetric keys.
+        </p>
 
         <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
           <h3 className="type-block-title flex items-center gap-2">
@@ -137,10 +157,12 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
           <h3 className="type-block-title">Reading the ladder</h3>
           <p className="text-sm text-muted-foreground">
             The Device Key tree, the Processing Keys and the Media Key are built from AES-128. The
-            public-key operations in this edition are the ECDSA signatures and the Bus Key exchange.
-            Forging a Media Key Block signature would need the AACS LA signing key, so an attacker
-            who could derive an ECDSA key from a public key could do that. The lesson draws no
-            conclusion about the effect of a quantum computer on AES.
+            public-key operations on the ladder are the ECDSA signatures and the Bus Key exchange.
+            (Appendix B of the book also sketches an online connection that uses TLS 1.0 with
+            2048-bit RSA.) Forging a Media Key Block signature would need the AACS LA signing key,
+            so an attacker who could derive an ECDSA key from a public key could do that. NIST IR
+            8547 Table 6 places AES-128 in Category 1, the first of NIST&rsquo;s five post-quantum
+            security categories.
           </p>
           <p className="text-sm text-muted-foreground">
             The text of this edition does not mention quantum computing.
@@ -187,9 +209,9 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
           <p className="text-sm text-muted-foreground">
             The text of this edition does not mention quantum computing. The authentication
             signatures and the Diffie-Hellman exchange are the rungs a NIST IR 8547 table lists; the
-            scramblers and the hash functions are not signature or key-establishment schemes. The
-            lesson says nothing about how strong DES-56 or AES-128 is against a quantum computer.
-            Its tables do not grade DES-56; the next note gives NIST&rsquo;s statement about DES.
+            scramblers and the hash functions are not signature or key-establishment schemes.
+            Section 4.1.3 of the report covers them separately: Table 6 lists AES-128 in Category 1,
+            and DES is in none of its tables. The next note gives NIST&rsquo;s statement about DES.
           </p>
         </div>
 
@@ -216,20 +238,20 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
             deadline for broadcast or media products, and this lesson states none.
           </p>
           <p className="text-sm text-muted-foreground">
-            DES is absent from the NIST IR 8547 tables because they list public-key signature and
-            key-establishment schemes, so absence from them says nothing either way about DES. To
-            judge a conditional-access or CI Plus product today, a learner would ask what the 2015
-            text cannot answer: which edition of the specification the product implements, whether
-            it supports the AES-128-CBC scrambler, whether DES-56 can be switched off, and whether
-            anything can push a connection down to DES-56. The vendor&rsquo;s and the
-            licensor&rsquo;s current documentation, not this lesson, is where those answers sit.
+            DES is in none of the NIST IR 8547 tables; Table 6, for block ciphers, lists AES only.
+            Absence from them is not a recommendation to use DES. To judge a conditional-access or
+            CI Plus product today, a learner would ask what the 2015 text cannot answer: which
+            edition of the specification the product implements, whether it supports the AES-128-CBC
+            scrambler, whether DES-56 can be switched off, and whether anything can push a
+            connection down to DES-56. The vendor&rsquo;s and the licensor&rsquo;s current
+            documentation, not this lesson, is where those answers sit.
           </p>
         </div>
       </LearnSection>
 
       <LearnSection
         sectionId="streaming-transport"
-        title="4. Streaming: the transport, and what the held sources say about licenses"
+        title="4. Streaming: the transport, and what our sources say about licenses"
         icon={<Play size={20} className="text-primary" />}
       >
         <p className="text-muted-foreground">
@@ -260,8 +282,24 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
             </div>
           ))}
           <p className="text-xs text-muted-foreground">
-            The paper is held here as the arXiv preprint. Its statements are the authors&rsquo;
+            We read the paper as the arXiv preprint. Its statements are the authors&rsquo;
             assessments.
+          </p>
+        </div>
+
+        <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1">
+          <h3 className="type-block-title">What Microsoft documents for PlayReady</h3>
+          <p className="text-sm text-muted-foreground">
+            {PLAYREADY_DOC.text} (
+            <a
+              href={PLAYREADY_DOC.url}
+              className="text-primary underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {PLAYREADY_DOC.title}
+            </a>
+            )
           </p>
         </div>
 
@@ -271,7 +309,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
             layers inside a DRM system are a separate question, and the sources held for this lesson
             do not say how each system would change them. The lesson therefore makes no claim about
             how a license request, a device credential or a key delivery works inside any one DRM
-            system beyond what the paper states above.
+            system beyond what the paper and Microsoft state above.
           </p>
         </div>
       </LearnSection>
@@ -282,8 +320,16 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         icon={<Stamp size={20} className="text-primary" />}
       >
         <p className="text-muted-foreground">
-          This section reads the {C2PA_EDITION}. For why provenance matters to AI-generated media,
-          see{' '}
+          This section reads the{' '}
+          <a
+            href={C2PA_EDITION_URL}
+            className="text-primary underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {C2PA_EDITION}
+          </a>
+          . {C2PA_VERSIONS} For why provenance matters to AI-generated media, see{' '}
           <Link to="/learn/ai-security-pqc" className="text-primary hover:underline">
             AI Security &amp; PQC
           </Link>
@@ -331,13 +377,10 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
 
         <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
           <p className="text-sm text-muted-foreground">
-            The text of this edition does not mention quantum computing, and its allowed list names
-            none of the post-quantum algorithms for which COSE serializations are specified (one as
-            a standard, one as a draft). In this lesson&rsquo;s reading, a post-quantum path for
-            C2PA would run through COSE and a change to the C2PA specification, and it would touch
-            more than the signature algorithm: the trust lists, the time-stamp authorities and the
-            revocation data are part of the same chain. The lesson names the pieces and gives no
-            timeline.
+            This edition allows ML-DSA and calls it post-quantum. SLH-DSA is not on the list. The
+            edition sets no migration date. Allowing an algorithm does not move a signing chain by
+            itself: the signer&rsquo;s certificate, the trust lists, the time-stamp authorities and
+            the revocation data are part of the same chain.
           </p>
         </div>
       </LearnSection>
@@ -351,10 +394,12 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
           {NIST_TRANSITION.document} ({NIST_TRANSITION.date}) is NIST&rsquo;s transition plan.{' '}
           {NIST_TRANSITION.summary} {NIST_TRANSITION.table2} {NIST_TRANSITION.table4}{' '}
           {NIST_TRANSITION.table3} FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) were
-          published on 13 August 2024. AES, DES, SHA-1 and SHA-256 are neither signature nor
-          key-establishment schemes and are not in Tables 2 and 4; Table 1 of the report uses
-          AES-128 and SHA-256 only as examples of its post-quantum security categories. The lesson
-          says nothing about their strength against a quantum computer.
+          published on 13 August 2024. AES, SHA-1 and SHA-256 are not in Tables 2 and 4, which list
+          public-key schemes. Section 4.1.3 covers them separately: Table 6 lists AES and Table 8
+          the hash functions. NIST says approved symmetric algorithms with at least 128 bits of
+          classical security are believed to meet at least Category 1. It says SHA-1, which AACS and
+          CI Plus both sign with, is already deprecated and will be disallowed in FIPS-validated
+          modules after 2030. DES is in none of these tables.
         </p>
         <p className="text-muted-foreground">{NIST_TRANSITION.scope}</p>
 
@@ -374,11 +419,11 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         </div>
 
         <p className="text-muted-foreground">
-          The ECP, AACS, CI Plus and C2PA editions this lesson reads do not mention quantum
-          computing, so none of them states a post-quantum migration timeline, and this lesson gives
-          none for them. What it gives is the map: for each link, which primitive is in play, which
-          NIST table lists that kind of primitive, and who the documents say can change or revoke
-          something.
+          The ECP, AACS and CI Plus editions this lesson reads do not mention quantum computing. The
+          C2PA edition allows ML-DSA. None of the four states a migration timeline, and this lesson
+          gives none for them. What it gives is the map: for each link, which primitive is in play,
+          which NIST table lists that kind of primitive, and who the documents say can change or
+          revoke something.
         </p>
         <Button variant="outline" onClick={() => onNavigateToWorkshop(1)} className="text-sm">
           Compare the editions in the Workshop <ArrowRight size={14} className="ml-1" />

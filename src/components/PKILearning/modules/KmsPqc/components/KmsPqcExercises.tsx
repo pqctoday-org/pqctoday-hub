@@ -74,14 +74,14 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
       badge: 'Multi-Cloud',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        "As of November 2026: AWS KMS supports ML-DSA signing (ML-DSA-44/65/87) and, since 26 October 2026, ML-KEM key-establishment keys, with keys and signature operations in FIPS 140-3 Level 3 validated HSMs (AWS KMS Developer Guide). Google Cloud KMS signing has been generally available since 16 July 2026. For key encapsulation the sources differ: Google's 28 July 2026 announcement says ML-KEM is generally available, while the Cloud KMS release notes list ML-KEM and X-Wing as Preview since 23 September 2025. Check each provider's current documentation, Azure Key Vault included, for the latest.",
+        "As of December 2026: AWS KMS supports ML-DSA signing (ML-DSA-44/65/87) and, since 26 October 2026, ML-KEM key-establishment keys, with keys and signature operations in FIPS 140-3 Level 3 validated HSMs (AWS KMS Developer Guide). AWS states this, but the HSM certificate (CMVP #4884) lists no ML-DSA or ML-KEM algorithm. Google Cloud KMS signing has been generally available since 16 July 2026. For key encapsulation the sources differ: Google's 28 July 2026 announcement says ML-KEM is generally available, while the Cloud KMS release notes list ML-KEM and X-Wing as Preview since 23 September 2025. Check each provider's current documentation, Azure Key Vault included, for the latest.",
       config: { step: 2 },
     },
     {
       id: 'compliance-rotation',
       title: '5. Compliance-Driven Rotation',
       description:
-        'Plan a key rotation schedule for 500 keys and certificates (400 quantum-vulnerable RSA and ECDSA ones plus 100 AES-256 data keys) against CNSA 2.0 FAQ version 2.2 (2027/2030/2031), and provider-specific rotation capabilities. Calculate storage and bandwidth impact across three migration phases.',
+        'Plan a key rotation schedule for 500 keys and certificates (400 quantum-vulnerable RSA and ECDSA ones plus 100 AES-256 data keys) against CNSA 2.0 FAQ version 2.2 (2027/2030/2031), and provider-specific rotation capabilities. Compare raw key-material sizes across three migration phases: they are the same in every phase, and bandwidth is not assessed.',
       badge: 'Compliance',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
@@ -118,7 +118,7 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
       badge: 'Key exchange',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys. The import wrap therefore stays classical even though the API call can ride hybrid post-quantum TLS. An ML-KEM exchange is quantum-safe, but AWS KMS Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application, so deriving a wrapping key and wrapping the AES key happen outside the HSM. Google Cloud KMS quantum-safe key import is in Preview and covers software-protected keys only.',
+        'AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys. The import wrap therefore stays classical even though the API call can ride hybrid post-quantum TLS. An ML-KEM exchange is quantum-safe, but AWS KMS Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application, so deriving a wrapping key and wrapping the AES key happen outside the HSM. Google Cloud KMS quantum-safe key import has been generally available since 17 December 2026 and covers software-protected keys only.',
       config: { step: 6 },
     },
   ]
@@ -135,7 +135,7 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master PQC key management patterns, envelope encryption,
           hybrid wrapping, and compliance-driven rotation planning. Each exercise opens the relevant
-          Workshop step with a guided scenario &mdash; click &quot;Load &amp; Run&quot; to begin.
+          Workshop step with a guided scenario &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

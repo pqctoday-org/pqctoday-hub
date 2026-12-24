@@ -37,7 +37,7 @@ export const CustodyThreatsExercises: React.FC<ExercisesProps> = ({
       id: 'blind-delegatecall-swap',
       title: '1. Blind Signing vs Parse-Only vs Parse + Policy Gate',
       description:
-        'Open Step 1 (Blind vs Clear Signing). Sign the benign transfer first, then inject the hidden delegatecall contract-upgrade payload with "Parse only" vs "Parse + policy check before sign".',
+        'Open Step 1 (Blind vs Clear Signing). Sign the benign transfer first, then inject the hidden delegatecall upgrade, disguised as a token transfer, with "Parse only" vs "Parse + policy check before sign".',
       badge: 'W1 · HSM',
       badgeColor: 'bg-primary/15 text-primary border-primary/40',
       observe:
@@ -65,7 +65,7 @@ export const CustodyThreatsExercises: React.FC<ExercisesProps> = ({
       badge: 'W4 · Decision',
       badgeColor: 'bg-status-success/15 text-status-success border-status-success/40',
       observe:
-        'See which incident patterns (Bybit UI tamper, Drift durable nonce, Binance signing-service abuse) are mitigated and which Rule G1 authority assumptions remain. ' +
+        'See which incident patterns (Bybit UI tamper, Drift durable nonce, Binance signing-service abuse) are mitigated and which authority assumptions remain. ' +
         claimText('DA-3.5'),
       config: { step: 3, preset: 'treasury' },
     },
@@ -82,8 +82,7 @@ export const CustodyThreatsExercises: React.FC<ExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Scenarios</h2>
         <p className="text-muted-foreground text-sm">
           Work through these three fictional custody scenarios tied directly to Workshop Steps 1, 3,
-          and 4. Click &ldquo;Load &amp; Run&rdquo; to jump straight to the matching interactive
-          lab.
+          and 4. Click &ldquo;Open step&rdquo; to jump straight to the matching interactive lab.
         </p>
       </div>
 

@@ -13,7 +13,7 @@ const EXERCISES = [
     step: 0,
     cta: 'Open Step 1: Jurisdiction Mapper',
     prompt:
-      'Your commercial bank operates in the US, EU, and Singapore. First verify regulatory scope: NSA CNSA 2.0 FAQ (version 2.2) sets national security system dates of 1 January 2027 for new acquisitions, 31 December 2030 for phasing out equipment that cannot support CNSA 2.0, and 31 December 2031 for mandated use — binding U.S. National Security Systems, not commercial banks unless operating under an NSS contract. In the EU, DORA and NIS2 impose cyber risk-management duties while the EU PQC Roadmap v1.1 coordinates Member State timelines and ETSI recommends hybrid transitions; in Singapore, MAS monitors NIST standards. Map the overlapping requirements, confirm which obligations actually bind the bank, and identify cross-jurisdiction conflicts.',
+      'Your commercial bank operates in the US, EU, and Singapore. First verify regulatory scope: NSA CNSA 2.0 FAQ (version 2.2) sets national security system dates of 1 January 2027 for new acquisitions, 31 December 2030 for phasing out equipment that cannot support CNSA 2.0, and 31 December 2031 for mandated use — binding U.S. National Security Systems, not commercial banks unless operating under an NSS contract. In the EU, DORA and NIS2 impose cyber risk-management duties, and the EU PQC Roadmap v1.1 recommends moving high-risk use cases by the end of 2030, using standardized and tested hybrid solutions whenever feasible. In Singapore, MAS has proposed (November 2026 consultation, not final and not legally binding) that critical systems be migrated by 31 December 2030 and the rest by 31 December 2034. Map the overlapping requirements, confirm which obligations actually bind the bank, and identify cross-jurisdiction conflicts.',
     workshopHint:
       'Use the Jurisdiction Mapper (Step 1) to select US, EU, and Singapore (leave the NSS checkbox unticked for a commercial bank). Compare framework scope and gaps side-by-side in Step 4.',
     evidenceCheck:
@@ -39,7 +39,7 @@ const EXERCISES = [
     prompt:
       'A hospital network operates a records archiving and retrieval service (the business service) that protects long-lived patient records (the protected data asset, 30-year retention) under HIPAA while tracking NIST IR 8547 (final, October 2026 — deprecating classical public-key algorithms after 2030 and disallowing them after 2035). Build a compliance timeline covering assessment, hybrid deployment, and full PQC migration phases, and identify where the HNDL risk window overlaps with compliance deadlines.',
     workshopHint:
-      'Use the Compliance Timeline Builder (Step 3) to overlay NIST IR 8547 and HIPAA milestones with your migration phases. Factor in the 2030 deprecation and 2035 disallowance dates against 30-year record confidentiality.',
+      'Use the Compliance Timeline Builder (Step 3) to overlay the NIST IR 8547 dates with your migration phases (HIPAA sets no PQC date). Factor in the 2030 deprecation and 2035 disallowance dates against 30-year record confidentiality.',
     evidenceCheck:
       'In production, back timeline milestones with a verified CBOM for the archiving service, vendor upgrade commitments, and observed handshake/storage-encryption test results.',
   },
@@ -49,7 +49,7 @@ const EXERCISES = [
     step: 3,
     cta: 'Open Step 4: Regulatory Gap Case',
     prompt:
-      "You operate data centers in Germany, France, and the UK. GDPR and NIS2 cyber risk-management obligations apply alongside EU PQC Roadmap v1.1 milestones, BSI TR-02102, and ANSSI hybrid PQC guidance. Germany's BSI recommends PQC in hybrid form, except that hash-based signatures may in principle be used alone, provided their implementation security is carefully considered (TR-02102-1); France's ANSSI recommends hybrid generally and makes it mandatory inside its regulated perimeter. Identify where requirements align and where they conflict, and define a unified migration strategy.",
+      "You operate data centers in Germany, France, and the UK. For the German and French sites, GDPR and NIS2 cyber risk-management obligations apply alongside EU PQC Roadmap v1.1 milestones, BSI TR-02102, and ANSSI hybrid PQC guidance; for the UK site, start from the NCSC roadmap (2028, 2031, 2035). Germany's BSI recommends PQC in hybrid form, except that hash-based signatures may in principle be used alone, provided their implementation security is carefully considered (TR-02102-1); France's ANSSI recommends hybrid generally and makes it mandatory inside its regulated perimeter. ANSSI also says its product qualification requirements will take the quantum threat into account from 2027 for the most critical products, and recommends moving all sensitive systems to PQC by the end of 2030. Identify where requirements align and where they conflict, and define a unified migration strategy.",
     workshopHint:
       'Use the Regulatory Gap Case (Step 4) with Germany, France, and UK selected. Note that both authorities point to hybrid key establishment (BSI by recommendation, ANSSI by recommendation and, in its regulated perimeter, by obligation), so one hybrid design can satisfy both.',
     evidenceCheck:

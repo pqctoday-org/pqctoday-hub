@@ -46,7 +46,7 @@ describe('PCI row of the scheme table', () => {
 describe('market deadline labels', () => {
   it('keeps the binding label tied to the instrument scope and states what it omits', () => {
     expect(MANDATE_LABEL.HARD).toMatch(/within its own scope/)
-    expect(MANDATE_SCOPE_NOTE).toMatch(/applies only to the organisations, systems and functions/)
+    expect(MANDATE_SCOPE_NOTE).toMatch(/applies only to the organizations, systems and functions/)
     expect(MANDATE_SCOPE_NOTE).toMatch(/assumption of this scenario/)
   })
 })

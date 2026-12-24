@@ -68,7 +68,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
                 <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> (US national security
                 systems) and EO 14412 (US federal civilian systems) set dated PQC milestones; the EU
                 PQC roadmap targets 2030 and 2035. NIS2 and DORA add cyber risk-management duties,
-                not PQC deadlines.
+                not PQC deadlines. Both hold the management body responsible: under NIS2 Article 20
+                it approves and oversees the measures and can be held liable, and under DORA Article
+                5 it bears the ultimate responsibility for ICT risk.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -102,6 +104,12 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               collected now for future decryption. Planning therefore needs to begin before a
               cryptographically relevant quantum computer exists.
             </p>
+            <p className="text-sm text-foreground/90 mt-2">
+              Mosca&rsquo;s inequality is a simple test. Add X, the years your data must stay
+              secret, to Y, the years your migration will take. If X + Y is more than Z, the years
+              until such a computer exists, you are already late. Nobody knows Z: OMB says one may
+              arrive in the coming decade, and NSA says expert estimates differ widely.
+            </p>
             <p className="text-xs text-muted-foreground mt-2">
               Source: NIST IR 8547, <em>Transition to Post-Quantum Cryptography Standards</em>
               (final, October 2026).
@@ -113,21 +121,21 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             Nation Against Advanced Cryptographic Attacks&rdquo; (signed 22 June 2026), sets
             deadlines for federal <em>civilian</em> systems — with OMB Memorandum M-26-15 (24 June
             2026) as its implementing guidance — and separately directs a proposed FAR rule for
-            covered contractors, which is not itself a contractor requirement. If you sell to the US
-            government, the second clock is the one that can reach you, once a contract clause
-            adopts it.
+            covered contractors, which is not itself a contractor requirement. If you sell to
+            civilian agencies, the second clock can reach you once a contract clause adopts it. If
+            you supply National Security Systems, the first clock applies to what you deliver.
           </p>
           <ul className="space-y-2 list-none">
             <li className="flex items-start gap-2">
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
-                <strong>Dec 2026 (180 days after EO 14412):</strong> the order directs the FAR
-                Council to publish a <em>proposed</em> rule that would require covered federal
-                contractors to comply by 31 December 2030 with NIST FIPS, including all applicable
-                FIPS that incorporate PQC-compliant algorithms. The order does not define
-                &ldquo;covered contractors&rdquo;, and a proposed rule binds no contractor until it
-                is finalized and appears in a contract. M-26-15 required agency PQC migration plans
-                at OMB within 120 days of issue
+                <strong>19 December 2026 (due date, 180 days after EO 14412):</strong> the order
+                directs the FAR Council to publish a <em>proposed</em> rule that would require
+                covered federal contractors to comply by 31 December 2030 with NIST FIPS, including
+                all applicable FIPS that incorporate PQC-compliant algorithms. The order does not
+                define &ldquo;covered contractors&rdquo;, and a proposed rule binds no contractor
+                until it is finalized and appears in a contract. M-26-15 required agency PQC
+                migration plans at OMB within 120 days of issue
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -150,15 +158,16 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
                 </Link>
                 ) requires agencies to move their High Value Assets and high-impact systems
                 (National Security Systems excluded) to PQC for <em>key establishment</em> (ML-KEM,
-                FIPS 203) by 31 December 2030
+                FIPS 203) by 31 December 2030. The OMB schedule also covers other systems with
+                highly sensitive data, and those an agency finds particularly vulnerable
               </span>
             </li>
             <li className="flex items-start gap-2">
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
                 <strong>2031 (federal agencies):</strong> EO 14412 Sec. 4 — the same agency systems
-                on PQC for <em>digital signatures</em> by 31 December 2031. The split is deliberate:
-                key establishment carries the harvest-now-decrypt-later risk, so it moves first. The
+                on PQC for <em>digital signatures</em> by 31 December 2031. Key establishment comes
+                a year earlier; it is the part that carries the harvest-now-decrypt-later risk. The
                 2031 date is for agency systems; the contractor direction above carries only the
                 2030 date
               </span>
@@ -221,7 +230,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             <p className="text-xs text-muted-foreground">
               Educational boundary: the three checklists below teach executives what production tool
               capabilities, evidence, and limitations to examine with their own teams. Fictional
-              artefacts illustrate what real evidence looks like; keep Hub playground or sample-test
+              artifacts illustrate what real evidence looks like; keep Hub playground or sample-test
               runs outside organizational evidence checklists, and never treat an educational
               checklist as a deployed-system certification or operational sign-off.
             </p>
@@ -338,7 +347,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-primary mb-1">
-                Step 4: Organisational Evidence Scope
+                Step 4: Organizational Evidence Scope
               </div>
               <p className="text-xs text-muted-foreground">
                 Answer Yes, No, or Unknown to identify applicable drivers and evidence requests

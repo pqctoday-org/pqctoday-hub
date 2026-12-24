@@ -76,7 +76,7 @@ export const CloudEstateMapper: React.FC = () => {
           },
           {
             id: 'split',
-            label: 'Actionable Split',
+            label: 'What you need to do',
             value:
               inEstateSurfaces.length === 0
                 ? 'No surfaces in scope'

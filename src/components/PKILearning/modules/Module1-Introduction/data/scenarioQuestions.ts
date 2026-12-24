@@ -16,7 +16,7 @@ export interface ScenarioQuestion {
   question: string
   /** Correct answer with justification */
   answer: string
-  /** Urgency level — colours the card border */
+  /** Urgency level — colors the card border */
   urgency: 'critical' | 'high' | 'medium'
   /** Industry tag */
   industry: string
@@ -41,7 +41,7 @@ export const SCENARIO_QUESTIONS: ScenarioQuestion[] = [
     question:
       'Which PQC signing algorithm should the manufacturer adopt for new firmware releases, and why?',
     answer:
-      'Because sensors cannot replace pinned roots in the field, preventing Harvest Now, Forge Later (HNFL) signature forgery over the 15-year lifetime is critical, and the real hash-based decision is stateful versus stateless signing. Stateful hash-based LMS or XMSS (NIST SP 800-208) is approved in CNSA 2.0 specifically for firmware and software signing and offers fast verification with compact signatures (~2.5 KiB for single-tree LMS) and tiny root public keys (56–68 B), making it ideal for constrained bootloaders — provided the manufacturer enforces strict HSM-backed state tracking so a one-time signing index is never reused across builds or backups. Stateless SLH-DSA (FIPS 205) also relies strictly on conservative hash properties (BSI TR-02102-1 section 5.3.4; FIPS 205 section 1.1) and eliminates state-reuse risk altogether, at the cost of larger OTA signatures (7,856 B to 49,856 B, or 7.7–48.7 KiB) and no CNSA 2.0 approval. ML-DSA (FIPS 204) is a strong stateless alternative (3,309 B signature for ML-DSA-65; 4,627 B for CNSA 2.0 ML-DSA-87) where module-lattice assumptions and larger public keys fit flash and policy budgets.',
+      'The sensors stay in the field for 15 years, so their firmware signatures must resist Harvest Now, Forge Later (HNFL) forgery. Choose stateful LMS (NIST SP 800-208) if the manufacturer can strictly track the signing state in a hardware security module (HSM); otherwise choose ML-DSA (FIPS 204). Stateful hash-based LMS or XMSS (NIST SP 800-208) is approved in CNSA 2.0 specifically for firmware and software signing and offers fast verification, compact signatures (about 1–3 KiB for common single-tree LMS settings) and small public keys (about 48–68 B). That suits constrained bootloaders, provided the manufacturer tracks the signing state strictly in an HSM so that a one-time signing index is never reused across builds or backups. SLH-DSA (FIPS 205) also rests only on the security of hash functions (BSI TR-02102-1 section 5.3.4; FIPS 205 section 1.1) and keeps no state, so there is no index to reuse. Its signatures are larger (7,856 B to 49,856 B, or 7.7–48.7 KiB), and CNSA 2.0 does not approve it. ML-DSA (FIPS 204) is a strong stateless alternative (3,309 B signature for ML-DSA-65; 4,627 B for CNSA 2.0 ML-DSA-87) where module-lattice assumptions and larger public keys fit flash and policy budgets.',
     urgency: 'high',
     industry: 'IoT & Automotive',
   },

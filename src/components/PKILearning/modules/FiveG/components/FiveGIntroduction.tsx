@@ -102,9 +102,9 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
             <div className="type-block-title text-warning mb-1">Provisioning</div>
             <p className="text-xs text-muted-foreground">
-              Secure SIM manufacturing and key distribution. Subscriber keys (K) are generated in{' '}
-              <InlineTooltip term="HSM">HSMs</InlineTooltip>, encrypted for transport, and stored in
-              the operator&apos;s encrypted subscriber database.
+              Secure SIM manufacturing and key distribution. Subscriber keys (K) are often generated
+              in <InlineTooltip term="HSM">HSMs</InlineTooltip>, encrypted for transport, and stored
+              in the operator&apos;s encrypted subscriber database.
             </p>
           </div>
         </div>
@@ -116,10 +116,9 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           <Key size={20} /> SUCI Protection Schemes
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
-          3GPP defines multiple protection schemes for SUCI concealment. Each scheme uses a
-          different asymmetric algorithm for key agreement, but all follow the same ECIES pattern:
-          generate an ephemeral key, derive a shared secret, encrypt the MSIN, and compute a MAC
-          tag.
+          3GPP defines multiple protection schemes for SUCI concealment. Profiles A and B use
+          different elliptic curves but follow the same ECIES pattern: generate an ephemeral key,
+          derive a shared secret, encrypt the MSIN, and compute a MAC tag.
         </p>
         <p className="text-xs text-muted-foreground mb-3">
           Two points sit outside that pattern. First, the null-scheme (protection scheme identifier
@@ -183,12 +182,14 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           3GPP&apos;s.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
-          TS 33.501 caps the output of a proprietary protection scheme at 3000 octets plus the size
-          of the input. A note to that limit says it was chosen to allow the introduction of
-          quantum-resistant protection schemes, but the specification defines none. ATIS, in its
-          analysis &quot;Preparing 5G for the Quantum Era&quot;, recommends that 3GPP specify
-          quantum-resistant key encapsulation (for example ML-KEM) for SUPI protection, with
-          optional support for hybrid cryptography (for example ECIES with ML-KEM).
+          TS 33.501 reserves protection scheme identifiers 0x3–0xB for future standard schemes and
+          leaves 0xC–0xF to the home operator&apos;s own schemes, today the only route in the
+          specification to a post-quantum one. It caps the output of such a proprietary scheme at
+          3000 octets plus the size of the input; a note says that limit was chosen to allow
+          quantum-resistant schemes. ATIS, in its analysis &quot;Preparing 5G for the Quantum
+          Era&quot;, recommends that 3GPP specify quantum-resistant key encapsulation (for example
+          ML-KEM) for SUPI protection, with optional support for hybrid cryptography (for example
+          ECIES with ML-KEM).
         </p>
       </section>
 
@@ -201,7 +202,8 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           5G-AKA (Authentication and Key Agreement) provides mutual authentication between the
           subscriber and the network. At its core is the MILENAGE algorithm, which uses AES-128 to
           compute five cryptographic functions from the subscriber key (K) and a random challenge
-          (RAND):
+          (RAND). The message authentication code (f1) also takes a sequence number (SQN) and a
+          management field (AMF):
         </p>
         <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">
@@ -349,7 +351,10 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             <div className="type-block-title text-success mb-1">Quantum-Resistant</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>MILENAGE / 5G-AKA (AES-128)</li>
-              <li>SIM provisioning (AES symmetric)</li>
+              <li>
+                SIM provisioning: the AES encryption only. TLS/SFTP links and the Master Key
+                transfer between operator and SIM vendor are not quantum-safe
+              </li>
               <li>Profile C (ML-KEM lattice-based; research/demo, not adopted in TS 33.501)</li>
             </ul>
           </div>
@@ -363,15 +368,16 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         </p>
         <p className="text-foreground/80 leading-relaxed mb-4 text-sm">
           Telecom bodies have published post-quantum guidance and specifications. The lesson&apos;s
-          cited TS 33.501 PDF (Release 19, V19.7.0, February 2026) contains no post-quantum SUCI
-          profile; 3GPP&apos;s official record lists a later Release 20 V20.3.0 version, so check
-          the current approved text before deployment. GSMA&apos;s PQ.03 guidelines for telecom use
+          cited TS 33.501 PDF (Release 19, V19.7.0, August 2026) contains no post-quantum SUCI
+          profile, and neither does the later Release 20 V20.3.0 (September 2026), so check the
+          current approved text before deployment. GSMA&apos;s PQ.03 guidelines for telecom use
           cases present a phased approach to migration, and ETSI TS 103 744 covers quantum-safe
-          hybrid key establishment. 3GPP&apos;s SA3 security group is studying the transition to
-          post-quantum cryptography (TR 33.703), which is under change control. A dedicated Release
-          20 &quot;Post-quantum Cryptography Migration for SUCI&quot; work item was PCG-approved and
-          is scheduled through 3 March 2027. These are active study and work-item milestones, not an
-          adopted post-quantum SUCI profile. This work is separate from TR 33.938, the inventory of
+          hybrid key establishment. 3GPP has published its study of the transition, TR 33.703
+          (V20.1.0, September 2026). It concludes that 3GPP should add at least one
+          post-quantum-only and at least one hybrid SUCI profile, and leaves the algorithm details
+          to that specification work. A Release 20 &quot;Post-quantum Cryptography Migration for
+          SUCI&quot; work item is scheduled through 3 March 2027. A study conclusion is not yet a
+          profile you can implement. This work is separate from TR 33.938, the inventory of
           cryptography used in 5G standalone specifications. See the{' '}
           <a
             href="https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=4422"

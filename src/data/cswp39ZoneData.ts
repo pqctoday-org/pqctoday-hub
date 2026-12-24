@@ -98,7 +98,7 @@ export const CSWP39_ZONE_DETAILS: Record<ZoneId, CSWP39ZoneDetail> = {
     ],
     cpmPillar:
       'Observability pillar (KPIs, dashboards) + Assurance pillar (FIPS metrics, attestation)',
-    cswpRef: 'NIST CSWP.39 §6.5 (Maturity Assessment)',
+    cswpRef: 'NIST CSWP.39 §5 (Fig. 3)',
     cswpUrl: 'https://doi.org/10.6028/NIST.CSWP.39-upd1',
     label: 'DATA-CENTRIC RISK MGMT',
     learnRoute: '/learn/crypto-mgmt-modernization?step=4',
@@ -125,7 +125,7 @@ export const CSWP39_ZONE_DETAILS: Record<ZoneId, CSWP39ZoneDetail> = {
   },
   migration: {
     title: 'Migration',
-    what: 'Full algorithm replacement — the preferred long-term path when the system has crypto agility (modular APIs, updatable firmware).',
+    what: 'Full algorithm replacement — possible when the system has crypto agility (modular APIs, updatable firmware).',
     contains: [
       'Library upgrades',
       'Firmware updates',

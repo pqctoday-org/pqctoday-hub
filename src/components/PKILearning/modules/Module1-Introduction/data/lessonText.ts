@@ -14,7 +14,7 @@ export const LESSON_TEXT = {
   },
   threat: {
     intro:
-      "Today's public-key cryptography rests on integer factoring and discrete logarithms, including RSA, Diffie-Hellman (DH), and elliptic-curve algorithms (ECDH, ECDSA, and EdDSA). A sufficiently large, fault-tolerant quantum computer running Shor's algorithm could solve those problems efficiently. No such machine is publicly known to exist.",
+      "Today's widely used public-key cryptography rests on integer factoring and discrete logarithms, including RSA, Diffie-Hellman (DH), and elliptic-curve algorithms (ECDH, ECDSA, and EdDSA). A sufficiently large, fault-tolerant quantum computer running Shor's algorithm could solve those problems efficiently. No such machine is publicly known to exist.",
     riskBullets: [
       {
         bold: 'Online banking and payments',
@@ -22,7 +22,7 @@ export const LESSON_TEXT = {
       },
       {
         bold: 'Government and defense information',
-        rest: 'Sensitive records with decades-long secrecy needs are exposed if traffic protected by vulnerable key establishment is recorded today.',
+        rest: 'Sensitive records with decades-long secrecy needs could be exposed later if traffic protected by vulnerable key establishment is recorded today and such a computer is built.',
       },
       {
         bold: 'Medical and personal records',
@@ -106,7 +106,7 @@ export const LESSON_TEXT = {
           },
           {
             id: 'WN-09',
-            text: 'The 2 December 2026 Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities states that as SI capabilities have advanced, the Administration has further accelerated the post-quantum cryptography transition that Executive Order 14412 was signed to speed up.',
+            text: 'The 2 December 2026 Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities states that as SI capabilities have advanced, the Administration has further accelerated the transition to post-quantum cryptography ordered by Executive Order 14412.',
           },
           {
             id: 'WN-11',
@@ -155,29 +155,29 @@ export const LESSON_TEXT = {
       },
       {
         who: 'Australia (ASD)',
-        text: 'Under the Australian Signals Directorate (ASD) Information Security Manual cryptography guidelines, Diffie-Hellman (DH), ECDH, ECDSA, and RSA will not be approved beyond 2030.',
+        text: 'Under the Australian Signals Directorate (ASD) Information Security Manual cryptography guidelines, Diffie-Hellman (DH), ECDH, ECDSA, and RSA will not be approved beyond 2030. The June 2026 version also ends approval after 2030 for ML-KEM-768, ML-DSA-65, SHA-224, SHA-256, AES-128, and AES-192.',
       },
     ],
     takeaway:
-      'Each deadline applies to a specific scope, from government mandates to standards guidelines and indicative national targets. Even so, the earliest dates are close: 2027 for new U.S. NSS acquisitions, and the end of 2030 for U.S. federal civilian key establishment and NIST deprecation. Starting inventory and planning early gives organizations time to meet the dates that apply to them.',
+      "Each deadline applies to a specific scope, from government mandates to standards guidelines and indicative national targets. Some planning dates are already here: April 2026 for Canada's initial departmental plans, and the end of 2026 for EU national transition plans. The first U.S. dates follow: 2027 for new U.S. NSS acquisitions, and the end of 2030 for U.S. federal civilian key establishment and NIST deprecation. Starting inventory and planning early gives organizations time to meet the dates that apply to them.",
   },
   firstActions: {
     title: 'Where to start: six immediate actions',
-    lead: 'In December 2026, NSA published an ordered list of six immediate steps to push toward PQC. Although written for U.S. National Security Systems (NSS), the sequence provides a useful starting plan for any organization.',
+    lead: 'In December 2026, NSA published an ordered list of six immediate steps to push toward PQC. It is written for organizations moving to PQC, and it treats CNSA 2.0 as the PQC guidance for U.S. National Security Systems (NSS). The sequence is a useful starting plan for any organization.',
     scope: {
       id: 'FA-00',
-      text: "NSA's December 2026 advisory, 'Immediate Actions to Push Toward Post-Quantum,' orders six interim steps for quick wins with the broadest reach first, as part of a coordinated post-quantum transition in line with Executive Order 14412.",
+      text: "NSA's December 2026 advisory, 'Immediate Actions to Push Toward Post-Quantum,' recommends six interim steps, ordered for quick wins with the broadest reach first, as part of a coordinated post-quantum transition in line with Executive Order 14412.",
     },
     actions: [
       {
         id: 'FA-01',
         label: 'Inventory where cryptography is currently used',
-        text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA's first action is to inventory internet-facing and internal systems using cryptography (including TLS, IPsec, SSH, PKI/certificates, code signing, Wi-Fi, and identity credentials), record their algorithms and owners, and flag mission-critical or long-lived data systems for priority remediation.",
+        text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA's first action is to inventory internet-facing and internal systems using cryptography (including TLS, IPsec, SSH, PKI/certificates, code signing, Wi-Fi, and identity credentials), record their algorithms and owners, and flag systems whose data needs long-term protection and that are mission critical, internet-facing or widely depended on, for priority remediation.",
       },
       {
         id: 'FA-02',
         label: 'Move TLS services to approved TLS 1.3 profiles',
-        text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA's second action is to upgrade TLS servers to TLS 1.3 with post-quantum or strongest approved classical settings, configuring according to RFC 10024 if a hybrid key exchange is needed.",
+        text: "In 'Immediate Actions to Push Toward Post-Quantum,' NSA's second action is to upgrade TLS servers, where possible, to TLS 1.3 with post-quantum or strongest approved classical settings, configuring according to RFC 10024 if a hybrid key exchange is needed.",
       },
       {
         id: 'FA-03',
@@ -237,9 +237,9 @@ export const LESSON_TEXT = {
       assumptionNote:
         'Nobody knows when, or if, a sufficiently large, fault-tolerant quantum computer will exist. The third slider is your own assumption for exploring the math, not a forecast.',
       exposed:
-        'Under these inputs ({secrecy} years of secrecy plus {migration} years to migrate versus {arrival} years assumed), data encrypted before the migration ends would be exposed for {gap} years.',
+        'Under these inputs ({secrecy} years of secrecy plus {migration} years to migrate versus {arrival} years assumed), some data encrypted before the migration ends would still need to be secret after the assumed arrival. The longest such exposure is {years}.',
       notExposed:
-        'Under these assumptions ({secrecy} years of secrecy plus {migration} years to migrate within {arrival} years), the migration finishes in time for confidentiality. Digital signatures are a separate question and still require their own transition plan.',
+        'Under these assumptions ({secrecy} years of secrecy plus {migration} years of migration fit within {arrival} years), the migration finishes in time for confidentiality. Digital signatures are a separate question and still require their own transition plan.',
       takeaway:
         'Of the three numbers in this model, migration time is the only one an organization controls. That is why the standards and government documents in this lesson call for starting the transition early.',
     },
@@ -332,7 +332,7 @@ export const LESSON_TEXT = {
         },
       ],
       kemResult:
-        'Both sides derived the same shared secret, showing how ML-KEM-768 establishes a symmetric key without sending it in the clear.',
+        'Both sides derived the same shared secret, showing how ML-KEM-768 establishes a symmetric key without ever sending the key itself.',
       sigIntro:
         'Next, a publisher signs a sample software update with an ML-DSA-65 private key. Anyone who holds the matching public key can verify that the update is authentic.',
       sigVerified:
@@ -355,7 +355,7 @@ export const LESSON_TEXT = {
           label: 'U.S. NSS operator or supplier',
           dates: [
             '2027: New acquisitions must be CNSA 2.0 compliant (from 1 January 2027).',
-            '2030: Phase out equipment and services that cannot support CNSA 2.0 (by 31 December 2030).',
+            '2030: Phase out equipment and services that cannot support CNSA 2.0, unless granted an exception (by 31 December 2030).',
             '2031: CNSA 2.0 algorithms mandated unless otherwise noted (by 31 December 2031).',
           ],
           scope: 'These rules bind U.S. NSS and their suppliers under CNSA 2.0 and CNSS Policy 15.',
@@ -422,10 +422,13 @@ export const LESSON_TEXT = {
         {
           id: 'au',
           label: "Organization following Australia's ASD guidelines",
-          dates: ['2030: DH, ECDH, ECDSA, and RSA will not be approved beyond 2030.'],
+          dates: [
+            '2030: DH, ECDH, ECDSA, and RSA will not be approved beyond 2030.',
+            '2030: ML-KEM-768, ML-DSA-65, SHA-224, SHA-256, AES-128, and AES-192 will also not be approved beyond 2030.',
+          ],
           scope:
             'This cutoff comes from the ASD Information Security Manual cryptography guidelines.',
-          source: 'ASD Information Security Manual, guidelines for cryptography',
+          source: 'ASD Information Security Manual, guidelines for cryptography (June 2026)',
         },
       ],
       none: 'None of these published dates binds your organization directly. Even so, customer requirements, supplier product roadmaps, and how long your data must stay secret (see step 1) still set your transition pace.',
@@ -464,7 +467,7 @@ export const LESSON_TEXT = {
         {
           id: 'FA-05',
           label: 'Update software and firmware to enable PQC',
-          why: 'Applying available vendor software and firmware updates unlocks post-quantum TLS, IPsec, certificate, and code-signing features with minimal engineering.',
+          why: 'Applying available vendor software and firmware updates can unlock post-quantum TLS, IPsec, certificate, and code-signing features with minimal engineering.',
         },
         {
           id: 'FA-06',
@@ -503,12 +506,12 @@ export const LESSON_TEXT = {
     },
     {
       q: 'What major policy and advisory developments accelerated the PQC transition in 2026?',
-      hint: 'In June 2026, Executive Order 14412 (22 June 2026) and its implementing guidance OMB Memorandum M-26-15 (24 June 2026) set federal civilian execution deadlines to move high value assets and high impact systems (excluding NSS) to PQC for key establishment by 2030 and signatures by 2031, with a five-phase agency schedule running to 2035. In October 2026, NIST finalized IR 8547 while NSA highlighted 2027 National Security Systems (NSS) acquisition dates and active HNDL activity. On 2 December 2026, the Office of the National Cyber Director (ONCD), NSA, and the Cybersecurity and Infrastructure Security Agency (CISA) issued a joint statement reporting frontier Super Intelligence model disclosures affecting some unnamed cryptography, while assessing no immediate and widespread threat and accelerating the Executive Order 14412 effort. In December 2026, NSA also published six ordered immediate actions to push toward post-quantum.',
+      hint: 'In June 2026, Executive Order 14412 (22 June 2026) and its implementing guidance OMB Memorandum M-26-15 (24 June 2026) set federal civilian execution deadlines to move high value assets and high impact systems (excluding NSS) to PQC for key establishment by 2030 and signatures by 2031, with a five-phase agency schedule running to 2035. In October 2026, NIST finalized IR 8547 while NSA highlighted 2027 National Security Systems (NSS) acquisition dates and active HNDL activity. On 2 December 2026, the Office of the National Cyber Director (ONCD), NSA, and the Cybersecurity and Infrastructure Security Agency (CISA) issued a joint statement saying that American Super Intelligence (SI) companies had disclosed discoveries affecting some unnamed cryptography, while assessing no immediate and widespread threat and accelerating the Executive Order 14412 effort. In December 2026, NSA also published six ordered immediate actions to push toward post-quantum.',
       workshopStep: null,
     },
     {
       q: 'How do the U.S. NSS dates under CNSA 2.0 differ from the U.S. federal civilian dates under Executive Order 14412 and OMB M-26-15?',
-      hint: 'For U.S. NSS, CNSA 2.0 FAQ version 2.2 sets three dates: new acquisitions compliant from 1 January 2027, non-supporting equipment and services phased out by 31 December 2030, and CNSA 2.0 algorithms mandated by 31 December 2031 unless otherwise noted. Executive Order 14412 and OMB Memorandum M-26-15 cover U.S. federal civilian high value assets and high impact systems (excluding NSS) with two headline cutoffs—key establishment by 31 December 2030 and digital signatures by 31 December 2031—inside a five-phase migration schedule running through 2035. Keeping these scopes separate avoids applying one set of rules to the wrong systems.',
+      hint: 'For U.S. NSS, CNSA 2.0 FAQ version 2.2 sets three dates: new acquisitions compliant from 1 January 2027, non-supporting equipment and services phased out by 31 December 2030 unless granted an exception, and CNSA 2.0 algorithms mandated by 31 December 2031 unless otherwise noted. Executive Order 14412 and OMB Memorandum M-26-15 cover U.S. federal civilian high value assets and high impact systems (excluding NSS) with two headline cutoffs—key establishment by 31 December 2030 and digital signatures by 31 December 2031—inside a five-phase migration schedule running through 2035. Keeping these scopes separate avoids applying one set of rules to the wrong systems.',
       workshopStep: 3,
     },
     {

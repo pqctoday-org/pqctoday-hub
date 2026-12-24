@@ -111,7 +111,8 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
         name: 'Crypto Library Integration',
         start: designPhaseStart + 1,
         end: designPhaseEnd,
-        crypto: 'Integrate PQC library into firmware, achieve DO-178C/DO-326A certification',
+        crypto:
+          'Integrate the PQC library into firmware and complete the certification that applies (for aircraft, DO-178C and DO-326A)',
         color: 'bg-secondary/20 border-secondary/40',
         critical: true,
       },

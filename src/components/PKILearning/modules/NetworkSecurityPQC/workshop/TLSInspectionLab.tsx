@@ -122,7 +122,8 @@ function ConnectionDiagram({ mode, algorithm }: { mode: InspectionMode; algorith
       {mode === 'inspect' && (
         <div className="mt-2 type-small text-muted-foreground text-center">
           NGFW decrypts → inspects payload → re-encrypts with{' '}
-          <span className="font-bold text-foreground">{algorithm.name}</span> cert
+          <span className="font-bold text-foreground">{algorithm.name}</span> cert. The proxy runs a
+          separate TLS session on each side, so check the key exchange on both.
         </div>
       )}
     </div>
@@ -355,8 +356,9 @@ export const TLSInspectionLab: React.FC = () => {
         <p className="type-small text-muted-foreground mt-2">
           ML-DSA certificate sizes are minimums: the public key plus signature from FIPS 204 Table 2
           (hybrid rows also carry classical parts). Chain sizes are two-certificate examples: RSA,
-          ECDSA and ML-DSA-65 from an IETF C509 draft (2,656, 1,651 and 11,869 B), and ML-DSA-87 as
-          two times its certificate minimum. No handshake time is simulated or measured here.
+          ECDSA and ML-DSA-65 X.509 chains from an IETF draft on C509 (2,656, 1,651 and 11,869 B),
+          and ML-DSA-87 as two times its certificate minimum. No handshake time is simulated or
+          measured here.
         </p>
         <p className="type-small text-muted-foreground mt-2" data-testid="measured-handshake-sizes">
           Measured handshake sizes from the Hub&apos;s sample capture (

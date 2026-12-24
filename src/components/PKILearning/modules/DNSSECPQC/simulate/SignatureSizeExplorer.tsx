@@ -27,7 +27,7 @@ const ROWS: SizeRow[] = [
     label: getAlgorithm('ECDSA P-256').name,
     bytes: getAlgorithm('ECDSA P-256').signatureOrCiphertextBytes ?? 0,
     pq: false,
-    note: 'Classical, quantum-vulnerable (RFC 6605). The most compact DNSSEC algorithm in use today.',
+    note: 'Classical, quantum-vulnerable (RFC 6605). One of the most compact DNSSEC algorithms in use today.',
   },
   {
     id: 'Ed25519',
@@ -48,7 +48,7 @@ const ROWS: SizeRow[] = [
     label: getAlgorithm('SLH-DSA-SHA2-128s').name,
     bytes: getAlgorithm('SLH-DSA-SHA2-128s').signatureOrCiphertextBytes ?? 0,
     pq: true,
-    note: 'Raw signature size shown. A separate SLH-DSA Merkle Tree Ladder proposal (draft-fregly-dnsop-slh-dsa-mtl-dnssec) amortizes this cost across queries using Merkle proofs.',
+    note: 'Raw signature size shown. A separate SLH-DSA Merkle Tree Ladder proposal (draft-fregly-dnsop-slh-dsa-mtl-dnssec, expired 1 October 2026) would amortize this cost across queries using Merkle proofs.',
   },
 ]
 

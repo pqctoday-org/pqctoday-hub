@@ -97,13 +97,13 @@ export async function generateNetworkKey(
         output: `${header}
                     
 Step 1: Generating Curve25519 Key Pair...
-> C_GenerateKeyPair(CKM_EC_MONTGOMERY_KEY_PAIR_GEN)
+> openssl genpkey -algorithm x25519
 
 [EDUCATIONAL] Private Key Hex(Normally Hidden):
 ${(privHex.match(/.{1,64}/g) || [privHex]).join('\n')}
 
 Step 2: Deriving Public Key...
-> Target: CKA_EC_POINT (Public Key Extraction)
+> openssl pkey -pubout
 
 Step 3: Public Key Hex(Shareable):
 ${(pubHex.match(/.{1,64}/g) || [pubHex]).join('\n')}
@@ -191,13 +191,13 @@ Public Key Hex: ${pubHex} `,
         output: `${header}
 
 Step 1: Generating NIST P-256 Key Pair...
-> C_GenerateKeyPair(CKM_EC_KEY_PAIR_GEN)
+> openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256
 
 [EDUCATIONAL] Private Key Hex(Normally Hidden):
 ${(privHex.match(/.{1,64}/g) || [privHex]).join('\n')}
 
 Step 2: Deriving Public Key...
-> Target: CKA_EC_POINT (Public Key Extraction)
+> openssl pkey -pubout
 
 Step 3: Public Key Hex(Shareable):
 ${(pubHex.match(/.{1,64}/g) || [pubHex]).join('\n')}
@@ -323,7 +323,7 @@ ${
   pqcMode === 'hybrid'
     ? `
 Step 1: Generating ECC Key (X25519)...
-> C_GenerateKeyPair(CKM_EC_MONTGOMERY_KEY_PAIR_GEN)
+> openssl genpkey -algorithm x25519
 
 Step 2: ECC Public Key (Classic):
 ${(eccHex.match(/.{1,64}/g) || [eccHex]).join('\n')}
@@ -376,7 +376,7 @@ Step 2: Writing to Secure Storage(EF_SUCI_Calc_Info)...
 ═══════════════════════════════════════════════════════════════
 
 Step 1: Parsing Key Structure(ASN.1)...
-> SoftHSM: Importing Public Key into CKA_EC_POINT or CKA_QKEY...
+> openssl asn1parse
 
 Step 2: verifying Public Key Hex String...
 ${hexDisplay ? hexDisplay.match(/.{1,64}/g)?.join('\n') : '[Error reading hex string]'}

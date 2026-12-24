@@ -33,27 +33,27 @@ export const TeamAllocationEditor: React.FC<{
   return (
     <section aria-label="Staffing allocation" className="space-y-4">
       <div className="glass-panel p-4 space-y-2">
-        <h3 className="type-block-title">Fictional staffing allocation</h3>
+        <h3 className="type-block-title">Sample staffing plan</h3>
         {assessment.status === 'ready' ? (
           <div aria-live="polite">
             <p>
-              Allocated programme FTE: <strong>{fteText(assessment.total)}</strong>
+              Allocated program FTE: <strong>{fteText(assessment.total)}</strong>
             </p>
-            {assessment.total === 0 && <p>Unstaffed draft: no incremental FTE allocated.</p>}
+            {assessment.total === 0 && <p>No staff added yet.</p>}
             <p>
               Delivery: {fteText(assessment.delivery)} FTE + coordination:{' '}
               {fteText(assessment.coordination)} FTE
             </p>
             <p>
-              Ratio delivery reference: {fteText(assessment.reference)} FTE; delivery difference:{' '}
-              {fteText(assessment.delivery - assessment.reference)} FTE
+              Delivery FTE from the ratio: {fteText(assessment.reference)}; difference from your
+              plan: {fteText(assessment.delivery - assessment.reference)} FTE
             </p>
           </div>
         ) : (
           <p role="status">Allocation unavailable: {assessment.reason}</p>
         )}
         <p className="text-sm text-muted-foreground">
-          Edit the role allocations below. Delivery plus coordination gives the programme total; OT
+          Edit the role allocations below. Delivery plus coordination gives the program total; OT
           stays inside delivery.
         </p>
         <Expander title="How the sample is allocated" compact>
@@ -101,7 +101,8 @@ export const TeamAllocationEditor: React.FC<{
               />
             )}
             <p className="text-xs text-muted-foreground">
-              Framework reference band: {ROLE_CROSSWALK[id].typicalFte}
+              Framework reference band:{' '}
+              {id === 'exec-sponsor' ? 'no FTE given' : ROLE_CROSSWALK[id].typicalFte}
             </p>
             {id === 'ot-specialist' && !context.otInScope && (
               <p className="text-xs">OT is outside the selected scope.</p>
@@ -198,7 +199,7 @@ export const TeamSizingCalculator: React.FC = () => {
         />
       )}
       <p className="text-sm text-muted-foreground">
-        Use a consistent fictional CBOM instance count, then inspect and edit the work allocation.
+        Enter a sample instance count, then check and edit who does the work.
       </p>
       <div className="glass-panel p-4 space-y-3">
         <label htmlFor="sts-instances" className="block text-sm font-semibold">
@@ -212,6 +213,10 @@ export const TeamSizingCalculator: React.FC = () => {
           value={context.estateInstances}
           onChange={(event) => updateContext({ estateInstances: event.target.value }, true)}
         />
+        <p className="text-xs text-muted-foreground">
+          One instance is one record in your cryptographic inventory. The framework gives no
+          counting rule, so choose one and keep it.
+        </p>
         <div role="radiogroup" aria-label="Program phase" className="flex flex-wrap gap-2">
           <Button
             role="radio"

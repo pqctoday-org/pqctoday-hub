@@ -29,6 +29,28 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.256.0] - 2026-12-24
+
+All 87 Learn lessons were checked against their sources and corrected, each with two redrawn posters and a new narrated video, plus 18 more documents in the Library.
+
+### Added
+
+- **A narrated video for every lesson** [view:/learn] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: all 87 lessons have a new video that follows the corrected text, with captions on screen and chapters to jump to.
+- **Eighteen more documents in the Library** [view:/library] [persona:researcher] [persona:developer] [persona:architect] [persona:grc] [persona:cert-engineer]: they cover DNS, payments, digital identity and code signing, and include the current drafts for post-quantum group messaging, composite ML-KEM certificates and composite SSH signatures.
+
+### Changed
+
+- **New posters for every lesson** [view:/learn] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: the technical and plain-language posters of all 87 lessons are redrawn in one style from the corrected lessons, and their descriptions for screen readers are rewritten to match.
+- **Newer editions behind the lessons** [view:/learn] [view:/algorithms] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer]: lessons and the protocol table link the December 2026 editions of the group messaging, composite ML-KEM, electronic signature and code-signing documents.
+- **US English in the lessons, quiz and questions** [view:/learn] [view:/learn/quiz] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: spelling is consistent, sentences are shorter, and sizes use one notation.
+
+### Fixed
+
+- **Facts and dates in all 87 lessons** [view:/learn] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: figures, deadlines, product versions and standards status were checked against primary sources. Claims without a source were removed, and exercises now match what the lesson says.
+- **Quiz answers and practice questions** [view:/learn/quiz] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: answers that no longer matched the lessons or their sources are corrected.
+- **Rules and vendor plans that the lessons rely on** [view:/compliance] [view:/migrate] [view:/threats] [persona:grc] [persona:executive] [persona:architect]: entries for France's ANSSI, PCI DSS, vendor roadmaps and Ethereum's post-quantum plan now say what the sources say today.
+- **Savings in the business case** [view:/report] [view:/learn/pqc-business-case] [persona:executive] [persona:grc]: the return figure counts only the extra loss a quantum breach would cause, so it no longer overstates the saving.
+
 ## [4.255.0] - 2026-12-22
 
 Vendor roadmaps and shipping post-quantum products across Migrate, hybrid TLS classifications on 95 more products, seven new product entries, inline source citations in Learn and math intuition in the Glossary, an adaptive navigation menu, faster Assistant startup, and OpenSSL Studio 4.1.1 labelling.

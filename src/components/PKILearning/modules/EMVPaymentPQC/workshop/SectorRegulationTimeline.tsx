@@ -3,7 +3,7 @@
  * Sector Regulation Timeline.
  *
  * The financial sector's PQC guidance is published by the nine bodies in
- * SECTOR_BODIES across six jurisdictions, and which ones bind you depends
+ * SECTOR_BODIES, global, regional and national, and which ones bind you depends
  * entirely on where you are regulated. This filters the set down to the ones
  * that actually apply, and links each to its cached document in the Library.
  */
@@ -80,7 +80,7 @@ export const SectorRegulationTimeline = () => {
         <h4 className="type-block-title">Published since, not yet in this catalogue</h4>
         <p className="mt-1 text-sm text-muted-foreground">
           EPC 342-08 v16.0.1 (June 2026) points at these. They are named here rather than
-          summarised, because this module cites nothing it has not read.
+          summarized, because this module cites nothing it has not read.
         </p>
         <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground list-disc pl-5">
           {EPC_CITED_EMERGING.map((t) => (

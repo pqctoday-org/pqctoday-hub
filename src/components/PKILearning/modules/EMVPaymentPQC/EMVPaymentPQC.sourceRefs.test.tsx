@@ -79,7 +79,7 @@ describe('EMV introduction source statements', () => {
     expect(sectionText('pos-terminals')).toContain('What certifies the device')
     const regulation = sectionText('sector-regulation')
     expect(regulation).toContain('Nacha Quantum-Safe Payments Readiness Road Map')
-    expect(regulation).toContain('nine bodies below publish across six jurisdictions')
+    expect(regulation).toContain('nine bodies below include global, regional and national ones')
   })
 
   it('labels the card cycle as an estimate and keeps the HSM cut-off out of PQ dates', () => {

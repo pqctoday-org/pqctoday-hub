@@ -305,7 +305,8 @@ export const PlatformExplorer: React.FC = () => {
           <li>
             <strong>SIMD in software beat our ML-DSA FPGA.</strong> The KV260’s A53 alone now signs
             ML-DSA-65 at {fmt(SIGN_BENCH_0926[1].ops.kv260)}/s — about five times the{' '}
-            {FPGA_MLDSA.withFpga}/s we reached with two FPGA signers on the older engine.
+            {FPGA_MLDSA.withFpga}/s we reached with two FPGA signers on the older engine (about
+            three times the rate of the later FPGA path).
           </li>
           <li>
             <strong>The FPGA shows up where it should.</strong> SLH-DSA-SHAKE-128s: KV260{' '}
@@ -382,7 +383,7 @@ export const PlatformExplorer: React.FC = () => {
         </div>
         <ul className="text-xs text-foreground/85 space-y-1 list-disc pl-4">
           <li>
-            <strong>SHA-3 instructions: +17–21%.</strong> Real, but small next to AES’s 7–13× — the
+            <strong>SHA-3 instructions: +17–21%.</strong> Real, but small next to AES’s 11–13× — the
             M4’s wide cores already run the software Keccak well. Even with it, SLH-DSA-SHA2 still
             signs about 7× faster than SLH-DSA-SHAKE on this chip.
           </li>
@@ -397,7 +398,7 @@ export const PlatformExplorer: React.FC = () => {
         </ul>
         <p className="type-small text-muted-foreground flex items-start gap-1">
           <FlaskConical size={11} className="mt-0.5 shrink-0" /> {M4_AB_0927.note} hsm 476f97d1,
-          full optimisation, 4 workers, background 83–92% CPU idle.
+          full optimization, 4 workers, background 83–92% CPU idle.
         </p>
       </div>
 

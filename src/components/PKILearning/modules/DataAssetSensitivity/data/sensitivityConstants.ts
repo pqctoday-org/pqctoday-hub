@@ -488,6 +488,9 @@ export const PQC_ALGORITHM_MAP: Record<SensitivityTier, Record<AssetType, PQCRec
 export const PROTOCOL_SUPPORT_NOTE =
   'Check that your protocol, library and HSM support these parameter sets before relying on them.'
 
+export const SIGNING_ONLY_NOTE =
+  'This asset only signs or verifies, so no key-encapsulation algorithm is listed. Assess the key exchange of any connection that uses it as a separate item.'
+
 /**
  * Educational recommendation for a tier and asset type, filtered by the suites
  * that apply to the asset. An asset flagged CNSA-2.0 is limited to the
@@ -498,9 +501,21 @@ export const PROTOCOL_SUPPORT_NOTE =
 export function getPqcRecommendation(
   tier: SensitivityTier,
   assetType: AssetType,
-  complianceFlags: string[] = []
+  complianceFlags: string[] = [],
+  signingOnly = false
 ): PQCRecommendation {
-  const base = PQC_ALGORITHM_MAP[tier][assetType]
+  const mapped = PQC_ALGORITHM_MAP[tier][assetType]
+  // An asset that only signs or verifies gets no key-encapsulation algorithm:
+  // ML-KEM does not sign. Its hybrid is the signature pairing for the tier.
+  const base: PQCRecommendation =
+    signingOnly && mapped.kem !== null
+      ? {
+          kem: null,
+          signature: mapped.signature,
+          hybrid: PQC_ALGORITHM_MAP[tier]['code-artifact'].hybrid,
+          rationale: `${mapped.signature?.startsWith('SLH-DSA') ? `${mapped.rationale} ` : ''}${SIGNING_ONLY_NOTE}`,
+        }
+      : mapped
   const withNote = (r: PQCRecommendation): PQCRecommendation => ({
     ...r,
     rationale: `${r.rationale} ${PROTOCOL_SUPPORT_NOTE}`,
@@ -511,7 +526,7 @@ export function getPqcRecommendation(
     signature: base.signature === null ? null : 'ML-DSA-87 (FIPS 204)',
     hybrid: 'Optional: NSA does not require hybrids',
     rationale:
-      'CNSA 2.0 scope: the NSA FAQ (v2.2) approves ML-KEM-1024 and ML-DSA-87 for all classification levels and says SLH-DSA is not part of CNSA, so the general sample choice is replaced. For software and firmware signing NSA also lists LMS and XMSS and wants them used whenever possible.',
+      'CNSA 2.0 scope: the NSA FAQ (v2.2) approves ML-KEM-1024 and ML-DSA-87 for all classification levels and says SLH-DSA is not part of CNSA, so the general sample choice is replaced. For software and firmware signing NSA also lists LMS and XMSS and wants the move to begin with them now, whenever possible.',
   })
 }
 
@@ -547,13 +562,13 @@ export const CLASSIFICATION_SCENARIOS: ClassificationScenario[] = [
       'A regional hospital stores patient electronic health records (EHR) including diagnoses, medications, lab results, and treatment history. Records are retained for 10 years in this sample, a planning horizon chosen for the exercise rather than a figure taken from a regulation.',
     context:
       'Healthcare sector; accessed by clinical staff and billing; stored in an on-premises database encrypted with RSA-2048 envelope keys.',
-    correctTier: 'critical',
+    correctTier: 'high',
     explanation:
-      'EHR data combines ePHI (HIPAA), a long sample retention horizon (10 years), and irreplaceable personal health details. The HNDL concern is high: if ciphertext or traffic is recorded today and protected only by quantum-vulnerable key establishment, it could be decrypted after a CRQC arrives (assumed 2034) while the records are still held and still sensitive. The HIPAA Security Rule requires ePHI to be protected from reasonably anticipated threats and impermissible uses or disclosures, while allowing flexible, scalable compliance approaches.',
+      'EHR data is identifiable health data (ePHI under HIPAA), which this module rates High. The tier measures the harm if the data is exposed; how long it must stay confidential is judged separately and drives urgency. The HNDL concern is high: if ciphertext or traffic is recorded today and protected only by quantum-vulnerable key establishment, it could be decrypted after a CRQC arrives (assumed 2034) while the records are still held and still sensitive. The HIPAA Security Rule requires ePHI to be protected from reasonably anticipated threats and impermissible uses or disclosures, while allowing flexible, scalable compliance approaches.',
     hndlImplication:
       'Sample threshold year: 2034 − 10 = 2024, already past. Records captured now that must stay confidential for 10 years would still be sensitive when a CRQC arrives, so they would be exposed if recorded while protected only by RSA envelope keys. This is a date calculation on sample inputs; it does not show that any data has been recorded.',
     commonMistake:
-      'Many classify as High (HIPAA ePHI default). The 10-year sample horizon pushes this into Critical because newly captured records would still need confidentiality when a CRQC arrives; that is a statement about future exposure, not evidence that any data has been taken.',
+      'Raising it to Critical because the records are kept a long time. A long confidentiality need makes migration more urgent, not the tier higher. That urgency is a statement about future exposure, not evidence that any data has been taken.',
     relevantFrameworks: ['HIPAA', 'HITECH', 'NIST-SP-800-66'],
   },
   {
@@ -581,7 +596,7 @@ export const CLASSIFICATION_SCENARIOS: ClassificationScenario[] = [
       'Finance sector; stored offline in an air-gapped HSM; access requires dual-control ceremony.',
     correctTier: 'critical',
     explanation:
-      'Root CA keys are irreplaceable cryptographic anchors. If compromised, all certificates in the trust chain must be revoked and reissued. The quantum risk is future forgery over the period the root public key stays trusted: with a 25-year expected lifetime, a CRQC that can derive the private key from the public key could sign certificates that verifiers still accept. That is a signature-forgery risk, not harvest-now-decrypt-later; recording a key ceremony does not give an adversary a secret to decrypt later. A backup of the key, or a ceremony exchange that wraps the key under a quantum-vulnerable algorithm, would be assessed separately, and only once the scenario states which secret crosses which cryptographic boundary. If this PKI served National Security Systems, NSA expects the transition to QR algorithms to be complete by 2035, in line with NSM-10.',
+      'Root CA keys are irreplaceable cryptographic anchors. If compromised, all certificates in the trust chain must be revoked and reissued. The quantum risk is future forgery over the period the root public key stays trusted: with a 25-year expected lifetime, a CRQC that can derive the private key from the public key could sign certificates that verifiers still accept. That is a signature-forgery risk, not harvest-now-decrypt-later; recording a key ceremony does not give an adversary a secret to decrypt later. A backup of the key, or a ceremony exchange that wraps the key under a quantum-vulnerable algorithm, would be assessed separately, and only once the scenario states which secret crosses which cryptographic boundary. If this PKI served National Security Systems, NSA mandates CNSA 2.0 algorithms by 31 December 2031 unless otherwise noted, well ahead of the 2035 goal in NSM-10.',
     hndlImplication:
       'Not a harvest-now-decrypt-later case: the exposure is signature forgery for as long as the root is trusted. A 25-year root created now stays trusted until about 2051, past the assumed 2034 CRQC year, so its algorithm must still be sound then or the root must be replaced before that.',
     commonMistake:
@@ -629,12 +644,12 @@ export const CLASSIFICATION_SCENARIOS: ClassificationScenario[] = [
       'Government/Defense sector; encrypted with AES-256 and RSA-4096; indefinite retention; NSA-classified.',
     correctTier: 'critical',
     explanation:
-      'Classified national security data with indefinite retention is the canonical Critical case. If this traffic is recorded and its keys were established with a quantum-vulnerable algorithm (the context lists RSA-4096), it could be decrypted once a CRQC exists. Operational intelligence from decades ago can still compromise ongoing missions, personnel, and national security. NSA anticipates that NSS will finish moving to QR algorithms by 2035, consistent with NSM-10, and it calls on vendors as well as NSS owners and operators to spare no effort in meeting that target.',
+      'Classified national security data with indefinite retention is the canonical Critical case. If this traffic is recorded and its keys were established with a quantum-vulnerable algorithm (the context lists RSA-4096), it could be decrypted once a CRQC exists. Operational intelligence from decades ago can still compromise ongoing missions, personnel, and national security. NSA mandates CNSA 2.0 algorithms for NSS by 31 December 2031 unless otherwise noted, and intends all NSS to be quantum-resistant well ahead of the 2035 goal in NSM-10.',
     hndlImplication:
       'With an indefinite confidentiality need there is no threshold year: any recorded traffic protected only by quantum-vulnerable key establishment becomes readable once a CRQC exists. The scenario does not say what has been recorded.',
     commonMistake:
       'No common mistake — this is unambiguously Critical. The exercise point is understanding why indefinite retention triggers the worst HNDL exposure.',
-    relevantFrameworks: ['CNSA-2.0', 'NIST-SP-800-53', 'FIPS-140-3'],
+    relevantFrameworks: ['CNSA-2.0', 'NIST-SP-800-53'],
   },
   {
     id: 'cls-07',
@@ -663,7 +678,7 @@ export const CLASSIFICATION_SCENARIOS: ClassificationScenario[] = [
     explanation:
       'Biometric templates are irreplaceable — unlike passwords, you cannot issue new fingerprints. A template stays tied to the person even after the employment record ends, so the confidentiality need can outlast the sample retention period of tenure + 5 years. Compromise enables permanent impersonation. Where GDPR applies, Art. 9(1) lists biometric data processed to uniquely identify a person as a special category, and processing is prohibited unless an Art. 9(2) condition applies.',
     hndlImplication:
-      'Sample threshold year: 2034 − 20 = 2014, already past, so templates captured now would still need confidentiality when a CRQC arrives. That is a calculation on sample inputs; the scenario says the templates are held in an HSM and describes no transmission, so it does not show that any template has been recorded.',
+      'Assume the templates must stay confidential for 20 years. Sample threshold year: 2034 − 20 = 2014, already past, so templates captured now would still need confidentiality when a CRQC arrives. That is a calculation on sample inputs; the scenario says the templates are held in an HSM and describes no transmission, so it does not show that any template has been recorded.',
     commonMistake:
       'Classifying as High because "it is just access control." The irreplaceability and lifetime binding to a person — not the operational function — drives the Critical classification.',
     relevantFrameworks: ['GDPR', 'FIPS-140-3', 'NIST-SP-800-76'],
@@ -813,7 +828,7 @@ export const CONFLICT_SCENARIOS: ConflictScenario[] = [
     id: 'con-03',
     title: 'Defense Contractor Root CA Key',
     assetDescription:
-      'A US defense contractor operates a private PKI. The root CA private key is used to sign certificates for classified systems. It is stored in an HSM and subject to both FedRAMP authorization requirements and CMVP FIPS 140-3 validation.',
+      'A US defense contractor operates a private PKI. The root CA private key is used to sign certificates for classified systems. It is stored in an HSM. The team has listed FedRAMP, FIPS 140-3 and CNSA 2.0 as requirements to check.',
     conflictingRequirements: [
       {
         framework: 'FedRAMP High',
@@ -841,7 +856,7 @@ export const CONFLICT_SCENARIOS: ConflictScenario[] = [
     ],
     resolutionRule: 'asset-type-override',
     correctTier: 'critical',
-    governingFramework: 'CNSA 2.0 + FIPS 140-3 validation',
+    governingFramework: 'CNSA 2.0',
     explanation:
       "Key material (cryptographic keys) always escalates to the highest applicable tier. The asset-type-override rule recognizes that root CA keys are the trust anchor for all downstream certificates — their compromise is catastrophic and irreversible. Even if the data the PKI protects is only High sensitivity, the key material itself must be classified Critical. This module's sample policy does not use the FedRAMP High baseline to set the tier of the key itself.",
     pqcImplication:
@@ -915,13 +930,13 @@ export const CONFLICT_SCENARIOS: ConflictScenario[] = [
     explanation:
       'The asset-type-override rule elevates key material above the data it protects. The energy readings are Low, but the embedded private key is High because: (1) it is key material, (2) it has a 10–15 year lifetime extending past CRQC arrival, and (3) it cannot be rotated without physical device access. The classification of the key is independent of the sensitivity of the data it encrypts.',
     pqcImplication:
-      'ML-KEM-512 (FIPS 203) for key exchange and ML-DSA-44 (FIPS 204) for the device authentication signature — minimum PQC for device-constrained environments. Consider hardware support requirements (memory, code size and the update path) before specifying.',
+      "ML-KEM-768 (FIPS 203) for key exchange and ML-DSA-65 (FIPS 204) for the device authentication signature, the sets this module lists for High key material. Check the meter's memory, code size and update path first; if it cannot run them, record that as an exception and plan the device's replacement.",
   },
   {
     id: 'con-06',
     title: 'Global AI Training Dataset with PII',
     assetDescription:
-      'A technology company trains an AI model on a dataset containing user-generated content that includes names, email addresses, and behavioral patterns from users in the EU (GDPR), California (CCPA), and Brazil (LGPD). The same dataset is used across all jurisdictions. Sample facts for this exercise: the company offers its service to people in the EU and Brazil and meets the scope tests of each law; for GDPR the trigger is Art. 3(2), offering services to, or monitoring the behaviour of, people who are in the EU.',
+      'A technology company trains an AI model on a dataset containing user-generated content that includes names, email addresses, and behavioral patterns from users in the EU (GDPR), California (CCPA), and Brazil (LGPD). The same dataset is used across all jurisdictions. Sample facts for this exercise: the company offers its service to people in the EU and Brazil and meets the scope tests of each law; for GDPR the trigger is Art. 3(2), offering services to, or monitoring the behavior of, people who are in the EU.',
     conflictingRequirements: [
       {
         framework: 'GDPR (EU)',
@@ -976,6 +991,7 @@ export function formatConfidentialityPeriod(asset: DataAsset): string {
   return asset.confidentialityPeriod ? label : `${label} (retention estimate)`
 }
 
+/** Null when there is no threshold year: not applicable, or an indefinite need. */
 export function computeAssetHndlRiskYear(asset: DataAsset, crqcYear: number): number | null {
   if (asset.confidentialityPeriod === 'not-applicable') return null
   return computeHndlRiskYear(asset.confidentialityPeriod ?? asset.retentionPeriod, crqcYear)
@@ -984,10 +1000,36 @@ export function computeAssetHndlRiskYear(asset: DataAsset, crqcYear: number): nu
 export function computeHndlRiskYear(
   confidentialityPeriod: RetentionPeriod,
   crqcYear: number = ESTIMATED_CRQC_YEAR
-): number {
+): number | null {
+  // An indefinite need has no end, so no capture year is ever late enough to be safe.
+  if (confidentialityPeriod === 'indefinite') return null
   const config = RETENTION_CONFIGS.find((r) => r.id === confidentialityPeriod)
   const years = config?.years ?? 0
   return Math.round(crqcYear - years)
+}
+
+export const NO_THRESHOLD_YEAR_LABEL = 'No threshold year (always exposed)'
+
+export function formatHndlThreshold(asset: DataAsset, crqcYear: number): string {
+  if (asset.confidentialityPeriod === 'not-applicable') return 'Not applicable'
+  return String(computeAssetHndlRiskYear(asset, crqcYear) ?? NO_THRESHOLD_YEAR_LABEL)
+}
+
+/**
+ * The weights actually used for one asset. A signing-only asset has nothing to
+ * keep confidential, so the HNDL part is left out (not counted as zero) and the
+ * other three weights are scaled up to 100%.
+ */
+export function getEffectiveWeights(asset: DataAsset, weights: ScoringWeights): ScoringWeights {
+  if (asset.confidentialityPeriod !== 'not-applicable') return weights
+  const others = weights.sensitivity + weights.retention + weights.compliance
+  const scale = others === 0 ? 0 : 100 / others
+  return {
+    sensitivity: weights.sensitivity * scale,
+    retention: weights.retention * scale,
+    compliance: weights.compliance * scale,
+    hndlWindow: 0,
+  }
 }
 
 export function scoreAsset(
@@ -1009,8 +1051,9 @@ export function scoreAsset(
   const complianceScore = Math.min(baseCompliance + (hasUrgentDeadline ? 20 : 0), 80)
 
   // HNDL window score
+  const signingOnly = asset.confidentialityPeriod === 'not-applicable'
   const hndlYear = computeAssetHndlRiskYear(asset, crqcYear)
-  let hndlScore = 0
+  let hndlScore = signingOnly || hndlYear !== null ? 0 : 100
   if (hndlYear !== null) {
     const remainingYears = Math.max(0, hndlYear - CURRENT_YEAR)
     const totalWindow = crqcYear - CURRENT_YEAR
@@ -1018,10 +1061,11 @@ export function scoreAsset(
       remainingYears === 0 ? 100 : Math.max(0, Math.round((1 - remainingYears / totalWindow) * 100))
   }
 
-  const wS = weights.sensitivity / 100
-  const wR = weights.retention / 100
-  const wC = weights.compliance / 100
-  const wH = weights.hndlWindow / 100
+  const effective = getEffectiveWeights(asset, weights)
+  const wS = effective.sensitivity / 100
+  const wR = effective.retention / 100
+  const wC = effective.compliance / 100
+  const wH = effective.hndlWindow / 100
 
   const compositeScore = Math.round(
     sensitivityScore * wS + retentionScore * wR + complianceScore * wC + hndlScore * wH
@@ -1030,7 +1074,8 @@ export function scoreAsset(
   const pqcRecommendation = getPqcRecommendation(
     asset.sensitivityTier,
     asset.assetType,
-    asset.complianceFlags
+    asset.complianceFlags,
+    signingOnly
   )
   const migrationEffort = MIGRATION_EFFORT_MAP[asset.assetType]
 

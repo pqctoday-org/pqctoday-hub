@@ -77,9 +77,9 @@ export const ARM_WORK: ArmWork[] = [
   },
   {
     area: 'AES',
-    what: 'Compile the appliance engine at full optimisation',
+    what: 'Compile the appliance engine at full optimization',
     model: 'software',
-    mechanism: 'opt-level 3 instead of size-optimised',
+    mechanism: 'opt-level 3 instead of size-optimized',
     measured: 'AES-CBC 16 KiB 1.40–1.53×, 64 B 1.23×',
     where: 'M4 Pro, 2026-09-27',
     status: 'shipped',
@@ -102,7 +102,8 @@ export const ARM_WORK: ArmWork[] = [
     what: 'Decode each private key and expand its matrix once, not on every signature',
     model: 'software',
     mechanism: 'Per-key expanded signing context, cached',
-    measured: 'Host CPU per FPGA-assisted signature 0.252 → 0.041 of a CPU-only signature',
+    measured:
+      'Host CPU time per FPGA-assisted signature fell from 25% to 4% of a CPU-only signature',
     where: 'arm64 container model',
     status: 'shipped',
     ref: 'hsm PR 254 (e2246faf)',
@@ -151,7 +152,7 @@ export const ARM_WORK: ArmWork[] = [
   },
   {
     area: 'SLH-DSA',
-    what: 'Use the Armv8.2 SHA-3 instructions for SHAKE (M4-class cores)',
+    what: 'Use the Arm SHA-3 instructions for SHAKE (M4-class cores)',
     model: 'isa',
     mechanism: 'Rust keccak crate “asm” feature — tested as an A/B build, not yet in the engine',
     measured:
@@ -176,7 +177,7 @@ export const ARM_WORK: ArmWork[] = [
     area: 'AWS-LC (RSA)',
     what: 'Move RSA (and NIST-curve ECDH) onto AWS-LC',
     model: 'software',
-    mechanism: 'aws-lc-rs: optimised, constant-time big-number code',
+    mechanism: 'aws-lc-rs: optimized, constant-time big-number code',
     measured: 'RSA-2048 sign 49.4 → 68.6/s (1 thread), 235.6 → 326.8/s (6 threads)',
     where: 'i.MX 95 board',
     status: 'shipped',
@@ -210,10 +211,10 @@ export const ARM_WORK: ArmWork[] = [
     mechanism:
       'Patch AWS-LC’s kernel choice (it picks a server-tuned NEON kernel that is slower on A5x)',
     measured:
-      'On-board, stock vs patched engine from one commit: RSA-OAEP decrypt 2048/3072/4096 — i.MX 95 (A55) 1.27× / 1.60× / 1.21–1.26×, KV260 (A53) 1.28–1.39× / 1.64–1.69× / 1.22–1.25×. RSA-PSS sign unaffected (pure Rust)',
+      'On-board, stock vs patched engine from one commit: RSA-OAEP decrypt 2048/3072/4096 — i.MX 95 (A55) 1.27× / 1.60× / 1.21–1.26×, KV260 (A53) 1.28–1.39× / 1.64–1.69× / 1.22–1.25×. At that commit RSA-PSS sign was unaffected (pure Rust); it later moved to AWS-LC',
     where: 'i.MX 95 + KV260 boards, 2026-09-27',
-    status: 'review',
-    ref: 'AWS-LC dispatch patch (hsm PR in review)',
+    status: 'shipped',
+    ref: 'hsm PR 303',
   },
 ]
 

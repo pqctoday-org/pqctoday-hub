@@ -187,18 +187,18 @@ export function allocationMarkdown(context: TeamSizingContext, draft: unknown): 
   return [
     `- CBOM instances: ${instanceCount(context.estateInstances)}`,
     `- Phase: ${context.sizingPhase}; OT in scope: ${context.otInScope ? 'Yes (within delivery pool)' : 'No'}`,
-    `- Ratio delivery reference: ${fteText(result.reference)} FTE`,
+    `- Delivery FTE from the ratio: ${fteText(result.reference)}`,
     `- Allocated delivery: ${fteText(result.delivery)} FTE`,
     `- Allocated coordination: ${fteText(result.coordination)} FTE`,
-    `- Allocated programme total: ${fteText(result.total)} FTE`,
-    ...(result.total === 0 ? ['Unstaffed draft: no incremental FTE allocated.'] : []),
+    `- Allocated program total: ${fteText(result.total)} FTE`,
+    ...(result.total === 0 ? ['No staff added yet.'] : []),
     `- Delivery difference from ratio reference: ${fteText(result.delivery - result.reference)} FTE`,
     '',
     '| Role | Allocated FTE | Framework reference band |',
     '|---|---|---|',
     ...ALLOCATION_ROLE_ORDER.map(
       (id) =>
-        `| ${ROLE_CROSSWALK[id].label} | ${id === 'exec-sponsor' ? 'Not counted in incremental FTE' : fteText(result.rows[id])} | ${ROLE_CROSSWALK[id].typicalFte} |`
+        `| ${ROLE_CROSSWALK[id].label} | ${id === 'exec-sponsor' ? 'Not counted in incremental FTE' : fteText(result.rows[id])} | ${id === 'exec-sponsor' ? 'No FTE given' : ROLE_CROSSWALK[id].typicalFte} |`
     ),
     '',
     allocationReferenceNote(context),

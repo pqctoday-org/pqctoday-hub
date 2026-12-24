@@ -32,9 +32,9 @@ const MASKING_ORDER_META: Record<
     label: '2nd-Order Masking (3 Shares)',
     shares: 'd + 1 = 3 shares',
     mitigated:
-      '1st- and 2nd-order DPA/EM leakage (required for high-assurance smart cards / HSMs).',
+      '1st- and 2nd-order DPA/EM leakage (used when the device must resist stronger attackers).',
     caveat:
-      'Fresh randomness demand grows quadratically for non-linear gadgets (Keccak Chi, A2B/B2A); requires high-throughput approved DRBG and hardware acceleration to remain practical.',
+      'Fresh randomness demand grows quadratically for non-linear gadgets (Keccak Chi, A2B/B2A); requires a high-throughput source of fresh, unpredictable randomness and hardware acceleration to remain practical.',
   },
 }
 
@@ -122,7 +122,7 @@ export const MaskingCostExplorer: React.FC = () => {
                 {fd.id === 'none'
                   ? 'None'
                   : fd.id === 'redundant-verify'
-                    ? 'Redundant Verify'
+                    ? 'Redundancy Checks'
                     : 'Shuffling + Redundancy'}
               </RoleButton>
             ))}
@@ -174,7 +174,9 @@ export const MaskingCostExplorer: React.FC = () => {
             <span className="type-eyebrow text-muted-foreground">Illustrative Cycle Cost</span>
             <p className="type-stat">{pickByOrder(targetProfile.cycleMultiplier, maskingOrder)}</p>
             <p className="type-small text-muted-foreground">
-              Fault defense add-on: {faultMeta.cycleOverhead}
+              {selectedTarget === 'ml-dsa-65'
+                ? `Fault defense add-on (ML-DSA signing example): ${faultMeta.cycleOverhead}`
+                : 'Fault defense add-on: the example figures apply to ML-DSA signing only.'}
             </p>
           </div>
           <div className="space-y-1">

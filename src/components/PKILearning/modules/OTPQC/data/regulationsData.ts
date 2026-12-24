@@ -47,7 +47,7 @@ export const NERC_CIP_STANDARDS: NERCCIPStandard[] = [
     id: 'CIP-010-4',
     title: 'Configuration Change Management and Vulnerability Assessments',
     scope:
-      'R1.6: before a baseline change on high and medium impact systems, verify the identity of the software source and the integrity of the software.',
+      'R1.6: before a baseline change on high and medium impact systems, verify the identity of the software source and the integrity of the software, when the software source provides a way to do so.',
     pqcRelevance:
       'In practice R1.6 rests on vendor code-signing signatures — the firmware forgery exposure a CRQC creates.',
   },

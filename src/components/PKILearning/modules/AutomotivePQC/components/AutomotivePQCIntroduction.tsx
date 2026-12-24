@@ -52,15 +52,15 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             Units (<InlineTooltip term="ECU">ECUs</InlineTooltip>) communicating over multiple bus
             technologies; of these, 24&ndash;30 are security-relevant &mdash; the focus of PQC
             migration planning. The cryptographic requirements span from real-time safety-critical
-            signing (brake-by-wire commands in &lt;1 ms) to bulk data protection (
+            authentication (an example budget of 10 ms for braking) to bulk data protection (
             <InlineTooltip term="OTA Updates">OTA</InlineTooltip> firmware packages of several
             gigabytes).
           </p>
 
           <p>
-            <InlineTooltip term="V2X Communication">V2X</InlineTooltip> communication defined by
-            IEEE 1609.2 adds an external attack surface: vehicles broadcast Basic Safety Messages
-            (BSMs) 10 times per second, each signed with ECDSA P-256. A future{' '}
+            <InlineTooltip term="V2X Communication">V2X</InlineTooltip> messages, secured with IEEE
+            1609.2, add an external attack surface: vehicles broadcast Basic Safety Messages (BSMs)
+            10 times per second, each signed with ECDSA P-256. A future{' '}
             <InlineTooltip term="CRQC">CRQC</InlineTooltip> could forge BSMs to cause phantom
             braking or mask real obstacles &mdash; a direct safety-of-life threat. Transitioning V2X
             to PQC signatures is complicated by the size of PQC signatures (2,420 B for ML-DSA-44)
@@ -123,7 +123,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span>Bandwidth</span>
-                  <span className="text-foreground font-medium">1 Mbps vs 1 Gbps</span>
+                  <span className="text-foreground font-medium">
+                    1 to 5 Mbps (CAN) vs 1 Gbps (Ethernet)
+                  </span>
                 </div>
               </div>
             </div>
@@ -132,13 +134,18 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           <p>
             In-vehicle bus protocols create hard constraints:{' '}
             <InlineTooltip term="CAN Bus">CAN 2.0</InlineTooltip> frames are limited to 8 B of
-            payload &mdash; impossibly small for any PQC signature. CAN FD extends this to 64 B,
-            still insufficient for <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (3,309 B at
+            payload &mdash; far too small for any PQC signature. CAN FD extends this to 64 B, still
+            insufficient for <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (3,309 B at
             security level 3). Both would need the signature split across several frames by a
-            transport or application protocol. Automotive Ethernet (typically a 1,500 B MTU) can
-            carry an ML-KEM-768 ciphertext (1,088 B) in one packet if the path MTU also accommodates
-            its protocol headers and framing. An ML-DSA-44 signature (2,420 B) already exceeds that
-            MTU. Over TCP, the transport splits the byte stream into segments, and TLS can split
+            transport or application protocol. That is why these buses use short message
+            authentication codes (MACs, checks made with a shared secret key). AUTOSAR SecOC, the
+            module of the AUTOSAR software standard that secures on-board messages, shortens both
+            the MAC and the freshness counter: its Profile 1 sends 24 bits of an AES-128 CMAC and 8
+            bits of the counter. That fits even an 8 B frame, and the counter is what stops an old
+            message from being replayed. Automotive Ethernet (typically a 1,500 B MTU) can carry an
+            ML-KEM-768 ciphertext (1,088 B) in one packet if the path MTU also accommodates its
+            protocol headers and framing. An ML-DSA-44 signature (2,420 B) already exceeds that MTU.
+            Over TCP, the transport splits the byte stream into segments, and TLS can split
             handshake messages across records (RFC 9846 Section 5.1). Over UDP, the protocol or
             application is expected to avoid IP fragmentation, for example by fragmenting DTLS
             handshake messages across records that each fit one datagram (RFC 9147 sections 3.3 and
@@ -238,10 +245,11 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                   <td className="text-right py-2 px-3">300 MB/s</td>
                   <td className="text-right py-2 px-3">~20 frames</td>
                   <td className="py-2 px-3">
-                    <span className="text-status-error font-medium">Per-frame infeasible</span>
+                    <span className="text-status-warning font-medium">Depends on hashing</span>
                   </td>
                   <td className="py-2 px-3 text-muted-foreground">
-                    Batch-sign point cloud segments; verify at fusion layer
+                    Signing each frame also means hashing about 15 MB; measure it against the 100 ms
+                    budget, or batch-sign segments
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
@@ -292,6 +300,11 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </tbody>
             </table>
           </div>
+
+          <p className="text-xs text-muted-foreground">
+            The data rates are example inputs, not measurements of a product. A 300 MB/s stream is
+            more than one 1000BASE-T1 link (125 MB/s) carries.
+          </p>
 
           <p>
             <strong>ML model provenance</strong> is an emerging concern: autonomous driving neural
@@ -346,7 +359,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             when crypto verification fails or times out. A fail-operational function must keep
             operating safely even during crypto failures, which can call for a verification path
             that does not depend on the PQC code and for a worst-case timing bound on it. Which
-            behaviour a function needs, and how much redundancy, comes from its own hazard analysis
+            behavior a function needs, and how much redundancy, comes from its own hazard analysis
             and safety goals (including the time within which a fault must be handled, the fault
             tolerant time interval), not from the ASIL letter alone.
           </p>
@@ -364,7 +377,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <tr className="border-b border-border">
                   <th className="text-left py-2 px-3 text-muted-foreground font-medium">ASIL</th>
                   <th className="text-left py-2 px-3 text-muted-foreground font-medium">
-                    Example Safety Behaviour
+                    Example Safety Behavior
                   </th>
                   <th className="text-right py-2 px-3 text-muted-foreground font-medium">
                     Assumed Latency Budget
@@ -390,7 +403,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <tr className="border-b border-border/50">
                   <td className="py-2 px-3 font-bold text-foreground">A</td>
                   <td className="py-2 px-3">Fail-safe</td>
-                  <td className="text-right py-2 px-3">&lt;100 ms</td>
+                  <td className="text-right py-2 px-3">&gt;200 ms</td>
                   <td className="py-2 px-3">Auth on state transitions</td>
                   <td className="py-2 px-3">
                     <span className="text-status-success font-medium">ML-DSA fits</span>
@@ -399,18 +412,18 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <tr className="border-b border-border/50">
                   <td className="py-2 px-3 font-bold text-status-warning">B</td>
                   <td className="py-2 px-3">Fail-safe</td>
-                  <td className="text-right py-2 px-3">&lt;50 ms</td>
+                  <td className="text-right py-2 px-3">&lt;100 ms</td>
                   <td className="py-2 px-3">Periodic auth + watchdog</td>
                   <td className="py-2 px-3">
                     <span className="text-status-warning font-medium">
-                      ML-DSA tight; FN-DSA better
+                      ML-DSA fits on paper; measure
                     </span>
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-2 px-3 font-bold text-status-error">C</td>
                   <td className="py-2 px-3">Fail-operational</td>
-                  <td className="text-right py-2 px-3">&lt;10 ms</td>
+                  <td className="text-right py-2 px-3">&lt;50 ms</td>
                   <td className="py-2 px-3">Real-time auth every cycle</td>
                   <td className="py-2 px-3">
                     <span className="text-status-error font-medium">
@@ -421,7 +434,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <tr>
                   <td className="py-2 px-3 font-bold text-status-error">D</td>
                   <td className="py-2 px-3">Fail-operational</td>
-                  <td className="text-right py-2 px-3">&lt;5 ms</td>
+                  <td className="text-right py-2 px-3">&lt;15 ms</td>
                   <td className="py-2 px-3">Deterministic auth + redundancy</td>
                   <td className="py-2 px-3">
                     <span className="text-status-error font-medium">
@@ -434,7 +447,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           </div>
 
           <p>
-            The Safety Crypto Analyzer and sensor simulator use the same labelled timing inputs. For
+            The Safety Crypto Analyzer and sensor simulator use the same labeled timing inputs. For
             ML-DSA-44 the verification input is 0.3 ms, not a measured Cortex-A72 or Cortex-R52
             result. A primitive comparison does not include parsing, hashing, communication,
             scheduling or interrupt load. Compare the full pipeline with the function's stated
@@ -489,7 +502,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               <h3 className="type-block-title mb-1 flex items-center gap-2">
                 <ShieldCheck size={14} className="text-status-success" /> Factory HSM
               </h3>
-              <p className="type-small font-medium text-status-success mb-2">FIPS 140-3 Level 3</p>
+              <p className="type-small font-medium text-status-success mb-2">
+                FIPS 140 Level 3: check each product&rsquo;s certificate and version
+              </p>
               <p className="text-xs text-muted-foreground mb-2">
                 Rack-mounted HSMs in production plants. Generate and inject root keys into every
                 vehicle. Sign firmware images and V2X enrollment certificates.
@@ -515,12 +530,11 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 vehicle side, the V2X HSM protection profile BSI-CC-PP-0114 (EAL4 augmented with
                 AVA_VAN.4) specifies ECC operations (ECDSA, ECIES) and no post-quantum algorithm.
               </p>
-              <p className="type-small text-muted-foreground">
-                <strong>Vendors:</strong> Qualcomm / Autotalks SCMS, Denso V2X PKI
-              </p>
+
               <p className="type-small text-foreground mt-1 flex items-center gap-1">
                 <Minus size={10} className="text-status-warning" /> ECC/ECDSA today; no public PQC
-                amendment identified (ETSI TR 103 949 is a migration study)
+                amendment identified (ETSI TR 103 949 is a migration study; work on IEEE 1609.2
+                extensions was reported as starting in October 2026)
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
@@ -539,8 +553,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <strong>Vendors:</strong> Infineon AURIX TC4x, NXP S32G, Renesas R-Car S4
               </p>
               <p className="type-small text-foreground mt-1 flex items-center gap-1">
-                <Minus size={10} className="text-status-warning" /> PQC via firmware update (limited
-                algorithms)
+                <Minus size={10} className="text-status-warning" /> Vendor-stated: Infineon says
+                TC4x supports PQC, and NXP says software updates will add PQC to updatable systems.
+                No vendor statement found for R-Car S4
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
@@ -552,14 +567,14 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 Lightweight hardware security in individual ECUs (engine, transmission, ADAS).
                 Stores per-ECU symmetric keys for{' '}
                 <InlineTooltip term="Secure Boot">secure boot</InlineTooltip> and authenticated CAN
-                messages (SecOC). Extremely constrained: 16&ndash;32 KB secure storage.
+                messages (SecOC). Storage and computing power are very limited.
               </p>
               <p className="type-small text-muted-foreground">
-                <strong>Vendors:</strong> Infineon SLI 37, STMicro STSAFE-A
+                <strong>Vendors:</strong> Infineon SLI 97, NXP SE050, Microchip ATECC608B
               </p>
               <p className="type-small text-foreground mt-1 flex items-center gap-1">
-                <XCircle size={10} className="text-status-error" /> No PQC (symmetric-only; AES-128
-                / CMAC)
+                <XCircle size={10} className="text-status-error" /> No PQC today: SHE is AES only;
+                many secure elements also do ECC
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
@@ -602,12 +617,15 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="glass-panel p-4">
               <h3 className="type-block-title mb-2">2. Road Life</h3>
               <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside">
-                <li>Real-time V2X BSM signing (10 signatures/sec, PQC latency-critical)</li>
+                <li>
+                  Real-time V2X BSM signing (10 signatures/sec, so post-quantum signing speed
+                  matters)
+                </li>
                 <li>
                   <InlineTooltip term="OTA Updates">OTA</InlineTooltip> firmware verification via
                   Gateway HSM
                 </li>
-                <li>Pseudonym certificate rotation (weekly butterfly key expansion)</li>
+                <li>Pseudonym certificate rotation (EU: each is valid for at most one week)</li>
                 <li>Diagnostic session authentication (UDS 0x27 / 0x29)</li>
                 <li>Key rotation during scheduled maintenance (dealer key refresh)</li>
               </ul>
@@ -675,7 +693,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 </div>
                 <div className="flex-1 h-6 rounded bg-status-error/20 border border-status-error/30 flex items-center px-2">
                   <span className="type-small font-medium text-status-error">
-                    3&ndash;5 years per algorithm generation
+                    Can change more than once in a vehicle&rsquo;s life
                   </span>
                 </div>
               </div>
@@ -732,24 +750,25 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Connected vehicles generate 25&ndash;40 GB of data per hour, including GPS traces,
-            driving behavior, cabin occupancy, voice commands, and biometric data from driver
-            monitoring systems. This data flows from the vehicle&rsquo;s Telematics Control Unit
-            (TCU) to OEM cloud backends over LTE/5G connections protected by classical TLS. Under
-            GDPR Article 25 (Data Protection by Design), OEMs must implement cryptographic
-            protections that remain effective for the entire data retention period &mdash; which may
-            extend well into the CRQC era.
+            Connected vehicles generate large volumes of data, including GPS traces, driving
+            behavior, cabin occupancy, voice commands, and biometric data from driver monitoring
+            systems. This data flows from the vehicle&rsquo;s Telematics Control Unit (TCU) to OEM
+            cloud backends over LTE/5G connections protected by classical TLS. GDPR Article 25 (data
+            protection by design) asks for technical and organizational measures appropriate to the
+            risk. Keeping data for many years, possibly into the CRQC era, is a reason to plan
+            post-quantum protection now.
           </p>
 
           <p>
             V2X pseudonym certificates are the automotive industry&rsquo;s primary privacy
-            mechanism. IEEE 1609.2 mandates that vehicles rotate through pools of short-lived
-            pseudonym certificates (typically 20&ndash;40 active at once) to prevent long-term
-            tracking. The <strong>butterfly key expansion</strong> protocol generates pseudonym keys
-            from a single seed, allowing the SCMS to issue thousands of certificates without knowing
-            the private keys. Transitioning butterfly key expansion from ECDSA to PQC requires
-            careful redesign: ML-DSA public keys are over 20x larger (1,312 B vs 64 B), and the
-            expansion protocol must be adapted for lattice-based algebra.
+            mechanism. V2X certificate policies have vehicles rotate short-lived pseudonym
+            certificates to prevent long-term tracking. The EU C-ITS Certificate Policy, for
+            example, limits each one to a week and a station to at most 200 valid in parallel. The{' '}
+            <strong>butterfly key expansion</strong> protocol generates pseudonym keys from a single
+            seed, allowing the SCMS to issue thousands of certificates without knowing the private
+            keys. Transitioning butterfly key expansion from ECDSA to PQC requires careful redesign:
+            ML-DSA public keys are over 20x larger (1,312 B vs 64 B), and the expansion protocol
+            must be adapted for lattice-based algebra.
           </p>
 
           <p>
@@ -835,6 +854,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           </div>
 
           <p className="text-xs text-muted-foreground">
+            {' '}
             &ldquo;Quantum Exposure&rdquo; reflects both retention period and adversarial value.
             Location data + driving behavior enables complete movement profiling; combined with EV
             charging records, it reveals home/work patterns with high confidence.
@@ -883,8 +903,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               <h3 className="type-block-title mb-2">1. Vehicle</h3>
               <p className="text-xs text-muted-foreground">
                 Presents contract certificate + ECDSA signature proving authorization from eMobility
-                Service Provider. Certificate chain: OEM root CA &rarr; provisioning CA &rarr;
-                contract cert. <strong>PQC upgrade:</strong> ML-DSA-65 contract certificates with
+                Service Provider. <strong>PQC upgrade:</strong> ML-DSA-65 contract certificates with
                 hybrid fallback.
               </p>
             </div>
@@ -1025,11 +1044,10 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             9303-11 requires for large cryptographic objects) avoid the split where both sides
             support them. Each extra fragment adds time that depends on the phone, the NFC
             controller and the vehicle, so measure it on your own hardware; it can push the total
-            NFC transaction time beyond the 500 ms user experience threshold that CCC requires for
-            &ldquo;tap and go&rdquo; unlock. Solutions under investigation include extended-length
-            APDUs (supported by some NFC controllers but not all smartphones), pre-cached key
-            material, and hybrid protocols where NFC bootstraps a BLE connection for the PQC
-            handshake.
+            NFC transaction time beyond the 500 ms planning value used here for &ldquo;tap and
+            go&rdquo; unlock. Solutions under investigation include extended-length APDUs (supported
+            by some NFC controllers but not all smartphones), pre-cached key material, and hybrid
+            protocols where NFC bootstraps a BLE connection for the PQC handshake.
           </p>
 
           <h3 className="type-block-title">Owner-to-Friend Key Sharing Flow</h3>
@@ -1120,7 +1138,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           <p>
             <InlineTooltip term="TISAX">TISAX</InlineTooltip> (Trusted Information Security
             Assessment Exchange) is governed by the ENX Association and is based on the Information
-            Security Assessment (ISA) catalogue, which ENX maintains and the VDA (Verband der
+            Security Assessment (ISA) catalog, which ENX maintains and the VDA (Verband der
             Automobilindustrie) publishes. A TISAX assessment is carried out at one of three
             assessment levels (AL 1&ndash;3) that tell the audit provider how much to verify: AL 1
             is a self-assessment that TISAX does not use for results, AL 2 is a plausibility check
@@ -1128,8 +1146,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             issued as labels tied to the assessment objectives a partner asks for, such as
             information security, data protection or prototype protection; for example, &ldquo;Info
             high&rdquo; maps to AL 2 and &ldquo;Info very high&rdquo; to AL 3, and labels are valid
-            for three years. Cryptography enters through the ISA catalogue&rsquo;s own control
-            (5.1.1 in ISA2027.1): how the use of cryptographic procedures is managed, with a concept
+            for three years. Cryptography enters through the ISA catalog&rsquo;s own control (5.1.1
+            in ISA2027.1): how the use of cryptographic procedures is managed, with a concept
             covering methods, key strengths and the key lifecycle. ISA2027.1 contains no
             post-quantum criteria, so whether a customer asks suppliers about PQC is that
             customer&rsquo;s own requirement, not part of a TISAX label.
@@ -1202,11 +1220,11 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 without changing the API the application calls. That is provider abstraction, not a
                 transparent PQC migration: the provider must support the algorithm, and keys,
                 certificates and message formats must be agreed with every peer and tested. The
-                R23-11 text names no post-quantum algorithm; it has a generic key-encapsulation
-                interface whose naming example is RSA-based (KEM/RSA-2048).
+                R25-11 release lists ML-KEM, ML-DSA and SLH-DSA in its algorithm naming; R23-11
+                named no post-quantum algorithm.
               </p>
               <p className="type-small text-status-success font-medium mt-2">
-                Pluggable providers; no PQC algorithm named in R23-11
+                Pluggable providers; PQC algorithms named from R25-11
               </p>
             </div>
           </div>
@@ -1284,8 +1302,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="space-y-1.5">
               <h3 className="type-block-title">In-Vehicle Networks</h3>
               <ul className="space-y-1 list-disc list-inside">
-                <li>ISO 11898-1:2015 / -2:2016 &mdash; CAN &amp; CAN FD</li>
-                <li>ISO 11898-1:2024 &mdash; CAN XL (up to 2,048 B)</li>
+                <li>ISO 11898-1:2024 &mdash; CAN, CAN FD and CAN XL (up to 2,048 B)</li>
                 <li>ISO 10681:2010 &mdash; FlexRay communication</li>
                 <li>IEEE 802.3 100BASE-T1/1000BASE-T1 &mdash; Automotive Ethernet</li>
                 <li>AUTOSAR SecOC &mdash; Secure Onboard Communication</li>
@@ -1300,7 +1317,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <li>
                   IEEE 1609.2 &mdash; V2X Security Services. The current (2025) edition of IEEE
                   1609.2 and ETSI TS 103 097 specify ECC (ECDSA); no public post-quantum amendment
-                  is identified
+                  is identified. GSMA PQ.08 (October 2026) reports that the IEEE 1609 Working Group
+                  is starting to develop post-quantum extensions to IEEE 1609.2
                 </li>
                 <li>
                   ETSI TR 103 949 (May 2023) &mdash; quantum-safe migration study for ITS and C-ITS

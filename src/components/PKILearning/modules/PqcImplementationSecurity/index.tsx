@@ -15,7 +15,7 @@ const PARTS: WorkshopPart[] = [
     id: 'timing-leak-lab',
     title: 'Step 1: Timing Leak Inspector',
     description:
-      'Compare vulnerable vs. constant-time ML-KEM and ML-DSA snippets covering KyberSlash division timing, rejection-sampling branches, early-exit memcmp, and cache indexing.',
+      'Compare vulnerable vs. constant-time ML-KEM and ML-DSA snippets covering KyberSlash division timing, norm-check branches, early-exit memcmp, and cache indexing.',
     icon: Timer,
     frame: {
       shows:
@@ -51,7 +51,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'How the choice of masking order and fault countermeasure changes the relative cycle cost, memory and fresh randomness for ML-KEM-768, ML-DSA-65, the number theoretic transform and Keccak.',
       limits:
-        'The multipliers are order-of-magnitude profiles drawn from the research literature and are not benchmarks of any product. Real costs shift widely with hardware acceleration.',
+        'The multipliers and fault add-ons are example figures chosen for teaching, not taken from a study or a benchmark of any product. Real costs shift widely with hardware acceleration.',
       withYourTools:
         "Ask your hardware or library vendor for the masking order, the measured cycle and RAM cost, and the fault countermeasures of the exact part you use, then compare their numbers with this explorer's ranges.",
     },
@@ -60,7 +60,7 @@ const PARTS: WorkshopPart[] = [
     id: 'tvla-evidence-scope',
     title: 'Step 4: TVLA & Certification Evidence Scope',
     description:
-      'Scope TVLA, FIPS 140-3 non-invasive mitigation, and EUCC AVA_VAN.4/5 evidence using Yes/No/Unknown triage where unanswered items never mean low exposure.',
+      'Scope TVLA, FIPS 140-3 non-invasive mitigation, and EUCC AVA_VAN.3 to AVA_VAN.5 evidence using Yes/No/Unknown triage where unanswered items never mean low exposure.',
     icon: ClipboardCheck,
     frame: {
       shows:

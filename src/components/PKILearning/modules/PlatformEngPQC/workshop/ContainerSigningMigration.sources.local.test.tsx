@@ -20,7 +20,9 @@ describe('current signing-tool source and standards claims', () => {
   it('does not treat GnuPG RFC 9980 encryption support as signature support', () => {
     const gpg = SIGNING_TOOLS.find((tool) => tool.id === 'gpg')!
     expect(gpg.pqcNotes).toMatch(/ML-KEM hybrid encryption/i)
-    expect(gpg.pqcNotes).toMatch(/do not document RFC 9980 signature creation or verification/i)
+    expect(gpg.pqcNotes).toMatch(
+      /neither its release notes nor those of 2\.5\.25 \(December 2026\) document RFC 9980 signature creation or verification/i
+    )
     expect(gpg.sources?.map((source) => source.label)).toContain(
       'GnuPG 2.5.24 release announcement'
     )

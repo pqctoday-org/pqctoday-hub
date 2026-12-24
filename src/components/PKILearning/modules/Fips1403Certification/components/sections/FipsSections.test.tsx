@@ -220,7 +220,9 @@ describe('FIPS attack-evidence section', () => {
   it('states the gap: no test metrics for non-invasive security', () => {
     wrap(<FipsAttackEvidence />)
     expect(
-      screen.getByText(/The standard has an area for it; the program has no test metrics for it\./)
+      screen.getByText(
+        /The standard covers non-invasive attacks, but the program has no test metrics for them yet\./
+      )
     ).toBeInTheDocument()
     expect(screen.getByText(/No additional requirements at this time/)).toBeInTheDocument()
     expect(
@@ -456,7 +458,7 @@ describe('FIPS level planner', () => {
     click(/CAVP algorithm validations/)
     click(/Self-tests for each PQC algorithm/)
     click(/module’s ESV evidence/)
-    click(/UPDT if each of the five change ratios/)
+    click(/UPDT if changes stay under 30 % overall/)
     click(/validated under FIPS 140-3 certificate #N at overall Level 3/)
     click('Check my plan')
     expect(screen.getByText(/4 of 5 decisions defensible for/)).toBeInTheDocument()
@@ -488,7 +490,7 @@ describe('FIPS level planner', () => {
     click(/CAVP algorithm validations/)
     click(/Self-tests for each PQC algorithm/)
     click(/module’s ESV evidence/)
-    click(/UPDT if each of the five change ratios/)
+    click(/UPDT if changes stay under 30 % overall/)
     click(/operated in the approved mode described in its Security Policy/)
     click('Check my plan')
     expect(screen.getByText(/Tenant partition is missing/)).toBeInTheDocument()
@@ -506,7 +508,7 @@ describe('FIPS level planner', () => {
     click(/CAVP algorithm validations/)
     click(/Self-tests for each PQC algorithm/)
     click(/validated external entropy dependency/)
-    click(/UPDT if each of the five change ratios/)
+    click(/UPDT if changes stay under 30 % overall/)
     click(/validated under FIPS 140-3 certificate #M/)
     click('Check my plan')
     expect(screen.getAllByText('Defensible with stated assumptions').length).toBeGreaterThan(0)
@@ -523,7 +525,7 @@ describe('FIPS level planner', () => {
     click(/CAVP algorithm validations/)
     click(/Self-tests for each PQC algorithm/)
     click(/validated external entropy dependency/)
-    click(/UPDT if each of the five change ratios/)
+    click(/UPDT if changes stay under 30 % overall/)
     click(/validated under FIPS 140-3 certificate #N at overall Level 3/)
     click('Check my plan')
     expect(screen.getByText(/Complete for the declared entropy architecture/)).toBeInTheDocument()

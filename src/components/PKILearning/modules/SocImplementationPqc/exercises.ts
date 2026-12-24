@@ -9,7 +9,7 @@ export interface SocExercise {
 
 /**
  * Scenarios mirror the five named tabletop exercises from the Applied Quantum
- * "SOC Implementation" section (pp. 173). Each tests a specific SOC capability.
+ * "SOC Implementation" section (version 3.0, pp. 227–228). Each tests a specific SOC capability.
  */
 export const SOC_QUANTUM_EXERCISES: SocExercise[] = [
   {
@@ -26,16 +26,16 @@ export const SOC_QUANTUM_EXERCISES: SocExercise[] = [
     prompt:
       'An arXiv preprint from a credible group claims a polynomial-time attack against ML-KEM at security level 3. Within 24 hours, cryptographers disagree on the claim’s validity. How does the CTI team evaluate credibility (sources, peer reaction, reproducibility)? At what point does the SOC escalate, and what is the difference between an implementation bug and a full algorithm break in your impact assessment?',
     selfCheck:
-      'A strong response separates unverified preprint claims from peer-reviewed/reproduced breaks, tracks authoritative advisories (NIST, national NCSC/BSI/ANSSI, library maintainers), distinguishes a patchable implementation bug from a mathematical break requiring algorithm fallback, and sets a clear escalation threshold before triggering emergency cryptographic changes.',
+      'A strong response separates unverified preprint claims from peer-reviewed/reproduced breaks, tracks authoritative advisories (NIST, national NCSC/BSI/ANSSI, library maintainers), distinguishes a patchable implementation bug from a mathematical break requiring algorithm fallback, and sets a clear escalation threshold before triggering emergency cryptographic changes. No emergency algorithm rotation starts on an unverified claim; reversible precautions are allowed.',
     step: 1,
     cta: 'Review CTI Skills (Step 2)',
   },
   {
     title: 'Tabletop: Silent Downgrade',
     prompt:
-      'A cluster of internal services has been negotiating classical-only TLS for 72 hours, coinciding with a vendor load-balancer firmware update. Was the downgrade detected automatically by your hybrid-downgrade rule, or did it slip through as a middlebox-induced false positive? Determine whether it is misconfiguration or adversary exploitation, then run Playbook 2: isolate the path, preserve packet captures, assess scope, and decide whether to escalate to the CISO.',
+      'A cluster of internal services has been negotiating classical-only TLS for 72 hours, coinciding with a vendor load-balancer firmware update. Was the downgrade detected automatically by your hybrid-downgrade rule, or did it slip through as a middlebox-induced false positive? Determine which cause it is (a permissive policy the update introduced, a terminating device now on the path, a retry pattern or an implementation defect) and whether an adversary is exploiting it, then run Playbook 2: isolate the path, preserve packet captures, assess scope, and decide whether to escalate to the CISO.',
     selfCheck:
-      'Check that your detection rule compares observed TLS NamedGroups against the posture registry’s expected hybrid baseline, distinguishes a change-ticket firmware regression from an active MITM downgrade using packet captures and change logs, preserves forensic pcaps, and documents HNDL exposure scope for the 72-hour window.',
+      'Check that your detection rule compares observed TLS NamedGroups against the posture registry’s expected hybrid baseline, distinguishes a change-ticket firmware regression from an adversary forcing a retry or exploiting a permissive policy, using packet captures and change logs, preserves forensic pcaps, and documents HNDL exposure scope for the 72-hour window.',
     step: 3,
     cta: 'Model in Detection Planner (Step 4)',
   },

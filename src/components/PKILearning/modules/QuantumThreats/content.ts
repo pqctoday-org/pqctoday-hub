@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'quantum-threats',
   version: '1.0.6',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     // Resource-estimate papers first — every qubit figure in this module comes
@@ -97,7 +97,7 @@ export const content: ModuleContent = {
       source: 'NIST IR 8547',
     },
     {
-      label: 'NIST: disallow all classical public-key crypto',
+      label: 'NIST: disallow quantum-vulnerable public-key crypto under its standards',
       year: NIST_DEPRECATION.disallowClassical,
       source: 'NIST IR 8547',
     },

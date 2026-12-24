@@ -24,7 +24,7 @@ const AEROSPACE_KAT_SPECS: KatTestSpec[] = [
   {
     id: 'aero-command-sign',
     useCase: 'Command uplink signing (ML-DSA-87)',
-    standard: 'CCSDS 352.0-B-2 + FIPS 204',
+    standard: 'FIPS 204',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/204/final',
     kind: { type: 'mldsa-functional', variant: 87 },
     message: 'CCSDS telemetry frame: APID=0x1A3,seqCount=42,dataLen=256',
@@ -231,11 +231,13 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            A simplified {HANDSHAKE_ROUNDS}-round model, not a specific protocol. For satellite IoT
+            A simplified {HANDSHAKE_ROUNDS}-round model, not a specific protocol. It counts key
+            exchange bytes only, not certificates or signatures, and gives both handshakes the same
+            rounds; a hybrid IKEv2 handshake adds one round trip (RFC 9370). For satellite IoT
             links, GSMA PQ.07 (version 1.0, 4 February 2026) says IPsec and DTLS tunnels should
             integrate quantum-resistant key exchange such as ML-KEM. A link that is part of a
             National Security System follows CNSA 2.0, which specifies ML-KEM-1024 rather than the
-            ML-KEM-768 modelled here.
+            ML-KEM-768 modeled here.
           </p>
         </div>
 
@@ -264,8 +266,9 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
           </div>
           <p className="text-xs text-muted-foreground">
             An illustrative upper bound under this sample&apos;s linear SEU assumptions, not a
-            flight-system key-rotation recommendation. The display is rounded for readability;
-            handshakes per day use the unrounded bound.
+            flight-system key-rotation recommendation. It counts upsets in 1,184 B of stored key
+            (the size of an ML-KEM-768 public key) with no error correction. The display is rounded
+            for readability; handshakes per day use the unrounded bound.
           </p>
         </div>
       </div>
@@ -275,6 +278,9 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
         <h3 className="type-block-title">
           Bandwidth Consumption: Handshake Overhead (% of one second of link capacity)
         </h3>
+        <p className="text-xs text-muted-foreground">
+          The bars show the two handshake sizes to the same scale.
+        </p>
         <div className="space-y-3">
           <div className="space-y-1">
             <div className="flex justify-between text-xs">
@@ -289,9 +295,10 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
             </div>
             <div className="h-3 bg-muted rounded-full overflow-hidden">
               <div
+                data-testid="bar-classical"
                 className="h-full bg-status-success/60 rounded-full"
                 style={{
-                  width: `${Math.max(1, Math.min(100, analysis.classicalOverheadPct * 1000))}%`,
+                  width: `${(analysis.classicalHandshakeBytes / analysis.pqcHandshakeBytes) * 100}%`,
                 }}
               />
             </div>
@@ -307,9 +314,10 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
             </div>
             <div className="h-3 bg-muted rounded-full overflow-hidden">
               <div
+                data-testid="bar-pqc"
                 className="h-full bg-status-warning/60 rounded-full"
                 style={{
-                  width: `${Math.max(1, Math.min(100, analysis.pqcOverheadPct * 1000))}%`,
+                  width: '100%',
                 }}
               />
             </div>
@@ -343,7 +351,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
       <KatValidationPanel
         specs={AEROSPACE_KAT_SPECS}
         label="Aerospace PQC Known Answer Tests"
-        authorityNote="CNSA 2.0 · CCSDS 352.0-B-2 · FIPS 203/204"
+        authorityNote="CNSA 2.0 · FIPS 203/204"
       />
     </div>
   )

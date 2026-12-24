@@ -21,10 +21,11 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
           When an end-entity needs an X.509 certificate, it doesn't just hand a self-signed key to
           the CA — the request is wrapped in a structured <strong>enrollment protocol</strong>
           that carries the public key, attribute requests, proof-of-possession (POP), and
-          authentication. Four enrollment protocols shape enterprise and automated PKI migration:{' '}
-          <strong>EST</strong> (RFC 7030), <strong>CMPv3</strong> (RFC 9810, July 2025, which
-          obsoleted RFC 4210 and RFC 9480, alongside the RFC 9483 Lightweight CMP Profile),{' '}
-          <strong>SCEP</strong> (RFC 8894), and <strong>ACME</strong> (RFC 8555).
+          authentication. Four enrollment protocols matter when an organization moves its PKI to
+          PQC: <strong>EST</strong> (RFC 7030), <strong>CMPv3</strong> (RFC 9810, July 2025, which
+          obsoleted RFC 4210 and, together with RFC 9811, RFC 9480, alongside the RFC 9483
+          Lightweight CMP Profile), <strong>SCEP</strong> (RFC 8894), and <strong>ACME</strong> (RFC
+          8555).
         </p>
       </section>
 
@@ -65,9 +66,10 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             <em>Certificate Management Protocol</em> — richer state machine supporting initial
             request (<code>ir</code>), cert request (<code>cr</code>), key update (<code>kur</code>
             ), revocation (<code>rr</code>), and general messages (<code>genm</code>). RFC 9810
-            (obsoleting RFC 4210 and RFC 9480) defines CMPv3, with POP for KEM keys through the
-            existing <code>POPOPrivKey</code> mechanisms and KEM-based message protection (
-            <code>KemCiphertextInfo</code> plus a KDF over <code>KemOtherInfo</code>).
+            (which obsoletes RFC 4210 and, together with RFC 9811, RFC 9480) defines CMPv3, with POP
+            for KEM keys through the existing <code>POPOPrivKey</code> mechanisms and KEM-based
+            message protection (<code>KemCiphertextInfo</code> plus a KDF over{' '}
+            <code>KemOtherInfo</code>).
           </p>
           <ul className="text-xs text-muted-foreground space-y-1 list-disc ml-4">
             <li>Transport: HTTP (application/pkixcmp, RFC 9811, obsoletes RFC 6712)</li>
@@ -76,8 +78,8 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             <li>
               POP: <code>POPOSigningKey</code> for signature keys (ML-DSA), <code>POPOPrivKey</code>{' '}
               <code>subsequentMessage</code> (<code>encrCert</code> or <code>challengeResp</code>,
-              RFC 4211 / RFC 9883 / RFC 9810 §5.2.8.3) for KEM keys (ML-KEM), or{' '}
-              <code>raVerified</code>
+              RFC 4211 / RFC 9810 §5.2.8) for KEM keys (ML-KEM). <code>raVerified</code> is only for
+              a Registration Authority (RA); an end entity must not use it
             </li>
             <li>
               Keyfactor&apos;s EJBCA 9.4.2 PQC guide says CMP <code>encrCert</code> POP for ML-KEM
@@ -110,40 +112,44 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
       <section id="pqc-enrollment" data-section-id="pqc-enrollment" className="space-y-3">
         <h3 className="type-block-title">Why this matters for PQC</h3>
         <p className="text-muted-foreground text-sm">
-          PQC migration introduces three distinct enrollment mechanics across signing, KEM, and
-          hybrid certificates:
+          PQC migration changes enrollment in three ways, for signing, KEM and hybrid certificates:
         </p>
         <ol className="text-sm text-muted-foreground space-y-2 list-decimal ml-5">
           <li>
-            <strong>ML-DSA &amp; SLH-DSA signature POP (EST, SCEP, ACME, CMP).</strong> The PKCS#10
-            CSR or CRMF <code>POPOSigningKey</code> carries the ML-DSA OIDs (RFC 9881) or SLH-DSA
-            OIDs (RFC 9909) and proves private-key possession by signing the request structure with
-            the subject key.
+            <strong>ML-DSA &amp; SLH-DSA signature POP (EST, ACME, CMP).</strong> The PKCS#10 CSR or
+            CRMF <code>POPOSigningKey</code> carries the ML-DSA OIDs (RFC 9881) or SLH-DSA OIDs (RFC
+            9909) and proves private-key possession by signing the request structure with the
+            subject key.
           </li>
           <li>
             <strong>ML-KEM proof-of-possession (CRMF POPOPrivKey encrCert vs CSR).</strong> KEM keys
             (FIPS 203, RFC 9935 OIDs) only support encapsulation and decapsulation — they cannot
-            sign a PKCS#10 CSR. In CMPv3 (RFC 9810) and CRMF KEM POP (RFC 9883, updating RFC 4211),
-            CRMF replaces the CSR signature with <code>POPOPrivKey</code>{' '}
-            <code>subsequentMessage</code> (<code>encrCert</code>): the CA encapsulates the newly
-            issued certificate under the requester&apos;s ML-KEM public key, and the requester
-            decapsulates the ciphertext, derives the key, decrypts the certificate and returns its
-            hash in <code>certConf</code>; alternatively KEM-based MAC protection uses a{' '}
-            <code>KemCiphertextInfo</code> carried in <code>genm</code>/<code>genp</code> or{' '}
-            <code>generalInfo</code>, with a KDF over <code>KemOtherInfo</code>. Neither EST (RFC
-            7030, updated by RFC 8951, 8996, and 9908) nor SCEP (RFC 8894{' '}
-            <code>challengePassword</code>) provides native KEM private-key POP.
+            sign a PKCS#10 CSR. In CMPv3 (RFC 9810), CRMF replaces the CSR signature with{' '}
+            <code>POPOPrivKey</code> <code>subsequentMessage</code> (<code>encrCert</code>): the CA
+            encapsulates a key to the requester&apos;s ML-KEM public key and encrypts the new
+            certificate with the derived secret. The requester decapsulates, derives the same
+            secret, decrypts the certificate and returns its hash in <code>certConf</code>. The
+            other choice is <code>challengeResp</code>, where the requester answers a challenge
+            using its private key. (Separately, CMP messages can be MAC-protected with a KEM-derived
+            key, using a <code>KemCiphertextInfo</code> carried in <code>genm</code>/
+            <code>genp</code> or <code>generalInfo</code> and a KDF over <code>KemOtherInfo</code>.)
+            Neither EST (RFC 7030, updated by RFC 8951, 8996, and 9908) nor SCEP (RFC 8894{' '}
+            <code>challengePassword</code>) provides native KEM private-key POP. RFC 9883 (An
+            Attribute for Statement of Possession of a Private Key, October 2025) adds another
+            route: when requesting a key-establishment certificate, in PKCS#10 or CRMF, the
+            requester signs a statement with the key of an existing signature certificate for the
+            same subject. A CA may accept that instead of a technical proof with the new key.
           </li>
           <li>
             <strong>Composite &amp; parallel enrollment.</strong> RFC 10073 defines Composite ML-DSA
             algorithms for X.509/PKIX, combining a classical signature with ML-DSA under composite
             identifiers. It does not require every CA or validator to support them. The separate
-            Composite ML-KEM document is still an Internet-Draft: revision 23, dated October 14,
-            2026, submitted to the RFC Editor queue as a Proposed Standard. Its status is not an
-            assigned RFC number. Before adopting Composite ML-DSA, review RFC 10073&apos;s security
-            caveat: it provides EUF-CMA but not SUF-CMA security against quantum adversaries, and is
-            not recommended where the stronger property is required. The workshop demonstrates
-            separate parallel certificates; it does not create a composite certificate.
+            Composite ML-KEM document is still an Internet-Draft: revision 24, dated December 4,
+            2026, submitted to the RFC Editor queue as a Proposed Standard. It has no RFC number
+            yet. Before adopting Composite ML-DSA, review RFC 10073&apos;s security caveat: it
+            provides EUF-CMA but not SUF-CMA security against quantum adversaries, and is not
+            recommended unless EUF-CMA is shown to be acceptable for the application. The workshop
+            demonstrates separate parallel certificates; it does not create a composite certificate.
           </li>
         </ol>
       </section>

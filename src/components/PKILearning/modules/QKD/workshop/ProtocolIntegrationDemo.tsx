@@ -754,7 +754,7 @@ const MACsecPanel: React.FC = () => {
 
       <div className="bg-muted/30 rounded p-3 border border-border">
         <div className="text-xs font-bold text-muted-foreground mb-1">
-          IEEE 802.1AE §10 — Cipher Suites
+          IEEE 802.1AE §14 — Cipher Suites
         </div>
         <p className="text-xs text-muted-foreground">
           MACsec supports GCM-AES-128, GCM-AES-256, and XPN variants for high-speed links. The SAK
@@ -850,11 +850,11 @@ const SSHPanel: React.FC = () => {
       <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <h3 className="type-block-title">SSH — Complete Exchange-Hash Reference Sample</h3>
         <p className="text-xs text-muted-foreground">
-          Existing conventional profile: curve25519-sha256 / ssh-ed25519, aes128-ctr, hmac-sha2-256,
-          no compression. Fresh fictional local X25519 keys establish the same K at both endpoints.
-          An Ed25519 sample host key signs the complete exchange hash H. Retained public
-          identification and full KEXINIT payloads are inputs; no new network negotiation or login
-          runs. Cookies are inside KEXINIT, not substitutes for its name lists.
+          Classical SSH settings: curve25519-sha256 / ssh-ed25519, aes128-ctr, hmac-sha2-256, no
+          compression. Fresh fictional local X25519 keys establish the same K at both endpoints. An
+          Ed25519 sample host key signs the complete exchange hash H. The hash covers both version
+          strings and both full KEXINIT messages, which are public. No network connection or login
+          takes place. Cookies are inside KEXINIT, not substitutes for its name lists.
         </p>
         <p className="text-xs text-muted-foreground">
           This selected SSH method does not consume a QKD key. The QKD delivery API and any

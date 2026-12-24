@@ -50,7 +50,7 @@ const scenarios: Scenario[] = [
     badge: 'EdDSA',
     badgeColor: 'bg-success/20 text-success border-success/50',
     observe:
-      'Notice that EdDSA derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defences; ECDSA needs a unique, unpredictable nonce per signature (random, or derived per RFC 6979; reuse leaks the key). The address is simpler: just the Base58-encoded 32 B public key. EdDSA signs the raw message (hashing is internal).',
+      'Notice that EdDSA derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defenses; ECDSA needs a unique, unpredictable nonce per signature (random, or derived per RFC 6979; reuse leaks the key). The address is simpler: just the Base58-encoded 32 B public key. EdDSA signs the raw message (hashing is internal).',
     chain: 'solana',
   },
   {
@@ -100,7 +100,7 @@ export const BlockchainExercises: React.FC<BlockchainExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios in order to compare the cryptographic primitives across
           Bitcoin, Ethereum, and Solana. Each exercise loads the corresponding workshop flow — click
-          &quot;Load &amp; Run&quot; to start.
+          &quot;Open step&quot; to start.
         </p>
       </div>
 

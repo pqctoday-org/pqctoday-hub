@@ -31,7 +31,8 @@ export const DEFAULT_RISK_ENTRIES: RiskEntry[] = [
     threatVector: 'shor',
     likelihood: 4,
     impact: 5,
-    mitigation: 'Migrate to ML-DSA certificates; deploy hybrid TLS with X25519MLKEM768',
+    mitigation:
+      'Deploy hybrid TLS with X25519MLKEM768; plan certificates browsers will accept (Chrome plans Merkle Tree Certificates)',
     ownerRole: 'PKI lead (sample role)',
     nextReview: '2027-03-31',
   },
@@ -42,7 +43,8 @@ export const DEFAULT_RISK_ENTRIES: RiskEntry[] = [
     threatVector: 'grover',
     likelihood: 2,
     impact: 4,
-    mitigation: 'Upgrade to AES-256; re-encrypt sensitive records',
+    mitigation:
+      'Check the governing profile; move to AES-256 and re-encrypt where it requires it (for example CNSA 2.0)',
     ownerRole: 'Data platform owner (sample role)',
     nextReview: '2027-06-30',
   },

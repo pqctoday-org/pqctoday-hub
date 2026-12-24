@@ -6,8 +6,8 @@ Module covering OS-level PQC migration including system TLS policies, SSH host k
 
 - Linux CryptoAPI and Windows CNG PQC migration
 - System-wide TLS policy: OpenSSL, GnuTLS, SCHANNEL
-- SSH host key migration to ML-DSA-65
-- Package signing (RPM/DEB) with ML-DSA
+- SSH host key planning: the OpenSSH 10.6 composite ssh-mldsa44-ed25519 and ML-DSA Internet-Drafts
+- Package signing: hybrid ML-DSA signatures for RPM; no post-quantum DEB path cited yet
 - FIPS mode compatibility with PQC algorithms
 
 ## Workshop Steps

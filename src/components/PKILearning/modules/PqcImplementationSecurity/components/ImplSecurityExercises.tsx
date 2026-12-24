@@ -43,7 +43,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
     icon: <Code2 size={18} className="text-primary" />,
     checklist: [
       'Replace secret-dependent division by q = 3329 with constant-time Barrett or Montgomery multiply-shift reductions.',
-      'Rewrite ML-DSA norm checks (||z||_∞, ||r0||_∞, ||ct0||_∞) to scan full vectors branchlessly and accumulate a single rejection bit.',
+      'Rewrite ML-DSA norm checks (||z||_∞, ||r0||_∞, ||ct0||_∞) so that no branch depends on the value or sign of a coefficient; which check or coefficient failed is safe to reveal.',
       'Eliminate secret-indexed lookup tables in noise sampling and decoding in favor of arithmetic/bitsliced ops or full-table scans.',
       'Add per-ISA CI disassembly checks banning DIV/SDIV/UDIV in secret-handling symbols alongside dudect and Timecop/ctgrind runs.',
     ],
@@ -83,14 +83,15 @@ const ROLE_EXERCISES: RoleExercise[] = [
     scenario:
       'A smart-card and HSM engineering team must protect ML-KEM-768 decapsulation and ML-DSA-65 signing against DPA/EM attacks and single-pulse voltage glitches within strict SRAM and DRBG budgets.',
     decisionPrompt:
-      'Why does masking only the NTT leave the module exposed, where do cycle and randomness costs concentrate, and why is redundant verification still needed alongside masking?',
+      'Why does masking only the NTT leave the module exposed, where do cycle and randomness costs concentrate, and why are separate fault checks still needed alongside masking?',
     workshopStep: 2,
     workshopLabel: 'Open Step 3: Masking & Fault Cost Explorer',
     icon: <Cpu size={18} className="text-primary" />,
     checklist: [
       'Account for non-linear bottlenecks (A2B/B2A conversions, masked rejection sampling, and Keccak/SHAKE Chi layer) rather than extrapolating from linear NTT cost.',
-      'Size the approved DRBG / TRNG throughput for fresh randomness, especially if targeting 2nd-order masking where randomness scales quadratically.',
-      'Pair masking with redundant verification (verify-after-sign for ML-DSA/SLH-DSA) to block single-fault glitch key recovery.',
+      'Size the DRBG / TRNG throughput for fresh, unpredictable randomness, especially if targeting 2nd-order masking where randomness scales quadratically.',
+      'Pair masking with fault checks: sign twice with the same randomness and compare for SLH-DSA (verify-after-sign does not protect it, RFC 9814); for ML-DSA, add nonce checks and redundant computation to verify-after-sign.',
+      'Use hedged signing, not the deterministic variant, where side-channel or fault attacks are a concern.',
       'Evaluate random operation shuffling to harden against single-trace horizontal/template attacks on NTT butterflies and sampling.',
     ],
     evidenceToCollect:
@@ -113,8 +114,8 @@ const ROLE_EXERCISES: RoleExercise[] = [
     checklist: [
       'Reject the 2023 FIPS 140-2 certificate for new acquisitions (FIPS 140-2 moved to Historical status in September 2026) and require an active FIPS 140-3 CMVP certificate covering PQC in Approved mode.',
       'Request full TVLA methodology details (trace count, fixed-vs-random vectors, probe points, and follow-up key-recovery analysis) and note that univariate TVLA pass alone does not rule out higher-order or template attacks.',
-      'Verify FIPS 140-3 non-invasive attack mitigation scope (ISO/IEC 19790 and NIST SP 800-140F, which currently lists no additional requirements; ISO/IEC 17825 / EUCC testing are separate requirements).',
-      'For high-assurance EUCC deployments, verify an active EUCC/CC certificate at AVA_VAN.4 or AVA_VAN.5 bound to the exact shipping firmware and silicon TOE revision.',
+      'Do not read a FIPS 140-3 certificate as side-channel assurance (NIST SP 800-140F currently lists no additional requirements): check the Security Policy for a section 7.12 mitigation claim and ask for separate lab evidence (ISO/IEC 17825 testing or EUCC evaluation).',
+      'For high-assurance EUCC deployments, verify an active EUCC/CC certificate, at AVA_VAN.4 or AVA_VAN.5 where the hardware must resist the strongest attackers, bound to the exact shipping firmware and silicon TOE revision.',
     ],
     evidenceToCollect:
       'Active CMVP FIPS 140-3 Security Policy, accredited lab TVLA + attack-potential report, and EUCC Certification Report matching shipping TOE version.',

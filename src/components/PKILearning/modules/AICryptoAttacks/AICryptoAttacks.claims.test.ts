@@ -5,9 +5,10 @@ import { content } from './content'
 import { SOURCE_CLAIMS, type SourceClaim } from './data/sourceClaims'
 import { BINANCE_AI_BRANCHES } from './data/binanceAiBranches'
 import { CLAIM_SORTER_ITEMS } from './data/claimSorterData'
-import { DEFENCE_OPTIONS } from './data/defencePlannerData'
+import { DEFENCE_OPTIONS, SYSTEM_PROFILES } from './data/defencePlannerData'
 import { KEY_POLICY_TEMPLATES } from './data/keyPolicyData'
 import { SAMPLE_REPO_FILES } from './data/secretHuntData'
+import { generateSyntheticTraceComparison } from './data/traceLearningData'
 
 const SOURCES = import.meta.glob(
   ['./components/*.tsx', './workshop/*.tsx', './data/*.ts', '!./data/sourceClaims.ts'],
@@ -48,7 +49,7 @@ describe('AICryptoAttacks source claims and capability rubric', () => {
       }
 
       if (claim.claimStatus === 'hypothesised') {
-        expect(claim.premiseIds.length, `${key} hypothesised premiseIds`).toBeGreaterThan(0)
+        expect(claim.premiseIds.length, `${key} hypothesized premiseIds`).toBeGreaterThan(0)
       }
 
       for (const field of [
@@ -185,5 +186,40 @@ describe('AICryptoAttacks source claims and capability rubric', () => {
       expect(claim.text, key).not.toMatch(/^OPTIONAL/)
       expect(claim.text, key).not.toMatch(/tightening|ledger|reviewer|local-evidence|pipeline/i)
     }
+  })
+})
+
+describe('AICryptoAttacks claims stay within their sources', () => {
+  it('keeps each figure and event at the scope its source gives it', () => {
+    expect(SOURCE_CLAIMS['AI-3.3'].text).toContain(
+      'gained coverage in 272 C/C++ projects and found 26 new vulnerabilities'
+    )
+    expect(SOURCE_CLAIMS['AI-2.6b'].text).toContain('on the ECDSA signing task (Q2), 48%')
+    const sorter = CLAIM_SORTER_ITEMS.find((i) => i.id === 'sort-quietvault')!
+    for (const text of [SOURCE_CLAIMS['AI-2.5'].text, sorter.statement]) {
+      expect(text).not.toMatch(/before (QUIETVAULT stole|stealing)/)
+    }
+  })
+
+  it('does not apply masking to signature verification', () => {
+    const profile = SYSTEM_PROFILES.find((p) => p.id === 'firmware-signer')!
+    expect(profile.summary).toContain('verify ML-DSA firmware signatures')
+    expect(profile.summary).toContain('masked ML-KEM decapsulation')
+    expect(profile.summary).not.toMatch(/masked[^,]*firmware verification/)
+  })
+
+  it('states the masking effect in the trace step as a property of the toy model only', () => {
+    const { interpretation } = generateSyntheticTraceComparison({
+      jitter: 0,
+      maskingOrder: 2,
+      traceCount: 1000,
+    })
+    expect(interpretation).toMatch(/^In this toy model, a higher masking order divides/)
+    expect(interpretation).not.toContain('inverse proportion')
+  })
+
+  it('places CKA_WRAP_TEMPLATE on the wrapping key, not the signing key', () => {
+    const template = KEY_POLICY_TEMPLATES.find((t) => t.id === 'extractable-signing-key')!
+    expect(template.explanation).toContain('CKA_WRAP_TEMPLATE on a permitted wrapping key')
   })
 })

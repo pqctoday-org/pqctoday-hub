@@ -80,14 +80,14 @@ describe('finance reporting stays outside migration readiness', () => {
         observations: {
           'budget-utilization': {
             reportingPeriod: '2026 Q4',
-            scope: 'Fictional programme',
+            scope: 'Fictional program',
             verificationState: 'not-verified',
           },
         },
       })
       expect(md).toContain('**Overall Score: 50/100**')
       expect(md).toContain(`${value}% — reporting only; excluded from readiness`)
-      expect(md).toContain('Fictional programme')
+      expect(md).toContain('Fictional program')
       expect(md).toContain('2026 Q4')
       expect(md).not.toContain('125/100')
     }

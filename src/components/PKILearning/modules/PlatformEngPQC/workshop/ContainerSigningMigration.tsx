@@ -162,8 +162,8 @@ export const ContainerSigningMigration: React.FC = () => {
         <h3 className="type-section-title mb-2">Container & OCI Artifact Signing</h3>
         <p className="text-sm text-muted-foreground">
           Compare OCI artifact signing tools by PQC readiness, signature format, and migration path.
-          Current tools use ECDSA P-256 — quantum-vulnerable signatures that must be migrated to
-          ML-DSA before CRQC arrival.
+          Current tools mostly use ECDSA P-256 or RSA — quantum-vulnerable signatures that must be
+          migrated to ML-DSA before CRQC arrival.
         </p>
       </div>
 
@@ -352,8 +352,8 @@ export const ContainerSigningMigration: React.FC = () => {
           separate PQC public instance for mid-2027; verify implementation and release status before
           relying on that target. For new deployments choose an OCI-native tool (Notation or cosign)
           and keep the signing key in a place where the algorithm can be swapped later. Avoid DCT
-          (Docker Content Trust): it and the Notary v1 service are being retired, with full shutdown
-          on 8 December 2026 (now past; verify the current service status).
+          (Docker Content Trust): it and the Notary v1 service have been retired, with a full
+          shutdown date of 8 December 2026.
         </p>
       </div>
 

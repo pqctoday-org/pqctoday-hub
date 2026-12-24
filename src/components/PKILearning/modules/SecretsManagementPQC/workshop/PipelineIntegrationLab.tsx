@@ -103,24 +103,24 @@ export const PipelineIntegrationLab: React.FC = () => {
                 label: 'Token Signing Algorithm',
                 status:
                   pattern.id === 'kubernetes-vault-agent'
-                    ? 'RSA-2048 (Kubernetes SA JWTs) → ML-DSA-65 (planned K8s 1.33+)'
+                    ? 'RS256 or ES256 (Kubernetes SA JWTs); Kubernetes documents no ML-DSA option'
                     : pattern.id === 'github-actions-oidc'
                       ? "RS256 (GitHub's OIDC JWTs) → ML-DSA (GitHub roadmap TBD)"
                       : pattern.id === 'gitlab-ci-tokens'
                         ? 'RS256 (GitLab ID tokens); evaluate provider and Vault support before a PQC transition'
-                        : 'Vault token: HMAC-SHA256 (quantum-safe already)',
-                isSafe: pattern.id === 'terraform-vault-provider',
+                        : 'RS256 (HCP Terraform workload identity token, used for Vault-backed dynamic credentials). The Vault token returned is not a public-key signature.',
+                isSafe: false,
               },
               {
                 label: 'TLS Channel Security',
                 status:
-                  'TLS 1.3 with hybrid ML-KEM (via cloud SDK / TLS termination) → Protects secrets in transit',
+                  'TLS 1.3 uses hybrid ML-KEM (X25519MLKEM768) only when both ends support it. Check each connection.',
                 isSafe: false,
               },
               {
                 label: 'Secret Encryption at Rest',
                 status:
-                  'Vault AES-256-GCM with ML-KEM KEK (no ML-KEM transit key type is documented; Vault transit lists ML-DSA, SLH-DSA and hybrid sign/verify types for Enterprise) → Protects vault backups from HNDL',
+                  'Vault encrypts its storage with AES-256-GCM. No ML-KEM seal is documented; check how your seal protects the root key.',
                 isSafe: false,
               },
               {

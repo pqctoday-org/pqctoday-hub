@@ -92,14 +92,14 @@ MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com`
       header +
       `# Requires OpenSSH 10.6+ on this server
 # Create the hybrid host key once, before you use this file:
-#   sudo ssh-keygen -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key
+#   sudo ssh-keygen -t mldsa44-ed25519 -N '' -f /etc/ssh/ssh_host_mldsa44_ed25519_key
 
 # Host keys: ML-DSA-44 + Ed25519, plus Ed25519 for clients older than 10.6
 HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
 HostKey /etc/ssh/ssh_host_ed25519_key
 
 # Key exchange algorithms — hybrid PQC + classical, in preference order
-KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256
 
 # Host key algorithms for server identity
 # ssh-mldsa44-ed25519: composite signature from an Internet-Draft
@@ -204,7 +204,7 @@ Host *
 
 Host *
     # Key exchange algorithms — hybrid PQC + classical, in preference order
-    KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+    KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256
 
     # Host key algorithms the client will accept from servers
     # ssh-ed25519 stays for servers older than 10.6

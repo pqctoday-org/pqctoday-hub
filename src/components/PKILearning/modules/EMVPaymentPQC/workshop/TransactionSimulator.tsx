@@ -27,10 +27,10 @@ import type { KatTestSpec } from '@/utils/katRunner'
 
 export const EMV_KAT_SPECS: KatTestSpec[] = [
   {
-    // CORRECTED 2026-08-22. This ran ML-DSA-44 over a message labelled "EMV ARQC"
+    // CORRECTED 2026-08-22. This ran ML-DSA-44 over a message labeled "EMV ARQC"
     // and called it "EMV transaction authorization". An ARQC is not signed. It is a
     // symmetric MAC, and putting a post-quantum SIGNATURE on it taught two wrong
-    // things at once: that EMV authorises transactions with a signature, and that
+    // things at once: that EMV authorizes transactions with a signature, and that
     // the symmetric side needs PQC migration.
     //
     // Bettale/De Oliveira/Dottax (IDEMIA), "Post-Quantum Protocols for Banking
@@ -48,7 +48,7 @@ export const EMV_KAT_SPECS: KatTestSpec[] = [
     //
     // The demo is therefore repointed at Combined Data Authentication, which is the
     // RSA-based step that genuinely has to migrate. The ARPC entry below already
-    // modelled the symmetric half correctly as AES-CMAC; the two are now consistent.
+    // modeled the symmetric half correctly as AES-CMAC; the two are now consistent.
     id: 'emv-cda-sign',
     useCase: 'Experimental card authentication signature on sample data (ML-DSA-44)',
     standard: 'FIPS 204 primitive demonstration',
@@ -59,7 +59,7 @@ export const EMV_KAT_SPECS: KatTestSpec[] = [
   },
   {
     id: 'emv-card-ecdsa',
-    useCase: 'Card authentication (ECDSA P-256)',
+    useCase: 'ECDSA P-256 primitive demo (EMV\u2019s elliptic-curve option uses EC-SDSA)',
     standard: 'FIPS 186-5',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/186-5/final',
     kind: { type: 'ecdsa-sigver', curve: 'P-256' },

@@ -74,7 +74,7 @@ const WORKSHOP_STEPS: WorkshopPart[] = [
     icon: CheckSquare,
     frame: {
       shows:
-        'A university diploma issued as an SD-JWT credential, bound to a holder key that signs a challenge to show the wallet holds a PID.',
+        'A university diploma issued as an SD-JWT credential. The PID key signs a challenge to show the wallet holds a PID; the diploma is then bound to a new holder key.',
       limits:
         "The key-binding signature and issued token are checked, but the PID issuer's trust, the identity attributes and the university's approval are assumed. A pass does not show the diploma is genuine.",
       withYourTools:
@@ -90,7 +90,7 @@ const WORKSHOP_STEPS: WorkshopPart[] = [
       shows:
         "A bank asking for age_over_18 instead of the birth date, then checking the key-binding proof over a fresh nonce and the bank's audience.",
       limits:
-        'Only the sample proofs are checked, not a full SD-JWT or mdoc verifier. Issuer-chain trust, status lists, freshness policy and the account decision are assumed.',
+        'Only the sample proofs are checked, not a full SD-JWT or mdoc verifier. Issuer-chain trust, status lists, freshness policy and the account decision are assumed. This step does not verify the issuer\u2019s signature on either credential, or make a device proof for the PID. age_over_18 is a simplified sample element: it is not in the PID data set of Implementing Regulation (EU) 2024/2977.',
       withYourTools:
         'Write down the exact claims your verifier asks for, then confirm with a test wallet that a request for one claim does not receive the others.',
     },

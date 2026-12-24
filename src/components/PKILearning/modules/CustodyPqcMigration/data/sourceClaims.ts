@@ -5,7 +5,14 @@
  */
 
 export type ClaimMaturity =
-  'standard' | 'draft' | 'research' | 'vendor-shipped' | 'vendor-announced' | 'prototype'
+  | 'standard'
+  | 'published'
+  | 'draft'
+  | 'research'
+  | 'vendor-shipped'
+  | 'vendor-announced'
+  | 'guidance'
+  | 'prototype'
 
 export type Lm045Overlap = 'LINK' | 'DELTA' | 'NEW'
 
@@ -20,9 +27,9 @@ export interface SourceClaim {
   locator: string
   /** Maturity classification for learner decision-making */
   maturity: ClaimMaturity
-  /** Relationship to LM-045 (Digital Assets) */
+  /** Relationship to Digital Assets */
   lm045Overlap: Lm045Overlap
-  /** Rule G1 authority assumptions where applicable */
+  /** authority assumptions where applicable */
   g1Authorities?: string
   /** Explicit as-of date for negative or time-sensitive status statements */
   asOfDate?: string
@@ -55,7 +62,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'RFC-9591-The-Flexible-Round-Optimized-Schnorr-Threshold-FROS',
     edition: 'IRTF RFC 9591 (CFRG Informational, June 2024)',
     locator: '§1 Introduction & Ciphersuites',
-    maturity: 'research',
+    maturity: 'published',
     lm045Overlap: 'DELTA',
   },
   'DA-6.3a': {
@@ -78,7 +85,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-6.4': {
     id: 'DA-6.4',
-    text: 'As of 20 November 2026, no NIST-standardised threshold variant of ML-DSA, SLH-DSA, or FN-DSA exists; NIST IR 8214C opens a call for multi-party threshold schemes leading to public analysis and a characterization report rather than a competition selection.',
+    text: 'As of 20 November 2026, no NIST-standardized threshold variant of ML-DSA, SLH-DSA, or FN-DSA exists; NIST IR 8214C opens a call for multi-party threshold schemes leading to public analysis and a characterization report rather than a competition selection.',
     sourceId: 'NIST-IR-8214C-NIST-First-Call-for-Multi-Party-Threshold-Sche',
     edition: 'NIST IR 8214C (Final, January 2026)',
     locator: '§1 Purpose & Submission Phases',
@@ -206,7 +213,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.2': {
     id: 'DA-7.2',
-    text: 'OASIS PKCS#11 v3.2 standardises ML-KEM encapsulate/decapsulate mechanisms alongside ML-DSA and SLH-DSA signature mechanisms.',
+    text: 'OASIS PKCS#11 v3.2 standardizes ML-KEM encapsulate/decapsulate mechanisms alongside ML-DSA and SLH-DSA signature mechanisms.',
     sourceId: 'PKCS11-V32-OS-OASIS',
     edition: 'OASIS PKCS#11 v3.2 Standard (2026-06-03)',
     locator: 'PQC Mechanisms (ML-KEM, ML-DSA, SLH-DSA)',
@@ -215,9 +222,9 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.3a': {
     id: 'DA-7.3a',
-    text: 'Bitcoin BIP-360 (Draft) proposes Pay-to-Merkle-Root (P2MR), a soft-fork output type removing the vulnerable Taproot key-path spend; mechanics are covered in LM-045 Part 2.',
+    text: 'Bitcoin BIP-360 (Draft) proposes Pay-to-Merkle-Root (P2MR), a soft-fork output type removing the vulnerable Taproot key-path spend; mechanics are covered in Digital Assets, PQC Defense part 2.',
     sourceId: 'Bitcoin-BIP360-P2QRH',
-    edition: 'Bitcoin BIP-360 (Draft, v0.12.1)',
+    edition: 'Bitcoin BIP-360 (Draft, v0.13.0)',
     locator: 'Abstract & Specification',
     maturity: 'draft',
     lm045Overlap: 'LINK',
@@ -242,7 +249,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.4': {
     id: 'DA-7.4',
-    text: 'IETF RFC 10024 standardises post-quantum/traditional (PQ/T) hybrid key agreement mechanisms for TLS 1.3, enabling authenticated, transcript-bound hybrid channels today.',
+    text: 'IETF RFC 10024 standardizes post-quantum/traditional (PQ/T) hybrid key agreement mechanisms for TLS 1.3, enabling authenticated, transcript-bound hybrid channels today.',
     sourceId: 'RFC-10024',
     edition: 'IETF RFC 10024 (Proposed Standard, August 2026)',
     locator: '§1 Introduction & Hybrid Key Shares',
@@ -278,7 +285,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.5d': {
     id: 'DA-7.5d',
-    text: 'DMTF SPDM 1.4.1 adds post-quantum signature and key-exchange support for device authentication and hardware measurement attestation.',
+    text: 'DMTF SPDM added post-quantum signature and key-exchange support in version 1.4.0, and version 1.4.1 carries it, for device authentication and hardware measurement attestation.',
     sourceId: 'DMTF-DSP0274-SPDM-1.4.1',
     edition: 'DMTF DSP0274 SPDM 1.4.1 (2026-06-26)',
     locator: 'PQC Algorithms & Measurements',
@@ -305,7 +312,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.5g': {
     id: 'DA-7.5g',
-    text: 'Post-quantum guidance for RATS Evidence and Attestation Results is currently an individual IETF Internet-Draft, not a finalised standard.',
+    text: 'Post-quantum guidance for RATS Evidence and Attestation Results is currently an individual IETF Internet-Draft, not a finalized standard.',
     sourceId: 'draft-elekula-rats-pqc-attestation-01',
     edition: 'draft-elekula-rats-pqc-attestation-01 (2026-11-25)',
     locator: '§1–§3 PQC Considerations for RATS',
@@ -380,7 +387,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-9.4a': {
     id: 'DA-9.4a',
-    text: 'Threshold Raccoon (ePrint 2024/184) modifies the signature scheme to eliminate rejection sampling via additive masking, improving round efficiency at the cost of FIPS 204 verifier incompatibility.',
+    text: 'Threshold Raccoon (ePrint 2024/184) builds on Raccoon, a signature scheme that needs no rejection sampling, and uses one-time additive masks so that partial signatures do not leak the signers’ key shares. Its signatures do not verify under FIPS 204.',
     sourceId: 'IACR-ePrint-2024-184-Threshold-Raccoon',
     edition: 'IACR ePrint 2024/184 (2024-02-07)',
     locator: 'Abstract & Masking Design',
@@ -438,7 +445,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'NIST-MPTS-2026',
     edition: 'NIST MPTS 2026 Workshop Proceedings (2026-01-26)',
     locator: 'Program & Threshold PQC Sessions',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-9.8a': {
@@ -470,10 +477,10 @@ export const SOURCE_CLAIMS = {
   },
   'DA-12.1': {
     id: 'DA-12.1',
-    text: 'SLIP-0039 replaces BIP-39 mnemonics with byte-wise GF(256) Shamir secret sharing, a four-round PBKDF2-HMAC-SHA256 Feistel passphrase layer, an interpolated 4 B digest, and an RS1024 checksum.',
+    text: 'SLIP-0039 replaces BIP-39 mnemonics with byte-wise GF(256) Shamir secret sharing, a four-round PBKDF2-HMAC-SHA256 Feistel passphrase layer, an interpolated 4 B digest, and an RS1024 checksum. The digest lets someone with t−1 shares test guesses at the secret, so SLIP-39 requires a secret of at least 128 bits.',
     sourceId: 'SLIP-0039',
     edition: 'SatoshiLabs SLIP-0039 (Final, 2017-12-18)',
-    locator: 'Specification: Secret Sharing, Feistel & RS1024',
+    locator: 'Specification: Secret Sharing, Feistel & RS1024; Design Rationale: Digest',
     maturity: 'standard',
     lm045Overlap: 'NEW',
   },
@@ -542,7 +549,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-12.6a': {
     id: 'DA-12.6a',
-    text: 'FIPS 204 defines deterministic ML-DSA key generation from a single 32 B random seed ξ; deriving ξ from a wallet master seed via hardened HMAC is a proposed custody construction, not FIPS behaviour.',
+    text: 'FIPS 204 defines deterministic ML-DSA key generation from a single 32 B random seed ξ; deriving ξ from a wallet master seed via hardened HMAC is a proposed custody construction, not FIPS behavior.',
     sourceId: 'FIPS 204',
     edition: 'NIST FIPS 204 (Final Standard, August 2024)',
     locator: 'Algorithm 6 (ML-DSA.KeyGen_internal) & Parameter Sizes',
@@ -618,7 +625,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-14.4b': {
     id: 'DA-14.4b',
-    text: 'Ledger Donjon’s analysis examines embedded RAM/flash constraints and electromagnetic side-channel key recovery against an unprotected pqm4 ML-KEM decryption on an STM32F4 microcontroller (cross-reference LM-081).',
+    text: 'Ledger Donjon’s analysis examines embedded RAM/flash constraints and electromagnetic side-channel key recovery against an unprotected pqm4 ML-KEM decryption on an STM32F4 microcontroller (see PQC Implementation Security).',
     sourceId: 'Ledger-Donjon-Side-Channel-PQC',
     edition: 'Ledger Donjon (2026-04-29)',
     locator: 'Side-Channel Attacks on PQC Implementations',
@@ -685,7 +692,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-15.6a': {
     id: 'DA-15.6a',
-    text: 'ZKNOX ETHDILITHIUM provides experimental Solidity on-chain verifiers for FIPS 204 ML-DSA and an EVM-optimized variant as unaudited prototypes with multi-million-gas execution costs.',
+    text: 'ZKNOX ETHDILITHIUM provides experimental Solidity on-chain verifiers for FIPS 204 ML-DSA and an EVM-optimized variant as unaudited prototypes, with gas costs that depend heavily on the variant and branch. In December 2026 the project reported less than 820,000 execution gas on average for each ML-DSA parameter set on its mldsa-verity branch.',
     sourceId: 'ZKNoxHQ-ETHDILITHIUM',
     edition: 'ZKNoxHQ/ETHDILITHIUM Prototype Repository',
     locator: 'Solidity Verifier & Gas Notes',
@@ -732,10 +739,10 @@ export const SOURCE_CLAIMS = {
   },
   'DA-15.11': {
     id: 'DA-15.11',
-    text: 'EIP-7851 (Draft) proposes allowing EIP-7702 delegated accounts to update delegation via contract code and permanently revoke the residual secp256k1 key.',
+    text: 'EIP-7851 (Draft) proposes letting EIP-7702 delegated accounts update their delegation from contract code and permanently disable the old secp256k1 key for transactions and delegation changes. Contracts that check its signatures themselves, such as token permit functions, would still accept them.',
     sourceId: 'Ethereum-EIP7851',
     edition: 'Ethereum EIP-7851 (Draft, 2024-12-27)',
-    locator: 'Abstract & Key Revocation',
+    locator: 'Abstract & Security Considerations',
     maturity: 'draft',
     lm045Overlap: 'NEW',
   },
@@ -797,16 +804,16 @@ export const SOURCE_CLAIMS = {
   },
   'DA-11.4': {
     id: 'DA-11.4',
-    text: 'MAS’s 2024 quantum advisory urges financial institutions to inventory cryptographic assets, assess HNDL exposure, and engage vendors on PQC roadmaps.',
+    text: 'MAS’s 2024 quantum advisory urges financial institutions to keep an inventory of cryptographic assets, identify the critical ones to migrate first, and work with IT vendors on quantum-resistant solutions.',
     sourceId: 'SG-MAS-Quantum-Advisory-2024',
     edition: 'MAS Advisory (2024-02-20)',
     locator: 'Recommended Actions for Financial Institutions',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.5': {
     id: 'DA-11.5',
-    text: 'HKMA’s Fintech 2030 Blueprint (February 2026) sets out quantum-preparedness expectations for Hong Kong financial institutions.',
+    text: 'HKMA’s Fintech 2030 Blueprint (February 2026) says the HKMA plans a Quantum Preparedness Index to assess how mature the banking sector is in adopting PQC.',
     sourceId: 'HKMA-FINTECH-BLUEPRINT-2026',
     edition: 'HKMA Fintech Promotion Blueprint (2026-02-03)',
     locator: 'Quantum Preparedness Pillar',
@@ -824,16 +831,16 @@ export const SOURCE_CLAIMS = {
   },
   'DA-11.7': {
     id: 'DA-11.7',
-    text: 'ASC X9’s 2025 readiness assessment identifies financial-sector PQC migration gaps across HSMs, payments, and key management.',
+    text: 'ASC X9’s 2025 readiness assessment gives financial firms guidance on identifying, prioritizing and managing quantum risk and on planning their migration to PQC.',
     sourceId: 'ASC-X9-PQC-Readiness-2025',
     edition: 'ASC X9 Readiness Assessment (2025-08-05)',
-    locator: 'Financial Sector Readiness Findings',
+    locator: 'Scope of the needs assessment',
     maturity: 'standard',
     lm045Overlap: 'NEW',
   },
   'DA-11.8': {
     id: 'DA-11.8',
-    text: 'CISA/NSA/NIST Quantum-Readiness guidance recommends starting with cryptographic discovery, HNDL prioritization, and structured vendor questionnaires.',
+    text: 'CISA/NSA/NIST Quantum-Readiness guidance recommends starting with cryptographic discovery, putting data at risk of harvest-now-decrypt-later first, and discussing post-quantum roadmaps with technology vendors.',
     sourceId: 'CISA-Quantum-Readiness-Roadmap',
     edition: 'CISA/NSA/NIST Quantum-Readiness (2023-08-21)',
     locator: 'Discovery & Vendor Engagement Steps',
@@ -902,7 +909,7 @@ export const SOURCE_CLAIMS = {
     id: 'DA-19.10b',
     text: 'The Wathiqa profile (individual Internet-Draft) extends RFC 4998 Evidence Records with algorithm agility for post-quantum long-term verification; re-signing after classical algorithms become forgeable does not restore history.',
     sourceId: 'Post-Quantum-Evidence-Records-with-Algorithm-Agility-Wathiqa',
-    edition: 'Wathiqa Profile Draft (2026-09-06)',
+    edition: 'draft-alhemeiri-wathiqa-pqc-ers-02 (2026-10-29)',
     locator: 'Algorithm-Agile Evidence Renewal',
     maturity: 'draft',
     lm045Overlap: 'NEW',
@@ -922,7 +929,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'RFC 8554',
     edition: 'IRTF RFC 8554 (Informational, April 2019)',
     locator: 'LMS One-Time State Requirement',
-    maturity: 'research',
+    maturity: 'published',
     lm045Overlap: 'NEW',
   },
 } as const satisfies Record<string, SourceClaim>

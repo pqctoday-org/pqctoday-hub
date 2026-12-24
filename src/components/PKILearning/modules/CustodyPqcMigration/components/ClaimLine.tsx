@@ -16,10 +16,15 @@ const MATURITY_BADGE: Record<ClaimMaturity, { label: string; className: string }
     label: 'Standard',
     className: 'bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border',
   },
-  draft: {
-    label: 'Draft',
-    className: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border',
+  published: {
+    label: 'Published spec',
+    className: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
   },
+  guidance: {
+    label: 'Guidance',
+    className: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
+  },
+  draft: { label: 'Draft', className: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border' },
   research: {
     label: 'Research',
     className: 'bg-primary/15 text-primary border-primary/40',
@@ -79,7 +84,7 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boo
   )
 }
 
-/** Lesson analysis, Rule G1 authority assumptions, or negative-claim framing. */
+/** Lesson analysis, authority assumptions, or negative-claim framing. */
 export const ReadingNote: React.FC<{ title?: string; children: React.ReactNode }> = ({
   title = 'Authority assumptions & framing',
   children,

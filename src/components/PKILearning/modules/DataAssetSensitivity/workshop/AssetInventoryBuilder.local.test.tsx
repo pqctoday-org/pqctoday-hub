@@ -93,7 +93,7 @@ async function addAsset(name: string, tick: string[] = []) {
 }
 
 describe('Applicable laws and standards control', () => {
-  it('is a labelled group with the helper sentence, and every checkbox has an accessible name', () => {
+  it('is a labeled group with the helper sentence, and every checkbox has an accessible name', () => {
     render(<AssetInventoryBuilder assets={[]} onAssetsChange={() => {}} />)
     const group = screen.getByRole('group', { name: 'Applicable laws and standards' })
     expect(group).toHaveAccessibleDescription(HELPER_TEXT)

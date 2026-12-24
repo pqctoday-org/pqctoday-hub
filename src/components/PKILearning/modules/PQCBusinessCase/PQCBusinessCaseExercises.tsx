@@ -23,7 +23,7 @@ const EXERCISES = [
       'Separate gross modernization spend (PKI automation, HSM refresh, FIPS 140-3 upgrades) from net incremental PQC spend so the CFO sees what is already funded.',
       'Explain that avoided-loss estimates are conditional risk-reduction scenarios — not guaranteed cash savings — and state the source and sensitivity of every assumption.',
       'Name both time-bound risks: HNDL for long-lived secrets carried over quantum-vulnerable key establishment, and TNFL for long-lived trust anchors and code/firmware signing.',
-      'Replace catalogue product counts with your own production inventory and vendor quotes before requesting capital commitment.',
+      'Replace the example product count with your own production inventory and vendor quotes before requesting capital commitment.',
     ],
   },
   {
@@ -71,7 +71,7 @@ const EXERCISES = [
     step: 4,
     stepLabel: 'Step 5',
     decisionRubric: [
-      'Leave programme budgets explicitly scoped to reviewed internal cost estimates and gate-linked tranches rather than unverified catalogue defaults.',
+      'Keep program budgets tied to reviewed internal cost estimates and gate-linked tranches rather than unverified example values.',
       'Structure the ask around clear board decisions: charter approval, Phase 1 discovery/inventory funding, and risk-appetite sign-off.',
       'Present uncertainty honestly (cost-model spread, CRQC scenario bands, vendor roadmap dependencies) so the board can challenge assumptions constructively.',
       'Align signatories, governance cadence, and fiduciary framing to your organization’s actual delegations and legal counsel review.',

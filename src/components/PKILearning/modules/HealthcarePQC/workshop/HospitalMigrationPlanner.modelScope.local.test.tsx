@@ -56,7 +56,7 @@ describe('Hospital planning sample model scope', () => {
         'No migration work selected. Choose an action above to build the sample roadmap.'
       )
     ).toBeInTheDocument()
-    expect(screen.queryByText('Phase 1: Critical Priority (2023–2027)')).not.toBeInTheDocument()
+    expect(screen.queryByText('Phase 1: Critical Priority (now–2027)')).not.toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: 'Crypto Posture:' })[0])
     await user.click(screen.getByRole('option', { name: 'Planning Only' }))
     expect(
@@ -116,5 +116,5 @@ it('agrees on mixed-action phase and estate costs without upgrading fixed vendor
   expect(readiness()).toEqual(readinessBefore)
   await user.click(screen.getByRole('button', { name: 'Reset All' }))
   expect(screen.getByRole('row', { name: 'Total Estimated Budget $0' })).toBeVisible()
-  expect(screen.queryByText('Phase 1: Critical Priority (2023–2027)')).not.toBeInTheDocument()
+  expect(screen.queryByText('Phase 1: Critical Priority (now–2027)')).not.toBeInTheDocument()
 })

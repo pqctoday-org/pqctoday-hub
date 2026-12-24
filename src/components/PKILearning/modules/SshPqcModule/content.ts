@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'ssh-pqc',
   lastReviewed: '2026-12-20',
   version: '1.1.0',
-  lastEdited: '2026-12-20',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -32,7 +32,7 @@ export const content: ModuleContent = {
     getStandard('NSA CNSA 2.0 FAQ'), // transition dates
     getStandard('BSI TR-02102-4'), // SSH recommendations
     getStandard('IANA-SSH-Protocol-Parameters'), // registered method and key names
-    getStandard('draft-ietf-sshm-composite-sigs-01'), // ML-DSA-44 + Ed25519 composite signatures for SSH
+    getStandard('draft-ietf-sshm-composite-sigs-04'), // ML-DSA-44 + Ed25519 composite signatures for SSH
     getStandard('OpenSSH-10.1-Release-Notes'), // client warnings for non-PQ key exchange
     getStandard('OpenSSH-10.4-Release-Notes'), // experimental ML-DSA44+Ed25519, off by default
     getStandard('OpenSSH-10.6-Release-Notes'), // ssh-mldsa44-ed25519 enabled

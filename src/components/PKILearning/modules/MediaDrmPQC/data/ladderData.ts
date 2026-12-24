@@ -75,7 +75,7 @@ export const LADDER_RUNGS: LadderRung[] = [
     scheme: 'AACS',
     order: 4,
     name: 'Revocation by a new Media Key Block',
-    what: 'If a set of Device Keys is compromised, an updated Media Key Block can be released that stops devices with those Device Keys from calculating the correct Media Key. The block of a subset-difference tree system is of the same order in size as a public-key certificate revocation list, which the document says makes it equivalent in revocation power to a public-key system (an informative section).',
+    what: 'If a set of Device Keys is compromised, an updated Media Key Block can be released that stops devices with those Device Keys from calculating the correct Media Key. The block of a subset-difference tree system is about as large as a public-key certificate revocation list, which the document says makes it equivalent in revocation power to a public-key system (an informative section).',
     primitive: 'Subset-difference tree of 128-bit keys',
     kind: 'symmetric',
     nistTable: null,
@@ -97,11 +97,11 @@ export const LADDER_RUNGS: LadderRung[] = [
     scheme: 'AACS',
     order: 6,
     name: 'Drive authentication and Bus Key',
-    what: 'The drive and the host each generate a 160-bit nonce, exchange the matching points on the elliptic curve with signatures, and each derives the same Bus Key from its own nonce and the other side’s point.',
+    what: 'The drive and the host each send a 160-bit nonce. Each then picks a second, secret 160-bit number and sends the matching point on the elliptic curve, signed together with the other side’s nonce. Each derives the same Bus Key from its own secret number and the other side’s point.',
     primitive: 'Elliptic-curve exchange, signed with ECDSA',
     kind: 'public-key',
     nistTable: 'Table 4 (key establishment)',
-    where: '4.3 Drive Authentication (steps 17 to 29)',
+    where: '4.3 Drive Authentication (steps 6 to 29)',
   },
   // ---- CI Plus
   {

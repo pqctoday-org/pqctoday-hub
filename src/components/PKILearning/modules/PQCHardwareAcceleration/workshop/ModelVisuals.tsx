@@ -587,7 +587,7 @@ const NpuVisual: React.FC = () => {
           {
             y: 160,
             ok: true,
-            text: 'What we use it for instead: watching the appliance’s behaviour',
+            text: 'What we use it for instead: watching the appliance’s behavior',
           },
         ].map((r) => (
           <motion.g

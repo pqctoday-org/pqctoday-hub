@@ -66,7 +66,7 @@ export interface CloudMatrixRecommendation {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Service-model normaliser
+// Service-model normalizer
 // ─────────────────────────────────────────────────────────────────────────────
 
 function normaliseServiceModels(raw: string[]): ServiceModel[] {
@@ -363,7 +363,7 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
     owner: 'shared',
     customerActions: [
       'Negotiate BYOK / HYOK in the SaaS master agreement',
-      'Confirm the SaaS will honour an ML-KEM-wrapped customer key',
+      'Confirm the SaaS will honor an ML-KEM-wrapped customer key',
     ],
     providerActions: ['SaaS exposes a BYOK / HYOK escrow once contractually agreed'],
     notes: 'SaaS BYOK is contract-driven; technical surface is usually escrow / HSM-as-a-service.',
@@ -632,7 +632,7 @@ function computeRecommendations(inputs: CloudMatrixInputs): string[] {
   const out: string[] = []
 
   out.push(
-    'Inventory cloud crypto assets per (asset class, service model) cell before scoping the PQC programme. Treat each cell as a separate roadmap line item — the timeline is per-cell, not per-cloud.'
+    'Inventory cloud crypto assets per (asset class, service model) cell before scoping the PQC program. Treat each cell as a separate roadmap line item — the timeline is per-cell, not per-cloud.'
   )
 
   if (
@@ -698,7 +698,7 @@ export function buildCloudResponsibilityMatrix(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CSWP-39 §6.4 verbatim quote (sanitised to ASCII)
+// CSWP-39 §6.4 verbatim quote (sanitized to ASCII)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const CSWP39_64_QUOTE =
@@ -713,7 +713,7 @@ const SECTIONS: ArtifactSection[] = [
     id: 'cloudPosture',
     title: 'Step 1 - Cloud posture',
     description:
-      'Tell the engine which clouds you operate in, which service models you consume, and the regulatory overlay you must honour.',
+      'Tell the engine which clouds you operate in, which service models you consume, and the regulatory overlay you must honor.',
     fields: [
       {
         id: 'cloudProviders',

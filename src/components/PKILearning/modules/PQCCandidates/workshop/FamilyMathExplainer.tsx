@@ -419,7 +419,7 @@ const MpcithVisual: React.FC = () => {
 
 // ── Multivariate visual ────────────────────────────────────────────────────
 /**
- * Drops the misleading "coloured grid" metaphor. Now shows the real picture:
+ * Drops the misleading "colored grid" metaphor. Now shows the real picture:
  *   - Variable space F^n with the secret oil subspace as a tilted band.
  *   - Sign: pick random vinegar v → P(v, ·) is LINEAR in the oil → solve for o
  *     → σ = (v, o).
@@ -611,8 +611,9 @@ const MultivariateVisual: React.FC = () => (
         The verifier sees only the public map P — designed to look random. The signer knows where
         the oil subspace sits inside the variable space; substituting random vinegar collapses the
         quadratic system to a linear one in the oil coordinates, which Gaussian elimination solves
-        in milliseconds. Wedge attacks broke that secrecy in some characteristic-2 instances,
-        driving the move to odd-characteristic fields (QR-UOV survived unscathed).
+        in milliseconds. Wedge attacks weakened that secrecy in some characteristic-2 parameter
+        sets; UOV and MAYO answered in 2026 by changing parameters and kept characteristic 2
+        (QR-UOV, over odd-characteristic fields, was unaffected).
       </p>
     </div>
   </MotionConfig>
@@ -662,7 +663,7 @@ const IsogenyVisual: React.FC = () => {
             textAnchor="middle"
             className="fill-muted-foreground text-[9px] italic"
           >
-            toy graph shown — real supersingular isogeny graph has ~p/12 ≈ 2²⁵⁶ nodes
+            toy graph shown — the real supersingular isogeny graph has about p/12 ≈ 2³²² nodes
           </text>
 
           {edges.map(([a, b], i) => {
@@ -764,7 +765,7 @@ const IsogenyVisual: React.FC = () => {
               textAnchor="middle"
               className="fill-foreground text-[10px] font-bold"
             >
-              σ (148 B)
+              σ (200 B)
             </text>
             <text x={502} y={112} textAnchor="middle" className="fill-muted-foreground text-[8px]">
               φ compactly
@@ -775,7 +776,7 @@ const IsogenyVisual: React.FC = () => {
           The signer knows a secret isogeny <em>φ</em> from E₀ to E_pub — equivalently, a path
           through the supersingular graph. The signature is a compact algebraic representation of
           that morphism (an ideal in a quaternion order, not a literal node list), so it stays at
-          148 B even though the underlying graph has astronomic size. SQIsign avoids SIKE's pitfall
+          200 B even though the underlying graph has astronomic size. SQIsign avoids SIKE's pitfall
           by not revealing auxiliary torsion points to the verifier.
         </p>
       </div>
@@ -785,7 +786,7 @@ const IsogenyVisual: React.FC = () => {
 
 // ── Lattice visual (HAWK-specific split) ────────────────────────────────────
 /**
- * Visualises the implementation contrast between Falcon and HAWK:
+ * Visualizes the implementation contrast between Falcon and HAWK:
  *   - Left half: geometric intuition only — a short vector in a coset of a lattice.
  *   - Right half: both signers draw the short vector at random from a discrete
  *                 Gaussian. Top sub-panel: Falcon, whose sampler uses floating point.
@@ -950,7 +951,7 @@ const LatticeVisual: React.FC = () => {
           The left panel is geometric intuition only. Both schemes are hash-and-sign: the message
           hash fixes a coset of a lattice, and the signer must output a short vector in it. That
           vector is drawn at random from a discrete Gaussian, not found by deterministic rounding.
-          Falcon (FN-DSA) uses a fast Fourier sampler whose core is a randomised rounding according
+          Falcon (FN-DSA) uses a fast Fourier sampler whose core is a randomized rounding according
           to a discrete Gaussian over the integers, computed with 53-bit floating-point arithmetic.
           HAWK draws its vector from a discrete Gaussian over a coset of the integers using
           precomputed integer tables, then derives the signature with its secret basis; signatures

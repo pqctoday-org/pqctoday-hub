@@ -34,7 +34,7 @@ describe('compliance per-record facts held in the catalogue', () => {
   })
 
   it('loads the publisher registry from its data file, every parent present', () => {
-    expect(SOURCE_ORGANIZATIONS).toHaveLength(145)
+    expect(SOURCE_ORGANIZATIONS).toHaveLength(146)
     for (const org of SOURCE_ORGANIZATIONS) {
       if (org.parentId) expect(sourceOrganizationById(org.parentId), org.id).not.toBeNull()
       expect(org.sourceUrl, org.id).toMatch(/^https?:\/\//)

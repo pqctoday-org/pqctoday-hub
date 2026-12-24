@@ -628,6 +628,17 @@ describe('the move changed nothing a page shows', () => {
       const one = (id: string) => (key === 'toolsByModuleId' ? [id] : id)
       entries.splice(at, 1, ['vpn-pqc', one('vpn-sim')], ['ssh-pqc', one('pqc-ssh-sim')])
     }
+    // The planner's CSWP 39 reference pointed at a section about something else; corrected 24 December 2026.
+    if (key === 'businessTools')
+      for (const tool of snapshot as {
+        id: string
+        cswp39SectionRef: string
+        cswp39SubSection: string
+      }[])
+        if (tool.id === 'crqc-scenario') {
+          tool.cswp39SectionRef = '§2.3'
+          tool.cswp39SubSection = 'Constant Needs of Transition'
+        }
     if (key === 'toolsByModuleId')
       for (const entry of snapshot as [string, string[]][])
         if (entry[0] === 'pki-workshop') entry[1] = entry[1].filter((id) => id !== 'hsm-capacity')

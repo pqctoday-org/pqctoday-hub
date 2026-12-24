@@ -50,13 +50,14 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     id: 'C4',
     section: 'web-cryptography-api-and-modern-algorithms',
     claim:
-      'Modern Algorithms: WICG Draft CG Report 23 Oct 2026, not a W3C Standard nor on the Standards Track; algorithms, new methods, supports(), raw-seed.',
+      'Modern Algorithms: WICG Draft CG Report 21 Dec 2026, not a W3C Standard nor on the Standards Track; algorithms, new methods, supports(), raw-seed.',
     sources: ['Modern-Algorithms-in-the-Web-Cryptography-API-WICG-draft'],
   },
   {
     id: 'C5',
     section: 'what-each-runtime-supports-today',
-    claim: 'The Chrome 155 beta post lists the post-quantum and other additions to Web Crypto.',
+    claim:
+      'The Chrome 155 beta post lists the post-quantum and other additions to Web Crypto; Chrome 155 reached Stable on 6 Oct 2026.',
     sources: ['Chrome-155-beta'],
   },
   {
@@ -132,6 +133,11 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     id: 'C16',
     section: 'hybrid-kems-hpke-and-tokens',
     claim: 'X-Wing (CFRG draft), HPKE post-quantum draft, RFC 9964 ML-DSA for JOSE and COSE.',
-    sources: ['draft-connolly-cfrg-xwing-kem-11', 'draft-ietf-hpke-pq', 'RFC-9964'],
+    sources: [
+      'draft-connolly-cfrg-xwing-kem-11',
+      'draft-irtf-cfrg-concrete-hybrid-kems-04',
+      'draft-ietf-hpke-pq',
+      'RFC-9964',
+    ],
   },
 ]

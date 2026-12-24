@@ -13,7 +13,7 @@ describe('Web Crypto & PQC visual summary', () => {
   })
 
   it('has its own alt text and an image revision', () => {
-    expect(infographicAltText('web-crypto-pqc')).toMatch(/^Six panels:/)
+    expect(infographicAltText('web-crypto-pqc')).toMatch(/^Seven panels:/)
     expect(INFOGRAPHIC_IMAGE_REVISIONS['web-crypto-pqc']).toMatch(/^[0-9a-f]{16}$/)
   })
 })

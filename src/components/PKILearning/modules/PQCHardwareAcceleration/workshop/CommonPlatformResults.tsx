@@ -225,7 +225,7 @@ export const CommonPlatformResults: React.FC = () => {
 
       <p className="type-small text-muted-foreground flex items-start gap-1">
         <FlaskConical size={11} className="mt-0.5 shrink-0" /> {SCENARIO39_SOURCE.note} Evidence:{' '}
-        {SCENARIO39_SOURCE.dashboard}; {SCENARIO39_SOURCE.evidence}.
+        {SCENARIO39_SOURCE.dashboard}.
       </p>
     </div>
   )

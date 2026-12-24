@@ -30,7 +30,7 @@ describe('direct replacement prerequisites and operation scope', () => {
     expect(screen.getByText(/Other Yes answers cannot override/)).toHaveTextContent(
       'Supported supplier upgrades, full replacement and exit planning remain separate options'
     )
-    expect(screen.getByText(/of 5 answers favour direct replacement/)).toHaveTextContent(
+    expect(screen.getByText(/of 5 answers favor direct replacement/)).toHaveTextContent(
       `${values.filter(Boolean).length} of 5`
     )
   })

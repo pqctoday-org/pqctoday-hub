@@ -37,7 +37,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'How to read PKCS #11 v3.2 key attributes and cloud Managed HSM policies for settings that let a compromised session export, wrap or change a key, using four sample templates.',
       limits:
-        'It checks static policy attributes and IAM separation only. It makes no PKCS #11 calls, never exports a key, and treats AI-automated API search as hypothesised, unlike classical model checking such as Tookan.',
+        'It checks static policy attributes and IAM separation only. It makes no PKCS #11 calls, never exports a key, and treats AI-automated API search as hypothesized, unlike classical model checking such as Tookan.',
       withYourTools:
         "Dump the attributes of one production key with your HSM's PKCS #11 tool (for example pkcs11-tool --list-objects --login) and check sensitive, extractable and wrap-with-trusted against the template you expect.",
     },
@@ -61,20 +61,20 @@ const PARTS: WorkshopPart[] = [
     id: 'claim-sorter',
     title: 'Step 4: Claim & Rubric Sorter',
     description:
-      'Classify 17 statements about AI and cryptography into demonstrated, reported, or hypothesised and full, reduced, conceptual or synthesis scope, revealing the primary source and rubric.',
+      'Classify 17 statements about AI and cryptography into demonstrated, reported, or hypothesized and full, reduced, conceptual or synthesis scope, revealing the primary source and rubric.',
     icon: ListChecks,
     frame: {
       shows:
-        'How to rate 17 statements about AI and cryptography by evidence maturity (demonstrated, reported, hypothesised) and by target scope (full, reduced, conceptual, synthesis), then check each against its primary source.',
+        'How to rate 17 statements about AI and cryptography by evidence maturity (demonstrated, reported, hypothesized) and by target scope (full, reduced, conceptual, synthesis), then check each against its primary source.',
       limits:
-        "The expected answers follow this lesson's own rubric as of 5 December 2026. Newer papers can change a rating, and a correct answer here is not a judgement on the underlying research.",
+        "The expected answers follow this lesson's own rubric as of 5 December 2026. Newer papers can change a rating, and a correct answer here is not a judgment on the underlying research.",
       withYourTools:
         'Take one vendor or press claim about AI breaking cryptography, find the primary paper, and write down whether it attacks the full parameter set or a reduced variant.',
     },
   },
   {
     id: 'defence-planner',
-    title: 'Step 5: Layered Defence Planner',
+    title: 'Step 5: Layered Defense Planner',
     description:
       'Select controls per layer for a wallet backend, cloud KMS app, or embedded firmware signer and inspect residual risk boundaries.',
     icon: Shield,
@@ -112,7 +112,7 @@ export const AICryptoAttacksModule: FC = () => (
         case 3:
           return <ClaimSorter key={`claim-sorter-${configKey}`} />
         case 4:
-          return <DefencePlanner key={`defence-planner-${configKey}`} />
+          return <DefencePlanner key={`defense-planner-${configKey}`} />
         default:
           return null
       }

@@ -146,7 +146,7 @@ describe('BoardPitchBuilder — cross-tool output chaining', () => {
     expect(screen.getByDisplayValue(/comes from the ROI model/)).toBeInTheDocument()
   })
 
-  it('says the total is modelled when products are selected and the amount comes from the ROI model', () => {
+  it('says the total is modeled when products are selected and the amount comes from the ROI model', () => {
     const original = baseMockData.myProducts
     baseMockData.myProducts = [{ productName: 'Example HSM' } as never]
     try {

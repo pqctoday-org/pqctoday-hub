@@ -69,22 +69,21 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     license: 'MIT',
     yearStarted: 2017,
     description:
-      'The reference open-source C library for PQC algorithm experimentation and integration. Provides a unified API across multiple PQC algorithms with both reference and optimized implementations. Powers oqsprovider (OpenSSL), oqs-python, oqs-go, and many other language bindings.',
+      'An open-source C library for PQC algorithm research, prototyping and integration. Provides a unified API across multiple PQC algorithms with both reference and optimized implementations. Powers oqsprovider (OpenSSL), oqs-python, oqs-go, and many other language bindings.',
     algorithmSupport: {
       mlKem: true,
       mlDsa: true,
       slhDsa: true,
       fnDsa: true,
-      lms: false,
+      lms: true,
       hqc: true,
       classicMcEliece: true,
       bike: true,
       frodoKem: true,
-      ntru: false,
+      ntru: true,
     },
     fipsStatus: 'none',
-    fipsDetails:
-      'Not FIPS validated. Designed for research and prototyping. Some downstream consumers (AWS-LC) pursue FIPS independently.',
+    fipsDetails: 'Not FIPS validated. Designed for research and prototyping.',
     platforms: ['Linux', 'macOS', 'Windows', 'FreeBSD', 'WASM (Emscripten)'],
     performanceTier: 'mixed',
     performanceNotes:
@@ -145,7 +144,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     license: 'MIT / Apache-2.0',
     yearStarted: 2019,
     description:
-      'Rust crates wrapping PQClean C implementations. Compile-time algorithm selection via Cargo features. Each algorithm is a separate crate (e.g. pqcrypto-kyber, pqcrypto-dilithium — pre-standardisation crate names for what FIPS 203/204 now call ML-KEM and ML-DSA respectively) for minimal binary size.',
+      'Rust crates wrapping PQClean C implementations. Compile-time algorithm selection via Cargo features. Each algorithm is a separate crate (e.g. pqcrypto-kyber, pqcrypto-dilithium — pre-standardization crate names for what FIPS 203/204 now call ML-KEM and ML-DSA respectively) for minimal binary size.',
     algorithmSupport: {
       mlKem: true,
       mlDsa: true,
@@ -230,7 +229,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     platforms: ['Any JVM (Java)', 'Any CLR (.NET)', 'Android', 'Xamarin'],
     performanceTier: 'reference',
     performanceNotes:
-      'Pure managed code — no AVX2/NEON SIMD optimizations. Performance is adequate for most use cases but 2-5x slower than optimized C implementations for key generation.',
+      'Pure managed code — no AVX2/NEON SIMD optimizations. Performance is adequate for most use cases.',
     bindings: ['Java (native)', 'C# (native)', 'Kotlin', 'Scala', 'F#'],
     dependencies: [],
     keyDifferentiator:
@@ -354,7 +353,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     },
     fipsStatus: 'validated',
     fipsDetails:
-      'FIPS 140-3 Level 1 software module. The AWS-LC 3 certificates #5298 (dynamic, 3 Jun 2026) and #5314 (static, 5 Jun 2026) list ML-KEM KeyGen and Encap/Decap as approved; ML-DSA is not in their approved-algorithm list (CMVP, checked 2026-09-24).',
+      'FIPS 140-3 Level 1 software module. The AWS-LC 4 certificates #5595 (dynamic) and #5596 (static), 19 Nov 2026, module version 4.0.0, list ML-KEM and ML-DSA as approved. The AWS-LC 3 certificates #5298 and #5314 (June 2026) stay active and list ML-KEM only. A certificate covers only the module version it names (CMVP, checked 2026-12-23).',
     platforms: ['Linux', 'macOS', 'Windows', 'ARM64', 'x86-64'],
     performanceTier: 'optimized',
     performanceNotes:
@@ -373,16 +372,16 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
       },
     ],
     keyDifferentiator:
-      'FIPS 140-3 validated library with ML-KEM listed as approved on its AWS-LC 3 certificates (#5298, #5314) — the choice for regulated AWS workloads',
+      'FIPS 140-3 validated library with ML-KEM and ML-DSA listed as approved on its AWS-LC 4 certificates (#5595, #5596) — the choice for regulated AWS workloads',
     strengths: [
-      'FIPS 140-3 validated with ML-KEM in FIPS boundary',
+      'FIPS 140-3 validated with ML-KEM and ML-DSA in the AWS-LC 4 module boundary',
       'Highly optimized for server-scale performance',
       'Amazon corporate backing and long-term maintenance',
       'Rust bindings (aws-lc-rs) enable memory-safe usage',
       'Powers production AWS services at massive scale',
     ],
     limitations: [
-      'Limited PQC algorithm set (ML-KEM, ML-DSA only — no SLH-DSA, FN-DSA)',
+      'No FN-DSA; SLH-DSA was added inside the FIPS module in v5.19.0, and we found no public API for it',
       'Smaller community than OpenSSL',
       'FIPS boundary restricts available algorithms',
       'API compatibility with BoringSSL, not OpenSSL (different from most Linux deployments)',
@@ -404,14 +403,14 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     maintainer: 'Google',
     language: 'C',
     category: 'fork',
-    license: 'ISC / OpenSSL',
+    license: 'Apache-2.0',
     yearStarted: 2014,
     description:
-      "Google's fork of OpenSSL, stripped down for Google's needs. Powers Chrome, Android, and Google Cloud. First major deployment of a NIST PQC candidate in TLS at scale — Chrome shipped draft Kyber-768 in 2023 (before FIPS 203 was finalised); the algorithm is now standardised as ML-KEM.",
+      "Google's fork of OpenSSL, stripped down for Google's needs. Powers Chrome, Android, and Google Cloud. First major deployment of a NIST PQC candidate in TLS at scale — Chrome shipped draft Kyber-768 in 2023 (before FIPS 203 was finalized); the algorithm is now standardized as ML-KEM.",
     algorithmSupport: {
       mlKem: true,
       mlDsa: true,
-      slhDsa: false,
+      slhDsa: true,
       fnDsa: false,
       lms: false,
       hqc: false,
@@ -426,11 +425,11 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     platforms: ['Linux', 'macOS', 'Windows', 'Android', 'iOS', 'Fuchsia'],
     performanceTier: 'optimized',
     performanceNotes:
-      "Extremely optimized for Google's use cases. AVX2/NEON assembly for critical paths. ML-KEM key exchange adds <1ms to Chrome TLS handshake.",
+      "Extremely optimized for Google's use cases. AVX2/NEON assembly for critical paths.",
     bindings: [
       'C (native)',
       'Go (GOEXPERIMENT=boringcrypto builds)',
-      'Rust (ring crate wraps BoringSSL)',
+      'Rust (the ring crate reuses BoringSSL code)',
     ],
     dependencies: [],
     keyDifferentiator:
@@ -472,7 +471,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     algorithmSupport: {
       mlKem: true,
       mlDsa: true,
-      slhDsa: false,
+      slhDsa: true,
       fnDsa: true,
       lms: true,
       hqc: false,
@@ -496,14 +495,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     performanceNotes:
       'Optimized for small footprint (20-100KB). ARM assembly optimizations. Designed for microcontrollers and IoT devices. Performance competitive with OpenSSL on constrained platforms.',
     bindings: ['C (native)', 'Python (wolfssl-py)', 'Java (wolfJSSE)', 'C# (.NET wrapper)', 'Ada'],
-    dependencies: [
-      {
-        target: 'liboqs',
-        relationship: 'uses',
-        description:
-          'Optional liboqs integration for broader PQC algorithm support; the Falcon wrapper no longer needs it as of 5.9.4',
-      },
-    ],
+    dependencies: [],
     keyDifferentiator: 'The embedded/IoT PQC choice — smallest footprint with FIPS validation',
     strengths: [
       'Smallest footprint — runs on microcontrollers (ARM Cortex-M)',
@@ -568,7 +560,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
       'Modern C++20 API — type-safe, RAII-based',
       'Broad algorithm coverage including LMS/XMSS stateful signatures',
       'BSI evaluated for German government use',
-      'Clean build system (cmake/meson) with fine-grained feature selection',
+      'Python-based configure script with fine-grained feature selection',
       'TLS 1.3 implementation with PQC key exchange',
     ],
     limitations: [

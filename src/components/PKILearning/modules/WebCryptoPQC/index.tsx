@@ -19,7 +19,7 @@ const PARTS: WorkshopPart[] = [
     icon: Radar,
     frame: {
       shows:
-        'Which post-quantum algorithm names of the Modern Algorithms draft the browser you are using right now offers through its own Web Cryptography API, and how each answer was obtained.',
+        "Which of the draft's post-quantum algorithms your current browser offers, and how each answer was found.",
       limits:
         'The answer is for this browser, this version and this device only. A browser can also offer an algorithm behind a flag or in a later release, so an absent name today is not a permanent no.',
       withYourTools:

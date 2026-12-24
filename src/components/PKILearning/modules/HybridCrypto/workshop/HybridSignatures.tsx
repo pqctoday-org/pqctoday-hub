@@ -341,11 +341,11 @@ export const HybridSignatures: React.FC = () => {
         stage = 'C_GetSlotList'
         // A free slot of its own: the engine is shared with the page's other HSM
         // tools, which may already hold slot 0 under a different SO PIN, and
-        // re-initialising that token is refused (CKR_PIN_INCORRECT).
+        // re-initializing that token is refused (CKR_PIN_INCORRECT).
         const slot0 = hsm_getFirstFreeSlot(M)
         stage = 'C_InitToken'
         hsm_initToken(M, slot0, 'softhsm', TOKEN_LABEL)
-        // hsm_initToken returns the engine's FIRST initialised slot, which is another
+        // hsm_initToken returns the engine's FIRST initialized slot, which is another
         // tool's token when one already exists. Use the slot holding this tool's label.
         stage = 'C_GetTokenInfo'
         const slot =
@@ -805,11 +805,10 @@ export const HybridSignatures: React.FC = () => {
               limited local binding experiment.
             </p>
             <p className="text-xs">
-              Standards: IETF RFC 10073 (a labelled concatenation, not the bare form shown here);
-              RFC 9955, Hybrid Signature Spectrums (the concatenation, nesting and fused
-              categories); ePrint 2025/2059 (Silithium). Profile distinction: RFC 10073 specifies
-              Composite ML-DSA for X.509 PKI, whereas RFC 10082 specifies Composite ML-DSA for CMS /
-              S/MIME.
+              Standards: IETF RFC 10073 (a labeled concatenation, not the bare form shown here); RFC
+              9955, Hybrid Signature Spectrums (the concatenation, nesting and fused categories);
+              ePrint 2025/2059 (Silithium). Profile distinction: RFC 10073 specifies Composite
+              ML-DSA for X.509 PKI, whereas RFC 10082 specifies Composite ML-DSA for CMS / S/MIME.
             </p>
           </div>
         </Expander>

@@ -119,12 +119,12 @@ const CloudKeyExchange: React.FC = () => (
     </p>
     <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
       <p className="text-sm text-foreground">
-        <strong>Headline, November 2026.</strong> The AWS and Azure pages cited here describe
+        <strong>Headline, December 2026.</strong> The AWS and Azure pages cited here describe
         RSA-based key import only (AWS adds an SM2 wrapping key in the China Regions): for AWS KMS
         and Azure Key Vault there is no quantum-safe import path in these pages, and they describe
-        no preview of one. Google Cloud KMS documents a quantum-safe import built on HPKE, in
-        Preview, for software-protected keys. A quantum-safe transport protects the API call that
-        carries a wrapped key; it does not change how the key is wrapped.
+        no preview of one. Google Cloud KMS offers a quantum-safe import built on HPKE, generally
+        available since 17 December 2026, for software-protected keys. A quantum-safe transport
+        protects the API call that carries a wrapped key; it does not change how the key is wrapped.
       </p>
     </div>
 
@@ -176,9 +176,9 @@ const CloudKeyExchange: React.FC = () => (
         own key import and export methods; they are not covered here. AWS KMS supports hybrid
         post-quantum TLS that combines ECDH with ML-KEM on its service endpoints. AWS lists hybrid
         post-quantum key exchange as launched on FIPS and non-FIPS endpoints for AWS KMS, AWS
-        Payment Cryptography and the AWS CloudHSM control plane. AWS pages differ on the edges, so
-        check the endpoint and Region you use: the AWS KMS hybrid post-quantum TLS page says all
-        endpoints including FIPS 140-3 validated endpoints in the Regions where AWS KMS is
+        Payment Cryptography and the AWS CloudHSM control plane. AWS pages differ on the China
+        Regions, so check the endpoint and Region you use: the AWS KMS hybrid post-quantum TLS page
+        says all endpoints including FIPS 140-3 validated endpoints in the Regions where AWS KMS is
         available, the AWS PQ readiness page lists FIPS and non-FIPS endpoints in commercial and US
         GovCloud Regions as launched, and the{' '}
         <a
@@ -189,8 +189,7 @@ const CloudKeyExchange: React.FC = () => (
         >
           Infrastructure security in AWS KMS
         </a>{' '}
-        page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions
-        and does not support it on AWS GovCloud (US) FIPS endpoints.
+        page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions.
       </p>
       <p className="text-sm text-muted-foreground">
         AWS&apos;s post-quantum keys page notes that AWS KMS is closely tracking the IETF
@@ -203,15 +202,15 @@ const CloudKeyExchange: React.FC = () => (
       <h4 className="type-block-title">Google Cloud KMS</h4>
       <p className="text-sm text-muted-foreground">
         Google Cloud KMS key import wraps key material for transfer using RSA-based import methods.
-        The quantum-safe HPKE methods are a separate set of import methods in Preview. The RSA
-        methods use RSAES-OAEP with SHA-1 plus AES-KWP, or with SHA-256 with or without AES-KWP,
-        under a 3072-bit or 4096-bit import-job key.
+        The quantum-safe HPKE methods are a separate set of import methods. The RSA methods use
+        RSAES-OAEP with SHA-1 plus AES-KWP, or with SHA-256 with or without AES-KWP, under a
+        3072-bit or 4096-bit import-job key.
       </p>
       <p className="text-sm text-muted-foreground">
-        Google Cloud KMS quantum-safe key import, in Preview, wraps imported key material with HPKE
-        using X-Wing, ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM. The Cloud KMS
-        release notes date the Preview to 6 August 2026. It is supported for software-backed keys
-        (SOFTWARE protection level) only.
+        Google Cloud KMS quantum-safe key import wraps imported key material with HPKE using X-Wing,
+        ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM. It started as a Preview on 6
+        August 2026, and Google announced general availability on 17 December 2026. It is supported
+        for software-backed keys (SOFTWARE protection level) only, ML-KEM and ML-DSA keys included.
       </p>
       <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
         <li>
@@ -255,8 +254,8 @@ const CloudKeyExchange: React.FC = () => (
       <li>
         <strong>Transport is not the wrap.</strong> Hybrid post-quantum TLS to a KMS endpoint
         protects the request. Whether a key moved between two HSMs is quantum-safe depends on the
-        key-wrapping step, which is RSA for AWS KMS and Azure and HPKE for Google&apos;s Preview
-        import.
+        key-wrapping step, which is RSA for AWS KMS and Azure and HPKE for Google&apos;s
+        quantum-safe import.
       </li>
       <li>
         <strong>A plain ML-KEM exchange hands the secret to the application.</strong> The
@@ -267,7 +266,7 @@ const CloudKeyExchange: React.FC = () => (
         <strong>HPKE is the pattern.</strong> Google&apos;s import shows what a post-quantum import
         looks like: the sender runs HPKE Seal to the service&apos;s public key, and the service
         opens it inside its boundary. The Workshop step shows the same flow as a candidate design
-        for AWS and Azure, labelled as not offered by those providers.
+        for AWS and Azure, labeled as not offered by those providers.
       </li>
     </ul>
   </div>
@@ -292,12 +291,12 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
         <p>
           Post-quantum cryptography fundamentally changes how organizations manage keys.{' '}
           <strong>
-            <InlineTooltip term="NIST SP 800-227">NIST SP 800-227</InlineTooltip>
+            <InlineTooltip term="FIPS 203">FIPS 203</InlineTooltip>
           </strong>{' '}
-          establishes that <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> is a{' '}
-          <strong>Key Encapsulation Mechanism only</strong> &mdash; it cannot sign. Similarly,{' '}
-          <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> is for signatures only &mdash; it
-          cannot encapsulate. This strict algorithm separation replaces the dual-use nature of{' '}
+          defines <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> as a{' '}
+          <strong>Key Encapsulation Mechanism only</strong> &mdash; it cannot sign. FIPS 204 defines{' '}
+          <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> for signatures only &mdash; it cannot
+          encapsulate. This strict algorithm separation replaces the dual-use nature of{' '}
           <InlineTooltip term="RSA">RSA</InlineTooltip>, which could both encrypt and sign.
         </p>
 
@@ -445,6 +444,13 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           .
         </p>
 
+        <p>
+          The key wrap is urgent because of &quot;harvest now, decrypt later&quot;: someone can copy
+          encrypted data and its wrapped data key today, then break the RSA or ECDH wrap once a
+          cryptographically relevant quantum computer (CRQC) exists. Re-wrapping the key later does
+          not protect a copy already taken.
+        </p>
+
         <div className="space-y-3">
           {ENVELOPE_ENCRYPTION_STEPS.map((step) => (
             <div key={step.id} className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -514,8 +520,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           <strong>
             <InlineTooltip term="NIST SP 800-227">SP 800-227</InlineTooltip>
           </strong>{' '}
-          recommends hybrid combiners that derive a single key from both a classical and PQC shared
-          secret:{' '}
+          describes approved ways to combine a classical and a PQC shared secret into a single key:{' '}
           <code className="text-xs bg-muted px-1.5 py-0.5 rounded border border-border">
             KDF(classical_shared || pqc_shared)
           </code>
@@ -786,7 +791,8 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           Multi-cloud PQC key management requires a unified architecture that abstracts
           provider-specific APIs while maintaining centralized policy control.{' '}
           <InlineTooltip term="KMIP">KMIP</InlineTooltip> (Key Management Interoperability Protocol)
-          provides a vendor-neutral interface for cross-provider key operations.
+          provides a vendor-neutral interface for key operations between KMIP-capable servers. AWS
+          KMS, Google Cloud KMS and Azure Key Vault need their own APIs or an adapter.
         </p>
 
         {/* Architecture diagram */}
@@ -841,13 +847,13 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             <p className="text-xs text-muted-foreground">
               KMIP 3.0 (Committee Specification Draft 02, 7 May 2026) adds the FIPS 203, 204 and 205
               algorithms (ML-KEM, ML-DSA, SLH-DSA) and includes Encapsulate and Decapsulate
-              operations; KMIP 2.1 is the OASIS Standard. Use KMIP as the abstraction layer for
-              cross-provider key operations: Create Key Pair, Get (with a wrapping specification),
-              Re-key Key Pair, Revoke and Destroy. KMIP has no Wrap, Unwrap or Rotate operation.
-              Re-key replaces a symmetric key; Re-key Key Pair replaces a key pair, which is what an
-              ML-KEM or ML-DSA key needs. A key moves Pre-Active, Active, Deactivated, Destroyed
-              (Compromised is a further state), and Destroy applies only to Pre-Active or
-              Deactivated objects, so an Active key is first deactivated with Revoke.
+              operations; KMIP 2.1 is the OASIS Standard. Use KMIP as the abstraction layer for key
+              operations across KMIP-capable servers: Create Key Pair, Get (with a wrapping
+              specification), Re-key Key Pair, Revoke and Destroy. KMIP has no Wrap, Unwrap or
+              Rotate operation. Re-key replaces a symmetric key; Re-key Key Pair replaces a key
+              pair, which is what an ML-KEM or ML-DSA key needs. A key moves Pre-Active, Active,
+              Deactivated, Destroyed (Compromised is a further state), and Destroy applies only to
+              Pre-Active or Deactivated objects, so an Active key is first deactivated with Revoke.
             </p>
             <div
               className="mt-2 flex flex-wrap items-center gap-1 type-small"

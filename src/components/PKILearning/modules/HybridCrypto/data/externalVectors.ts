@@ -239,7 +239,7 @@ export interface ExternalVectorGap {
  * profiles from that set and never gone back for the rest. So "no external
  * vector exists" was never true - "we never looked" was.
  *
- * The lesson generalises: before concluding a gap is unavoidable, re-check the
+ * The lesson generalizes: before concluding a gap is unavoidable, re-check the
  * vector set this file already cites. Vectors remain available and unextracted
  * for .38, .42, .43, .44, .47, .50, .51, .52, .53 and .54 - notably .42
  * (RSA3072-PKCS15-SHA512), the PKCS#1 v1.5 sibling of the .41 hash trap.

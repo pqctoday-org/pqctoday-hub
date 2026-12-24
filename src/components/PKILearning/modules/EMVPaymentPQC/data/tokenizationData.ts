@@ -520,7 +520,7 @@ export const MOBILE_WALLETS: MobileWallet[] = [
     tokenProtocol: 'Cloud-based HCE + hardware SE hybrid',
     biometricAuth: ['Fingerprint', 'Face Unlock', 'Device PIN'],
     cryptoCapabilities: [
-      'ECDSA P-256 (device attestation via SafetyNet/Play Integrity)',
+      'ECDSA P-256 (device attestation via Play Integrity)',
       'AES-256 (cloud credential encryption)',
       'AES-256 (per-transaction cryptogram)',
       'RSA-2048 (key transport for cloud credentials)',

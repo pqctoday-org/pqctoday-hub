@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:b16b58d9-138d-4606-b06d-af787fc58ad1",
+  "serialNumber": "urn:uuid:5ab08321-f8ee-42e7-8a40-ed985fd4628f",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-22T00:00:00.000Z",
+    "timestamp": "2026-12-24T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",
@@ -898,9 +898,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "095703b4af80d113",
+      "bom-ref": "ec07e8719e975b11",
       "name": "RustCrypto ml-kem",
-      "version": "0.3.2",
+      "version": "0.3.8",
       "purl": "pkg:github/RustCrypto/KEMs",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
@@ -909,7 +909,7 @@
           "primitive": "kem"
         }
       },
-      "description": "Implements ML-KEM (formerly Kyber), a post-quantum secure key encapsulation mechanism standardized by NIST in FIPS 203. Supports three security levels: MlKem512, MlKem768, MlKem1024. Pure Rust implementation, version 0.3.2. Never independently audited.",
+      "description": "Implements ML-KEM (formerly Kyber), a post-quantum secure key encapsulation mechanism standardized by NIST in FIPS 203. Supports three security levels: MlKem512, MlKem768, MlKem1024. Pure Rust implementation, version 0.3.8. Never independently audited.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -1008,9 +1008,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "a9b6a8efe446cd57",
+      "bom-ref": "a248f9a1d38e8bc9",
       "name": "RustCrypto slh-dsa",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "purl": "pkg:cargo/slh-dsa",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
@@ -3261,9 +3261,13 @@
       "version": "12.1 Orion",
       "cpe": "cpe:2.3:o:paloaltonetworks:pan-os:5.1.10:*:*:*:*:*:*:*",
       "cryptoProperties": {
-        "assetType": "related-crypto-material"
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA, SLH-DSA",
+          "primitive": "signature"
+        }
       },
-      "description": "Supports Post-Quantum Cryptography via PAN-OS 12.1 Orion. Features include a Quantum Readiness Dashboard for visibility, industry-first cipher translation to upgrade applications, and Quantum-Optimized Hardware (5th-gen NGFW models). Implements RFC 8784 (PPKs), RFC 9242, and RFC 9370 (Hybrid Keys) for IKEv2 VPNs. Supports integration with Quantum Key Distribution (QKD) per ETSI-014.",
+      "description": "Supports Post-Quantum Cryptography via PAN-OS 12.1 Orion. Features include a Quantum Readiness Dashboard for visibility, industry-first cipher translation to upgrade applications, and Quantum-Optimized Hardware (5th-gen NGFW models). Implements RFC 8784 (PPKs), RFC 9242, and RFC 9370 (Hybrid Keys) for IKEv2 VPNs. PAN-OS 12.1 can generate certificates with ML-DSA and SLH-DSA signatures. Supports integration with Quantum Key Distribution (QKD) per ETSI-014.",
       "externalReferences": [
         {
           "type": "website",
@@ -3990,7 +3994,7 @@
           "primitive": "other"
         }
       },
-      "description": "Cloud KMS with HSM-backed keys using FIPS 140-2 Level 3 hardware. PQC key types (ML-KEM, ML-DSA, SLH-DSA, X-Wing) are offered through Cloud KMS; no saved Google page states them at the HSM protection level.",
+      "description": "Cloud KMS with HSM-backed keys in clusters of FIPS 140-3 Level 3 or FIPS 140-2 Level 3 certified HSMs. PQC key types (ML-KEM, ML-DSA, SLH-DSA, X-Wing) are offered through Cloud KMS; no saved Google page states them at the HSM protection level.",
       "externalReferences": [
         {
           "type": "website",
@@ -4012,7 +4016,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "No CMVP certificate naming Cloud HSM is linked. CMVP #5272 'Google HSM' (Google LLC, FIPS 140-3 Level 3, Active) is an embedded single-chip module whose record does not name Cloud HSM, and it lists no PQC algorithms. The vendor's Cloud HSM pages state that keys are held in FIPS 140-2 Level 3 validated HSMs; the Marvell certificate #4700 formerly cited is a third-party embedded HSM and does not certify the service."
+          "value": "No CMVP certificate naming Cloud HSM is linked. CMVP #5272 'Google HSM' (Google LLC, FIPS 140-3 Level 3, Active) is an embedded single-chip module whose record does not name Cloud HSM, and it lists no PQC algorithms. The vendor's Cloud HSM pages state that keys are held in a cluster of FIPS 140-3 Level 3 or FIPS 140-2 Level 3 certified HSMs, citing Marvell certificates #4700 and #4399; those cover third-party embedded HSMs and do not certify the service."
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -5362,9 +5366,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "d1f8cc0ed224bedf",
+      "bom-ref": "6b454ad5912b6e3e",
       "name": "Kong API Gateway",
-      "version": "3.16.0.1",
+      "version": "3.17.0.0",
       "purl": "pkg:github/Kong/kong",
       "cryptoProperties": {
         "assetType": "related-crypto-material"
@@ -5773,6 +5777,56 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "2f075621250126ec",
+      "name": "Auth0 (Okta Customer Identity)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Cloud customer identity and access management (CIAM) platform issuing OAuth 2.0, OIDC, and SAML tokens with classical RSA/ECDSA/HMAC algorithms; does not sign tokens with post-quantum algorithms today. Supported client connections already use hybrid ML-KEM key exchange, and Okta plans post-quantum token signatures by the end of 2027.",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/auth0"
+        },
+        {
+          "type": "website",
+          "url": "https://auth0.com/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "auth0-okta-customer-identity"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Customer Identity & Access Management (CIAM)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "60"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "dcee3141c7c194e0",
       "name": "Intel TDX (Trust Domain Extensions)",
       "version": "Xeon 5th Gen (Emerald Rapids)",
@@ -5945,7 +5999,7 @@
         },
         {
           "name": "pqctoday:fips_validated",
-          "value": "Yes (FIPS 140-2 L1 software / L3 Cloud HSM)"
+          "value": "Yes (FIPS 140-3 L1 software / L3 Cloud HSM)"
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -6770,9 +6824,14 @@
       "bom-ref": "676c39244b2c8178",
       "name": "Imperva WAF",
       "cryptoProperties": {
-        "assetType": "related-crypto-material"
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
       },
-      "description": "Imperva Cloud WAF supports quantum-resistant ciphers in hybrid mode for visitor-to-service TLS connectivity. Made available as opt-in in Q3 2025 and enabled by default in Q4 2025. Requires only a configuration change with no origin-server upgrade. Specific hybrid named groups (e.g. X25519MLKEM768) not explicitly enumerated in the public material reviewed.",
+      "description": "Imperva Cloud WAF supports quantum-resistant ciphers in hybrid mode for visitor-to-service TLS connectivity. Made available as opt-in in Q3 2025 and enabled by default in Q4 2025. Requires only a configuration change with no origin-server upgrade. Imperva names X25519 combined with ML-KEM-768 as the hybrid key exchange.",
       "externalReferences": [
         {
           "type": "website",
@@ -7004,9 +7063,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "b5bb4ba9933e8e75",
+      "bom-ref": "939c9c3f739f3d18",
       "name": "Mbed TLS",
-      "version": "4.2.0",
+      "version": "4.3.0",
       "purl": "pkg:github/Mbed-TLS/mbedtls",
       "cpe": "cpe:2.3:a:arm:mbed_tls:-:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -9078,7 +9137,7 @@
           "algorithmFamily": "ML-KEM"
         }
       },
-      "description": "Delinea introduced industry-first quantum-safe encryption for Secret Server / Delinea Platform (announced March 2024), leveraging NIST-recommended CRYSTALS-Kyber. The QuantumLock feature (an upgrade of DoubleLock) adds an optional layer in which Kyber-1024 key encapsulation, instead of RSA-2048, protects the private key for a secret; the protected data is still decrypted with a symmetric algorithm such as AES-256, so Kyber-1024 does not replace AES-256 (Kyber/pre-FIPS 203; the Secret Server 11.6.x documentation names CRYSTALS Kyber-1024, not ML-KEM, and NIST ML-KEM compliance is not confirmed)",
+      "description": "Delinea Secret Server has offered QuantumLock, an upgrade of DoubleLock, since March 2024. When its Quantum Safe Encryption option is turned on, ML-KEM-1024 (FIPS 203) instead of RSA-2048 protects the private key for a secret. RSA-2048 is the default. The secret itself is still encrypted with a symmetric algorithm such as AES-256. Older documentation and the user interface call the algorithm Kyber-1024.",
       "externalReferences": [
         {
           "type": "website",
@@ -10319,7 +10378,7 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material"
       },
-      "description": "The cited Traefik release notes include updates to golang.org/x/crypto, but do not document a post-quantum capability.",
+      "description": "Traefik v3.5 added the hybrid post-quantum key exchange X25519MLKEM768 for TLS (pull request 11731). Later 3.x releases keep it.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -15807,7 +15866,7 @@
           "primitive": "other"
         }
       },
-      "description": "Microsoft's Quantum Safe Program now targets full transition of products and services to post-quantum cryptography by 2029 (accelerated from a prior 2033 target; announced 2026-06-30). Note this is Windows/SymCrypt-platform capability, not an Azure-service-specific claim: ML-KEM and ML-DSA are available via CNG and Certificate functions for Windows Insiders and Linux, and TLS 1.3 hybrid key exchange is enabled in SymCrypt-OpenSSL v1.9.0. As an Azure cloud service specifically, Azure Front Door, Microsoft's global edge service, now negotiates TLS 1.3 hybrid ML-KEM key establishment (X25519MLKEM768 and SecP256r1MLKEM768) with clients (6 November 2026); the post says extending it to connections to Azure services is the next phase. Azure Key Vault Premium (public preview) and Managed HSM support quantum-resistant AES-256 symmetric key wrapping (AES-KW/AES-GCM/AES-CBC via oct-HSM keys) per CNSA 2.0 guidance; ML-KEM/ML-DSA asymmetric PQC support is not yet documented for Azure Key Vault as of the live Microsoft Learn documentation (updated 2026-07-30).",
+      "description": "Microsoft's Quantum Safe Program now targets full transition of products and services to post-quantum cryptography by 2029 (accelerated from a prior 2033 target; announced 2026-06-30). Note this is Windows/SymCrypt-platform capability, not an Azure-service-specific claim: ML-KEM and ML-DSA are available via CNG and Certificate functions for Windows Insiders and Linux, and TLS 1.3 hybrid key exchange is enabled in SymCrypt-OpenSSL v1.9.0. As an Azure cloud service specifically, Azure Front Door, Microsoft's global edge service, now negotiates TLS 1.3 hybrid ML-KEM key establishment (X25519MLKEM768 and SecP256r1MLKEM768) with clients (6 November 2026); the post says extending it to connections to Azure services is the next phase. Azure Key Vault Premium and Managed HSM support quantum-resistant AES-256 symmetric key wrapping (AES-KW/AES-GCM/AES-CBC via oct-HSM keys) per CNSA 2.0 guidance; ML-KEM/ML-DSA asymmetric PQC support is not yet documented for Azure Key Vault as of the live Microsoft Learn documentation (updated 2026-07-30).",
       "externalReferences": [
         {
           "type": "website",
@@ -26977,9 +27036,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "30f0dea26ac33b45",
+      "bom-ref": "dd3f9e9d85305bc4",
       "name": "RustCrypto ML-DSA",
-      "version": "0.1.1",
+      "version": "0.1.3",
       "purl": "pkg:github/RustCrypto/signatures",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
@@ -27029,9 +27088,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "5b29f253e359442c",
+      "bom-ref": "cf55c2af4a080400",
       "name": "RustCrypto SLH-DSA",
-      "version": "0.2.0-rc.5",
+      "version": "0.2.0",
       "purl": "pkg:github/RustCrypto/signatures",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
@@ -31282,9 +31341,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "c11ca2a362168e5f",
+      "bom-ref": "a2853b6319edf7a1",
       "name": "CBOMkit",
-      "version": "2.3.0",
+      "version": "2.5.0",
       "manufacturer": {
         "name": "IBM Research"
       },

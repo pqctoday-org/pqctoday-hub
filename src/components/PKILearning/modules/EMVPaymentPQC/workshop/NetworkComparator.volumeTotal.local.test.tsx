@@ -99,7 +99,7 @@ describe('Network comparator volume total', () => {
     view.unmount()
   })
 
-  it('keeps all five networks visible with dated or older-labelled figures', () => {
+  it('keeps all five networks visible with dated or older-labeled figures', () => {
     const view = renderComparator()
     for (const name of [
       'Visa',

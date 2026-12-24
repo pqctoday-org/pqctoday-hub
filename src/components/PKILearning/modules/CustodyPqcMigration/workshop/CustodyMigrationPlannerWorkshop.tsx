@@ -95,7 +95,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
       }
       if (c.id === 'mpc-threshold-pq' && a.phase === 'P1') {
         warnings.push(
-          'No NIST-standardised PQ threshold signature exists as of 20 Nov 2026 — keep threshold ML-DSA replacement in Phase 3 while applying Phase 1 channel/backup protections now.'
+          'No NIST-standardized PQ threshold signature exists as of 20 Nov 2026 — keep threshold ML-DSA replacement in Phase 3 while applying Phase 1 channel/backup protections now.'
         )
       }
     }
@@ -445,14 +445,17 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
               RSA/ECDH recovery envelopes face HNDL exposure today and classical timelocked heir
               keys risk being broken before the timelock expires. Re-wrap backups under hybrid
               KEM-DEM now and plan key rotation inside the timelock window (or via PQ smart-account
-              guardian rotation).
+              guardian rotation). Re-wrapping does not protect an envelope already copied: if that
+              may have happened, make new keys or shares and move the funds.
             </p>
           ) : (
             <p>
               Even when the timelock ({recoveryWindowYears} years) is shorter than your{' '}
               {assumedCrqcYears}-year assumption, encrypted recovery archives stored today remain
               HNDL targets if retained after rotation — re-wrap them under hybrid KEM-DEM and
-              destroy retired classical envelopes once superseded.
+              destroy retired classical envelopes once superseded. Neither step protects an envelope
+              someone has already copied: if that may have happened, make new keys or shares and
+              move the funds.
             </p>
           )}
         </ReadingNote>

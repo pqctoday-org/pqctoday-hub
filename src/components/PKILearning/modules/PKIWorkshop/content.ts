@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'pki-workshop',
   version: '1.1.1',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-21',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 204'),
@@ -68,7 +68,7 @@ export const content: ModuleContent = {
     getStandard('RFC-7638'),
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('draft-ietf-plants-merkle-tree-certs'),
-    getStandard('draft-ietf-lamps-pq-composite-kem-23'),
+    getStandard('draft-ietf-lamps-pq-composite-kem-24'),
     getStandard('draft-bonnell-lamps-chameleon-certs-07'),
     getStandard('NSA CNSA 2.0'),
     getStandard('NSA CNSA 2.0 FAQ'),
@@ -109,8 +109,8 @@ export const content: ModuleContent = {
 
   narratives: {
     rsa2048Size: '1.0 KB',
-    ecdsaP256Size: '648 B',
-    mlDsa65Size: '5.6 KB',
+    ecdsaP256Size: '675 B',
+    mlDsa65Size: '5,795 B',
     ecdsaMinSigSize: '72 B',
     // ML-DSA-44 leaf + intermediate (2 × 1,312 B keys) + 3 × 2,420 B signatures
     // (2 certificate signatures + CertificateVerify), no SCTs or metadata

@@ -17,7 +17,7 @@ export const content: ModuleContent = {
   moduleId: 'network-security-pqc',
   version: '1.0.0',
   lastReviewed: '2026-10-27',
-  lastEdited: '2026-11-25',
+  lastEdited: '2026-12-24',
   // Added 2026-08-22: relatedStandards asserts a date or version for this document,
   // so nothing could check the claim without it (deprecation-timeline claim). The list stays short enough
   // that accuracy_spotcheck.py's four-document stride still opens every entry.
@@ -90,7 +90,7 @@ export const content: ModuleContent = {
 
   narratives: {
     keyConcepts:
-      'PQC impact on TLS inspection and DPI (certificate buffer and parsing limits, hardware offload gaps; sizes only, no handshake time simulated). NGFW cipher policy migration to ML-KEM/ML-DSA hybrid and pure-PQC modes. TLS intercept proxy behavior with PQC certificate chains (ML-DSA-65, hybrid ECDSA+ML-DSA). IDS/IPS signature updates for PQC traffic detection (hybrid KEM handshakes, cert size anomalies, downgrade attacks).',
+      'PQC impact on TLS inspection and DPI (certificate buffer and parsing limits, hardware offload gaps; sizes only, no handshake time simulated). NGFW cipher policy migration to ML-KEM/ML-DSA hybrid and pure-PQC modes. TLS intercept proxy behavior with PQC certificate chains (ML-DSA-65, hybrid ECDSA+ML-DSA). IDS/IPS signature updates for PQC traffic detection (hybrid KEM handshakes, cert size anomalies where traffic is decrypted, downgrade attacks).',
     workshopSummary:
       'NGFW Cipher Analyzer — cipher policy comparison (classical/hybrid/pure PQC), hardware tier impact and cert size metrics. TLS Inspection Lab — pass-through vs full inspection simulation, PQC cert chain sizes, inspection feasibility matrix. IDS Signature Updater — PQC-aware rule categories, false positive rate analysis, detection coverage balancing. Vendor Migration Matrix — interactive filtering by ML-KEM/ML-DSA support, TLS inspection, hardware offload, readiness status. ZTNA PQC Designer — component-by-component migration approach selection, risk score, and dependency review. Network Telemetry Analyzer — visualization of TCP initcwnd limits and multi-flight handshake overhead with larger PQC payloads.',
     relatedStandards:

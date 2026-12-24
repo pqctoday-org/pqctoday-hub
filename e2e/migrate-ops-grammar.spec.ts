@@ -221,7 +221,7 @@ test.describe('Migrate: evidence gaps and vulnerabilities', () => {
     const tiles = page.getByRole('region', { name: /^At a glance/ })
     await expect(tiles).toBeVisible()
     await expect(tiles.getByRole('listitem')).toHaveCount(4)
-    await expect(tiles.getByText('counted from the catalogue')).toBeVisible()
+    await expect(tiles.getByText('counted from the catalog')).toBeVisible()
     await expect(tiles).toContainText('Single-source catalog coverage')
     await expect(tiles).toContainText('FIPS evidence gap')
     expect(await page.locator('main [aria-expanded]').count()).toBeLessThan(10)

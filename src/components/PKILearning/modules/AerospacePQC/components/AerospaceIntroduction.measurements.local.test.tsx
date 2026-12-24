@@ -86,3 +86,14 @@ describe('Aerospace measured verification example', () => {
     ).toBeTruthy()
   })
 })
+
+describe('Aerospace source-bounded statements', () => {
+  it('states the CNSA 2.0 signing rule and drops the unsupported foundry claim', () => {
+    example()
+    const text = document.body.textContent ?? ''
+    expect(text).toMatch(/does not approve SLH-DSA/)
+    expect(text).toMatch(/pre-loaded symmetric keys/)
+    expect(text).not.toMatch(/DMEA/)
+    expect(text).not.toMatch(/novel algorithms/)
+  })
+})

@@ -54,7 +54,7 @@ export const DNSSECExercises: React.FC<DNSSECExercisesProps> = ({
       badge: 'Chain',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'In this simplified illustration, algorithm 18 exists only at the leaf (dnstest.dev’s own zone). Every level above it — the .dev TLD and the DNS root — still delegates classically, so the chain of trust as a whole is not yet post-quantum.',
+        'Of the three levels this simplified illustration shows, only the test zone (valid.mldsa44.dnstest.dev) uses algorithm 18. The other two, the .dev TLD and the DNS root, still use classical keys, so the chain of trust as a whole is not yet post-quantum.',
       productionCheck:
         'Decision & evidence: Verify separately whether your recursive resolvers validate algorithm 18, whether your authoritative DNS provider can sign with it, and whether your registrar and parent TLD accept algorithm-18 DS records.',
       config: { step: 1 },
@@ -67,7 +67,7 @@ export const DNSSECExercises: React.FC<DNSSECExercisesProps> = ({
       badge: 'Roadmap',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        "Cloudflare's own company-wide PQ security target is ~2029 (not a DNSSEC-specific date); ICANN's separate March 2026 proposal for the next root algorithm rollover is classical, with ECDSA key generation in 2027 and RSA key decommissioning in 2030, subject to community feedback. The RSA-to-RSA rollover to KSK-2024 began in October 2026. Verisign's December 2023 comments describe a possible later PQ rollover in the mid-2030s, not an ICANN plan or forecast.",
+        "Cloudflare's own company-wide PQ security target is ~2029 (not a DNSSEC-specific date); ICANN's separate February 2026 proposal for the next root algorithm rollover is classical, with ECDSA key generation in 2027 and RSA key decommissioning in 2030, and ICANN has said it will proceed as proposed. The RSA-to-RSA rollover to KSK-2024 began in October 2026. Verisign's December 2023 comments describe a possible later PQ rollover in the mid-2030s, not an ICANN plan or forecast.",
       productionCheck:
         'Decision & evidence: Plan DNSSEC PQC migration around real ecosystem dependencies (IETF standardization, authoritative signer support, registrar DS publishing, and root/TLD rollovers) rather than treating resolver validation alone as end-to-end PQ DNSSEC.',
       config: { step: 2 },
@@ -86,8 +86,8 @@ export const DNSSECExercises: React.FC<DNSSECExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to see exactly why DNSSEC’s PQC transition is constrained by
           message size, and where the real Cloudflare deployment sits in the bigger migration
-          picture. Each exercise pre-configures the Workshop &mdash; click &quot;Load &amp;
-          Run&quot; to begin.
+          picture. Each exercise pre-configures the Workshop &mdash; click the &quot;Open step&quot;
+          button on a card to begin.
         </p>
       </div>
 

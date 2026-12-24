@@ -37,7 +37,7 @@ it('shows certificate reuse status, distinct environments and the sourced naming
   for (const [certificate, count] of [
     ['E19', 5],
     ['E200', 4],
-    ['E280', 7],
+    ['E280', 10],
   ] as const) {
     const card = within(screen.getByRole('article', { name: `Certificate ${certificate}` }))
     expect(card.getByText('Reuse status: Reuse restricted to vendor')).toBeInTheDocument()
@@ -90,7 +90,7 @@ it('explains IID checks without treating non-rejection as proof', () => {
 it('explains restart rationale, failure, reduced estimates and incomplete runs', () => {
   render(<RestartTestExplanation />)
   expect(
-    screen.getByText(/repeat predictable behaviour whenever it starts again/)
+    screen.getByText(/repeat predictable behavior whenever it starts again/)
   ).toBeInTheDocument()
   expect(screen.getByText(/below half the initial estimate/)).toBeInTheDocument()
   expect(screen.getByText(/Passing can still reduce/)).toBeInTheDocument()

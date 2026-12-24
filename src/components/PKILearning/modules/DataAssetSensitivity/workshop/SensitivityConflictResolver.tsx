@@ -36,7 +36,7 @@ const RULE_LABELS: Record<
   'data-subject-location': {
     label: 'Data Subject Location',
     description:
-      "Where a law's territorial scope turns on where the data subject is (for example GDPR Art. 3(2): offering goods or services to, or monitoring the behaviour of, people in the EU), apply it to that group once its scope facts are met. Location alone is not enough.",
+      "Where a law's territorial scope turns on where the data subject is (for example GDPR Art. 3(2): offering goods or services to, or monitoring the behavior of, people in the EU), apply it to that group once its scope facts are met. Location alone is not enough.",
     color: 'text-primary',
   },
   'asset-type-override': {

@@ -38,7 +38,7 @@ export const CustodyGovernanceExercises: React.FC<ExercisesProps> = ({
       id: 'eu-vs-hk-policy-free-hsm',
       title: '1. Audit a Policy-Free HSM Hot Wallet Across EU (MiCA/DORA) & Hong Kong (SFC)',
       description:
-        'Load Preset A (Single-cluster policy-free HSM + host broker) in W11 with EU (MiCA + DORA) and Hong Kong (SFC) side by side. Inspect which controls report "no mapped control found (reviewer analysis)" and compare binding "shall" rules against SFC "should" expectations.',
+        'Load Preset A (Single-cluster policy-free HSM + host broker) in W11 with EU (MiCA + DORA) and Hong Kong (SFC) side by side. Inspect which controls report "no mapped control found (reviewer analysis)" and compare binding EU "shall" rules with the SFC’s "should" guidelines and the minimum requirements of Circular 25EC44.',
       badge: 'W11 · GRC',
       badgeColor: 'bg-primary/15 text-primary border-primary/40',
       observe:
@@ -75,7 +75,7 @@ export const CustodyGovernanceExercises: React.FC<ExercisesProps> = ({
       badge: 'W11 · Cert-Engineer',
       badgeColor: 'bg-status-success/15 text-status-success border-status-success/40',
       observe:
-        'Even when every control row maps in the preset, W11 issues no compliance verdict — you must still check Rule G1 authority assumptions and assurance-report boundaries. ' +
+        'Even when every control row maps in the preset, W11 issues no compliance verdict — you must still check authority assumptions and assurance-report boundaries. ' +
         analysisText('DA-19.11'),
       config: {
         step: 0,
@@ -96,8 +96,8 @@ export const CustodyGovernanceExercises: React.FC<ExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Scenarios</h2>
         <p className="text-muted-foreground text-sm">
           Work through these three fictional governance and assurance scenarios in Workshop W11
-          (Regulation &amp; Assurance Control Mapper). Click &ldquo;Load &amp; Run&rdquo; to open
-          the matching preset and jurisdiction comparison.
+          (Regulation &amp; Assurance Control Mapper). Click &ldquo;Open step&rdquo; to open the
+          matching preset and jurisdiction comparison.
         </p>
       </div>
 

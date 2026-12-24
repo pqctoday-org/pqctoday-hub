@@ -95,7 +95,8 @@ export const VaultPQCSimulator: React.FC = () => {
   const maxKey = Math.max(sizes.classicalKey, sizes.pqcKey)
   const maxCt = Math.max(sizes.classicalCt, sizes.pqcCt)
 
-  const upgradedAlgo = scenario.pqcMechanism !== scenario.classicalMechanism
+  const upgradedAlgo =
+    scenario.id !== 'mac' && scenario.pqcMechanism !== scenario.classicalMechanism
   const sizeIncrease =
     sizes.pqcCt > sizes.classicalCt
       ? `${(sizes.pqcCt / sizes.classicalCt).toFixed(1)}x larger`
@@ -265,9 +266,10 @@ export const VaultPQCSimulator: React.FC = () => {
                   {scenario.id === 'sign-verify' ? (
                     <>
                       <strong className="text-foreground">New signing key</strong>: Create a fresh
-                      named key with <code>type={OPENBAO_SIGNING_CONTRACT.keyType}</code>. Rotation
-                      adds a version to that key ring; it does not change an existing key's
-                      algorithm.
+                      named key with <code>type={OPENBAO_SIGNING_CONTRACT.keyType}</code>. In
+                      OpenBao {OPENBAO_SIGNING_CONTRACT.version}, rotation adds a version to that
+                      key ring and does not change the key&apos;s algorithm. Vault Enterprise 2.2.0
+                      and later can change the algorithm when it creates a new key version.
                     </>
                   ) : (
                     <>

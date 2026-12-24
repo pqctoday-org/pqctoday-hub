@@ -18,7 +18,7 @@ function overviewText(): string {
 }
 
 describe('DigitalID overview: privacy statements', () => {
-  it('does not say the wallet enforces GDPR minimisation or guarantees unlinkability', () => {
+  it('does not say the wallet enforces GDPR minimization or guarantees unlinkability', () => {
     const text = overviewText()
     expect(text).not.toMatch(/enforces strong privacy guarantees/i)
     expect(text).not.toMatch(/GDPR Art\. 5\(1\)\(c\) compliance\. The wallet enforces/i)
@@ -67,5 +67,15 @@ describe('DigitalID overview: PQC roadmap', () => {
     expect(text).not.toMatch(/Dec 2026: National PQC transition roadmaps due/)
     expect(text).not.toMatch(/2035: Full transition to PQC/)
     expect(text).toMatch(/does not mention the EUDI Wallet by name/)
+  })
+})
+
+describe('DigitalID overview: trust lists and private-sector acceptance', () => {
+  it('places PID Provider trust anchors in a LoTE and scopes private acceptance', () => {
+    const text = overviewText()
+    expect(text).toMatch(/Lists of Trusted Entities \(LoTE\)/)
+    expect(text).not.toMatch(/Bridge/)
+    expect(text).toMatch(/micro and small enterprises excepted/)
+    expect(text).toMatch(/hybrid signature scheme/)
   })
 })

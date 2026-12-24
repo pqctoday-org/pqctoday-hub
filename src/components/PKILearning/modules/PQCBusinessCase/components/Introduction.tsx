@@ -269,7 +269,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
               <ul className="text-xs text-muted-foreground space-y-1 flex-grow">
                 <li>&bull; Reduced operational complexity (crypto agility)</li>
                 <li>&bull; Market differentiation and trust signaling</li>
-                <li>&bull; Insurance premium reductions</li>
+                <li>&bull; Possible insurance premium reductions</li>
                 <li>&bull; Vendor and partner ecosystem alignment</li>
               </ul>
             </div>
@@ -300,15 +300,15 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Cryptographic engineering labor',
-                d: 'Usually the largest category — PQC talent is scarce and commands premium rates.',
+                d: 'PQC talent is scarce and commands premium rates.',
               },
               {
                 t: 'Vendor PQC licensing & upgrades',
-                d: 'Often a step change rather than a line item: price HSM firmware upgrades and any PQC feature licences with your own vendor, per module, before assuming a number.',
+                d: 'Often a step change rather than a line item: price HSM firmware upgrades and any PQC feature licenses with your own vendor, per module, before assuming a number.',
               },
               {
                 t: 'HSM & hardware refresh',
-                d: 'Older HSMs may not support PQC key types; 6–12 month procurement lead times.',
+                d: 'Older HSMs may not support PQC key types; ask your vendor for current lead times.',
               },
               {
                 t: 'PKI modernization',
@@ -344,9 +344,9 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 Combine independently justified investments — PKI automation for short certificate
                 lifetimes, FIPS 140-3 upgrades for the FIPS 140-2 sunset, HSM refresh for
                 end-of-life hardware, library upgrades for CVEs — into a single &ldquo;cryptographic
-                infrastructure modernization&rdquo; program. In this module&apos;s reading,
-                positioning PQC as the organizing wrapper for overdue security modernization avoids
-                a big-bang budget spike and aligns spend to already-funded refresh cycles.
+                infrastructure modernization&rdquo; program. Presenting PQC as part of overdue
+                security modernization can spread the cost over refresh cycles that are already
+                funded, instead of asking for one large budget.
               </p>
             </div>
           </div>
@@ -357,10 +357,11 @@ const Step1WhyConceptsCosts: React.FC = () => (
             </div>
             <ul className="type-small text-muted-foreground space-y-1">
               <li>
-                &bull; The major PQC migration cost figure published by an accountable body is the
-                U.S. federal civilian estimate: <strong>$7.1B for 2025–2035</strong> (OMB, Report to
-                Congress). It was built bottom-up from agency cryptographic inventories — which is
-                why it is quotable and most vendor figures are not.
+                &bull; The main government-published PQC migration cost figure is the U.S. federal
+                civilian estimate: <strong>about $7.1B for 2025–2035</strong> in 2024 dollars, a
+                rough estimate for prioritized systems (OMB, Report to Congress). It was built
+                bottom-up from agency cryptographic inventories — which is why it is quotable and
+                most vendor figures are not.
               </li>
               <li>
                 &bull; Beware round numbers with no owner. Per-organization PQC program costs
@@ -371,8 +372,9 @@ const Step1WhyConceptsCosts: React.FC = () => (
               <li>
                 &bull; Derive your own instead: count the assets you actually have (certificates,
                 HSMs, applications, third-party integrations), price one representative unit of each
-                with your own vendors, and multiply. The Cost Model Explorer in Step 1 does this
-                across six model families so you can see the spread rather than a single number.
+                with your own vendors, and multiply. The Cost Model Explorer in Step 1 does not
+                count your assets; it compares several costing methods on one scenario, so you can
+                see the spread rather than a single number.
               </li>
             </ul>
             <p className="type-small text-muted-foreground mt-2">
@@ -400,7 +402,8 @@ const Step1WhyConceptsCosts: React.FC = () => (
             scope and assumptions. Estimate the same scoped program in <em>more than one way</em>,
             then examine which inputs and assumptions the methods share. Agreement between
             correlated methods is not independent validation; divergence is a prompt to investigate.
-            The Cost Model Explorer (Step 1) compares six model families on one scenario:
+            The Cost Model Explorer (Step 1) compares five costing methods on one scenario, next to
+            a cost-of-inaction reference line:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {[
@@ -410,14 +413,14 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Bottom-up activity-based',
-                d: 'Sum costs per phase and per asset class. The U.S. federal estimate — $7.1B for 2025–2035 — was built this way, aggregating agency-level cryptographic inventories (OMB).',
+                d: 'Sum costs per phase and per asset class. The U.S. federal civilian estimate — about $7.1B for 2025–2035, a rough figure for prioritized systems — was built this way, aggregating agency-level cryptographic inventories (OMB).',
               },
               {
                 t: 'Probabilistic (Monte Carlo)',
                 d: 'Choose distributions for uncertain cost drivers and simulate a range of outcomes. P10, P50 and P90 are percentiles of those simulated outcomes, conditional on the chosen model and assumptions. They do not establish the probability of the actual cost falling within the range. Test how the results change when assumptions change.',
               },
               {
-                t: 'Judgemental / scenario',
+                t: 'Judgmental / scenario',
                 d: 'Expert-elicited optimistic / expected / conservative columns. Cheap, honest about uncertainty, and legible to a board.',
               },
               {
@@ -425,8 +428,8 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 d: 'Calibrate against prior cryptographic transitions — SHA-1→SHA-2, TLS 1.3, Y2K — adjusting for PQC’s larger keys and longer-lived assets.',
               },
               {
-                t: 'Risk / cost-of-inaction (ALE)',
-                d: 'The benefit side: annualized loss expectancy (impact × likelihood) plus harvest-now-decrypt-later exposure scored by data longevity, sensitivity, and current crypto strength.',
+                t: 'Risk / expected breach loss (ALE)',
+                d: 'The risk side: annualized loss expectancy (impact × likelihood) plus harvest-now-decrypt-later exposure scored by data longevity, sensitivity, and current crypto strength.',
               },
             ].map((c, i) => (
               <div key={i} className="space-y-1.5">
@@ -467,14 +470,14 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 quantum dates too.
               </li>
               <li>
-                &bull; <strong>Mosca&apos;s inequality (X + Y &gt; Z):</strong> if migration time
-                (X) plus data secrecy shelf-life (Y) exceeds time-to-quantum (Z), you are already
+                &bull; <strong>Mosca&apos;s inequality (X + Y &gt; Z):</strong> if data secrecy
+                shelf-life (X) plus migration time (Y) exceeds time-to-quantum (Z), you are already
                 late — the arithmetic, not a Q-Day prediction, is what justifies starting now.
               </li>
               <li>
-                &bull; The hardest cost driver is legacy systems with cryptography hardwired in
-                hardware or firmware — the OMB report attributes a significant share of the federal
-                total to replacing exactly those.
+                &bull; A major cost driver is legacy systems with cryptography hardwired in hardware
+                or firmware — the OMB report attributes a significant share of the federal total to
+                replacing exactly those.
               </li>
             </ul>
           </div>
@@ -500,7 +503,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             {[
               {
                 t: 'Immediate classical-security value',
-                d: 'A quantum-focused inventory surfaces deprecated TLS, weak keys, expired certs, and CVE-laden libraries you can fix now — making the discovery spend self-funding on classical grounds alone.',
+                d: 'A quantum-focused inventory surfaces deprecated TLS, weak keys, expired certs, and CVE-laden libraries you can fix now — which may justify the discovery spend on classical grounds alone.',
               },
               {
                 t: 'Regulatory trust & approval acceleration',
@@ -508,7 +511,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Competitive differentiation & market access',
-                d: 'Quantum readiness is increasingly a procurement criterion; demonstrable PQC infrastructure wins bids that laggards cannot answer.',
+                d: 'Quantum readiness may become a procurement criterion; demonstrable PQC infrastructure may help win bids that require it.',
               },
               {
                 t: 'Talent attraction & retention',
@@ -551,7 +554,7 @@ const Step2WorkshopAndResources: React.FC<{ onNavigateToWorkshop: () => void }> 
             {
               n: 1,
               t: 'Cost Model Explorer',
-              d: 'See how the six costing models diverge on one scenario — build the instinct not to trust any single number.',
+              d: 'See how five costing models diverge on one scenario — build the instinct not to trust any single number.',
             },
             {
               n: 2,

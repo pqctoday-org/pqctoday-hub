@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'aerospace-pqc',
   whyThisMatters:
-    "A satellite or airframe fielded today will still be flying in the 2050s — its crypto has to survive a threat model that doesn't exist yet, under rad-hardening and export-control constraints no other industry faces.",
+    "An airframe fielded today can still be flying in the 2050s — its crypto has to survive a threat model that doesn't exist yet, under rad-hardening and export-control constraints no other industry faces.",
   learnSections: [
     { id: 'quantum-threat', label: 'Aerospace Quantum Threat' },
     { id: 'protocol-limits', label: 'PQC vs Aviation Protocols' },

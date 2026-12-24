@@ -623,7 +623,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
     return md
   }, [ganttRows, milestones, gapAnalysis, scenarioAsOfYear])
 
-  // Structured CSV (all three tables, section-labelled) built from the live data
+  // Structured CSV (all three tables, section-labeled) built from the live data
   // so `.csv` opens as real spreadsheet rows, not pipe text. Audit C5.
   const exportCsv = useMemo(() => {
     const sections: (string | number)[][] = [

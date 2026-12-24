@@ -2,14 +2,13 @@
 /**
  * The nine NIST PQC Additional Signatures Round 2 → Round 3 candidates.
  *
- * Sizes shown are NIST Category 1 representative parameter sets where a
- * stable specification exists; versioned examples are identified in caveats.
- * FAEST uses its v3.0 FAEST-128f example; other entries retain their existing
- * reference parameters.
+ * Sizes are one NIST Category 1 parameter set per scheme, from the Round 3
+ * specifications (August 2026). HAWK, withdrawn, keeps its Round 2 HAWK-512
+ * sizes.
  */
 import type { FamilyId } from './families'
 
-export type CandidateStatus = 'advancing' | 'reparameterised' | 'shrunk' | 'stable' | 'withdrawn'
+export type CandidateStatus = 'advancing' | 'reparameterized' | 'shrunk' | 'stable' | 'withdrawn'
 
 export interface Candidate {
   /** Stable URL-safe ID */
@@ -47,7 +46,7 @@ export const CANDIDATES: Candidate[] = [
     signatureBytes: 5170,
     hardness: 'AES (symmetric)',
     whyAdvanced:
-      'Security reduces to AES — the most studied symmetric cipher in existence. Most conservative MPCitH foundation.',
+      'Security rests mainly on AES, the most studied symmetric cipher in existence. Most conservative MPCitH foundation.',
     status: 'stable',
     caveats:
       'Size example: FAEST v3.0 FAEST-128f, with a 32 B public key, a 32 B serialized private key (16 B x plus 16 B k), and a 5,170 B signature. Other parameter sets trade signature size against speed; these are versioned values, not universal family bounds.',
@@ -57,15 +56,15 @@ export const CANDIDATES: Candidate[] = [
     id: 'mqom',
     name: 'MQOM',
     family: 'mpcith',
-    publicKeyBytes: 80,
-    privateKeyBytes: 128,
-    signatureBytes: 3540,
+    publicKeyBytes: 64,
+    privateKeyBytes: 96,
+    signatureBytes: 2932,
     hardness: 'Random multivariate quadratic (MQ)',
     whyAdvanced:
-      'Best combined pk+sig sizes across all three NIST levels among MPCitH candidates; competitive signing/verification speeds. MQOM v2 (Round 2) halved signature size vs v1 — Category I now 2.8–4.2 KB across variants.',
+      'Best combined pk+sig sizes across all three NIST levels among MPCitH candidates; competitive signing and verification speeds. In MQOM v3.0 (Round 3), Category I signatures are about 2.5 to 3.3 KB across variants.',
     status: 'stable',
     caveats:
-      'NIST explicitly flagged that ROM and QROM security proofs need further maturation. Multiple parameter sets (gf2/gf256 × short/fast); sizes shown are for MQOM2-L1-gf256-short-3r (recommended).',
+      'NIST explicitly flagged that ROM and QROM security proofs need further maturation. MQOM v3.0 has fast and short variants over GF(16) and a shorter variant over GF(2); sizes shown are for MQOM3-L1-gf16-short.',
     referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
   {
@@ -73,14 +72,14 @@ export const CANDIDATES: Candidate[] = [
     name: 'SDitH',
     family: 'mpcith',
     publicKeyBytes: 70,
-    privateKeyBytes: 163,
-    signatureBytes: 3705,
+    privateKeyBytes: 147,
+    signatureBytes: 3721,
     hardness: 'Syndrome decoding (random linear codes)',
     whyAdvanced:
-      "Coding-theory hardness is studied since the 1970s — alongside FAEST's AES, the most well-analysed foundation in the MPCitH category. SDitH-2 Round 2 achieves pk+sig combined of 3.7 KB at Cat I.",
+      "Coding-theory hardness is studied since the 1970s — alongside FAEST's AES, the most well-analyzed foundation in the MPCitH category. SDitH v3.0 (Round 3) has a combined pk+sig of about 3.8 KB at Cat I.",
     status: 'stable',
     caveats:
-      'Typically slower than MQOM and FAEST; sizes only become competitive with careful tuning. Sizes shown are for SDitH2-L1-gf2-short (recommended Cat I variant).',
+      'Typically slower than MQOM and FAEST; sizes only become competitive with careful tuning. Sizes shown are for SDitH3-L1-gf2-short (v3.0).',
     referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
 
@@ -94,37 +93,37 @@ export const CANDIDATES: Candidate[] = [
     signatureBytes: 96,
     hardness: 'Unbalanced Oil and Vinegar (MQ + trapdoor)',
     whyAdvanced:
-      'Smallest signatures in the competition at NIST Category 1 (96 B). Construction dates to 1999 — an old, well-studied design. Sizes shown are for uov-Is with the compressed public key (66,576 B) and 32 B compressed secret key; the key-size-optimised uov-Ip has a 43,576 B compressed public key and 128 B signatures.',
-    status: 'reparameterised',
+      'Smallest signatures in the competition at NIST Category 1 (96 B). Construction dates to 1999 — an old, well-studied design. Sizes shown are for uov-Is with the compressed public key (66,576 B) and 32 B compressed secret key; the key-size-optimized uov-Ip has a 46,591 B compressed public key and 135 B signatures (Round 3 specification).',
+    status: 'reparameterized',
     caveats:
-      '2025 Ran wedge attack + Furue–Ikematsu small-field attack pushed 3 of 4 parameter sets (uov-Ip, uov-III, uov-V) below their security targets. Reparameterisation with odd-characteristic fields restores security.',
+      'In Round 2, the 2025 Ran wedge attack cut the security margins of uov-Ip, uov-III and uov-V, and a 2026 small-field attack by Furue and Ikematsu took them below their targets. The August 2026 Round 3 update changed those three sets and kept characteristic 2. uov-Is, shown here, is unchanged.',
     referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
   {
     id: 'mayo',
     name: 'MAYO',
     family: 'multivariate',
-    publicKeyBytes: 1168,
+    publicKeyBytes: 1456,
     privateKeyBytes: 24,
-    signatureBytes: 321,
+    signatureBytes: 464,
     hardness: 'UOV variant — whipping algorithm expands seed to UOV instance',
     whyAdvanced:
-      "Tiny SK (24 B) and small signature (321 B) with manageable PK (~1.1 KB). Solves UOV's public-key-size problem via seed expansion.",
-    status: 'shrunk',
+      "Tiny SK (24 B) and a 464 B signature with manageable PK (~1.5 KB). Solves UOV's public-key-size problem via seed expansion.",
+    status: 'reparameterized',
     caveats:
-      'MAYO-2 lost ~30 bits to the wedge attack at Category 1. Reparameterisation in progress; expected to recover.',
+      'In Round 2 the wedge attack left the MAYO2 set about 30 bits short. The August 2026 Round 3 update changed MAYO1 and MAYO2, kept characteristic 2, and sized MAYO2 against a newer key-recovery attack by Ran and Merz that was not yet published. Sizes shown are for MAYO1.',
     referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
   {
     id: 'qr-uov',
     name: 'QR-UOV',
     family: 'multivariate',
-    publicKeyBytes: 24255,
+    publicKeyBytes: 24256,
     privateKeyBytes: 32,
     signatureBytes: 200,
     hardness: 'Quotient-ring UOV (odd characteristic)',
     whyAdvanced:
-      'Only multivariate candidate immune to the original Ran wedge attack — odd-characteristic field design dodged the structural exploit. Sizes shown are for recommended Cat I set (q=127, v=156, m=54, ℓ=3).',
+      'Only multivariate candidate immune to the original Ran wedge attack — odd-characteristic field design dodged the structural exploit. Sizes shown are for the balanced Cat I set (q=127, v=156, m=54, ℓ=3).',
     status: 'stable',
     caveats:
       'Subsequent extensions of the wedge attack to odd characteristic did not reduce security below existing attack complexities, but the analysis remains ongoing.',
@@ -135,14 +134,14 @@ export const CANDIDATES: Candidate[] = [
     name: 'SNOVA',
     family: 'multivariate',
     publicKeyBytes: 1016,
-    privateKeyBytes: 48,
-    signatureBytes: 248,
+    privateKeyBytes: 96,
+    signatureBytes: 272,
     hardness: 'Simple Noncommutative-ring UOV (block-ring + whipping)',
     whyAdvanced:
-      'Most aggressive size optimisation in the multivariate family. Post-reparameterisation Category 1 PK+sig is smaller than FN-DSA.',
-    status: 'reparameterised',
+      'Most aggressive size optimization in the multivariate family. Its Category 1 combined pk+sig is smaller than that of FN-DSA (Falcon).',
+    status: 'reparameterized',
     caveats:
-      'NIST notes SNOVA has "not reached a stable form" — original parameter sets were hit hardest by the wedge attack, sometimes by a wide margin. Odd-characteristic reparameterisation is the active proposal.',
+      'NIST (May 2026) did not see SNOVA as having reached a stable form: in Round 2 a wedge-attack variant broke most of its parameter sets. The August 2026 Round 3 update reformulated the scheme and added odd-field options; the recommended sets still work over GF(16). Sizes shown are for SNOVA_I_S.',
     referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
 
@@ -151,12 +150,12 @@ export const CANDIDATES: Candidate[] = [
     id: 'sqisign',
     name: 'SQIsign',
     family: 'isogeny',
-    publicKeyBytes: 65,
-    privateKeyBytes: 353,
-    signatureBytes: 148,
+    publicKeyBytes: 83,
+    privateKeyBytes: 270,
+    signatureBytes: 200,
     hardness: 'Supersingular isogeny endomorphism ring problem',
     whyAdvanced:
-      'Smallest combined pk+sig of any PQC signature candidate by a wide margin (148 B sig + 65 B pk at NIST Cat 1, fits in one Ethernet frame).',
+      'Smallest combined pk+sig of any PQC signature candidate by a wide margin (200 B sig + 83 B pk at NIST Cat 1, fits in one Ethernet frame).',
     status: 'stable',
     caveats:
       'Cousin scheme SIKE was broken in 2022 by torsion-point exploit — SQIsign does not expose torsion points but the math remains young. Constant-time signing is an open implementation challenge.',
@@ -169,7 +168,7 @@ export const CANDIDATES: Candidate[] = [
     name: 'HAWK',
     family: 'lattice',
     publicKeyBytes: 1024,
-    privateKeyBytes: 2480,
+    privateKeyBytes: 184,
     signatureBytes: 555,
     hardness: 'Search Module Lattice Isomorphism (smLIP) + One-More-SVP (omSVP)',
     whyAdvanced:

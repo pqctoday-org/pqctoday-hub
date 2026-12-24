@@ -143,7 +143,7 @@ export const createMdoc = async (
 
   // The CBOR that gets signed above uses Maps, which is structurally correct
   // per ISO 18013-5. The RETURNED object, however, is JSON.stringify'd into
-  // the wallet's credential store — and a Map serialises to `{}`, which
+  // the wallet's credential store — and a Map serializes to `{}`, which
   // silently dropped every value digest the moment a credential was saved.
   // Emit a JSON-safe mirror (base64 digests keyed by digestID) so a stored
   // mdoc can still be verified after a round trip.

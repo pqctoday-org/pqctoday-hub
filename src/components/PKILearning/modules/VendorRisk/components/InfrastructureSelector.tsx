@@ -71,14 +71,40 @@ export const InfrastructureSelector: React.FC = () => {
 
   const groupedByLayer = useMemo(() => resolveSelections(myProducts), [myProducts])
 
-  // Count unique layers
-  const layerCount = groupedByLayer.size
-
   // Ordered layers matching LAYERS constant order
   const orderedLayers = useMemo(
     () => LAYERS.filter((l) => groupedByLayer.has(l.id)),
     [groupedByLayer]
   )
+
+  // Products whose catalogue layer is none of the named ones are listed under "Other".
+  const sections = useMemo(() => {
+    const listed = new Set(
+      orderedLayers.flatMap((l) => (groupedByLayer.get(l.id) ?? []).map((i) => i.productId))
+    )
+    const other = [...groupedByLayer.values()]
+      .flat()
+      .filter((item, i, all) => !listed.has(item.productId) && all.indexOf(item) === i)
+    const named = orderedLayers.map((l) => ({
+      id: l.id as string,
+      label: l.label,
+      Icon: l.icon,
+      tone: `${l.borderColor} ${l.iconColor}`,
+      items: groupedByLayer.get(l.id) ?? [],
+    }))
+    return other.length > 0
+      ? [
+          ...named,
+          {
+            id: 'other',
+            label: 'Other',
+            Icon: Package,
+            tone: 'border-border text-primary',
+            items: other,
+          },
+        ]
+      : named
+  }, [groupedByLayer, orderedLayers])
 
   if (myProducts.length === 0) {
     return (
@@ -107,8 +133,8 @@ export const InfrastructureSelector: React.FC = () => {
         <p className="text-sm text-muted-foreground">
           <span className="text-foreground font-semibold">{myProducts.length}</span> product
           {myProducts.length !== 1 ? 's' : ''} selected across{' '}
-          <span className="text-foreground font-semibold">{layerCount}</span> infrastructure layer
-          {layerCount !== 1 ? 's' : ''}
+          <span className="text-foreground font-semibold">{sections.length}</span> group
+          {sections.length !== 1 ? 's' : ''}
         </p>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => navigate('/migrate')}>
@@ -124,18 +150,14 @@ export const InfrastructureSelector: React.FC = () => {
 
       {/* Grouped product list */}
       <div className="space-y-4">
-        {orderedLayers.map((layer) => {
-          const items = groupedByLayer.get(layer.id) ?? []
-          const Icon = layer.icon
+        {sections.map(({ id, label, Icon, tone, items }) => {
           return (
-            <div key={layer.id} className="glass-panel p-4">
+            <div key={id} className="glass-panel p-4">
               <div className="flex items-center gap-3 mb-3">
-                <div
-                  className={`p-2 rounded-lg bg-muted/20 border ${layer.borderColor} ${layer.iconColor}`}
-                >
+                <div className={`p-2 rounded-lg bg-muted/20 border ${tone}`}>
                   <Icon size={18} />
                 </div>
-                <h3 className="type-block-title">{layer.label}</h3>
+                <h3 className="type-block-title">{label}</h3>
                 <span className="text-xs text-muted-foreground">
                   {items.length} product{items.length !== 1 ? 's' : ''}
                 </span>

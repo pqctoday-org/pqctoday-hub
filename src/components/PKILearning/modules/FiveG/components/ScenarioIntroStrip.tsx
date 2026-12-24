@@ -75,8 +75,9 @@ export const ScenarioIntroStrip: React.FC<ScenarioIntroStripProps> = ({
       <div className="flex-1 flex items-start gap-3">
         <Shield size={20} className="text-primary shrink-0 mt-0.5" />
         <p className="text-sm text-foreground/90 leading-snug">
-          An IMSI catcher within radio range sees every packet your phone broadcasts. SUCI conceals
-          your identity so the catcher sees only ephemeral ciphertext — never your real IMSI.
+          An IMSI catcher within radio range sees what your phone sends over the air. With Profile A
+          or B switched on, it sees your network (MCC/MNC) and routing indicator, not your
+          subscriber number.
         </p>
       </div>
 

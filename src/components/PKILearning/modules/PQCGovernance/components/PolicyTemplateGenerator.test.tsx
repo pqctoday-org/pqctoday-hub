@@ -84,4 +84,19 @@ describe('PolicyTemplateGenerator', () => {
       useAssessmentStore.setState({ cryptoAgility: '', dataSensitivity: [] })
     }
   })
+
+  it('calls HQC a selected algorithm whose standard is still in development', () => {
+    render(<PolicyTemplateGenerator />)
+    expect(document.body).toHaveTextContent(
+      'HQC-128 (selected by NIST; standard in development, not yet standardized)'
+    )
+  })
+
+  it('does not offer ML-KEM as a key-wrapping algorithm', () => {
+    render(<PolicyTemplateGenerator />)
+    fireEvent.click(screen.getByRole('button', { name: /Key Management Policy/i }))
+    expect(
+      screen.getByPlaceholderText(/use ML-KEM where the wrapping key has to be established/)
+    ).toBeInTheDocument()
+  })
 })

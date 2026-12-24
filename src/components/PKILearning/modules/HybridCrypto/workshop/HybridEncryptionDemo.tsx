@@ -141,7 +141,7 @@ const STEPS: Step[] = [
       {
         label: 'Verification',
         value: 'Both-ways match',
-        description: 'Alice→Bob secret === Bob→Alice secret — confirms correct DH behaviour',
+        description: 'Alice→Bob secret === Bob→Alice secret — confirms correct DH behavior',
       },
     ],
   },
@@ -149,7 +149,7 @@ const STEPS: Step[] = [
     id: 'mlkem-keygen',
     title: 'Step 4 — ML-KEM-768 Keypair',
     description:
-      "The recipient (Bob) generates an ML-KEM-768 keypair. ML-KEM is a lattice-based Key Encapsulation Mechanism standardised in FIPS 203, resistant to both Grover's algorithm (symmetric) and Shor's algorithm (asymmetric).",
+      "The recipient (Bob) generates an ML-KEM-768 keypair. ML-KEM is a lattice-based Key Encapsulation Mechanism standardized in FIPS 203, resistant to both Grover's algorithm (symmetric) and Shor's algorithm (asymmetric).",
     code: `const { pubHandle, privHandle } = hsm_generateMLKEMKeyPair(\n  module, session, 768\n)`,
     language: 'javascript',
     actionLabel: 'Generate ML-KEM key pair',

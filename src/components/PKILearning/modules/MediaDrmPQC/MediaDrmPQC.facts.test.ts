@@ -4,22 +4,28 @@
  * source fails a test instead of quietly teaching the wrong figure.
  */
 import { describe, it, expect } from 'vitest'
-import { C2PA_ALLOWED, CANDIDATES } from './data/provenanceData'
+import { C2PA_ALLOWED, C2PA_VERSIONS, CANDIDATES } from './data/provenanceData'
 import { RFC_10024 } from './data/streamingData'
 import { LADDER_RUNGS, NIST_TRANSITION, RUNGS_BY_SCHEME } from './data/ladderData'
 import { EDITIONS } from './data/editionData'
 import { ECP_PRACTICES } from './data/ecpData'
 
-describe('C2PA 2.4 allowed list', () => {
-  it('has exactly the seven algorithms the specification lists', () => {
+describe('C2PA 2.5 allowed list', () => {
+  it('has exactly the algorithms the specification lists', () => {
     expect(C2PA_ALLOWED.map((a) => a.id)).toEqual([
       'ES256',
       'ES384',
       'ES512',
+      'ESP256',
+      'ESP384',
+      'ESP512',
       'PS256',
       'PS384',
       'PS512',
       'EdDSA',
+      'ML-DSA-44',
+      'ML-DSA-65',
+      'ML-DSA-87',
     ])
   })
 
@@ -29,11 +35,15 @@ describe('C2PA 2.4 allowed list', () => {
     expect(CANDIDATES.find((c) => c.id === 'ed448')?.onC2paList).toBe(false)
   })
 
-  it('lists no post-quantum algorithm', () => {
-    for (const id of ['ml-dsa-65', 'slh-dsa-128s']) {
-      expect(CANDIDATES.find((c) => c.id === id)?.onC2paList, id).toBe(false)
+  it('allows ML-DSA from version 2.5, and not SLH-DSA', () => {
+    for (const id of ['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87']) {
+      const c = CANDIDATES.find((x) => x.id === id)
+      expect(c?.onC2paList, id).toBe(true)
+      expect(c?.detail, id).toMatch(/not on the 2\.4 list/)
     }
-    expect(C2PA_ALLOWED.some((a) => /ML-DSA|SLH-DSA/.test(a.id))).toBe(false)
+    expect(CANDIDATES.find((c) => c.id === 'slh-dsa-128s')?.onC2paList).toBe(false)
+    expect(C2PA_VERSIONS).toMatch(/2\.4 allows only classical signatures/)
+    expect(C2PA_VERSIONS).toMatch(/2\.5 \(October 2026\) adds ML-DSA/)
   })
 })
 
@@ -81,15 +91,24 @@ describe('NIST IR 8547 and the editions', () => {
     expect(NIST_TRANSITION.date).toBe('October 2026')
   })
 
-  it('says of every edition that its text does not mention quantum computing', () => {
+  it('says which editions mention quantum: only C2PA 2.5, where it allows ML-DSA', () => {
     expect(EDITIONS.length).toBe(4)
-    for (const e of EDITIONS) expect(e.mentionsQuantum, e.id).toBe(false)
+    for (const e of EDITIONS) expect(e.mentionsQuantum, e.id).toBe(e.id === 'c2pa')
+    expect(EDITIONS.find((e) => e.id === 'c2pa')?.quantumNote).toMatch(/post-quantum/)
   })
 
   it('states the CI Plus scope as the 2015 edition', () => {
     const ci = EDITIONS.find((e) => e.id === 'ci-plus')
     expect(ci?.edition).toMatch(/v1\.3\.2 \(March 2015\)/)
     expect(ci?.scope).toMatch(/Other editions are not covered/)
+  })
+})
+
+describe('AACS Bus Key', () => {
+  it('keeps the nonces apart from the secret numbers the key is derived from', () => {
+    const bus = LADDER_RUNGS.find((r) => r.id === 'aacs-bus-key')
+    expect(bus?.what).toMatch(/second, secret 160-bit number/)
+    expect(bus?.what).toMatch(/from its own secret number/)
   })
 })
 

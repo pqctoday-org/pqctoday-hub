@@ -312,7 +312,8 @@ export const VULNERABILITY_TABLE: VulnerabilityEntry[] = [
     type: 'Signing',
     attack: "Shor's algorithm",
     broken: true,
-    notes: 'Same ECDLP vulnerability as ECDSA',
+    notes:
+      'Same ECDLP vulnerability as ECDSA. RFC 9864 deprecates the JOSE name EdDSA; use Ed25519',
   },
   {
     algorithm: 'ECDH-ES (P-256)',
@@ -354,7 +355,7 @@ export const OAUTH_MIGRATION_ITEMS: OAuthMigrationItem[] = [
     component: 'Access Tokens (JWS)',
     description: 'Bearer tokens signed by the authorization server',
     impact:
-      'ML-DSA-65 signatures increase token size from ~800 B to ~5 KB. May exceed a configured HTTP header limit: defaults differ by server (Apache httpd 8190 B per header field, nginx 8 KB per header buffer, Tomcat 8 KiB, Node.js 16 KiB) and proxies set their own.',
+      "ML-DSA-65 signatures increase the module's sample token from 355 B (ES256) to 4,687 B (about 4.7 KB). May exceed a configured HTTP header limit: defaults differ by server (Apache httpd 8190 B per header field, nginx 8 KB per header buffer, Tomcat 8 KiB, Node.js 16 KiB) and proxies set their own.",
     priority: 'high',
   },
   {
@@ -368,14 +369,14 @@ export const OAUTH_MIGRATION_ITEMS: OAuthMigrationItem[] = [
     component: 'DPoP Proofs (JWS)',
     description: 'Proof of possession for sender-constrained tokens (RFC 9449)',
     impact:
-      'A DPoP-protected resource request carries the access token and a separately signed proof. The public JWK is inside the proof header: its base64url public key is included in JSON, and that complete header is base64url-encoded again. Use the worked full-proof measurement above for the actual serialized proof and both HTTP field lines; the 3,309 B signature alone is not the proof size.',
+      'A DPoP-protected resource request carries the access token and a separately signed proof. The public JWK is inside the proof header: its base64url public key is included in JSON, and then the whole header is base64url-encoded, so the key is encoded twice. Use the worked full-proof measurement above for the actual serialized proof and both HTTP field lines; the 3,309 B signature alone is not the proof size.',
     priority: 'medium',
   },
   {
     component: 'JWKS Endpoints',
     description: 'JSON Web Key Sets published by the authorization server',
     impact:
-      'ML-DSA public keys are 1,312–2,592 B (about 1.7–3.5 KB as base64url in an AKP JWK) vs 32–65 B for EdDSA/EC keys. JWKS payloads grow significantly during key rotation, when old and new keys are both published.',
+      'ML-DSA public keys are 1,312–2,592 B (about 1.7–3.5 KB as base64url in an AKP JWK) vs 32–65 B for Ed25519 and P-256 keys. JWKS payloads grow significantly during key rotation, when old and new keys are both published.',
     priority: 'medium',
   },
   {

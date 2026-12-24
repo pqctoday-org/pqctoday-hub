@@ -51,7 +51,7 @@ describe('FIPS 140-3 IG self-test history (CryptoMgmtModernization)', () => {
 
   it('says the Management Manual marks, route by route, which guidance a revalidation meets', () => {
     expect(read(copies[0])).toMatch(
-      /Management Manual \(section 7\.1\.14\) marks, route by route, whether the submission must meet all the latest guidance or only the requirements of the original validation/
+      /Management Manual \(section 7\.1\.15\) marks, route by route, whether the submission must meet all the latest guidance or only the requirements of the original validation/
     )
   })
 })

@@ -41,9 +41,9 @@ export const KEY_POLICY_TEMPLATES: readonly KeyPolicyTemplate[] = [
     },
     riskyFlags: ['ckaExtractable', 'ckaWrapWithTrusted', 'ckaWrapTemplateRestricted'],
     explanation:
-      'Setting CKA_EXTRACTABLE=true without CKA_WRAP_WITH_TRUSTED=true and a strict CKA_WRAP_TEMPLATE allows an authorised session with wrap access to wrap the key under an untrusted wrapping key (the classical attribute-policy flaw analysed by Tookan via formal model checking in AI-5.1; AI automating such API search remains hypothesised in AI-5.4).',
+      'Setting CKA_EXTRACTABLE=true without CKA_WRAP_WITH_TRUSTED=true allows an authorized session with wrap access to wrap the key under an untrusted wrapping key, and without a strict CKA_WRAP_TEMPLATE on a permitted wrapping key nothing limits which keys it may wrap (the classical attribute-policy flaw analyzed by Tookan via formal model checking in AI-5.1; AI automating such API search remains hypothesized in AI-5.4).',
     remediation:
-      'Set CKA_EXTRACTABLE=false and CKA_SENSITIVE=true at key generation for signing keys, or enforce CKA_WRAP_WITH_TRUSTED=true plus immutable CKA_WRAP_TEMPLATE constraints.',
+      'Set CKA_EXTRACTABLE=false and CKA_SENSITIVE=true at key generation for signing keys, or enforce CKA_WRAP_WITH_TRUSTED=true plus immutable CKA_WRAP_TEMPLATE constraints on the permitted wrapping keys.',
     claimIds: ['AI-5.1', 'AI-5.2', 'AI-5.4'],
   },
   {
@@ -81,7 +81,7 @@ export const KEY_POLICY_TEMPLATES: readonly KeyPolicyTemplate[] = [
     },
     riskyFlags: ['ckaWrapTemplateRestricted'],
     explanation:
-      'Allowing unrestricted key-import/unwrap templates without modern authenticated wrapping (AES-KW / OAEP) risks exposing historical padding-oracle behaviour on import error paths (AI-5.5 classical baseline, non-AI) and permits unconstrained unwrapped key attributes.',
+      'Allowing unrestricted key-import/unwrap templates without modern authenticated wrapping (AES-KW / OAEP) risks exposing historical padding-oracle behavior on import error paths (AI-5.5 classical baseline, non-AI) and permits unconstrained unwrapped key attributes.',
     remediation:
       'Restrict permitted mechanisms with CKA_ALLOWED_MECHANISMS (e.g., AES-KW or RSA-OAEP / ML-KEM envelope wrapping) and constrain key attributes with CKA_WRAP_TEMPLATE / CKA_UNWRAP_TEMPLATE, with uniform error handling.',
     claimIds: ['AI-5.2', 'AI-5.5'],
@@ -101,7 +101,7 @@ export const KEY_POLICY_TEMPLATES: readonly KeyPolicyTemplate[] = [
     },
     riskyFlags: [],
     explanation:
-      'All seven configuration controls are aligned: raw key material is non-extractable inside a FIPS 140-3 Level 3 boundary, policy mutation requires separated dual control, and management actions emit signed audit logs. Caveat: if an authorised application identity itself is stolen, the HSM will still sign authorised requests for that caller.',
+      'All seven configuration controls are aligned: raw key material is non-extractable inside a FIPS 140-3 Level 3 boundary, policy mutation requires separated dual control, and management actions emit signed audit logs. Caveat: if an authorized application identity itself is stolen, the HSM will still sign authorized requests for that caller.',
     remediation:
       'Maintain short-lived caller credentials, per-operation anomaly alerts, and separate approval workflows for high-value signing.',
     claimIds: ['AI-5.2', 'AI-5.3'],
@@ -145,7 +145,7 @@ export const POLICY_SETTING_META: readonly PolicySettingMeta[] = [
     key: 'dualControlRequired',
     label: 'Dual Control on Policy & Destruction',
     expectedSafeValue: true,
-    meaning: 'Requires two distinct authorised principals for policy edits or destructive ops.',
+    meaning: 'Requires two distinct authorized principals for policy edits or destructive ops.',
   },
   {
     key: 'iamPolicyAdminSeparated',

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * The four editions this lesson reads, side by side: which public-key mechanisms each
- * one specifies, and whether its text mentions quantum computing.
+ * one specifies, and what its text says about quantum computing.
  *
  * The last column is a statement about the text of one edition. It says nothing about
- * what any organisation plans or has done.
+ * what any organization plans or has done.
  */
 
 export interface EditionRow {
@@ -15,7 +15,9 @@ export interface EditionRow {
   publicKey: string[]
   /** The symmetric or hash primitives the lesson draws from it. */
   other: string[]
-  mentionsQuantum: false
+  mentionsQuantum: boolean
+  /** What the text says, when it mentions quantum at all. */
+  quantumNote?: string
   scope: string
 }
 
@@ -65,14 +67,17 @@ export const EDITIONS: EditionRow[] = [
   {
     id: 'c2pa',
     name: 'C2PA',
-    edition: 'Technical Specification, Version 2.4',
+    edition: 'Technical Specification, Version 2.5 (October 2026)',
     publicKey: [
       'ECDSA (ES256, ES384, ES512)',
       'RSASSA-PSS (PS256, PS384, PS512)',
       'EdDSA (Ed25519 only)',
+      'ML-DSA (ML-DSA-44, ML-DSA-65, ML-DSA-87)',
     ],
     other: ['SHA-2 hashes (SHA-3 is not on the allowed list)'],
-    mentionsQuantum: false,
+    mentionsQuantum: true,
+    quantumNote:
+      'It calls the newly allowed ML-DSA a post-quantum signature algorithm. Version 2.4 has no ML-DSA and does not mention quantum computing.',
     scope: 'Allowed list for generating new claim signatures; the deprecated list is empty.',
   },
 ]

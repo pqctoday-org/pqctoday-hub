@@ -76,6 +76,23 @@ export const BiometricVaultAssessor: React.FC = () => {
     return enc.includes('None') || enc.includes('plaintext')
   }, [profile, selectedEncryption])
 
+  // What to do with the selected encryption. ML-KEM replaces public-key wrapping, not AES.
+  const storageAction = useMemo(() => {
+    // eslint-disable-next-line security/detect-object-injection
+    const enc = profile.commonEncryption[selectedEncryption] || ''
+    const { kem } = profile.pqcRecommendation
+    if (enc.includes('TLS')) {
+      return `Encrypt the stored templates, and move the TLS connection to a hybrid ML-KEM key exchange in TLS 1.3`
+    }
+    if (isUnencrypted) {
+      return `Encrypt the stored templates first, then protect the data key with ${kem}`
+    }
+    if (isVulnerable) {
+      return `Migrate storage encryption key wrapping from ${enc} to ${kem}`
+    }
+    return `Keep ${enc}; check how its key is wrapped and move any RSA or elliptic-curve wrapping to ${kem}`
+  }, [profile, selectedEncryption, isUnencrypted, isVulnerable])
+
   const totalDataAtRisk = useMemo(() => {
     return recordCount * profile.templateSizeBytes
   }, [recordCount, profile])
@@ -276,8 +293,8 @@ export const BiometricVaultAssessor: React.FC = () => {
                         This data is not encrypted, so no quantum computer is needed: anyone who
                         obtains it can read it{' '}
                         <span className="font-medium text-foreground">today</span>. Add encryption
-                        first, then plan the PQC migration. Since biometric data is irrevocable, the
-                        breach window is infinite.
+                        first, then plan the PQC migration. Biometric traits can&apos;t be replaced,
+                        so the data stays exposed for as long as the trait can be matched.
                       </>
                     ) : (
                       <>
@@ -287,8 +304,8 @@ export const BiometricVaultAssessor: React.FC = () => {
                         public-key cryptography that Shor&apos;s algorithm breaks. Adversaries can
                         harvest encrypted biometric data{' '}
                         <span className="font-medium text-foreground">today</span> and decrypt it
-                        when a CRQC becomes available (~{crqcYear}). Since biometric data is
-                        irrevocable, the breach window is infinite.
+                        when a CRQC becomes available (~{crqcYear}). Biometric traits can&apos;t be
+                        replaced, so the data stays exposed for as long as the trait can be matched.
                       </>
                     )}
                   </p>
@@ -470,12 +487,7 @@ export const BiometricVaultAssessor: React.FC = () => {
               <ul className="space-y-1.5">
                 <li className="flex items-start gap-2 text-xs text-foreground">
                   <CheckCircle size={12} className="text-status-success shrink-0 mt-0.5" />
-                  <span>
-                    Migrate storage encryption key wrapping from{' '}
-                    {/* eslint-disable-next-line security/detect-object-injection */}
-                    {profile.commonEncryption[selectedEncryption] ||
-                      profile.commonEncryption[0]} to {profile.pqcRecommendation.kem}
-                  </span>
+                  <span>{storageAction}</span>
                 </li>
                 <li className="flex items-start gap-2 text-xs text-foreground">
                   <CheckCircle size={12} className="text-status-success shrink-0 mt-0.5" />
@@ -487,10 +499,13 @@ export const BiometricVaultAssessor: React.FC = () => {
                 <li className="flex items-start gap-2 text-xs text-foreground">
                   <CheckCircle size={12} className="text-status-success shrink-0 mt-0.5" />
                   <span>
-                    Re-encrypt {formatNumber(recordCount)} existing records in{' '}
+                    {isVulnerable
+                      ? 'Re-encrypt'
+                      : 'Where keys use RSA or elliptic curves, re-wrap them for'}{' '}
+                    {formatNumber(recordCount)} existing records in{' '}
                     {/* eslint-disable-next-line security/detect-object-injection */}
-                    {profile.storageLocations[selectedStorage] || profile.storageLocations[0]} with
-                    PQC-wrapped keys
+                    {profile.storageLocations[selectedStorage] || profile.storageLocations[0]}
+                    {isVulnerable ? ' with PQC-wrapped keys' : ''}
                   </span>
                 </li>
                 <li className="flex items-start gap-2 text-xs text-foreground">

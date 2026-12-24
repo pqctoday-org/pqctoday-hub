@@ -176,7 +176,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
                   ) : (
                     <div className="h-full flex items-center pl-3">
                       <span className="text-xs font-bold text-destructive">
-                        Shor-vulnerable in CRQC scenario
+                        Broken by Shor if a CRQC exists
                       </span>
                     </div>
                   )}

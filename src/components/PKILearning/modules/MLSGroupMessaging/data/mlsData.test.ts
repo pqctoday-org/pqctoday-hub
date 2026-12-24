@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { MLS_CIPHERSUITES, MLS_LIBRARY_REFS } from './mlsData'
+import { CRYPTO_ROUTING, MLS_CIPHERSUITES, MLS_LIBRARY_REFS } from './mlsData'
 import { content } from '../content'
 
-// Cipher-suite names registered by draft-ietf-mls-pq-ciphersuites-08, section 3.1 (the same eleven names as -07).
+// Cipher-suite names registered by draft-ietf-mls-pq-ciphersuites-09, section 3.1 (eleven names).
 const REGISTERED_PQ_SUITES = [
   'MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519',
   'MLS_128_MLKEM768X25519_AES256GCM_SHA384_Ed25519',
@@ -15,7 +15,7 @@ const REGISTERED_PQ_SUITES = [
   'MLS_192_MLKEM1024_AES256GCM_SHA384_P384',
   'MLS_128_MLKEM768X25519_CHACHA20POLY1305_SHA384_MLDSA44',
   'MLS_192_MLKEM768_AES256GCM_SHA384_MLDSA65',
-  'MLS_256_MLKEM1024_AES256GCM_SHA384_MLDSA87',
+  'MLS_192_MLKEM1024_AES256GCM_SHA384_MLDSA87',
 ]
 
 describe('MLS cipher-suite catalogue', () => {
@@ -62,8 +62,8 @@ describe('MLS cipher-suite catalogue', () => {
 describe('MLS draft revisions', () => {
   it('names revision -08 of the cipher-suite draft and -11 of the extensions framework', () => {
     const pq = MLS_CIPHERSUITES.filter((c) => c.status === 'draft-pq')
-    expect(pq.every((c) => c.referenceId === 'draft-ietf-mls-pq-ciphersuites-08')).toBe(true)
-    expect(MLS_LIBRARY_REFS).toContain('draft-ietf-mls-pq-ciphersuites-08')
+    expect(pq.every((c) => c.referenceId === 'draft-ietf-mls-pq-ciphersuites-09')).toBe(true)
+    expect(MLS_LIBRARY_REFS).toContain('draft-ietf-mls-pq-ciphersuites-09')
     expect(MLS_LIBRARY_REFS).toContain('draft-ietf-mls-extensions-11')
     expect(MLS_LIBRARY_REFS).not.toContain('draft-ietf-mls-pq-ciphersuites-07')
     expect(MLS_LIBRARY_REFS).not.toContain('draft-ietf-mls-extensions-09')
@@ -71,7 +71,17 @@ describe('MLS draft revisions', () => {
 
   it('cites the same revisions in the module standards', () => {
     const ids = content.standards.map((s) => s.id)
-    expect(ids).toContain('draft-ietf-mls-pq-ciphersuites-08')
+    expect(ids).toContain('draft-ietf-mls-pq-ciphersuites-09')
     expect(ids).toContain('draft-ietf-mls-extensions-11')
+  })
+})
+
+describe('MLS provider routing', () => {
+  it('shows ML-KEM for X-Wing in the token and only the unsupported curves in software', () => {
+    const xwing = CRYPTO_ROUTING.find((r) => r.op.includes('X-Wing'))
+    expect(xwing?.hsmResident).toBe(true)
+    expect(xwing?.pkcs11Mechanism).toContain('CKM_ML_KEM_')
+    const software = CRYPTO_ROUTING.filter((r) => !r.hsmResident)
+    expect(software.map((r) => r.op)).toEqual(['HPKE (P-384, P-521, X448)'])
   })
 })

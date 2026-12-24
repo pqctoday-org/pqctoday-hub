@@ -39,7 +39,7 @@ export const SSH_KEX_ALGORITHMS: SSHKexConfig[] = [
     id: 'curve25519-sha256',
     label: 'curve25519-sha256',
     description:
-      'Classical Curve25519 ECDH key exchange (RFC 8731). The default in OpenSSH since 6.5, first under the name curve25519-sha256@libssh.org and under this name since 7.4. Fast and widely deployed, but vulnerable to quantum computers.',
+      'Classical Curve25519 ECDH key exchange (RFC 8731). The default in OpenSSH from 6.5 until 9.0 (April 2022), when a post-quantum hybrid replaced it; still offered for older peers. First named curve25519-sha256@libssh.org, this name since 7.4. Fast and widely deployed, but vulnerable to quantum computers.',
     classicalComponent: 'X25519 (Curve25519 ECDH)',
     pqcComponent: null,
     hashFunction: 'SHA-256',
@@ -289,9 +289,9 @@ export const SSH_AUTH_KEY_TYPES: SSHAuthKeyConfig[] = [
     id: 'ssh-mldsa44-ed25519',
     publicKeyBytes: 1344,
     signatureBytes: 2484,
-    spec: 'draft-ietf-sshm-composite-sigs-01',
+    spec: 'draft-ietf-sshm-composite-sigs-04',
     quantumSafe: true,
-    note: 'Composite ML-DSA-44 plus Ed25519 key (1344-byte public key, 2484-byte signature) from draft-ietf-sshm-composite-sigs-01; enabled in OpenSSH 10.6 (2026-10-06).',
+    note: 'Composite ML-DSA-44 plus Ed25519 key (1344-byte public key, 2484-byte signature) from draft-ietf-sshm-composite-sigs-04; enabled in OpenSSH 10.6 (2026-10-06).',
   },
 ]
 

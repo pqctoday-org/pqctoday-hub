@@ -47,11 +47,6 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
       coverage: 'models',
       reason: 'Policy/capability modeling, not an advertised operation in this tool.',
     },
-    'email-signing:LMS': {
-      coverage: 'teaches',
-      reason:
-        'Reference text: the CMS algorithm list and RFC table name HSS/LMS (SP 800-208) as a CMS signature option; the workshop signs and measures RSA-PSS and ML-DSA only.',
-    },
     'envelope-encrypt:ML-DSA': {
       coverage: 'teaches',
       reason:
@@ -103,6 +98,11 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
       reason:
         'Reached only through the Learn lesson code the tool imports to show each step frame; the tool generates and enrolls ML-DSA and ML-KEM keys only.',
     },
+    'pki-enrollment:XMSS': {
+      coverage: 'teaches',
+      reason:
+        'Reached only through imported Learn lesson and certificate reference text; the enrollment tool generates and enrolls ML-DSA and ML-KEM keys only.',
+    },
     'pki-enrollment:LMS': {
       coverage: 'teaches',
       reason:
@@ -116,10 +116,20 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
       coverage: 'teaches',
       reason: 'Certificate-family comparison context; not a selectable issuer operation.',
     },
+    'pki-workshop:XMSS': {
+      coverage: 'teaches',
+      reason:
+        'Certificate-family comparison and reference context only; the PKI workshop does not execute XMSS signing.',
+    },
     'pki-workshop:LMS': {
       coverage: 'teaches',
       reason:
         'Certificate-family comparison and reference context only; the PKI workshop does not execute LMS signing.',
+    },
+    'digital-id:XMSS': {
+      coverage: 'teaches',
+      reason:
+        'Signature-family comparison and reference context only; the Digital ID workshop does not execute XMSS signing.',
     },
     'digital-id:LMS': {
       coverage: 'teaches',

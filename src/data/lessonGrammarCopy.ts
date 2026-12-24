@@ -376,13 +376,13 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'pci-certification': {
     decision:
-      'What PCI PTS HSM approvals (including v5.0) and payment operating stacks (PIN, P2PE, KMO) currently require — and do not yet require — for PQC.',
+      'What PCI PTS HSM approvals (including v5.0) and payment operating stacks (PIN, P2PE, KMO) cover, and what the public PCI pages say, and do not say, about PQC.',
     takeaway:
-      'PCI PTS HSM approval validates physical and logical payment-device security rather than mandating PQC today. Start with Cryptographic Product Certification: Fundamentals for what every scheme shares; FIPS 140-3 is covered in FIPS 140-3 Certification.',
+      'A PCI PTS HSM approval is about one device model. The public PCI pages used here name no PQC algorithm or deadline. Start with Cryptographic Product Certification: Fundamentals for what every scheme shares; FIPS 140-3 is covered in FIPS 140-3 Certification.',
     nextAction: {
       hubStep: { label: 'Filter payment standards in Compliance', href: '/compliance' },
       ownToolsStep:
-        'Verify your payment HSMs’ PCI PTS expiry dates and confirm with your acquirer/card schemes when PQC key-block or key-exchange milestones take effect.',
+        'Verify your payment HSMs’ PCI PTS expiry dates and ask your acquirer or card schemes whether they have set any PQC date.',
     },
   },
   'pqc-hw-acceleration': {
@@ -928,7 +928,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'soc-implementation-pqc': {
     decision:
-      'Which five SOC detection use cases (hybrid downgrade, crypto drift, cert anomalies, signature integrity, HNDL indicators) to wire into your SIEM/SOAR first.',
+      'Which five SOC detection use cases (hybrid downgrade, crypto drift, cert anomalies, signature integrity, theft of long-lived data) to wire into your SIEM/SOAR first.',
     takeaway:
       'SOC PQC defense depends on an accurate cryptographic posture registry; without knowing expected cipher suites and cert lifetimes, downgrade and drift alerts create noise.',
     nextAction: {

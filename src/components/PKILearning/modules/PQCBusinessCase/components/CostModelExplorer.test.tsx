@@ -9,7 +9,7 @@ describe('CostModelExplorer', () => {
     expect(screen.getByText(/Parametric \(budget-anchored\)/i)).toBeInTheDocument()
     expect(screen.getByText(/Bottom-up \(activity-based\)/i)).toBeInTheDocument()
     expect(screen.getByText(/Probabilistic \(Monte Carlo\)/i)).toBeInTheDocument()
-    expect(screen.getByText(/Judgemental \(scenario\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/Judgmental \(scenario\)/i)).toBeInTheDocument()
     expect(screen.getByText(/Analogical \(illustrative anchor\)/i)).toBeInTheDocument()
   })
 
@@ -17,7 +17,7 @@ describe('CostModelExplorer', () => {
     render(<CostModelExplorer />)
     expect(screen.getByText(/Five ways to price the same migration/i)).toBeInTheDocument()
     // ALE appears as prose framing and as the reference-line label — at least one.
-    expect(screen.getAllByText(/cost of inaction/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/expected breach loss/i).length).toBeGreaterThan(0)
   })
 
   it('exposes the four scenario sliders and a Run Monte Carlo control', () => {

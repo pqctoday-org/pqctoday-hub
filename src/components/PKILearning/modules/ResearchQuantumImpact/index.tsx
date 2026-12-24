@@ -61,7 +61,7 @@ const PARTS: WorkshopPart[] = [
     id: 'self-assessment',
     title: 'Step 4: Research Readiness',
     description:
-      'Score your quantum risk exposure across nine research-specific criteria to prioritise protective actions.',
+      'Score your quantum risk exposure across nine research-specific criteria to prioritize protective actions.',
     icon: ClipboardCheck,
     frame: {
       shows:
@@ -152,7 +152,7 @@ function SelfAssessmentStep() {
         </div>
         <p className="text-xs text-muted-foreground">
           {pct >= 70
-            ? 'Your research data carries significant quantum exposure. Prioritise data classification and ML-KEM migration for long-lived datasets now.'
+            ? 'Your research data carries significant quantum exposure. Prioritize data classification and ML-KEM migration for long-lived datasets now.'
             : pct >= 40
               ? 'Moderate exposure. Start with an HNDL risk assessment for your most sensitive datasets and review your HPC key infrastructure.'
               : 'Lower direct exposure. Monitor NIST standards adoption by your funding agencies and collaborative partners.'}

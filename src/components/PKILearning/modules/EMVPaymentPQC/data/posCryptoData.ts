@@ -39,7 +39,7 @@ export const POS_TERMINAL_PROFILES: POSTerminalProfile[] = [
       'TLS to payment processor via phone tethering',
     ],
     pqcConstraints: [
-      'ML-DSA-44 signature verification feasible but slow (~500ms)',
+      'ML-DSA-44 signature verification is possible, but its speed depends on the device',
       'FN-DSA-512 produces smaller signatures (666 B vs ~2,420 for ML-DSA-44), reducing memory requirements on constrained devices',
       'Battery-powered: PQC computation cost affects battery life',
     ],
@@ -83,7 +83,7 @@ export const POS_TERMINAL_PROFILES: POSTerminalProfile[] = [
     ],
     pqcConstraints: [
       'Abundant compute/memory for all PQC algorithms',
-      'Deployed for 7-12 year physical terminal replacement cycle — replacement is slow',
+      'Machines stay in service for many years, so replacement is slow',
       'EPP hardware may need physical replacement for PQC PIN encryption',
       'Remote key management migration requires coordinated HSM + ATM update',
     ],
@@ -104,9 +104,9 @@ export const POS_TERMINAL_PROFILES: POSTerminalProfile[] = [
       'Contactless card offline authentication (RSA)',
     ],
     pqcConstraints: [
-      "In this module's reading, 256 KB RAM supports FN-DSA-512 but tight for ML-KEM-768",
+      "In this module's reading, 256 KB RAM supports FN-DSA-512 but is tight for ML-KEM-768",
       'Often in remote locations \u2014 firmware updates are complex',
-      'Long deployment lifecycle with 7-12 year physical terminal replacement cycle',
+      'Machines stay in service for many years, so replacement is slow',
       'Network connectivity may be intermittent \u2014 offline operation critical',
     ],
   },
@@ -116,7 +116,7 @@ export const KEY_INJECTION_CEREMONY: KeyInjectionCeremony = {
   id: 'standard-kif',
   name: 'Illustrative Key Injection Facility (KIF) Scenario: Fictional RSA Remote Key Loading',
   description:
-    'One fictional teaching scenario, not a universal procedure: a secured, audited facility with dual-control, split-knowledge procedures derives a unique initial key for a terminal and delivers it with RSA key transport. Real deployments differ (manual loading, symmetric transport under key blocks, other asymmetric profiles); PCI PIN Security Requirements v3.1 requirement 12-7 allows asymmetric or manual techniques for the initial key and requirement 18-3 requires encrypted symmetric keys to be managed as key blocks (for example TR-31 or TR-34, or AES key wrap per ANSI X9.102), so check the current requirements. In this scenario the RSA key transport of the derived initial key is the quantum-vulnerable point; the BDK stays inside the authorised HSM.',
+    'One fictional teaching scenario, not a universal procedure: a secured, audited facility with dual-control, split-knowledge procedures derives a unique initial key for a terminal and delivers it with RSA key transport. Real deployments differ (manual loading, symmetric transport under key blocks, other asymmetric profiles); PCI PIN Security Requirements v3.1 requirement 12-7 allows asymmetric or manual techniques for the initial key and requirement 18-3 requires encrypted symmetric keys to be managed as key blocks (for example TR-31 or TR-34, or AES key wrap per ANSI X9.102), so check the current requirements. In this scenario the RSA key transport of the derived initial key is the quantum-vulnerable point; the BDK stays inside the authorized HSM.',
   steps: [
     {
       order: 1,
@@ -196,5 +196,5 @@ export const DUKPT_DERIVATION_TREE = {
     },
   ],
   vulnerablePoint:
-    'In the fictional RSA remote key loading case, the RSA-2048 transport of a terminal\u2019s derived initial key. The BDK itself is meant to stay inside the authorised HSM; compromising it would allow derivation of the transaction keys of every terminal that shares it.',
+    'In the fictional RSA remote key loading case, the RSA-2048 transport of a terminal\u2019s derived initial key. The BDK itself is meant to stay inside the authorized HSM; compromising it would allow derivation of the transaction keys of every terminal that shares it.',
 }

@@ -148,13 +148,14 @@ function sectorFinancials(sector: DemoSector): SectorFinancials {
 
   const migrationCost = s.systems * s.costPerProduct
   const annualOpex = migrationCost * 0.15
-  // quantumMultiplier derived from the same probability-weighted model (not a
-  // flat assumed amplification) so this ROI figure can't drift from the
-  // Breach Scenario Simulator's own numbers.
+  // Only the extra, probability-weighted quantum loss counts as a saving:
+  // ordinary breaches happen with or without a migration. The factor comes from
+  // the breach model above, so this figure can't drift from the Breach Scenario
+  // Simulator's own numbers.
   const breachSavings = computeAnnualBreachSavings({
     breachBaseline: baseline,
     breachProbabilityPct: BREACH_PROB_PCT,
-    quantumMultiplier: breach.classicalALE > 0 ? breach.quantumALE / breach.classicalALE : 1,
+    quantumMultiplier: breach.classicalALE > 0 ? breach.quantumALE / breach.classicalALE - 1 : 0,
   })
   const complianceSavings = computeAnnualComplianceSavings({
     frameworkCount: s.frameworks,
@@ -253,13 +254,13 @@ export function deriveRoiDoc(sector: DemoSector): DemoDoc {
       `| Capital expenditure (${s.systems} systems) | ${fmt(cur, f.migrationCost)} |`,
       `| Annual operating cost | ${fmt(cur, f.annualOpex)} |`,
       `| ${HORIZON_YEARS}-year total cost | ${fmt(cur, roi.totalCost)} |`,
-      `| Annual breach-avoidance benefit | ${fmt(cur, f.breachSavings)} |`,
+      `| Annual avoided quantum breach loss | ${fmt(cur, f.breachSavings)} |`,
       `| Annual compliance benefit | ${fmt(cur, f.complianceSavings)} |`,
       `| NPV @ ${Math.round(DISCOUNT_RATE * 100)}% | ${fmt(cur, roi.npv ?? 0)} |`,
       `| ${HORIZON_YEARS}-year ROI | ${Math.round(roi.roiPercent)}% |`,
       `| Payback | ${isFinite(roi.paybackMonths) ? `${Math.round(roi.paybackMonths)} months` : 'n/a'} |`,
       '',
-      'Derived from the ROI Calculator (bottom-up capex + breach-avoidance + compliance, discounted to NPV). Pair with your finance model before committing capital.'
+      'Derived from the ROI Calculator (bottom-up capex, avoided quantum breach loss and compliance, discounted to NPV). Pair with your finance model before committing capital.'
     ),
   }
 }

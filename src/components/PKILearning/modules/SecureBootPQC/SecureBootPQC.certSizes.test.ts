@@ -16,8 +16,8 @@ const flat = (s: string) => s.replace(/\s+/g, ' ')
 describe('Secure Boot lesson: ML-DSA-65 and RSA-2048 certificate sizes', () => {
   it('the introduction states the measured sizes and how they were measured', () => {
     const t = flat(introduction)
-    expect(t).toContain('about <strong>5.5 KB</strong> (5,538 B)')
-    expect(t).toContain('<strong>0.8 KB</strong> (809 B) for RSA-2048, measured with OpenSSL 3.6.3')
+    expect(t).toContain('about <strong>5,538 B</strong> against about')
+    expect(t).toContain('<strong>809 B</strong> for RSA-2048, measured with OpenSSL 3.6.3')
     expect(t).toContain('Certificates with more fields are larger.')
   })
 

@@ -65,7 +65,7 @@ const SPEC_STAGES = [
     detail: 'Follow-on W3C specification updating the core SubtleCrypto interface.',
   },
   {
-    eyebrow: 'WICG Draft Report · 23 Oct 2026',
+    eyebrow: 'WICG Draft Report · 21 Dec 2026',
     title: 'Modern Algorithms',
     detail:
       'Not a W3C Standard and not on the Standards Track. Adds ML-KEM, hybrid KEMs, ML-DSA, SLH-DSA, encapsulate/decapsulate methods, getPublicKey, supports(), and raw-seed import.',
@@ -73,10 +73,16 @@ const SPEC_STAGES = [
 ] as const
 
 const RUNTIME_SUPPORT_ROWS: readonly (readonly [string, string, string, string, string])[] = [
-  ['Chrome 155 beta', 'Browser', '768, 1024 (+ X-Wing)', '44, 65, 87', 'Not listed'],
-  ['Firefox (Mozilla)', 'Browser', 'Neutral position', 'Neutral position', 'Not shipped'],
-  ['Safari (WebKit)', 'Browser', 'Evaluating', 'Evaluating', 'Not shipped'],
-  ['Node.js 24.7.0', 'Server', 'Yes (node:crypto & SubtleCrypto)', 'Yes', 'Not listed'],
+  ['Chrome 155', 'Browser', '768, 1024 (+ X-Wing)', '44, 65, 87', 'Not listed'],
+  ['Firefox (Mozilla)', 'Browser', 'Nightly builds only', 'Not stated', 'Not stated'],
+  ['Safari (WebKit)', 'Browser', 'Evaluating', 'Evaluating', 'Not stated'],
+  [
+    'Node.js 24.7.0',
+    'Server',
+    'Yes (node:crypto; Web Crypto experimental)',
+    'Yes (node:crypto; Web Crypto experimental)',
+    'Not listed',
+  ],
   ['Deno 2.9 (25 Jun 2026)', 'Server', '512, 768, 1024', '44, 65, 87', 'All 12 sets'],
   ['Bun 1.4 (20 Aug 2026)', 'Server', 'Yes (not 512)', 'Yes', 'No'],
 ]
@@ -118,8 +124,8 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
         </div>
 
         <p className="type-body text-foreground/90">
-          For the connection layer, RFC 10024 defines X25519MLKEM768, which combines X25519 with
-          ML-KEM-768, as a hybrid key agreement for TLS 1.3 (see{' '}
+          For the connection layer, RFC 10024 defines X25519MLKEM768 for TLS 1.3. It is a hybrid key
+          agreement that combines X25519 with ML-KEM-768 (see{' '}
           <Lesson to="tls-basics">TLS Basics</Lesson> and{' '}
           <Lesson to="hybrid-crypto">Hybrid Cryptography</Lesson>). Firefox 132 added it under the
           name mlkem768x25519, Google moved Chrome 131 from the earlier Kyber design to ML-KEM, and
@@ -156,9 +162,9 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
             encapsulation mechanisms (KEMs), <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>,{' '}
             <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> and modern symmetric algorithms,
             together with <C>encapsulateKey</C>, <C>encapsulateBits</C>, <C>decapsulateKey</C>,{' '}
-            <C>decapsulateBits</C>, <C>getPublicKey</C>, and a static <C>supports()</C> method.
-            Private ML-KEM and ML-DSA keys are imported as seeds in the <C>raw-seed</C> format,
-            which the workshop uses on both paths.
+            <C>decapsulateBits</C>, <C>getPublicKey</C>, and a static <C>supports()</C> method. In
+            raw form, a private ML-KEM or ML-DSA key is its seed (<C>raw-seed</C>); <C>pkcs8</C> and{' '}
+            <C>jwk</C> also work. The workshop uses the seed on both paths.
           </p>
         </div>
       </ReaderSection>
@@ -190,9 +196,16 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
         />
 
         <p className="type-small text-muted-foreground">
-          Node.js 24.7.0 also exposes <C>crypto.encapsulate()</C>, <C>crypto.decapsulate()</C>,{' '}
-          <C>getPublicKey()</C> and <C>SubtleCrypto.supports()</C>. Step 1 of the workshop asks your
-          own browser the same question, one algorithm name at a time.
+          Node.js 24.7.0 needs OpenSSL 3.5 or later for these algorithms. It also exposes{' '}
+          <C>crypto.encapsulate()</C>, <C>crypto.decapsulate()</C>, <C>getPublicKey()</C> and{' '}
+          <C>SubtleCrypto.supports()</C>. The Node.js documentation marks the Modern Algorithms part
+          of its Web Cryptography API as under active development, so it can still change. It also
+          shows that <C>node:crypto</C> gained SLH-DSA in 24.8.0; its Web Cryptography API does not
+          list SLH-DSA. Chrome&rsquo;s list comes from the Chrome 155 beta announcement, and Chrome
+          155 reached the Stable channel on 6 October 2026. Firefox 157 added ML-KEM to Web Crypto
+          behind a preference that is on by default only in Nightly builds; Mozilla&rsquo;s position
+          on the Modern Algorithms draft as a whole is neutral. Step 1 of the workshop asks your own
+          browser which algorithms it offers, one name at a time.
         </p>
       </ReaderSection>
 
@@ -224,8 +237,9 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
             <h3 className="type-block-title">Verification &amp; supply-chain controls</h3>
             <ul className="list-disc pl-5 space-y-1.5 type-small text-foreground/90">
               <li>
-                Verify byte for byte against published <strong>NIST ACVP</strong> and{' '}
-                <strong>Wycheproof</strong> test vectors — a self round-trip proves nothing.
+                Check the fallback&apos;s output byte for byte against published{' '}
+                <strong>NIST ACVP</strong> and <strong>Wycheproof</strong> test vectors. Decrypting
+                your own output proves nothing.
               </li>
               <li>Pin exact package versions with lockfile integrity hashes.</li>
               <li>
@@ -249,9 +263,10 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
         </div>
         <p className="type-body text-foreground/90">
           Web applications also meet post-quantum algorithms inside higher-level formats: X-Wing
-          (ML-KEM-768 + X25519, CFRG individual Internet-Draft), <C>draft-ietf-hpke-pq</C> for
-          Hybrid Public Key Encryption (HPKE), and RFC 9964 registering ML-DSA for JOSE and COSE
-          signed tokens (see <Lesson to="api-security-jwt">API Security &amp; JWT</Lesson>).
+          (ML-KEM-768 + X25519, CFRG individual Internet-Draft; the Modern Algorithms draft calls it{' '}
+          <C>MLKEM768-X25519</C>), <C>draft-ietf-hpke-pq</C> for Hybrid Public Key Encryption
+          (HPKE), and RFC 9964 registering ML-DSA for JOSE and COSE signed tokens (see{' '}
+          <Lesson to="api-security-jwt">API Security &amp; JWT</Lesson>).
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

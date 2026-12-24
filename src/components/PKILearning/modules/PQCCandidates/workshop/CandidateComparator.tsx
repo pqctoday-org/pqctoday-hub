@@ -19,7 +19,7 @@ const USE_CASES = [
     id: 'iot-pinned',
     label: 'IoT OTA (flash-pinned key)',
     pickerHint:
-      'Bootloader pins pk in flash once; minimise per-update OTA wire signature (sig), checking flash pk budget separately',
+      'Bootloader pins pk in flash once; minimize per-update OTA wire signature (sig), checking flash pk budget separately',
     score: (_pk: number, sig: number) => sig,
     lowerIsBetter: true,
   },
@@ -27,21 +27,22 @@ const USE_CASES = [
     id: 'iot-bundled',
     label: 'IoT update (bundled key + sig)',
     pickerHint:
-      'Certificate or key travels on the wire with each update; minimise combined pk + sig',
+      'Certificate or key travels on the wire with each update; minimize combined pk + sig',
     score: (pk: number, sig: number) => pk + sig,
     lowerIsBetter: true,
   },
   {
     id: 'tls',
     label: 'TLS / web certificates',
-    pickerHint: 'Minimise signature — handshake bandwidth budget',
-    score: (_pk: number, sig: number) => sig,
+    pickerHint:
+      'A certificate carries a public key as well as a signature; minimize combined pk + sig',
+    score: (pk: number, sig: number) => pk + sig,
     lowerIsBetter: true,
   },
   {
     id: 'long-lived',
     label: 'Long-lived offline keys',
-    pickerHint: 'Minimise public key — small certs that travel everywhere',
+    pickerHint: 'Minimize public key — the key you store and distribute',
     score: (pk: number) => pk,
     lowerIsBetter: true,
   },
@@ -49,7 +50,7 @@ const USE_CASES = [
     id: 'archival',
     label: 'Archival / batch verification',
     pickerHint:
-      'Verification cost matters most here but is not modelled; the pick is by combined key + signature size only',
+      'Verification cost matters most here but is not modeled; the pick is by combined key + signature size only',
     score: (pk: number, sig: number) => pk + sig,
     lowerIsBetter: true,
   },
@@ -68,8 +69,8 @@ const STATUS_LABEL: Record<string, { label: string; tone: string }> = {
     label: 'Shrunk',
     tone: 'bg-status-warning/15 text-status-warning border-status-warning/40',
   },
-  reparameterised: {
-    label: 'Reparameterised',
+  reparameterized: {
+    label: 'Reparameterized',
     tone: 'bg-status-info/15 text-status-info border-status-info/40',
   },
   advancing: { label: 'Advancing', tone: 'bg-primary/15 text-primary border-primary/40' },

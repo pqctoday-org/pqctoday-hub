@@ -104,8 +104,8 @@ export const ANCHOR_COMPONENT_DETAILS: Record<AnchorComponentId, AnchorComponent
     id: 'appliance-hardware',
     summary:
       'The tamper-responsive enclosure with the crypto processor, noise source, key storage and zeroisation circuitry.',
-    appliance: 'Customer data centre',
-    cloud: 'Provider data centre, one appliance serving many tenants',
+    appliance: 'Customer data center',
+    cloud: 'Provider data center, one appliance serving many tenants',
   },
   firmware: {
     id: 'firmware',
@@ -161,7 +161,7 @@ export const ANCHOR_CUSTOMER_PROFILES: Record<AnchorCustomerId, AnchorCustomerPr
     asks: 'Can the HSM that sits in our certified chip-production environment show evidence our Common Criteria evaluator will accept?',
     timelineMarkets: [],
     deadlineNote:
-      'No single jurisdiction: the manufacturer inherits the deadlines of the programmes its chips are sold into.',
+      'No single jurisdiction: the manufacturer inherits the deadlines of the programs its chips are sold into.',
   },
   'payment-processor': {
     id: 'payment-processor',

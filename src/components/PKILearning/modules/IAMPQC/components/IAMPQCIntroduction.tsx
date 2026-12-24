@@ -52,7 +52,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
           <strong>
             <InlineTooltip term="Shor's Algorithm">Shor&rsquo;s Algorithm</InlineTooltip>
           </strong>{' '}
-          can break the RSA and ECDSA signatures that protect every identity assertion in your
+          could break the RSA and ECDSA signatures that protect most identity assertions in your
           enterprise.
         </p>
 
@@ -61,7 +61,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             Harvest Now, Decrypt Later (HNDL) Threat to IAM
           </div>
           <p className="text-xs text-muted-foreground">
-            Adversaries are recording encrypted network traffic today. When a Cryptographically
+            Adversaries can record encrypted network traffic today. When a Cryptographically
             Relevant Quantum Computer (CRQC) becomes available, they can decrypt captured Kerberos
             PKINIT exchanges and the TLS sessions that carry identity traffic. Signed tokens (JWT,
             SAML, OIDC) are signed, not encrypted: breaking a signing key later reveals nothing that
@@ -119,9 +119,6 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
                   <th className="text-right py-2 px-2 text-muted-foreground font-medium">
                     Sig Bytes
                   </th>
-                  <th className="text-right py-2 px-2 text-muted-foreground font-medium">
-                    Sign Time
-                  </th>
                   <th className="text-left py-2 px-2 text-muted-foreground font-medium">Status</th>
                 </tr>
               </thead>
@@ -138,7 +135,6 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
                       <td className="py-2 px-2 text-right text-foreground">
                         {data.bytes.toLocaleString()} B
                       </td>
-                      <td className="py-2 px-2 text-right text-foreground">{data.timingMs}ms</td>
                       <td
                         className={`py-2 px-2 ${isPqc ? 'text-status-success' : 'text-status-error'}`}
                       >
@@ -297,8 +293,15 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             </li>
             <li>
               &bull; A CRQC that recovers the reply key from a captured exchange gets that
-              client&rsquo;s TGT session key, so it can act as that one client only while the TGT is
-              valid (10 hours by default in Active Directory)
+              client&rsquo;s TGT session key. Expiry limits how long it can act as that client (10
+              hours by default in Active Directory, longer if the ticket is renewed), but does not
+              protect recorded traffic: the same key opens the recorded ticket replies and the
+              sessions keyed from them at any later date
+            </li>
+            <li>
+              &bull; A CRQC could also recover the private key of a CA the domain trusts for smart
+              card logon and issue a certificate for any user. Stopping that needs post-quantum
+              signatures in the CA and KDC certificates, not only new key delivery
             </li>
             <li>
               &bull; A Golden Ticket needs the KRBTGT long-term key as well. Attackers get it by
@@ -306,7 +309,8 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
               expose it
             </li>
             <li>
-              &bull; We found no published Microsoft date for post-quantum PKINIT in Windows Server
+              &bull; The IETF is drafting ML-KEM key delivery for PKINIT (a draft, not a standard);
+              we found no published Microsoft date for post-quantum PKINIT in Windows Server
             </li>
           </ul>
         </div>
@@ -321,7 +325,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
         <p>
           IAM vendors are at different stages of PQC adoption. Understanding each vendor&rsquo;s
           roadmap is critical for procurement decisions and migration planning. Vendors whose
-          catalogue status shows post-quantum support can begin pilots today; confirm the exact
+          catalog status shows post-quantum support can begin pilots today; confirm the exact
           product and version first.
         </p>
 
@@ -363,7 +367,8 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
               },
               {
                 item: 'FIPS 204 (ML-DSA) compliance',
-                detail: 'Only NIST-standardized algorithms qualify for regulated environments',
+                detail:
+                  'US federal systems need NIST-approved algorithms; check the rules that apply to you',
               },
               {
                 item: 'JWK Set (JWKS) PQC key publishing',

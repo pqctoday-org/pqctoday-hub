@@ -209,7 +209,7 @@ const fixtureLearn = (
 )
 
 describe('LearnSection under a learn path', () => {
-  it("EMV ('mark' mode): off-path sections still render, labelled; on-path ones are not", () => {
+  it("EMV ('mark' mode): off-path sections still render, labeled; on-path ones are not", () => {
     useModuleStore.getState().setActiveLearnPath(emv.id, 'banking')
     renderAt(
       '/learn/emv-payment-pqc',
@@ -228,7 +228,7 @@ describe('LearnSection under a learn path', () => {
     expect(within(rails).queryByText(/Outside the/)).not.toBeInTheDocument()
   })
 
-  it("fixture ('hide' mode) on path A: hides B's lesson, shows both references labelled", () => {
+  it("fixture ('hide' mode) on path A: hides B's lesson, shows both references labeled", () => {
     useModuleStore.getState().setActiveLearnPath(PATH_FIXTURE.id, 'a')
     renderAt('/learn/ws0-path-fixture', fixtureLearn)
     const ids = [...document.querySelectorAll('[data-section-id]')].map((e) =>

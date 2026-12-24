@@ -32,7 +32,7 @@ export const StackMigrationDiffs: React.FC = () => {
         </div>
         <p className="text-sm text-muted-foreground">
           Compare classical calls against post-quantum and hybrid replacements across Go 1.24+,
-          OpenSSL 3.5+, Node.js 24+, and Java 24+ JCA. Use these reference diffs to scope API
+          OpenSSL 3.5+, Node.js 24.7+, and Java 24+ JCA. Use these reference diffs to scope API
           changes, buffer resizing, and integration tests in your own codebase.
         </p>
       </div>

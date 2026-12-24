@@ -130,7 +130,7 @@ export const KmsRotationPlanner: React.FC = () => {
                 { name: 'Audit 10 HSM firmware versions for PQC readiness', status: 'done' },
                 {
                   name:
-                    'Sum current sample material inputs: ' +
+                    'Add up the current sample key material:  ' +
                     formatBytes(storageAnalysis.currentBytes),
                   status: 'done',
                 },
@@ -165,7 +165,7 @@ export const KmsRotationPlanner: React.FC = () => {
                 { name: 'Configure KMIP cross-provider key sync', status: 'pending' },
                 {
                   name:
-                    'Target sample material subtotal: ' +
+                    'Subtotal for the target key material:  ' +
                     formatBytes(storageAnalysis.targetBytes) +
                     ' (' +
                     (storageAnalysis.multiplier?.toFixed(1) ?? 'Not assessed') +
@@ -468,8 +468,9 @@ export const KmsRotationPlanner: React.FC = () => {
             <Info size={14} className="text-primary shrink-0 mt-0.5" />
             <p className="text-xs text-foreground/80">
               <strong>KMIP Cross-Provider Rotation:</strong> For enterprises using multiple KMS
-              providers, KMIP (Key Management Interoperability Protocol) enables centralized
-              rotation scheduling.
+              providers, KMIP (Key Management Interoperability Protocol) reaches KMIP-capable
+              servers only. AWS KMS, Google Cloud KMS and Azure Key Vault need their own APIs or an
+              adapter, and each service rotates keys by its own rules.
             </p>
           </div>
         </div>

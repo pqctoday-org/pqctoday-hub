@@ -85,11 +85,11 @@ export const KEY_BLOCK_FACTS = {
  */
 export const EPC_PQC_POSITION = {
   standardised:
-    'NIST standardised the first PQC algorithms in August 2024: CRYSTALS-Kyber became ML-KEM (FIPS 203), CRYSTALS-Dilithium became ML-DSA (FIPS 204), SPHINCS+ became SLH-DSA (FIPS 205).',
+    'NIST standardized the first PQC algorithms in August 2024: CRYSTALS-Kyber became ML-KEM (FIPS 203), CRYSTALS-Dilithium became ML-DSA (FIPS 204), SPHINCS+ became SLH-DSA (FIPS 205).',
   inPreparation:
     'A further signature standard based on FALCON is in preparation, renamed FN-DSA (FIPS 206).',
   tlsDirection:
-    'EPC (June 2026) described two IETF drafts for PQC TLS as in standardisation: a native scheme using ML-KEM and a hybrid combining EC-DHE with ML-KEM, so an eavesdropper must break both.',
+    'EPC (June 2026) described two IETF drafts for PQC TLS as in standardization: a native scheme using ML-KEM and a hybrid combining EC-DHE with ML-KEM, so an eavesdropper must break both.',
   tlsUpdate:
     'The hybrid scheme has since been published as RFC 10024 (IETF Standards Track, August 2026). The native ML-KEM scheme is still an Internet-Draft.',
   hndlDriver:
@@ -128,7 +128,7 @@ export const SECTOR_BODIES: SectorBody[] = [
     // press release) to the statement itself. See content.ts standards[].
     libraryRef: 'G7-Financial-PQC-Roadmap-2026',
     contribution:
-      'Coordinated roadmap for financial-sector PQC. Explicitly sets no regulatory expectation: it prioritises risk-based sequencing "rather than prescribe fixed timelines".',
+      'Coordinated roadmap for financial-sector PQC. Explicitly sets no regulatory expectation: it prioritizes risk-based sequencing "rather than prescribe fixed timelines".',
   },
   {
     id: 'cmorg',
@@ -150,7 +150,7 @@ export const SECTOR_BODIES: SectorBody[] = [
     label: 'FS-ISAC migration timeline',
     jurisdiction: 'Global (member institutions)',
     libraryRef: 'FS-ISAC-PQC-Timeline-2026',
-    contribution: 'Sector migration timeline and prioritisation of activities.',
+    contribution: 'Sector migration timeline and prioritization of activities.',
   },
   {
     id: 'mas',

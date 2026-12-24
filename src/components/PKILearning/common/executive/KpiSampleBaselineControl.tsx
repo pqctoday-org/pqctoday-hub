@@ -11,7 +11,7 @@ interface KpiSampleBaselineControlProps {
 
 /**
  * Lets a learner on a fresh worksheet see the combined score and the persona
- * weights at work, using clearly labelled fictional values that never count as
+ * weights at work, using clearly labeled fictional values that never count as
  * their own entries.
  */
 export const KpiSampleBaselineControl: React.FC<KpiSampleBaselineControlProps> = ({

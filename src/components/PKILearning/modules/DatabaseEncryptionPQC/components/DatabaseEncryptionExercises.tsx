@@ -83,7 +83,7 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
       badge: 'Readiness',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        'The two Critical inventory items (crypto audit, DEK hierarchy documentation) are prerequisites for all technical work. Oracle 23ai and SQL Server are rated "High" complexity — they require firmware upgrades and external KMS setup. MySQL rates "Medium" due to lack of HSM integration.',
+        'The two Critical inventory items (crypto audit, DEK hierarchy documentation) are prerequisites for all technical work. Oracle 23ai and SQL Server are rated "High" complexity — the sample rating assumes firmware and KMS work. MySQL rates "Medium" due to lack of HSM integration.',
       config: { step: 4 },
     },
   ]
@@ -100,7 +100,7 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master database encryption layers, TDE migration
           procedures, BYOK/HYOK key ownership design, and fleet readiness assessment. Each exercise
-          opens the relevant Workshop step &mdash; click &ldquo;Load &amp; Run&rdquo; to begin.
+          opens the relevant Workshop step &mdash; click &ldquo;Open step&rdquo; to begin.
         </p>
       </div>
 

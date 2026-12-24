@@ -28,7 +28,7 @@ describe('Hardware acceleration introduction: masking and ASIC agility', () => {
     expect(t).toContain('did not select or prototype PQC NPU offload')
     expect(t).toContain('recompose the exact 23-bit example')
     expect(t).not.toMatch(
-      /no multiply-accumulate array can express|quantisation is lossy|only when thousands/
+      /no multiply-accumulate array can express|quantization is lossy|only when thousands/
     )
   })
 
@@ -40,7 +40,7 @@ describe('Hardware acceleration introduction: masking and ASIC agility', () => {
       /designed to reduce the leakage that power and electromagnetic analysis can use/
     )
     expect(t).toMatch(
-      /depends on the masking order .* and on the leakage model and assumptions the design was analysed and tested under/
+      /depends on the masking order .* and on the leakage model and assumptions the design was analyzed and tested under/
     )
     expect(t).toMatch(/not a blanket guarantee/)
     expect(t).toMatch(

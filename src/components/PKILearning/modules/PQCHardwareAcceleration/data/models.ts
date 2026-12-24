@@ -21,7 +21,7 @@ export interface AccelModel {
   layman: { analogy: string; whatsDifferent: string; catch: string }
   /** Authored guidance for the stated implementation/workload; 'none' means not demonstrated. */
   fit: { mldsa: Fit; slhdsa: Fit; singleOp: Fit; batch: Fit }
-  /** Retained evidence summary, explicitly labelled when desk-only; null if cited only. */
+  /** Retained evidence summary, explicitly labeled when desk-only; null if cited only. */
   ourEvidence: string | null
   /** Exact scope behind this model's fit guidance, when it needs qualification. */
   fitContext?: string
@@ -42,7 +42,7 @@ export const MODELS: AccelModel[] = [
       analogy:
         'One cook, one pan. Every onion is chopped one at a time, by hand, in order. It always works and it runs on any kitchen, but the speed is set by how fast one pair of hands can go.',
       whatsDifferent:
-        'This is what this module measures every other model against. The pseudocode in FIPS 204 and FIPS 205 is written as one step after another, and both standards permit any mathematically equivalent procedure.',
+        'This is the baseline for every other model. The pseudocode in FIPS 204 and FIPS 205 is written as one step after another, and both standards permit any mathematically equivalent procedure.',
       catch:
         'A post-quantum signature is thousands to millions of small, repetitive steps. Doing them one at a time wastes most of what a modern chip can do in parallel.',
     },
@@ -93,7 +93,7 @@ export const MODELS: AccelModel[] = [
     },
     fit: { mldsa: 'partial', slhdsa: 'strong', singleOp: 'strong', batch: 'partial' },
     ourEvidence:
-      'On the Cortex-A5x boards SHA-256 (hardware) runs ~3× faster than SHA-512 (software); switching AES to hardware gave 7–13×.',
+      'On the Cortex-A5x boards SHA-256 (hardware) runs ~3× faster than SHA-512 (software); switching AES to hardware gave 7–10×.',
     colorClass: 'text-secondary',
     borderClass: 'border-secondary/40',
     bgClass: 'bg-secondary/10',
@@ -179,11 +179,11 @@ export const MODELS: AccelModel[] = [
     examples: 'NXP eIQ Neutron (i.MX 95), phone and laptop “AI engines”',
     layman: {
       analogy:
-        'A specialised kitchen machine that accepts a limited set of recipes and ingredient sizes. You may split a large ingredient into smaller pieces, but the machine must support the recipe and you must put every piece back exactly.',
+        'A specialized kitchen machine that accepts a limited set of recipes and ingredient sizes. You may split a large ingredient into smaller pieces, but the machine must support the recipe and you must put every piece back exactly.',
       whatsDifferent:
         'The studied i.MX95 combines Cortex-A55 CPUs with an eIQ Neutron NPU for neural-network graphs. Low-precision tensor arithmetic does not by itself imply rounding every integer operation; exact wider values may be represented by several limbs if the backend supports the required operations.',
       catch:
-        'Exact recomposition, carries, modular reduction and Keccak bit operations still need supported kernels and a sensible CPU/NPU partition. Our i.MX95 desk assessment did not prototype a PQC NPU kernel or measure a speed-up; it is not a proof of hardware impossibility. Our NPU use in this lesson is behaviour monitoring.',
+        'Exact recomposition, carries, modular reduction and Keccak bit operations still need supported kernels and a sensible CPU/NPU partition. Our i.MX95 desk assessment did not prototype a PQC NPU kernel or measure a speed-up; it is not a proof of hardware impossibility. Our NPU use in this lesson is behavior monitoring.',
     },
     fit: { mldsa: 'none', slhdsa: 'none', singleOp: 'none', batch: 'none' },
     fitContext:

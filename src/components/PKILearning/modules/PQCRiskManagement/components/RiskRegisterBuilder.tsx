@@ -185,7 +185,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
   const openCommandCenter = useOpenCommandCenter()
   const { addExecutiveDocument } = useModuleStore()
 
-  // Initialize with the illustrative demo entries if empty (labelled as examples
+  // Initialize with the illustrative demo entries if empty (labeled as examples
   // by the standalone adapter's banner so they aren't mistaken for real data).
   React.useEffect(() => {
     if (riskEntries.length === 0) {
@@ -296,7 +296,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
         <div className="glass-panel p-3 border-l-4 border-primary/50">
           <p className="text-sm text-muted-foreground">
             <span className="font-medium text-foreground">
-              CRQC modelled to arrive {scenarioCrqcYear}
+              CRQC modeled to arrive {scenarioCrqcYear}
             </span>{' '}
             — use this year only as a planning assumption. It does not set likelihood or impact.
             Check whether captured data uses quantum-vulnerable public-key key establishment and

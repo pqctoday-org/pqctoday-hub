@@ -151,7 +151,7 @@ describe('Digital ID QES caller results', () => {
     fireEvent.click(screen.getByRole('button', { name: 'ES384 (P-384)' }))
     fireEvent.click(screen.getByRole('option', { name: 'EdDSA (Ed25519)' }))
     fireEvent.click(screen.getByRole('button', { name: 'Proceed to Sign' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Enable Live HSM')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Turn on Use the browser HSM')
     expect(control.generate).not.toHaveBeenCalled()
   })
 })

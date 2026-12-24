@@ -56,7 +56,7 @@ export const PKIExercises: React.FC<PKIExercisesProps> = ({
         "Generate a Root CA using SLH-DSA-SHA2-256s (SPHINCS+, NIST category 5, the generator's small-signature SLH-DSA option) and compare its signature and public-key sizes with the Root CA from exercise 2 (ML-DSA-87, also category 5). Understand the trade-off between lattice-based and hash-based post-quantum signatures.",
       badge: 'Stateless Hash',
       observe:
-        'At the same category (5), SLH-DSA-SHA2-256s has a 29,792 B signature and a 64 B public key, against 4,627 B and 2,592 B for ML-DSA-87 (FIPS 205 and FIPS 204, Table 2 in each). The signature is more than six times larger while the public key is far smaller. SLH-DSA relies only on hash-function properties (BSI TR-02102-1 section 5.3.4; FIPS 205 section 1.1). Expect SLH-DSA-SHA2-256s signing to be noticeably slower than ML-DSA-87 (in one OpenSSL 3.6.3 run, about 0.2 s against too fast to measure); timings vary with the implementation and machine. The trade-off is conservative security assumptions versus size and signing cost. The 128-bit variants (for example SLH-DSA-SHA2-128s, 7,856 B signatures) are not offered by this generator.',
+        'At the same category (5), SLH-DSA-SHA2-256s has a 29,792 B signature and a 64 B public key, against 4,627 B and 2,592 B for ML-DSA-87 (FIPS 205 and FIPS 204, Table 2 in each). The signature is more than six times larger while the public key is far smaller. SLH-DSA relies only on hash-function properties (BSI TR-02102-1 section 5.3.4; FIPS 205 section 1.1). Expect SLH-DSA-SHA2-256s signing to be noticeably slower than ML-DSA-87 (in one OpenSSL 3.6.3 run, about 0.2 s, while ML-DSA-87 was too fast to measure); timings vary with the implementation and machine. The trade-off is conservative security assumptions versus size and signing cost. The 128-bit variants (for example SLH-DSA-SHA2-128s, 7,856 B signatures) are not offered by this generator.',
       workshopStep: 1,
     },
     {
@@ -76,7 +76,7 @@ export const PKIExercises: React.FC<PKIExercisesProps> = ({
         'Generate CSRs using different industry certificate profiles — Financial (ETSI EN 319 412 family), General IT (CA/Browser Forum TLS BR), and Telecom (3GPP TS 33.310) — and compare the required X.509 attributes and extensions.',
       badge: 'Compliance',
       observe:
-        'Each profile requires different mandatory Subject DN fields and certificate extensions. Financial profiles use organizationIdentifier (mandatory for legal-person certificates in ETSI EN 319 412-3 and carrying the PSD2 authorization number under ETSI TS 119 495; optional in EN 319 412-2); Telecom profiles add NF Type extensions. Click the "Info" button next to each profile to read the full standard documentation.',
+        'Each profile requires different mandatory Subject DN fields and certificate extensions. Financial profiles use organizationIdentifier (mandatory for legal-person certificates in ETSI EN 319 412-3 and carrying the PSD2 authorization number under ETSI TS 119 495; optional in EN 319 412-2); the Telecom certificate profile in Step 3 adds an NF type extension. Click the "Info" button next to each profile to read the full standard documentation.',
       workshopStep: 0,
     },
     {

@@ -9,8 +9,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'tls-basics',
   version: '1.1.1',
-  lastReviewed: '2026-08-23',
-  lastEdited: '2026-12-18',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -82,6 +82,6 @@ export const content: ModuleContent = {
     mlDsa65Size: '3,309 B',
     ecdsaSigSize: '72 B',
     mtcProofSize: '~736 B (typical; scales 384–1,024 B with subtree size)',
-    ctStandard: 'RFC 9162',
+    ctStandard: 'RFC 6962',
   },
 }

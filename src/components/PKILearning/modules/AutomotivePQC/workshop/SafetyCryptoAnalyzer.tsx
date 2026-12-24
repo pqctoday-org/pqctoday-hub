@@ -207,7 +207,7 @@ function RiskMatrixHeatmap() {
       <p className="text-xs text-muted-foreground mb-4">
         {AUTOMOTIVE_TIMING_BASIS} This compares one verification input with each function's
         fictional budget. Green is within that budget, yellow within twice it, red beyond twice it;
-        these colours do not establish full-pipeline WCET or deployment feasibility.
+        these colors do not establish full-pipeline WCET or deployment feasibility.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">

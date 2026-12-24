@@ -16,7 +16,7 @@ export type LoopStage = 'discover' | 'classify' | 'score' | 'remediate' | 'attes
 export type DiscoveryLayer = 'source' | 'binary' | 'network' | 'infra' | 'cloud'
 export type KeyMgmt = 'software' | 'hsm' | 'kms'
 export type ToolId =
-  'vuln-scanner' | 'clm' | 'sbom' | 'cspm' | 'cbomkit-source' | 'cbomkit-theia' | 'hsm-query'
+  'vuln-scanner' | 'clm' | 'sbom' | 'cspm' | 'cbomkit-source' | 'binary-analysis' | 'hsm-query'
 
 export interface DiscoveryTool {
   id: ToolId
@@ -53,7 +53,12 @@ export const DISCOVERY_TOOLS: DiscoveryTool[] = [
     note: 'source-code scan',
     netNew: true,
   },
-  { id: 'cbomkit-theia', name: 'CBOMkit-theia', note: 'binary / container scan', netNew: true },
+  {
+    id: 'binary-analysis',
+    name: 'Binary analysis tool',
+    note: 'libraries compiled into programs',
+    netNew: true,
+  },
   { id: 'hsm-query', name: 'PKCS#11 / KMIP query', note: 'HSM / KMS inventory', netNew: true },
 ]
 
@@ -158,7 +163,7 @@ export const SAMPLE_INVENTORY: InventoryAsset[] = [
       'Migrate to OpenSSL 3.5 (native ML-KEM, ML-DSA and SLH-DSA); none of these algorithms is in the approved-algorithm list of CMVP #4985, so check FIPS validation status separately',
     initialStage: 'score',
     layer: 'binary',
-    discoverableBy: ['cbomkit-theia'],
+    discoverableBy: ['binary-analysis'],
     management: 'software',
     registryKey: null,
     spki: null,
@@ -173,7 +178,7 @@ export const SAMPLE_INVENTORY: InventoryAsset[] = [
     tags: ['PCI', 'FIPS-required'],
     riskScore: 4,
     remediation:
-      'Swap to BC FIPS 2.0.0 (CMVP #4616); re-run ACVP tests when implementation guidance updates land',
+      'Swap to BC FIPS 2.0.0 (CMVP #4743); re-run ACVP tests when implementation guidance updates land',
     initialStage: 'remediate',
     layer: 'source',
     discoverableBy: ['sbom', 'cbomkit-source'],

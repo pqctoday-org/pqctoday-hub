@@ -131,7 +131,7 @@ describe('Tessera wording', () => {
     )
   })
 
-  it('uses Microsoft’s word "evolution" and keeps ancestor facts in a labelled box', () => {
+  it('uses Microsoft’s word "evolution" and keeps ancestor facts in a labeled box', () => {
     const card = TRUST_CARDS.find((c) => c.id === 'tessera')!
     expect(card.sentences.map((s) => s.text)).toContain(
       'Microsoft describes Tessera as an evolution of the Azure Integrated HSM.'
@@ -226,7 +226,7 @@ function renderStep() {
 }
 
 describe('TrustHardwareSelector render', () => {
-  it('shows the eight cards with their labelled questions and a source line per sentence', () => {
+  it('shows the eight cards with their labeled questions and a source line per sentence', () => {
     renderStep()
     for (const card of TRUST_CARDS) {
       const el = screen.getByTestId(`trust-card-${card.id}`)

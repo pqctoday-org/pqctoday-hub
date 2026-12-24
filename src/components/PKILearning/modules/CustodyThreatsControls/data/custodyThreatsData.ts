@@ -166,7 +166,7 @@ export const ADVERSARY_MODEL: AdversaryRow[] = [
     adversary: 'Host / OS root compromise',
     capability: 'Reads host RAM, swaps binaries, or intercepts IPC on the application or MPC node.',
     breaksIfAssumedAbsent:
-      'MPC shares unwrapped into host RAM (unlike HSM-memory unwrapping in DA-10.1a) or host-side policy checks.',
+      'MPC shares unwrapped into host RAM (unlike the Dfns wrapped-key design, which unwraps keys in HSM memory) or host-side policy checks.',
     primaryMitigations:
       'Execute keys & policy inside HSM or attested enclave; verify binary measurements.',
     claimIds: ['DA-3.5', 'DA-3.6', 'DA-10.1a', 'DA-10.3a'],
@@ -248,7 +248,10 @@ export const CONTROL_COMBINATIONS: ControlCombination[] = [
     name: 'HSM with In-Boundary Policy Code',
     patternSummary:
       'Key-bound authorization rules, allowlists, and m-of-n approvals execute inside the HSM perimeter rather than the host app.',
-    mitigates: ['Compromised requester / host API abuse', 'Policy-bypass via host OS manipulation'],
+    mitigates: [
+      'Compromised requester / host API abuse',
+      'Bypassing policy by tampering with the host',
+    ],
     g1Assumptions:
       'Attacker does not hold the rule-modification/unblocking quorum or HSM Security Officer (SO) firmware-loading authority; custom in-HSM logic is checked against the FIPS 140-3 certificate scope (IG 2.3.D / 10.3.F).',
     residualRisk:
@@ -265,7 +268,7 @@ export const CONTROL_COMBINATIONS: ControlCombination[] = [
       'Single-vendor or single-operator insider signing',
     ],
     g1Assumptions:
-      'Threshold t > 1; key was generated via DKG (not imported from a dealer); NO shared orchestrator or policy service can instruct all >= t parties; attacker holds < t HSM credentials/sessions and uncorrupted protocol proofs.',
+      'Threshold t > 1; key was generated via DKG (not imported from a dealer); NO shared orchestrator or policy service can instruct all >= t parties; attacker holds < t HSM credentials/sessions; and every party checks the protocol’s proofs.',
     residualRisk:
       'A shared un-verified orchestrator feeding identical forged payloads to all parties defeats threshold separation; protocol bugs (BitForge) require patched implementations.',
     claimIds: ['DA-3.10', 'DA-10.4n', 'DA-13.2a', 'DA-13.2b'],
@@ -275,7 +278,7 @@ export const CONTROL_COMBINATIONS: ControlCombination[] = [
     name: 'MPC + Attested Enclave Policy Co-Signer',
     patternSummary:
       'One signing participant or mandatory co-signer runs policy evaluation inside an attested TEE enforcing admin-approved rules.',
-    mitigates: ['Automated requester bypass', 'Unapproved high-value transfers'],
+    mitigates: ['An automated requester getting around policy', 'Unapproved high-value transfers'],
     g1Assumptions:
       'Every valid signing quorum MUST require the enclave co-signer (cannot be bypassed by other t shares); policy update authority and enclave image build/signing keys are not held by the attacker; physical DDR4/DDR5 bus interposers are outside attacker reach.',
     residualRisk:
@@ -359,9 +362,9 @@ export const MPC_HSM_VARIANTS: MpcHsmVariant[] = [
     stolenHsmCredGets:
       'Signing oracle access within whatever in-HSM policy/quorum rules restrict the extension.',
     maliciousOperatorGets:
-      'Cannot dump s_i from host RAM; still constrained by SO firmware-loading quorum and FIPS 140-3 Excluded Component / validation scope.',
+      'Cannot dump s_i from host RAM; still constrained by SO firmware-loading quorum; code loaded after validation must itself be validated (FIPS 140-3 IG 10.3.F).',
     g1Assumptions:
-      'PKCS#11 v3.2 has no standard MPC mechanism (vendor-specific); physical containment != FIPS-validated mode (check FIPS 140-3 IG 1.A, 2.3.D, 2.4.A/C, 10.3.F); attacker does not hold SO firmware-loading keys.',
+      'PKCS#11 v3.2 has no standard MPC mechanism (vendor-specific); physical containment != FIPS-validated mode (check FIPS 140-3 IG 2.3.D, 2.4.C, 10.3.F); attacker does not hold SO firmware-loading keys.',
     claimIds: ['DA-10.3a', 'DA-10.3b', 'DA-10.4n', 'DA-10.8a', 'DA-10.8b', 'DA-13.1'],
   },
   {
@@ -381,7 +384,7 @@ export const MPC_HSM_VARIANTS: MpcHsmVariant[] = [
     maliciousOperatorGets:
       'One vendor/cloud operator cannot unilaterally sign (assuming t > 1 and no single orchestrator holds >= t triggers).',
     g1Assumptions:
-      't > 1; no shared orchestrator controls all parties; DKG used; Google Cloud Confidential Space + Cloud HSM is one vendor reference architecture illustrating TEE + KMS/HSM separation.',
+      't > 1; no shared orchestrator controls all parties; DKG used; Google Cloud’s Confidential Space + Cloud KMS/HSM reference architecture illustrates TEE + KMS/HSM separation; as drawn it runs in one cloud.',
     claimIds: ['DA-3.5', 'DA-3.9', 'DA-3.10', 'DA-13.5'],
   },
   {
@@ -474,7 +477,7 @@ export const TAKEAWAYS_MATRIX: TakeawayRow[] = [
     g1Authorities:
       'HSM SO firmware-loading quorum, DKG (no dealer), and no shared orchestrator commanding >= t parties.',
     residualRisk:
-      'Vendor in-HSM custom code may be Excluded Component (inside the boundary, excluded from FIPS 140-3 requirements); TEEs remain vulnerable to physical bus interposers.',
+      'Vendor in-HSM custom code may not be covered by the module’s FIPS 140-3 certificate; TEEs remain vulnerable to physical bus interposers.',
     claimIds: ['DA-10.1a', 'DA-10.3a', 'DA-13.1', 'DA-13.3e'],
   },
   {
@@ -484,7 +487,8 @@ export const TAKEAWAYS_MATRIX: TakeawayRow[] = [
       'Geographically split t-of-n mixed domains + timelocks + Variant (e) on-chain guard',
     g1Authorities:
       'No co-located group reaches t; timelock cancellation authority independent of coerced signers.',
-    residualRisk: 'Coercing >= t distributed signers simultaneously or blocking liveness (DoS).',
+    residualRisk:
+      'Coercing >= t distributed signers simultaneously or stopping signing altogether (denial of service).',
     claimIds: ['DA-2.7', 'DA-3.11', 'DA-13.3f'],
   },
   {
@@ -493,7 +497,7 @@ export const TAKEAWAYS_MATRIX: TakeawayRow[] = [
     controlCombination:
       'Enclave/HSM-isolated agent key + in-signer spend cap + allowlist + short TTL + human gate',
     g1Authorities:
-      'Main-wallet owner grant/allowlist authority not held by agent; agent treats prompt input as untrusted requester.',
+      'Main-wallet owner grant/allowlist authority not held by agent; the signer treats the agent as an untrusted requester.',
     residualRisk:
       'Agent can still spend up to cap to allowlisted payees or suffer spoofed-payee errors.',
     claimIds: ['DA-8.1', 'DA-8.2', 'DA-8.6a', 'DA-8.6b'],

@@ -20,6 +20,7 @@ export interface SourceClaim {
     | 'binding-statute'
     | 'binding-rts'
     | 'supervisory-guidance'
+    | 'staff-advisory'
     | 'accounting-context'
     | 'permissibility-context'
     | 'international-policy'
@@ -35,7 +36,7 @@ export interface AnalysisClaim {
   text: string
   /** Claim IDs or module cross-references this analysis/negative conclusion rests on */
   premiseIds: readonly string[]
-  /** Explicit Rule G1 authority assumptions */
+  /** Explicit authority assumptions */
   g1Authorities: string
   /** As-of date for this analysis or negative verdict */
   asOfDate: string
@@ -52,7 +53,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.2a': {
     id: 'DA-18.2a',
-    text: 'Regulation (EU) 2022/2554 (DORA) applies to MiCA-authorised crypto-asset service providers (Art. 2(1)(f)), requiring an ICT risk-management framework, ICT-related incident classification and reporting (Arts. 17–19), digital operational resilience testing (Arts. 24–27), and ICT third-party risk management (Arts. 28–30).',
+    text: 'Regulation (EU) 2022/2554 (DORA) applies to MiCA-authorized crypto-asset service providers (Art. 2(1)(f)), requiring an ICT risk-management framework, ICT-related incident classification and reporting (Arts. 17–19), digital operational resilience testing (Arts. 24–27), and ICT third-party risk management (Arts. 28–30).',
     sourceId: 'DORA-REG-2022-2554',
     edition: 'Regulation (EU) 2022/2554 (DORA, applicable 17 Jan 2025)',
     locator: 'Art. 2(1)(f), Arts. 17–19, Arts. 24–30',
@@ -76,17 +77,17 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.4a': {
     id: 'DA-18.4a',
-    text: 'Dubai VARA Custody Services Rulebook (Version 2) sets custody-specific governance, client-asset segregation, wallet architecture, and key-safekeeping obligations for licensed Custody VASPs without mandating FIPS 140-2/3 or Common Criteria by name.',
+    text: 'Dubai VARA Custody Services Rulebook sets custody-specific governance, client-asset segregation, wallet architecture, and key-safekeeping obligations for licensed Custody VASPs without mandating FIPS 140-2/3 or Common Criteria by name.',
     sourceId: 'VARA-Custody-Rulebook',
-    edition: 'VARA Custody Services Rulebook (Version 2, May 2025)',
+    edition: 'VARA Custody Services Rulebook (19 May 2025, effective 19 June 2025)',
     locator: 'Custody governance, segregation & key safekeeping parts',
     force: 'binding-statute',
   },
   'DA-18.4b': {
     id: 'DA-18.4b',
-    text: 'Dubai VARA Technology and Information Rulebook (Version 2) establishes cryptographic key management, access control, incident reporting, and technology-risk governance rules for licensed VASPs, and contains zero occurrences of FIPS 140 or Common Criteria.',
+    text: 'Dubai VARA Technology and Information Rulebook establishes cryptographic key management, access control, incident reporting, and technology-risk governance rules for licensed VASPs, and contains zero occurrences of FIPS 140 or Common Criteria.',
     sourceId: 'VARA-Technology-Information-Rulebook',
-    edition: 'VARA Technology and Information Rulebook (Version 2, May 2025)',
+    edition: 'VARA Technology and Information Rulebook (19 May 2025, effective 19 June 2025)',
     locator: 'Cryptographic controls, access & incident governance parts',
     force: 'binding-statute',
   },
@@ -101,10 +102,10 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.6': {
     id: 'DA-18.6',
-    text: 'MAS Technology Risk Management Guidelines set supervisory expectations for Singapore financial institutions on cryptographic key management lifecycle controls, dual control / split knowledge for sensitive key operations, access controls, logging, and resilience testing.',
+    text: 'MAS Technology Risk Management Guidelines set supervisory expectations for Singapore financial institutions on cryptographic key management lifecycle controls, on “never alone”, segregation of duties and least privilege for staff access, and on logging and resilience testing.',
     sourceId: 'MAS-CIRCULAR-IT-RISK',
     edition: 'MAS Technology Risk Management Guidelines (January 2021)',
-    locator: 'Section 10 (Cryptography) & Section 9 (Access Control)',
+    locator: 'Section 10 (Cryptography) & §9.1.1 (Access Control)',
     force: 'supervisory-guidance',
   },
   'DA-18.7': {
@@ -117,7 +118,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.7b': {
     id: 'DA-18.7b',
-    text: 'NYDFS 23 NYCRR § 200.9 (BitLicense) requires licensees to hold virtual currency of the same type and amount owed to customers, maintain a surety bond or trust account for customer protection, and prohibits selling, transferring, assigning, lending, hypothecating, or pledging customer assets except at the customer’s direction.',
+    text: 'NYDFS 23 NYCRR § 200.9 (BitLicense) requires licensees to hold virtual currency of the same type and amount owed to customers, maintain a surety bond or trust account for customer protection, and prohibits selling, transferring, assigning, lending, hypothecating, pledging, or otherwise using or encumbering customer assets, except to sell, transfer or assign them at the customer’s direction.',
     sourceId: 'NY-DFS-23-NYCRR-Part-200-9',
     edition: 'N.Y. Comp. Codes R. & Regs. Tit. 23 § 200.9 (BitLicense)',
     locator: '§200.9(a)–(c)',
@@ -125,7 +126,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.7c': {
     id: 'DA-18.7c',
-    text: 'MAS Guidelines PS-G03 (19 September 2024) set supervisory guidance for Digital Payment Token (DPT) service providers on customer-asset segregation in statutory trusts, private-key storage expectations (including cold-storage practices), periodic reconciliations, and operational controls — issued as guidelines alongside the binding Payment Services Regulations.',
+    text: 'MAS Guidelines PS-G03 (19 September 2024) set supervisory guidance for Digital Payment Token (DPT) service providers on customer-asset segregation in statutory trusts, private-key storage expectations (at least 90% of customers’ assets “should” be in cold wallets), periodic reconciliations, and operational controls — issued as guidelines alongside the binding Payment Services Regulations.',
     sourceId: 'MAS-PS-G03-Consumer-Protection-DPT',
     edition: 'MAS Guidelines PS-G03 (19 September 2024)',
     locator: 'Safeguarding, private-key storage & reconciliation guidance',
@@ -133,7 +134,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.7d': {
     id: 'DA-18.7d',
-    text: 'Hong Kong SFC Circular 25EC44 (15 August 2025) sets expected minimum custody standards for licensed VATP operators, addressing senior-management accountability, cold-wallet isolation and infrastructure controls, HSM/key-management governance, transaction verification, monitoring/alerting (cross-referenced to Module A2 §5h), and third-party/supply-chain threats.',
+    text: 'Hong Kong SFC Circular 25EC44 (15 August 2025) sets minimum custody standards that licensed VATP operators must meet, effective immediately, addressing senior-management accountability, cold-wallet isolation and infrastructure controls, HSM/key-management governance, transaction verification, monitoring/alerting (cross-referenced to Custody Key Lifecycle Operations), and third-party/supply-chain threats.',
     sourceId: 'SFC-Circular-25EC44-Custody-Virtual-Assets',
     edition: 'Hong Kong SFC Circular 25EC44 (15 August 2025)',
     locator: 'Minimum custody standards for licensed VATPs',
@@ -141,32 +142,32 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.8a': {
     id: 'DA-18.8a',
-    text: 'Commission Delegated Regulation (EU) 2025/305 specifies the ICT security, custody policy, private-key management, and operational-resilience disclosures that CASP applicants must submit for MiCA authorisation.',
+    text: 'Commission Delegated Regulation (EU) 2025/305 specifies the ICT security, custody policy, private-key management, and operational-resilience disclosures that CASP applicants must submit for MiCA authorization.',
     sourceId: 'EU-MiCA-RTS-2025-305',
     edition:
       'Commission Delegated Regulation (EU) 2025/305 (OJ 31 March 2025; in force 20 April 2025)',
-    locator: 'CASP authorisation ICT & custody policy requirements',
+    locator: 'CASP authorization ICT & custody policy requirements',
     force: 'binding-rts',
   },
   'DA-18.8b': {
     id: 'DA-18.8b',
-    text: 'ESMA’s Final Report on MiCA First-Package Draft Technical Standards (ESMA18-72330276-1634) documents the technical rationale behind CASP governance, custody-policy, and ICT-security authorisation disclosures.',
+    text: 'ESMA’s Final Report on MiCA First-Package Draft Technical Standards (ESMA18-72330276-1634) documents the technical rationale behind CASP governance, custody-policy, and ICT-security authorization disclosures.',
     sourceId: 'ESMA-MiCA-RTS-Final-Report-First-Package',
     edition: 'ESMA Final Report ESMA18-72330276-1634 (March 2024)',
-    locator: 'CASP authorisation & custody-policy RTS feedback',
+    locator: 'CASP authorization & custody-policy RTS feedback',
     force: 'supervisory-guidance',
   },
   'DA-18.8c': {
     id: 'DA-18.8c',
-    text: 'EBA Final Report EBA/GL/2025/02 amends the EBA Guidelines on ICT and Security Risk Management (EBA/GL/2019/04) for payment service providers to align supervisory expectations with DORA application.',
+    text: 'EBA Final Report EBA/GL/2025/02 repealed most of the EBA Guidelines on ICT and Security Risk Management (EBA/GL/2019/04), because DORA now covers that ground. What remains concerns how certain payment service providers manage their relationship with payment service users, not crypto custody.',
     sourceId: 'EBA-GL-ICT-Security-Risk-Management',
     edition: 'EBA Final Report EBA/GL/2025/02 (2025)',
-    locator: 'Alignment of PSP ICT & security guidelines with DORA',
+    locator: 'Scope reduced to Guideline 3.8; other parts repealed',
     force: 'supervisory-guidance',
   },
   'DA-18.9a': {
     id: 'DA-18.9a',
-    text: 'SEC Staff Accounting Bulletin No. 121 previously expressed staff views on recognizing a balance-sheet safeguarding liability for held crypto-assets, and was rescinded on 23 January 2025 by SAB 122; it was an accounting-reporting bulletin, not a cryptographic key-management rule.',
+    text: 'SEC Staff Accounting Bulletin No. 121 previously expressed SEC staff views, for SEC reporting companies, on recognizing a balance-sheet safeguarding liability for held crypto-assets, and was rescinded on 23 January 2025 by SAB 122; it was an accounting-reporting bulletin, not a cryptographic key-management rule.',
     sourceId: 'SEC-SAB-121',
     edition: 'SEC Staff Accounting Bulletin No. 121 (rescinded 23 January 2025)',
     locator: 'Topic 5.FF (rescinded)',
@@ -174,7 +175,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.9b': {
     id: 'DA-18.9b',
-    text: 'SEC Staff Accounting Bulletin No. 122 rescinds Topic 5.FF (SAB 121) and directs entities with crypto-asset safeguarding obligations to evaluate loss-contingency recognition under FASB ASC 450-20 or IAS 37 — an accounting framework rather than a custody key-management control specification.',
+    text: 'SEC Staff Accounting Bulletin No. 122 rescinds Topic 5.FF (SAB 121) and directs SEC reporting companies with crypto-asset safeguarding obligations to evaluate loss-contingency recognition under FASB ASC 450-20 or IAS 37 — an accounting framework rather than a custody key-management control specification.',
     sourceId: 'SEC-SAB-122',
     edition: 'SEC Staff Accounting Bulletin No. 122 (23 January 2025)',
     locator: 'Rescission of Topic 5.FF & ASC 450-20 / IAS 37 reference',
@@ -206,7 +207,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.10b': {
     id: 'DA-18.10b',
-    text: 'Japan’s Cabinet Office Order on Cryptoasset Exchange Service Providers (Order No. 7 of 2017, as amended) details cold-wallet segregation methods (offline management) for customer crypto-assets, requires matching proprietary crypto-assets held in cold storage for any customer assets kept in hot wallets to satisfy immediate transfer needs, and mandates external audit of segregated management.',
+    text: 'Japan’s Cabinet Office Order on Cryptoasset Exchange Service Providers (Order No. 7 of 2017, as amended) details cold-wallet segregation methods (offline management) for customer crypto-assets, limits customer assets managed any other way to the minimum needed and at most 5% (by yen value), requires matching proprietary crypto-assets held in cold storage for that portion (under Payment Services Act Art. 63-11-2), and mandates external audit of segregated management.',
     sourceId: 'Japan-Cabinet-Office-Order-Cryptoasset',
     edition: 'Japan Cabinet Office Order No. 7 of 2017 (English translation as amended 2021)',
     locator: 'Cold-wallet management, hot-wallet matching & audit provisions',
@@ -231,7 +232,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.11c': {
     id: 'DA-18.11c',
-    text: 'FINMA Guidance 08/2023 addresses supervisory treatment of crypto-asset staking (insolvency segregation conditions for staked assets, validator operational risks, and risk disclosures) — it is scoped specifically to staking rather than general key-management custody rules.',
+    text: 'FINMA Guidance 08/2023 addresses supervisory treatment of crypto-asset staking (insolvency segregation conditions for staked assets, validator operational risks, and risk disclosures) — it is scoped specifically to staking rather than general custody, which FINMA Guidance 01/2026 covers.',
     sourceId: 'FINMA-Guidance-08-2023-Staking',
     edition: 'FINMA Guidance 08/2023: Staking (20 December 2023)',
     locator: 'Staking custody segregation & validator risk scope',
@@ -264,7 +265,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.17': {
     id: 'DA-18.17',
-    text: 'Singapore Payment Services Regulations 2019 (binding subsidiary legislation) set statutory "must" obligations for DPT service providers on safeguarding customer assets in statutory trust accounts (Regs. 18B–18C) and on security of DPT instruments, operational controls, and segregation of duties (Reg. 18G), distinct from the non-binding guidance in MAS PS-G03.',
+    text: 'Singapore Payment Services Regulations 2019 (binding subsidiary legislation) set statutory "must" obligations for DPT service providers on safeguarding customer assets in statutory trust accounts (Regs. 18B–18C) and on the integrity and security of the means used to safeguard DPT instruments, and segregation of duties between safeguarding and business interests (Reg. 18G), distinct from the non-binding guidance in MAS PS-G03.',
     sourceId: 'Singapore-Payment-Services-Regulations-2019',
     edition: 'Singapore Payment Services Regulations 2019 (as amended for DPT safeguarding)',
     locator: 'Regs. 18B–18C (safeguarding) & Reg. 18G (security & segregation of duties)',
@@ -290,13 +291,13 @@ export const SOURCE_CLAIMS = {
     id: 'DA-19.3',
     text: 'Dubai VARA’s insurance requirements for Custody VASPs sit in the VARA Company Rulebook (Part VI.D — requiring professional indemnity, directors and officers, and commercial crime cover for virtual assets stored in hot wallets, as applicable under the rulebook), rather than inside the Custody Services Rulebook.',
     sourceId: 'VARA-Company-Rulebook',
-    edition: 'VARA Company Rulebook (Version 2)',
+    edition: 'VARA Company Rulebook (19 May 2025, effective 19 June 2025)',
     locator: 'Part VI.D (Insurance requirements)',
     force: 'binding-statute',
   },
   'DA-19.4a': {
     id: 'DA-19.4a',
-    text: 'Aon’s Financial Services Group brief (2025, market-practice broker commentary) reviews the February 2025 Bybit multisignature cold-wallet breach and notes that Cyber, Tech E&O, Hot and Cold Wallet Crime and Cold Storage Specie policies can help organizations improve their risk controls during underwriting — reflecting broker-reported underwriting questions rather than regulatory mandates.',
+    text: 'Aon’s Financial Services Group brief (2025, market-practice broker commentary) reviews the February 2025 Bybit multisignature cold-wallet breach and notes that Cyber, Tech E&O, Hot and Cold Wallet Crime and Cold Storage Specie policies can help organizations improve their risk controls during underwriting — broker commentary, not a regulatory mandate.',
     sourceId: 'Aon-Recent-Digital-Asset-Breach-2024',
     edition: 'Aon Financial Services Group Brief (2025, broker document)',
     locator: 'Crime & specie underwriting considerations',
@@ -336,18 +337,18 @@ export const SOURCE_CLAIMS = {
   },
   'DA-19.6': {
     id: 'DA-19.6',
-    text: 'The PCAOB Office of the Investor Advocate advisory (8 March 2023) warns that third-party Proof-of-Reserve (PoR) reports are not audits, lack uniform standards, and may omit complete liabilities, legal ownership rights, borrowed or encumbered assets, and whether the custodian retains control after the snapshot timestamp.',
+    text: 'A PCAOB staff advisory from the Office of the Investor Advocate (8 March 2023; not a rule of the Board) warns that third-party Proof-of-Reserve (PoR) reports are not audits, lack uniform standards, and may omit complete liabilities, legal ownership rights, borrowed assets, and whether the assets were used, lent or otherwise became unavailable after the report.',
     sourceId: 'PCAOB-Investor-Advisory-Proof-of-Reserve-2023',
     edition: 'PCAOB Investor Advisory (8 March 2023)',
     locator: 'Proof-of-Reserve limitations vs financial statement audits',
-    force: 'supervisory-guidance',
+    force: 'staff-advisory',
   },
   'DA-19.6b': {
     id: 'DA-19.6b',
-    text: 'Dagher et al. ("Provisions", ACM CCS 2015 / IACR ePrint 2015/1008) formalize one privacy-preserving proof-of-solvency construction combining cryptographic asset proofs and liability commitments (such as Merkle-tree or Pedersen-commitment schemes), while noting that cryptographic proofs alone cannot prevent off-ledger liabilities or collusion outside the protocol.',
+    text: 'Dagher et al. ("Provisions", ACM CCS 2015 / IACR ePrint 2015/1008) present one privacy-preserving proof of solvency: an exchange shows it controls enough reserves to cover customer balances without disclosing its addresses, its totals or information about customers.',
     sourceId: 'IACR-ePrint-2015-1008-Provisions',
     edition: 'Dagher et al., IACR ePrint 2015/1008 (ACM CCS 2015)',
-    locator: '§1 Introduction & Security Model',
+    locator: 'Abstract',
     force: 'technical-research',
   },
   'DA-19.8': {
@@ -369,34 +370,34 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.14-pq-nist': {
     id: 'DA-18.14-pq-nist',
-    text: 'Quantum-specific transition timelines such as NIST IR 8547 (deprecating quantum-vulnerable signatures after 2030 and disallowing them after 2035) are taught in Module B §8c (optional further reading) rather than appearing in today’s general digital-asset custody rulebooks.',
+    text: 'Quantum-specific transition timelines such as NIST IR 8547 (deprecating quantum-vulnerable signatures after 2030 and disallowing them after 2035) are taught in Custody PQC Migration (optional further reading) rather than appearing in today’s general digital-asset custody rulebooks.',
     sourceId: 'NIST IR 8547',
     edition: 'NIST IR 8547 (Final, 27 October 2026)',
-    locator: 'Transition timeline summary (cross-ref Module B §8c)',
+    locator: 'Transition timeline summary (cross-ref Custody PQC Migration)',
     force: 'supervisory-guidance',
   },
   'DA-18.14-pq-bis': {
     id: 'DA-18.14-pq-bis',
-    text: 'BIS Paper 158 (July 2025) provides a global financial-system quantum-readiness roadmap (cryptographic inventory and migration governance), covered as optional further reading in Module B §8c.',
+    text: 'BIS Paper 158 (July 2025) provides a global financial-system quantum-readiness roadmap (cryptographic inventory and migration governance), covered as optional further reading in Custody PQC Migration.',
     sourceId: 'BIS-Paper-158',
     edition: 'BIS Paper 158 (July 2025)',
-    locator: 'Quantum-readiness roadmap (cross-ref Module B §8c)',
+    locator: 'Quantum-readiness roadmap (cross-ref Custody PQC Migration)',
     force: 'international-policy',
   },
   'DA-18.14-pq-mas': {
     id: 'DA-18.14-pq-mas',
-    text: 'MAS Advisory on Addressing Cybersecurity Risks Associated with Quantum Computing (February 2024) addresses quantum risk governance for Singapore financial institutions, separate from MAS PS-G03 custody rules (see Module B §8c, optional further reading).',
+    text: 'MAS Advisory on Addressing Cybersecurity Risks Associated with Quantum Computing (February 2024) addresses quantum risk governance for Singapore financial institutions, separate from MAS PS-G03 custody rules (see Custody PQC Migration, optional further reading).',
     sourceId: 'SG-MAS-Quantum-Advisory-2024',
     edition: 'MAS Quantum Advisory (20 February 2024)',
-    locator: 'Quantum risk management expectations (cross-ref Module B §8c)',
+    locator: 'Quantum risk management expectations (cross-ref Custody PQC Migration)',
     force: 'supervisory-guidance',
   },
   'DA-18.14-pq-hkma': {
     id: 'DA-18.14-pq-hkma',
-    text: 'HKMA Fintech Promotion Blueprint (February 2026) introduces a Quantum Preparedness Index for Hong Kong banks, distinct from SFC VATP custody rules (see Module B §8c, optional further reading).',
+    text: 'HKMA Fintech Promotion Blueprint (February 2026) introduces a Quantum Preparedness Index for Hong Kong banks, distinct from SFC VATP custody rules (see Custody PQC Migration, optional further reading).',
     sourceId: 'HKMA-Fintech-Blueprint-2026',
     edition: 'HKMA Fintech Promotion Blueprint (3 February 2026)',
-    locator: 'Quantum Preparedness Index (cross-ref Module B §8c)',
+    locator: 'Quantum Preparedness Index (cross-ref Custody PQC Migration)',
     force: 'supervisory-guidance',
   },
 } as const satisfies Record<string, SourceClaim>
@@ -407,7 +408,7 @@ export const ANALYSIS_CLAIMS = {
   'DA-18.14': {
     id: 'DA-18.14',
     kind: 'NEGATIVE',
-    text: 'Across the held custody regulations and standards (DA-18.1 through DA-18.13 and DA-18.17), texts are largely algorithm-neutral — they rarely mandate specific curves, MPC versus HSM, or post-quantum migration — but several are NOT architecture-neutral: explicit cold-storage shares (SFC §10.6, Japan Cabinet Office Order), wallet segregation / statutory trusts (MiCA Art. 75, NYDFS §200.9 & Sept 2025 guidance, Singapore PSR Regs. 18B–18C, Swiss DEBA Art. 242a), and SFC Circular 25EC44 cold-wallet isolation expectations constrain custody architecture.',
+    text: 'Across the held custody regulations and standards (DA-18.1 through DA-18.13 and DA-18.17), texts are largely algorithm-neutral — they rarely mandate specific curves, MPC versus HSM, or post-quantum migration — but several are NOT architecture-neutral: explicit cold-storage shares (SFC §10.6: 98% “should”; Singapore PS-G03 §3.4.4: at least 90% “should”; Japan Cabinet Office Order: at most 5% managed otherwise, binding), wallet segregation / statutory trusts (MiCA Art. 75, NYDFS §200.9 & Sept 2025 guidance, Singapore PSR Regs. 18B–18C, Swiss DEBA Art. 242a), and SFC Circular 25EC44 cold-wallet requirements (air-gapped key generation and safeguarding, and no smart contracts on public blockchains in cold wallet implementations) constrain custody architecture.',
     premiseIds: [
       'DA-18.1',
       'DA-18.2b',
@@ -421,7 +422,7 @@ export const ANALYSIS_CLAIMS = {
       'DA-18.17',
     ],
     g1Authorities:
-      'Regulatory silence on an algorithm or architecture does not validate a design; check who holds signing, policy-update, and recovery authority under Rule G1.',
+      'Regulatory silence on an algorithm or architecture does not validate a design; check who holds signing, policy-update, and recovery authority.',
     asOfDate: '2026-11-21',
   },
   'DA-19.11': {
@@ -437,54 +438,54 @@ export const ANALYSIS_CLAIMS = {
     id: 'DA-20.1',
     kind: 'ANALYSIS',
     text: 'Q1 (Where is policy checked?): Strong pattern — policy is evaluated inside the signing boundary (HSM/enclave/co-signer) before signing. Acceptable alternatives — enough indispensable threshold/multisig signers enforce it independently, or an on-chain verifier enforces it. Residual risk — a host broker sitting in front of a policy-free signer can be bypassed if compromised.',
-    premiseIds: ['Module A1 §5', 'DA-18.2b'],
+    premiseIds: ['Custody Key Threats & Controls', 'DA-18.2b'],
     g1Authorities:
-      'Rule G1 check: Who can modify the policy-engine code, firmware, or configuration, and what quorum gates that change?',
+      'Authority check: Who can modify the policy-engine code, firmware, or configuration, and what quorum gates that change?',
     asOfDate: '2026-11-21',
   },
   'DA-20.2': {
     id: 'DA-20.2',
     kind: 'ANALYSIS',
     text: 'Q2 (Full transaction or hash only?): Strong pattern — the signing boundary parses the full transaction it signs, or verifies a decoded form cryptographically bound to the raw transaction bytes. Acceptable alternatives — independent verifier devices decode the raw calldata before co-signing. Residual risk — blind-signing a 32 B digest allows UI/proxy substitution.',
-    premiseIds: ['Module A1 §5', 'DA-20.2-erc7730'],
+    premiseIds: ['Custody Key Threats & Controls', 'DA-20.2-erc7730'],
     g1Authorities:
-      'Rule G1 check: Who controls the transaction parser, ABI metadata, and clear-signing descriptor registry (e.g., ERC-7730 registry trust)?',
+      'Authority check: Who controls the transaction parser, ABI metadata, and clear-signing descriptor registry (e.g., ERC-7730 registry trust)?',
     asOfDate: '2026-11-21',
   },
   'DA-20.3': {
     id: 'DA-20.3',
     kind: 'ANALYSIS',
-    text: 'Q3 (Policy-change governance): Strong pattern — policy changes require at least the same or a higher quorum than spending, enforced inside the signing boundary with a time delay and out-of-band alerting (Module A2 §5h, §5i). Residual risk — a single admin or vendor support role that can lower thresholds or add allowlist entries collapses spending controls.',
-    premiseIds: ['Module A1 §5', 'Module A2 §5h', 'Module A2 §5i'],
+    text: 'Q3 (Policy-change governance): Strong pattern — policy changes require at least the same or a higher quorum than spending, enforced inside the signing boundary with a time delay and out-of-band alerting (Custody Key Lifecycle Operations). Residual risk — a single admin or vendor support role that can lower thresholds or add allowlist entries collapses spending controls.',
+    premiseIds: ['Custody Key Threats & Controls', 'Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Rule G1 check: Can a contract-upgrade key, smart-account module, vendor master key, or admin role bypass the policy-change quorum?',
+      'Authority check: Can a contract-upgrade key, smart-account module, vendor master key, or admin role bypass the policy-change quorum?',
     asOfDate: '2026-11-21',
   },
   'DA-20.4': {
     id: 'DA-20.4',
     kind: 'ANALYSIS',
-    text: 'Q4 (Attested approver hardware & trusted display): Strong pattern — approver keys live in attested hardware checked by the signing boundary or an independent verifier, with approvals cryptographically bound to decoded transaction content and revocable cleanly (Module A2 §5e). Residual risk — device attestation alone proves neither display correctness nor that the approval matches the decoded content.',
-    premiseIds: ['Module A1 §5', 'Module A2 §5e', 'Module A2 §5i'],
+    text: 'Q4 (Attested approver hardware & trusted display): Strong pattern — approver keys live in attested hardware checked by the signing boundary or an independent verifier, with approvals cryptographically bound to decoded transaction content and revocable cleanly (Custody Key Lifecycle Operations). Residual risk — device attestation alone proves neither display correctness nor that the approval matches the decoded content.',
+    premiseIds: ['Custody Key Threats & Controls', 'Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Rule G1 check: Can a single operator, IT admin, or vendor enrol a new approver device or substitute attestation root certificates?',
+      'Authority check: Can a single operator, IT admin, or vendor enroll a new approver device or substitute attestation root certificates?',
     asOfDate: '2026-11-21',
   },
   'DA-20.5': {
     id: 'DA-20.5',
     kind: 'ANALYSIS',
-    text: 'Q5 (State, replay, and expiry): Strong pattern — approvals carry fresh nonces and short expiries, with replay counters and rate limits held inside the signing boundary, in correctly bound on-chain state, or in distributed consensus state (Module A2 §5j); no long-lived pre-signed transactions. Residual risk — a stateless HSM cannot hold durable monotonic counters without authenticated external state, and host-stored state can be rolled back.',
-    premiseIds: ['Module A1 §5', 'Module A2 §5j'],
+    text: 'Q5 (State, replay, and expiry): Strong pattern — approvals carry fresh nonces and short expiries, with replay counters and rate limits held inside the signing boundary, in correctly bound on-chain state, or in distributed consensus state (Custody Key Lifecycle Operations); no long-lived pre-signed transactions. Residual risk — a stateless HSM cannot hold durable monotonic counters without authenticated external state, and host-stored state can be rolled back.',
+    premiseIds: ['Custody Key Threats & Controls', 'Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Rule G1 check: Who can reset replay counters, restore a VM snapshot to roll back rate-limit state, or extend approval expiry?',
+      'Authority check: Who can reset replay counters, restore a VM snapshot to roll back rate-limit state, or extend approval expiry?',
     asOfDate: '2026-11-21',
   },
   'DA-20.6': {
     id: 'DA-20.6',
     kind: 'ANALYSIS',
-    text: 'Q6 (Recovery, rotation, and time locks): Strong pattern — time locks and veto windows are enforced inside the signing boundary or on-chain; recovery uses an independently satisfiable trigger (Module A2 §5f); key rotation does not bypass the signing quorum (Module A2 §5e). Residual risk — an opaque recovery backdoor or unmonitored guardian set undermines day-to-day quorum controls.',
-    premiseIds: ['Module A2 §5e', 'Module A2 §5f', 'Module A2 §5j', 'Module A2 §5k'],
+    text: 'Q6 (Recovery, rotation, and time locks): Strong pattern — time locks and veto windows are enforced inside the signing boundary or on-chain; recovery uses an independently satisfiable trigger (Custody Key Lifecycle Operations); key rotation does not bypass the signing quorum (Custody Key Lifecycle Operations). Residual risk — an opaque recovery backdoor or unmonitored guardian set undermines day-to-day quorum controls.',
+    premiseIds: ['Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Rule G1 check: Who holds recovery shares, guardian keys, and upgrade authority, and could a subset collude to bypass the operational quorum?',
+      'Authority check: Who holds recovery shares, guardian keys, and upgrade authority, and could a subset collude to bypass the operational quorum?',
     asOfDate: '2026-11-21',
   },
 } as const satisfies Record<string, AnalysisClaim>

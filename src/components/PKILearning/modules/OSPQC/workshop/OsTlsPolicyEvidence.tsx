@@ -71,8 +71,9 @@ export function OsTlsPolicyEvidence() {
       </p>
       <p className="text-xs text-muted-foreground">
         For an installed client, check its actual TLS backend, application overrides and negotiated
-        group. This exercise replays local observations. Certificate authentication stays RSA
-        throughout.
+        group. When a box is off, that sample configuration pins classical X25519; current OpenSSL
+        and Go releases would otherwise offer the hybrid group by default. This exercise replays
+        local observations. Certificate authentication stays RSA throughout.
       </p>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
         <li>

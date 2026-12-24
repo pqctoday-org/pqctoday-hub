@@ -303,7 +303,8 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
     const breachCostSavings = computeAnnualBreachSavings({
       breachBaseline: industryBreachBaseline,
       breachProbabilityPct: breachProbability,
-      quantumMultiplier,
+      // PQC migration does not prevent ordinary breaches: only the quantum-added part counts.
+      quantumMultiplier: quantumMultiplier - 1,
     })
     const complianceSavings = computeAnnualComplianceSavings({
       frameworkCount: applicableFrameworks,
@@ -391,7 +392,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
       const breach = computeAnnualBreachSavings({
         breachBaseline: industryBreachBaseline,
         breachProbabilityPct: a.breachProbability,
-        quantumMultiplier: qm,
+        quantumMultiplier: qm - 1,
       })
       const comp = computeAnnualComplianceSavings({
         frameworkCount: a.applicableFrameworks,
@@ -432,7 +433,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
     ].sort((a, b) => b.delta - a.delta)
   }, [assumptions, financials.npv, industryBreachBaseline])
 
-  const costOfInaction = financials.totalBenefit
+  const avoidableLoss = financials.totalBenefit
 
   const exportMarkdown = useMemo(() => {
     let md = `# PQC Migration ROI Analysis\n\n`
@@ -447,7 +448,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
     md += `| ${assumptions.horizonYears}-Year Total Cost | ${formatCurrency(financials.totalCost)} |\n`
     md += `| Annual Benefit (gross) | ${formatCurrency(financials.annualBenefit)} |\n`
     md += `| Net Annual Benefit (after opex) | ${formatCurrency(financials.netAnnualBenefit)} |\n`
-    md += `| ${assumptions.horizonYears}-Year Cost of Inaction | ${formatCurrency(costOfInaction)} |\n`
+    md += `| ${assumptions.horizonYears}-Year Modeled Avoided Loss | ${formatCurrency(avoidableLoss)} |\n`
     md += `| Payback Period | ${isFinite(financials.paybackMonths) ? `${Math.round(financials.paybackMonths)} months` : 'N/A'} |\n`
     md += `| ${assumptions.horizonYears}-Year ROI | ${formatPercent(financials.roiPercent)} |\n`
     if (financials.npv !== undefined) {
@@ -521,7 +522,8 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
     industryBreachBaseline,
     quantumMultiplier,
     tornado,
-    costOfInaction,
+    avoidableLoss,
+
     crossCheck,
     crossCheckWaitsForCount,
   ])
@@ -541,9 +543,9 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
     },
     {
       id: 'cost-of-inaction',
-      label: `Cost of Inaction (${formatDuration(assumptions.horizonYears, 'yr')})`,
-      value: formatCurrency(costOfInaction),
-      hint: 'Expected breach + compliance exposure',
+      label: `Avoided Loss (${formatDuration(assumptions.horizonYears, 'yr')})`,
+      value: formatCurrency(avoidableLoss),
+      hint: 'Quantum-added breach loss + compliance scenario',
       origin: { word: 'Model' },
     },
     {
@@ -804,9 +806,9 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
               <p className="text-xs font-mono text-muted-foreground">
-                {formatBreachBaselineUSD(industryBreachBaseline)} × quantum amp{' '}
-                <span className="text-foreground font-bold">{quantumMultiplier.toFixed(2)}×</span> ×{' '}
-                {assumptions.breachProbability}% ={' '}
+                {formatBreachBaselineUSD(industryBreachBaseline)} × (quantum amp{' '}
+                <span className="text-foreground font-bold">{quantumMultiplier.toFixed(2)}×</span> −
+                1) × {assumptions.breachProbability}% ={' '}
                 <span className="text-primary font-bold">
                   {formatCurrency(financials.breachCostSavings)}
                 </span>
@@ -1108,14 +1110,18 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
           <p>
             <strong>Investment:</strong> Capex (your count of systems or products × per-product
             cost) plus annual opex modeled as a % of capex. Typical ongoing opex covers HSM
-            maintenance, key rotation, and audit — industry defaults are 10–20% of capex.
+            maintenance, key rotation, and audit. The per-product cost and the 15% opex are example
+            values; replace them with vendor quotes.
           </p>
           <p>
-            <strong>Risk reduction:</strong> Selected breach baseline × a composed quantum
-            amplification factor × annual breach probability. The amplification factor is 1 plus
-            three illustrative scenario components — HNDL exposure (fraction of data at risk of
-            retroactive decryption), post-CRQC attacker uplift (new capability ceiling once a CRQC
-            exists), and detection-timeline uplift (mean time to detect will lengthen).
+            <strong>Risk reduction:</strong> Selected breach baseline × (a composed quantum
+            amplification factor − 1) × annual breach probability. Ordinary breaches happen with or
+            without PQC, so only the quantum-added loss counts, as if a cryptographically relevant
+            quantum computer (CRQC) already existed. Data already harvested stays exposed, so read
+            the figure as an upper one. The amplification factor is 1 plus three illustrative
+            scenario components — HNDL exposure (fraction of data at risk of retroactive
+            decryption), post-CRQC attacker uplift (new capability ceiling once a CRQC exists), and
+            detection-timeline uplift (it assumes that breaches take longer to detect).
           </p>
           <p>
             <strong>Illustrative regulatory contribution:</strong> Selected framework count ×

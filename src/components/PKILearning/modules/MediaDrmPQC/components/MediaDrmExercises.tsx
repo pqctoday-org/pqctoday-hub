@@ -51,18 +51,18 @@ export const MediaDrmExercises: React.FC<ExercisesProps> = ({
       badge: 'CI Plus',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'The authentication signatures (RSASSA-PSS) fall under Table 2 and the Diffie-Hellman negotiation under Table 4. DES-56, AES-128 and the hash functions are not signature or key-establishment schemes. The certificate signatures use SHA-1 (Table 9.1 and Annex I of the specification); SHA-256 is used for derived values such as the UCK. The lesson draws no conclusion about the strength of DES-56 or AES-128. NIST withdrew DES (FIPS 46-3) in 2005 for classical-security reasons, so absence from these tables is not a recommendation to use it.',
+        'The authentication signatures (RSASSA-PSS) fall under Table 2 and the Diffie-Hellman negotiation under Table 4. DES-56, AES-128 and the hash functions are not signature or key-establishment schemes. The certificate signatures use SHA-1 (Table 9.1 and Annex I of the specification); SHA-256 is used for derived values such as the UCK. NIST IR 8547 Table 6 lists AES-128 in Category 1; DES is in none of its tables. NIST withdrew DES (FIPS 46-3) in 2005 for classical-security reasons, so absence from these tables is not a recommendation to use it.',
       config: { step: 0, scheme: 'CI Plus' },
     },
     {
       id: 'same-sentence-different-claim',
       title: '3. Two sentences that sound alike: what can each edition support?',
       description:
-        'Open Spec vs Quantum and read the four editions. For each, write down whether its text mentions quantum computing. Then try to write a sentence about what the organisation behind that edition plans to do about quantum computers, and say what in the edition would support it.',
+        'Open Spec vs Quantum and read the four editions. For each, write down whether its text mentions quantum computing. Then try to write a sentence about what the organization behind that edition plans to do about quantum computers, and say what in the edition would support it.',
       badge: 'Reading',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'The text of each edition does not mention quantum computing. That supports the sentence “this edition does not mention quantum computing”. Nothing in it supports a sentence about what anyone plans, and nothing in it describes other editions or generations of the same scheme.',
+        'The AACS, CI Plus and ECP texts do not mention quantum computing. That supports the sentence “this edition does not mention quantum computing”. C2PA 2.5 calls ML-DSA post-quantum, while C2PA 2.4 has no ML-DSA: one edition does not speak for another. Nothing in it supports a sentence about what anyone plans, and nothing in it describes other editions or generations of the same scheme.',
       config: { step: 1 },
     },
     {
@@ -94,7 +94,7 @@ export const MediaDrmExercises: React.FC<ExercisesProps> = ({
           Work through these scenarios to read content-protection and provenance specifications
           precisely: what each one specifies, what its text says about quantum computing, and what a
           sentence about it can and cannot support. Each exercise opens the matching Workshop step
-          &mdash; click &quot;Load &amp; Run&quot; to begin.
+          &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -134,7 +134,7 @@ export const MediaDrmExercises: React.FC<ExercisesProps> = ({
               <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about content protection,
-                broadcast conditional access and content provenance.
+                broadcast content protection and content provenance.
               </p>
             </div>
           </div>

@@ -196,8 +196,8 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
             <div className="space-y-1">
               <div className="text-xs font-bold text-status-info tracking-wider">MIGRATION</div>
               <p className="type-small text-muted-foreground">
-                Full algorithm replacement — preferred path. Requires crypto agility: modular APIs,
-                updatable firmware.
+                Full algorithm replacement. Requires crypto agility: modular APIs, updatable
+                firmware.
               </p>
             </div>
           </ZoneButton>

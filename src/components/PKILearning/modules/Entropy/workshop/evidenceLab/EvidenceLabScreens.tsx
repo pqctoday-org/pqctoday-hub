@@ -855,7 +855,7 @@ export const RunScreen: FC<{
               cmp={p.seqReference}
               note={
                 p.track === 'iid'
-                  ? 'IID: only the deterministic fields are compared; the permutation test is randomised by the tool.'
+                  ? 'IID: only the deterministic fields are compared; the permutation test is randomized by the tool.'
                   : undefined
               }
             />

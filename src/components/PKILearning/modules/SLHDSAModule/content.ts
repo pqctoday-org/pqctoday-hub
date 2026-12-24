@@ -7,7 +7,7 @@ export const content: ModuleContent = {
   moduleId: 'slh-dsa',
   version: '1.0.0',
   lastReviewed: '2026-10-27',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 205'),
@@ -19,6 +19,10 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-208'),
     getStandard('RFC 8391'),
     getStandard('RFC 8554'),
+    // Context strings in certificates and CMS; the draft limited-use parameter sets.
+    getStandard('RFC-9909'),
+    getStandard('RFC 9814'),
+    getStandard('NIST-SP-800-230-ipd'),
     // The "What the lab tests" panel quotes these three; declared so a reader can open them.
     getStandard('ACVP-SLH-DSA-JSON-Specification'),
     getStandard('NIST-FIPS140-3-IG-PQC'),

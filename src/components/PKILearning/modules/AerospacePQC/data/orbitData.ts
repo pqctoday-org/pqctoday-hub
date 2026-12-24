@@ -10,7 +10,7 @@ export const ORBIT_PROFILES: OrbitProfile[] = [
     seuRatePerBitDay: 1e-7,
     seuRateSolarMax: 5e-7,
     radiationEnvironment:
-      'Below inner Van Allen belt. Moderate trapped proton flux. South Atlantic Anomaly (SAA) causes localized high-SEU zones.',
+      'Below the main part of the inner Van Allen belt. Moderate trapped proton flux. South Atlantic Anomaly (SAA) causes localized high-SEU zones.',
     typicalLifetimeYears: 7,
     examples: ['Starlink', 'OneWeb', 'Iridium NEXT', 'Planet Labs', 'ISS'],
   },
@@ -34,7 +34,7 @@ export const ORBIT_PROFILES: OrbitProfile[] = [
     seuRatePerBitDay: 1e-6,
     seuRateSolarMax: 1e-5,
     radiationEnvironment:
-      'Above outer Van Allen belt. Electron-dominated environment. Solar particle events cause episodic high-SEU periods. 10-50 krad TID over 15-year life.',
+      'Inside the outer Van Allen belt. Electron-dominated environment. Solar particle events cause episodic high-SEU periods. 10-50 krad TID over 15-year life.',
     typicalLifetimeYears: 15,
     examples: ['Inmarsat-6', 'SES-17', 'ViaSat-3', 'GOES-T', 'Milstar'],
   },
@@ -136,7 +136,7 @@ export const RAD_HARD_PROCESSORS: RadHardProcessor[] = [
     clockMhz: 100,
     ramMB: 0.256,
     flashMB: 0.512,
-    tidKrad: 50,
+    tidKrad: 200,
     seuImmune: true,
     pqcCapability: {
       mlkem512: false,
@@ -154,9 +154,9 @@ export const RAD_HARD_PROCESSORS: RadHardProcessor[] = [
     name: 'SAMRH71F20',
     manufacturer: 'Microchip',
     architecture: 'ARM Cortex-M7',
-    clockMhz: 150,
+    clockMhz: 100,
     ramMB: 1,
-    flashMB: 2,
+    flashMB: 0.128,
     tidKrad: 100,
     seuImmune: false,
     pqcCapability: {

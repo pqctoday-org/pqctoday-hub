@@ -63,25 +63,32 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
       <Section id="decommission" icon={Trash2} title="Retire classical crypto safely">
         <p>
           <Badge kind="std" />
-          The migration isn&apos;t done when PQC is added — it&apos;s done when the classical
-          cryptography is <em>gone</em>. The defensible schedule is the deprecation timeline:{' '}
+          The migration isn&apos;t done when PQC is added — it&apos;s done when nothing can still
+          rely on quantum-vulnerable cryptography <em>alone</em>. A documented hybrid, which
+          combines a classical and a post-quantum algorithm, is judged against the profile you
+          require. The defensible schedule is the deprecation timeline:{' '}
           <strong>NIST IR 8547</strong> (final, October 2026) deprecates quantum-vulnerable
           public-key cryptography (RSA, ECC, finite-field DH) at 112-bit security and up after{' '}
           <strong>2030</strong> and disallows it under NIST standards after <strong>2035</strong>;{' '}
           <strong>NCSC-UK</strong> sets phased targets — 2028 (discovery + plan), 2031
-          (highest-priority migration), 2035 (complete); <strong>NIST SP 800-131A</strong> carries
-          the transition rules. Keep regulatory scopes distinct when setting retirement dates:{' '}
-          <strong>CNSA 2.0 FAQ v2.2</strong> binds U.S. National Security Systems (acquisitions 1
-          Jan 2027, phase-out 31 Dec 2030, mandated 31 Dec 2031);{' '}
+          (highest-priority migration), 2035 (complete). <strong>NIST SP 800-131A</strong> (Rev. 3
+          is a draft) covers other algorithm and key-length transitions. Keep regulatory scopes
+          distinct when setting retirement dates: <strong>CNSA 2.0 FAQ v2.2</strong> binds U.S.
+          National Security Systems (acquisitions 1 Jan 2027, equipment that cannot support CNSA 2.0
+          phased out by 31 Dec 2030 unless an exception is granted, CNSA 2.0 mandated 31 Dec 2031);{' '}
           <strong>EO 14412 &amp; OMB M-26-15</strong> bind U.S. federal civilian HVAs/high-impact
-          systems (key establishment 2030, signatures 2031) and direct a proposed FAR contractor
-          rule; <strong>EU PQC Roadmap v1.1</strong> coordinates Member State timelines alongside{' '}
+          systems (key establishment 2030, signatures 2031); the memo’s 2030 and 2031 phases also
+          cover systems with highly sensitive data and systems an agency finds particularly
+          vulnerable, and the order directs a proposed FAR contractor rule;{' '}
+          <strong>EU PQC Roadmap v1.1</strong> coordinates Member State timelines alongside{' '}
           <strong>DORA/NIS2</strong> cyber risk-management duties.
         </p>
         <p>
           The discipline is four steps: <strong>deprecate → remove → verify removed → log</strong>.
           The step teams skip is the third — confirm by observation that the old key material is
-          gone, not just that a new key exists.
+          gone, not just that a new key exists. Before removing a key or the trust in it, re-sign,
+          re-encrypt or re-wrap what still depends on it, or keep it under a recorded exception only
+          to verify or decrypt existing data (NIST calls this &ldquo;legacy use&rdquo;).
         </p>
         <Button
           variant="outline"
@@ -93,18 +100,21 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
         </Button>
       </Section>
 
-      <Section id="verify-evidence" icon={Activity} title="Prove it from observed behaviour">
+      <Section id="verify-evidence" icon={Activity} title="Prove it from observed behavior">
         <p>
-          <Badge kind="view" />A system is &ldquo;migrated&rdquo; when its <em>behaviour</em> shows
-          it — the handshake negotiates ML-KEM/ML-DSA — not when a change ticket says so. Reuse the{' '}
-          <strong>Active PQC Scanner</strong> (in the PQC Testing module) and passive handshake
-          capture to collect the evidence.{' '}
-          <em>(Evidence-by-observed-behaviour is practitioner guidance.)</em>
+          <Badge kind="view" />A system is &ldquo;migrated&rdquo; when its <em>behavior</em> shows
+          it — the handshake negotiates ML-KEM, and the certificate and handshake signature use
+          ML-DSA — not when a change ticket says so. A passive capture of TLS 1.3 shows the
+          key-exchange group, but the certificate and signature are encrypted, so read those from
+          the client&apos;s own handshake log. The <strong>Active Scanner</strong> (in the PQC
+          Testing module) simulates this kind of probe; collect real evidence with your own scanner
+          or capture tool. <em>(Evidence-by-observed-behavior is practitioner guidance.)</em>
         </p>
         <p>
           <Badge kind="std" />
-          The control basis is independent: <strong>NIST CSWP 48</strong> (draft) maps the NCCoE
-          Migration-to-PQC capabilities to <strong>CSF 2.0</strong> and <strong>SP 800-53</strong>.
+          <strong>NIST CSWP 48</strong> (draft) maps the NCCoE Migration-to-PQC project&apos;s
+          discovery/inventory and interoperability/performance capabilities to{' '}
+          <strong>CSF 2.0</strong> and <strong>SP 800-53</strong>; it is not a test of retirement.
           When verifying vendor-supplied cryptographic modules, distinguish{' '}
           <strong>ACVP algorithm conformance</strong> (mathematical test vectors) from{' '}
           <strong>active CMVP FIPS 140-3 module validation</strong> (certificate status, module
@@ -134,15 +144,15 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
       <Section id="closure-handover" icon={Archive} title="Close into business-as-usual">
         <p>
           <Badge kind="view" />
-          Programs drift into an unfunded twilight unless they close deliberately. Define closure
-          criteria in advance, accept residual risk with a{' '}
-          <strong>named owner + re-evaluation date</strong>, and hand the standing capabilities —
-          CBOM, continuous discovery, vendor cadence, SOC content, KRIs, crypto-agility — to
-          permanent owners, with an archived <strong>evidence dossier</strong>.
+          Programs linger without funding unless they close deliberately. Define closure criteria in
+          advance, accept residual risk with a <strong>named owner + re-evaluation date</strong>,
+          and hand the standing capabilities — CBOM, continuous discovery, vendor cadence, SOC
+          content, KRIs, crypto-agility — to permanent owners, with an archived{' '}
+          <strong>evidence dossier</strong>.
         </p>
         <p>
           <Badge kind="std" />
-          Anchor the generic governance to <strong>ISO/IEC 27001</strong> and the{' '}
+          Base general governance on <strong>ISO/IEC 27001</strong> and the{' '}
           <strong>NIST Risk Management Framework (SP 800-37)</strong> residual-risk-acceptance
           process. Make &ldquo;acquire only PQC-capable products&rdquo; a standing procurement rule
           — the <strong>CISA product-category list</strong> (2026) flags the categories where they

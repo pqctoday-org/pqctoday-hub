@@ -49,7 +49,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
       id: 'signing-pipeline',
       title: '2. CMS SignedData Pipeline',
       description:
-        'Walk through the four-stage signing pipeline: content preparation, SHA-256 hashing, signature generation, and CMS wrapping. Step through each stage and observe how the ASN.1 tree builds up.',
+        'Walk through the four-stage signing pipeline: content preparation, hashing (SHA-256 with ECDSA, SHA-512 with ML-DSA-65), signature generation, and CMS wrapping. Step through each stage and observe how the ASN.1 tree builds up.',
       badge: 'Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -75,7 +75,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
       id: 'recipient-info',
       title: '4. KEMRecipientInfo Deep Dive',
       description:
-        'Study the RecipientInfo comparison table in the encryption demo. Understand every field of KEMRecipientInfo (RFC 9629) and how it differs from the classical KeyTransRecipientInfo.',
+        'Study the RecipientInfo comparison table in the encryption demo. Understand the main fields of KEMRecipientInfo (RFC 9629) and how they differ from the classical KeyTransRecipientInfo.',
       badge: 'RFC 9629',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
@@ -124,7 +124,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand S/MIME certificate structure, CMS signing, and
           KEM-based encryption. Each exercise opens the relevant Workshop step &mdash; click
-          &quot;Load &amp; Run&quot; to begin.
+          &quot;Open step&quot; to begin.
         </p>
       </div>
 

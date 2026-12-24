@@ -82,7 +82,7 @@ describe('drill data', () => {
 
     const usDeadline = CLAIMS.find((c) => c.id === 'us-deadline')
     const accurate = usDeadline?.options.find((o) => o.correct)
-    expect(accurate?.text).toMatch(/proposed FAR rule/i)
+    expect(accurate?.text).toMatch(/tells the FAR Council to propose a rule/i)
     expect(accurate?.text).toMatch(/finalized in the FAR and incorporated into contracts/i)
     expect(accurate?.text).not.toMatch(/and the contractors serving them must use/i)
   })
@@ -112,5 +112,17 @@ describe('drill data', () => {
     ]) {
       expect(hrefs, `expected link to ${href}`).toContain(href)
     }
+  })
+
+  it('limits certificate and hybrid claims to what each one covers', () => {
+    const all = [...CLAIMS, ...QUESTIONS]
+    const item = (id: string) => all.find((i) => i.id === id)
+    const answer = (id: string) => item(id)?.options.find((o) => o.correct)?.text
+
+    expect(item('nist-approved')?.why).toMatch(/the algorithms it lists/)
+    expect(answer('fips-for-pqc')).toMatch(/post-quantum algorithm as approved/)
+    expect(answer('what-is-hybrid')).toMatch(/shared key stays secret/)
+    expect(item('replace-now')?.why).not.toMatch(/longest/)
+    expect(item('quantum-proof')?.why).not.toMatch(/standards bodies/)
   })
 })

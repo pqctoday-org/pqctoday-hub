@@ -10,7 +10,7 @@
  * unknown id at import). Documents with no library row — the individual CMVP
  * certificate pages and the four public Security Policies — are linked
  * directly and named in plain text. No ISO/IEC 19790 / 24759 text is quoted
- * (licence-gated, build spec §6.3): per-area levels are taught from the
+ * (license-gated, build spec §6.3): per-area levels are taught from the
  * Security Policies' own tables.
  */
 import { useEffect, useState, type ReactNode } from 'react'
@@ -210,7 +210,7 @@ const DOCUMENT_STACK: readonly { doc: ReactNode; job: string; current: string }[
   },
   {
     doc: <Cite std={MGMT_MANUAL}>Management Manual</Cite>,
-    job: 'How the programme runs: labs, submissions, queue states, revalidation routes.',
+    job: 'How the program runs: labs, submissions, queue states, revalidation routes.',
     current: 'v2.8, 20 November 2026',
   },
 ]
@@ -358,8 +358,9 @@ export const FipsWhatItIs = () => (
       </li>
       <li>
         QASM (<CertLink cert="5497" />, HSM): the certificate covers the QASM module. The appliances
-        it goes into add an x86 single-board computer running hardened Linux, which the Security
-        Policy describes as a separate part of the product.
+        it goes into add an x86 single-board computer running hardened Linux. The Security Policy
+        draws the module’s boundary at the aluminum housing around the HSM device, so that computer
+        is outside it.
       </li>
     </ul>
 
@@ -520,7 +521,7 @@ export const FipsRequirementAreas = () => (
       The Security Policy follows the same numbering, so the table doubles as a map. In the AWS-LC
       document, for example, §2 holds the boundary, the approved algorithms and key establishment;
       §4 the roles and the approved and non-approved services; §9 where keys are stored and how they
-      are zeroised; §10 the self-tests; and §11 the installation and initialisation steps that the
+      are zeroised; §10 the self-tests; and §11 the installation and initialization steps that the
       certificate’s caveat points to.
     </p>
     <Callout title="Why this matters for PQC">
@@ -608,7 +609,7 @@ export const FipsLevels = () => (
       </li>
     </ul>
 
-    <SubHeading>The programme also constrains levels</SubHeading>
+    <SubHeading>The program also constrains levels</SubHeading>
     <ul className="list-disc space-y-1 pl-5">
       <li>
         <Cite std={IG}>IG</Cite> 1.B: “At this time, the CMVP will only accept Overall Level 1 and
@@ -630,8 +631,8 @@ export const FipsLevels = () => (
     <Callout tone="info" title="Requirement first; examples second">
       <p>
         A normative requirement comes from FIPS 140-3, ISO/IEC 19790 as modified by the SP 800-140
-        series, the current IG and programme rules. A published certificate is evidence that one
-        named module met its stated profile. A planning recommendation applies those requirements to
+        series, the current IG and program rules. A published certificate is evidence that one named
+        module met its stated profile. A planning recommendation applies those requirements to
         declared threats and assumptions. Do not turn today&apos;s market pattern into a rule.
       </p>
     </Callout>
@@ -653,7 +654,7 @@ export const FipsLevels = () => (
     <Callout tone="warning" title="FIPS Level 3 and PCI: don’t over-correct">
       <p>
         A FIPS 140-3 Level 3 HSM does <strong>not</strong> thereby have PCI PTS HSM approval — that
-        is a separate device approval by a PCI-recognised lab, assigned and listed by PCI SSC (
+        is a separate device approval by a PCI-recognized lab, assigned and listed by PCI SSC (
         <Cite std={PCI_LISTING}>PTS listing definitions</Cite>). Whether a PCI operational standard
         accepts a FIPS certificate in place of a PTS approval is set in that standard’s own
         requirement text, which this module does not state — read the current standard.
@@ -742,21 +743,21 @@ export const FipsAttackEvidence = () => (
     <p>
       A FIPS 140-3 certificate tells you the module met the requirements the CMVP can test.
       Resistance to side-channel and fault attacks is, today, mostly not among them. The nearest
-      tested feature is physical security: at Level 3 and above the lab tests environmental failure
-      protection or testing, with “EFP temperature or voltage response parameters” (IG 7.A and
-      9.7.B).
+      tested feature is physical security: at Level 3 the module needs environmental failure
+      protection or must pass environmental failure testing, and at Level 4 it must have the
+      protection (IG 7.4.A).
     </p>
 
     <p>
       <strong className="text-foreground">
-        The standard has an area for it; the program has no test metrics for it.
+        The standard covers non-invasive attacks, but the program has no test metrics for them yet.
       </strong>{' '}
       <Cite std={FIPS_140_3}>FIPS 140-3</Cite> names non-invasive security as the major change from
       FIPS 140-2: “Major changes in FIPS 140-3 are limited to the introduction of non-invasive
       physical requirements.” But the publication that would say how a lab measures it,{' '}
       <Cite std={SP_800_140F}>SP 800-140F</Cite>, has an empty requirements list: “No additional
       requirements at this time” (March 2020). A draft revision of August 2021 would name ISO/IEC
-      17825 and ISO/IEC 20085-1 and -2 as approved metrics; it has not been finalised. So the{' '}
+      17825 and ISO/IEC 20085-1 and -2 as approved metrics; it has not been finalized. So the{' '}
       <Cite std={MGMT_MANUAL}>Management Manual, section 7.5</Cite> treats the area as not
       applicable by default: “Section 6.8, Non-invasive security is N/A by default as there are
       currently no requirements in SP 800-140F.”
@@ -855,8 +856,10 @@ export const FipsAttackEvidence = () => (
     <p>
       <strong className="text-foreground">One more reason to ask again.</strong> After a platform
       change, ENISA’s assurance-continuity guidance (
-      <Cite std={CC_CONTINUITY_SCENARIOS}>change scenarios</Cite>) rates a migration that causes
-      “measurable changes to timing or resource behaviour” as “Always major at AVA_VAN.4 and 5, due
+      <Cite std={CC_CONTINUITY_SCENARIOS}>change scenarios</Cite>) looks at where the platform sits.
+      Inside the evaluated product, as an HSM’s own hardware normally is, a change in timing or
+      resource behavior is “Always major from AVA_VAN.2 upward”. Outside it, a migration that causes
+      “measurable changes to timing or resource behaviour” is “Always major at AVA_VAN.4 and 5, due
       to side-channel attacks”; at lower assurance levels it “may be minor if no impact is shown”.
     </p>
 
@@ -981,7 +984,7 @@ export const FipsLifecycle = () => (
       ))}
     </ol>
 
-    <SubHeading>The MIP states (Manual v2.7 names)</SubHeading>
+    <SubHeading>The MIP states (names since Manual v2.7)</SubHeading>
     <p>
       v2.7 renamed the states. The <Cite std={MIP_LIST}>MIP list</Cite> shows each module’s current
       state and the date it entered it <AsOf />:
@@ -1568,7 +1571,7 @@ export const FipsLandscape = () => (
       </li>
       <li>
         <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.8 (20 November 2026) and{' '}
-        <Cite std={IG}>Implementation Guidance</Cite> last updated 3 December 2026 — programme
+        <Cite std={IG}>Implementation Guidance</Cite> last updated 3 December 2026 — program
         guidance and interpretation, not a new standard.
       </li>
     </ul>
@@ -1699,7 +1702,7 @@ export const FipsRouteTable = () => (
   <Body>
     <p>
       Every change to a validated module goes through one of the submission scenarios in{' '}
-      <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.8 §7.1. This table summarises them (as of
+      <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.8 §7.1. This table summarizes them (as of
       20 November 2026). It is a reading aid: open the live Manual before you plan a submission,
       because the routes are revised often.
     </p>
@@ -1758,9 +1761,9 @@ export const FipsRouteTable = () => (
     <ul className="space-y-1">
       <ClaimRow ok>
         <strong>UPDT or FS.</strong> New approved algorithms, services and self-tests are
-        security-relevant. UPDT allows under 30 % change in <em>each</em> of five categories —
-        functions/algorithms, SSPs, services, self-tests, FSM states — and the CMVP may decide the
-        change is larger and require an FS.
+        security-relevant. UPDT allows security changes under 30 % overall, with <em>none</em> of
+        five categories (functions/algorithms, SSPs, services, self-tests, FSM states) above 30 %,
+        and the CMVP may decide the change is larger and require an FS.
       </ClaimRow>
       <ClaimRow ok={false}>
         <strong>ALG</strong> only adds CAVP evidence for an algorithm that was already in the

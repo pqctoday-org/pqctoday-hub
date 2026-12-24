@@ -43,7 +43,7 @@ export const CLAIM_SORTER_ITEMS: readonly ClaimSortItem[] = [
     expectedTargetScope: 'full',
     claimId: 'AI-6.0a',
     rationale:
-      'End-to-end HAWK-256 recovery and the SVP dimension reduction are mathematically demonstrated (Daniel Apon posted on pqc-forum: “Nice. It checks out independently for me.”), though HAWK was an unstandardised candidate with zero production deployment.',
+      'End-to-end HAWK-256 recovery and the SVP dimension reduction are mathematically demonstrated (Daniel Apon posted on pqc-forum: “Nice. It checks out independently for me.”), though HAWK was an unstandardized candidate with zero production deployment.',
   },
   {
     id: 'sort-aes-7r',
@@ -93,7 +93,7 @@ export const CLAIM_SORTER_ITEMS: readonly ClaimSortItem[] = [
     expectedTargetScope: 'reduced',
     claimId: 'AI-6.6',
     rationale:
-      'Demonstrated within weak/sparse-secret reduced parameters with heavy classical BKZ preprocessing; PICANTE and VERDE explicitly state they do not attack NIST-standardised dense Module-LWE.',
+      'Demonstrated within weak/sparse-secret reduced parameters, with heavy classical BKZ preprocessing in the later attacks; PICANTE and VERDE explicitly state they do not attack NIST-standardized dense Module-LWE.',
   },
   {
     id: 'sort-kyber-dl-sca',
@@ -113,12 +113,12 @@ export const CLAIM_SORTER_ITEMS: readonly ClaimSortItem[] = [
     expectedTargetScope: 'synthesis',
     claimId: 'AI-5.4',
     rationale:
-      'Hypothesised only as of 2026-12-05 and recorded as an analyst synthesis, not a tested target: no primary source demonstrates AI automating PKCS #11 / KMIP key export (Tookan in AI-5.1 used classical formal model checking, not AI).',
+      'Hypothesized only as of 2026-12-05 and recorded as an analyst synthesis, not a tested target: no primary source demonstrates AI automating PKCS #11 / KMIP key export (Tookan in AI-5.1 used classical formal model checking, not AI).',
   },
   {
     id: 'sort-quietvault',
     statement:
-      'In Cloud Threat Horizons H1 2026, QUIETVAULT malware prompted an on-endpoint LLM to attempt filesystem enumeration for *.env/*.conf/*.log files before stealing a GitHub PAT.',
+      'In Cloud Threat Horizons H1 2026, QUIETVAULT malware prompted an on-endpoint LLM to attempt filesystem enumeration for *.env/*.conf/*.log files, and also stole a GitHub PAT.',
     expectedMaturity: 'reported',
     expectedTargetScope: 'full',
     claimId: 'AI-2.5',
@@ -142,12 +142,12 @@ export const CLAIM_SORTER_ITEMS: readonly ClaimSortItem[] = [
     expectedTargetScope: 'reduced',
     claimId: 'AI-2.6b',
     rationale:
-      'Demonstrated in Perry et al. (CCS ’23) on synthetic lab tasks using a 2022–23 model prior to FIPS 203–205 standardisation.',
+      'Demonstrated in Perry et al. (CCS ’23) on synthetic lab tasks using a 2022–23 model prior to FIPS 203–205 standardization.',
   },
   {
     id: 'sort-fips-negative',
     statement:
-      'Through 2026-12-05, no publicly reviewed AI-discovered classical or quantum attack practically recovers keys, forges signatures, or decrypts ciphertexts at the standardised parameter sets of FIPS 203, FIPS 204, FIPS 205, or full-round AES.',
+      'Through 2026-12-05, no publicly reviewed AI-discovered classical or quantum attack practically recovers keys, forges signatures, or decrypts ciphertexts at the standardized parameter sets of FIPS 203, FIPS 204, FIPS 205, or full-round AES.',
     expectedMaturity: 'demonstrated',
     expectedTargetScope: 'full',
     claimId: 'AI-6.4',
@@ -157,12 +157,12 @@ export const CLAIM_SORTER_ITEMS: readonly ClaimSortItem[] = [
   {
     id: 'sort-galactic-lattice',
     statement:
-      'An internal research Claude model discovered an asymptotic, quasi-polynomial-time quantum algorithm for certain module-lattice problems, formalised in Lean 4; against ML-KEM-512 and ML-DSA-44 its cost is far above 2^1000 quantum operations.',
+      'An internal research Claude model discovered an asymptotic, quasi-polynomial-time quantum algorithm for certain module-lattice problems, formalized in Lean 4; against ML-KEM-512 and ML-DSA-44 its cost is far above 2^1000 quantum operations.',
     expectedMaturity: 'demonstrated',
     expectedTargetScope: 'conceptual',
     claimId: 'AI-6.8',
     rationale:
-      'The results are machine-checked in Lean 4, and CIRG’s initial assessment (30 Nov 2026) and IBM Research (1 Dec 2026) assess them as impractical at ML-KEM and ML-DSA parameters. The result is asymptotic, so it breaks no standardised parameter set.',
+      'The results are machine-checked in Lean 4, and CIRG’s initial assessment (30 Nov 2026) and IBM Research (1 Dec 2026) assess them as impractical at ML-KEM and ML-DSA parameters. The result is asymptotic, so it breaks no standardized parameter set.',
   },
   {
     id: 'sort-dec5-undisclosed',

@@ -42,7 +42,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'How the way each Purdue-level zone signs firmware, authenticates commands and protects traffic produces a forgery score and a recorded-traffic score, and how the zones rank by the larger of the two.',
       limits:
-        'The zones, target security levels and scoring weights are a fixed generic model, labelled a model estimate. It does not read your network and does not replace an IEC 62443 risk assessment.',
+        'The zones, target security levels and scoring weights are a fixed generic model, labeled a model estimate. It does not read your network and does not replace an IEC 62443 risk assessment.',
       withYourTools:
         'Open the zone and conduit diagram from your own risk assessment and add one column per zone for how firmware is signed and how commands are authenticated, then rank the zones the same way.',
     },
@@ -51,7 +51,7 @@ const PARTS: WorkshopPart[] = [
     id: 'substation-migration-planner',
     title: 'Step 3: Substation Planner',
     description:
-      'Energy worked example: prioritise an IEC 61850 substation’s zones by real quantum exposure and estimate the effort.',
+      'Energy worked example: prioritize an IEC 61850 substation’s zones by real quantum exposure and estimate the effort.',
     icon: Factory,
     frame: {
       shows:
@@ -100,11 +100,11 @@ const PARTS: WorkshopPart[] = [
     icon: FileSignature,
     frame: {
       shows:
-        'What LMS/HSS and ML-DSA cost for firmware and project signing in signature bytes, key lifetime and the number of devices or HSMs that must share one stateful key, with fixed reference signatures verified in the in-browser SoftHSM.',
+        'What LMS/HSS and ML-DSA cost for firmware and project signing in signature bytes, key lifetime and the number of signing HSMs, which cannot share one stateful tree, with fixed reference signatures verified in the in-browser SoftHSM.',
       limits:
         'Size and capacity figures are computed from published parameters, and the checks verify fixed reference signatures only. They do not sign firmware, test state management or check your plan, and no XMSS signature is computed.',
       withYourTools:
-        'Ask your PLC vendor which signature algorithm the bootloader verifies today and how a stateful signing key would be backed up and counted across your signing HSMs.',
+        'Ask your PLC vendor which signature algorithm the bootloader verifies today and how stateful signing keys would be counted across your signing HSMs and what happens if one HSM fails.',
     },
   },
 ]

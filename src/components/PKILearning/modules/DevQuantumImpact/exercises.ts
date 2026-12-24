@@ -29,7 +29,7 @@ export const DEV_QUANTUM_EXERCISES: DevExercise[] = [
   {
     title: 'Scenario: Crypto Library Upgrade',
     prompt:
-      'Your Node.js application uses node:crypto ECDH for key exchange. Upgrading to Node.js 24+ (built on OpenSSL 3.5+) exposes native ML-KEM and ML-DSA APIs (generateKeyPairSync, encapsulate, decapsulate). Map the required changes across key generation, KEM encapsulation/decapsulation (which differs from symmetric DH), TLS group configuration, and negative tests for decapsulation failure. Use the skills assessment and API Migration Decision Lab to plan your checks.',
+      'Your Node.js application uses node:crypto ECDH for key exchange. Upgrading to Node.js 24.7+ (built on OpenSSL 3.5+) exposes native ML-KEM and ML-DSA APIs (generateKeyPairSync, encapsulate, decapsulate). Map the required changes across key generation, KEM encapsulation/decapsulation (which differs from a DH key agreement), TLS group configuration, and negative tests for decapsulation failure. Use the skills assessment and API Migration Decision Lab to plan your checks.',
     step: 1,
     cta: 'Open Step 2: What to Learn',
     links: [

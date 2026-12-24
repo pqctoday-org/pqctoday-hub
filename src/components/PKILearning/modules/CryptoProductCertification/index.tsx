@@ -64,7 +64,7 @@ const PARTS: WorkshopPart[] = [
   {
     id: 'change-analyzer',
     title: 'PQC change analyzer',
-    description: 'Analyse what adding PQC changes for the product in each scheme.',
+    description: 'Analyze what adding PQC changes for the product in each scheme.',
     icon: GitCompareArrows,
     frame: {
       shows:

@@ -114,7 +114,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
           </label>
           <label className="block">
             <span className="text-xs text-muted-foreground block mb-1">
-              HSMs sharing the key&rsquo;s state: {inputs.statePartitions}
+              Signing HSMs: {inputs.statePartitions}
             </span>
             <input
               type="range"
@@ -173,7 +173,14 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
           </div>
           <div>
             <p className="type-small text-muted-foreground">Public key in bootloader</p>
-            <p className="type-stat">{result.scheme.publicKeyBytes.toLocaleString()} B</p>
+            <p className="type-stat">
+              {(result.scheme.publicKeyBytes * result.publicKeyCount).toLocaleString()} B
+            </p>
+            {result.publicKeyCount > 1 && (
+              <p className="type-small text-muted-foreground">
+                {result.publicKeyCount} keys, one per HSM
+              </p>
+            )}
           </div>
           <div>
             <p className="type-small text-muted-foreground">Signatures per HSM</p>
@@ -254,7 +261,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
       <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <div className="flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
-          <h3 className="type-block-title">What runs, and what is only modelled</h3>
+          <h3 className="type-block-title">What runs, and what is only modeled</h3>
         </div>
         <p className="text-xs text-muted-foreground">
           Run the checks below to verify fixed ML-DSA reference signatures and the RFC 8554 Appendix

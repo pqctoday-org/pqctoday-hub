@@ -39,13 +39,13 @@ export const LIFECYCLE_PHASES: LifecyclePhaseConfig[] = [
       'Factory HSM (nShield, Luna, Utimaco) generates and stores OEM root keys',
       'Key Injection Facility (KIF) HSM injects per-ECU keys via secure channel',
       'V2X Certificate Authority HSM signs pseudonym certificates in bulk',
-      'Secure element (SE) in each ECU stores device-unique key pair',
+      'Secure element (SE) in each ECU stores a device-unique key',
       'Infotainment SoC embeds TPM 2.0 for measured boot and key storage',
     ],
     pqcRequirements: [
       'Generate ML-DSA key pairs in factory HSM for new vehicles (2027+)',
       'Dual-provision classical + PQC root keys for crypto-agility',
-      'V2X CA: PQC certificate issuance once a V2X PQC profile exists (none identified publicly; ETSI TR 103 949 suggests a hybrid mode is not adopted, subject to more detailed analysis)',
+      'V2X CA: PQC certificate issuance once a V2X PQC profile exists (none identified publicly; ETSI TR 103 949 advises against adopting a hybrid mode until there is more detailed analysis)',
     ],
   },
   {
@@ -61,11 +61,11 @@ export const LIFECYCLE_PHASES: LifecyclePhaseConfig[] = [
       'Telematics TLS sessions to OEM cloud',
       'In-vehicle payment transactions (EV charging, tolling)',
       'ECU secure boot on every ignition cycle',
-      'Pseudonym certificate rotation (weekly/monthly)',
+      'Pseudonym certificate rotation (EU policy: valid for one week at most)',
       'Key rotation via OTA for compromised algorithms',
     ],
     hsmRole: [
-      'ECU secure element (SHE 2.0 / EVITA Full) performs signing and verification',
+      'ECU hardware: SHE creates and checks AES message codes; an EVITA Full HSM can also sign and verify',
       'Gateway ECU HSM verifies OTA firmware signatures before distribution',
       'V2X module HSM stores pseudonym private keys and performs real-time signing',
       'Infotainment TPM 2.0 manages payment credentials and app signing keys',
@@ -102,7 +102,7 @@ export const LIFECYCLE_PHASES: LifecyclePhaseConfig[] = [
     ],
     pqcRequirements: [
       'Ensure PQC key material is included in zeroization procedures, including keys held in secure elements, backups and backend escrow; destruction cannot reach copies that were exported or already compromised, and cannot recover anything retroactively',
-      'Destroy ML-KEM decapsulation keys wherever they exist (device, backup, escrow). This limits what a scrapped or resold vehicle exposes about recorded sessions; it is key hygiene, not a defence against harvest-now-decrypt-later, which targets classical key exchange and is addressed by using PQC key exchange when the data is sent',
+      'Destroy ML-KEM decapsulation keys wherever they exist (device, backup, escrow). This limits what a scrapped or resold vehicle exposes about recorded sessions; it is key hygiene, not a defense against harvest-now-decrypt-later, which targets classical key exchange and is addressed by using PQC key exchange when the data is sent',
       'Revoke hybrid certificates from both classical and PQC CRLs/OCSP. Signature keys protect authenticity, so their risk is future forgery, not harvest-now-decrypt-later; revocation limits later misuse but does not undo forgeries already accepted',
     ],
   },
@@ -152,8 +152,8 @@ export const AUTOMOTIVE_HSM_TIERS: AutomotiveHSMTier[] = [
     // ETSI TS 103 097 V2.2.1 (2026-03) specify ECC/ECDSA. ETSI TR 103 949 V1.1.1 (2023-05)
     // is a quantum-safe migration study for ITS and C-ITS, not a standard amendment.
     pqcSupport:
-      'No public PQC amendment identified; IEEE 1609.2-2025 and ETSI TS 103 097 specify ECC/ECDSA. ETSI TR 103 949 (2023) is a quantum-safe migration study',
-    typicalVendors: ['Qualcomm / Autotalks SCMS', 'CAMP LLC (US V2X PKI)', 'C-ITS (EU V2X PKI)'],
+      'No public PQC amendment identified; IEEE 1609.2-2025 and ETSI TS 103 097 specify ECC/ECDSA. ETSI TR 103 949 (2023) is a quantum-safe migration study. GSMA PQ.08 (October 2026) reports that work on IEEE 1609.2 PQC extensions is starting',
+    typicalVendors: ['CAMP LLC (US V2X PKI)', 'C-ITS (EU V2X PKI)'],
     keyTypes: ['Root CA', 'Enrollment CA', 'Pseudonym CA', 'Linkage Authority keys'],
     operationsPerSecond: '50,000+ ECDSA pseudonym certs/sec',
     quantumThreat: 'Pseudonym CA compromise enables mass V2X forgery — critical infrastructure',
@@ -185,7 +185,8 @@ export const AUTOMOTIVE_HSM_TIERS: AutomotiveHSMTier[] = [
     location: 'Individual ECU (embedded in SoC or discrete chip)',
     standard: 'SHE (Secure Hardware Extension) / EVITA Medium',
     fipsLevel: 'N/A',
-    pqcSupport: 'Not yet — SHE spec limited to AES-128/CMAC; EVITA Medium adds ECDSA',
+    pqcSupport:
+      'Not yet — SHE spec limited to AES-128/CMAC; EVITA Medium can run some ECDSA operations, in software only',
     typicalVendors: ['Infineon SLI 97', 'NXP SE050', 'Microchip ATECC608B'],
     keyTypes: ['Device-unique symmetric key', 'Secure boot hash', 'SecOC CMAC key'],
     operationsPerSecond: '100-500 AES-CMAC/sec',
@@ -295,7 +296,7 @@ export const AUTOMOTIVE_COMPLIANCE_MILESTONES: AutomotiveComplianceMilestone[] =
     year: 2023,
     quarter: 'Q2',
     description:
-      'ETSI TR 103 949 (V1.1.1, May 2023) is a technical report, not a standard: a quantum-safe migration study for ITS and C-ITS. The public V2X specifications still use ECC: IEEE 1609.2-2025 specifies ECC-based security services, ETSI TS 103 097 approves ECDSA, and no public post-quantum amendment is identified.',
+      'ETSI TR 103 949 (V1.1.1, May 2023) is a technical report, not a standard: a quantum-safe migration study for ITS and C-ITS. The public V2X specifications still use ECC: IEEE 1609.2-2025 specifies ECC-based security services, ETSI TS 103 097 approves ECDSA, and no public post-quantum amendment is identified. GSMA PQ.08 (October 2026) reports that the IEEE 1609 Working Group is starting to develop post-quantum extensions to IEEE 1609.2.',
     pqcRelevance: 'direct',
     confidence: 'published',
     affectedSystems: ['V2X module', 'V2X PKI/SCMS', 'Roadside units'],
@@ -350,17 +351,17 @@ export const AUTOMOTIVE_COMPLIANCE_MILESTONES: AutomotiveComplianceMilestone[] =
     affectedSystems: ['All vehicles for China market', 'SM2 → national PQC migration'],
   },
   {
-    id: 'japan-nisc-pqc',
-    name: 'Japan NISC PQC Guidelines (Projected)',
-    authority: 'NISC',
+    id: 'japan-government-pqc-2035',
+    name: 'Japan: 2035 PQC Target for Government Systems',
+    authority: 'National Cybersecurity Office',
     region: 'japan',
-    year: 2026,
-    quarter: 'Q2',
+    year: 2035,
+    quarter: 'Q4',
     description:
-      'Cybersecurity guidelines for critical infrastructure including connected vehicles. No official timeline published; date is an estimate based on Japan CRYPTREC activity.',
-    pqcRelevance: 'indirect',
-    confidence: 'projected',
-    affectedSystems: ['Connected vehicle services', 'V2I infrastructure'],
+      'An interim summary (November 2025) by the inter-ministerial council on PQC use in government agencies aims, in principle, to migrate to PQC by 2035. It covers government systems and is not a vehicle rule.',
+    pqcRelevance: 'informational',
+    confidence: 'published',
+    affectedSystems: ['Government systems'],
   },
   {
     id: 'tisax-v7',

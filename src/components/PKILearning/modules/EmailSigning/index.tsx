@@ -24,7 +24,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Field-by-field size and encoding differences between captured RSA-3072 with RSA-PSS and ML-DSA-65 signed-email samples, from the certificate to the MIME entity, plus the S/MIME certificate extensions.',
       limits:
-        'It measures two fixed captured samples, one self-signed signer certificate and a fictional message with no chain, so the sizes are not typical of your mail. Inspect the applicable certificate profile, message attributes and peer capabilities with your own tools: a capabilities advertisement alone does not establish usable algorithm support or interoperability.',
+        'It measures two fixed captured samples, each with one self-signed certificate, no chain and a fictional message, so the sizes are not typical of your mail. Inspect the applicable certificate profile, message attributes and peer capabilities with your own tools: a capabilities advertisement alone does not establish usable algorithm support or interoperability.',
       withYourTools:
         'Save the smime.p7s attachment of a signed message from your mail client and run openssl cms -cmsout -print -inform DER -in smime.p7s to read the algorithm identifiers and certificate it carries.',
     },
@@ -36,7 +36,7 @@ const PARTS: WorkshopPart[] = [
     icon: PenLine,
     frame: {
       shows:
-        'The four stages of building a CMS SignedData for ECDSA and for ML-DSA-65 against its ASN.1 tree: the structure is the same for both, and only the algorithm identifiers and the signature size change, as RFC 5652 intended and RFC 9882 defines for ML-DSA.',
+        'The four stages of building a CMS SignedData for ECDSA and for ML-DSA-65 against its ASN.1 tree: the structure is the same for both, but the algorithm identifiers (including the digest: SHA-256 with ECDSA here, SHA-512 with ML-DSA-65), the digest length and the sizes of the signature and certificate change, as RFC 5652 intended and RFC 9882 defines for ML-DSA.',
       limits:
         'The tree is a fixed reference structure and no message is signed here. The known-answer checks below run real FIPS 204 and FIPS 203 operations in the browser, but they do not parse CMS, encode signed attributes, process MIME or test interoperability.',
       withYourTools:
@@ -53,7 +53,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'How a CMS AuthEnvelopedData changes when RSA key transport is replaced by an ML-KEM KEMRecipientInfo (RFC 9629), which a sender can carry next to the RSA recipient entry for the same recipient during the transition.',
       limits:
-        'The structure and stages are a fixed reference and nothing is encrypted here. KEMRecipientInfo is a new CHOICE that existing CMS code is expected to skip, but you must test how your own clients react. Plain EnvelopedData gives confidentiality only, which is why modern S/MIME uses AuthEnvelopedData with an AEAD cipher.',
+        'The structure and stages are a fixed reference and nothing is encrypted here. KEMRecipientInfo is a new OtherRecipientInfo type that existing CMS code is expected to skip, but you must test how your own clients react. Plain EnvelopedData gives confidentiality only, which is why modern S/MIME uses AuthEnvelopedData with an AEAD cipher.',
       withYourTools:
         'Take an encrypted test message from your own mail system, save its smime.p7m part and print it with openssl cms -cmsout -print -inform DER -in smime.p7m to see which recipient info types it carries.',
     },

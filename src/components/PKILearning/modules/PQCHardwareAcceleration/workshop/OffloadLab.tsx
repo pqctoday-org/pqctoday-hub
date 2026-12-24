@@ -164,8 +164,8 @@ export const OffloadLab: React.FC = () => {
           <p>
             A CPU has several cores, but an accelerator block is usually one shared machine — like
             one espresso machine in an office. Four people queuing does not make four coffees at
-            once. Worse, if the people who find it busy go and make instant coffee instead, they are
-            served faster than waiting would take, but with a much worse result.
+            once. And if the people who find it busy make their coffee by hand instead, the coffee
+            is just as good but takes far longer.
           </p>
         </Plain>
         <div className="flex gap-2">
@@ -273,7 +273,7 @@ export const OffloadLab: React.FC = () => {
         </h3>
         <Plain>
           <p>
-            A GPU can parallelise work inside one operation and across a batch. Launch overhead,
+            A GPU can parallelize work inside one operation and across a batch. Launch overhead,
             memory access and the kernel’s work partition affect the outcome. Neither the lane
             illustration nor the retained key-generation batches proves single-operation latency.
           </p>

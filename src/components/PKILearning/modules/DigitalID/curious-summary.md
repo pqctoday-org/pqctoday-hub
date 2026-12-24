@@ -4,11 +4,11 @@ The eIDAS 2.0 regulation mandates that all 27 EU member states provide citizens 
 
 ### Why Digital ID matters now
 
-The OpenID4VP and OpenID4VCI specifications use classical ECDSA (P-256) signatures in most of their examples for issuing attestations and binding identities to devices. If an attacker leverages a quantum computer to forge these signatures, they can create perfectly valid but counterfeit credentials, enabling total identity impersonation and fraud across the entire European Union.
+The OpenID4VP and OpenID4VCI specifications use classical ECDSA (P-256) signatures in most of their examples for issuing attestations and binding identities to devices. If an attacker leverages a quantum computer to forge these signatures, they could create counterfeit credentials that pass the signature check.
 
 ### What to remember from Digital ID
 
-The text of eIDAS 2.0 and of the EUDI wallet Architecture and Reference Framework (ARF) that we checked contains no occurrence of “quantum.” FIPS 204 says ML-DSA is believed to be secure against adversaries with a large-scale quantum computer, and FIPS 205 says SLH-DSA is designed to resist attacks from one.
+The text of eIDAS 2.0 and of the EUDI wallet Architecture and Reference Framework (ARF) that we checked does not mention quantum computing. FIPS 204 says ML-DSA is believed to be secure against adversaries with a large-scale quantum computer, and FIPS 205 says SLH-DSA is designed to resist attacks from one.
 
 ### How Digital ID is changing in practice
 

@@ -45,7 +45,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
   onSetWorkshopConfig,
 }) => {
   // Entropy remediation P0 cleanup (2026-09-24): every exercise asks for a
-  // decision about the current step's behaviour. Step indices follow
+  // decision about the current step's behavior. Step indices follow
   // manifest.ts workshopSteps: 0 random-generation, 1 entropy-testing,
   // 2 esv-walkthrough, 3 drbg-state-machine, 4 source-combining. Outcomes
   // quoted in "observe" were checked against utils/entropyTests.ts and

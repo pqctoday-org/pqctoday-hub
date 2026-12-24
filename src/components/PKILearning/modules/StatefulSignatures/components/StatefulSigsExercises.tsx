@@ -47,7 +47,7 @@ export const StatefulSigsExercises: React.FC<StatefulSigsExercisesProps> = ({
       id: 'xmss-vs-lms',
       title: '2. XMSS vs LMS Comparison',
       description:
-        'Select XMSS-SHA2_10 and compare its signature size, key sizes, and security properties against LMS H10/W4. Understand why different regulatory bodies prefer different schemes.',
+        'Select XMSS-SHA2_10 and compare its signature size, key sizes, and security properties against LMS H10/W4. Compare what NSA and BSI allow.',
       badge: 'XMSS',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -123,7 +123,7 @@ export const StatefulSigsExercises: React.FC<StatefulSigsExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand stateful hash-based signatures, parameter
           trade-offs, and the critical importance of state management. Each exercise pre-configures
-          the Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          the Workshop &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

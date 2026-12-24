@@ -123,7 +123,7 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
     }
     if (selectedAlg.algorithm === 'EdDSA' && !hsm.isReady) {
       setError(
-        'Enable Live HSM for this Ed25519 sample. The OpenSSL-only path does not support this selection here.'
+        'Turn on Use the browser HSM for this Ed25519 sample. The OpenSSL-only path does not support this selection here.'
       )
       return
     }
@@ -186,7 +186,7 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
     try {
       if (!hash) throw new Error('Prepare the sample document again before signing')
       if (algorithm.algorithm === 'EdDSA' && !hsm.isReady)
-        throw new Error('Enable Live HSM for Ed25519')
+        throw new Error('Turn on Use the browser HSM for Ed25519')
       const provider = getCryptoProvider()
       addLog(`Generating sample ${algorithm.label} signing key...`)
       const key = await provider.generateKeyPair(algorithm.algorithm, algorithm.curve, trace)
@@ -324,7 +324,8 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
                   <Lock className="w-4 h-4" /> Identity Required
                 </h3>
                 <p className="text-sm mt-1">
-                  You must have a valid PID in your wallet to use QES services.
+                  This exercise asks for a PID in your wallet before you can sign. In real services,
+                  a PID in the wallet is one of several ways to verify your identity.
                 </p>
                 <Button onClick={onBack} variant="secondary" className="mt-3 w-full">
                   Go back to get PID

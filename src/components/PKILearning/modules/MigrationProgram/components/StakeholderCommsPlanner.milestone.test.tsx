@@ -44,7 +44,7 @@ describe('Stakeholder comms: a country milestone is not turned into a binding de
     expect(all).not.toMatch(/regulatory deadline/i)
   })
 
-  it('seeds a binding milestone as conditional on its stated scope covering the organisation', () => {
+  it('seeds a binding milestone as conditional on its stated scope covering the organization', () => {
     const s = seed({ ...base, deadlineBinding: true })
     expect(s.board).toMatch(
       /If the 2030 \(Target: migrate key exchange\) milestone applies to our systems, missing it carries regulatory exposure\. Applicability is to be confirmed/

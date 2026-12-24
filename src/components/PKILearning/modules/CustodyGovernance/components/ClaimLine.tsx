@@ -15,6 +15,7 @@ const FORCE_LABELS: Record<(typeof SOURCE_CLAIMS)[SourceClaimId]['force'], strin
   'binding-statute': 'Binding Statute / Rule',
   'binding-rts': 'Binding Technical Standard (RTS)',
   'supervisory-guidance': 'Supervisory Guidance',
+  'staff-advisory': 'Staff Advisory (Not a Rule)',
   'accounting-context': 'Accounting Context (Not Key Control)',
   'permissibility-context': 'Permissibility Context (Not Key Control)',
   'international-policy': 'International Policy Recommendation',
@@ -59,7 +60,7 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boo
   )
 }
 
-/** An ANALYSIS or NEGATIVE conclusion carrying premise IDs, Rule G1 assumptions, and as-of date. */
+/** An ANALYSIS or NEGATIVE conclusion carrying premise IDs, authority assumptions, and as-of date. */
 export const AnalysisLine: React.FC<{ id: AnalysisClaimId; title?: string }> = ({ id, title }) => {
   // eslint-disable-next-line security/detect-object-injection
   const entry = ANALYSIS_CLAIMS[id]
@@ -76,7 +77,7 @@ export const AnalysisLine: React.FC<{ id: AnalysisClaimId; title?: string }> = (
       </div>
       <p className="text-sm text-foreground">{entry.text}</p>
       <p className="text-xs text-muted-foreground">
-        <strong className="text-foreground">Rule G1:</strong> {entry.g1Authorities}
+        <strong className="text-foreground">Authority check:</strong> {entry.g1Authorities}
       </p>
       <p className="type-small text-muted-foreground">Premises: {entry.premiseIds.join(', ')}</p>
     </div>

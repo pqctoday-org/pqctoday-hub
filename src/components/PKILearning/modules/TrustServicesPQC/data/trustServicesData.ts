@@ -3,8 +3,12 @@
  * Trust services, timestamping and long-term signature validity.
  *
  * Grounded in cached evidence, transcribed rather than recalled:
- *  - ETSI TS 119 312 V2.1.1 (2026-06) — Cryptographic Suites. Library
- *    `ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra`.
+ *  - ETSI TS 119 312 V2.2.1 (2026-12) — Cryptographic Suites, the current edition.
+ *    https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.02.01_60/ts_119312v020201p.pdf
+ *  - ETSI TS 119 312 V2.1.1 (2026-06) — the first edition with post-quantum algorithms.
+ *    Library `ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra`.
+ *  - ECCG Agreed Cryptographic Mechanisms 3.0 (2026-12). Library
+ *    `ECCG-Agreed-Cryptographic-Mechanisms-version-3`.
  *  - ETSI EN 319 422 V1.1.1 (2016-03) — Time-stamping protocol and token
  *    profiles. Library `ETSI-EN-319-422-V1-1-1-Time-stamping-protocol-and-time-stamp`.
  *  - RFC 3161 — Time-Stamp Protocol. Library
@@ -24,7 +28,16 @@ import { NIST_DEPRECATION } from '@/data/regulatoryTimelines'
 export interface SupersessionPair {
   family: string
   older: { label: string; date: string; algorithms: string; libraryRef?: string }
-  newer: { label: string; date: string; algorithms: string; libraryRef?: string }
+  newer: {
+    label: string
+    date: string
+    algorithms: string
+    libraryRef?: string
+    /** link text for libraryRef, naming the edition the Library holds */
+    libraryLabel?: string
+    /** publisher copy of this edition */
+    publisherUrl?: string
+  }
   lesson: string
 }
 
@@ -37,13 +50,17 @@ export const SUPERSESSION_PAIRS: SupersessionPair[] = [
       algorithms: 'RSA, DSA, EC-DSA, EC-SDSA-opt — classical only',
     },
     newer: {
-      label: 'V2.1.1',
-      date: 'June 2026',
-      algorithms: 'RSA, ECDSA + ML-DSA, SLH-DSA, LMS, XMSS, and hybrid modes',
-      libraryRef: 'ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra',
+      label: 'V2.2.1',
+      date: 'December 2026',
+      algorithms:
+        'RSA, DSA, ECDSA, EdDSA, EC-SDSA-opt + ML-DSA, SLH-DSA, LMS, XMSS, and hybrid modes',
+      libraryRef: 'ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra',
+      libraryLabel: 'Open V2.2.1 in the Library',
+      publisherUrl:
+        'https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.02.01_60/ts_119312v020201p.pdf',
     },
     lesson:
-      'Eighteen months apart, same standard, same committee. Anything built against V1.5.1 has no post-quantum path in it at all — not because the design was wrong, but because the suites document had not caught up yet. This is what standards evolution looks like from the inside.',
+      'Two years apart, same standard, same committee. Anything built against V1.5.1 has no post-quantum path in it at all, because the suites document had not added one yet. Post-quantum algorithms and hybrid modes arrived in V2.1.1 (June 2026). V2.2.1 (December 2026) is the current edition and adds two hybrid pairs with ML-DSA-44 for constrained devices. This is what standards evolution looks like from the inside.',
   },
   {
     family: 'ETSI TS 102 176-1 → TS 119 312',
@@ -57,6 +74,7 @@ export const SUPERSESSION_PAIRS: SupersessionPair[] = [
       date: 'current',
       algorithms: 'Cryptographic suites for e-signatures',
       libraryRef: 'ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra',
+      libraryLabel: 'Open V2.1.1 in the Library',
     },
     lesson:
       'TS 119 312 V2.1.1 marks its predecessor explicitly: "Withdrawn; superseded by ETSI TS 119 312." Citing the withdrawn document is a live risk in this area, because it was the reference for years and is still widely linked.',
@@ -64,15 +82,15 @@ export const SUPERSESSION_PAIRS: SupersessionPair[] = [
 ]
 
 /**
- * ETSI's hybrid signature rule, quoted from TS 119 312 V2.1.1 clause 6.4.1.
+ * ETSI's hybrid signature rule, quoted from TS 119 312 V2.2.1 clause 6.4.1.
  * Deliberately paired with the Government & Defense module, where NSA takes
  * a different default for National Security Systems.
  */
 export const HYBRID_RULE = {
   requirement:
-    'For hybrid signatures, implementations shall combine a classical signature and a post-quantum signature. Acceptance requires both signatures to be valid.',
+    'Where a hybrid scheme is used, it shall combine a classical signature algorithm and a post-quantum signature algorithm. Both component signatures shall be independently valid; rejection of either component shall cause the overall signature verification to fail.',
   contrast:
-    'The same algorithms, two authorities, different defaults. ETSI specifies hybrid modes and the exact pairs to use; NSA will not require NSS developers to use hybrid certified products for security purposes, although product availability and interoperability requirements may lead to adopting hybrid solutions in specific cases. Neither is wrong — they are protecting different things over different lifetimes. Which one applies to you is a jurisdiction question, not a cryptography question.',
+    'The same algorithms, two authorities, different defaults. ETSI recommends hybrid pairs and says ML-DSA should not be used alone to create signatures, while SLH-DSA may be; NSA will not require NSS developers to use hybrid certified products for security purposes, although product availability and interoperability requirements may lead to adopting hybrid solutions in specific cases. Neither is wrong — they are protecting different things over different lifetimes. Which one applies depends on where you operate and whom you serve, not on the cryptography.',
 }
 
 export interface HybridSuite {
@@ -81,20 +99,37 @@ export interface HybridSuite {
   useCase: string
 }
 
-/** TS 119 312 V2.1.1, Table 3.3 — algorithm-level hybrid combinations. */
+/** TS 119 312 V2.2.1, Table 3.3 — algorithm-level hybrid combinations, with ETSI's use cases. */
 export const HYBRID_SUITES: HybridSuite[] = [
   { classical: 'RSA-PSS (≥ 3000 bit)', pqc: 'ML-DSA-65', useCase: 'General purpose, certificates' },
-  { classical: 'RSA-PSS (≥ 3000 bit)', pqc: 'ML-DSA-87', useCase: 'High security, long term' },
-  { classical: 'ECDSA (P-256/P-384)', pqc: 'ML-DSA-65', useCase: 'General purpose, certificates' },
-  { classical: 'ECDSA (P-384/P-521)', pqc: 'ML-DSA-87', useCase: 'High security, long term' },
-  { classical: 'EdDSA (Ed25519)', pqc: 'ML-DSA-65', useCase: 'General purpose, certificates' },
-  { classical: 'EdDSA (Ed448)', pqc: 'ML-DSA-87', useCase: 'High security, long term' },
+  { classical: 'RSA-PSS (≥ 3000 bit)', pqc: 'ML-DSA-87', useCase: 'High-security, long-term' },
+  { classical: 'ECDSA (P-256/P-384)', pqc: 'ML-DSA-65', useCase: 'CAdES/XAdES/PAdES' },
+  { classical: 'ECDSA (P-384/P-521)', pqc: 'ML-DSA-87', useCase: 'High-security, long-term' },
+  {
+    classical: 'ECDSA (P-256)',
+    pqc: 'ML-DSA-44',
+    useCase: 'Constrained environments, mobile secure element',
+  },
+  { classical: 'EdDSA (Ed25519)', pqc: 'ML-DSA-65', useCase: 'General purpose' },
+  {
+    classical: 'EdDSA (Ed25519)',
+    pqc: 'ML-DSA-44',
+    useCase: 'Constrained environments, mobile secure element',
+  },
+  { classical: 'EdDSA (Ed448)', pqc: 'ML-DSA-87', useCase: 'High-security' },
   {
     classical: 'ECDSA or EdDSA',
     pqc: 'SLH-DSA (Level 3 or 5)',
-    useCase: 'Conservative, hash-based',
+    useCase: 'Time-stamps, firmware signing',
   },
 ]
+
+/**
+ * ECCG Agreed Cryptographic Mechanisms version 3.0: notes 32, 42/54, 51, 52 and 53 and the
+ * table of agreed signature schemes.
+ */
+export const AGREED_MECHANISMS =
+  'The Agreed Cryptographic Mechanisms, version 3.0 (December 2026), list ML-DSA, SLH-DSA, LMS and XMSS as recommended. ML-DSA should not be used alone: combine it with a classical signature, and accept only if all signatures are correct. SLH-DSA (security levels 3 and 5), LMS and XMSS may be used alone, and LMS and XMSS need careful state management. RSA, ECDSA and EdDSA are listed as admissible, but must not be used alone where protection against quantum computers is required. RSA keys below 3000 bits are not agreed, although a country may set its own deadline for authentication uses.'
 
 /**
  * Why timestamping is the quiet hinge of the whole problem. RFC 3161 defines
@@ -115,7 +150,7 @@ export const TIMESTAMP_FACTS = {
   agilityPoint:
     'RFC 3161 defines the time-stamp token as a CMS SignedData structure (RFC 3161 Sec. 2.4.2). In CMS the signature algorithm identifier is carried in the SignerInfo (RFC 5652 Sec. 5.3), and the signer’s certificate supplies the public key that has to match it, so the token format does not need redesigning for a new signature algorithm. That is not the whole migration: the TSA needs a certified key and certificate for the new algorithm, and TSA software, HSMs and every verifier must support it and be tested for interoperability, alongside the trust-list and validation-policy changes that make the algorithm acceptable.',
   updateDue:
-    'Implementing Regulation (EU) 2025/1929 (September 2025) applies V1.1.1 to qualified time-stamps, and TS 119 312 V2.1.1 (June 2026) still cites that 2016 edition. For qualified time-stamps the Regulation’s version of the profile replaces its algorithm clauses with clauses under which hash and time-stamp signature algorithms shall be compliant with the Agreed Cryptographic Mechanisms endorsed by the European Cybersecurity Certification Group, rather than the TS 119 312 clauses the profile points to.',
+    'Implementing Regulation (EU) 2025/1929 (September 2025) applies V1.1.1 to qualified time-stamps, and TS 119 312 V2.1.1 (June 2026) still cited that 2016 edition. For qualified time-stamps the Regulation’s version of the profile replaces its algorithm clauses with clauses under which hash and time-stamp signature algorithms shall be compliant with the Agreed Cryptographic Mechanisms endorsed by the European Cybersecurity Certification Group, rather than the TS 119 312 clauses the profile points to.',
 }
 
 export interface LtvStage {
@@ -135,7 +170,7 @@ export const LTV_STAGES: LtvStage[] = [
     id: 'creation',
     label: 'Signature creation',
     horizon: 'Day 0',
-    risk: 'This example assumes the signing certificate and algorithm are acceptable at signing.',
+    risk: 'None yet: we assume the signing certificate and algorithm are acceptable at signing.',
     action:
       'Obtain a trusted timestamp over the signature and collect the validation evidence required by your profile.',
   },
@@ -182,10 +217,10 @@ export const ARCHIVAL_WARNING =
  * the answer depends on. A retention period alone does not decide whether a signature survives.
  */
 export const LTV_SCENARIO = {
-  algorithm: 'RSA-2048 or ECDSA P-256',
+  algorithm: 'RSA-3072 or ECDSA P-256',
   policyCutoffYear: NIST_DEPRECATION.disallowClassical,
   policyCutoffBasis:
-    'NIST IR 8547 (final, October 2026): quantum-vulnerable public-key algorithms are disallowed under NIST standards and guidelines after 2035',
+    'NIST IR 8547 (final, October 2026): quantum-vulnerable public-key algorithms are deprecated after 2030 and disallowed under NIST standards and guidelines after 2035',
 } as const
 
 export interface LongevityScenario {

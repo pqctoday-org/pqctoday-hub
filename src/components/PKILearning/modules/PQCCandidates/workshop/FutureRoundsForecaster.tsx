@@ -10,17 +10,17 @@ const PHASES = [
   {
     id: 'now',
     label: 'Now (2025–2026)',
-    body: 'Round 3 evaluation of the on-ramp candidates (nine selected in May 2026; HAWK withdrawn in July). ML-KEM, ML-DSA and SLH-DSA in production deployment; FN-DSA (FIPS 206) and HQC not yet published as standards. ISO/IEC SC 27 drafts in progress.',
+    body: 'Round 3 evaluation of the on-ramp candidates (nine selected in May 2026; HAWK withdrawn in July). ML-KEM, ML-DSA and SLH-DSA in production deployment; FN-DSA (FIPS 206) and HQC not yet published as standards. ISO/IEC published a first post-quantum KEM amendment (18033-2 Amd 2) in June 2026.',
   },
   {
     id: 'near',
     label: 'Near (2027–2028)',
-    body: 'Round 3 started on 14 May 2026. The 7th NIST PQC Standardization Conference is planned for late spring/early summer 2027. NIST has set no standardisation year; HAWK, the only lattice candidate, was withdrawn in July 2026.',
+    body: 'Round 3 started on 14 May 2026. The 7th NIST PQC Standardization Conference is scheduled for 9–11 June 2027 in Gaithersburg. NIST has set no standardization year; HAWK, the only lattice candidate, was withdrawn in July 2026.',
   },
   {
     id: 'mid',
     label: 'Mid (2029–2030)',
-    body: 'KpqC winners (SMAUG-T, NTRU+, HAETAE, AIMer) were selected in January 2025; in its 22 April 2026 notice the KpqC Research Group reported that Korean Standard (KS) proposals had been submitted for the two KEMs while proposals for the two signatures remained under review, with no final KS publication date set. ISO/IEC adoption of NIST on-ramp winners may follow once NIST sets standardisation dates; we found no CACR / OSCCA publication date for PQC-extended SM-series specifications.',
+    body: 'KpqC winners (SMAUG-T, NTRU+, HAETAE, AIMer) were selected in January 2025; in its 22 April 2026 notice the KpqC Research Group reported that Korean Standard (KS) proposals had been submitted for the two KEMs while proposals for the two signatures remained under review, with no final KS publication date set. ISO/IEC adoption of NIST on-ramp winners may follow once NIST sets standardization dates; we found no CACR / OSCCA publication date for PQC-extended SM-series specifications.',
   },
   {
     id: 'long',
@@ -30,7 +30,7 @@ const PHASES = [
 ]
 
 const KEM_OUTCOME_TONE: Record<string, string> = {
-  standardised: 'bg-status-success/15 text-status-success border-status-success/40',
+  standardized: 'bg-status-success/15 text-status-success border-status-success/40',
   alternate: 'bg-status-info/15 text-status-info border-status-info/40',
   monitoring: 'bg-status-warning/15 text-status-warning border-status-warning/40',
   broken: 'bg-status-error/15 text-status-error border-status-error/40',
@@ -38,7 +38,7 @@ const KEM_OUTCOME_TONE: Record<string, string> = {
 }
 
 export const FutureRoundsForecaster: React.FC = () => {
-  // Forecast bucketing — purely illustrative; clearly labelled as forecast
+  // Forecast bucketing — purely illustrative; clearly labeled as forecast
   const forecast = {
     fastTrack: CANDIDATES.filter((c) => ['sqisign', 'faest', 'mqom'].includes(c.id)),
     extended: CANDIDATES.filter((c) => ['uov', 'mayo', 'qr-uov', 'snova'].includes(c.id)),
@@ -51,7 +51,7 @@ export const FutureRoundsForecaster: React.FC = () => {
       {/* Phased timeline */}
       <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title flex items-center gap-2">
-          <Clock size={16} className="text-primary" /> Standardisation cadence
+          <Clock size={16} className="text-primary" /> Standardization cadence
         </h3>
         <div className="divide-y divide-border">
           {PHASES.map((p) => (
@@ -70,10 +70,10 @@ export const FutureRoundsForecaster: React.FC = () => {
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <ForecastBucket
-            label="Most mature so far"
+            label="Further along (our guess)"
             tone="border-status-success/40 bg-status-success/5 text-status-success"
             items={forecast.fastTrack}
-            hint="Most-mature parameter sets so far; NIST has set no standardisation year."
+            hint="Our guess, not a NIST ranking. NIST has set no standardization year."
           />
           <ForecastBucket
             label="Extended track"
@@ -85,7 +85,7 @@ export const FutureRoundsForecaster: React.FC = () => {
             label="Continued monitoring"
             tone="border-status-info/40 bg-status-info/5 text-status-info"
             items={forecast.monitoring}
-            hint="Conservative foundation; analysis ongoing, no rush to standardise."
+            hint="Conservative foundation; analysis ongoing, no rush to standardize."
           />
         </div>
         {forecast.withdrawn.length > 0 && (
@@ -102,7 +102,7 @@ export const FutureRoundsForecaster: React.FC = () => {
           <GitBranch size={16} className="text-primary" /> The KEM track tells the future
         </h3>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          The KEM standardisation already shows the pattern: a primary winner (ML-KEM, lattice), an
+          The KEM standardization already shows the pattern: a primary winner (ML-KEM, lattice), an
           alternate added years later (HQC, code-based, March 2025), schemes kept in monitoring
           (Classic McEliece, FrodoKEM), and casualties of cryptanalysis (SIKE). Our expectation:
           signatures will show the same shape.

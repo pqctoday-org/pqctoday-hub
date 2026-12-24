@@ -71,7 +71,7 @@ export const FpkiProfilePair = () => (
         profile is a draft produced for CITE testing. It is strong evidence of direction and of the
         algorithms the Federal PKI intends to profile, and it is not something to write into a
         supplier contract yet. Treating a draft as a requirement is one of the more common ways
-        migration programmes acquire commitments they cannot enforce.
+        migration programs acquire commitments they cannot enforce.
       </p>
     </section>
   </div>
