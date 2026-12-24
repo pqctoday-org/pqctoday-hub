@@ -169,6 +169,8 @@ export const CAPACITY_LIMIT = {
       bram: null as number | null,
     },
   ],
+  /** Both profiles together: 94,630 + 64,582, with the shared 5,167-LUT monitor counted once. */
+  combinedLuts: 154_045,
   plain:
     'An FPGA has a fixed amount of logic and memory. Our ML-DSA image alone uses 81% of the KV260’s logic and 95% of its on-chip memory; the SLH-DSA image uses 55% of the logic. Together they would need roughly 154k LUTs, even counting the monitor once, on a 117k-LUT chip — so they cannot be loaded at the same time. Every extra algorithm you want in hardware makes this worse, which is what forces a loading model: swap whole images (profiles), swap slots (partial reconfiguration), or keep only small shared building blocks resident.',
 }

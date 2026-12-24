@@ -42,9 +42,9 @@ const ROUNDS = [
     rangeEnd: '2028-05-14',
   },
   {
-    id: 'standardisation',
+    id: 'standardization',
     stageBadge: 'Draft FIPS',
-    label: 'Draft FIPS / Standardisation',
+    label: 'Draft FIPS / Standardization',
     description:
       'Selected schemes move to draft FIPS publications, on dates NIST has not set. Public comment period. Errata cycle. ISO/IEC SC 27 begins adoption. KpqC concluded its competition on 16 January 2025, and in its 22 April 2026 notice reported that Korean Standard (KS) proposals had been submitted for the two KEMs while proposals for the two signatures remained under review, with no final KS publication date set.',
     rangeStart: '2028-05-14',
@@ -109,7 +109,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
       {/* Round timeline */}
       <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="type-block-title">Standardisation lifecycle</h3>
+          <h3 className="type-block-title">Standardization lifecycle</h3>
           <span className="text-xs text-muted-foreground">
             {round?.stageBadge} · Stage {roundIdx + 1} of {ROUNDS.length}
           </span>

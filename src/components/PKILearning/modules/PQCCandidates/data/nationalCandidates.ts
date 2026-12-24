@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Candidate schemes advancing in non-NIST national standardisation tracks.
+ * Candidate schemes advancing in non-NIST national standardization tracks.
  * Limited to schemes published as finalists in their respective national
  * competitions (KpqC Korea, CACR China, CRYPTREC Japan).
  */

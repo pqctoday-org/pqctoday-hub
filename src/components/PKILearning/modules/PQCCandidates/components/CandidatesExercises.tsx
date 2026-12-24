@@ -59,7 +59,7 @@ export const CandidatesExercises: React.FC<CandidatesExercisesProps> = ({
       badge: 'Visualise',
       badgeColor: 'bg-status-info/20 text-status-info border-status-info/50',
       observe:
-        'Notice how different the underlying assumptions are. A lattice break does not threaten an isogeny scheme, and vice versa — this is exactly the diversity NIST wants in the standardisation portfolio.',
+        'Notice how different the underlying assumptions are. A lattice break does not threaten an isogeny scheme, and vice versa — this is exactly the diversity NIST wants in the standardization portfolio.',
       config: { step: 1 },
     },
     {
@@ -77,7 +77,7 @@ export const CandidatesExercises: React.FC<CandidatesExercisesProps> = ({
       id: 'worldwide-map',
       title: '5. Where the worldwide tracks intersect',
       description:
-        'Open the Worldwide Standardisation Map and find where KpqC, CACR, and ISO/IEC overlap with NIST. Look at which bodies have a parallel process vs an aligned process.',
+        'Open the Worldwide Standardization Map and find where KpqC, CACR, and ISO/IEC overlap with NIST. Look at which bodies have a parallel process vs an aligned process.',
       badge: 'Global',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:

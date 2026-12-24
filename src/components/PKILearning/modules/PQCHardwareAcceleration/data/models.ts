@@ -93,7 +93,7 @@ export const MODELS: AccelModel[] = [
     },
     fit: { mldsa: 'partial', slhdsa: 'strong', singleOp: 'strong', batch: 'partial' },
     ourEvidence:
-      'On the Cortex-A5x boards SHA-256 (hardware) runs ~3× faster than SHA-512 (software); switching AES to hardware gave 7–13×.',
+      'On the Cortex-A5x boards SHA-256 (hardware) runs ~3× faster than SHA-512 (software); switching AES to hardware gave 7–10×.',
     colorClass: 'text-secondary',
     borderClass: 'border-secondary/40',
     bgClass: 'bg-secondary/10',

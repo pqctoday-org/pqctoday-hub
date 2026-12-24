@@ -69,8 +69,8 @@ const STATUS_LABEL: Record<string, { label: string; tone: string }> = {
     label: 'Shrunk',
     tone: 'bg-status-warning/15 text-status-warning border-status-warning/40',
   },
-  reparameterised: {
-    label: 'Reparameterised',
+  reparameterized: {
+    label: 'Reparameterized',
     tone: 'bg-status-info/15 text-status-info border-status-info/40',
   },
   advancing: { label: 'Advancing', tone: 'bg-primary/15 text-primary border-primary/40' },

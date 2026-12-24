@@ -14,7 +14,7 @@ describe('claims checked against their sources', () => {
   it('counts the monitor once in the two-profile LUT total', () => {
     const [a, b] = CAPACITY_LIMIT.profiles
     const monitorLuts = 5_167
-    expect(Math.round((a.luts + b.luts - monitorLuts) / 1000)).toBe(154)
+    expect(CAPACITY_LIMIT.combinedLuts).toBe(a.luts + b.luts - monitorLuts)
     expect(CAPACITY_LIMIT.plain).toContain('roughly 154k LUTs')
   })
 

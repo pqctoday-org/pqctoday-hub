@@ -311,8 +311,8 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             Instruction availability per Arm’s feature list and core manuals, Intel’s SHA Extensions
             note and LLVM’s CPU definitions. Note the asymmetry for PQC: x86 has no SHA-3/Keccak
             instruction at all, and hardware SHA-512 reached x86 only with Arrow Lake-S and Lunar
-            Lake (2024); Arm has had optional SHA-3 and SHA-512 instructions since the Armv8.2
-            extension — but the Cortex-A53 and A55 do not implement them.
+            Lake (2024); Arm made SHA-3 and SHA-512 instructions optional from Armv8.1 — but the
+            Cortex-A53 and A55 do not implement them.
           </Cited>
         </div>
       </LearnSection>
@@ -862,11 +862,8 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 <div className="flex justify-between text-xs gap-2">
                   <span className="font-bold text-destructive">Both at once</span>
                   <span className="font-mono text-destructive shrink-0">
-                    ~
-                    {Math.round(
-                      (CAPACITY_LIMIT.profiles[0].luts + CAPACITY_LIMIT.profiles[1].luts) / 1000
-                    )}
-                    k LUT — more than the whole chip
+                    ~{Math.round(CAPACITY_LIMIT.combinedLuts / 1000)}k LUT with one shared monitor —
+                    more than the whole chip
                   </span>
                 </div>
                 <div className="h-3 bg-destructive/60 rounded-sm" />
@@ -1176,7 +1173,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   analysis can use. How much it helps depends on the masking order (how many shares)
                   and on the leakage model and assumptions the design was analysed and tested under;
                   it is not a blanket guarantee, and implementation flaws, attacks of a higher order
-                  than the one tested, or leakage nobody modelled can still defeat a masked design.
+                  than the one tested, or leakage nobody modeled can still defeat a masked design.
                   Every share has to be carried, refreshed with fresh randomness and recombined
                   carefully, which costs extra area, randomness and time, and the cost grows with
                   the number of shares. Being built as an ASIC does not by itself show that a design

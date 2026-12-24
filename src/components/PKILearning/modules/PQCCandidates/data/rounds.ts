@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * NIST PQC standardisation lifecycle events — the timeline ribbon shown in
+ * NIST PQC standardization lifecycle events — the timeline ribbon shown in
  * the Learn tab and the rounds simulator in Workshop step 1.
  */
 
 export type EventKind =
-  'milestone' | 'selection' | 'cryptanalysis' | 'reparameterisation' | 'standardisation'
+  'milestone' | 'selection' | 'cryptanalysis' | 'reparameterization' | 'standardization'
 
 export interface LifecycleEvent {
   id: string
@@ -22,7 +22,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
     id: 'pqc-call-2016',
     date: '2016-12-20',
     kind: 'milestone',
-    title: 'NIST PQC Standardisation call',
+    title: 'NIST PQC Standardization call',
     detail:
       'NIST issues call for proposals for post-quantum public-key encryption, KEM, and signature schemes.',
   },
@@ -76,7 +76,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
   {
     id: 'fips-203-204-205-2024',
     date: '2024-08-13',
-    kind: 'standardisation',
+    kind: 'standardization',
     title: 'FIPS 203 / 204 / 205 published',
     detail:
       'ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205) become final federal standards.',
@@ -101,7 +101,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
   {
     id: 'hawk-omsvp-refinement',
     date: '2025-02',
-    kind: 'reparameterisation',
+    kind: 'reparameterization',
     title: 'HAWK omSVP refinement',
     detail:
       "HAWK team addresses an omSVP-definition discrepancy with a refined formulation. smLIP advances do not currently apply to HAWK's cyclotomic number fields.",
@@ -110,7 +110,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
   {
     id: 'hqc-kem-alternate-2025',
     date: '2025-03-11',
-    kind: 'standardisation',
+    kind: 'standardization',
     title: 'HQC selected as KEM alternate',
     detail:
       'NIST announces it will create a draft standard based on HQC for public comment, with the final standard expected in 2027.',
@@ -118,7 +118,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
   {
     id: 'snova-reparam-2025',
     date: '2025-09',
-    kind: 'reparameterisation',
+    kind: 'reparameterization',
     title: 'SNOVA odd-characteristic proposal',
     detail:
       'SNOVA team proposes modified parameters using odd-characteristic fields. In that preliminary Category 1 set, the public key and the signature are each smaller than those of FN-DSA (Falcon).',
@@ -165,7 +165,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
     kind: 'selection',
     title: 'HAWK withdrawn',
     detail:
-      'The HAWK submission team withdraws it from the additional signatures process after a new attack roughly halves the lattice-reduction block size needed for key recovery. Eight third-round candidates remain. NIST has set no standardisation year.',
+      'The HAWK submission team withdraws it from the additional signatures process after a new attack roughly halves the lattice-reduction block size needed for key recovery. Eight third-round candidates remain. NIST has set no standardization year.',
     affects: ['hawk'],
   },
 ]

@@ -8,7 +8,7 @@
  */
 import type { FamilyId } from './families'
 
-export type CandidateStatus = 'advancing' | 'reparameterised' | 'shrunk' | 'stable' | 'withdrawn'
+export type CandidateStatus = 'advancing' | 'reparameterized' | 'shrunk' | 'stable' | 'withdrawn'
 
 export interface Candidate {
   /** Stable URL-safe ID */
@@ -94,7 +94,7 @@ export const CANDIDATES: Candidate[] = [
     hardness: 'Unbalanced Oil and Vinegar (MQ + trapdoor)',
     whyAdvanced:
       'Smallest signatures in the competition at NIST Category 1 (96 B). Construction dates to 1999 — an old, well-studied design. Sizes shown are for uov-Is with the compressed public key (66,576 B) and 32 B compressed secret key; the key-size-optimised uov-Ip has a 46,591 B compressed public key and 135 B signatures (Round 3 specification).',
-    status: 'reparameterised',
+    status: 'reparameterized',
     caveats:
       'In Round 2, the 2025 Ran wedge attack cut the security margins of uov-Ip, uov-III and uov-V, and a 2026 small-field attack by Furue and Ikematsu took them below their targets. The August 2026 Round 3 update changed those three sets and kept characteristic 2. uov-Is, shown here, is unchanged.',
     referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
@@ -109,7 +109,7 @@ export const CANDIDATES: Candidate[] = [
     hardness: 'UOV variant — whipping algorithm expands seed to UOV instance',
     whyAdvanced:
       "Tiny SK (24 B) and a 464 B signature with manageable PK (~1.5 KB). Solves UOV's public-key-size problem via seed expansion.",
-    status: 'reparameterised',
+    status: 'reparameterized',
     caveats:
       'In Round 2 the wedge attack left the MAYO2 set about 30 bits short. The August 2026 Round 3 update changed MAYO1 and MAYO2, kept characteristic 2, and sized MAYO2 against a newer key-recovery attack by Ran and Merz that was not yet published. Sizes shown are for MAYO1.',
     referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
@@ -139,7 +139,7 @@ export const CANDIDATES: Candidate[] = [
     hardness: 'Simple Noncommutative-ring UOV (block-ring + whipping)',
     whyAdvanced:
       'Most aggressive size optimisation in the multivariate family. Its Category 1 combined pk+sig is smaller than that of FN-DSA (Falcon).',
-    status: 'reparameterised',
+    status: 'reparameterized',
     caveats:
       'NIST (May 2026) did not see SNOVA as having reached a stable form: in Round 2 a wedge-attack variant broke most of its parameter sets. The August 2026 Round 3 update reformulated the scheme and added odd-field options; the recommended sets still work over GF(16). Sizes shown are for SNOVA_I_S.',
     referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',

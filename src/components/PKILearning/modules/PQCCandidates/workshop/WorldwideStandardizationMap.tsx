@@ -28,7 +28,7 @@ const STAGE_LABEL: Record<string, string> = {
   'open-call': 'Open call',
   evaluation: 'Evaluation',
   finalists: 'Finalists picked',
-  standardised: 'Standardised',
+  standardized: 'Standardized',
   monitoring: 'Monitoring',
 }
 

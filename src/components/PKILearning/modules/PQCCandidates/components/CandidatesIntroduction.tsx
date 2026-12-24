@@ -35,12 +35,12 @@ const EVENT_KIND_BADGE: Record<string, { label: string; tone: string }> = {
     label: 'Cryptanalysis',
     tone: 'bg-status-error/10 text-status-error border-status-error/30',
   },
-  reparameterisation: {
-    label: 'Reparameterisation',
+  reparameterization: {
+    label: 'Reparameterization',
     tone: 'bg-status-warning/10 text-status-warning border-status-warning/30',
   },
-  standardisation: {
-    label: 'Standardisation',
+  standardization: {
+    label: 'Standardization',
     tone: 'bg-status-success/10 text-status-success border-status-success/30',
   },
 }
@@ -95,7 +95,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
           })}
           <p className="text-xs text-muted-foreground italic pt-2">
             …and counting. The cryptanalysis timeline workshop step shows every event including the
-            2025 wedge attack and ongoing reparameterisations.
+            2025 wedge attack and ongoing reparameterizations.
           </p>
         </div>
       </section>
@@ -110,7 +110,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
           algorithm and implementation characteristics — then opens each round to public
           cryptanalysis. Attacks are not a failure of the process; they are the point. The 2022 SIKE
           break, the 2022 Rainbow break, the 2025 Ran wedge attack on UOV-family schemes — each
-          event reshaped the field, eliminated some candidates, and forced others to reparameterise.
+          event reshaped the field, eliminated some candidates, and forced others to reparameterize.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="rounded-lg border border-border bg-card/50 p-4">
@@ -299,10 +299,10 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
           <Compass size={20} /> What's coming next
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
-          NIST announced the third round on 14 May 2026 and names no standardisation year for any
+          NIST announced the third round on 14 May 2026 and names no standardization year for any
           candidate. Teams could revise their schemes until 14 August 2026, and the Round 3
           specifications change several parameter sets. NIST signals a longer expected timeline for
-          multivariate schemes, which are unlikely to be standardised without a further round. HAWK,
+          multivariate schemes, which are unlikely to be standardized without a further round. HAWK,
           the only lattice candidate, was withdrawn in July 2026. KpqC concluded its competition on
           16 January 2025, and in its 22 April 2026 notice reported that Korean Standard (KS)
           proposals had been submitted for the two KEMs (NTRU+ and SMAUG-T) while proposals for the
@@ -319,7 +319,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Our guess, not a NIST ranking: SQIsign, FAEST and MQOM. NIST has set no
-              standardisation year for any candidate. HAWK was withdrawn in July 2026.
+              standardization year for any candidate. HAWK was withdrawn in July 2026.
             </p>
           </div>
           <div className="rounded-lg border border-status-warning/30 bg-status-warning/5 p-4">

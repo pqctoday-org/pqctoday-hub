@@ -32,7 +32,7 @@ describe('PQCCandidatesModule', () => {
   it('renders the module title', () => {
     renderModule()
     expect(
-      screen.getByRole('heading', { name: /PQC Candidates & Standardisation Lifecycle/i })
+      screen.getByRole('heading', { name: /PQC Candidates & Standardization Lifecycle/i })
     ).toBeInTheDocument()
   })
 
@@ -48,7 +48,7 @@ describe('PQCCandidatesModule', () => {
   it('renders Learn-tab section headings', () => {
     renderModule()
     expect(
-      screen.getByRole('heading', { name: /Standardisation is a rolling process/i })
+      screen.getByRole('heading', { name: /Standardization is a rolling process/i })
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: /How candidates are validated/i })
