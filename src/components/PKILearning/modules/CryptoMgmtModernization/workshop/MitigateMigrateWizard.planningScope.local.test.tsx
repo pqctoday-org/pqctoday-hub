@@ -94,7 +94,7 @@ describe('prerequisite-aware wizard is a sample planning prompt, not feasibility
             : 'PLANNING SUGGESTION: EXPLORE MITIGATION'
         )
       ).toBeInTheDocument()
-      expect(screen.getByText(/of 5 answers favour/)).toHaveTextContent(
+      expect(screen.getByText(/of 5 answers favor/)).toHaveTextContent(
         `${count} of 5 answers favor`
       )
     }

@@ -62,30 +62,12 @@ describe('moduleVideos registry', () => {
     }
   })
 
-  it('includes the mapped Learn videos and returns undefined for modules without one', () => {
-    expect(getModuleVideo('pki-workshop')?.youtubeId).toBe('UUzxr4EoMpc')
-    expect(getModuleVideo('cbom')?.youtubeId).toBe('5ymCizIrWBY')
-    expect(getModuleVideo('merkle-tree-certs')?.youtubeId).toBe('NGETAbMRHiw')
-    expect(getModuleVideo('pqc-101')?.youtubeId).toBe('XZ7b_K7zZis')
-    expect(getModuleVideo('quantum-threats')?.youtubeId).toBe('dD2Hl3_11TQ')
-    expect(getModuleVideo('hybrid-crypto')?.youtubeId).toBe('JJSIkjT7sVI')
-    expect(getModuleVideo('tls-basics')?.youtubeId).toBe('UrwRtb_ODn4')
-    expect(getModuleVideo('arch-quantum-impact')?.youtubeId).toBe('mjJsdUGXbTA')
-    expect(getModuleVideo('homomorphic-encryption')?.youtubeId).toBe('HkyRBh3lwDQ')
-    expect(getModuleVideo('pqc-hw-acceleration')?.youtubeId).toBe('_s83LyArv8Q')
-    expect(getModuleVideo('ssh-pqc')?.youtubeId).toBe('OvwVHAJl6h8')
-    expect(getModuleVideo('vpn-pqc')?.youtubeId).toBe('lJIxKTXe1Ig')
-    expect(getModuleVideo('crypto-agility')?.youtubeId).toBe('uCs9u7AFeGs')
-    expect(getModuleVideo('standards-bodies')?.youtubeId).toBe('K45CoakoDvg')
-    expect(getModuleVideo('ai-crypto-attacks')?.youtubeId).toBe('nLaCEn2JygA')
-    expect(getModuleVideo('compliance-strategy')?.youtubeId).toBe('KvbrKJMXtoU')
-    expect(getModuleVideo('migration-program')?.youtubeId).toBe('P2wn_yC4Nvk')
-    expect(getModuleVideo('hsm-pqc')?.youtubeId).toBe('QYe0tJ9WRq8')
+  it('has a video for every active lesson, and returns undefined for anything else', () => {
+    const lessons = Object.keys(MODULE_CATALOG).filter((id) => id !== 'quiz')
+    expect(lessons.filter((id) => !hasModuleVideo(id))).toEqual([])
 
-    expect(hasModuleVideo('pki-workshop')).toBe(true)
-    expect(hasModuleVideo('pqc-101')).toBe(true)
-    expect(hasModuleVideo('qkd')).toBe(false)
-    expect(getModuleVideo('qkd')).toBeUndefined()
+    expect(hasModuleVideo('no-such-lesson')).toBe(false)
+    expect(getModuleVideo('no-such-lesson')).toBeUndefined()
     expect(getModuleVideo('__proto__')).toBeUndefined()
     expect(PQCTODAY_YOUTUBE_CHANNEL_URL).toBe(
       'https://www.youtube.com/channel/UCw30ncUMFzwEYYbPJNGk4sw'

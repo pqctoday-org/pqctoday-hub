@@ -52,7 +52,7 @@ describe('routeEmbedsCrossOriginVideo', () => {
     for (const p of [
       '/',
       '/learn',
-      '/learn/qkd',
+      '/learn/no-such-lesson',
       '/learn/5g-security',
       '/learn/vpn-pqc',
       '/playground',

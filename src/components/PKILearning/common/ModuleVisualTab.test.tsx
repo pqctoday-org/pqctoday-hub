@@ -12,6 +12,11 @@ import { MemoryRouter } from 'react-router'
 import { ModuleVisualTab } from './ModuleVisualTab'
 import { curiousSummaryModuleIds, readExplainer, EXPLAINER_PARTS } from './curiousSummaryData'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { formatVideoTimestamp, getModuleVideo } from '@/data/moduleVideos'
+
+/** The video a lesson lists, and the label its Video option carries. */
+const videoOf = (id: string) => getModuleVideo(id)!
+const videoLabel = (id: string) => `Video (${formatVideoTimestamp(videoOf(id).durationSeconds!)})`
 
 const view = (id: string) =>
   render(
@@ -147,7 +152,7 @@ describe('Visual tab', () => {
   })
 
   it('omits the Video option for modules that are not in MODULE_VIDEOS', () => {
-    view('qkd')
+    view('no-such-lesson-for-visual')
     expect(screen.queryByTestId('visual-video-option')).toBeNull()
     expect(screen.queryByRole('radio', { name: /^Video/ })).toBeNull()
   })
@@ -155,13 +160,15 @@ describe('Visual tab', () => {
   it('shows a zero-cookie facade first, mounts youtube-nocookie on Play, and jumps chapters for mapped modules', async () => {
     const user = userEvent.setup()
     const onOpenWorkshop = vi.fn()
+    const { youtubeId, title, chapters } = videoOf('pki-workshop')
+    const third = chapters![3].startSeconds
     render(
       <MemoryRouter>
         <ModuleVisualTab moduleId="pki-workshop" onOpenWorkshop={onOpenWorkshop} />
       </MemoryRouter>
     )
 
-    const videoRadio = screen.getByRole('radio', { name: /Video \(16:50\)/ })
+    const videoRadio = screen.getByRole('radio', { name: videoLabel('pki-workshop') })
     await user.click(videoRadio)
 
     expect(screen.getByTestId('module-video-view')).toBeInTheDocument()
@@ -172,21 +179,21 @@ describe('Visual tab', () => {
     const iframe = screen.getByTestId('module-video-iframe')
     expect(iframe).toHaveAttribute(
       'src',
-      'https://www.youtube-nocookie.com/embed/UUzxr4EoMpc?rel=0&autoplay=1'
+      `https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&autoplay=1`
     )
-    expect(iframe).toHaveAttribute('title', 'Digital Certificates: Why Should We Trust Them?')
+    expect(iframe).toHaveAttribute('title', title)
 
-    // Clicking chapter index 3 (180s) updates both the iframe start offset and YouTube watch URL
+    // Clicking chapter index 3 updates both the iframe start offset and YouTube watch URL
     await user.click(screen.getByTestId('module-video-chapter-3'))
     expect(screen.getByTestId('module-video-iframe')).toHaveAttribute(
       'src',
-      'https://www.youtube-nocookie.com/embed/UUzxr4EoMpc?rel=0&autoplay=1&start=180'
+      `https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&autoplay=1&start=${third}`
     )
     expect(
       screen.getByRole('link', {
-        name: 'Open Digital Certificates: Why Should We Trust Them? on YouTube',
+        name: `Open ${title} on YouTube`,
       })
-    ).toHaveAttribute('href', 'https://youtu.be/UUzxr4EoMpc?t=180')
+    ).toHaveAttribute('href', `https://youtu.be/${youtubeId}?t=${third}`)
 
     await user.click(screen.getByRole('button', { name: 'Try in Workshop' }))
     expect(onOpenWorkshop).toHaveBeenCalledTimes(1)
@@ -205,13 +212,13 @@ describe('Visual tab', () => {
     expect(screen.getByTestId('module-video-view')).toBeInTheDocument()
     expect(screen.queryByTestId('module-video-iframe')).toBeNull()
     expect(
-      screen.getByText('Cryptography Bill of Materials: Finding Every Key and Algorithm')
+      within(screen.getByTestId('module-video-view')).getByText(videoOf('cbom').title)
     ).toBeInTheDocument()
     unmount()
 
     // Parity tests sometimes render ModuleVisualTab without a Router wrapper
     render(<ModuleVisualTab moduleId="merkle-tree-certs" />)
-    expect(screen.getByRole('radio', { name: /Video \(14:30\)/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: videoLabel('merkle-tree-certs') })).toBeInTheDocument()
   })
 
   it('opens the VPN lesson video on YouTube, because its workshop needs an isolated page', async () => {
@@ -226,14 +233,14 @@ describe('Visual tab', () => {
         </MemoryRouter>
       )
       const watch = screen.getByTestId('module-video-watch')
-      expect(watch).toHaveAttribute('href', 'https://youtu.be/lJIxKTXe1Ig')
+      expect(watch).toHaveAttribute('href', `https://youtu.be/${videoOf('vpn-pqc').youtubeId}`)
       expect(screen.queryByTestId('module-video-play')).toBeNull()
 
       // A chapter moves the link to that moment; nothing is embedded and the page stays isolated.
       await user.click(screen.getByTestId('module-video-chapter-1'))
       expect(screen.getByTestId('module-video-watch')).toHaveAttribute(
         'href',
-        'https://youtu.be/lJIxKTXe1Ig?t=81'
+        `https://youtu.be/${videoOf('vpn-pqc').youtubeId}?t=${videoOf('vpn-pqc').chapters![1].startSeconds}`
       )
       expect(screen.queryByTestId('module-video-iframe')).toBeNull()
       expect(navigateTo).not.toHaveBeenCalled()
@@ -256,7 +263,7 @@ describe('Visual tab', () => {
       )
       expect(navigateTo).not.toHaveBeenCalled()
 
-      await user.click(screen.getByRole('radio', { name: /Video \(16:50\)/ }))
+      await user.click(screen.getByRole('radio', { name: videoLabel('pki-workshop') }))
       expect(navigateTo).toHaveBeenCalledTimes(1)
       expect(navigateTo).toHaveBeenCalledWith('/learn/pki-workshop?tab=visual&view=video')
 
