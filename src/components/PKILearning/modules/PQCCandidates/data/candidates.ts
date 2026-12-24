@@ -108,7 +108,7 @@ export const CANDIDATES: Candidate[] = [
     signatureBytes: 464,
     hardness: 'UOV variant — whipping algorithm expands seed to UOV instance',
     whyAdvanced:
-      "Tiny SK (24 B) and small signature (464 B) with manageable PK (~1.5 KB). Solves UOV's public-key-size problem via seed expansion.",
+      "Tiny SK (24 B) and a 464 B signature with manageable PK (~1.5 KB). Solves UOV's public-key-size problem via seed expansion.",
     status: 'reparameterised',
     caveats:
       'In Round 2 the wedge attack left the MAYO2 set about 30 bits short. The August 2026 Round 3 update changed MAYO1 and MAYO2, kept characteristic 2, and sized MAYO2 against a newer key-recovery attack by Ran and Merz that was not yet published. Sizes shown are for MAYO1.',

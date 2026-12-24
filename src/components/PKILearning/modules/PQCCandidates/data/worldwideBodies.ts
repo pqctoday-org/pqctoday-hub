@@ -122,7 +122,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     stage: 'standardised',
     role: 'German federal IT security agency; publishes Technical Guidelines (TR-02102) covering recommended algorithms.',
     detail:
-      'BSI maintains a conservative position — recommends hybrid PQC + classical combinations and continues to list FrodoKEM as an acceptable lattice-conservative KEM fallback alongside ML-KEM. On 1 October 2026, BSI published a notice advising against new use of Classic McEliece in new developments following 2026 structural-attack progress on binary Goppa codes (while reporting no practical attack on TR-02102-1 parameter sets and keeping Classic McEliece in TR-02102-1 until its next revision, pointing new projects to FrodoKEM, ML-KEM, or HQC once standardized). TR-02102-1 is a recommendation to developers of new cryptographic systems; BSI names other BSI documents as binding for certain applications.',
+      'BSI maintains a conservative position — recommends hybrid PQC + classical combinations and continues to list FrodoKEM as an acceptable, more conservative lattice KEM alongside ML-KEM. On 1 October 2026, BSI published a notice advising against new use of Classic McEliece in new developments following 2026 structural-attack progress on binary Goppa codes (while reporting no practical attack on TR-02102-1 parameter sets and keeping Classic McEliece in TR-02102-1 until its next revision, pointing new projects to FrodoKEM, ML-KEM, or HQC once standardized). TR-02102-1 is a recommendation to developers of new cryptographic systems; BSI names other BSI documents as binding for certain applications.',
     url: 'https://www.bsi.bund.de/EN/Topics/Cryptography/cryptography_node.html',
     nistRelation: 'overlay',
   },

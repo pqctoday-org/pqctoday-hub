@@ -58,16 +58,17 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
       {/* Section 1 — Rolling process */}
       <section id="rolling-process" className="glass-panel p-6">
         <h2 className="type-section-title flex items-center gap-2 mb-3">
-          <Workflow size={20} /> Standardisation is a rolling process
+          <Workflow size={20} /> Standardization is a rolling process
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
           Post-quantum cryptography is not a single 2024 event. NIST has already published one KEM
           (FIPS 203 ML-KEM) and two signatures (FIPS 204 ML-DSA, FIPS 205 SLH-DSA) — with a third,
-          FN-DSA (FIPS 206), still in development — picked an alternate KEM, and is mid-flight on a
-          signature on-ramp. Korea and China have run national competitions, and Japan's CRYPTREC
-          studies PQC. International bodies (ISO/IEC, IETF, ETSI) layer compatibility and protocol
-          bindings on top. New candidates will keep arriving — the operational question is not{' '}
-          <em>which algorithm wins</em> but <em>how fast your stack can absorb the next one</em>.
+          FN-DSA (FIPS 206), still in development — picked a second KEM (HQC), and is still
+          evaluating additional signatures. Korea and China have run national competitions, and
+          Japan's CRYPTREC studies PQC. International bodies (ISO/IEC, IETF, ETSI) layer
+          compatibility and protocol bindings on top. New candidates will keep arriving — the
+          operational question is not <em>which algorithm wins</em> but{' '}
+          <em>how fast your stack can absorb the next one</em>.
         </p>
         <div className="space-y-2">
           {LIFECYCLE_EVENTS.slice(0, 8).map((evt) => {
@@ -153,10 +154,10 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
                 When the Ran wedge attack revealed an exterior-product weakness in characteristic-2
                 UOV parameter sets, three of UOV's four parameter sets lost security margin (a later
                 small-field attack pushed them below target), MAYO-2 lost ~30 bits, and a
-                wedge-attack variant broke most SNOVA parameter sets. The process worked: NIST
-                surfaced the attack, and in their August 2026 Round 3 updates UOV and MAYO changed
-                parameters and kept characteristic 2, while SNOVA reformulated its scheme and added
-                odd-field options (its recommended sets are still over GF(16)).
+                wedge-attack variant broke most SNOVA parameter sets. The process worked: public
+                review found the attacks, and in their August 2026 Round 3 updates UOV and MAYO
+                changed parameters and kept characteristic 2, while SNOVA reformulated its scheme
+                and added odd-field options (its recommended sets are still over GF(16)).
               </p>
             </div>
           </div>
@@ -337,8 +338,8 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
               <span className="text-sm font-bold text-status-info">Post-2030 cycles</span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              KEM diversification beyond ML-KEM + HQC; long-tail review cycles for hardness
-              assumptions that mature into the standardisation pipeline.
+              KEM diversification beyond ML-KEM + HQC; longer reviews of newer mathematical
+              assumptions before any of them is standardized.
             </p>
           </div>
         </div>

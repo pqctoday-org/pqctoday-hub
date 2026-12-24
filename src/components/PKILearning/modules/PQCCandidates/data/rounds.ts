@@ -40,7 +40,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
     kind: 'cryptanalysis',
     title: 'Rainbow broken — Beullens attack',
     detail:
-      "A classical attack on the Rainbow multivariate signature scheme breaks all parameter sets. Rainbow eliminated. UOV (Rainbow's ancestor) was submitted to the additional-signature call.",
+      "A classical attack on the Rainbow multivariate signature scheme puts all its parameter sets below their security targets, and is practical against the smallest one. Rainbow was eliminated. UOV (Rainbow's ancestor) was submitted to the additional-signature call.",
   },
   {
     id: 'first-pqc-winners-2022',

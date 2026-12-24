@@ -71,7 +71,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     label: 'Multivariate',
     tagline: 'Hidden-structure quadratic systems — tiny signatures, big public keys.',
     hardness:
-      'Inverting a system of multivariate quadratic polynomials with a trapdoor (Oil and Vinegar, introduced 1999). Hardness rests on the MQ problem and the secrecy of the oil/vinegar partition.',
+      'Inverting a system of multivariate quadratic polynomials with a trapdoor (Unbalanced Oil and Vinegar, 1999). Hardness rests on the MQ problem and the secrecy of the oil/vinegar partition.',
     whyKept:
       'Potentially smallest signatures of any PQC family. Some SNOVA parameter sets have combined sizes below those of FN-DSA (Falcon). No attack has broken the underlying UOV construction itself.',
     openConcerns:
@@ -84,7 +84,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
       analogy:
         'Imagine a giant puzzle made of quadratic equations. To anyone without the secret shortcut, solving it would take longer than the universe has existed. But the signer knows a hidden trick: pick random values for half the puzzle (called the "vinegar"), and the other half (the "oil") collapses into simple linear math you can solve in milliseconds. The verifier sees only the public puzzle template — which looks impenetrably random — and has no idea where the shortcut hides.',
       whatsDifferent:
-        'This family produces the smallest signatures of any candidate in the contest — about the size of a short tweet, sometimes just 96 B. That would be transformative for tiny embedded devices where every byte costs power. The trade-off lives in the other direction: the public key itself can be hundreds of kilobytes, like sending a phone book to verify a postage stamp.',
+        'This family produces the smallest signatures of any candidate in the contest — sometimes just 96 bytes. That would be transformative for tiny embedded devices where every byte costs power. The trade-off lives in the other direction: the public key itself can be hundreds of kilobytes, like sending a phone book to verify a postage stamp.',
       catch:
         'In 2025 a clever mathematical trick (the "wedge attack") shaved security margins off several variants, and in 2026 further attacks pushed some of them below their targets — UOV, MAYO and SNOVA published revised versions in August 2026; UOV and MAYO kept the same kind of number system (characteristic 2). One variant called QR-UOV was unaffected thanks to its different choice (odd characteristic).',
     },
@@ -106,7 +106,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     bgClass: 'bg-status-info/10',
     layman: {
       analogy:
-        'Imagine a colossal maze where every room is a mathematical "elliptic curve" and every door between rooms is a special mathematical bridge called an isogeny. The maze has more rooms than there are atoms in the observable universe. You start in room A and you have to end in room Z, having walked a specific path through millions of rooms. Your signature is a compact 200 B note that proves you knew the path — without revealing which doors you actually took.',
+        'Imagine a colossal maze where every room is a mathematical "elliptic curve" and every door between rooms is a special mathematical bridge called an isogeny. The maze has more rooms than there are atoms in the observable universe. You start in room A and you have to end in room Z, having walked a specific path through a couple of hundred rooms. Your signature is a compact 200 B note that proves you knew the path — without revealing which doors you actually took.',
       whatsDifferent:
         "The signature plus the public key combined is smaller than any other PQC candidate — small enough to fit in a single network packet. That's transformative for use cases where every byte matters: digital certificates, firmware updates, billions of IoT devices, smart cards that have to phone home over slow radio links.",
       catch:

@@ -663,7 +663,7 @@ const IsogenyVisual: React.FC = () => {
             textAnchor="middle"
             className="fill-muted-foreground text-[9px] italic"
           >
-            toy graph shown — real supersingular isogeny graph has ~p/12 ≈ 2²⁵⁶ nodes
+            toy graph shown — the real supersingular isogeny graph has about p/12 ≈ 2³²² nodes
           </text>
 
           {edges.map(([a, b], i) => {

@@ -29,7 +29,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Lattice (MLWE/MLWR hybrid)',
     summary:
-      'KpqC Round 2 KEM finalist. Compact key sizes; uses combined MLWE + MLWR for performance-security balance.',
+      'KpqC Round 2 KEM candidate. Compact key sizes; uses combined MLWE + MLWR for performance-security balance.',
     alsoInNistOnRamp: false,
   },
   {
@@ -39,7 +39,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Lattice (NTRU variant)',
     summary:
-      'KpqC Round 2 KEM finalist. Improvement on classic NTRU with structural changes that simplify implementation.',
+      'KpqC Round 2 KEM candidate. Improvement on classic NTRU with structural changes that simplify implementation.',
     alsoInNistOnRamp: false,
   },
   {
@@ -49,7 +49,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Code-based',
     summary:
-      'KpqC Round 2 KEM finalist, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Code-based KEM.',
+      'KpqC Round 2 KEM candidate, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Code-based KEM.',
     alsoInNistOnRamp: false,
   },
   {
@@ -59,17 +59,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Code-based (rank metric)',
     summary:
-      'KpqC Round 2 KEM finalist, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Rank-metric code-based design.',
-    alsoInNistOnRamp: false,
-  },
-  {
-    id: 'layered-rollo',
-    name: 'Layered ROLLO-I',
-    track: 'kpqc',
-    kind: 'KEM',
-    family: 'Code-based (rank metric)',
-    summary:
-      'KpqC Round 2 KEM finalist, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Korean adaptation of the ROLLO design.',
+      'KpqC Round 2 KEM candidate, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Rank-metric code-based design.',
     alsoInNistOnRamp: false,
   },
   {
@@ -79,7 +69,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'Signature',
     family: 'Lattice (Module-LWE)',
     summary:
-      'KpqC signature finalist. Also submitted to the NIST Additional Signatures Round 1 but did not advance to Round 2.',
+      'KpqC Round 2 signature candidate. Also submitted to the NIST Additional Signatures Round 1 but did not advance to Round 2.',
     alsoInNistOnRamp: false,
   },
   {
@@ -89,17 +79,27 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'Signature',
     family: 'Symmetric (MPCitH)',
     summary:
-      'KpqC signature finalist. AIM symmetric primitive + MPC-in-the-Head transform — conceptually similar to FAEST but with a different symmetric base.',
+      'KpqC Round 2 signature candidate. AIM symmetric primitive + MPC-in-the-Head transform — conceptually similar to FAEST but with a different symmetric base.',
     alsoInNistOnRamp: false,
   },
   {
-    id: 'solmae',
-    name: 'SOLMAE',
+    id: 'mq-sign',
+    name: 'MQ-Sign',
     track: 'kpqc',
     kind: 'Signature',
-    family: 'Lattice (NTRU variant)',
+    family: 'Multivariate',
     summary:
-      'KpqC signature finalist, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). NTRU-style Falcon-adjacent design.',
+      'KpqC Round 2 signature candidate, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Based on multivariate quadratic equations, like the Oil and Vinegar family.',
+    alsoInNistOnRamp: false,
+  },
+  {
+    id: 'ncc-sign',
+    name: 'NCC-Sign',
+    track: 'kpqc',
+    kind: 'Signature',
+    family: 'Lattice',
+    summary:
+      'KpqC Round 2 signature candidate, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). A lattice signature from a Korean team.',
     alsoInNistOnRamp: false,
   },
 
