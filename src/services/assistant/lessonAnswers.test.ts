@@ -70,4 +70,25 @@ describe('lesson answers', () => {
   it('leaves out a part of a lesson that is no longer shown', () => {
     expect(reader().read('What is a gasket?', []).answer).toBeNull()
   })
+
+  describe('the fuller answer of a section', () => {
+    const wide = text()
+    wide.entries!['LM-900/s:pumps'].answers!.push({
+      id: 'LM-900#w0',
+      question: 'How do I look after a blue pump?',
+      asks: ['blue pump maintenance schedule', 'How often is a blue pump serviced and by whom?'],
+      quote: ['A blue pump is serviced every 14 months.', 'A fitter does it.', 'Keep it dry.'],
+    })
+
+    it('is found by any of its wordings, and shown under its own question', () => {
+      const { answer } = reader(wide).read('maintenance schedule of a blue pump', [])
+      expect(answer).toMatchObject({ asked: 'How do I look after a blue pump?', full: true })
+    })
+
+    it('leaves a question about one point to that point, and is listed once', () => {
+      const r = reader(wide)
+      expect(r.read('how often is a blue pump serviced', []).answer?.full).toBe(false)
+      expect(r.ranked('blue pump serviced').filter((x) => x.full)).toHaveLength(1)
+    })
+  })
 })

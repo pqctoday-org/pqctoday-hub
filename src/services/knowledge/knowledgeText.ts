@@ -21,7 +21,14 @@ export interface KnowledgeTextEntry {
   quiz?: { question: string; options: Record<string, string>; explanation?: string }
   qa?: { id: string; question: string; answer: string }[]
   /** What a section or step of a lesson answers, in its own sentences. */
-  answers?: { id: string; question: string; quote: string[]; status?: string }[]
+  answers?: {
+    id: string
+    question: string
+    /** Other ways to ask the same: a question with these has the fuller answer of its section. */
+    asks?: string[]
+    quote: string[]
+    status?: string
+  }[]
   [k: string]: unknown
 }
 

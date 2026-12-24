@@ -549,11 +549,14 @@ export async function answerOnThisThread(
     /\b(?:what\s+changed\s+in|changelog|release\s+notes?|version\s+4\.\d+|v?4\.\d{3})\b/i
   const CRYPTO_QUERY_RE =
     /\b(?:known[- ]answer|kats?|acvp|pqc|post-quantum|quantum|ml-kem|ml-dsa|slh-dsa|fn-dsa|kyber|dilithium|sphincs|falcon|hqc|mceliece|sike|frodo|bike|lms|xmss|sntrup\w*|mlkem\w*|rsa|ecc|ecdsa|ecdh|ed25519|x25519|diffie-hellman|aes|sha-\d+|sha3|tls|ssh|openssh|ipsec|ikev2|wireguard|jwt|x\.?509|pki|certificates?|signatures?|ciphertexts?|encrypt\w*|decrypt\w*|cryptograph\w*|cbom|hsms?|tpm|kms|fips|cnsa|nist|anssi|bsi|dora|nis2|clienthello|middlebox\w*|mtu|lattice\w*|lwe|mlwe|qkd|qrng|shor|grover|hndl|hashes|hashing|esv|eucc|cspn|cmvp|mip|iut|cve-\d{4}-\d+)\b/i
-  // what the lessons say to this question in their own sentences
-  const lesson = specialHit || notStatable(question) ? null : loaded.hub.lessonAnswer(question)
-  // the closest questions the Hub can answer: offered with an answer, and instead of one
-  // (when a record was last checked is the Hub's own upkeep, not something its statements tell)
+  // when a record was last checked is the Hub's own upkeep, not something its statements tell
   const asksUpkeep = /\blast\s+(?:verified|updated|reviewed|checked|refreshed)\b/i.test(question)
+  // what the lessons say to this question in their own sentences
+  const lesson =
+    specialHit || notStatable(question) || (asksUpkeep && !had.length)
+      ? null
+      : loaded.hub.lessonAnswer(question)
+  // the closest questions the Hub can answer: offered with an answer, and instead of one
   const options =
     asksUpkeep && !had.length
       ? []
@@ -654,7 +657,8 @@ export async function answerOnThisThread(
         )))
       ? null
       : candidate
-  // a lesson's answer comes before a loose match, never before a table or an exact answer
+  // a lesson's answer comes before a loose match, never before a table or an exact answer;
+  // the fuller answer of a section fills a gap and does not replace an answer that fits
   const firm =
     chosen &&
     (specialHit ||
@@ -663,7 +667,7 @@ export async function answerOnThisThread(
       TABLES.has(chosen.reader) ||
       NAMED.has(chosen.reader))
   const taught =
-    lesson?.answer && !firm && !suppressDirect
+    lesson?.answer && !firm && !suppressDirect && !(lesson.answer.full && chosen)
       ? {
           reader: 'lesson' as const,
           id: lesson.answer.id,
