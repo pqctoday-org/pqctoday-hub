@@ -127,7 +127,7 @@
     "term": "EMV",
     "acronym": "EMV",
     "definition": "Europay/Mastercard/Visa, the global standard for chip-based payment card authentication. Uses RSA and ECC signatures that are quantum-vulnerable.",
-    "technicalNote": "Over 14 billion EMV cards are in circulation globally. Offline authentication relies on RSA/ECC signatures vulnerable to quantum forgery.",
+    "technicalNote": "Over 15.6 billion EMV cards are in circulation globally. Offline authentication relies on RSA/ECC signatures vulnerable to quantum forgery.",
     "relatedModule": "/learn/emv-payment-pqc",
     "complexity": "intermediate",
     "category": "protocol",

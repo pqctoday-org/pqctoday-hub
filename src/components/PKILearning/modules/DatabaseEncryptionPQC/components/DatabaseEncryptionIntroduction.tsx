@@ -666,11 +666,11 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
               labelColor: 'text-status-warning',
             },
             {
-              framework: 'NSM-8 / CNSA 2.0',
+              framework: 'CNSSP 15 / CNSA 2.0',
               requirement:
                 'CNSA 2.0 algorithms for NSS by 31 December 2031 unless otherwise noted.',
               pqcNote:
-                'For in-scope National Security Systems, new acquisitions must be CNSA 2.0-compliant from 1 January 2027 and unsupported equipment and services must be phased out by 31 December 2030 unless excepted. CNSA 2.0 specifies ML-KEM-1024 for key establishment, but the applicable architecture and validation policy determine how a database wraps DEKs and whether an HSM or HYOK design is required.',
+                'For in-scope National Security Systems, new acquisitions must be CNSA 2.0-compliant from 1 January 2027 unless otherwise noted, and equipment and services that cannot support CNSA 2.0 must be phased out by 31 December 2030 unless excepted. CNSA 2.0 specifies ML-KEM-1024 for key establishment, but the applicable architecture and validation policy determine how a database wraps DEKs and whether an HSM or HYOK design is required.',
               color: 'border-status-error/30 bg-status-error/5',
               labelColor: 'text-status-error',
             },

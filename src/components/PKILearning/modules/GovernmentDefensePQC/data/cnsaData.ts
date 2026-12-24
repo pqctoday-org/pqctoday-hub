@@ -29,7 +29,7 @@ export const SUITE_COMPARISON: SuiteAlgorithm[] = [
     cnsa1: 'RSA-3072 / ECDSA P-384',
     cnsa2: 'LMS or XMSS (NIST SP 800-208); ML-DSA-87 also approved',
     rationale:
-      'NSA moved this use case first, for three stated reasons: NIST had already standardised the algorithms, the use case is more urgent than others, and stateful hash-based signatures have the longest cryptanalytic history — their performance costs matter least here. LMS and XMSS are the approved SP 800-208 schemes (all parameter sets; NSA recommends LMS with SHA-256/192); the multi-tree variants HSS and XMSS^MT are not allowed. Validated ML-DSA-87 is also approved for software and firmware signing, but NSA wants LMS and XMSS adopted now where possible because validated implementations have been available longer. ML-DSA can make sense when a signing strategy needs more signatures than a single LMS or XMSS key can reasonably provide, or in distributed signing environments. Stateful means each one-time key may be used only once. Signers that are themselves NSS must sign in CMVP-validated hardware under SP 800-208 (or as other NSA guidance allows), with no waivers, and key backups must not allow state to be reused; a product that only verifies signatures needs algorithm (CAVP) testing.',
+      'NSA moved this use case first, for three stated reasons: NIST had already standardized the algorithms, the use case is more urgent than others, and stateful hash-based signatures have the longest cryptanalytic history — the drawbacks of stateful signatures matter least here. LMS and XMSS are the approved SP 800-208 schemes (all parameter sets; NSA recommends LMS with SHA-256/192); the multi-tree variants HSS and XMSS^MT are not allowed. Validated ML-DSA-87 is also approved for software and firmware signing, but NSA wants LMS and XMSS adopted now where possible because validated implementations have been available longer. ML-DSA can make sense when a signing strategy needs more signatures than a single LMS or XMSS key can reasonably provide, or in distributed signing environments. Stateful means each one-time key may be used only once. Signers that are themselves NSS must sign in CMVP-validated hardware under SP 800-208 (or as other NSA guidance allows), with no waivers, and key backups must not allow state to be reused; a product that only verifies signatures needs algorithm (CAVP) testing.',
   },
   {
     purpose: 'Key establishment',
@@ -50,7 +50,7 @@ export const SUITE_COMPARISON: SuiteAlgorithm[] = [
     cnsa1: 'AES-256',
     cnsa2: 'AES-256',
     rationale:
-      'Unchanged. Grover gives at most a quadratic speed-up, so a 256-bit key retains a 128-bit security margin. The advisory describes this section as only a modest change from CNSA 1.0, allowing a little more flexibility.',
+      'Unchanged. Grover gives at most a quadratic speed-up, so a 256-bit key retains a 128-bit security margin. The advisory describes its symmetric algorithms as only a modest change from CNSA 1.0, allowing a little more flexibility.',
   },
   {
     purpose: 'Hashing',
@@ -104,7 +104,7 @@ export const CNSA_MILESTONES: CnsaMilestone[] = [
  * and it is not one. Quoted and paraphrased from the FAQ's "Hybrids" section.
  */
 export const CNSA_HYBRID_POSITION =
-  'NSA "has confidence in CNSA 2.0 algorithms and will not require NSS developers to use hybrid certified products for security purposes." That is a decision not to *require* hybrids — not a prohibition. The FAQ explicitly allows that "product availability and interoperability requirements may lead to adopting hybrid solutions," and acknowledges that some protocols may need hybrid-like constructions simply to carry the larger ML-KEM-1024 and ML-DSA-87 objects. Not forbidden is not unlimited: where NSA has worked with a standards body and published guidance on a hybrid (as for IKEv2), only that hybrid counts as CNSA 2.0 compliant; non-standardized solutions must not be used on NSS mission systems unless NSA recommends the exception; and NSS PKI should not use novel mechanisms to put several algorithms in one certificate.'
+  'NSA "has confidence in CNSA 2.0 algorithms and will not require NSS developers to use hybrid certified products for security purposes." That is a decision not to *require* hybrids — not a prohibition. The FAQ explicitly allows that "product availability and interoperability requirements may lead to adopting hybrid solutions," and acknowledges that some protocols may need hybrid-like constructions simply to carry the larger ML-KEM-1024 and ML-DSA-87 objects. Hybrids are allowed, but with limits: where NSA has worked with a standards body and published guidance on a hybrid (as for IKEv2), only that hybrid counts as CNSA 2.0 compliant; non-standardized solutions must not be used on NSS mission systems unless NSA recommends the exception; and NSS PKI should not use novel mechanisms to put several algorithms in one certificate.'
 
 /**
  * The stated downsides — worth teaching because they are the strongest

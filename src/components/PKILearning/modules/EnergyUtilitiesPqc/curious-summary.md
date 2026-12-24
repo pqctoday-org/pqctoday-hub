@@ -12,4 +12,4 @@ Keep fast symmetric cryptography (`HMAC` and `AES`) on real-time protection and 
 
 ### How Energy, Utilities & Grid PQC is changing in practice
 
-NIST finalized NIST IR 8547 in October 2026 (2030 classical deprecation, 2035 disallowance), while energy regulations remain layered: NERC CIP and EU NIS2 govern cybersecurity risk management without setting standalone PQC algorithm deadlines, whereas the non-binding EU PQC Roadmap v1.1 targets 2030/2035 milestones and high-value and high-impact systems at US federal power agencies follow EO 14412 and OMB M-26-15.
+NIST finalized NIST IR 8547 in October 2026 (2030 classical deprecation, 2035 disallowance). Energy rules come in layers. NERC CIP and EU NIS2 cover cybersecurity risk management and set no PQC deadlines of their own. The non-binding EU PQC Roadmap v1.1 targets 2030 and 2035 milestones. High-value and high-impact systems at US federal power agencies follow EO 14412 and OMB M-26-15.

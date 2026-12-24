@@ -642,8 +642,8 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       'client-segregation': {
         claimId: 'DA-18.7b',
         citation: '23 NYCRR §200.9 & NYDFS Guidance (30 Sept 2025)',
-        bindingVerb: 'shall / binding',
-        text: '§200.9 requires holding virtual currency of the same type and amount owed to customers and bars unauthorised rehypothecation; Sept 2025 guidance details separate on-chain or omnibus accounting for insolvency protection.',
+        bindingVerb: 'should / guidance',
+        text: '§200.9 is binding: it requires holding virtual currency of the same type and amount owed to customers and bars unauthorized rehypothecation. It has no segregation rule of its own. The Sept 2025 guidance expects custodians to separate customer assets, in separate on-chain wallets or omnibus accounts, for insolvency protection.',
       },
       'hot-cold-split': {
         notStated: true,

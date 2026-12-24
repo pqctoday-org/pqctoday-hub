@@ -8,7 +8,7 @@ The OpenID4VP and OpenID4VCI specifications use classical ECDSA (P-256) signatur
 
 ### What to remember from Digital ID
 
-The text of eIDAS 2.0 and of the EUDI wallet Architecture and Reference Framework (ARF) that we checked contains no occurrence of “quantum.” FIPS 204 says ML-DSA is believed to be secure against adversaries with a large-scale quantum computer, and FIPS 205 says SLH-DSA is designed to resist attacks from one.
+The text of eIDAS 2.0 and of the EUDI wallet Architecture and Reference Framework (ARF) that we checked does not mention quantum computing. FIPS 204 says ML-DSA is believed to be secure against adversaries with a large-scale quantum computer, and FIPS 205 says SLH-DSA is designed to resist attacks from one.
 
 ### How Digital ID is changing in practice
 

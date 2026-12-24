@@ -2985,7 +2985,7 @@
   {
     "id": "wallet-unit-attestation",
     "term": "Wallet Unit Attestation",
-    "definition": "In the EU Digital Identity Wallet architecture, the general term for an attestation from the Wallet Provider that describes the components of a wallet unit. Its two subtypes are the Wallet Instance Attestation (the wallet app instance) and the Key Attestation (the secure keystore). A PID Provider is required to verify the wallet's WIA and KA, and check that neither is revoked, before issuing a PID.",
+    "definition": "In the EU Digital Identity Wallet architecture, the general term for an attestation from the Wallet Provider that describes the components of a wallet unit. Its two subtypes are the Wallet Instance Attestation (the wallet app instance) and the Key Attestation (the secure keystore). Before issuing a PID, a PID Provider must authenticate the wallet unit through these attestations, or use another authentication mechanism under an electronic identity scheme notified at assurance level high.",
     "relatedModule": "/learn/digital-id",
     "complexity": "advanced",
     "category": "concept",

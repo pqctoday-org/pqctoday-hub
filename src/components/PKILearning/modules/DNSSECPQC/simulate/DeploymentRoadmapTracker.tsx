@@ -89,13 +89,13 @@ export const DeploymentRoadmapTracker: React.FC = () => {
             target="_blank"
             rel="noreferrer"
           >
-            ICANN&apos;s 2 March 2026 proposal
+            ICANN&apos;s 3 February 2026 proposal
           </a>{' '}
           describes a four-year plan: generate an ECDSA Root KSK in 2027 and complete
-          decommissioning the RSA key in 2030. The document invites community feedback before
-          operational execution; it is a proposal, not a completed or final deployment schedule.
-          ECDSA is classical, so this proposal does not make the root post-quantum. Separately, the
-          RSA-to-RSA rollover to KSK-2024 began on 11 October 2026.
+          decommissioning the RSA key in 2030. Comments closed in April 2026, and ICANN said in May
+          2026 that it will proceed as proposed; the dates can still move. ECDSA is classical, so
+          this plan does not make the root post-quantum. Separately, the RSA-to-RSA rollover to
+          KSK-2024 began on 11 October 2026.
         </p>
         <p className="text-xs text-muted-foreground">
           <strong>Possible later PQ rollover (a dated, conditional scenario).</strong> In its

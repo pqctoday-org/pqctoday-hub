@@ -72,7 +72,7 @@ export const SATISFIES_ROWS: SatisfiesRow[] = [
     phase: 'Program',
   },
   {
-    regulation: 'CNSA 2.0 (NSM-8)',
+    regulation: 'CNSA 2.0 (CNSSP 15)',
     obligation: 'Multi-year plan to transition NSS to PQC',
     deliverable: 'Multi-year migration roadmap',
     phase: 'Roadmap',
@@ -163,7 +163,7 @@ export const DOSSIER_DEFS: DossierDef[] = [
   },
   {
     id: 'cnsa2',
-    regulation: 'CNSA 2.0 (NSM-8)',
+    regulation: 'CNSA 2.0 (CNSSP 15)',
     focus: 'Multi-year transition plan for NSS to PQC.',
     items: [
       'Signed multi-year roadmap with gate dates',

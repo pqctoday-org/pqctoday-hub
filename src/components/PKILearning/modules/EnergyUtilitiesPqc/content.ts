@@ -54,7 +54,8 @@ export const content: ModuleContent = {
 
   deadlines: [
     {
-      label: 'FIPS 140-2 moved to Historical status; new acquisitions require FIPS 140-3',
+      label:
+        'FIPS 140-2 moved to Historical status; federal agencies should not use these modules in new systems',
       year: 2026,
       source: 'NIST CMVP (Sept 2026)',
     },
@@ -96,7 +97,7 @@ export const content: ModuleContent = {
     substationAndScada:
       'IEC 62351 secures IEC 61850 substation communications, but GOOSE and Sampled Values (SV) protection-relay frames have a 3 ms transfer-time limit for trip messages (IEC 61850-5) and ~1,500 B Ethernet MTUs where 2,420 B ML-DSA-44 signatures cannot sit in the tripping loop. Instead, substations keep symmetric MACs (AES-GMAC or HMAC-SHA-256) on the real-time data plane and move MMS TLS sessions (TLS 1.3 RFC 9846 + RFC 10024) and SCADA WAN gateways (IKEv2 RFC 9370, with ML-KEM per draft-ietf-ipsecme-ikev2-mlkem, approved and awaiting RFC publication) to hybrid PQC. GDOI group key distribution (RFC 8052) has no standard post-quantum option yet, and IEC 62351 has no post-quantum profile yet. Similarly, DNP3-SA (IEEE 1815) authenticates critical operations with HMAC, with update-key distribution protected by PQC channels.',
     amiAndFieldLifecycles:
-      'Field Intelligent Electronic Devices (IEDs), Remote Terminal Units (RTUs), smart meters (DLMS/COSEM over RF-mesh or NB-IoT), and DER inverters remain in service for 15–25 years — often exceeding Mosca transition horizons before their next scheduled hardware refresh. Utilities must separate multi-decade hardware replacement cycles from interim compensating controls: PQC-capable substation and head-end VPN gateways, symmetric session-key rotation, and stateful hash-based firmware verification (LMS-SHA256 / NIST SP 800-208) or ML-DSA-44/65 where flash and RAM permit.',
+      'Field Intelligent Electronic Devices (IEDs), Remote Terminal Units (RTUs), smart meters (DLMS/COSEM over RF-mesh or NB-IoT), and DER inverters remain in service for 15–25 years — often longer than the time left to migrate before their next scheduled hardware refresh. Utilities must separate multi-decade hardware replacement cycles from interim compensating controls: PQC-capable substation and head-end VPN gateways, symmetric session-key rotation, and stateful hash-based firmware verification (LMS-SHA256 / NIST SP 800-208) or ML-DSA-44/65 where flash and RAM permit.',
     regulatoryAndMigration:
       'Regulatory obligations in energy are layered rather than uniform. NERC CIP (CIP-005, CIP-007, CIP-010, CIP-011, CIP-012, CIP-013) governs North American Bulk Electric System (BES) cyber security controls and supply-chain risk management without setting a standalone PQC algorithm deadline. In the EU, the NIS2 Directive establishes cybersecurity risk-management duties for critical energy entities and does not set a fixed PQC deadline; 2030/2035 transition targets come from the non-binding EU NIS Cooperation Group PQC Roadmap v1.1. The high-value assets and high-impact systems of US federal civilian agencies, such as power marketing administrations, follow EO 14412 and OMB M-26-15 alongside NIST IR 8547 (final October 2026).',
     workshopSummary:

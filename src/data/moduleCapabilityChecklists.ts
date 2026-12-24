@@ -74,7 +74,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'energy-utilities-pqc': {
     roleFocus: 'Security Architects, IT/OT Ops Engineers, GRC Leads & Researchers',
     productionCapabilities: [
-      'Separate sub-4 ms real-time protection-relay planes (IEC 61850 GOOSE/SV using symmetric IEC 62351-6 HMAC/AES-GMAC) from PQC-protected key-distribution, SCADA WAN (IEC 60870-5-104/DNP3-SA), and gateway boundaries.',
+      'Separate real-time (3 ms transfer limit) protection-relay planes (IEC 61850 GOOSE/SV using symmetric IEC 62351-6 HMAC/AES-GMAC) from PQC-protected key-distribution, SCADA WAN (IEC 60870-5-104/DNP3-SA), and gateway boundaries.',
       'Validate MTU, fragmentation, and handshake-latency budgets across substation serial/Ethernet links, AMI smart-meter meshes (DLMS/COSEM, IEEE 2030.5), and DER edge gateways before field cutover.',
       'Plan 15–25 year field-asset cryptographic lifecycles (firmware signing with LMS/XMSS or SLH-DSA, hardware root-of-trust constraints) and map evidence to NERC CIP-005/007/010/011/012/013 and EU NIS2.',
     ],

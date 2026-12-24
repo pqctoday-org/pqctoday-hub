@@ -29,7 +29,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Key Management',
     badgeColor: 'bg-primary/20 text-primary border-primary/50',
     observe:
-      'The wallet holds ECDSA keys (P-256 and P-384/ES384 in this simulation); the diploma holder key signs the presentation proofs sent to relying parties. Once a CRQC exists, an attacker could recover an ECDSA private key from its public key and forge presentation proofs (an active impersonation and forgery risk rather than harvest-now-decrypt-later of encrypted data). ML-DSA-65 (FIPS 204) is the parameter set this module standardises on for wallet device keys: BSI TR-02102-1 recommends the hedged variant of ML-DSA with all parameter sets at NIST security categories 3 and 5.',
+      'The wallet holds ECDSA keys (P-256 and P-384/ES384 in this simulation); the diploma holder key signs the presentation proofs sent to relying parties. Once a CRQC exists, an attacker could recover an ECDSA private key from its public key and forge presentation proofs (an active impersonation and forgery risk rather than harvest-now-decrypt-later of encrypted data). ML-DSA-65 (FIPS 204) is the parameter set this module uses for wallet device keys: BSI TR-02102-1 recommends the hedged variant of ML-DSA with all parameter sets at NIST security categories 3 and 5.',
     stepIndex: 0,
   },
   {
@@ -40,14 +40,14 @@ const SCENARIOS: Scenario[] = [
     badge: 'PID Issuance',
     badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
     observe:
-      'The PID is issued in mso_mdoc format (ISO 18013-5), signed by the national PID Issuer using ECDSA P-256. The PID Provider\u2019s trust anchor is published in the List of Trusted Entities (LoTE) for PID Providers, not in a national Trusted List (which lists trust service providers). The EU Coordinated Implementation Roadmap for PQC recommends national PQC roadmaps by 2026 and migration of high-risk use cases by 2030 — a policy recommendation rather than a binding EUDI ARF mandate.',
+      'In this workshop the PID is issued in mso_mdoc format (ISO 18013-5); a real PID Provider also issues it as SD-JWT VC. It is signed by the national PID Issuer using ECDSA P-256. The PID Provider\u2019s trust anchor is published in the List of Trusted Entities (LoTE) for PID Providers, not in a national Trusted List (which lists trust service providers). The EU Coordinated Implementation Roadmap for PQC recommends national PQC roadmaps by 2026 and migration of high-risk use cases by 2030 — a policy recommendation rather than a binding EUDI ARF mandate.',
     stepIndex: 1,
   },
   {
     id: 'selective-disclosure-privacy',
     title: '3. Selective Disclosure at the Bank',
     description:
-      "First ensure María's wallet holds both a PID (Step 2) and a University Diploma (Step 3), then navigate to the Bank (Relying Party, Step 4). The bank asks for your name, your degree, and age_over_18 — note it does NOT ask for birth_date. (age_over_18 is a simplified sample element: it is not in the PID data set of Implementing Regulation (EU) 2024/2977.) At the disclosure step you choose what to share. First run it as offered and read the log: which PID element's digest is verified, and which one never leaves the wallet? Then run it again and untick age_over_18 — what does the bank do, and is the proof itself still valid? Finally: what's the risk if the presentation proof's signature algorithm is broken by a CRQC?",
+      "First ensure María's wallet holds both a PID (Step 2) and a University Diploma (Step 3), then navigate to the Bank (Relying Party, Step 4). The bank asks for your name, your degree, and age_over_18 — note it does NOT ask for birth_date. (age_over_18 is a simplified sample element: it is not in the PID data set of Implementing Regulation (EU) 2024/2977.) At the disclosure step you choose what to share. First run it as offered and read the log: which PID elements have their digests checked, and which never leave the wallet? Then run it again and untick age_over_18 — what does the bank do, and is the proof itself still valid? Finally: what's the risk if the presentation proof's signature algorithm is broken by a CRQC?",
     badge: 'Privacy by Design',
     badgeColor: 'bg-warning/20 text-warning border-warning/50',
     observe:
@@ -62,7 +62,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'QES / QTSP',
     badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
     observe:
-      "QES requires SCAL2 because the signing key must be under the sole control of the signatory — the QTSP must ensure no third party (including the QTSP itself) can sign on the user's behalf without their active authorisation. QTSPs that issue qualified certificates follow ETSI EN 319 411, while remote QES signing with SCAL2 is governed by the CEN standards for server signing (the remote QSCD combines a signature activation module under the CEN protection profile EN 419 241-2 with a cryptographic module certified against EN 419 221-5 — those standards come from CEN/TC 224, not ETSI); QTSPs are listed on National Trusted Lists. The CSC API v2 (Cloud Signature Consortium) standardises the remote signing protocol.",
+      "QES requires SCAL2 because the signing key must be under the sole control of the signatory — the QTSP must ensure no third party (including the QTSP itself) can sign on the user's behalf without their active authorization. QTSPs that issue qualified certificates follow ETSI EN 319 411, while remote QES signing with SCAL2 is governed by the CEN standards for server signing (the remote QSCD combines a signature activation module under the CEN protection profile EN 419 241-2 with a cryptographic module certified against EN 419 221-5 — those standards come from CEN/TC 224, not ETSI); QTSPs are listed on National Trusted Lists. The CSC API v2 (Cloud Signature Consortium) standardizes the remote signing protocol.",
     stepIndex: 4,
   },
   {

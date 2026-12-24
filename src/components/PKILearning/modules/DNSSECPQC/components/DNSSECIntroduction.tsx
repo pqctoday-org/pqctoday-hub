@@ -154,12 +154,12 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
               <h3 className="type-eyebrow text-warning">Downgrade risk</h3>
             </div>
             <p className="text-xs text-muted-foreground">
-              RFC 6840 recommends lenient validators accept any single valid signature path. If a
-              zone is signed with <em>both</em> ML-DSA-44 and a quantum-vulnerable algorithm, a
-              future quantum attacker could strip the ML-DSA-44 RRSIG and have a lenient validator
-              accept the forged classical one instead. The draft&apos;s own fix: a validator that
-              requires ML-DSA-44 whenever the zone&apos;s DS record advertises it avoids the
-              downgrade.
+              RFC 6840 says validators should accept any single valid signature path. A validator
+              that does this is called lenient. If a zone is signed with <em>both</em> ML-DSA-44 and
+              a quantum-vulnerable algorithm, a future quantum attacker could strip the ML-DSA-44
+              RRSIG and have a lenient validator accept the forged classical one instead. The
+              draft&apos;s own fix: a validator that requires ML-DSA-44 whenever the zone&apos;s DS
+              record advertises it avoids the downgrade.
             </p>
           </div>
         </div>
@@ -228,8 +228,8 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Cloudflare&apos;s own roadmap names two concrete steps still ahead before PQ DNSSEC can
-            run end-to-end in production:
+            Cloudflare&apos;s own roadmap names two steps of its own still ahead before it can test
+            the complete path:
           </p>
           <div className="space-y-2">
             <div className="flex items-center gap-3 bg-muted/50 rounded-lg p-3">
@@ -262,23 +262,24 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             distinct from the DNS root zone&apos;s own algorithm rollovers. ICANN&apos;s published
             <em> proposal</em> for the next algorithm rollover is classical: generate an ECDSA Root
             KSK in <strong>2027</strong> and complete RSA key decommissioning in{' '}
-            <strong>2030</strong>; community feedback was invited before operational execution. This
-            is separate from the RSA-to-RSA rollover to KSK-2024 that began on 11 October 2026. For
-            a possible later rollover, Verisign&apos;s December 2023 comments say it &ldquo;in the
-            mid-2030s may well involve the incorporation of post-quantum cryptography&rdquo;, a
-            dated, conditional scenario rather than an ICANN/IANA plan or a forecast. Every level of
-            the chain needs PQ support before the downgrade-safety design above is fully
-            post-quantum-secure, though the order in which levels migrate isn&apos;t prescribed.
-            Keep the dates separate: one vendor&apos;s roadmap, one global infrastructure migration.
+            <strong>2030</strong>. After public comment, ICANN said in May 2026 that it will proceed
+            as proposed. This is separate from the RSA-to-RSA rollover to KSK-2024 that began on 11
+            October 2026. For a possible later rollover, Verisign&apos;s December 2023 comments say
+            the second root algorithm rollover &ldquo;in the mid-2030s may well involve the
+            incorporation of post-quantum cryptography&rdquo;, a dated, conditional scenario rather
+            than an ICANN/IANA plan or a forecast. Every level of the chain needs PQ support before
+            the downgrade-safety design above is fully post-quantum-secure, though the order in
+            which levels migrate isn&apos;t prescribed. Keep the dates separate: one vendor&apos;s
+            roadmap, one global infrastructure migration.
           </p>
           <p className="text-xs text-muted-foreground">
-            Two parallel efforts attack the same signature-size problem differently:{' '}
+            Several drafts look at the same signature-size problem in different ways:{' '}
             <strong>draft-sheth-pqc-dnssec-strategy</strong> surveys SLH-DSA, ML-DSA (including its
             MTL mode), Falcon, XMSS, and LMS as DNSSEC candidates. The Fregly SLH-DSA-MTL draft -06
-            expired on 1 October 2026; it is an expired individual Internet-Draft, not an active
-            standard. The Fregly and Kaizer drafts explore <em>Merkle Tree Ladder</em> mode with
-            SLH-DSA and ML-DSA respectively to shrink per-query signature cost. These remain
-            individual drafts without IETF working-group adoption.
+            expired on 1 October 2026, and it was an individual draft, never a standard. The Fregly
+            and Kaizer drafts explore <em>Merkle Tree Ladder</em> mode with SLH-DSA and ML-DSA
+            respectively to shrink per-query signature cost. These remain individual drafts without
+            IETF working-group adoption.
           </p>
         </div>
       </section>

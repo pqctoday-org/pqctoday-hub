@@ -322,7 +322,9 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
               </div>
               <div className="p-2 rounded border bg-muted/30 text-center">
                 <div className="font-bold text-foreground">POTENTIAL</div>
-                <div className="text-muted-foreground">Government, SIM, mDL & Payments</div>
+                <div className="text-muted-foreground">
+                  Government, banking, telecoms, mDL, e-signatures, health
+                </div>
               </div>
             </div>
           </div>

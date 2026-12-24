@@ -324,10 +324,11 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
                     Format: ISO 18013-5 (mDoc) via CBOR
                   </p>
                   <p>
-                    Following the EUDI ARF, your PID will natively be constructed as a binary
-                    <InlineTooltip term="mso_mdoc">mso_mdoc</InlineTooltip> payload utilizing strict
+                    A real PID Provider issues the PID in two formats, mso_mdoc and SD-JWT VC (EUDI
+                    ARF). This simulation builds only the binary{' '}
+                    <InlineTooltip term="mso_mdoc">mso_mdoc</InlineTooltip> one, using
                     <InlineTooltip term="CBOR"> CBOR</InlineTooltip> (Concise Binary Object
-                    Representation) encoding, cryptographically securing your attributes within a{' '}
+                    Representation) encoding, and protects your attributes in a{' '}
                     <InlineTooltip term="COSE_Sign1">COSE_Sign1</InlineTooltip> signature container
                     signed with the issuer key.
                   </p>

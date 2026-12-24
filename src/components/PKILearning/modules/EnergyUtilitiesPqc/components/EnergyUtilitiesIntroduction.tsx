@@ -121,12 +121,13 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
 
         <p className="text-sm leading-relaxed text-foreground/85">
           Grid protocols cannot adopt post-quantum algorithms uniformly. In an IEC 61850 digital
-          substation secured by IEC 62351, Generic Object Oriented Substation Events (GOOSE) and
-          Sampled Values (SV) carry protection-relay tripping messages on 1,500 B Layer 2 Ethernet
-          frames. A GOOSE trip message has a transfer-time limit of <strong>3 ms</strong> (IEC
-          61850-5 class TT6). An <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> signature is
-          2,420 B (and ML-DSA-65 is 3,309 B) — exceeding a single Ethernet MTU and making per-frame
-          asymmetric PQC signatures unusable inside the protection loop.
+          substation secured by IEC 62351, Generic Object Oriented Substation Events (GOOSE) carry
+          protection trip messages and Sampled Values (SV) carry voltage and current measurements,
+          both on 1,500 B Layer 2 Ethernet frames. A GOOSE trip message has a transfer-time limit of{' '}
+          <strong>3 ms</strong> (IEC 61850-5 class TT6). An{' '}
+          <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> signature is 2,420 B (and ML-DSA-65
+          is 3,309 B) — exceeding a single Ethernet MTU and making per-frame asymmetric PQC
+          signatures unusable inside the protection loop.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 divide-y md:divide-y-0 md:divide-x divide-border">
@@ -182,9 +183,10 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           Protection relays, RTUs, smart meters (DLMS/COSEM over IEEE 802.15.4g RF-mesh or NB-IoT),
           and utility-scale DER inverters routinely remain energized for{' '}
           <strong>15 to 25 years</strong>. An asset installed today will still operate well past
-          2040, making Mosca-window planning essential: if the asset’s confidentiality or firmware
-          trust horizon plus fleet migration lead time exceeds the quantum threat horizon, interim
-          mitigations are required long before physical truck rolls finish.
+          2040, so compare three numbers (Mosca’s rule). If the years you must protect an asset plus
+          the years it takes to replace the fleet are more than the years until a quantum computer
+          could break its cryptography, you need interim protection now, long before every site has
+          been visited.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 divide-y md:divide-y-0 md:divide-x divide-border">

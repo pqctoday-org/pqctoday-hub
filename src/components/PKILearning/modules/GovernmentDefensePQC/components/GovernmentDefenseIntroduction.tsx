@@ -215,9 +215,10 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           cryptography by 2030. And because a CSfC solution composes two implementations, it
           inherits the migration problem twice. Some protection cannot wait: the same draft says
           that customers with long-life classified data (needing protection for 15 years or longer)
-          should use symmetric pre-shared keys now, in at least one of the two encryption tunnels,
-          so that data captured today cannot be decrypted later. NSA&rsquo;s CNSA 2.0 FAQ says all
-          existing CSfC Capability Packages have been updated with guidance on quantum resistance.
+          are already required to use symmetric pre-shared keys in at least one of the two
+          encryption tunnels, and preferably in both, so that data captured today cannot be
+          decrypted later. NSA&rsquo;s CNSA 2.0 FAQ says all existing CSfC Capability Packages have
+          been updated with guidance on quantum resistance.
         </p>
         <div className="p-4 rounded-lg bg-muted/50 border border-border">
           <p className="text-sm text-muted-foreground">

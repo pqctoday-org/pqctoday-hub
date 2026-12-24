@@ -67,7 +67,7 @@ export const DNSSECExercises: React.FC<DNSSECExercisesProps> = ({
       badge: 'Roadmap',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        "Cloudflare's own company-wide PQ security target is ~2029 (not a DNSSEC-specific date); ICANN's separate March 2026 proposal for the next root algorithm rollover is classical, with ECDSA key generation in 2027 and RSA key decommissioning in 2030, subject to community feedback. The RSA-to-RSA rollover to KSK-2024 began in October 2026. Verisign's December 2023 comments describe a possible later PQ rollover in the mid-2030s, not an ICANN plan or forecast.",
+        "Cloudflare's own company-wide PQ security target is ~2029 (not a DNSSEC-specific date); ICANN's separate February 2026 proposal for the next root algorithm rollover is classical, with ECDSA key generation in 2027 and RSA key decommissioning in 2030, and ICANN has said it will proceed as proposed. The RSA-to-RSA rollover to KSK-2024 began in October 2026. Verisign's December 2023 comments describe a possible later PQ rollover in the mid-2030s, not an ICANN plan or forecast.",
       productionCheck:
         'Decision & evidence: Plan DNSSEC PQC migration around real ecosystem dependencies (IETF standardization, authoritative signer support, registrar DS publishing, and root/TLD rollovers) rather than treating resolver validation alone as end-to-end PQ DNSSEC.',
       config: { step: 2 },

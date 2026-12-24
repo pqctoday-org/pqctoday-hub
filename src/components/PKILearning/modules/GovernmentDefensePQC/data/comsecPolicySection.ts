@@ -27,11 +27,10 @@ export const COMSEC_POLICY_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0671-03',
-          text: 'NSM-8 requires agencies that own or operate NSS to use NSA-approved public standards-based cryptographic protocols, or NSA-approved mission-unique protocols if mission-unique requirements preclude them, and bars authorising new systems without approved encryption algorithms and implementations unless the agency head authorises an exception.',
-          sourceId: 'NSM-8',
-          edition:
-            'National Security Memorandum 8 — Improving the Cybersecurity of National Security, DoD, and IC Systems, 2022-01',
-          locator: 'Section 1(b)(iv)',
+          text: 'The NSA CNSA 2.0 advisory says that using a cryptographic algorithm the National Manager did not approve is generally not allowed on NSS, and requires a waiver specific to the algorithm, implementation, and use case.',
+          sourceId: 'NSA CNSA 2.0',
+          edition: 'Announcing the Commercial National Security Algorithm Suite 2.0, 2022-09',
+          locator: 'PDF p. 1',
         },
         {
           id: 'K0671-04',

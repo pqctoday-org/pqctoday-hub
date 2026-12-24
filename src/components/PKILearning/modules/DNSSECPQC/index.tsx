@@ -49,7 +49,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         "Which steps of Cloudflare's stated post-quantum DNSSEC roadmap are done, and how that differs from ICANN's classical root KSK algorithm rollover proposal and the later post-quantum rollover scenario.",
       limits:
-        "The roadmap status is a fixed snapshot from Cloudflare's 10 September 2026 post and ICANN's 2 March 2026 proposal. It does not update itself, and the 2029 target is Cloudflare's own and not a forecast for the whole DNS.",
+        "The roadmap status is a fixed snapshot from Cloudflare's 10 September 2026 post and ICANN's 3 February 2026 proposal. It does not update itself, and the 2029 target is Cloudflare's own and not a forecast for the whole DNS.",
       withYourTools:
         'Run dig +short DS for your own zone and read the algorithm number in the second field, then ask your registrar whether it can publish a DS record for algorithm 18.',
     },

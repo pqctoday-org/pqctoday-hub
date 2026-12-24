@@ -587,13 +587,13 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
   },
   {
     id: 'nsm8-cnsa20',
-    framework: 'NSM-8 / CNSA 2.0',
+    framework: 'CNSSP 15 / CNSA 2.0',
     requirement:
       'National Security Systems must transition to CNSA 2.0 algorithms: ML-KEM-1024 for key establishment.',
     cryptoStandard:
       'ML-KEM-1024 (FIPS 203) and ML-DSA-87 (FIPS 204), with LMS/XMSS for software and firmware signing; SLH-DSA is not part of CNSA and is not approved for any use in NSS.',
     deadlineNote:
-      'New NSS acquisitions: CNSA 2.0 required from 1 Jan 2027 (CNSSP 15). Fielded equipment transitions: by 31 Dec 2030. CNSA 2.0 mandated for use in NSS by 31 Dec 2031. NSM-8 issued Jan 2022.',
+      'New NSS acquisitions: CNSA 2.0 required from 1 Jan 2027 unless otherwise noted (CNSSP 15). Equipment and services that cannot support CNSA 2.0: phased out by 31 Dec 2030 unless excepted. CNSA 2.0 mandated for use in NSS by 31 Dec 2031. ',
     pqcImplication:
       'NSS databases (DoD, IC) must use CNSA 2.0 algorithms, with ML-KEM-1024 for key establishment, on the dates above (NSA CNSA 2.0 FAQ, CNSSP 15).',
   },

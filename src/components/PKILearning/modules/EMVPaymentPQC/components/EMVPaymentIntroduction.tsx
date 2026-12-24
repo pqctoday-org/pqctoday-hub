@@ -190,9 +190,8 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             EMVCo, 2024
           </Link>
           ). Shor&apos;s algorithm breaks elliptic-curve cryptography too. So &ldquo;all offline
-          authentication is RSA&rdquo; is not a safe general statement, and the prevalence figures
-          on the cards below are this module&rsquo;s illustrative numbers, not deployment
-          statistics.
+          authentication is RSA&rdquo; is not a safe general statement. The prevalence figures on
+          the cards below are this module&rsquo;s illustrative numbers, not deployment statistics.
         </p>
 
         <div className="grid gap-4">
@@ -625,12 +624,13 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           Coordinated Implementation Roadmap (above) is the closest exception: it sets a dated{' '}
           <strong className="text-foreground">transition expectation</strong> for EU Member States —
           high-risk use cases transitioned by end-2030 — that reaches EU-regulated banks indirectly
-          through NIS2 and DORA&rsquo;s state-of-the-art-cryptography requirements. It is a
-          Commission Recommendation, not a law, and it names no algorithm. The Nacha roadmap (above)
-          is a recommendation, not a mandate: an industry alliance project team recommends that all
-          requests for information and proposals require vendors to be quantum-safe by 2030.
-          Otherwise, the sector&rsquo;s pressure comes from operational-resilience regulation and
-          from harvest-now-decrypt-later exposure, not from a compliance cliff.
+          through NIS2 and DORA&rsquo;s cryptography rules, which expect firms to keep up with
+          advances in cryptanalysis. It is a Commission Recommendation, not a law, and it names no
+          algorithm. The Nacha roadmap (above) is a recommendation, not a mandate: an industry
+          alliance project team recommends that all requests for information and proposals require
+          vendors to be quantum-safe by 2030. Otherwise, the sector&rsquo;s pressure comes from
+          operational-resilience regulation and from harvest-now-decrypt-later exposure, not from a
+          compliance cliff.
         </p>
         <p className="text-sm text-muted-foreground border-l-2 border-border pl-3">
           <strong className="text-foreground">Out of scope.</strong> This module covers card
@@ -849,10 +849,11 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             <li>
               <strong className="text-foreground">FN-DSA (Falcon, FIPS 206 in development):</strong>{' '}
               Compact signatures (666 B, a fixed padded size, vs ML-DSA&apos;s 2,420 B) make it
-              attractive for constrained card chips on size alone. In its March 2024 position
-              statement, EMVCo names no post-quantum algorithm for EMV cards; the card-side evidence
-              is research, such as a 2022 IDEMIA prototype that tried Falcon and Dilithium on a
-              banking card
+              attractive for constrained card chips on size alone. EMVCo&apos;s March 2024 position
+              statement named no post-quantum algorithm for EMV cards. It published a second
+              statement on 24 August 2026, which this lesson has not reviewed. The card-side
+              evidence is research, such as a 2022 IDEMIA prototype that tried Falcon and Dilithium
+              on a banking card
             </li>
             <li>
               <strong className="text-foreground">Hybrid approach:</strong> Dual-signature cards
@@ -865,9 +866,9 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             </li>
             <li>
               <strong className="text-foreground">HSM dependency:</strong> Payment HSMs must support
-              PQC key wrapping before any downstream migration can begin. PCI PTS HSM v5.0
-              (announced 18 May 2026) adds, in PCI SSC&rsquo;s words, &ldquo;support for
-              post-quantum cryptography considerations&rdquo;; the announcement names no
+              PQC key wrapping before keys can be delivered to terminals under PQC protection. PCI
+              PTS HSM v5.0 (announced 18 May 2026) adds, in PCI SSC&rsquo;s words, &ldquo;support
+              for post-quantum cryptography considerations&rdquo;; the announcement names no
               post-quantum algorithm (
               <Link
                 to="/library?ref=PCI-SSC-Blog-Publishes-PTS-HSM-v5-0"

@@ -37,11 +37,7 @@ export const content: ModuleContent = {
     // audit_module_designation_aliases.py — the literal-id check could not match the
     // prose "SP 800-38D" against a row filed as NIST-SP-800-38D.
     getStandard('NIST-SP-800-38D'),
-    // DECLARED 2026-08-23: this module names "NSM-8" to a reader and cited
-    // nothing for it. Capture verified clean (no Obsoleted-by / Withdrawn header)
-    // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
-    // and a misnamed RFC 9700 row earlier the same day.
-    getStandard('NSM-8'),
+    getStandard('CNSSP 15'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('Key-Management-Interoperability-Protocol-Specification-Versi'), // m-database-encryption-pqc: KMIP 2.0
     getStandard('The-Applied-Quantum-PQC-Migration-Framework-Universal-Versio'), // m-database-encryption-pqc: §5.6

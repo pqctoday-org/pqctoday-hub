@@ -56,7 +56,7 @@ export const content: ModuleContent = {
       source: 'NIST CMVP (Sept 2026)',
     },
     {
-      label: 'CNSA 2.0 required in new NSS acquisitions',
+      label: 'CNSA 2.0 required in new NSS acquisitions unless otherwise noted',
       year: CNSA_2_0.networkingRequired,
       source: 'CNSA 2.0 FAQ v2.2 (Oct 2026)',
     },

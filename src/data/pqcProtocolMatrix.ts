@@ -3303,7 +3303,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stage: 'individual-draft',
         stageNote:
           'Individual drafts active (draft-westerbaan-dnssec-mldsa, draft-fregly-dnsop-slh-dsa-mtl-dnssec, draft-sheth-pqc-dnssec-strategy) — still no WG-chartered work',
-        note: 'IANA has assigned DNSSEC algorithm number 18 to ML-DSA-44 (draft-westerbaan-dnssec-mldsa). Constraint unchanged: an ML-DSA-44 signature alone is 2,420 B, and SLH-DSA runs from 7,856 to 49,856 B — both exceed the ~1232 B DNS UDP limit, forcing TCP fallback. No IETF WG currently addresses the IP fragmentation issue.',
+        note: 'IANA has assigned DNSSEC algorithm number 18 to ML-DSA-44 (draft-westerbaan-dnssec-mldsa). Constraint unchanged: an ML-DSA-44 signature alone is 2,420 B, and SLH-DSA runs from 7,856 to 49,856 B — both exceed the ~1232 B DNS UDP limit, forcing TCP fallback. ',
         deploymentPosture: 'pilot',
         deploymentNote:
           'Cloudflare enabled ML-DSA-44 (alg 18) DNSSEC validation by default on the 1.1.1.1 resolver on 2026-09-10, and publishes a signed public test zone (valid.mldsa44.dnstest.dev). This is resolver-side pilot support; the announcement does not report any production zone, registry or the DNS root signed with a PQ algorithm.',
@@ -3367,7 +3367,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     liveDeployments: [
       {
         provider: 'Cloudflare',
-        what: '1.1.1.1 resolver validates ML-DSA-44 (DNSSEC algorithm 18) DNSSEC signatures by default; valid.mldsa44.valid.mldsa44.dnstest.dev published as a live ML-DSA-44-signed test zone',
+        what: '1.1.1.1 resolver validates ML-DSA-44 (DNSSEC algorithm 18) DNSSEC signatures by default; valid.mldsa44.dnstest.dev published as a live ML-DSA-44-signed test zone',
         since: '2026-09-10',
         referenceUrl: 'https://blog.cloudflare.com/post-quantum-dnssec-1111/',
       },

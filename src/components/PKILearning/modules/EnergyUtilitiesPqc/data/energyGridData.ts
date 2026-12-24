@@ -388,7 +388,7 @@ export const GRID_EVIDENCE_ITEMS: GridChecklistItem[] = [
     question:
       'Have IED, RTU, and smart-meter OEMs provided verifiable roadmaps and FIPS 140-3 validation status for PQC firmware verification (LMS-SHA256 / ML-DSA)?',
     whyItMatters:
-      'Devices deployed today will remain in the field past 2040; OEM marketing claims do not prove bootloader verification or active FIPS 140-3 status. NERC CIP-013 covers suppliers of Bulk Electric System equipment, not of smart meters.',
+      'Devices deployed today will remain in the field past 2040; OEM marketing claims do not prove bootloader verification or active FIPS 140-3 status. NERC CIP-013 covers supply-chain risk for high and medium impact BES Cyber Systems, not smart meters.',
     drivers: ['NERC CIP-013-2', 'NIST SP 800-208', 'FIPS 140-3'],
     evidenceRequest:
       'Vendor SBOM/CBOM, active CMVP FIPS 140-3 certificate numbers (rejecting Historical FIPS 140-2 certs), and dated bootloader PQC milestones.',

@@ -138,9 +138,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional substation IED firmware update ML-DSA-65 manifest signature',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
-      'A valid ML-DSA-65 signature over the fictional substation IED firmware manifest verifies cleanly at the gateway/provisioning boundary, protecting 20-year field devices without touching the sub-4 ms GOOSE trip path.',
+      'A valid ML-DSA-65 signature over the fictional substation IED firmware manifest verifies cleanly at the gateway/provisioning boundary, protecting 20-year field devices without touching the GOOSE trip path and its 3 ms transfer limit.',
     adverseFailureExplanation:
-      'Flipping byte 0 of the ML-DSA-65 firmware manifest causes deterministic FIPS 204 verification failure and blocks deployment; conversely, forcing asymmetric PQC signatures into real-time GOOSE frames violates the 4 ms protection-relay latency budget.',
+      'Flipping byte 0 of the ML-DSA-65 firmware manifest causes deterministic FIPS 204 verification failure and blocks deployment; conversely, forcing asymmetric PQC signatures into real-time GOOSE frames breaks the 3 ms transfer-time limit for GOOSE trip messages.',
     recoveryActionExplanation:
       'Restore the intact ML-DSA-65 signed firmware manifest to pass verification, and keep real-time protection-relay traffic on symmetric IEC 62351-6 MACs with PQC-protected key distribution at the substation gateway.',
     transferQuestion: {

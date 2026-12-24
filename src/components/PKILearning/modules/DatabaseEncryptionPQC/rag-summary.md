@@ -104,11 +104,11 @@ The three patterns differ in key custody and revocation, not in a measured PQC r
 - PCI SSC monitoring ANSI X9.146 quantum-safe framework
 - DUKPT upgrade needed for card infrastructure (10-15 year lifecycle HSMs)
 
-### NSM-8 / CNSA 2.0
+### CNSSP 15 / CNSA 2.0
 
 - CNSA 2.0 for National Security Systems: ML-KEM-1024 for key establishment (NSA CNSA 2.0 FAQ, v2.2)
 - New NSS acquisitions: CNSA 2.0 required from 1 January 2027 (CNSSP 15)
-- Fielded equipment transitions: by 31 December 2030
+- Equipment and services that cannot support CNSA 2.0: phased out by 31 December 2030 unless excepted
 - CNSA 2.0 algorithms mandated for use in NSS by 31 December 2031
 - SLH-DSA is not part of CNSA and is not approved for any use in NSS
 

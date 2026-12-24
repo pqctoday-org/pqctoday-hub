@@ -380,9 +380,9 @@ export const CARD_CHIP_FINDINGS: CardChipFinding[] = [
   },
   {
     id: 'emvco-position',
-    label: 'EMVCo names no algorithm',
+    label: 'EMVCo named no algorithm in 2024',
     statement:
-      'EMVCo’s position statement (8 March 2024, published September 2024) names no post-quantum algorithm. Its Security Working Group says it will monitor and support standards development of quantum-resistant solutions.',
+      'EMVCo’s position statement (8 March 2024, published September 2024) names no post-quantum algorithm. Its Security Working Group says it will monitor and support standards development of quantum-resistant solutions. It published a second statement on 24 August 2026, which this lesson has not reviewed.',
     libraryRef: 'EMVCo-Quantum-Position-Statement',
     source: 'EMVCo Position Statement: Quantum Computing and EMV Chip Cryptography',
   },

@@ -37,7 +37,7 @@ const ROLE_EXERCISES: GridRoleExercise[] = [
     scenario:
       'A transmission utility modernizing 40 IEC 61850 substations is asked by an auditor to replace all classical cryptography with ML-DSA-44 signatures, including on GOOSE protection-relay tripping messages.',
     decisionPrompt:
-      'Why does placing 2,420 B ML-DSA-44 signatures directly on GOOSE frames fail engineering constraints, and what architecture achieves quantum-safe protection without breaking the 3 ms trip transfer time?',
+      'Why does placing 2,420 B ML-DSA-44 signatures directly on GOOSE frames not work, and what architecture achieves quantum-safe protection without breaking the 3 ms trip transfer time?',
     workshopStep: 1,
     workshopLabel: 'Open Step 2: Substation MTU & Latency Lab',
     icon: <Cpu size={18} className="text-primary" />,
@@ -94,7 +94,7 @@ const ROLE_EXERCISES: GridRoleExercise[] = [
       'Specify LMS-SHA256 (NIST SP 800-208) or ML-DSA-44 bootloader verification and ML-KEM-768 provisioning support in next-generation meter RFPs.',
     ],
     evidenceToCollect:
-      'Fleet Mosca-window risk register, collector-to-HES TLS logs, DLMS/COSEM key-diversification audit, and RFP cryptographic requirements annex.',
+      'Fleet Mosca-window risk register, collector to head-end system (HES) TLS logs, DLMS/COSEM key-diversification audit, and RFP cryptographic requirements annex.',
     limitationNote:
       'Mosca calculators illustrate timing sensitivity using configurable assumptions; quantum threat arrival remains uncertain and requires periodic review.',
   },

@@ -119,7 +119,7 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
       badge: 'Regulation',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'Financial-sector bodies publish roadmaps and operational-resilience expectations rather than CNSA 2.0-style algorithm mandates. DORA and NIS2 impose cyber risk-management and state-of-the-art cryptography duties, while the EU NIS CG Coordinated Implementation Roadmap v1.1 sets horizontal Member State transition milestones (end-2030 high-risk, 2035 overall) without naming specific algorithms.',
+        'Financial-sector bodies publish roadmaps and operational-resilience expectations rather than CNSA 2.0-style algorithm mandates. DORA and NIS2 impose cyber risk-management duties, and expect firms to keep up with advances in cryptanalysis, while the EU NIS CG Coordinated Implementation Roadmap v1.1 sets horizontal Member State transition milestones (end-2030 high-risk, 2035 overall) without naming specific algorithms.',
       config: { step: 7 },
     },
   ]
