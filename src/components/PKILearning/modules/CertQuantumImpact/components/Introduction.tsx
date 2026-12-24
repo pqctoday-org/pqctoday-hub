@@ -27,7 +27,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>, and{' '}
           <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip>, entropy source validation (ESV),
           and regional schemes such as <InlineTooltip term="EUCC">EUCC</InlineTooltip> and NIAP
-          Policy #33 each enforce distinct boundaries and multi-quarter queues.
+          Policy #33 each have their own boundaries and queues.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           <strong>Educational scope:</strong> This module teaches certification scoping, evidence

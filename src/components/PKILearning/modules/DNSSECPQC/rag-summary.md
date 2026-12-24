@@ -21,7 +21,7 @@ This module explains how DNSSEC — the DNS Security Extensions that sign DNS an
 The workshop has 3 steps:
 
 1. **Signature Size Explorer** — compare RSA-2048, ECDSA P-256, Ed25519, ML-DSA-44, and SLH-DSA-SHA2-128s signature sizes against the ~1,232 B DNS UDP ceiling; both PQ options shown exceed it
-2. **PQ Validation Chain Walkthrough** — root → TLD → domain trust chain, toggling between "today" (algorithm 18 exists only at the valid.mldsa44.dnstest.dev leaf) and "full deployment" (algorithm 18 at every level up to the root)
+2. **PQ Validation Chain Walkthrough** — root → TLD → domain trust chain, toggling between "today" (of the three levels shown, only the valid.mldsa44.dnstest.dev test zone uses algorithm 18) and "full deployment" (algorithm 18 at every level up to the root)
 3. **Deployment Roadmap Tracker** — Cloudflare's own roadmap (resolver validation done → authoritative signing → registrar DS support → ~2029 company-wide PQ target) versus the DNS root's separate rollovers (the classical ICANN/IANA first rollover and Verisign's conditional mid-2030s scenario for a second)
 
 ## Related Standards

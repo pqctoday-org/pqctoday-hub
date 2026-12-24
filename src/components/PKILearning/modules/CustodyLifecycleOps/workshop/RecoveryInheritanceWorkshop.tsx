@@ -101,11 +101,13 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
                 </Button>
               ))}
             </div>
-            {canDelay ? null : (
-              <p className="text-muted-foreground">
-                Shares, backup cards and recovery kits have no built-in delay or veto.
-              </p>
-            )}
+            <p className="text-muted-foreground">
+              {!canDelay
+                ? 'Shares, backup cards and recovery kits have no built-in delay or veto.'
+                : config.mechanism === 'smart-account-guardians'
+                  ? 'During the delay, the owner can cancel (veto) the recovery.'
+                  : 'A Bitcoin timelock sets when a recovery path opens. It has no veto; the owner can move the coins first.'}
+            </p>
           </div>
 
           <div className="border-t border-border pt-3 space-y-2">

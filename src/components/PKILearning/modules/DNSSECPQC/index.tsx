@@ -51,7 +51,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         "The roadmap status is a fixed snapshot from Cloudflare's 10 September 2026 post and ICANN's 3 February 2026 proposal. It does not update itself, and the 2029 target is Cloudflare's own and not a forecast for the whole DNS.",
       withYourTools:
-        'Run dig +short DS for your own zone and read the algorithm number in the second field, then ask your registrar whether it can publish a DS record for algorithm 18.',
+        'Run dig +short DS for your own zone and read the algorithm number in the second field, then ask your registrar whether it can submit a DS record for algorithm 18 to the registry.',
     },
   },
 ]

@@ -216,7 +216,7 @@ export const W10_MECHANISM_LABELS: Record<RecoveryMechanismId, string> = {
 
 export const W10_DELAY_LABELS: Record<W10PlanConfig['delayWindow'], string> = {
   none: 'No delay',
-  '7-days': '7-day delay + veto',
+  '7-days': '7-day delay',
   '90-days-plus': '90+ day timelock',
 }
 

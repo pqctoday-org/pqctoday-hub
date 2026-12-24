@@ -332,13 +332,13 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
                     category: 'Mental Health',
                     regulation: 'HIPAA + State Laws',
                     profile: 'mental-health',
-                    risk: 'high',
+                    risk: 'critical',
                   },
                   {
                     category: 'Reproductive Health',
                     regulation: 'HIPAA + State Laws',
                     profile: 'reproductive-health',
-                    risk: 'high',
+                    risk: 'critical',
                   },
                 ].map((row) => (
                   <tr key={row.category} className="border-b border-border/50">

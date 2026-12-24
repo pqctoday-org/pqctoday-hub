@@ -411,7 +411,7 @@ export const CUTOVER_FAILURE_MODES: CutoverFailureMode[] = [
     symptom:
       'TLS 1.3 handshakes with X25519MLKEM768 stall or reset after ClientHello on specific partner networks or legacy inline appliances.',
     rootCause:
-      'An X25519MLKEM768 key_share adds ~1,216 B (32 B X25519 + 1,184 B ML-KEM-768 public key) to ClientHello, pushing it across two TCP segments (~1,460 B MSS). Legacy DPI middleboxes that expect single-packet ClientHello messages drop or reset the connection.',
+      'An X25519MLKEM768 key_share adds ~1,216 B (32 B X25519 + 1,184 B ML-KEM-768 public key) to ClientHello, which can push it across two TCP segments (~1,460 B MSS). Legacy DPI middleboxes that expect single-packet ClientHello messages may drop or reset the connection.',
     sampleTelemetry:
       'SYN -> SYN-ACK -> ClientHello (1,682 B, 2 TCP segments) -> TCP RST from inline inspection appliance (timeout 3000ms).',
     mitigation:

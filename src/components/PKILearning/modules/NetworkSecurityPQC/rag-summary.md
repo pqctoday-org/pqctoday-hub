@@ -9,7 +9,7 @@ Module covering PQC migration for network security infrastructure including NGFW
 - TLS intercept proxy behavior with PQC certificate chains (ML-DSA-65, hybrid ECDSA+ML-DSA)
 - IDS/IPS signature updates for PQC traffic detection (hybrid KEM handshakes, cert size anomalies, downgrade attacks); TLS 1.3 encrypts certificates, so certificate rules need decrypted traffic or server logs
 - Vendor roadmaps: Cisco (ML-KEM in FTD 10.5 and ASA 9.25, first targeted for late 2026; the 7 December 2026 roadmap says by June 2027), Palo Alto (PAN-OS 12.1), Fortinet (FortiOS 7.6 and 8.0), Juniper (Junos OS 25.4R1), Check Point (R82 and R82.10), Sophos (SFOS 22.0 MR2), SonicWall (hybrid ML-KEM on SonicOS planned for Q3 2027), pfSense/OPNsense
-- Zero trust network access (ZTNA) PQC migration priorities: key exchange first wherever data must stay secret; for signature migrations, in this module's suggested order: IdP → Policy Engine → Application Gateway → Micro-Segmentation
+- Zero trust network access (ZTNA) PQC migration priorities: key exchange first wherever data must stay secret; for signature migrations, in this module's suggested order: IdP → Policy Engine → Application Gateway → Device Posture → Micro-Segmentation
 - TCP Initial Congestion Window (`initcwnd`) starvation: a PQC TLS handshake (one published estimate says a hybrid TLS 1.3 handshake using X25519+ML-KEM-768 and ECDSA+ML-DSA-65 may exceed 15 KB) can need more than one TCP flight when it exceeds the 10-segment initial window described in RFC 6928, which adds round trips. The Network Telemetry Analyzer uses illustrative payload profiles, not measurements.
 
 ## Workshop Steps

@@ -183,9 +183,10 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <p className="text-sm text-muted-foreground border-l-2 border-border pl-3">
           <strong className="text-foreground">Scope of this model.</strong> The workshops use an RSA
           profile as a modelling simplification, at EMV&rsquo;s limit of 1984 bits (248 B). EMV is
-          not RSA-only: EMV Book 2 v4.4 adds XDA, an elliptic-curve method for contact cards
-          (EC-SDSA, a Schnorr signature, on curve P-256), and the contactless Kernel 8 in Book E
-          uses elliptic-curve key agreement (blinded Diffie-Hellman) with an AES-based MAC (
+          not RSA-only: EMV Book 2 v4.4 adds XDA (Extended Data Authentication), an elliptic-curve
+          method for contact cards (EC-SDSA, a Schnorr signature, on curve P-256), and the
+          contactless Kernel 8 in Book E uses elliptic-curve key agreement (blinded Diffie-Hellman)
+          with an AES-based MAC (
           <Link to="/library?ref=EMVCo-JCF-Webinar-2024" className="text-primary hover:underline">
             EMVCo, 2024
           </Link>
@@ -227,8 +228,8 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
 
         <div className="p-3 rounded-lg bg-status-warning/10 border border-status-warning/20">
           <p className="text-sm text-status-warning">
-            <strong>Key insight:</strong> In the RSA profile modelled here, all three methods rely
-            on RSA. A quantum computer capable of running Shor&apos;s algorithm could forge ICC
+            <strong>Key insight:</strong> In the RSA profile modeled here, all three methods rely on
+            RSA. A quantum computer capable of running Shor&apos;s algorithm could forge ICC
             certificates, enabling counterfeit cards to pass offline terminal verification.
           </p>
         </div>
@@ -259,7 +260,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             <div className="flex items-start gap-3">
               <span className="shrink-0 w-28 font-medium text-foreground">Card → Terminal</span>
               <span className="text-muted-foreground">
-                RSA certificate chain verification (offline auth, in the modelled RSA profile) +
+                RSA certificate chain verification (offline auth, in the modeled RSA profile) +
                 3DES/AES ARQC generation (symmetric)
               </span>
             </div>
@@ -279,7 +280,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             <div className="flex items-start gap-3">
               <span className="shrink-0 w-28 font-medium text-foreground">Network → Issuer</span>
               <span className="text-muted-foreground">
-                ARQC verification in issuer HSM (symmetric)
+                TLS where the link uses it, with ARQC verification in the issuer HSM (symmetric)
               </span>
             </div>
           </div>
@@ -288,7 +289,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <p className="text-sm text-muted-foreground">
           <strong className="text-foreground">Online vs Offline:</strong> Online transactions get
           real-time issuer authorization, providing a second layer of defense. In the RSA profile
-          modelled here, offline transactions rely entirely on the RSA certificate chain — the
+          modeled here, offline transactions rely entirely on the RSA certificate chain — the
           quantum attack surface is larger.
         </p>
       </LearnSection>

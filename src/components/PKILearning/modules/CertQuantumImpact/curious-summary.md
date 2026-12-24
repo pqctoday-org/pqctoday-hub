@@ -4,7 +4,7 @@ Adding post-quantum cryptography to a hardware security module or cryptographic 
 
 ### Why Certification Engineer Quantum Impact matters now
 
-Active FIPS 140-2 certificates moved to the CMVP Historical List in September 2026, so PQC upgrades now run through FIPS 140-3 and congested laboratory queues. Meanwhile, PQC algorithms (ML-KEM, ML-DSA, SLH-DSA) introduce seed-driven ACVP `keyGen` test vectors, mandatory IG 10.3.A CAST/PCT self-tests, and, where the entropy source is inside the module’s tested boundary (the TOEPP), an SP 800-90B entropy validation (ESV). At the same time, separate regulatory clocks are active: CNSA 2.0 FAQ v2.2 sets 2027/2030/2031 National Security System gates (aligned with NIAP Policy #33), and EO 14412 / OMB M-26-15 sets 2030 key-establishment and 2031 signature dates for US federal civilian HVAs and high-impact systems.
+Active FIPS 140-2 certificates moved to the CMVP Historical List in September 2026, so PQC upgrades now run through FIPS 140-3 testing at accredited laboratories and the CMVP queue. Meanwhile, PQC algorithms (ML-KEM, ML-DSA, SLH-DSA) introduce seed-driven ACVP `keyGen` test vectors, mandatory IG 10.3.A CAST/PCT self-tests, and, where the entropy source is inside the module’s tested boundary (the TOEPP), an SP 800-90B entropy validation (ESV). At the same time, separate regulatory clocks are active: CNSA 2.0 FAQ v2.2 sets 2027/2030/2031 National Security System gates (aligned with NIAP Policy #33), and EO 14412 / OMB M-26-15 sets 2030 key-establishment and 2031 signature dates for US federal civilian HVAs and high-impact systems.
 
 ### What to remember from Certification Engineer Quantum Impact
 

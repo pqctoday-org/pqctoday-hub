@@ -130,10 +130,9 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         icon={<CalendarClock size={20} className="text-primary" />}
       >
         <p className="text-muted-foreground">
-          These dates are what separates this sector from every other one in this track. They come
-          from CNSSP 15 as stated in the October 2026 CNSA 2.0 FAQ (Ver. 2.2) — not from the 2022
-          advisory, which carried a different, per-equipment-type timetable running from 2025 to
-          2033.
+          These dates apply to US National Security Systems. They come from CNSSP 15 as stated in
+          the October 2026 CNSA 2.0 FAQ (Ver. 2.2) — not from the 2022 advisory, which carried a
+          different, per-equipment-type timetable running from 2025 to 2033.
         </p>
 
         <ol className="space-y-3">
@@ -216,7 +215,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           inherits the migration problem twice. Some protection cannot wait: the same draft says
           that customers with long-life classified data (needing protection for 15 years or longer)
           are already required to use symmetric pre-shared keys in at least one of the two
-          encryption tunnels, and preferably in both, so that data captured today cannot be
+          encryption tunnels, and preferably in both, to reduce the risk that data captured today is
           decrypted later. NSA&rsquo;s CNSA 2.0 FAQ says all existing CSfC Capability Packages have
           been updated with guidance on quantum resistance.
         </p>

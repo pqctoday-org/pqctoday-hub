@@ -16,11 +16,11 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'fips-140-2-historical-cmvp-queue',
       title: 'FIPS 140-2 Historical List Transition & CMVP Queue Pressure',
       description:
-        'Active FIPS 140-2 certificates transitioned to the CMVP Historical List on 21 September 2026. Adding PQC algorithms to legacy modules requires FIPS 140-3 submissions through a congested Modules in Process (MIP) queue, so plan the submission route early. The Update (UPDT) route is for security-relevant changes under 30%.',
+        'Active FIPS 140-2 certificates transitioned to the CMVP Historical List on 21 September 2026. Adding PQC algorithms to legacy modules requires FIPS 140-3 submissions through the Modules in Process (MIP) queue, so plan the submission route early. The Update (UPDT) route is for security-relevant changes under 30%.',
       severity: 'critical',
       timeframe: 'Active now (Sept 2026 sunset)',
       exampleScenario:
-        'A product team assumes an existing FIPS 140-2 Level 3 HSM certificate can be patched with ML-KEM-768 in six weeks. In reality, the FIPS 140-2 certificate is Historical, historical modules remain purchasable for existing systems but cannot take new PQC algorithms without a FIPS 140-3 validation, and a new CMVP submission plus CSTL testing requires multi-quarter lead time.',
+        'A product team assumes an existing FIPS 140-2 Level 3 HSM certificate can be patched with ML-KEM-768 in six weeks. In reality, the FIPS 140-2 certificate is Historical, historical modules remain purchasable for existing systems but cannot take new PQC algorithms without a FIPS 140-3 validation, and a new CMVP submission plus CSTL testing takes far longer than six weeks to plan and complete.',
     },
     {
       id: 'acvp-aft-cast-pct',

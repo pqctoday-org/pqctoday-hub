@@ -29,7 +29,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Key Management',
     badgeColor: 'bg-primary/20 text-primary border-primary/50',
     observe:
-      'The wallet holds ECDSA keys (P-256 and P-384/ES384 in this simulation); the diploma holder key signs the presentation proofs sent to relying parties. Once a CRQC exists, an attacker could recover an ECDSA private key from its public key and forge presentation proofs (an active impersonation and forgery risk rather than harvest-now-decrypt-later of encrypted data). ML-DSA-65 (FIPS 204) is the parameter set this module uses for wallet device keys: BSI TR-02102-1 recommends the hedged variant of ML-DSA with all parameter sets at NIST security categories 3 and 5.',
+      'The wallet holds ECDSA keys (P-256 and P-384/ES384 in this simulation); the diploma holder key signs the presentation proofs sent to relying parties. Once a CRQC exists, an attacker could recover an ECDSA private key from its public key and forge presentation proofs (an active impersonation and forgery risk rather than harvest-now-decrypt-later of encrypted data). ML-DSA-65 (FIPS 204) is the parameter set this module points to for future wallet device keys (the workshop itself uses ECDSA): BSI TR-02102-1 recommends the hedged variant of ML-DSA with all parameter sets at NIST security categories 3 and 5.',
     stepIndex: 0,
   },
   {

@@ -146,8 +146,9 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             <p className="text-xs text-muted-foreground leading-relaxed">
               An <code className="text-xs">X25519MLKEM768</code> key share adds ~1,216 B (32 B
               X25519 + 1,184 B <InlineTooltip term="ML-KEM">ML-KEM-768</InlineTooltip> public key),
-              pushing ClientHello across two TCP segments (~1,460 B MSS). Legacy DPI proxies or WAFs
-              can truncate or reset the handshake unless tested in canary rollouts.
+              which can push ClientHello across two TCP segments (~1,460 B MSS), depending on what
+              else it carries. Legacy DPI proxies or WAFs can truncate or reset the handshake unless
+              tested in canary rollouts.
             </p>
           </div>
         </div>

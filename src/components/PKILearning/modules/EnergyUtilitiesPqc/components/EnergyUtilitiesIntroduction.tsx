@@ -123,8 +123,8 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           Grid protocols cannot adopt post-quantum algorithms uniformly. In an IEC 61850 digital
           substation secured by IEC 62351, Generic Object Oriented Substation Events (GOOSE) carry
           protection trip messages and Sampled Values (SV) carry voltage and current measurements,
-          both on 1,500 B Layer 2 Ethernet frames. A GOOSE trip message has a transfer-time limit of{' '}
-          <strong>3 ms</strong> (IEC 61850-5 class TT6). An{' '}
+          both in single Layer 2 Ethernet frames that carry at most 1,500 B. A GOOSE trip message
+          has a transfer-time limit of <strong>3 ms</strong> (IEC 61850-5 class TT6). An{' '}
           <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> signature is 2,420 B (and ML-DSA-65
           is 3,309 B) — exceeding a single Ethernet MTU and making per-frame asymmetric PQC
           signatures unusable inside the protection loop.

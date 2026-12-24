@@ -66,7 +66,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>20 May 2024: Regulation entered into force</li>
               <li>Nov 2024: Five implementing regulations adopted (published 4 Dec)</li>
-              <li>Dec 2026: Wallets available</li>
+              <li>Dec 2026: Member States due to provide wallets</li>
               <li>
                 Late 2027: private services that must use strong user authentication accept the
                 wallet when the user asks (micro and small enterprises excepted)

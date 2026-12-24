@@ -570,7 +570,7 @@ export const HARDWARE_TIERS: HardwareTier[] = [
     maxConnectionsSec: 5000,
     supportsHardwareOffload: false,
     pqcRecommendation:
-      'Enable hybrid TLS for north-south only. Avoid full DPI with PQC until vendor firmware update. Budget for hardware refresh in 2026-2027.',
+      'Enable hybrid TLS for north-south only. Avoid full DPI with PQC until vendor firmware update. Ask the vendor whether the hardware must be replaced, and budget for it if so.',
   },
   {
     id: 'mid-range',

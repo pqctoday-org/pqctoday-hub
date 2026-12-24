@@ -580,7 +580,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            The fundamental crypto challenge: aerospace equipment service lives (20&ndash;55 years)
+            The fundamental crypto challenge: aerospace equipment service lives (15&ndash;55 years)
             span the entire quantum transition. An aircraft delivered in 2025 with RSA-2048 may
             still be flying in 2055, which may be after a cryptographically relevant quantum
             computer exists.

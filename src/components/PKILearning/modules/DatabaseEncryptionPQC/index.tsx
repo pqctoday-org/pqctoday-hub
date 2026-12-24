@@ -47,9 +47,9 @@ const PARTS: WorkshopPart[] = [
     icon: KeyRound,
     frame: {
       shows:
-        'How provider-managed keys, BYOK and HYOK differ in who generates and holds the key, with the benefits and limits of each, and AES-GCM, AES key wrap and ML-KEM-768 known-answer tests run in a browser SoftHSM.',
+        'How provider-managed keys, BYOK and HYOK differ in who generates and holds the key, with the benefits and limits of each, plus AES-GCM and AES key wrap known-answer tests and an ML-KEM-768 round trip, run in a browser SoftHSM.',
       limits:
-        'The three patterns are a simplified comparison, and the known-answer tests prove the algorithms work in this browser, not that your KMS or cloud provider supports them. Whether a provider accepts an ML-KEM key depends on its own documentation.',
+        'The three patterns are a simplified comparison, and the tests prove the algorithms work in this browser, not that your KMS or cloud provider supports them. Whether a provider accepts an ML-KEM key depends on its own documentation.',
       withYourTools:
         'Ask your cloud or database provider in writing which key types its BYOK or HYOK interface accepts today, and who holds the root key in your current setup.',
     },

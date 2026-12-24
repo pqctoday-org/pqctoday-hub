@@ -269,8 +269,9 @@ export const CustodyLifecycleIntroduction: React.FC<IntroductionProps> = ({
             paths via social engineering, forged incapacity claims, coercion (Custody Key Threats
             &amp; Controls), and the rebuild-in-one-place moment. Mitigate with delays + owner veto
             alerts, independent guardian channels, scheduled rehearsals, and logging every recovery
-            attempt. Delay and veto exist only where a smart account or script enforces them:
-            whoever gathers enough Shamir shares, backup cards or kit material can recover at once.
+            attempt. Only a smart account or a Bitcoin script can enforce a delay, and only the
+            smart account also gives the owner a veto: whoever gathers enough Shamir shares, backup
+            cards or kit material can recover at once.
           </li>
         </ul>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

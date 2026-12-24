@@ -54,7 +54,7 @@ export const DNSSECExercises: React.FC<DNSSECExercisesProps> = ({
       badge: 'Chain',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'In this simplified illustration, algorithm 18 exists only at the leaf (the valid.mldsa44.dnstest.dev test zone). Every level above it — the .dev TLD and the DNS root — still delegates classically, so the chain of trust as a whole is not yet post-quantum.',
+        'Of the three levels this simplified illustration shows, only the test zone (valid.mldsa44.dnstest.dev) uses algorithm 18. The other two, the .dev TLD and the DNS root, still use classical keys, so the chain of trust as a whole is not yet post-quantum.',
       productionCheck:
         'Decision & evidence: Verify separately whether your recursive resolvers validate algorithm 18, whether your authoritative DNS provider can sign with it, and whether your registrar and parent TLD accept algorithm-18 DS records.',
       config: { step: 1 },

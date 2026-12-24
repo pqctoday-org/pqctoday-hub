@@ -363,8 +363,9 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                     <p>
                       OpenID4VP lets the wallet prove only minimum required attributes — not the
                       full credential. A <strong>Key Binding proof</strong> is produced: the holder
-                      signs the RP&apos;s challenge with their private key. The RP never sees raw
-                      credential data, only the SD-JWT disclosure and the cryptographic proof.
+                      signs the RP&apos;s challenge with their private key. The RP sees only the
+                      attributes the holder discloses and the cryptographic proof, not the rest of
+                      the credential.
                     </p>
                     <p>
                       The signature is produced by a real crypto call (OpenSSL WASM, or softhsmv3

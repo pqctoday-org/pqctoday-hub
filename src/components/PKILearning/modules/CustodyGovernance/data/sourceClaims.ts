@@ -337,7 +337,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-19.6': {
     id: 'DA-19.6',
-    text: 'A PCAOB staff advisory from the Office of the Investor Advocate (8 March 2023; not a rule of the Board) warns that third-party Proof-of-Reserve (PoR) reports are not audits, lack uniform standards, and may omit complete liabilities, legal ownership rights, borrowed or encumbered assets, and whether the custodian retains control after the snapshot timestamp.',
+    text: 'A PCAOB staff advisory from the Office of the Investor Advocate (8 March 2023; not a rule of the Board) warns that third-party Proof-of-Reserve (PoR) reports are not audits, lack uniform standards, and may omit complete liabilities, legal ownership rights, borrowed assets, and whether the assets were used, lent or otherwise became unavailable after the report.',
     sourceId: 'PCAOB-Investor-Advisory-Proof-of-Reserve-2023',
     edition: 'PCAOB Investor Advisory (8 March 2023)',
     locator: 'Proof-of-Reserve limitations vs financial statement audits',

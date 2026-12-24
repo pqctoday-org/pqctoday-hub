@@ -32,9 +32,10 @@ const LAYER_INFO: LayerInfo[] = [
     description: 'Encryption performed by the application before data reaches the database.',
     whatItEncrypts:
       'Individual fields, objects, or payloads — application controls all key material.',
-    classicalAlgorithm: 'AES-256-GCM with RSA-OAEP or ECDH key exchange for key agreement.',
+    classicalAlgorithm:
+      'AES-256-GCM for the data, with RSA-OAEP key wrapping or ECDH key agreement for the data key.',
     pqcUpgradePath:
-      'Replace ECDH key agreement with ML-KEM-768 or ML-KEM-1024. Update application crypto library (OpenSSL 3.5+, Bouncy Castle 1.79+). Symmetric AES-256-GCM unchanged.',
+      'Replace the RSA-OAEP or ECDH step with key encapsulation using ML-KEM-768 or ML-KEM-1024. Update application crypto library (OpenSSL 3.5+, Bouncy Castle 1.79+). Symmetric AES-256-GCM unchanged.',
     depth: 'Outermost',
   },
   {

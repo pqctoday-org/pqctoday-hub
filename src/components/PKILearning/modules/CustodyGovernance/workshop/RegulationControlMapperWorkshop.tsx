@@ -139,7 +139,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
             2. Select Jurisdictions / Baselines to Compare Side by Side
           </h3>
           <p className="text-xs text-muted-foreground">
-            Pick one or more jurisdictions below. Each column keeps its own entity scope, licence
+            Pick one or more jurisdictions below. Each column keeps its own entity scope, license
             gate, effective version, and binding verb (&ldquo;shall&rdquo; vs &ldquo;should&rdquo;).
           </p>
           <div className="flex flex-wrap gap-2">
@@ -232,7 +232,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                 <strong className="text-foreground">Entity type:</strong> {profile.gates.entityType}
               </p>
               <p className="text-muted-foreground">
-                <strong className="text-foreground">Licence scope:</strong>{' '}
+                <strong className="text-foreground">License scope:</strong>{' '}
                 {profile.gates.licenceScope}
               </p>
               <p className="text-muted-foreground">

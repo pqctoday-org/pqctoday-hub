@@ -941,7 +941,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         claimId: 'DA-18.11c',
         citation: 'FINMA Guidance 01/2026, section 3.2',
         bindingVerb: 'should / guidance',
-        text: 'Custody may be delegated to a third party that has equivalent prudential supervision and equivalent bankruptcy protection; for assets held abroad, FINMA expects supervision equivalent to that in Switzerland. Guidance 08/2023 adds points on staking.',
+        text: 'For individual portfolio management, client crypto-based assets are held with prudentially supervised institutions that can segregate them in bankruptcy. For custody abroad, FINMA expects supervision equivalent to that in Switzerland and foreign law with equivalent bankruptcy protection; the guidance allows limited exceptions for existing arrangements. Guidance 08/2023 adds points on staking.',
       },
       'audit-logging-ceremonies': {
         claimId: 'DA-18.11b',
@@ -1337,7 +1337,7 @@ export const ASSURANCE_REGIMES: readonly AssuranceRegimeRow[] = [
     whatItCovers:
       'Voluntary cryptocurrency-specific security controls (Levels I–III) covering key generation, wallet architecture, key storage, backups, and compromise policies.',
     whatItDoesNotProve:
-      'Voluntary industry benchmark — not a regulatory licence or statutory compliance verdict, and point-in-time unless continuously maintained.',
+      'Voluntary industry benchmark — not a regulatory license or statutory compliance verdict, and point-in-time unless continuously maintained.',
     scopeQuestionToAsk:
       'Which CCSS level (I, II, or III) was assessed for each wallet tier (hot, warm, cold), and what exceptions were noted?',
   },
@@ -1348,7 +1348,7 @@ export const ASSURANCE_REGIMES: readonly AssuranceRegimeRow[] = [
     whatItCovers:
       'Cryptographic demonstration (one common construction: Merkle-tree liability proofs + signed asset addresses, or zero-knowledge Provisions) that someone could sign for claimed addresses at one timestamp.',
     whatItDoesNotProve:
-      'Per a PCAOB staff advisory (8 March 2023; not a Board rule), PoR reports are NOT audits: they may omit complete liabilities, beneficial ownership, borrowed or encumbered assets, and continuing control after the snapshot.',
+      'Per a PCAOB staff advisory (8 March 2023; not a Board rule), PoR reports are NOT audits: they may omit complete liabilities, the rights of asset holders, borrowed assets, and whether assets were used or lent afterwards.',
     scopeQuestionToAsk:
       'Were off-ledger liabilities, pledged collateral, and post-snapshot key control verified by an independent financial audit?',
   },
