@@ -135,7 +135,7 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     pqcReadiness: 'beta',
     tlsInspectionPQC: false,
     mlKemSupport: false,
-    mlDsaSupport: true,
+    mlDsaSupport: false,
     hybridSupport: false,
     hardwareOffload: false,
     notes:
@@ -151,7 +151,6 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     mlKemSupport: true,
     mlDsaSupport: false,
     hybridSupport: true,
-    roadmapYear: 2026,
     hardwareOffload: true,
     notes:
       'R82 adds Quantum Safe Key Exchange for IKEv2 site-to-site VPNs. R82.10 adds X25519MLKEM768 in HTTPS Inspection and the final FIPS 203 form of ML-KEM.',

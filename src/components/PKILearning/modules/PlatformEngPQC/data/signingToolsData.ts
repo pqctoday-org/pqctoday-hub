@@ -19,7 +19,7 @@ export const SIGNING_TOOLS: SigningTool[] = [
       { label: 'Cosign releases', url: 'https://github.com/sigstore/cosign/releases' },
       {
         label: 'Sigstore algorithm registry',
-        url: 'https://github.com/sigstore/protobuf-specs/blob/main/protos/sigstore_common.proto',
+        url: 'https://github.com/sigstore/architecture-docs/blob/main/algorithm-registry.md',
       },
     ],
     estimatedPqcYear: 'Not stated',
@@ -89,12 +89,16 @@ export const SIGNING_TOOLS: SigningTool[] = [
     transparencyLog: false,
     pqcReadiness: 'unconfirmed',
     pqcNotes:
-      'RFC 9980 specifies composite ML-DSA+EdDSA signatures and ML-KEM+ECDH encryption for OpenPGP. GnuPG 2.5.24 adds --allow-9980 and documents ML-KEM hybrid encryption in that mode; its release notes do not document RFC 9980 signature creation or verification. GnuPG’s default mode remains oriented toward LibrePGP, which has a distinct PQC format. Do not infer signing support from RFC 9980 parsing or encryption support, and verify the selected implementation and mode. Sources: https://www.rfc-editor.org/rfc/rfc9980.html, https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000516.html, https://gnupg.org/documentation/manuals/gnupg/GPG-Esoteric-Options.html',
+      'RFC 9980 specifies composite ML-DSA+EdDSA signatures and ML-KEM+ECDH encryption for OpenPGP. GnuPG 2.5.24 adds --allow-9980 and documents ML-KEM hybrid encryption in that mode; neither its release notes nor those of 2.5.25 (December 2026) document RFC 9980 signature creation or verification. GnuPG’s default mode remains oriented toward LibrePGP, which has a distinct PQC format. Do not infer signing support from RFC 9980 parsing or encryption support, and verify the selected implementation and mode. Sources: https://www.rfc-editor.org/rfc/rfc9980.html, https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000516.html, https://lists.gnupg.org/pipermail/gnupg-announce/2026q4/000518.html, https://gnupg.org/documentation/manuals/gnupg/GPG-Esoteric-Options.html',
     sources: [
       { label: 'RFC 9980', url: 'https://www.rfc-editor.org/rfc/rfc9980.html' },
       {
         label: 'GnuPG 2.5.24 release announcement',
         url: 'https://lists.gnupg.org/pipermail/gnupg-announce/2026q3/000516.html',
+      },
+      {
+        label: 'GnuPG 2.5.25 release announcement',
+        url: 'https://lists.gnupg.org/pipermail/gnupg-announce/2026q4/000518.html',
       },
       {
         label: 'GnuPG --allow-9980 manual',
@@ -131,7 +135,7 @@ export const SIGNING_TOOLS: SigningTool[] = [
       { label: 'Sigstore PQC proposal', url: 'https://blog.sigstore.dev/pqc-sigstore/' },
       {
         label: 'Sigstore algorithm registry',
-        url: 'https://github.com/sigstore/protobuf-specs/blob/main/protos/sigstore_common.proto',
+        url: 'https://github.com/sigstore/architecture-docs/blob/main/algorithm-registry.md',
       },
     ],
     pqcAlgorithm: 'ml-dsa',

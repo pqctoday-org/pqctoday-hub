@@ -123,8 +123,9 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <p className="text-xs text-muted-foreground">
                 They sacrifice a random sample of the sifted key to check for errors. If the{' '}
                 <InlineTooltip term="QBER">QBER (Quantum Bit Error Rate)</InlineTooltip> exceeds
-                ~11%, they discard the key: the errors could come from an eavesdropper or from
-                noise, and no secret key can be guaranteed.
+                ~11% (the limit in the idealized analysis; a real system can need a lower one), they
+                discard the key: the errors could come from an eavesdropper or from noise, and no
+                secret key can be guaranteed.
               </p>
             </div>
           </div>

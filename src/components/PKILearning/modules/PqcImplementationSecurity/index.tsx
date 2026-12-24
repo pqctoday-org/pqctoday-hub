@@ -60,7 +60,7 @@ const PARTS: WorkshopPart[] = [
     id: 'tvla-evidence-scope',
     title: 'Step 4: TVLA & Certification Evidence Scope',
     description:
-      'Scope TVLA, FIPS 140-3 non-invasive mitigation, and EUCC AVA_VAN.4/5 evidence using Yes/No/Unknown triage where unanswered items never mean low exposure.',
+      'Scope TVLA, FIPS 140-3 non-invasive mitigation, and EUCC AVA_VAN.3 to AVA_VAN.5 evidence using Yes/No/Unknown triage where unanswered items never mean low exposure.',
     icon: ClipboardCheck,
     frame: {
       shows:

@@ -314,6 +314,11 @@ export const TreeKEMVisualizer: React.FC = () => {
             Blank / unoccupied
           </div>
         </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          This picture draws every parent node as filled. In a real group, a parent node is blank
+          (it holds no key) until a Commit with a path from a member below it sets one, and a Remove
+          or an Update can blank it again.
+        </p>
       </div>
     </div>
   )

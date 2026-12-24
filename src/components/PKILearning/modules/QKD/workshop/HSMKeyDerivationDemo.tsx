@@ -499,7 +499,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             <div className="text-muted-foreground space-y-1">
               <div>
                 <span className="font-semibold text-foreground">Where:</span> Software layer or HSM
-                via <span className="font-mono">CKM_HKDF_DERIVE</span> (PKCS#11 v3.0)
+                via <span className="font-mono">CKM_HKDF_DERIVE</span> (PKCS#11 v3.0 and later)
               </div>
               <div>
                 <span className="font-semibold text-foreground">Input:</span> Variable-length IKM +

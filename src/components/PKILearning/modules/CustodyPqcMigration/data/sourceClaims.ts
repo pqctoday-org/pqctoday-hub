@@ -692,7 +692,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-15.6a': {
     id: 'DA-15.6a',
-    text: 'ZKNOX ETHDILITHIUM provides experimental Solidity on-chain verifiers for FIPS 204 ML-DSA and an EVM-optimized variant as unaudited prototypes, with verification costs from about 0.85 to 8.1 million gas depending on the variant and branch.',
+    text: 'ZKNOX ETHDILITHIUM provides experimental Solidity on-chain verifiers for FIPS 204 ML-DSA and an EVM-optimized variant as unaudited prototypes, with gas costs that depend heavily on the variant and branch. In December 2026 the project reported less than 820,000 execution gas on average for each ML-DSA parameter set on its mldsa-verity branch.',
     sourceId: 'ZKNoxHQ-ETHDILITHIUM',
     edition: 'ZKNoxHQ/ETHDILITHIUM Prototype Repository',
     locator: 'Solidity Verifier & Gas Notes',

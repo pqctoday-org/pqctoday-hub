@@ -156,7 +156,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             {[
               {
                 t: 'ACME Automation',
-                d: "Automated Certificate Management Environment (RFC 8555) is essential at scale. CAs must support PQC issuance for automated rotation to work. Let's Encrypt plans Merkle Tree Certificate support, with staging targeted for late 2026 and production readiness for 2027.",
+                d: "Automatic Certificate Management Environment (RFC 8555) is essential at scale. CAs must support PQC issuance for automated rotation to work. Let's Encrypt plans Merkle Tree Certificate support, with staging targeted for late 2026 and production readiness for 2027.",
               },
               {
                 t: 'Certificate Transparency Impact',
@@ -393,7 +393,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             {[
               {
                 t: 'Origin Shielding',
-                d: 'A designated edge node aggregates requests from other PoPs before forwarding to the origin server. This creates a natural PQC deployment boundary \u2014 the shield-to-origin connection can be upgraded to PQC independently of client-facing connections. Support on this leg differs by provider. Cloudflare can use post-quantum key agreement to origins that support it and accepts an ML-DSA private CA for origin certificates (Cloudflare documentation, December 2026). Its documentation also says the larger ClientHello is typically split across two packets, so test the devices in front of your origin. Akamai has a separate PQC to Origin setting (introduced 30 June 2025).',
+                d: 'A designated edge node aggregates requests from other PoPs before forwarding to the origin server. This creates a natural PQC deployment boundary \u2014 the shield-to-origin connection can be upgraded to PQC independently of client-facing connections. Support on this leg differs by provider. Cloudflare can use post-quantum key agreement to origins that support it and accepts an ML-DSA private CA for origin certificates (Cloudflare documentation, December 2026). Its documentation also says the larger ClientHello is typically split across two packets, so test the devices in front of your origin. Akamai has a separate PQC to Origin setting, which is off by default.',
               },
               {
                 t: 'Key Distribution',
@@ -427,14 +427,14 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Gateway vendor PQC readiness varies significantly. F5 BIG-IP carries ML-KEM hybrid key
-            exchange from 17.5 (F5&apos;s configuration guide requires 17.5.1), with wider support
-            in 21.1 (2026); Envoy supports hybrid PQC TLS in production. Broadcom Avi 31.2.1
-            introduced PQC support (pure ML-KEM, hybrid KEMs and ML-DSA); Imperva reports hybrid
-            X25519 + ML-KEM-768 TLS for client-to-Imperva connections generally available from the
-            start of 2026; ZIA inline inspection supports hybrid PQC key exchange (Zscaler, 17
-            February 2026). Understanding each vendor&apos;s status and upgrade path is critical for
-            planning &mdash; and version numbers here move quickly, so confirm against the
-            vendor&apos;s own release notes before committing to a date.
+            exchange from 17.5.1 (F5&apos;s configuration guide), with wider support in 21.1 (2026);
+            Envoy supports hybrid PQC TLS in production. Broadcom Avi 31.2.1 introduced PQC support
+            (pure ML-KEM, hybrid KEMs and ML-DSA); Imperva reports hybrid X25519 + ML-KEM-768 TLS
+            for client-to-Imperva connections generally available from the start of 2026; ZIA inline
+            inspection supports hybrid PQC key exchange (Zscaler, 17 February 2026). Understanding
+            each vendor&apos;s status and upgrade path is critical for planning &mdash; and version
+            numbers here move quickly, so confirm against the vendor&apos;s own release notes before
+            committing to a date.
           </p>
 
           <div className="p-4">

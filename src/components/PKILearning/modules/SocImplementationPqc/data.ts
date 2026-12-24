@@ -312,7 +312,7 @@ export const SOC_GUIDE_DATA: RoleGuideData = {
       id: 'soc-qw-namedgroups',
       label: 'Check whether your SIEM knows PQC NamedGroups',
       description:
-        'Hybrid TLS 1.3 key exchanges are negotiated by IANA NamedGroup codepoints (RFC 10024, e.g., 0x11EC for X25519MLKEM768), not X.509 OIDs. Zeek 7.2 and later name the hybrid groups, but older sensors and many SIEMs may not. Check yours before you promise downgrade detection.',
+        'Hybrid TLS 1.3 key exchanges are negotiated by IANA NamedGroup codepoints (RFC 10024, e.g., 0x11EC for X25519MLKEM768), not X.509 OIDs. Zeek 7.1 and later name the hybrid groups, but older sensors and many SIEMs may not. Check yours before you promise downgrade detection.',
     },
     {
       id: 'soc-qw-cti-sources',

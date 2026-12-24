@@ -8,7 +8,7 @@ There are five things a quantum-aware SOC watches for: a hybrid connection being
 
 ### What to remember from SOC Implementation for PQC
 
-The SOC builds detection on what it already has, then layers on quantum threat intelligence across three time horizons (hours, weeks, years), four incident-response playbooks, and annual tabletop exercises with names like "The Friday Afternoon CVE" and "Signing Key Compromise." The single biggest enabler is the cryptographic posture registry; the single biggest engineering hurdle is teaching the SIEM to recognize post-quantum key exchanges, which are negotiated by codepoints most tools cannot yet parse.
+The SOC builds detection on what it already has, then layers on quantum threat intelligence across three time horizons (hours, weeks, years), four incident-response playbooks, and annual tabletop exercises with names like "The Friday Afternoon CVE" and "Signing Key Compromise." The single biggest enabler is the cryptographic posture registry; the single biggest engineering hurdle is teaching the SIEM to recognize post-quantum key exchanges, which are negotiated by codepoints that older tools may not recognize.
 
 ### How SOC Implementation for PQC is changing in practice
 

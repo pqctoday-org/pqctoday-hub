@@ -505,7 +505,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     name: 'F5 BIG-IP',
     category: 'load-balancer',
     pqcStatus: 'production',
-    pqcVersion: '17.5 (F5 configuration guide: 17.5.1)',
+    pqcVersion: '17.5.1 (F5 configuration guide)',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'FIPS 140-3 (#5487; no PQC algorithms listed)',
     notes: 'Enterprise ADC. Hybrid PQC TLS for client and server connections.',

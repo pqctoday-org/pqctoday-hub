@@ -95,7 +95,8 @@ export const VaultPQCSimulator: React.FC = () => {
   const maxKey = Math.max(sizes.classicalKey, sizes.pqcKey)
   const maxCt = Math.max(sizes.classicalCt, sizes.pqcCt)
 
-  const upgradedAlgo = scenario.pqcMechanism !== scenario.classicalMechanism
+  const upgradedAlgo =
+    scenario.id !== 'mac' && scenario.pqcMechanism !== scenario.classicalMechanism
   const sizeIncrease =
     sizes.pqcCt > sizes.classicalCt
       ? `${(sizes.pqcCt / sizes.classicalCt).toFixed(1)}x larger`

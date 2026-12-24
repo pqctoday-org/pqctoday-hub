@@ -200,10 +200,10 @@ export const QUANTUM_STACK_SCENARIOS: QuantumStackScenario[] = [
       },
       {
         id: 'sha256-hash',
-        label: 'SHA-256 transaction hashing broken by Shor',
+        label: 'Transaction hashing broken by Shor',
         isFirstBreak: false,
         explanation:
-          'Shor does not apply to SHA-256; Grover yields at most a quadratic search speedup, leaving 256-bit hashes with strong security margin.',
+          'Shor does not apply to hash functions such as Keccak-256 (Ethereum) or SHA-256 (Bitcoin); Grover yields at most a quadratic search speedup, leaving 256-bit hashes with strong security margin.',
       },
     ],
     remediation: {
@@ -541,7 +541,7 @@ export const ACCOUNT_TYPE_PROFILES: AccountTypeProfile[] = [
       'Account-controlled (prototype Solidity today; awaits precompiles EIP-8051/8052/8355)',
     authorizationResidual: [
       'Any classical guardian, recovery timelock key, or upgrade proxy admin breaks that separation.',
-      'Unaudited prototype Solidity verifiers carry smart-contract bug risk and high gas costs (about 1 to 8 million per verification) until precompiles ship.',
+      'Unaudited prototype Solidity verifiers carry smart-contract bug risk and high gas costs (from under 1 million to about 8 million per verification, depending on the version) until precompiles ship.',
     ],
     livenessResidual: [
       'Bundler/relayer ECDSA transport (cannot forge validateUserOp).',

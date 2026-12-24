@@ -146,7 +146,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
           </li>
           <li>
             <strong className="text-foreground">B-T:</strong> adds a trusted time-stamp proving the
-            signature existed at a certain date and time.
+            signature existed by a certain date and time.
           </li>
           <li>
             <strong className="text-foreground">B-LT:</strong> adds the material needed to validate
@@ -253,8 +253,8 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             Where protection against quantum computers is required, TS 119 312 V2.2.1 says RSA, DSA,
             ECDSA and EdDSA are not used alone: use them in a hybrid with a post-quantum signature,
             or replace them with a post-quantum one. The June 2026 edition gave one example for RSA:
-            a signature that must stay valid beyond 2030. ML-DSA should be used in a hybrid; SLH-DSA
-            may be used alone.
+            a signature that must stay valid beyond 2030. Separately, and without that condition,
+            ML-DSA should be used in a hybrid, while SLH-DSA may be used alone.
           </p>
           <p className="text-sm text-muted-foreground">{HYBRID_RULE.requirement}</p>
           <div className="overflow-x-auto">

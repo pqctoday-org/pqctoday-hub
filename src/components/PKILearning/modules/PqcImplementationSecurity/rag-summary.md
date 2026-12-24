@@ -15,7 +15,7 @@ workshop_steps: 4
 - Compiler and binary verification: per-ISA disassembly checks banning `DIV`/`SDIV`/`UDIV` on secret paths, `dudect` statistical timing tests, and `Timecop`/`ctgrind` taint tracking
 - Fujisaki-Okamoto (FO) transform implicit rejection in FIPS 203 (`ML-KEM.Decaps_internal`, Algorithm 18): unconditional computation of `K̄ = J(z || c)`, full-length constant-time comparison of `c` vs. `c'`, branchless `cmov` selection without returning error codes, and immediate zeroization of `m'` and `r'` (FIPS 203 requires implicit rejection, a secret reject flag and destruction of intermediates; NIST SP 800-227 asks for constant-time code)
 - Hardware/embedded masking & fault-injection defenses: linear NTT masking vs. non-linear bottlenecks (A2B/B2A conversions, masked rejection sampling, and FIPS 202 Keccak/SHAKE Chi step), quadratic fresh-randomness demand at higher masking orders, operation shuffling against single-trace horizontal attacks, and fault countermeasures against voltage/clock glitches and laser faults: verify-after-sign does not protect SLH-DSA (RFC 9814), so sign twice with the same randomness and compare; ML-DSA also needs nonce checks and redundant computation; hedged signing is preferred over deterministic signing. Masked and shuffled implementations may still be attacked
-- Evaluation evidence and certification scoping: TVLA (`Welch's t-test`, `|t| > 4.5` threshold and key caveats — TVLA detects leakage rather than proving exploitability or ruling out higher-order/template attacks), FIPS 140-3 non-invasive attack mitigation (ISO/IEC 19790:2012, NIST SP 800-140F, FIPS 140-3 IG, post-Sept 2026 FIPS 140-2 Historical transition; no non-invasive test requirements are defined yet, so a certificate does not by itself show side-channel resistance), and EUCC CIR (EU) 2024/482 (`AVA_VAN.4` / `AVA_VAN.5` bound to exact TOE firmware and silicon revision)
+- Evaluation evidence and certification scoping: TVLA (`Welch's t-test`, `|t| > 4.5` threshold and key caveats — TVLA detects leakage rather than proving exploitability or ruling out higher-order/template attacks), FIPS 140-3 non-invasive attack mitigation (ISO/IEC 19790:2012, NIST SP 800-140F, FIPS 140-3 IG, post-Sept 2026 FIPS 140-2 Historical transition; no non-invasive test requirements are defined yet, so a certificate does not by itself show side-channel resistance), and EUCC CIR (EU) 2024/482 (level “high” covers `AVA_VAN.3` to `AVA_VAN.5`; the certificate is bound to exact TOE firmware and silicon revision)
 
 ## Workshop
 
@@ -28,6 +28,6 @@ workshop_steps: 4
 
 - FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), FIPS 202 (SHA-3 / SHAKE)
 - FIPS 140-3 (ISO/IEC 19790:2012, NIST SP 800-140F, FIPS 140-3 IG)
-- EUCC CIR (EU) 2024/482 (`AVA_VAN.4` / `AVA_VAN.5`)
+- EUCC CIR (EU) 2024/482 (level “high”: `AVA_VAN.3` to `AVA_VAN.5`)
 - NIST SP 800-227 (Recommendations for Key-Encapsulation Mechanisms)
 - NIST IR 8547 (Transition to Post-Quantum Cryptography Standards)

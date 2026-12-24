@@ -302,9 +302,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="space-y-3">
             {[
               {
-                tool: 'cert-manager ClusterIssuer',
+                tool: 'cert-manager Certificate',
                 problem:
-                  'Default key type is RSA-2048. Every cert issued from this root is quantum-vulnerable.',
+                  'The default private key is RSA-2048, so a certificate that doesn’t set another algorithm is quantum-vulnerable.',
                 fix: 'cert-manager 1.22 adds ML-DSA as an alpha feature for its SelfSigned and CA issuers (feature gate MLDSAPrivateKeys, off by default). Otherwise obtain ML-DSA certificates from an issuer that supports them, for example Vault PKI or EJBCA.',
               },
               {

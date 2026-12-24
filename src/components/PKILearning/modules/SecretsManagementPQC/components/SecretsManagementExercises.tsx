@@ -35,7 +35,7 @@ export const SecretsManagementExercises: React.FC<SecretsManagementExercisesProp
       id: 'hndl-risk-classification',
       title: '1. HNDL Risk Classification',
       description:
-        'Select all 8 secret types in your environment and classify them by PQC risk level. Use the "Select All Critical" shortcut, then review the prioritized action list. Identify which secrets have Immediate vs Delayed HNDL exposure and understand why dynamic secrets (TTL ≤ 8h) are the lowest-risk category regardless of algorithm.',
+        'Select the secret types in your environment and classify them by PQC risk level. The "Select All Critical" shortcut picks the critical ones. Then review the prioritized action list. Identify which secrets have Immediate vs Delayed HNDL exposure and understand why dynamic secrets (TTL ≤ 8h) are the lowest-risk category regardless of algorithm.',
       badge: 'Risk',
       badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
       observe:
@@ -83,7 +83,7 @@ export const SecretsManagementExercises: React.FC<SecretsManagementExercisesProp
       badge: 'Pipeline',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'Eliminating static CI/CD tokens with OIDC federation removes the long-lived secret HNDL surface altogether. For Kubernetes etcd secrets and Terraform state files that must persist at rest, protection depends on the external KMS provider’s key-wrapping mechanism and TLS transport, not on the orchestrator alone.',
+        'Eliminating static CI/CD tokens with OIDC federation removes those long-lived tokens from the HNDL surface. For Kubernetes etcd secrets and Terraform state files that must persist at rest, protection depends on the external KMS provider’s key-wrapping mechanism and TLS transport, not on the orchestrator alone.',
       config: { step: 4 },
     },
   ]

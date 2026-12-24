@@ -561,7 +561,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             {
               title: 'SPIFFE/SPIRE Workload Identity',
               content:
-                'SPIFFE (Secure Production Identity Framework for Everyone) issues X.509-SVIDs (SPIFFE Verifiable Identity Documents) to workloads as short-lived certificates. SPIRE (SPIFFE Runtime Environment) is the reference implementation. Migrating SVID signing from ECDSA to ML-DSA addresses the risk of certificates forged with a quantum computer.',
+                'SPIFFE (Secure Production Identity Framework for Everyone) is a set of standards that gives workloads short-lived certificates called X.509-SVIDs (SPIFFE Verifiable Identity Documents). SPIRE (SPIFFE Runtime Environment) is the reference implementation that issues them. ECDSA is its default; SPIRE 1.16.1 (December 2026) added ML-DSA keys. Migrating SVID signing from ECDSA to ML-DSA addresses the risk of certificates forged with a quantum computer.',
             },
             {
               title: 'CI/CD OIDC Token Federation',

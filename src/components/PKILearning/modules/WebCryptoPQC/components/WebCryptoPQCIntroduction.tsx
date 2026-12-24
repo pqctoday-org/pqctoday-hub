@@ -196,16 +196,16 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
         />
 
         <p className="type-small text-muted-foreground">
-          Node.js 24.7.0 also exposes <C>crypto.encapsulate()</C>, <C>crypto.decapsulate()</C>,{' '}
-          <C>getPublicKey()</C> and <C>SubtleCrypto.supports()</C>. The Node.js documentation marks
-          the Modern Algorithms part of its Web Cryptography API as under active development, so it
-          can still change. It also shows that <C>node:crypto</C> gained SLH-DSA in 24.8.0; its Web
-          Cryptography API does not list SLH-DSA. Chrome&rsquo;s list comes from the Chrome 155 beta
-          announcement, and Chrome 155 reached the Stable channel on 6 October 2026. Firefox 157
-          added ML-KEM to Web Crypto behind a preference that is on by default only in Nightly
-          builds; Mozilla&rsquo;s position on the Modern Algorithms draft as a whole is neutral.
-          Step 1 of the workshop asks your own browser which algorithms it offers, one name at a
-          time.
+          Node.js 24.7.0 needs OpenSSL 3.5 or later for these algorithms. It also exposes{' '}
+          <C>crypto.encapsulate()</C>, <C>crypto.decapsulate()</C>, <C>getPublicKey()</C> and{' '}
+          <C>SubtleCrypto.supports()</C>. The Node.js documentation marks the Modern Algorithms part
+          of its Web Cryptography API as under active development, so it can still change. It also
+          shows that <C>node:crypto</C> gained SLH-DSA in 24.8.0; its Web Cryptography API does not
+          list SLH-DSA. Chrome&rsquo;s list comes from the Chrome 155 beta announcement, and Chrome
+          155 reached the Stable channel on 6 October 2026. Firefox 157 added ML-KEM to Web Crypto
+          behind a preference that is on by default only in Nightly builds; Mozilla&rsquo;s position
+          on the Modern Algorithms draft as a whole is neutral. Step 1 of the workshop asks your own
+          browser which algorithms it offers, one name at a time.
         </p>
       </ReaderSection>
 

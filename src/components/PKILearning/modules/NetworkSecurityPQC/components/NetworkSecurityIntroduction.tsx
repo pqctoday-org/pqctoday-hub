@@ -425,6 +425,14 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                   bg: 'bg-warning/5 border-warning/20',
                 },
                 {
+                  component: 'Device Posture Assessment',
+                  priority: 'Medium',
+                  reason:
+                    'Device certificates and attestation reports show whether a device may connect. They depend on what the device’s own hardware and software can sign.',
+                  colorClass: 'text-primary',
+                  bg: 'bg-primary/5 border-primary/20',
+                },
+                {
                   component: 'Micro-Segmentation',
                   priority: 'Medium',
                   reason:

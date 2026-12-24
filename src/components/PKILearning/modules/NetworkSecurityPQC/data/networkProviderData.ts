@@ -175,7 +175,7 @@ export const VENDOR_MIGRATION_DATA: VendorMigrationStatus[] = [
     catalogName: 'Juniper SRX Series Firewalls',
     tlsInspectionPQC: 'not-stated',
     mlKemStatus: 'not-supported',
-    mlDsaStatus: 'beta',
+    mlDsaStatus: 'not-stated',
     certSizeLimit: 'Not stated by Juniper',
     hardwareOffload: false,
     fipsCompliant: true,
@@ -196,12 +196,11 @@ export const VENDOR_MIGRATION_DATA: VendorMigrationStatus[] = [
     mlDsaStatus: 'roadmap',
     hybridMode: true,
     certSizeLimit: 'Not stated by Check Point',
-    roadmapYear: 2026,
     hardwareOffload: true,
     fipsCompliant: true,
     upgradeRequired: true,
     upgradeDetails:
-      'R82 adds Quantum Safe Key Exchange (QSKE) for IKEv2 site-to-site VPNs. R82.10 adds X25519MLKEM768 in HTTPS Inspection and the final FIPS 203 form of ML-KEM. Remote access VPN PQC support is on the roadmap.',
+      'R82 adds Quantum Safe Key Exchange (QSKE) for IKEv2 site-to-site VPNs. R82.10 adds X25519MLKEM768 in HTTPS Inspection and the final FIPS 203 form of ML-KEM. Check Point says R82.20 adds post-quantum support on the remote access gateway; it gives no date for ML-DSA.',
     notes:
       'Supported quantum-safe key exchange for IKEv2 site-to-site VPNs using ML-KEM-512/768/1024. Default MKE proposal configures DH group 15 + ML-KEM-768.',
   },

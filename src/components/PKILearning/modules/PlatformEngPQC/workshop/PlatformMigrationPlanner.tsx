@@ -75,7 +75,7 @@ const MIGRATION_PHASES: MigrationPhase[] = [
       'Set ssl-ecdh-curve: X25519MLKEM768:X25519:P-256 in Helm values',
       'Enable X25519MLKEM768 on Vault API TLS listener',
       'Set the Istio pqc COMPLIANCE_POLICY (1.27+); Linkerd 2.19+ uses X25519MLKEM768 by default',
-      'Check the negotiated key-exchange group with curl --curves X25519MLKEM768',
+      'Check the negotiated key-exchange group with curl -v --curves X25519MLKEM768 https://<your-host>',
     ],
     rollbackNote:
       'A fallback to X25519 exists only because the Helm values above also list X25519 and P-256 after X25519MLKEM768, so the server can pick a group the client offers. That is a configuration choice and a policy trade-off, not an automatic property of the hybrid: the larger hybrid key share changes the ClientHello, so test with your own clients, proxies and load balancers before and after the change. This phase concerns key exchange (confidentiality); certificate signatures are a separate risk handled in later phases. Rollback: revert Helm values ssl-ecdh-curve to X25519:P-256, which returns every session to classical-only key exchange.',
@@ -126,7 +126,7 @@ const MIGRATION_PHASES: MigrationPhase[] = [
     phase: 5,
     title: 'Policy Enforcement & Cut-Over',
     description:
-      'Switch all Kyverno/OPA policies from Audit to Enforce mode. Remove ECDSA fallback certs from issuer chains. Terminate remaining classical TLS-only connections.',
+      'Switch all Kyverno/OPA policies from Audit to Deny. Remove ECDSA fallback certs from issuer chains. Terminate remaining classical TLS-only connections.',
     durationWeeks: 2,
     dependencies: ['phase-1', 'phase-2', 'phase-3', 'phase-4'],
     stageIds: ['source', 'build', 'sign', 'registry', 'deploy', 'runtime'],
@@ -230,7 +230,7 @@ const ROLLBACK_TREE: Record<string, RollbackNode> = {
   'wrong-algo': {
     id: 'wrong-algo',
     action:
-      'Policy is in Enforce mode with too strict algorithm check. Switch Kyverno policy to Audit mode temporarily: kubectl patch imagevalidatingpolicy require-pqc-image-signature --type=merge -p \'{"spec":{"validationActions":["Audit"]}}\'',
+      'The policy denies requests and its algorithm check is too strict. Switch the Kyverno policy to Audit temporarily: kubectl patch imagevalidatingpolicy require-pqc-image-signature --type=merge -p \'{"spec":{"validationActions":["Audit"]}}\'',
     severity: 'warning',
     question: '',
   },
