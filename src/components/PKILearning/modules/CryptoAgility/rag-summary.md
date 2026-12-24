@@ -18,7 +18,7 @@ The Crypto Agility module teaches how to design systems that can switch cryptogr
 - **CBOM (Cryptographic Bill of Materials)** — uses the CycloneDX standard to inventory all cryptographic algorithms, key sizes, usage locations, security levels, and compliance requirements across an organization
 - **CBOM generation tools**: IBM Quantum Safe Explorer, Keyfactor AgileSec (formerly InfoSec Global AgileSec), SandboxAQ AQtive Guard and Cryptosense Analyzer (Cryptosense SA, now part of SandboxAQ), manual audit and code scanning
 - **7-Phase Migration Framework**: (1) Assessment and Inventory, (2) Risk Prioritization, (3) Preparation and Tooling, (4) Testing and Validation, (5) Hybrid Migration, (6) Production Deployment, (7) Monitoring
-- **Industry case studies**: Chrome reports about a 4% slowdown in TLS handshake time on desktop from deploying post-quantum key agreement (Cloudflare, 2025); Google Chrome enabled hybrid PQC by default on desktop in Chrome 124, moved to X25519MLKEM768, built on the final ML-KEM standard, in Chrome 131; Apple iMessage adopted PQ3 protocol (P-256 ECDH + Kyber-1024 initial keys and a Kyber-768 rekeying ratchet — Kyber-1024 is ML-KEM-1024-level per FIPS 203) in iOS 17.4
+- **Industry case studies**: Chrome reported a 4% longer median TLS handshake on desktop, measured with Kyber before ML-KEM (May 2024); Google Chrome enabled hybrid PQC by default on desktop in Chrome 124, moved to X25519MLKEM768, built on the final ML-KEM standard, in Chrome 131; Apple iMessage adopted PQ3 protocol (P-256 ECDH + Kyber-1024 initial keys and a Kyber-768 rekeying ratchet — Kyber-1024 is ML-KEM-1024-level per FIPS 203) in iOS 17.4
 
 ## Workshop / Interactive Activities
 

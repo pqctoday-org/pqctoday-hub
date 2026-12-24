@@ -22,4 +22,4 @@ A security product certified under FIPS 140-3 can offer a hybrid key exchange as
 
 ## How Hybrid Cryptography is changing in practice
 
-Major tech companies, including Google and Cloudflare, have already deployed hybrid TLS key exchange (X25519MLKEM768, standardized as RFC 10024, replacing the earlier X25519Kyber768Draft00) across Chrome and web infrastructure at scale; Chrome reported about a 4% slower TLS handshake. On the certificate side, Composite ML-DSA is now published as RFC 10073, while Composite ML-KEM (`draft-ietf-lamps-pq-composite-kem-23`) is in the RFC Editor queue.
+Major tech companies, including Google and Cloudflare, have already deployed hybrid TLS key exchange (X25519MLKEM768, standardized as RFC 10024, replacing the earlier X25519Kyber768Draft00) across Chrome and web infrastructure at scale; with Kyber, the version before ML-KEM, Chrome reported a 4% longer median TLS handshake on desktop. On the certificate side, Composite ML-DSA is now published as RFC 10073, while Composite ML-KEM (`draft-ietf-lamps-pq-composite-kem-23`) is in the RFC Editor queue.

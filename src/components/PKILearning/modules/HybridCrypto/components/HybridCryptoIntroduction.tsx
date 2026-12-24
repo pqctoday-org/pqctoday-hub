@@ -404,9 +404,10 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               <div className="text-xs font-bold text-foreground mb-1">Performance</div>
               <p className="text-xs text-muted-foreground">
                 The dominant cost is the larger key_share payload, not computation. Chrome reported
-                about a 4% slowdown in TLS handshake time, larger on slow connections (as cited by
-                Cloudflare, October 2025). AWS measured a 0.05% throughput drop for KMS calls that
-                reuse connections, and 2.3% when every request opens a new handshake (April 2025).
+                a 4% longer median TLS handshake on desktop with Kyber, before ML-KEM, larger on
+                slow connections (as cited by Cloudflare, October 2025). AWS measured a 0.05%
+                throughput drop for KMS calls that reuse connections, and 2.3% when every request
+                opens a new handshake (April 2025).
               </p>
             </div>
           </div>

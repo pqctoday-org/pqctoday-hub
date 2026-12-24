@@ -439,8 +439,10 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                   <td className="py-2 px-2">EC</td>
                   <td className="py-2 px-2 font-mono text-primary">2030</td>
                   <td className="py-2 px-2">
-                    Coordinated Implementation Roadmap (v1.1, June 2025): high-risk systems by 2030,
-                    as many systems as practically feasible by 2035
+                    Coordinated Implementation Roadmap (v1.1, June 2025), recommended to Member
+                    States: first national roadmaps in place and planning and pilots for high- and
+                    medium-risk uses started by the end of 2026; high-risk uses moved by the end of
+                    2030; medium-risk uses, and low-risk ones as far as feasible, by the end of 2035
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
@@ -504,7 +506,9 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                     July 2026). It states requirements for CII owners: a migration plan to CSA by 31
                     March 2027, new CII systems able to support PQC or ready for it from 1 January
                     2028, and migration complete by 31 December 2031. The handbook also says it is
-                    informational and not mandatory or prescriptive.
+                    informational and not mandatory or prescriptive. On 14 October 2026 CSA repeated
+                    that CII systems should complete migration by 2031 and encouraged other
+                    organisations exposed to quantum risk to do so by 2035.
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">

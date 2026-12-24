@@ -284,7 +284,8 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               Deployed hybrid PQC key agreement (X25519Kyber768, later{' '}
               <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip>) across its
               network. The combined client key share is 1,216 B versus 32 B for X25519 alone. Chrome
-              reported about a 4% TLS handshake slowdown on desktop in its deployment testing.
+              reported a 4% longer median TLS handshake on desktop, measured with Kyber before the
+              move to ML-KEM.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
