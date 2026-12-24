@@ -630,7 +630,7 @@ export const ENVIRONMENT_SCENARIOS: Record<
   'multi-hop-proxy': {
     label: 'Multi-Hop Proxy Chain',
     description:
-      'Traffic traverses NGFW → Secure Web Gateway → DLP proxy. Each hop performs TLS decrypt/re-encrypt, which this model counts as three times the PQC handshake cost.',
+      'Traffic traverses NGFW → Secure Web Gateway → DLP proxy. Each hop performs TLS decrypt/re-encrypt. Three such hops make four TLS legs; this model uses a lower factor of three for the PQC handshake cost.',
     overheadMultiplier: 3.0,
   },
 }
@@ -789,7 +789,7 @@ export const INTEROP_MATRIX: Record<string, Record<string, InteropEntry>> = {
     'aws-pqc': {
       client: 'chrome-hybrid',
       server: 'aws-pqc',
-      status: 'compatible',
+      status: 'untested',
       note: 'AWS KMS hybrid TLS is documented for configured SDK clients; a browser-to-KMS pairing is not established by that documentation. Use a supported SDK and verify its CloudTrail keyExchange field.',
     },
   },
@@ -821,7 +821,7 @@ export const INTEROP_MATRIX: Record<string, Record<string, InteropEntry>> = {
     'aws-pqc': {
       client: 'firefox-hybrid',
       server: 'aws-pqc',
-      status: 'compatible',
+      status: 'untested',
       note: 'AWS KMS hybrid TLS is documented for configured SDK clients; a browser-to-KMS pairing is not established by that documentation. Use a supported SDK and verify its CloudTrail keyExchange field.',
     },
   },

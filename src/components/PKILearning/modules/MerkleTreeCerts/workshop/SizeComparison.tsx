@@ -136,7 +136,7 @@ export const SizeComparison: React.FC = () => {
               <h4 className="type-block-title">{cfg.title}</h4>
               <div className="flex items-center gap-3">
                 <span className="text-sm font-mono text-foreground">
-                  {formatBatchSize(cfg.batch)} certs
+                  up to {formatBatchSize(cfg.batch)} certs
                 </span>
                 <span
                   className={`type-small px-2 py-0.5 rounded border ${
@@ -405,9 +405,9 @@ export const SizeComparison: React.FC = () => {
             <strong className="text-foreground">Key insight:</strong> An MTC inclusion proof grows{' '}
             <em>logarithmically</em> with subtree size &mdash; doubling the subtree adds only 32 B
             &mdash; and does not depend on the signature algorithm. That is why the two columns
-            differ: {formatBytes(standaloneProof)} for a standalone proof over{' '}
+            differ: {formatBytes(standaloneProof)} for a standalone proof over up to{' '}
             {formatBatchSize(standaloneBatch)} certs, {formatBytes(landmarkProof)} for a landmark
-            proof over {formatBatchSize(landmarkBatch)}. The proof replaces the certificate
+            proof over up to {formatBatchSize(landmarkBatch)}. The proof replaces the certificate
             signatures, not the server&apos;s own: every handshake still carries the server&apos;s
             public key and a CertificateVerify signature. For the post-quantum algorithms that makes
             standalone MTC about {pqStandalone.min}–{pqStandalone.max}% smaller and landmark MTC

@@ -74,11 +74,12 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
           (highest-priority migration), 2035 (complete). <strong>NIST SP 800-131A</strong> (Rev. 3
           is a draft) covers other algorithm and key-length transitions. Keep regulatory scopes
           distinct when setting retirement dates: <strong>CNSA 2.0 FAQ v2.2</strong> binds U.S.
-          National Security Systems (acquisitions 1 Jan 2027, phase-out 31 Dec 2030, mandated 31 Dec
-          2031); <strong>EO 14412 &amp; OMB M-26-15</strong> bind U.S. federal civilian
-          HVAs/high-impact systems (key establishment 2030, signatures 2031); the memo’s 2030 and
-          2031 phases also cover systems with highly sensitive data and systems an agency finds
-          particularly vulnerable, and the order directs a proposed FAR contractor rule;{' '}
+          National Security Systems (acquisitions 1 Jan 2027, equipment that cannot support CNSA 2.0
+          phased out by 31 Dec 2030 unless an exception is granted, CNSA 2.0 mandated 31 Dec 2031);{' '}
+          <strong>EO 14412 &amp; OMB M-26-15</strong> bind U.S. federal civilian HVAs/high-impact
+          systems (key establishment 2030, signatures 2031); the memo’s 2030 and 2031 phases also
+          cover systems with highly sensitive data and systems an agency finds particularly
+          vulnerable, and the order directs a proposed FAR contractor rule;{' '}
           <strong>EU PQC Roadmap v1.1</strong> coordinates Member State timelines alongside{' '}
           <strong>DORA/NIS2</strong> cyber risk-management duties.
         </p>

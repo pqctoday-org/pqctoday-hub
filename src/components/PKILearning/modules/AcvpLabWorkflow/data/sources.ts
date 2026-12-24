@@ -60,10 +60,10 @@ export const SOURCES = {
     id: 'cmvpMM',
     short: 'CMVP Management Manual',
     title: 'FIPS 140-3 CMVP Management Manual',
-    // The v2.7 document itself.
+    // The v2.8 document itself.
     url: 'https://csrc.nist.gov/csrc/media/Projects/cryptographic-module-validation-program/documents/fips%20140-3/FIPS-140-3-CMVP%20Management%20Manual.pdf',
     libraryRefId: 'CMVP-MGMT-MANUAL',
-    revision: 'v2.7, 2026-04-09',
+    revision: 'v2.8, 2026-11-20',
   },
   cmvpIG: {
     id: 'cmvpIG',

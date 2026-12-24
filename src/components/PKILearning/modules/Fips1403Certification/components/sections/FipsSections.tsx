@@ -984,7 +984,7 @@ export const FipsLifecycle = () => (
       ))}
     </ol>
 
-    <SubHeading>The MIP states (Manual v2.7 names)</SubHeading>
+    <SubHeading>The MIP states (names since Manual v2.7)</SubHeading>
     <p>
       v2.7 renamed the states. The <Cite std={MIP_LIST}>MIP list</Cite> shows each module’s current
       state and the date it entered it <AsOf />:

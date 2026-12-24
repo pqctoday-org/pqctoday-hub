@@ -515,10 +515,11 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     name: 'NGINX Plus',
     category: 'reverse-proxy',
     pqcStatus: 'production',
-    pqcVersion: 'R33+',
+    pqcVersion: 'With OpenSSL 3.5+ (initial support in R33)',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'FIPS 140-3 (OpenSSL)',
-    notes: 'Commercial NGINX; initial PQC support added in NGINX Plus R33 via the OQS provider.',
+    notes:
+      'Commercial NGINX. R33 added initial PQC support through the OQS provider, which is experimental. For production, use R36 or later on an operating system with OpenSSL 3.5+.',
   },
   {
     id: 'nginx-oss',

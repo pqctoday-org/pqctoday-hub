@@ -77,7 +77,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Which gateway products you pick are in production, planned or without a roadmap for PQC key exchange, with a gap list and a migration order for the selected products.',
       limits:
-        'The status, version and FIPS fields are the module recorded vendor claims, not checked against the product or a certificate. The migration order sorts strictly by category (CDN, load balancer, WAF, reverse proxy, API gateway, SASE), with production-ready products first, and the readiness score weights planned products at 0.3.',
+        'The status, version and FIPS fields are the module recorded vendor claims, not checked against the product or a certificate. The migration order sorts strictly by category (CDN, load balancer, WAF, reverse proxy, API gateway, SASE), with production-ready products first, and the readiness score weights planned products at 0.3. Every product listed is now recorded as production, so any selection scores 100%; read the notes for the conditions.',
       withYourTools:
         'For each gateway you run, read the vendor release notes for the PQC version in the table, and look up the vendor FIPS validated module in the NIST CMVP search before you rely on the FIPS field.',
     },
