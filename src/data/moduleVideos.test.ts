@@ -36,7 +36,7 @@ describe('moduleVideos registry', () => {
         false
       )
       seenVideoIds.add(entry.youtubeId)
-      expect(entry.title.trim().length, `${moduleId} title`).toBeGreaterThan(5)
+      expect(entry.title.trim().length, `${moduleId} title`).toBeGreaterThanOrEqual(3) // "PKI" is a lesson name
 
       if (entry.durationSeconds !== undefined) {
         expect(Number.isInteger(entry.durationSeconds), `${moduleId} duration integer`).toBe(true)
