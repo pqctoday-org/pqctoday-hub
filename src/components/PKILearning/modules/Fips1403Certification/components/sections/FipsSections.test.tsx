@@ -220,7 +220,9 @@ describe('FIPS attack-evidence section', () => {
   it('states the gap: no test metrics for non-invasive security', () => {
     wrap(<FipsAttackEvidence />)
     expect(
-      screen.getByText(/The standard has an area for it; the program has no test metrics for it\./)
+      screen.getByText(
+        /The standard covers non-invasive attacks, but the program has no test metrics for them yet\./
+      )
     ).toBeInTheDocument()
     expect(screen.getByText(/No additional requirements at this time/)).toBeInTheDocument()
     expect(

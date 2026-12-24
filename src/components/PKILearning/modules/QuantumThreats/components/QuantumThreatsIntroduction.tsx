@@ -179,7 +179,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <th className="text-left p-2 text-muted-foreground">Algorithm</th>
                 <th className="text-center p-2 text-muted-foreground">Classical Security</th>
                 <th className="text-center p-2 text-muted-foreground">
-                  Idealised quantum query bound
+                  Idealized quantum query bound
                 </th>
                 <th className="text-center p-2 text-muted-foreground">Reading</th>
               </tr>
@@ -231,21 +231,21 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
         <div className="mt-4 p-3 space-y-2">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Three separate questions.</strong> The table gives
-            the idealised query count: about 2<sup>64</sup> sequential evaluations of the AES
+            the idealized query count: about 2<sup>64</sup> sequential evaluations of the AES
             circuit for a 128-bit key. That is not a cost estimate, and it does not by itself make
             AES-128 unacceptable.
           </p>
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Gates, depth and hardware.</strong> Each query is a
             whole AES evaluation, and the full quadratic speedup needs those steps to run in series
-            (Zalka). NIST&apos;s 2016 call for proposals estimates 2<sup>170</sup>/MAXDEPTH quantum
-            gates for AES-128 key recovery when circuit depth is limited to MAXDEPTH, and Grassl et
-            al. estimate about 2<sup>81</sup> overall circuit depth and 2,953 qubits. NIST&apos;s
-            PQC FAQ concludes that Grover&apos;s algorithm is quite likely to give little or no
-            advantage against AES, that AES-128 will remain secure for decades to come, and that
-            applications can keep using 128-, 192- or 256-bit AES keys; NIST IR 8547 states that
-            NIST-approved symmetric primitives with at least 128 bits of classical security are
-            believed to meet at least Category 1.
+            (Zalka). NIST&apos;s 2022 call for signature proposals estimates 2<sup>157</sup>
+            /MAXDEPTH quantum gates for AES-128 key recovery when circuit depth is limited to
+            MAXDEPTH, and Grassl et al. estimate about 2<sup>81</sup> overall circuit depth and
+            2,953 qubits. NIST&apos;s PQC FAQ concludes that Grover&apos;s algorithm is quite likely
+            to give little or no advantage against AES, that AES-128 will remain secure for decades
+            to come, and that applications can keep using 128-, 192- or 256-bit AES keys; NIST IR
+            8547 states that NIST-approved symmetric primitives with at least 128 bits of classical
+            security are believed to meet at least Category 1.
           </p>
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Policy.</strong> Authorities differ. NIST uses
@@ -300,7 +300,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               {
                 org: 'ANSSI France',
                 timeline:
-                  'Recommends hybrid now; its recommendations are not a regulatory obligation today, but hybridisation is mandatory in the regulated perimeter; product qualification is due to require it from 2027',
+                  'Recommends hybrid now; its recommendations are not a regulatory obligation today, but hybrid is mandatory in the regulated perimeter; ANSSI aims to require post-quantum cryptography for product qualification from 2027',
                 color: 'secondary',
               },
             ].map((entry) => (

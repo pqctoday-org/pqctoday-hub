@@ -21,13 +21,13 @@ const PARTS: WorkshopPart[] = [
       limits:
         'The inventory and the observation records are fictional, and nothing is scanned or changed. An absent reading means the sample record says the copy is gone, not that a real system has been retired.',
       withYourTools:
-        'For one endpoint that should accept only hybrid key exchange, run openssl s_client -connect host:443 -groups X25519MLKEM768 </dev/null (OpenSSL 3.5 or later) and confirm it connects. Then run it with -tls1_3 -groups X25519:secp256r1:secp384r1, and again with -tls1_2 (the hybrid groups need TLS 1.3), and confirm the server refuses both. Add any other classical group your server supports, check that each failure is a refusal and not a network error, and log the results with the date. This checks key exchange only, not the certificate’s signature key.',
+        'For one endpoint that should accept only hybrid key exchange, run openssl s_client -connect host:443 -groups X25519MLKEM768 </dev/null (OpenSSL 3.5 or later) and confirm the output names X25519MLKEM768 as the negotiated group. Connecting is not enough, because a TLS 1.2 server also connects, without any hybrid. Then run it with -tls1_3 -groups X25519:secp256r1:secp384r1, and again with -tls1_2 (the hybrid groups need TLS 1.3), and confirm the server refuses both. Add any other classical group your server supports, check that each failure is a refusal and not a network error, and log the results with the date. This checks key exchange only, not the certificate’s signature key.',
     },
   },
   {
     id: 'coverage-planner',
     title: 'Step 2: Verification Coverage Planner',
-    description: 'Decide which systems to verify and what proof per tier.',
+    description: 'Decide which systems to verify and what proof each tier needs.',
     icon: ClipboardCheck,
     frame: {
       shows:
@@ -59,7 +59,7 @@ export const VerificationClosureModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     title="Decommissioning & Program Closure"
-    description="Retire classical cryptography on a defensible schedule, prove the migration happened from observed behaviour, and hand the program to business-as-usual."
+    description="Retire classical cryptography on a defensible schedule, prove the migration happened from observed behavior, and hand the program to business-as-usual."
     learn={(api) => <VerificationClosureIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => <VerificationClosureExercises onNavigateToWorkshop={api.goToWorkshop} />}
     workshopParts={PARTS}

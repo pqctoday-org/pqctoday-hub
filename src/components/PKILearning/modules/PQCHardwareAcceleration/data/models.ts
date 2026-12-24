@@ -183,7 +183,7 @@ export const MODELS: AccelModel[] = [
       whatsDifferent:
         'The studied i.MX95 combines Cortex-A55 CPUs with an eIQ Neutron NPU for neural-network graphs. Low-precision tensor arithmetic does not by itself imply rounding every integer operation; exact wider values may be represented by several limbs if the backend supports the required operations.',
       catch:
-        'Exact recomposition, carries, modular reduction and Keccak bit operations still need supported kernels and a sensible CPU/NPU partition. Our i.MX95 desk assessment did not prototype a PQC NPU kernel or measure a speed-up; it is not a proof of hardware impossibility. Our NPU use in this lesson is behaviour monitoring.',
+        'Exact recomposition, carries, modular reduction and Keccak bit operations still need supported kernels and a sensible CPU/NPU partition. Our i.MX95 desk assessment did not prototype a PQC NPU kernel or measure a speed-up; it is not a proof of hardware impossibility. Our NPU use in this lesson is behavior monitoring.',
     },
     fit: { mldsa: 'none', slhdsa: 'none', singleOp: 'none', batch: 'none' },
     fitContext:

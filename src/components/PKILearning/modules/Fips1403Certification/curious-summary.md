@@ -4,7 +4,7 @@ A closer look at FIPS 140-3, the US and Canadian standard for cryptographic modu
 
 ### Why FIPS 140-3 Certification matters now
 
-Passing algorithm tests is only the first step toward FIPS 140-3; the module certificate is a separate result. Adding post-quantum algorithms changes the module, so it needs a new validation route.
+Passing algorithm tests is only the first step toward FIPS 140-3; the module certificate is a separate result. Adding post-quantum algorithms changes the module, so the change must go back through the validation program.
 
 ### What to remember from FIPS 140-3 Certification
 

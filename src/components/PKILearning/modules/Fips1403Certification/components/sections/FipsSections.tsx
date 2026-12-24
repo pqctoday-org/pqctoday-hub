@@ -744,13 +744,13 @@ export const FipsAttackEvidence = () => (
       A FIPS 140-3 certificate tells you the module met the requirements the CMVP can test.
       Resistance to side-channel and fault attacks is, today, mostly not among them. The nearest
       tested feature is physical security: at Level 3 the module needs environmental failure
-      protection or must pass environmental failure testing, and at Level 4 it needs the protection
-      (IG 7.4.A).
+      protection or must pass environmental failure testing, and at Level 4 it must have the
+      protection (IG 7.4.A).
     </p>
 
     <p>
       <strong className="text-foreground">
-        The standard has an area for it; the program has no test metrics for it.
+        The standard covers non-invasive attacks, but the program has no test metrics for them yet.
       </strong>{' '}
       <Cite std={FIPS_140_3}>FIPS 140-3</Cite> names non-invasive security as the major change from
       FIPS 140-2: “Major changes in FIPS 140-3 are limited to the introduction of non-invasive
@@ -856,9 +856,12 @@ export const FipsAttackEvidence = () => (
     <p>
       <strong className="text-foreground">One more reason to ask again.</strong> After a platform
       change, ENISA’s assurance-continuity guidance (
-      <Cite std={CC_CONTINUITY_SCENARIOS}>change scenarios</Cite>) rates a migration that causes
-      “measurable changes to timing or resource behaviour” as “Always major at AVA_VAN.4 and 5, due
-      to side-channel attacks”; at lower assurance levels it “may be minor if no impact is shown”.
+      <Cite std={CC_CONTINUITY_SCENARIOS}>change scenarios</Cite>) looks at where the platform sits.
+      Inside the evaluated product, as an HSM’s own hardware normally is, a change in timing or
+      resource behaviour is “Always major from AVA_VAN.2 upward”. Outside it, a migration that
+      causes “measurable changes to timing or resource behaviour” is “Always major at AVA_VAN.4 and
+      5, due to side-channel attacks”; at lower assurance levels it “may be minor if no impact is
+      shown”.
     </p>
 
     <SubHeading>Related in the Hub</SubHeading>

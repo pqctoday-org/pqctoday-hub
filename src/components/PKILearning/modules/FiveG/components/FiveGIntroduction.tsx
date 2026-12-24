@@ -116,10 +116,9 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           <Key size={20} /> SUCI Protection Schemes
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
-          3GPP defines multiple protection schemes for SUCI concealment. Each scheme uses a
-          different asymmetric algorithm for key agreement, but all follow the same ECIES pattern:
-          generate an ephemeral key, derive a shared secret, encrypt the MSIN, and compute a MAC
-          tag.
+          3GPP defines multiple protection schemes for SUCI concealment. Profiles A and B use
+          different elliptic curves but follow the same ECIES pattern: generate an ephemeral key,
+          derive a shared secret, encrypt the MSIN, and compute a MAC tag.
         </p>
         <p className="text-xs text-muted-foreground mb-3">
           Two points sit outside that pattern. First, the null-scheme (protection scheme identifier

@@ -101,7 +101,7 @@ const PE_DEFAULT: Record<string, string[]> = {
   init_network_key: [
     'The home network created a long-term keypair inside its HSM.',
     'HSM mode uses a protected private-key handle. Its separate software comparison uses sample key files; this is not a demonstration that all private bytes stay inside an HSM.',
-    'This pubkey will later let every SIM on the network encrypt its identity to you — and only you can decrypt.',
+    'This pubkey will later let every SIM on the network encrypt its identity so that only you, the home network, can read it.',
   ],
   provision_usim: [
     'The SIM card was loaded with the home network public key at the factory.',
@@ -160,7 +160,7 @@ const PE_DEFAULT: Record<string, string[]> = {
 const PE_PROFILE_C_OVERRIDES: Record<string, string[]> = {
   init_network_key: [
     'The PQC research example uses ML-KEM-768; hybrid mode additionally uses X25519. It is not a standardized 3GPP Profile C.',
-    'The large ML-KEM public key is 1184 B — orders of magnitude bigger than Profile A/B pubkeys.',
+    'The large ML-KEM public key is 1184 B — about 36 times the size of the Profile A and B public keys.',
     'HSM mode uses protected key handles; its separate software comparison retains sample private-key material in browser files and memory.',
   ],
   compute_shared_secret: [

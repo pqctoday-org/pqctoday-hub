@@ -48,7 +48,7 @@ const RESOURCES = [
     total: FPGA_DEVICE.dsp.toLocaleString(),
     plain:
       'A hard-wired multiply-and-add block (about 27 × 18 bits). Much faster and smaller than a multiplier built from LUTs — ideal for NTT butterflies and neural networks, useless for Keccak, which never multiplies.',
-    ours: 'One ML-DSA signer: 27. The whole SLH-DSA engine: 11. The behaviour monitor (a neural network): 50.',
+    ours: 'One ML-DSA signer: 27. The whole SLH-DSA engine: 11. The behavior monitor (a neural network): 50.',
   },
   {
     name: 'Block RAM (BRAM)',

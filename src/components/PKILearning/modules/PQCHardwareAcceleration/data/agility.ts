@@ -20,7 +20,7 @@ export const PRIMITIVES: Primitive[] = [
     id: 'keccak',
     label: 'Keccak (SHA-3 / SHAKE)',
     accelerators:
-      'Armv8.2 SHA-3 instructions (M4-class cores); SIMD running several states side by side; FPGA/ASIC Keccak cores',
+      'Arm SHA-3 instructions (M4-class cores); SIMD running several states side by side; FPGA/ASIC Keccak cores',
   },
   {
     id: 'ntt',

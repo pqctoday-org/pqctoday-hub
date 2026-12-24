@@ -36,7 +36,7 @@ USIM.write('EF_SUCI_Calc_Info', {
       id: 'retrieve_key',
       title: '3. Retrieve Home Network Public Key',
       description:
-        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 B); Profile B uses P-256 (secp256r1, 65 B uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — 15-digit numeric identity, MSIN is 5–9 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; the full identifier is encrypted, producing more ciphertext bytes than an IMSI).',
+        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 B); Profile B uses P-256 (secp256r1, 65 B uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — a numeric identity of up to 15 digits; the MSIN is at most 10 digits, or 5 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; only the username part is encrypted, and the realm stays readable for routing).',
       code: `const suciInfo = USIM.readFile('EF_SUCI_Calc_Info');\nconst hnPubKey = suciInfo.HN_PubKey; // X25519 (32 bytes) or P-256 (65 bytes)`,
       output: `[USIM] Reading EF_SUCI_Calc_Info...\n[USIM] Profile A: X25519 (Curve25519) | Profile B: P-256 (secp256r1)\n[USIM] HN Public Key: ready for ECDH key agreement`,
     },
@@ -159,7 +159,7 @@ const macTagFull = hsm_hmac(
       id: 'assemble_suci',
       title: '10. Assemble SUCI',
       description:
-        'Combine parameters into the final SUCI. Profile A uses scheme ID 1: the ephemeral public key is transmitted as a raw 32 B X25519 value (Montgomery curve — no compression concept applies). Profile B uses scheme ID 2: the P-256 ephemeral key is transmitted in COMPRESSED form (33 B: 02/03 prefix + 32 B x-coordinate) per TS 33.501 Annex C.4 — not the 65 B uncompressed form used internally for ECDH.',
+        'Combine parameters into the final SUCI. Profile A uses scheme ID 1: the ephemeral public key is transmitted as a raw 32 B X25519 value (Montgomery curve — no compression concept applies). Profile B uses scheme ID 2: the P-256 ephemeral key is transmitted in COMPRESSED form (33 B: 02/03 prefix + 32 B x-coordinate) per TS 33.501 Annex C.3.4.2 — not the 65 B uncompressed form used internally for ECDH.',
       code: `// Profile A: raw 32-byte X25519 public key (no compression or prefix byte)
 const suciA = {
   scheme: 1,
@@ -252,7 +252,7 @@ USIM.write('EF_SUCI_Calc_Info', {
       id: 'retrieve_key',
       title: '3. Retrieve Home Network Public Key',
       description:
-        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 B); Profile B uses P-256 (secp256r1, 65 B uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — 15-digit numeric identity, MSIN is 5–9 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; the full identifier is encrypted, producing more ciphertext bytes than an IMSI).',
+        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 B); Profile B uses P-256 (secp256r1, 65 B uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — a numeric identity of up to 15 digits; the MSIN is at most 10 digits, or 5 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; only the username part is encrypted, and the realm stays readable for routing).',
       code: `const suciInfo = USIM.readFile('EF_SUCI_Calc_Info');\nconst hnPubKey = suciInfo.HN_PubKey; // P-256 (65 bytes, uncompressed)`,
       output: `[USIM] Reading EF_SUCI_Calc_Info...\n[USIM] Profile B: P-256 (secp256r1, 65 B uncompressed point)\n[USIM] HN Public Key: ready for ECDH key agreement`,
     },
@@ -371,7 +371,7 @@ const macTagFull = hsm_hmac(
       id: 'assemble_suci',
       title: '10. Assemble SUCI',
       description:
-        'Combine parameters into the final Profile B SUCI. The P-256 ephemeral key has two representations: the 65 B UNCOMPRESSED form (04 || x || y) used internally for ECDH, and the 33 B COMPRESSED form (02/03 || x) used in the over-the-air SUCI encoding per TS 33.501 Annex C.4. Compression saves 32 B on the radio interface; the SIDF reconstructs y from x using the P-256 curve equation y²=x³-3x+b (mod p). This is application-layer math — the HSM has no C_CompressECPoint; the application derives prefix from y-parity and transmits x-only.',
+        'Combine parameters into the final Profile B SUCI. The P-256 ephemeral key has two representations: the 65 B UNCOMPRESSED form (04 || x || y) used internally for ECDH, and the 33 B COMPRESSED form (02/03 || x) used in the over-the-air SUCI encoding per TS 33.501 Annex C.3.4.2. Compression saves 32 B on the radio interface; the SIDF reconstructs y from x using the P-256 curve equation y²=x³-3x+b (mod p). This is application-layer math — the HSM has no C_CompressECPoint; the application derives prefix from y-parity and transmits x-only.',
       code: `// P-256 EC point encoding — two forms, different purposes:
 //
 // UNCOMPRESSED (65 bytes) — used for ECDH key agreement inside the HSM:
@@ -737,7 +737,7 @@ const supi = mcc + mnc + bcdDecode(msinBcd)`,
       id: 'verify_ausf',
       title: '8. Check Response at AUSF',
       description:
-        'Compare that same received RES* with pending XRES* after current UE and serving-check receipts. Only an accepted local comparison consumes the pending challenge. A replay or changed response cannot reuse an earlier check.',
+        'Compare that same received RES* with pending XRES* after the UE and serving-network checks for this attempt have passed. Only an accepted local comparison consumes the pending challenge. A replay or changed response cannot reuse an earlier check.',
       code: "// Executed local browser sample activity\nawait sample.execute('verify_ausf');",
       output: '',
     },

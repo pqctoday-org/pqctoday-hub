@@ -55,7 +55,7 @@ export const SshExercises: React.FC<SshExercisesProps> = ({
       badge: 'PQC',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'The public key grows from 32 B to 1,216 B (1,184 + 32 = 1,216: ML-KEM-768 public key followed by X25519 public key). The total handshake is approximately 3,296 B — a 3.3x increase. The combined key material is 64 B (the 32 B ML-KEM secret followed by the 32 B X25519 secret) before being hashed into the final session key.',
+        'The public key grows from 32 B to 1,216 B (1,184 + 32 = 1,216: ML-KEM-768 public key followed by X25519 public key). The total handshake is approximately 3,296 B, 3.3 times as large as the classical one. The combined key material is 64 B (the 32 B ML-KEM secret followed by the 32 B X25519 secret) before being hashed into the final session key.',
       config: { step: 0, sshKex: 'mlkem768x25519-sha256' },
     },
     {

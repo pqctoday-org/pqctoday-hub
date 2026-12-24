@@ -99,8 +99,8 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             The IETF draft <strong>draft-ietf-ipsecme-ikev2-mlkem</strong> defines how to integrate
             ML-KEM (<InlineTooltip term="FIPS 203">FIPS 203</InlineTooltip>) into IKEv2 using the{' '}
             <strong>multiple key exchanges</strong> framework (RFC 9370). This enables hybrid key
-            exchange while limiting the changes to the exchanged messages and the IKEv2 state
-            machine (RFC 9370). In strongSwan (6.0.0 and later), the proposal keywords are{' '}
+            exchange with only limited changes to IKEv2 messages and its state machine (RFC 9370).
+            In strongSwan (6.0.0 and later), the proposal keywords are{' '}
             <code className="text-xs bg-muted px-1 rounded">mlkem512</code>,{' '}
             <code className="text-xs bg-muted px-1 rounded">mlkem768</code> and{' '}
             <code className="text-xs bg-muted px-1 rounded">mlkem1024</code>; a{' '}
@@ -236,20 +236,20 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
           <p className="text-xs text-muted-foreground">
             The draft also requires a fresh ML-KEM key pair and fresh encapsulation randomness for
             every exchange. The responder must check the initiator&apos;s encapsulation key (FIPS
-            203 §7.2) before encapsulating, and should reject a bad key with INVALID_SYNTAX to limit
-            resource-exhaustion attacks. The draft further warns that an on-path attacker with a
-            quantum computer could steer peers onto a classical-only group unless local policy
-            forbids one. None of this makes the draft a dead end. It sits in the RFC Editor queue,
-            and several firewall vendors already ship hybrid ML-KEM IKEv2.
+            203 §7.2) before encapsulating. It must reject a bad key, and should answer with
+            INVALID_SYNTAX, to limit resource-exhaustion attacks. The draft further warns that an
+            on-path attacker with a quantum computer could steer peers onto a classical-only group
+            unless local policy forbids one. None of this makes the draft a dead end. It sits in the
+            RFC Editor queue, and several firewall vendors already ship hybrid ML-KEM IKEv2.
           </p>
           <p className="text-xs text-muted-foreground">
             Pure ML-KEM at the higher sizes over plain UDP is still not settled. Two working group
             drafts deal with large post-quantum IKEv2 payloads.{' '}
             <code className="text-xs bg-muted px-1 rounded">
-              draft-ietf-ipsecme-ikev2-reliable-transport-09
+              draft-ietf-ipsecme-ikev2-reliable-transport-10
             </code>{' '}
-            (1 December 2026, would update RFC 9329) runs IKE over TCP while ESP stays on UDP or IP,
-            so a large ML-KEM key can go in IKE_SA_INIT without UDP fragmentation.{' '}
+            (23 December 2026, would update RFC 9329) runs IKE over TCP while ESP stays on UDP or
+            IP, so a large ML-KEM key can go in IKE_SA_INIT without UDP fragmentation.{' '}
             <code className="text-xs bg-muted px-1 rounded">draft-ietf-ipsecme-big-payload-00</code>{' '}
             (18 October 2026) lifts the 64 KiB limit on one IKEv2 payload. That matters for Classic
             McEliece public keys, which are larger than that. ML-KEM does not need it, and the
@@ -484,14 +484,14 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             <h3 className="type-block-title mb-1">Dates for National Security Systems</h3>
             <p className="text-xs text-muted-foreground">
               For National Security Systems, NSA&apos;s CNSA 2.0 FAQ (October 2026) sets these
-              milestones: 1 January 2027 for new acquisitions (new deployments compliant unless
-              noted in profiles); 31 December 2030 to phase out equipment and services unable to
-              support CNSA 2.0 unless granted an exception; 31 December 2031 for mandated use unless
-              otherwise noted. On IKEv2, the FAQ explains that NSA approved the IETF solution
-              performing a smaller key exchange first, then a larger encrypted one. NSA&apos;s
-              December 2026 advisory names IPsec in inventories, lists deprecated options such as
-              IKE groups 22-24 for removal in its step on TLS services, and says to configure
-              upgraded products to use only the approved profile.
+              milestones: 1 January 2027 for new acquisitions (new deployments are expected to
+              comply unless a profile says otherwise); 31 December 2030 to phase out equipment and
+              services unable to support CNSA 2.0 unless granted an exception; 31 December 2031 for
+              mandated use unless otherwise noted. On IKEv2, the FAQ explains that NSA approved the
+              IETF method, which does a smaller key exchange first and then a larger, encrypted one.
+              NSA&apos;s December 2026 advisory names IPsec in inventories, lists deprecated options
+              such as IKE groups 22-24 for removal from TLS servers, and says to configure upgraded
+              products to use only the approved profile.
             </p>
           </div>
         </div>
@@ -594,8 +594,9 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                 <tr>
                   <td className="p-2">Cisco Secure Firewall</td>
                   <td className="p-2">
-                    Hybrid IKEv2 multiple key exchanges (RFC 9370) on ASA; Cisco&apos;s April 2026
-                    roadmap targets ML-KEM for ASA 9.25 and FTD 10.5 in late 2026
+                    Multiple IKEv2 key exchanges (RFC 9370) on ASA, with classical groups only so
+                    far; Cisco&apos;s April 2026 roadmap targets ML-KEM for ASA 9.25 and FTD 10.5 in
+                    late 2026
                   </td>
                   <td className="p-2">ASA 9.19</td>
                 </tr>
@@ -736,8 +737,8 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
           <p>
             Post-quantum key exchange significantly increases handshake sizes across all protocols.
             ML-KEM-768 adds approximately <strong>1,184 B</strong> for the encapsulation key and{' '}
-            <strong>1,088 B</strong> for the ciphertext. For protocols like WireGuard that use UDP,
-            this can cause IP fragmentation issues.
+            <strong>1,088 B</strong> for the ciphertext. Over UDP, larger messages can cause IP
+            fragmentation.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">

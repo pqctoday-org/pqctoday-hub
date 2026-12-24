@@ -19,7 +19,7 @@ export const RESEARCH_GUIDE_DATA: RoleGuideData = {
       severity: 'critical',
       timeframe: 'Already at risk (HNDL)',
       exampleScenario:
-        'A pharmaceutical company\u2019s phase-3 clinical trial data is encrypted with RSA-2048 and must stay confidential for 25 years. An adversary recording it today can decrypt it once a CRQC exists. In the Global Risk Institute\u2019s Quantum Threat Timeline Report 2025, a clear majority of the 26 experts surveyed put a CRQC within 15 years at least as likely as not \u2014 inside that confidentiality window.',
+        'A pharmaceutical company\u2019s phase-3 clinical trial data is encrypted under keys protected with RSA-2048 and must stay confidential for 25 years. An adversary recording it today can decrypt it once a CRQC exists. In the Global Risk Institute\u2019s Quantum Threat Timeline Report 2025, a clear majority of the 26 experts surveyed put a CRQC within 15 years at least as likely as not \u2014 inside that confidentiality window.',
     },
     {
       id: 'academic-publishing',

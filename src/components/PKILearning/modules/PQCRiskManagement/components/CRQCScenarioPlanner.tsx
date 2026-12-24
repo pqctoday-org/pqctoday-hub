@@ -148,7 +148,7 @@ const COMPLIANCE_DEADLINES: ComplianceDeadline[] = [
           year: EO_14412.keyEstablishment,
           advisory: false,
           scope:
-            'Federal agencies, excluding National Security Systems; the order does not apply this date to contractors or other organisations.',
+            'Federal agencies, excluding National Security Systems; the order does not apply this date to contractors or other organizations.',
           source: EO_SOURCE,
         },
       ]),

@@ -39,8 +39,8 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             which combines ML-KEM with X25519. OpenSSH 10.0 (2025-04-09) made{' '}
             <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> the default
             key agreement method. OpenSSH 10.1 (2025-10-06) added client warnings for
-            non-post-quantum key exchange. By OpenSSH 10.6 (2026-10-06), the server logged those
-            warnings too and enabled the hybrid{' '}
+            non-post-quantum key exchange. By OpenSSH 10.6 (2026-10-06), the server could log such
+            connections too and enabled the hybrid{' '}
             <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code> signature
             algorithm.
           </p>
@@ -260,7 +260,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
                   ],
                   [
                     'User sign-in',
-                    'Users must authenticate; public key is recommended and must use ML-DSA-87; passwords allowed; keyboard-interactive, hostbased, and none are not.',
+                    'Users must authenticate; public-key sign-in is recommended, with ML-DSA-87 keys; passwords allowed; keyboard-interactive, hostbased, and none are not.',
                   ],
                   [
                     'Session cipher',
@@ -272,7 +272,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
                   ],
                   [
                     'Key reuse',
-                    'Ephemeral key exchange values must not be reused; each private key is used once and zeroized quickly.',
+                    'Ephemeral key exchange values must not be reused; each ephemeral private key is used once and zeroized quickly.',
                   ],
                   [
                     'Rekey',
@@ -724,8 +724,8 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Start with the server log. It shows real connections, while the other methods show
-            settings or a single test.
+            Start with the server log. It records every classical connection, while the settings
+            checks and probes below show one configuration or one test.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
@@ -874,13 +874,12 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             <div>
               <div className="text-xs font-bold text-foreground mb-1">SSH Host &amp; User Auth</div>
               <p className="text-xs text-muted-foreground">
-                OpenSSH 10.0 made hybrid post-quantum mlkem768x25519-sha256 key agreement the
-                default while ed25519 keys remained supported and hybrid post-quantum signatures
-                were not enabled until 10.6, so key exchange and signatures migrate separately. In
-                SSH, the server sends its host public key and signs the exchange hash inside the key
-                exchange reply. User public key authentication also validates a public key and
-                verifies a signature under RFC 4252, so larger keys and signatures increase message
-                sizes. The individual Internet-Draft{' '}
+                OpenSSH 10.0 made the hybrid mlkem768x25519-sha256 key agreement the default, but it
+                did not change the keys. Hybrid post-quantum signatures arrived only in 10.6, so key
+                exchange and signatures migrate separately. In SSH, the server sends its host public
+                key and signs the exchange hash inside the key exchange reply. User public key
+                authentication also validates a public key and verifies a signature under RFC 4252,
+                so larger keys and signatures increase message sizes. The individual Internet-Draft{' '}
                 <code className="text-xs bg-muted px-1 rounded">draft-sfluhrer-ssh-mldsa-08</code>{' '}
                 (28 August 2026) defines{' '}
                 <code className="text-xs bg-muted px-1 rounded">ssh-mldsa-44</code> (1312-byte key,

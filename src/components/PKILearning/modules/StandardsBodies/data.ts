@@ -121,7 +121,7 @@ export const ORGANIZATIONS: OrgEntry[] = [
     mission:
       'International standards body developing globally adopted information security standards through voting by national member bodies. SC 27 Working Group 2 (WG 2) handles cryptography and security mechanisms, producing ISO/IEC standards referenced by regulators worldwide.',
     decisionMaking: `5-stage process: Working Draft (WD) → Committee Draft (CD) → Draft International Standard (DIS) → Final DIS (FDIS) → International Standard (IS). The national member bodies (SC 27 has ${SC27_MEMBERS.participating} participating and ${SC27_MEMBERS.observing} observing members: ${SC27_MEMBERS.source}, read ${SC27_MEMBERS.readOn}) ballot the drafts. Full IS typically takes 3–5 years. PQC standards are developed in parallel with NIST and cross-reference FIPS.`,
-    // Corrected 2026-07-31, verified against ISO's own catalogue pages. Two
+    // Corrected 2026-07-31, verified against ISO's own catalog pages. Two
     // entries here named standards that do not exist as described:
     //   - "ISO/IEC 18033-2/AMD1 (PQC addendum)" — Amendment 1:2017 is
     //     "FACE", a classical asymmetric cipher. The PQC content (FrodoKEM,
@@ -227,14 +227,14 @@ export const ORGANIZATIONS: OrgEntry[] = [
     region: 'France',
     founded: '2009',
     mission:
-      'French national cybersecurity agency. Its PQC transition papers recommend hybrid (classical + PQC) mechanisms for suitable use cases and describe a phased transition. The recommendations are not in themselves a regulatory obligation, but ANSSI’s FAQ says hybridisation is mandatory inside the French regulated perimeter (classified and Restricted Distribution data, vital information systems, and ANSSI-certified or qualified products). ANSSI distinguishes hash-based signatures (no systematic hybridisation recommended) from lattice-based mechanisms (hybridisation recommended in relevant contexts).',
+      'French national cybersecurity agency. Its PQC transition papers recommend hybrid (classical + PQC) mechanisms for suitable use cases and describe a phased transition. The recommendations are not in themselves a regulatory obligation, but ANSSI’s FAQ says hybridization is mandatory inside the French regulated perimeter (classified and Restricted Distribution data, vital information systems, and ANSSI-certified or qualified products). ANSSI distinguishes hash-based signatures (no systematic hybridization recommended) from lattice-based mechanisms (hybridization recommended in relevant contexts).',
     decisionMaking:
-      'Government agency (under the Prime Minister). Issues position papers and technical notes through expert review. Its 2022 position paper proposed three phases: Phase 1 treats PQC as optional defence-in-depth; Phase 2 would require hybridisation for products claiming PQ security assurance; Phase 3 envisioned optional standalone PQC. The paper expressly says hybrid PQC was not mandatory at publication, and these phase dates are a non-binding roadmap rather than current legal deadlines. ANSSI’s FAQ (updated October 2025) says its recommendations are not a regulatory obligation today, except that hybridisation is mandatory inside the French regulated perimeter, and that it aims to require PQC for entry into product qualification from 2027. Check the applicable law, procurement rule, evaluation conditions and current ANSSI guidance for any specific obligation. ANSSI’s FAQ says it does not recommend systematic hybridisation for hash-based signatures (SLH-DSA, XMSS, LMS), while noting their limited range of application.',
+      'Government agency (under the Prime Minister). Issues position papers and technical notes through expert review. Its 2022 position paper proposed three phases: Phase 1 treats PQC as optional defence-in-depth; Phase 2 would require hybridization for products claiming PQ security assurance; Phase 3 envisioned optional standalone PQC. The paper expressly says hybrid PQC was not mandatory at publication, and these phase dates are a non-binding roadmap rather than current legal deadlines. ANSSI’s FAQ (updated October 2025) says its recommendations are not a regulatory obligation today, except that hybridization is mandatory inside the French regulated perimeter, and that it aims to require PQC for entry into product qualification from 2027. Check the applicable law, procurement rule, evaluation conditions and current ANSSI guidance for any specific obligation. ANSSI’s FAQ says it does not recommend systematic hybridization for hash-based signatures (SLH-DSA, XMSS, LMS), while noting their limited range of application.',
     keyPqcOutputs: [
       'ANSSI PQC Position Paper (2022)',
       'ANSSI PQC Follow-up Paper (2023)',
       'Hybrid PQC position: strongly recommends combining classical and PQC mechanisms; mandatory inside the French regulated perimeter, not a general legal obligation outside it',
-      'Hash-based signatures (SLH-DSA, XMSS, LMS): systematic hybridisation not recommended',
+      'Hash-based signatures (SLH-DSA, XMSS, LMS): systematic hybridization not recommended',
     ],
     libraryRefs: ['ANSSI PQC Position Paper', 'ANSSI PQC Follow-up Paper'],
     websiteUrl:
@@ -440,7 +440,7 @@ export const CLASSIFY_CARDS: ClassifyCard[] = [
     id: 'anssi',
     name: 'ANSSI',
     acronym: "Agence nationale de la sécurité des systèmes d'information (France)",
-    hint: 'It recommends a phased, hybrid transition; its FAQ says hybridisation is mandatory inside the French regulated perimeter. Hash-based signatures (SLH-DSA, XMSS, LMS) are an exception to systematic hybridisation.',
+    hint: 'It recommends a phased, hybrid transition; its FAQ says hybridization is mandatory inside the French regulated perimeter. Hash-based signatures (SLH-DSA, XMSS, LMS) are an exception to systematic hybridization.',
     correctType: 'regulatory-agency',
     correctScope: 'regional',
     correctAuthority: 'governmental',
@@ -539,7 +539,7 @@ export const CHAIN_SCENARIOS: ChainScenario[] = [
         label: 'CMVP Validation',
         body: 'NIST/CSE',
         description:
-          'The CMVP (Cryptographic Module Validation Program) validates a defined module, such as an HSM, against FIPS 140-3. An NVLAP-accredited lab tests the module; CMVP issues the certificate. Correct ML-KEM behaviour is shown by a CAVP algorithm certificate for FIPS 203, which the module certificate then lists among its approved algorithms. Validation time varies by module and queue.',
+          'The CMVP (Cryptographic Module Validation Program) validates a defined module, such as an HSM, against FIPS 140-3. An NVLAP-accredited lab tests the module; CMVP issues the certificate. Correct ML-KEM behavior is shown by a CAVP algorithm certificate for FIPS 203, which the module certificate then lists among its approved algorithms. Validation time varies by module and queue.',
       },
       {
         id: 'cnsa-2',
@@ -603,7 +603,7 @@ export const CHAIN_SCENARIOS: ChainScenario[] = [
         label: 'Common Criteria Evaluation',
         body: 'CCRA / BSI / ANSSI',
         description:
-          'Common Criteria (CC) splits the work across three roles. Evaluation: a facility that is independent of the developer assesses a specific product against the CC, using the Common Evaluation Methodology, and reports its findings to a certification body. Certification: the certification body runs the national scheme and issues the certificate together with a public certification report; BSI (Germany) and ANSSI (France) are listed on the Common Criteria Portal as certificate-authorising members of the Common Criteria Recognition Arrangement (CCRA). Recognition: CCRA participants plan to recognise certificates authorised by other authorising participants, but the arrangement covers only certificates that claim a collaborative Protection Profile or Evaluation Assurance Levels 1 to 2 with ALC_FLR (Art. 2), and it has no binding effect in national, international or European law (Art. 18). A certificate confirms that a specific product completed evaluation; it is not an endorsement, warranty or guarantee of the product (Art. 18). What was evaluated is set by the product’s Security Target or Protection Profile, so a certificate does not by itself show that the product implements a post-quantum standard such as ISO/IEC 14888-4.',
+          'Common Criteria (CC) splits the work across three roles. Evaluation: a facility that is independent of the developer assesses a specific product against the CC, using the Common Evaluation Methodology, and reports its findings to a certification body. Certification: the certification body runs the national scheme and issues the certificate together with a public certification report; BSI (Germany) and ANSSI (France) are listed on the Common Criteria Portal as certificate-authorizing members of the Common Criteria Recognition Arrangement (CCRA). Recognition: CCRA participants plan to recognize certificates authorized by other authorizing participants, but the arrangement covers only certificates that claim a collaborative Protection Profile or Evaluation Assurance Levels 1 to 2 with ALC_FLR (Art. 2), and it has no binding effect in national, international or European law (Art. 18). A certificate confirms that a specific product completed evaluation; it is not an endorsement, warranty or guarantee of the product (Art. 18). What was evaluated is set by the product’s Security Target or Protection Profile, so a certificate does not by itself show that the product implements a post-quantum standard such as ISO/IEC 14888-4.',
       },
       {
         id: 'eu-procurement',
@@ -673,7 +673,7 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
     },
     'certification-body': {
       orgs: ['—'],
-      note: 'National certification bodies issue certificates; the CCRA recognises qualifying certificates',
+      note: 'National certification bodies issue certificates; the CCRA recognizes qualifying certificates',
     },
     'compliance-framework': {
       orgs: ['—'],
@@ -745,7 +745,7 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
     },
     'certification-body': {
       orgs: ['NCSC (CAPS, the assisted-products service for High Grade products used by HMG)'],
-      note: 'CAPS is a different scheme from Commercial Product Assurance (CPA), which assessed commodity products and is now closed. Common Criteria recognition is a third thing: the NCSC stopped producing Common Criteria certificates on 1 October 2019 but, as a certificate-consuming participant of the CCRA, still recognises CCRA-compliant certificates.',
+      note: 'CAPS is a different scheme from Commercial Product Assurance (CPA), which assessed commodity products and is now closed. Common Criteria recognition is a third thing: the NCSC stopped producing Common Criteria certificates on 1 October 2019 but, as a certificate-consuming participant of the CCRA, still recognizes CCRA-compliant certificates.',
     },
     'compliance-framework': {
       orgs: ['UK Gov PQC Roadmap (2025)', 'NCSC Cyber Essentials'],
@@ -761,7 +761,7 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
   'asia-pacific': {
     'standards-body': {
       orgs: ['KpqC research group (Korea)', 'CRYPTREC (Japan, evaluation project)', 'ICCS (China)'],
-      note: 'Korea and China run their own national algorithm tracks; China’s next-generation algorithm programme (NGCC) is run by ICCS, the Institute of Commercial Cryptography Standards',
+      note: 'Korea and China run their own national algorithm tracks; China’s next-generation algorithm program (NGCC) is run by ICCS, the Institute of Commercial Cryptography Standards',
     },
     'certification-body': {
       orgs: ['JISEC (IPA, Japan)', 'MAS (Singapore — oversight)'],

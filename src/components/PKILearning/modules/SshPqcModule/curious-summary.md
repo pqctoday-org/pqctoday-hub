@@ -4,7 +4,7 @@ SSH is upgrading key exchange and authentication to resist future quantum comput
 
 ### Why SSH PQC matters now
 
-Larger post-quantum keys and signatures expand handshake messages. In this workshop's message model, a classical `curve25519-sha256` handshake totals 984 B, while hybrid `mlkem768x25519-sha256` totals 3,296 B. Because SSH runs over TCP, larger shares pass without protocol-level fragmentation. However, the NSA CNSA 2.0 SSH profile draft (3 December 2026) requires `mlkem1024-sha384` alone and `ssh-mldsa-87`, neither of which OpenSSH 10.6p2 implements.
+Larger post-quantum keys and signatures expand handshake messages. In this workshop's message model, a classical `curve25519-sha256` handshake totals 984 B, while hybrid `mlkem768x25519-sha256` totals 3,296 B. Because SSH runs over TCP, SSH needs no fragmentation of its own for the larger messages. However, the NSA CNSA 2.0 SSH profile draft (3 December 2026) requires `mlkem1024-sha384` alone and `ssh-mldsa-87`, neither of which OpenSSH 10.6p2 implements.
 
 ### What to remember from SSH PQC
 

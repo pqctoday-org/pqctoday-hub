@@ -152,7 +152,7 @@ export const ARM_WORK: ArmWork[] = [
   },
   {
     area: 'SLH-DSA',
-    what: 'Use the Armv8.2 SHA-3 instructions for SHAKE (M4-class cores)',
+    what: 'Use the Arm SHA-3 instructions for SHAKE (M4-class cores)',
     model: 'isa',
     mechanism: 'Rust keccak crate “asm” feature — tested as an A/B build, not yet in the engine',
     measured:

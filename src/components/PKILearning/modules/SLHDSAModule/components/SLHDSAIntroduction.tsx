@@ -619,8 +619,10 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           SLH-DSA offers two signing modes:
         </p>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          <strong>Deterministic:</strong> signing the same message with the same key, context and
-          settings produces the same signature.
+          <strong>Use one mode per key:</strong> FIPS 205 (§9.1) says a key should be used only for
+          hedged signing or only for deterministic signing. The demo compares both on one key to
+          teach the difference. <strong>Deterministic:</strong> signing the same message with the
+          same key, context and settings produces the same signature.
         </p>
         <p className="text-sm text-muted-foreground leading-relaxed">
           <strong>Hedged:</strong> signing adds fresh randomness, so repeating the operation

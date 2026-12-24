@@ -631,7 +631,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     durationSeconds: 470,
     chapters: [
       { startSeconds: 0, title: 'Why migration finishes only when classical crypto is gone' },
-      { startSeconds: 85, title: 'Step 1 · Decommission Checklist and observed behaviour' },
+      { startSeconds: 85, title: 'Step 1 · Decommission Checklist and observed behavior' },
       { startSeconds: 163, title: 'Step 2 · Verification coverage at estate scale' },
       { startSeconds: 229, title: 'Reading real certificates: ACVP vs CMVP vs Common Criteria' },
       { startSeconds: 322, title: 'Step 3 · Closure, residual risk and capability handover' },

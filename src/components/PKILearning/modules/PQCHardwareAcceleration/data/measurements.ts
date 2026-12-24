@@ -441,7 +441,7 @@ export const FPGA_REPROGRAM = {
       label: 'One image, loaded at boot',
       plain:
         'The whole fabric is programmed once when the board starts. To change the accelerator you rebuild the image and reboot.',
-      ours: 'How our KV260 image ships: one flat bitstream (two ML-DSA signers + the behaviour monitor), loaded by a boot service through Linux’s FPGA Manager and a device-tree overlay.',
+      ours: 'How our KV260 image ships: one flat bitstream (two ML-DSA signers + the behavior monitor), loaded by a boot service through Linux’s FPGA Manager and a device-tree overlay.',
       status: 'tested' as const,
     },
     {
@@ -449,7 +449,7 @@ export const FPGA_REPROGRAM = {
       label: 'Whole images swapped at runtime (“profiles”)',
       plain:
         'Keep several complete images on the board and swap the whole fabric on command — like changing the entire production line between shifts.',
-      ours: 'Tested live on the KV260, both directions (2026-09-25): the command “pqc-fpga-profile set mldsa” or “… set hashsig” stops the crypto services, removes the overlay, checks the new image’s SHA-256, loads it, re-runs the board and monitor checks and restarts the services, logging an evidence record. mldsa: ML-DSA-65 970–981 sign/s on the fabric; hashsig: SLH-DSA-SHAKE-128s 68.9 ms. Cost: every accelerator — including the behaviour monitor — goes away during the switch, and services restart.',
+      ours: 'Tested live on the KV260, both directions (2026-09-25): the command “pqc-fpga-profile set mldsa” or “… set hashsig” stops the crypto services, removes the overlay, checks the new image’s SHA-256, loads it, re-runs the board and monitor checks and restarts the services, logging an evidence record. mldsa: ML-DSA-65 970–981 sign/s on the fabric; hashsig: SLH-DSA-SHAKE-128s 68.9 ms. Cost: every accelerator — including the behavior monitor — goes away during the switch, and services restart.',
       status: 'tested' as const,
     },
     {
@@ -457,7 +457,7 @@ export const FPGA_REPROGRAM = {
       label: 'Partial reconfiguration (AMD DFX)',
       plain:
         'Keep the base of the line running and swap just one station — the rest of the factory never stops.',
-      ours: 'Documented for the K26 but not used: our profiles are full bitstreams. It would let the behaviour monitor keep running while the crypto slot changes, at the price of a harder design: each slot has a fixed size and position, every module must fit it and meet timing inside it, and the shell’s interface is frozen.',
+      ours: 'Documented for the K26 but not used: our profiles are full bitstreams. It would let the behavior monitor keep running while the crypto slot changes, at the price of a harder design: each slot has a fixed size and position, every module must fit it and meet timing inside it, and the shell’s interface is frozen.',
       status: 'not tested' as const,
     },
   ],

@@ -872,7 +872,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             <p className="text-xs text-foreground/85 leading-relaxed">
               So the KV260 carries two profiles and loads one at a time: <strong>mldsa</strong> (two
               whole-signature ML-DSA-65 signers) or <strong>hashsig</strong> (a 4-lane Keccak engine
-              for SLH-DSA-SHAKE), both with the same behaviour monitor. One command switches them
+              for SLH-DSA-SHAKE), both with the same behavior monitor. One command switches them
               live — the crypto services stop, the image is checked and loaded, the services
               restart. Whatever the loaded profile does not cover runs on the ARM cores.
             </p>
@@ -1311,10 +1311,10 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             <Ours label="Our own evaluation (desk analysis, not measured)">
               Our i.MX95 desk study did not select or prototype PQC NPU offload. It identifies
               kernel mapping and data movement as questions to test, not a measured slowdown or
-              proof that no NPU implementation is possible. Our NPU use here is behaviour
-              monitoring. In the Models workshop, recompose the exact 23-bit example and compare a
-              missing software operator, a measured inefficient FPGA partition and loss from a
-              single-byte encoding.
+              proof that no NPU implementation is possible. Our NPU use here is behavior monitoring.
+              In the Models workshop, recompose the exact 23-bit example and compare a missing
+              software operator, a measured inefficient FPGA partition and loss from a single-byte
+              encoding.
             </Ours>
             <Cited sources={['imx95', 'tensorFhe']}>
               {CITED_FACTS.imx95Npu} {CITED_FACTS.tensorFhe}

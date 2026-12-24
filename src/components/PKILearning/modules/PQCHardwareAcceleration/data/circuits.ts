@@ -82,7 +82,7 @@ export const CIRCUIT_SIZES: CircuitSize[] = [
     group: 'whole operation',
   },
   {
-    circuit: 'Behaviour monitor (neural network)',
+    circuit: 'Behavior monitor (neural network)',
     what: 'Watches the appliance’s crypto activity; present in both profiles',
     luts: 5167,
     memory: '7 × 36 Kb + 20 × 18 Kb',

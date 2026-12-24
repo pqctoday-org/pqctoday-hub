@@ -279,7 +279,7 @@ const Step2GovVsNonGov: React.FC = () => (
                 { body: 'BSI', role: 'Germany: TR-02102 series', region: '🇩🇪' },
                 {
                   body: 'ANSSI',
-                  role: 'France: phased PQC guidance; hybridisation mandatory inside the regulated perimeter',
+                  role: 'France: phased PQC guidance; hybridization mandatory inside the regulated perimeter',
                   region: '🇫🇷',
                 },
                 {
@@ -497,7 +497,7 @@ const Step3GlobalRegional: React.FC = () => (
             region: 'Germany & France',
             bodies: [
               'BSI — TR-02102 series (technical guidelines: recommendations on cryptographic mechanisms)',
-              'ANSSI — PQC position papers and FAQ; hybridisation is mandatory inside the French regulated perimeter (classified and Restricted Distribution data, vital information systems, ANSSI-certified or qualified products) and recommended elsewhere',
+              'ANSSI — PQC position papers and FAQ; hybridization is mandatory inside the French regulated perimeter (classified and Restricted Distribution data, vital information systems, ANSSI-certified or qualified products) and recommended elsewhere',
             ],
           },
           {
@@ -515,7 +515,7 @@ const Step3GlobalRegional: React.FC = () => (
               'NIS / NSR (Korea) — KpqC competition, HAETAE/AIMer/SMAUG-T/NTRU+',
               'Digital Agency, MIC and METI (Japan) — CRYPTREC cipher list, PQC guidance',
               'OSCCA (China) — SM2/SM3/SM4 mandate',
-              'ICCS (China) — NGCC programme calling for next-generation algorithms',
+              'ICCS (China) — NGCC program, which has run a call for next-generation algorithms',
               'MAS (Singapore) — Technology Risk Management (TRM) guidelines',
             ],
           },

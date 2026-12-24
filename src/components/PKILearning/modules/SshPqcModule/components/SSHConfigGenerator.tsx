@@ -92,7 +92,7 @@ MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com`
       header +
       `# Requires OpenSSH 10.6+ on this server
 # Create the hybrid host key once, before you use this file:
-#   sudo ssh-keygen -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key
+#   sudo ssh-keygen -t mldsa44-ed25519 -N '' -f /etc/ssh/ssh_host_mldsa44_ed25519_key
 
 # Host keys: ML-DSA-44 + Ed25519, plus Ed25519 for clients older than 10.6
 HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key

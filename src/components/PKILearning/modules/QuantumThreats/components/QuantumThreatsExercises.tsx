@@ -74,7 +74,7 @@ export const QuantumThreatsExercises: React.FC<QuantumThreatsExercisesProps> = (
     {
       id: 'hndl-healthcare',
       title: '4. HNDL Risk: Healthcare Records',
-      description: `Calculate the HNDL migration deadline for medical records that must remain confidential for 50 years, assuming a 5-year migration time. With the one published expert forecast putting a CRQC in ${crqc.low}–${crqc.high}, when should migration have started?`,
+      description: `Calculate the HNDL migration deadline for medical records that must remain confidential for 50 years, assuming a 5-year migration time. With this site’s planning range of ${crqc.low}–${crqc.high} for a CRQC, when should migration have started?`,
       badge: 'HNDL',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe: `With 50-year data sensitivity, a 5-year migration time, and a CRQC planning scenario set to ${crqc.planningYear} (the midpoint of this site's ${crqc.low}–${crqc.high} planning range), the modeled migration deadline is ${crqc.planningYear - 50 - 5}. This scenario highlights records intercepted today from sessions that rely on vulnerable classical key establishment; it is not an arrival forecast and does not mean every healthcare record is exposed.`,

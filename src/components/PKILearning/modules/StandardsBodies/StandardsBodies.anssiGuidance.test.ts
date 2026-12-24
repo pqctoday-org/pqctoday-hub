@@ -12,7 +12,7 @@ describe('Standards Bodies: ANSSI PQC policy scope', () => {
     expect(
       franceScenario.standardOptions.find((option) => option.id === 'hybrid-pqc')?.label
     ).toContain('recommended in ANSSI guidance')
-    expect(franceScenario.detailedExplanation).toContain('not a law that binds every organisation')
+    expect(franceScenario.detailedExplanation).toContain('not a law that binds every organization')
     expect(franceScenario.detailedExplanation).toContain('Phase 2')
     expect(franceScenario.detailedExplanation).toContain('current ANSSI guidance')
     expect(franceScenario.detailedExplanation).toContain(
@@ -26,7 +26,7 @@ describe('Standards Bodies: ANSSI PQC policy scope', () => {
     expect(anssi.keyPqcOutputs.join(' ')).toContain(
       'mandatory inside the French regulated perimeter'
     )
-    expect(ragSummary).toContain('hybridisation is mandatory inside the French regulated perimeter')
+    expect(ragSummary).toContain('hybridization is mandatory inside the French regulated perimeter')
     expect(ragSummary).not.toContain('not a blanket legal mandate')
   })
 })

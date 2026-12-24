@@ -146,7 +146,7 @@ export interface RegionalScheme {
   region: Region
   scheme: string
   role: string
-  /** what a certificate from this scheme is recognised for */
+  /** what a certificate from this scheme is recognized for */
   recognition: string
   additions: { kind: AdditionKind; text: string }[]
   /** the published post-quantum position, or null when none was found */
@@ -270,7 +270,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
     additions: [
       {
         kind: 'method',
-        text: 'CSPN — a first-level, fixed-time national certification, mutually recognised with Germany’s BSZ.',
+        text: 'CSPN — a first-level, fixed-time national certification, mutually recognized with Germany’s BSZ.',
       },
       {
         kind: 'procurement',
@@ -278,7 +278,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
       },
       { kind: 'crypto', text: 'ANSSI’s cryptographic mechanisms guide (PG-083 v3).' },
     ],
-    pqc: 'Hybridisation is required in the cryptographic evaluation behind a security visa; ANSSI aims to introduce PQC obligations for product qualification from 2027; in early October 2025 it issued its first two certifications for products with post-quantum cryptography (Thales, Samsung).',
+    pqc: 'Hybridization is required in the cryptographic evaluation behind a security visa; ANSSI aims to introduce PQC obligations for product qualification from 2027; in early October 2025 it issued its first two certifications for products with post-quantum cryptography (Thales, Samsung).',
     sources: [
       { label: 'ANSSI PQC FAQ', libraryId: 'ANSSI-PQC-FAQ-2025' },
       { label: 'ANSSI PG-083 v3', libraryId: 'ANSSI-PG-083-v3-2026' },
@@ -298,9 +298,9 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
       },
       {
         kind: 'procurement',
-        text: 'The CPSTIC catalogue of products approved for systems under Spain’s National Security Framework (ENS).',
+        text: 'The CPSTIC catalog of products approved for systems under Spain’s National Security Framework (ENS).',
       },
-      { kind: 'crypto', text: 'Authorised mechanisms in CCN-STIC 221.' },
+      { kind: 'crypto', text: 'Authorized mechanisms in CCN-STIC 221.' },
     ],
     pqc: 'CCN-STIC 221 includes ML-KEM, FrodoKEM, ML-DSA and hybrid modes; CCN-TEC 009 sets a phased transition in which hybrids stay until about 2030 or later.',
     sources: [
@@ -349,7 +349,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
         text: 'Evaluation labs are licensed only after a trial evaluation.',
       },
     ],
-    pqc: 'NSM urges all organisations to address the quantum threat by 2030.',
+    pqc: 'NSM urges all organizations to address the quantum threat by 2030.',
     sources: [
       {
         label: 'NSM — quantum migration',
@@ -364,7 +364,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
     region: 'Europe',
     scheme: 'NCSC',
     role: 'CCRA consuming since 2019',
-    recognition: 'Recognises CCRA certificates; no longer issues them.',
+    recognition: 'Recognizes CCRA certificates; no longer issues them.',
     additions: [
       {
         kind: 'method',
@@ -461,7 +461,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
     region: 'Asia-Pacific',
     scheme: 'Singapore Common Criteria Scheme (CSA)',
     role: 'CCRA authorizing',
-    recognition: 'CCRA-recognised evaluations; other cases case by case.',
+    recognition: 'CCRA-recognized evaluations; other cases case by case.',
     additions: [
       {
         kind: 'protection-profiles',
@@ -512,7 +512,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
     region: 'Asia-Pacific',
     scheme: 'NCSC (GCSB)',
     role: 'CCRA consuming',
-    recognition: 'Recognises CCRA certificates; agencies are directed to AISEP.',
+    recognition: 'Recognizes CCRA certificates; agencies are directed to AISEP.',
     additions: [],
     pqc: 'NZISM v3.9: no post-quantum cryptographic systems are yet approved for use; agencies should prepare.',
     sources: [{ label: 'NZISM v3.9', libraryId: 'NZISM-V3-9' }],
@@ -553,7 +553,7 @@ export const OUTSIDE_CCRA: readonly OutsideCcra[] = [
     sources: [
       { label: 'Cryptography Law', libraryId: 'China-Cryptography-Law-2019-NPC' },
       {
-        label: 'GB/T 18336 (national standards catalogue)',
+        label: 'GB/T 18336 (national standards catalog)',
         url: 'https://std.samr.gov.cn/',
       },
     ],
@@ -574,7 +574,7 @@ export const OUTSIDE_CCRA: readonly OutsideCcra[] = [
     standard: 'ST RK ISO/IEC 15408 (national adoption)',
     body: 'Accredited conformity-assessment bodies',
     additions:
-      'Under Order No. 152/NK (22 April 2020), software entered in the register of trusted software and electronic-industry products needs a certificate of conformity to ST RK ISO/IEC 15408-3 at trust level 4 or higher, or a test act issued by the authorised body.',
+      'Under Order No. 152/NK (22 April 2020), software entered in the register of trusted software and electronic-industry products needs a certificate of conformity to ST RK ISO/IEC 15408-3 at trust level 4 or higher, or a test act issued by the authorized body.',
     pqc: null,
     sources: [
       {

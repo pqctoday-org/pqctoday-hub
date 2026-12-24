@@ -23,7 +23,7 @@ import {
   type RsaResourceEstimate,
 } from '../data/rsa2048ResourceEstimates'
 
-/** Colour plus a marker shape per family, so the legend reads without colour. */
+/** Color plus a marker shape per family, so the legend reads without color. */
 const FAMILY_LOOK: Record<
   HardwareFamily,
   { color: string; shape: 'circle' | 'square' | 'triangle' | 'diamond' | 'cross' }

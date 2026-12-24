@@ -296,7 +296,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
         <div className="glass-panel p-3 border-l-4 border-primary/50">
           <p className="text-sm text-muted-foreground">
             <span className="font-medium text-foreground">
-              CRQC modelled to arrive {scenarioCrqcYear}
+              CRQC modeled to arrive {scenarioCrqcYear}
             </span>{' '}
             — use this year only as a planning assumption. It does not set likelihood or impact.
             Check whether captured data uses quantum-vulnerable public-key key establishment and

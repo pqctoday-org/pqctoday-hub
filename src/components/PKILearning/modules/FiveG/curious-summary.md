@@ -6,7 +6,7 @@ Some procedures in earlier mobile generations could expose permanent subscriber 
 
 ## Why 5G Security matters now
 
-The scoped "harvest now, decrypt later" risk here is recorded SUCIs: an adversary could save one and later use a cryptographically relevant quantum computer to recover the concealed subscriber identifier from the public-key exchange. That would not decrypt all cellular traffic or automatically reveal a person's identity or movements; linking a recovered identifier to a person requires other information. ATIS recommends that 3GPP specify quantum-resistant key encapsulation for SUPI protection, with optional hybrid support. That is a recommendation, not a 3GPP deployment requirement.
+The scoped "harvest now, decrypt later" risk here comes from recorded SUCIs: an adversary could save one and later use a cryptographically relevant quantum computer to recover the concealed subscriber identifier from the public-key exchange. That would not decrypt all cellular traffic or automatically reveal a person's identity or movements; linking a recovered identifier to a person requires other information. ATIS recommends that 3GPP specify quantum-resistant key encapsulation for SUPI protection, with optional hybrid support. That is a recommendation, not a 3GPP deployment requirement.
 
 ## What to remember from 5G Security
 
@@ -16,6 +16,6 @@ One research proposal for post-quantum SUCI uses ML-KEM and calls its option "Pr
 
 ## How 5G Security is changing in practice
 
-Post-quantum schemes can change message size and processing needs, so deployment choices will need measurement on real devices and networks. The cited ETSI PDF is TS 33.501 Release 19 V19.7.0 (August 2026); the 3GPP change-request page now lists a V19.7.0 version link. The newer release records do not, by themselves, make the proposed post-quantum profiles normative. Check the latest specification and related work item before implementation.
+Post-quantum schemes can change message size and processing needs, so deployment choices will need measurement on real devices and networks. The cited ETSI PDF is TS 33.501 Release 19 V19.7.0 (August 2026); the 3GPP change-request page also links to V19.7.0. That version contains no post-quantum SUCI profile, and a newer version number does not mean that one has been adopted. Check the latest specification and related work item before implementation.
 
 Sources: [ATIS 5G quantum report](https://cdn.atis.org/atis.org/2025/02/25152429/Preparing-5G-for-the-Quantum-Era-WP-V9.pdf), [3GPP TR 33.703 status](https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=4422), [3GPP SUCI migration work item](https://portal.3gpp.org/desktopmodules/WorkItem/WorkItemDetails.aspx?workitemId=1130028), [3GPP TS 33.501 status and versions](https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169), [cited ETSI TS 33.501 Rel-19 V19.7.0 PDF](https://www.etsi.org/deliver/etsi_ts/133500_133599/133501/19.07.00_60/ts_133501v190700p.pdf).

@@ -130,7 +130,7 @@ export const ASSURANCE_COMPONENTS: ReadonlyMap<string, AssuranceComponent> = new
         code: 'ASE_SPD.1',
         name: 'Security problem definition',
         plain:
-          'The Security Target states the threats, organisational policies and assumptions explicitly.',
+          'The Security Target states the threats, organizational policies and assumptions explicitly.',
         vsEal4:
           'Already in EAL2 and above (so in EAL4); EAL1 omits it, which is why EAL1 claims add it.',
       },
@@ -234,7 +234,7 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
       {
         label: 'Recognition',
         value:
-          'SOG-IS (European recognition for hardware devices with security boxes) and CCRA — but the certificate states that under the CCRA it is recognised only at “EAL2 augmented with ALC_FLR.3”.',
+          'SOG-IS (European recognition for hardware devices with security boxes) and CCRA — but the certificate states that under the CCRA it is recognized only at “EAL2 augmented with ALC_FLR.3”.',
       },
       { label: 'Validity', value: 'Five years from the signature date (to 31 March 2030)' },
       {
@@ -254,9 +254,9 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
       },
       {
         id: 'p-ccra-eal4',
-        text: 'Every CCRA member country recognises this certificate at EAL4 augmented.',
+        text: 'Every CCRA member country recognizes this certificate at EAL4 augmented.',
         verdict: 'not-supported',
-        why: 'CCRA recognition stops at EAL2 plus ALC_FLR (or a collaborative PP). The certificate itself says that under the CCRA it is recognised at EAL2 augmented with ALC_FLR.3. The higher claim is recognised under SOG-IS for this technical domain.',
+        why: 'CCRA recognition stops at EAL2 plus ALC_FLR (or a collaborative PP). The certificate itself says that under the CCRA it is recognized at EAL2 augmented with ALC_FLR.3. The higher claim is recognized under SOG-IS for this technical domain.',
       },
       {
         id: 'p-pp',
@@ -324,7 +324,7 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
       {
         label: 'Recognition',
         value:
-          'CCRA — the report says the certification “is partially covered by the CCRA”, because the arrangement recognises EAL1–2 and ALC_FLR (or cPPs).',
+          'CCRA — the report says the certification “is partially covered by the CCRA”, because the arrangement recognizes EAL1–2 and ALC_FLR (or cPPs).',
       },
       { label: 'Validity', value: 'Valid till 23 September 2029 (five years from issuance)' },
       {
@@ -390,7 +390,7 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
       {
         label: 'Certification body / NCCA',
         value:
-          'TrustCB B.V. (a commercial CB), authorised by the Dutch Authority for Digital Infrastructure (RDI)',
+          'TrustCB B.V. (a commercial CB), authorized by the Dutch Authority for Digital Infrastructure (RDI)',
       },
       { label: 'ITSEF', value: 'SGS Brightsight B.V., Delft' },
       {
@@ -429,7 +429,7 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
       },
       {
         id: 'c-ccra-mark',
-        text: 'Being an EUCC certificate, it is automatically recognised by all CCRA members.',
+        text: 'Being an EUCC certificate, it is automatically recognized by all CCRA members.',
         verdict: 'not-shown',
         why: 'EUCC certificates can carry the CCRA mark only through the optional per-certificate oversight described in CCMC-011. Nothing on this certificate shows that mark, so recognition outside EUCC is not established by this record.',
       },
@@ -650,7 +650,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
           {
             id: 'fpt-php',
             label:
-              'How the PP’s physical-protection (FPT_PHP) requirements are tested: meet the ISO/IEC 19790 Security Level 3 physical-security requirements; physical attacks by anyone other than authorised administrators are out of scope because the environment objective OE.ENV limits physical access',
+              'How the PP’s physical-protection (FPT_PHP) requirements are tested: meet the ISO/IEC 19790 Security Level 3 physical-security requirements; physical attacks by anyone other than authorized administrators are out of scope because the environment objective OE.ENV limits physical access',
             correct: true,
             feedback:
               'Right. “Hardware assessment in EN 419221-5 (HSM PP)”, version 1 (endorsed by the ECCG 11 March 2025, made final in Annex I by CIR 2025/2462) interprets FPT_PHP. The evaluator still tests — a FIPS certificate does not replace that.',
@@ -701,7 +701,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'Any parameter set NIST approved in FIPS 204 is agreed, standalone — ML-DSA-44 is fine',
             correct: false,
             feedback:
-              'ACM is the EU’s own list. It recommends ML-DSA-65/87 and hybridisation; NIST approval does not import NIST’s parameter choices into EUCC.',
+              'ACM is the EU’s own list. It recommends ML-DSA-65/87 and hybridization; NIST approval does not import NIST’s parameter choices into EUCC.',
           },
         ],
         link: 'Algorithms: ECCG ACM v3 — ML-DSA-65/87, hybridised with a classical signature',
@@ -919,7 +919,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'Hash-based signatures (SLH-DSA at security level 3 or 5, LMS, XMSS) may be used standalone; stateful LMS/XMSS need their state protected against rollback',
             correct: true,
             feedback:
-              'Right. ACM v3 Note 54 makes hybridisation optional for hash-based schemes, Note 53 lists the SLH-DSA parameter sets at security levels 3 and 5 as agreed, and Note 55 treats the LMS/XMSS state as critical data.',
+              'Right. ACM v3 Note 54 makes hybridization optional for hash-based schemes, Note 53 lists the SLH-DSA parameter sets at security levels 3 and 5 as agreed, and Note 55 treats the LMS/XMSS state as critical data.',
           },
           {
             id: 'mldsa-standalone',
@@ -1017,9 +1017,9 @@ export const exercises: ExerciseItem[] = [
     paths: ['cc'],
     title: 'Where does the recognition stop?',
     description:
-      'In the Proteccio record, find the recognition field and decide whether every CCRA country recognises the certificate at EAL4 augmented.',
+      'In the Proteccio record, find the recognition field and decide whether every CCRA country recognizes the certificate at EAL4 augmented.',
     observe:
-      'Recognition scope: the CCRA mutually recognises only up to EAL2 plus ALC_FLR (or a collaborative PP). Higher claims rely on SOG-IS or the issuing scheme.',
+      'Recognition scope: the CCRA mutually recognizes only up to EAL2 plus ALC_FLR (or a collaborative PP). Higher claims rely on SOG-IS or the issuing scheme.',
     stepId: 'cc-claim-decoder',
     config: { recordId: 'proteccio', focus: 'claims' },
   },

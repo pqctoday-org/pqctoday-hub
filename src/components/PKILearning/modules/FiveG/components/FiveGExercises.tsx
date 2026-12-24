@@ -84,7 +84,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       badge: 'Authentication',
       badgeColor: 'bg-tertiary/20 text-tertiary border-tertiary/50',
       observe:
-        'A valid local attempt advances the UE next-expected counter and consumes its pending challenge only after both network comparisons. Bad MAC or malformed input cannot release a UE response; a genuine old challenge fails the fictional exact-next-sequence rule. A changed response fails its actual comparison, while restoring the current genuine response permits the defined local retry. Reset resets this sample, not a production resynchronization profile. With your own tools, evaluate separately scoped UE, serving-network and home-network results and replay behavior; this browser sample does not assess a deployed exchange.',
+        'A valid attempt moves the phone’s expected counter forward, and the challenge is used up only after both network checks pass. With a bad MAC or malformed input the phone sends no response, and a genuine but old challenge fails this example’s next-number rule. A changed response fails its comparison; restore the genuine one and you can try again. Reset resets this sample, not a production resynchronization profile. With your own tools, evaluate separately scoped UE, serving-network and home-network results and replay behavior; this browser sample does not assess a deployed exchange.',
       config: { part: 1 },
     },
     {

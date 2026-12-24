@@ -130,9 +130,10 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       <Section id="one-minute" icon={Clock} title="The one-minute version">
         <p>
           Most online security — the padlock in a browser, signed software updates, bank transfers —
-          relies on mathematics that a large enough quantum computer could undo. No such computer
+          relies on mathematics that a large enough quantum computer could break. No such computer
           exists yet. But data copied today could be read once one does, which is why people call
-          the risk <strong>“harvest now, decrypt later”</strong>.
+          the risk <strong>“harvest now, decrypt later”</strong>. Signatures face a different risk:
+          they could be forged.
         </p>
         <p>
           The replacements already exist. NIST published three post-quantum standards in{' '}
@@ -231,7 +232,7 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           This site’s{' '}
           <Link to="/migrate" className="text-primary underline">
-            product catalogue
+            product catalog
           </Link>{' '}
           shows which of these stages a product has reached, where a public record exists.
         </p>
@@ -311,7 +312,7 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           </div>
         </div>
         <RoleButton emphasis="secondary" onClick={() => onNavigateToWorkshop?.(1)}>
-          Practise the customer questions →
+          Practice the customer questions →
         </RoleButton>
       </Section>
     </div>

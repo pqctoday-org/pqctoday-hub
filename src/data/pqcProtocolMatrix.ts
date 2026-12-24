@@ -2630,11 +2630,11 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         date: '2026-08-11',
       },
       {
-        id: 'draft-ietf-ipsecme-ikev2-reliable-transport-09',
+        id: 'draft-ietf-ipsecme-ikev2-reliable-transport-10',
         title:
-          'draft-ietf-ipsecme-ikev2-reliable-transport-09 — Separate Transports for IKE and ESP (IPSECME WG document)',
+          'draft-ietf-ipsecme-ikev2-reliable-transport-10 — Separate Transports for IKE and ESP (IPSECME WG document)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-reliable-transport/',
-        date: '2026-12-01',
+        date: '2026-12-23',
       },
       {
         id: 'draft-ietf-ipsecme-big-payload-00',
@@ -2816,7 +2816,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       {
         provider: 'Cisco Secure Firewall',
-        what: 'Hybrid IKEv2 (IKE_INTERMEDIATE + multi-KE RFCs) live on ASA 9.19+; ML-KEM support in FTD 10.5 / ASA 9.25 is ROADMAP, targeted for late 2026 — not yet shipped',
+        what: 'Multiple IKEv2 key exchanges (RFC 9370, classical groups only) on ASA 9.19+; ML-KEM support in FTD 10.5 / ASA 9.25 is ROADMAP, targeted for late 2026 — not yet shipped',
         since: '2024',
         referenceUrl:
           'https://blogs.cisco.com/security/preparing-for-post-quantum-cryptography-the-secure-firewall-roadmap',

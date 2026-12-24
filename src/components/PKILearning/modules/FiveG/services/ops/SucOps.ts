@@ -261,7 +261,7 @@ export async function visualizeStructure(ctx: FiveGService) {
     ${mac}
 ${profileBKeyNote}
 [3. Assembled SUCI (Privacy Preserving ID)]
-  Format per 3GPP TS 23.003 §8.3:
+  Format per 3GPP TS 23.003 §2.2B:
   suci-0-<mcc>-<mnc>-<routingIndicator>-<schemeID>-<keyId>-<schemeOutput>
   where schemeOutput = ${schemeOutputDesc}
 
@@ -284,7 +284,7 @@ export async function assembleSUCI(ctx: FiveGService, profile: 'A' | 'B' | 'C') 
   const mac = ctx.state.macTagHex || ''
   const ephSpki = ctx.state.ephemeralPubKeyHex || ''
 
-  // Per 3GPP TS 33.501 §C.3.2 and §C.3.4 + TS 23.003 §8.3:
+  // Per 3GPP TS 33.501 §C.3.2 and §C.3.4 + TS 23.003 §2.2B:
   // schemeOutput = rawEphemeralPublicKey || msinCiphertext || macTag (hex concat, no separators)
   // Profile A: raw 32-byte X25519 key (strip 12-byte SPKI header)
   // Profile B: COMPRESSED 33-byte P-256 key per spec (02/03 prefix + 32-byte x-coord)
@@ -343,7 +343,7 @@ export async function assembleSUCI(ctx: FiveGService, profile: 'A' | 'B' | 'C') 
             SUCI ASSEMBLY (Profile ${profile})
 ═══════════════════════════════════════════════════════════════
 
-Step 1: Gathering Components (per 3GPP TS 23.003 §8.3)
+Step 1: Gathering Components (per 3GPP TS 23.003 §2.2B)
   > MCC:              ${mcc}
   > MNC:              ${mnc}
   > Routing Indicator: ${routing}
@@ -358,14 +358,14 @@ Step 2: Scheme Output Fields (hex-concatenated, no separators)
 Step 3: schemeOutput = ${profile === 'B' ? 'compressedEphPub(33 B)' : 'rawX25519EphPub(32 B)'} || msinCipher || macTag
   ${schemeOutputHex.substring(0, 64)}${schemeOutputHex.length > 64 ? '...' : ''}
 
-Step 4: Final SUCI String (3GPP TS 23.003 §8.3 format)
+Step 4: Final SUCI String (3GPP TS 23.003 §2.2B format)
   suci-0-<mcc>-<mnc>-<routingIndicator>-<schemeID>-<keyId>-<schemeOutput>
   ${suciString.substring(0, 120)}${suciString.length > 120 ? '...' : ''}
 
 Step 5: SUCI Hex Encoding (${suciBytes.length} B)
   ${suciHex.substring(0, 64)}${suciHex.length > 64 ? '...' : ''}
 
-[SUCCESS] SUCI assembled per 3GPP TS 23.003 §8.3. Ready for transmission over the air interface.`
+[SUCCESS] SUCI assembled per 3GPP TS 23.003 §2.2B. Ready for transmission over the air interface.`
 }
 
 /** Profile C: lays out the PSC1 envelope from the sender's state and stores its exact bytes. */

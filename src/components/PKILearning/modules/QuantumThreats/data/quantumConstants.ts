@@ -23,7 +23,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 1537,
     status: 'broken',
     notes:
-      "Shor's algorithm factors N in polynomial time. The estimate used here: Gidney 2025 (Google Quantum AI, arXiv:2505.15917) — 1,409 logical qubits active at peak, 1,537 including idle patches (“fewer than 1600”), factoring RSA-2048 in under a week on fewer than 1M noisy physical qubits. Supersedes Chevignard–Fouque–Schrottenloher (ePrint 2024/222, published at CRYPTO 2025), which reached 1,730 logical qubits but at 2^36 Toffoli gates, and the older 2016-era estimate, where 2n+2 gives 4,098 (arXiv:1611.07995). A November 2026 preprint (Pappalardo et al., arXiv:2610.37839) compiles RSA-2048 with 1,433 logical qubits for cat-qubit hardware, using repeated runs (about 9.6 on average).",
+      "Shor's algorithm factors N in polynomial time. The estimate used here: Gidney 2025 (Google Quantum AI, arXiv:2505.15917) — 1,409 logical qubits active at peak, 1,537 including idle patches (“fewer than 1600”); the paper’s Table 5, which the RSA-3072 and RSA-4096 rows here use, lists 1,399 for RSA-2048 because it leaves out idle patches. The estimate is for factoring RSA-2048 in under a week on fewer than 1M noisy physical qubits. Supersedes Chevignard–Fouque–Schrottenloher (ePrint 2024/222, published at CRYPTO 2025), which reached 1,730 logical qubits but at 2^36 Toffoli gates, and the older 2016-era estimate, where 2n+2 gives 4,098 (arXiv:1611.07995). A November 2026 preprint (Pappalardo et al., arXiv:2610.37839) compiles RSA-2048 with 1,433 logical qubits for cat-qubit hardware, using repeated runs (about 9.6 on average).",
   },
   {
     name: 'RSA-3072',
@@ -35,7 +35,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 2043,
     status: 'broken',
     notes:
-      "Larger key does not help — Shor's scales polynomially with key size, and the revised circuits scale as n/2 + o(n). Gidney 2025 estimates 2,043 logical qubits for RSA-3072, as reported by Chevignard et al. (EUROCRYPT 2026) — down from the older 2016-era 2n+2 estimate, which gives 6,146 (arXiv:1611.07995). At comparable 128-bit classical security, 2026 256-bit elliptic-curve discrete-log estimates require even fewer logical qubits (\u22641,200 on secp256k1 per Google Quantum AI Mar 2026, with far fewer gates than the alternative, or 1,193 on P-256 at a much higher gate cost per Chevignard et al., EUROCRYPT 2026); the 2017 circuit for P-256 used 2,330 (Roetteler et al.).",
+      "Larger key does not help — Shor's scales polynomially with key size, and the revised circuits scale as n/2 + o(n). Gidney 2025 (Table 5) estimates 2,043 logical qubits for RSA-3072, not counting idle patches — down from the older 2016-era 2n+2 estimate, which gives 6,146 (arXiv:1611.07995). At comparable 128-bit classical security, 2026 256-bit elliptic-curve discrete-log estimates require even fewer logical qubits (\u22641,200 on secp256k1 per Google Quantum AI Mar 2026, with far fewer gates than the alternative, or 1,193 on P-256 at a much higher gate cost per Chevignard et al., EUROCRYPT 2026); the 2017 circuit for P-256 used 2,330 (Roetteler et al.).",
   },
   {
     name: 'RSA-4096',
@@ -47,7 +47,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 2692,
     status: 'broken',
     notes:
-      'Even 4096-bit RSA provides zero post-quantum security. Gidney 2025 (Table 5) gives a revised estimate for this key size: 2,692 logical qubits and 4.0e+10 Toffoli gates, far below the older 2016-era 2n+2 figure of 8,194 (Häner–Roetteler–Svore 2016, arXiv:1611.07995).',
+      'Even 4096-bit RSA provides zero post-quantum security. Gidney 2025 (Table 5) gives a revised estimate for this key size: 2,692 logical qubits (not counting idle patches) and 4.0e+10 Toffoli gates, far below the older 2016-era 2n+2 figure of 8,194 (Häner–Roetteler–Svore 2016, arXiv:1611.07995).',
   },
   {
     name: 'ECDSA P-256',
@@ -120,7 +120,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 2953,
     status: 'weakened',
     notes:
-      "Idealised Grover query bound: about 2^64 sequential AES evaluations instead of 2^128. That is a query count, not a gate, time or cost estimate: NIST's 2016 call for proposals puts AES-128 key recovery at 2^170/MAXDEPTH quantum gates under a circuit-depth limit, and NIST's PQC FAQ says applications can keep using AES-128, AES-192 or AES-256. Authority policy differs: NSA CNSA 2.0 asks national security systems to use 256-bit AES keys.",
+      "Idealized Grover query bound: about 2^64 sequential AES evaluations instead of 2^128. That is a query count, not a gate, time or cost estimate: NIST's 2022 call for signature proposals puts AES-128 key recovery at 2^157/MAXDEPTH quantum gates under a circuit-depth limit, and NIST's PQC FAQ says applications can keep using AES-128, AES-192 or AES-256. Authority policy differs: NSA CNSA 2.0 asks national security systems to use 256-bit AES keys.",
   },
   {
     name: 'AES-192',
@@ -132,7 +132,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 4449,
     status: 'weakened',
     notes:
-      'Idealised Grover query bound of 96 bits, a query count rather than a cost estimate. NIST uses AES-192 key search as its Category 3 reference; whether 192-bit keys are acceptable depends on the authority (NSA CNSA 2.0 asks national security systems to use 256-bit AES keys).',
+      'Idealized Grover query bound of 96 bits, a query count rather than a cost estimate. NIST uses AES-192 key search as its Category 3 reference; whether 192-bit keys are acceptable depends on the authority (NSA CNSA 2.0 asks national security systems to use 256-bit AES keys).',
   },
   {
     name: 'AES-256',
@@ -144,7 +144,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 6681,
     status: 'safe',
     notes:
-      'Idealised Grover query bound of 128 bits. NIST uses AES-256 key search as its Category 5 reference, and NSA CNSA 2.0 asks national security systems to use 256-bit AES keys. The bound is a query count, not a proof that no better attack exists.',
+      'Idealized Grover query bound of 128 bits. NIST uses AES-256 key search as its Category 5 reference, and NSA CNSA 2.0 asks national security systems to use 256-bit AES keys. The bound is a query count, not a proof that no better attack exists.',
   },
   // Hash functions (weakened by Grover's for preimage, BHT for collision)
   {
@@ -439,7 +439,7 @@ export const CRQC_ESTIMATES: CRQCEstimate[] = [
     yearHigh: 2030,
     confidence: 'Purchasing recommendation and milestones, not a CRQC forecast',
     notes:
-      "ANSSI gives no CRQC arrival date. Its current FAQ on post-quantum cryptography states: « L'ANSSI indique qu'il ne sera pas raisonnable d'acheter des produits qui n'intègrent pas de la PQC après 2030 » (it will not be reasonable to buy products that do not include post-quantum cryptography after 2030). ANSSI aims to introduce post-quantum obligations for product qualification from 2027. The FAQ says ANSSI's post-quantum recommendations, including hybridisation, are not a regulatory obligation today (« n'ont pas à ce jour de caractère d'obligation réglementaire »), but that for the regulated perimeter hybridisation is mandatory (« l'hybridation est obligatoire »); it describes that perimeter as defence-classified data and data marked Diffusion Restreinte, vital information systems (SAIV) and ANSSI product certifications and qualifications. It strongly insists on hybrid protection wherever post-quantum protection is needed. The FAQ updates ANSSI's 2022 position paper (updated 2023), which still stands: a three-phase roadmap in which standalone post-quantum cryptography becomes an option \"probably not earlier than 2030\". FAQ read 3 October 2026; it refers to events of early October 2025.",
+      "ANSSI gives no CRQC arrival date. Its current FAQ on post-quantum cryptography states: « L'ANSSI indique qu'il ne sera pas raisonnable d'acheter des produits qui n'intègrent pas de la PQC après 2030 » (it will not be reasonable to buy products that do not include post-quantum cryptography after 2030). ANSSI aims to introduce post-quantum obligations for product qualification from 2027. The FAQ says ANSSI's post-quantum recommendations, including hybridization, are not a regulatory obligation today (« n'ont pas à ce jour de caractère d'obligation réglementaire »), but that for the regulated perimeter hybridization is mandatory (« l'hybridation est obligatoire »); it describes that perimeter as defense-classified data and data marked Diffusion Restreinte, vital information systems (SAIV) and ANSSI product certifications and qualifications. It strongly insists on hybrid protection wherever post-quantum protection is needed. The FAQ updates ANSSI's 2022 position paper (updated 2023), which still stands: a three-phase roadmap in which standalone post-quantum cryptography becomes an option \"probably not earlier than 2030\". FAQ read 3 October 2026; it refers to events of early October 2025.",
     url: 'https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/',
     lastReviewed: '2026-10-03',
   },

@@ -80,7 +80,7 @@ const BLOCKS: Block[] = [
     },
     usedBy: 'The engine inside SHA-3 and SHAKE — and so inside ML-KEM, ML-DSA and SLH-DSA-SHAKE',
     acceleratedBy:
-      'Armv8.2 SHA-3 instructions; SIMD running 4 states side by side (x86 has no Keccak instruction); FPGA/ASIC Keccak cores',
+      'Arm SHA-3 instructions; SIMD running 4 states side by side (x86 has no Keccak instruction); FPGA/ASIC Keccak cores',
   },
   {
     id: 'sha3',
@@ -347,7 +347,7 @@ const KeccakVisual: React.FC = () => {
           </g>
         ))}
         <text x={590} y={22} textAnchor="end" className="fill-muted-foreground text-[9px]">
-          Armv8.2 SHA-3 instruction
+          Arm SHA-3 instruction
         </text>
       </svg>
     </div>

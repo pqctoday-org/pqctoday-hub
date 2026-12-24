@@ -42,7 +42,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'Each entry is the module’s summary as of its read date. Membership and process details change, and the entries do not give a complete account of any body.',
       withYourTools:
-        'Find one body’s published work programme or PQC project list on its own site and check whether the output named in its entry is listed there.',
+        'Find one body’s published work program or PQC project list on its own site and check whether the output named in its entry is listed there.',
     },
   },
   {
