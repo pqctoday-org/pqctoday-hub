@@ -40,7 +40,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A return-on-investment, net present value and payback figure for a PQC migration, built from your system count, a per-system cost, an assumed breach baseline and a stated regulatory scenario.',
       limits:
-        'The breach amplification and the regulatory penalty are scenario assumptions, with a fixed annual incident rate, not enforcement statistics. Operational gains, customer trust and any unfunded work stay outside the figure.',
+        'The breach amplification and the regulatory penalty are scenario assumptions, with a fixed annual incident rate, not enforcement statistics. Operational gains, customer trust and any work without a budget line are not included in the figure.',
       withYourTools:
         "Replace the example system count with your own inventory total, then rerun the NPV in your finance team's discounted cash-flow model using your own discount rate.",
     },

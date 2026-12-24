@@ -139,7 +139,7 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
           )}
         </div>
         <span className="type-small text-muted-foreground">
-          View applies to Learn · progress and results are preserved
+          This view also applies to the Learn tab. Your progress and results are kept.
         </span>
       </div>
 

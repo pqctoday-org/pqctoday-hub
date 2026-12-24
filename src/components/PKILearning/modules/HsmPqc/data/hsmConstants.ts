@@ -649,7 +649,7 @@ export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
   // lists no PQC algorithm as approved.
   {
     vendorId: 'thales-luna',
-    vendorName: 'Thales Luna T7',
+    vendorName: 'Thales TCT Luna T7',
     certType: 'FIPS 140-3',
     certId: '5450',
     algorithms: ['ML-KEM', 'ML-DSA', 'LMS'],

@@ -217,7 +217,7 @@ export function buildTimelineDefault(data: Data, persona: PersonaId): string {
       case 'ops':
         return 'Operational rollout (phased by risk tier):\n- T-0: Inventory + telemetry baseline. Canary services identified.\n- T+4w: Hybrid PQC deployed to canary (5% traffic). Latency SLOs tracked.\n- T+12w: Progressive rollout 25% -> 50% -> 100% with rollback runbooks at each gate.\n- T+24w: Credential rotation + cert re-issue cycle complete.'
       default:
-        return 'Phased migration:\n- Phase 1 (3-6 months): Assessment + CBOM.\n- Phase 2 (6-12 months): Hybrid PQC deployment for highest-HNDL systems.\n- Phase 3 (12-24 months): Full NIST-standardized PQC across production.\nEarlier adoption reduces HNDL liability and positions ahead of regulatory deadlines.'
+        return 'Phased migration:\n- Phase 1 (3-6 months): Assessment + CBOM.\n- Phase 2 (6-12 months): Hybrid PQC deployment for highest-HNDL systems.\n- Phase 3 (multi-year): Move the rest of production to NIST-standardized PQC. Large estates may need 10 years or more.\nEarlier adoption reduces HNDL liability and positions ahead of regulatory deadlines.'
     }
   }
   const yearsRemaining = year - new Date().getFullYear()

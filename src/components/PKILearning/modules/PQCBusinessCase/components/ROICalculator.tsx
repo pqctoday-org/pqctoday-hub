@@ -1121,7 +1121,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
             the figure as an upper one. The amplification factor is 1 plus three illustrative
             scenario components — HNDL exposure (fraction of data at risk of retroactive
             decryption), post-CRQC attacker uplift (new capability ceiling once a CRQC exists), and
-            detection-timeline uplift (mean time to detect will lengthen).
+            detection-timeline uplift (it assumes that breaches take longer to detect).
           </p>
           <p>
             <strong>Illustrative regulatory contribution:</strong> Selected framework count ×

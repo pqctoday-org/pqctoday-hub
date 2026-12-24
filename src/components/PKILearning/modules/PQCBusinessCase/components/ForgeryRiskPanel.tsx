@@ -7,7 +7,7 @@ const FORGERY_TARGETS = [
   { label: 'Financial transactions', example: 'Forged authorization on payments or trades' },
   {
     label: 'Document & contract signatures',
-    example: 'Repudiation — forged signatures can verify the same as real ones',
+    example: 'A signer could deny a real signature, because a forged one would verify the same way',
   },
   {
     label: 'TLS server authentication',
@@ -91,9 +91,9 @@ export const ForgeryRiskPanel: React.FC = () => {
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        This split is what the US federal PQC executive order sets for federal high value assets and
-        high-impact systems (national security systems are excluded): post-quantum key establishment
-        by 31 December 2030, post-quantum digital signatures by 31 December 2031 (
+        The US federal PQC executive order sets separate dates in the same way for federal high
+        value assets and high-impact systems (national security systems are excluded): post-quantum
+        key establishment by 31 December 2030, post-quantum digital signatures by 31 December 2031 (
         <a
           href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/"
           target="_blank"
