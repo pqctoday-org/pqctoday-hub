@@ -12,8 +12,8 @@ export const content: ModuleContent = {
   version: '2.2.0',
   // The latest recorded claim review is 24 Aug. This release changes content,
   // so it updates lastEdited without presenting the edit as an evidence review.
-  lastReviewed: '2026-08-24',
-  lastEdited: '2026-11-18',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 186-5'),

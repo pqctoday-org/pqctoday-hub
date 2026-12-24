@@ -13,11 +13,11 @@ import { citedStandards } from '../trustHardwareCitations'
 
 export const content: ModuleContent = {
   moduleId: 'pqc-hw-acceleration',
-  lastReviewed: '2026-12-19',
+  lastReviewed: '2026-12-24',
   version: '1.1.2',
   // No lastReviewed yet — this new module's claims have not been independently
   // reviewed via record_module_review.py (moduleReviewHonesty.test.ts).
-  lastEdited: '2026-12-19',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 202'),

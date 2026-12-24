@@ -20,9 +20,9 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'ot-pqc',
-  lastReviewed: '2026-10-01',
+  lastReviewed: '2026-12-24',
   version: '2.1.0',
-  lastEdited: '2026-11-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     // PQC algorithms and stateful hash-based signatures

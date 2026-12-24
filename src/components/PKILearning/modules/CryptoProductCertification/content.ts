@@ -29,7 +29,7 @@ export const content: ModuleContent = {
   // lastReviewed is the owner's sign-off of 19 December 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
   version: '1.0.1',
-  lastEdited: '2026-12-19',
+  lastEdited: '2026-12-24',
 
   standards: [
     // ── FIPS 140-3 / CMVP (Path A) ──

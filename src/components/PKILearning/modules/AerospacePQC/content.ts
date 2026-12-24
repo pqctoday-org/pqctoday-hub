@@ -11,8 +11,8 @@ import { CNSA_PHASE_OUT_LABEL } from '@/components/PKILearning/modules/PQCRiskMa
 export const content: ModuleContent = {
   moduleId: 'aerospace-pqc',
   version: '1.0.2',
-  lastReviewed: '2026-08-10',
-  lastEdited: '2026-11-28',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),

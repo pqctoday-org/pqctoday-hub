@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'vpn-pqc',
   lastReviewed: '2026-12-20',
   version: '2.0.0',
-  lastEdited: '2026-12-19',
+  lastEdited: '2026-12-24',
 
   // Expanded from a single line 2026-08-23. The one-line form is why the five
   // declarations below first landed in algorithms[] — an applier that looked for the

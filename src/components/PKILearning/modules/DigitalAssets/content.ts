@@ -9,8 +9,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'digital-assets',
   version: '1.0.1',
-  lastReviewed: '2026-08-10',
-  lastEdited: '2026-12-21',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('RFC-8032'),

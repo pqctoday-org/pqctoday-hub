@@ -16,9 +16,9 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'soc-implementation-pqc',
-  lastReviewed: '2026-08-23',
+  lastReviewed: '2026-12-24',
   version: '1.0.0',
-  lastEdited: '2026-12-05',
+  lastEdited: '2026-12-24',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Detection engineering: RFC 9846 + RFC 10024 lead because

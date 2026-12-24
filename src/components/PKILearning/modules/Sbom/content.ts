@@ -13,9 +13,9 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'sbom',
-  lastReviewed: '2026-08-24',
+  lastReviewed: '2026-12-24',
   version: '1.1.0',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('SPDX-Spec-ISO-5962'),

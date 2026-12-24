@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'ssh-pqc',
   lastReviewed: '2026-12-20',
   version: '1.1.0',
-  lastEdited: '2026-12-20',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),

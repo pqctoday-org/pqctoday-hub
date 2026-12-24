@@ -18,7 +18,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-testing-validation',
   version: '1.0.4',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 186-5'),

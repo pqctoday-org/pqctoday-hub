@@ -16,8 +16,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'crypto-agility',
   version: '1.1.0',
-  lastReviewed: '2026-08-18',
-  lastEdited: '2026-12-20',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('NIST SP 800-208'),

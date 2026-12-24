@@ -11,8 +11,8 @@ import { CNSA_PHASE_OUT_LABEL } from '@/components/PKILearning/modules/PQCRiskMa
 export const content: ModuleContent = {
   moduleId: 'government-defense-pqc',
   version: '1.0.0',
-  lastReviewed: '2026-08-22',
-  lastEdited: '2026-12-09',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('NSA CNSA 2.0'),

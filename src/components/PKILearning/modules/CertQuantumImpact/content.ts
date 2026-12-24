@@ -14,9 +14,9 @@ import {
 
 export const content: ModuleContent = {
   moduleId: 'cert-quantum-impact',
-  lastReviewed: '2026-12-19',
+  lastReviewed: '2026-12-24',
   version: '1.0.0',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),

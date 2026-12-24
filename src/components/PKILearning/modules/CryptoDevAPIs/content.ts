@@ -14,8 +14,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'crypto-dev-apis',
   version: '1.0.5',
-  lastReviewed: '2026-08-18',
-  lastEdited: '2026-12-18',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     // Primary current JDK security-update and Bouncy Castle release evidence,

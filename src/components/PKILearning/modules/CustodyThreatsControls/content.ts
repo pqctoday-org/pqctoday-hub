@@ -11,7 +11,7 @@ import { BINANCE_INCIDENT_SOURCE_IDS } from '@/data/canonicalBinanceIncident'
 export const content: ModuleContent = {
   moduleId: 'custody-threats-controls',
   version: '1.0.0',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('IETF RFC 6979'),

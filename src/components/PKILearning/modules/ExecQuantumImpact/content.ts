@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'exec-quantum-impact',
   version: '1.3.0',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('NSA CNSA 2.0'),
