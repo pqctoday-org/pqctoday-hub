@@ -431,7 +431,7 @@ export const CMVP_ROUTES: readonly CmvpRoute[] = [
     code: 'UPDT',
     name: 'Update',
     section: '7.1.10',
-    when: 'Security-relevant changes of less than 30 % — assessed separately in each of five categories: functions/algorithms, SSPs, services, self-tests, FSM states. Must meet current guidance.',
+    when: 'Security-relevant changes under 30 % overall, with none of five categories (functions/algorithms, SSPs, services, self-tests, FSM states) above 30 %. Must meet current guidance.',
     certificate: 'New',
     codeChanges: '< 30 %',
     sunset: '5 years (2 years if interim)',
@@ -768,7 +768,7 @@ export const ROUTE_OPTIONS: readonly {
 }[] = [
   {
     id: 'updt-fs',
-    label: 'UPDT if each of the five change ratios stays under 30 %, otherwise FS',
+    label: 'UPDT if changes stay under 30 % overall and no category exceeds 30 %, otherwise FS',
     ok: true,
     why: 'Adding PQC can change the module’s algorithms, key handling, services and self-tests. The lab assesses those changes and proposes the appropriate submission route. CMVP reviews that proposal and may require a full submission.',
   },
@@ -1530,12 +1530,12 @@ export const stepExercises: Record<string, StepExercise> = {
       'A customer’s PQC deadline is close, so Orrin N7 adds ML-KEM and ML-DSA to its already-validated HSM firmware. Which CMVP route does the planner accept?',
     options: [
       'TRNS — the deadline makes it an algorithm transition',
-      'UPDT if each of the five change ratios stays under 30 %, otherwise a Full Submission',
+      'UPDT if changes stay under 30 % overall and no category exceeds 30 %, otherwise a Full Submission',
       'ALG — it only adds algorithms',
       'CVE — it closes a quantum vulnerability',
     ],
     answer: 1,
-    why: 'Route eligibility comes from the Management Manual, not the calendar: new approved algorithms, services and self-tests are security-relevant changes (UPDT under 30 % per category, else FS). TRNS needs a published CMVP transition, ALG allows no code change, and CVE may not add cryptography.',
+    why: 'Route eligibility comes from the Management Manual, not the calendar: new approved algorithms, services and self-tests are security-relevant changes (UPDT if under 30 % overall and no category above 30 %, else FS). TRNS needs a published CMVP transition, ALG allows no code change, and CVE may not add cryptography.',
   },
   'fips-140-3-certification/fips-algorithm-records': {
     prompt:

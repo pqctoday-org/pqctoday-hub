@@ -449,7 +449,7 @@ export const ROUTE_DECISION_AID: RouteAid[] = [
         then: 'ALG may fit — “Code or configuration changes are not permitted.”',
       },
       {
-        ask: 'Are the security changes under 30% in each of five categories — functions / algorithms, SSPs, services, self-tests, FSM states — assessed separately?',
+        ask: 'Are the security changes under 30% overall, with none of the five categories (functions / algorithms, SSPs, services, self-tests, FSM states) above 30%?',
         then: 'UPDT is the candidate. The lab justifies it; the CMVP may decide it is a Full Submission.',
       },
       { ask: 'None of the above?', then: 'Full Submission (FS): a new validation baseline.' },

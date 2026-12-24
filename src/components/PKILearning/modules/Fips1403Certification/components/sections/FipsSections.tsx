@@ -1759,9 +1759,9 @@ export const FipsRouteTable = () => (
     <ul className="space-y-1">
       <ClaimRow ok>
         <strong>UPDT or FS.</strong> New approved algorithms, services and self-tests are
-        security-relevant. UPDT allows under 30 % change in <em>each</em> of five categories —
-        functions/algorithms, SSPs, services, self-tests, FSM states — and the CMVP may decide the
-        change is larger and require an FS.
+        security-relevant. UPDT allows security changes under 30 % overall, with <em>none</em> of
+        five categories (functions/algorithms, SSPs, services, self-tests, FSM states) above 30 %,
+        and the CMVP may decide the change is larger and require an FS.
       </ClaimRow>
       <ClaimRow ok={false}>
         <strong>ALG</strong> only adds CAVP evidence for an algorithm that was already in the

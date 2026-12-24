@@ -1230,9 +1230,9 @@ export const ChangeRoutesDetail = () => (
         indicator)”. “Code or configuration changes are not permitted.”
       </li>
       <li>
-        <strong>UPDT</strong> — “less than 30% of security changes”, assessed separately in each of
-        five categories: functions / algorithms, SSPs, services, self-tests, FSM states. The CMVP
-        may decide the change is a Full Submission.
+        <strong>UPDT</strong> — security changes under 30% overall, with none of five categories
+        (functions / algorithms, SSPs, services, self-tests, FSM states) above 30% on its own. The
+        CMVP may decide the change is a Full Submission.
       </li>
       <li>
         <strong>CVE</strong> — vulnerability and security-relevant maintenance fixes; changes “shall
