@@ -1638,7 +1638,10 @@ export const PpSecurityIc = () => (
         ['Developed by', 'Infineon, NXP, STMicroelectronics and Thales; sponsored by Eurosmart'],
         ['Criteria', 'CC:2022 Revision 1 (evaluated with CEM:2022)'],
         ['Assurance', 'EAL4 augmented with ALC_DVS.2, ALC_FLR.2 and AVA_VAN.5 (the minimum)'],
-        ['Certified', 'by BSI, 25 February 2026; valid until 24 February 2036'],
+        [
+          'Certified',
+          'by BSI, 25 February 2026 (valid until 24 February 2036); also certified under the EUCC scheme as EUCC-3087-2026-0008, listed on the Common Criteria portal with the date 23 September 2026',
+        ],
         ['Conformance', 'Strict'],
       ]}
     />
