@@ -12,7 +12,7 @@ Say what the record shows, and point to it. Name the standard (for example ML-KE
 
 ### How Talking About PQC Accurately is changing in practice
 
-No code-breaking quantum computer exists yet, and experts disagree on when one will arrive. Meanwhile, NIST published three post-quantum standards in August 2024: FIPS 203, FIPS 204, and FIPS 205. Transition rules now apply to specific groups. EO 14412 and OMB M-26-15 cover US federal civilian high-value and high-impact systems, while CNSA 2.0 mandates adoption for US National Security Systems by 31 Dec 2031. In October 2026, NIST also finalized NIST IR 8547, as suppliers work through the slow process of adding and validating the new algorithms.
+No code-breaking quantum computer exists yet, and experts disagree on when one will arrive. Meanwhile, NIST published three post-quantum standards in August 2024: FIPS 203, FIPS 204, and FIPS 205. Transition rules now apply to specific groups. EO 14412 and OMB M-26-15 cover US federal civilian high-value and high-impact systems, while CNSA 2.0 mandates adoption for US National Security Systems by 31 Dec 2031. In October 2026, NIST also finalized NIST IR 8547, its transition timeline. Suppliers are still working through the slow process of adding and validating the new algorithms.
 
 ### Try It Yourself
 

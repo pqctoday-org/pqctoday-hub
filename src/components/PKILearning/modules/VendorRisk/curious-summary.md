@@ -1,6 +1,6 @@
 ### Vendor & Supply Chain Risk: the core shift
 
-Your organization's quantum timeline is limited by your slowest vendor. Third-party software, hardware, and cloud providers handling sensitive data are massive, immediate targets for "Harvest Now, Decrypt Later" campaigns.
+Your organization's quantum timeline is limited by your slowest vendor. Third-party software, hardware, and cloud providers handling sensitive data are prime targets for "Harvest Now, Decrypt Later" campaigns.
 
 ### Why Vendor & Supply Chain Risk matters now
 

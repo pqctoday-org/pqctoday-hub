@@ -197,7 +197,7 @@ const Step2Internals: React.FC = () => (
         <em>w</em> digits and computing a hash chain of length up to <em>w</em> for each digit. The
         signer walks part of the way up each chain; the verifier walks the rest of the way; forging
         requires inverting the hash (infeasible). A short checksum, signed with extra hash chains,
-        stops an attacker from advancing chains to forge a digest with larger digits.
+        stops an attacker from moving further along the chains to sign a different digest.
       </p>
       <div className="bg-muted/40 rounded-lg p-4 text-xs font-mono space-y-1 text-muted-foreground">
         <div>sk_i → H(sk_i) → H²(sk_i) → … → H^(w−1)(sk_i) = pk_i</div>
@@ -554,8 +554,8 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
               </li>
               <li>
                 The digest needs at least 8n bits of security against both collisions and second
-                preimages (n is the hash size in bytes), because a collision in the pre-hash can
-                result in forged messages (§10.2)
+                preimages (n is the parameter set&apos;s security parameter: 16, 24 or 32), because
+                a collision in the pre-hash can result in forged messages (§10.2)
               </li>
               <li>
                 FIPS 205 recommends using each key pair for only pure or only pre-hash (§10.2)
@@ -708,8 +708,8 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
             </div>
             <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
               <li>
-                <span className="font-mono">parameterSets</span>: any of the 12 names, from
-                SLH-DSA-SHA2-128s to SLH-DSA-SHAKE-256f.
+                <span className="font-mono">parameterSets</span>: any of 18 names: the 12 FIPS 205
+                sets and the six &ldquo;-24&rdquo; sets from draft SP 800-230.
               </li>
               <li>
                 <span className="font-mono">signatureInterfaces</span>: &ldquo;internal&rdquo;,
@@ -775,7 +775,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           </div>
           <div className="p-4 space-y-2">
             <div className="font-semibold text-foreground text-sm">
-              3. The certificate path, and 4. CNSA 2.0 status
+              3 and 4. The certificate path and CNSA 2.0 status
             </div>
             <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
               <li>
@@ -810,7 +810,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           >
             NIST ACVP specification for SLH-DSA
           </Link>{' '}
-          (2 October 2026);{' '}
+          (16 December 2026);{' '}
           <Link to="/library?ref=NIST-FIPS140-3-IG-PQC" className="text-primary hover:underline">
             CMVP Implementation Guidance for FIPS PUB 140-3
           </Link>

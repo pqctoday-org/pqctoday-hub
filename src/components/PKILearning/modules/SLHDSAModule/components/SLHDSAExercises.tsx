@@ -36,7 +36,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
       badge: 'Parameter Tradeoff',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'SHA2-128s produces 7,856 B signatures with d=7 layers. SHA2-128f produces 17,088 B signatures with d=22 layers. More layers = faster signing, bigger proof.',
+        'SHA2-128s produces 7,856 B signatures with d=7 layers. SHA2-128f produces 17,088 B signatures with d=22 layers. More layers = faster signing, bigger signature.',
       config: { step: 0 },
     },
     {

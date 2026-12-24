@@ -61,7 +61,7 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
       badge: 'SSH',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'ML-DSA-65 host keys are 1,952 B public / 3,309 B signature — vs Ed25519 at 32 B / 64 B. The ML-DSA SSH host key types named in this lesson come from Internet-Drafts, which are not standards, so this lesson keeps Ed25519 host keys as a fallback. For session encryption a hybrid key exchange has been available longer: sntrup761x25519-sha512 initially, by default since OpenSSH 9.0 (April 2022), and then the ML-KEM-based mlkem768x25519-sha256, added in OpenSSH 9.9 and made the new default in OpenSSH 10.0 (April 2025).',
+        'ML-DSA-65 host keys are 1,952 B public / 3,309 B signature — vs Ed25519 at 32 B / 64 B. The ML-DSA SSH host key types named in this lesson come from Internet-Drafts, which are not standards, so this lesson keeps Ed25519 host keys as a fallback. For session encryption a hybrid key exchange has been available longer: sntrup761x25519-sha512@openssh.com initially, by default since OpenSSH 9.0 (April 2022), and then the ML-KEM-based mlkem768x25519-sha256, added in OpenSSH 9.9 and made the new default in OpenSSH 10.0 (April 2025).',
       config: { step: 2 },
     },
     {

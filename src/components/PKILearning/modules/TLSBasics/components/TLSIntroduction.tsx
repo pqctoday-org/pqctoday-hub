@@ -308,7 +308,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             <div className="text-xs font-bold text-foreground mb-1">PQC Migration Impact</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
-                During PQC rollout, clients often send a classical key share first and an HRR
+                During PQC rollout, some clients send a classical key share first and an HRR
                 upgrades them to the hybrid group the server prefers
               </li>
               <li>
@@ -447,7 +447,8 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         <h3 className="type-block-title mb-2">Merkle Tree Certificates (MTC)</h3>
         <p className="text-foreground/80 text-sm leading-relaxed mb-3">
           Google&apos;s <strong>MTC</strong> program (announced February 2026) goes further than
-          compression — it replaces entire certificate chains with compact Merkle proofs.
+          compression — it can replace the signatures in a certificate chain with a compact Merkle
+          proof.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <div>
@@ -472,8 +473,9 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             <p className="text-xs text-muted-foreground">
               MTCs replace the serialized signature chain with a compact Merkle inclusion proof. A
               single CA-signed &quot;Tree Head&quot; represents potentially millions of
-              certificates. Browsers receive a lightweight proof-of-inclusion rather than full
-              certificate chains.
+              certificates. A browser that already knows the tree can receive a lightweight proof of
+              inclusion instead of a full certificate chain. Other clients still need a certificate
+              that carries its own signatures.
             </p>
           </div>
         </div>
@@ -482,11 +484,11 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <div className="space-y-2 text-xs text-muted-foreground">
             <div className="flex items-start gap-2">
               <span className="text-status-success font-bold shrink-0">
-                Phase 1 (Feb–Aug 2026, concluded)
+                Phase 1 (from February 2026)
               </span>
               <span>
-                Live traffic feasibility experiment with Cloudflare concluded in August 2026,
-                validating MTC handshakes backed by traditional X.509 certificates as fallback
+                Live traffic feasibility experiment with Cloudflare, wound down from August 2026. It
+                tried MTC handshakes with traditional X.509 certificates as fallback
               </span>
             </div>
             <div className="flex items-start gap-2">

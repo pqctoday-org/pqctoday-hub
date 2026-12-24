@@ -24,7 +24,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'One NIST additional-signature candidate followed through the standardisation rounds, with the cryptanalysis and reparameterisation events dated inside each round that affected it.',
       limits:
-        'The round descriptions and event dates are a fixed record kept in the lesson, and the bar for Round 3 assumes about two years, which is an illustrative figure NIST has not set. It does not update itself when NIST publishes news.',
+        'The round descriptions and event dates are a fixed record kept in the lesson, and the length given for Round 3, about two years, is an illustrative figure NIST has not set. It does not update itself when NIST publishes news.',
       withYourTools:
         'Read the current NIST status page for the signature on-ramp and note which of your shortlisted schemes are still listed, so your plan rests on the live round and not this snapshot.',
     },

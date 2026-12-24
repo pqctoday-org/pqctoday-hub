@@ -53,7 +53,7 @@ const DATES: { what: string; who: string; status: string }[] = [
     status: 'In force for federal agencies',
   },
   {
-    what: `Proposed FAR rule directed for covered federal contractors (31 Dec ${KEY_EST_YEAR} target to comply with NIST FIPS, including all applicable PQC FIPS; the ${EO_14412.digitalSignatures} digital-signatures date applies to federal agencies)`,
+    what: `A FAR rule for covered federal contractors, to be proposed (31 Dec ${KEY_EST_YEAR} target to comply with NIST FIPS, including all applicable PQC FIPS; the ${EO_14412.digitalSignatures} digital-signatures date applies to federal agencies)`,
     who: 'Covered US federal contractors (EO 14412 Sec. 6(c) procurement rulemaking direction to FAR Council)',
     status:
       'Rulemaking directed — not binding on contractors until finalized in the FAR and incorporated into contracts',
@@ -198,8 +198,8 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
 
       <Section id="certificates" icon={BadgeCheck} title="What a certificate proves">
         <p>
-          In this module's reading, “Certified” is the word most often stretched. In the US and
-          Canada, the FIPS 140-3 programme has three stages that are easy to confuse:
+          “Certified” is a word that is easily stretched. In the US and Canada, three things about
+          FIPS testing are easy to confuse:
         </p>
         <ul className="list-disc pl-5 space-y-2">
           <li>

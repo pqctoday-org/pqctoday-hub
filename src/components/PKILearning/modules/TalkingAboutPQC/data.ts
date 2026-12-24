@@ -76,7 +76,7 @@ export const CLAIMS: DrillItem[] = [
         correct: false,
       },
       {
-        text: `EO 14412 and OMB M-26-15 bind US federal civilian agency high-value and high-impact systems (${KEY_EST_YEAR} key establishment; ${EO_14412.digitalSignatures} signatures); EO 14412 Sec. 6(c) directs a proposed FAR rule (${KEY_EST_YEAR} target) that binds contractors only once finalized in the FAR and incorporated into contracts.`,
+        text: `EO 14412 and OMB M-26-15 bind US federal civilian agency high-value and high-impact systems (${KEY_EST_YEAR} key establishment; ${EO_14412.digitalSignatures} signatures); EO 14412 Sec. 6(c) tells the FAR Council to propose a rule (${KEY_EST_YEAR} target) that binds contractors only once finalized in the FAR and incorporated into contracts.`,
         correct: true,
       },
       {
@@ -84,7 +84,7 @@ export const CLAIMS: DrillItem[] = [
         correct: false,
       },
     ],
-    why: 'Every real deadline belongs to someone and applies to specific systems. EO 14412 and OMB M-26-15 bind federal civilian agencies (2030 for key establishment, 2031 for digital signatures), whereas contractor obligations under EO 14412 Sec. 6(c) require a finalized FAR clause in a contract (and the 2031 signature date is agency-only). US National Security Systems follow a separate schedule under CNSA 2.0.',
+    why: 'Every real deadline belongs to someone and applies to specific systems. EO 14412 and OMB M-26-15 bind federal civilian agencies (2030 for key establishment, 2031 for digital signatures), whereas contractor obligations under EO 14412 Sec. 6(c) require a finalized FAR clause in a contract (and the 2031 signature date applies only to agencies). US National Security Systems follow a separate schedule under CNSA 2.0.',
   },
   {
     id: 'q-day',

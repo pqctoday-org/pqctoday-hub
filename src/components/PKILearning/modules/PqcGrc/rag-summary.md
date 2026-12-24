@@ -19,7 +19,7 @@ The PQC GRC module teaches the Governance, Risk, and Compliance function that ma
 The workshop has 2 interactive steps:
 
 1. **KRI Cascade Builder** — assign each of 17 KRIs to a board / CISO / operational level and set a status (on track / watch / breach); validation warns when a level is empty (an audience is flying blind at its cadence) or when a board KRI is in breach (flagged for the board, which follows that indicator’s own trigger); exports a board-ready cascade dashboard to the learning portfolio.
-2. **Exception Register Triage** — classify deferral entries and decide which propagate to the SOC suppression list versus which escalate, applying a sample rule, stricter than the framework’s, that an exception is safe to suppress only while ≤6 months old AND carrying a remediation plan; check-and-reveal scoring; exports the triaged register plus the derived SOC suppression list.
+2. **Exception Register Triage** — classify deferral entries and decide which propagate to the SOC suppression list versus which escalate, applying a sample rule, stricter than the framework’s, that an exception is safe to suppress only while ≤6 months old AND carrying a remediation plan; check-and-reveal scoring; exports the triaged register, then lists the entries the learner chose to suppress for the SOC.
 
 ## Related Standards
 

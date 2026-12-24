@@ -34,8 +34,7 @@ const PARTS: WorkshopPart[] = [
   {
     id: 'org-explorer',
     title: 'Step 2: Organization Explorer',
-    description:
-      'Deep-dive into 12 key standards and certification bodies — founding, decision-making, and PQC outputs.',
+    description: 'Deep-dive into 12 bodies — founding, decision-making, and PQC outputs.',
     icon: Search,
     frame: {
       shows:

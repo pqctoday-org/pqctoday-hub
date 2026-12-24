@@ -295,7 +295,9 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               <div className="text-xs font-bold text-primary mb-1">1. Key Exchange (KEX)</div>
               <p className="text-xs text-muted-foreground">
                 Protects session encryption. OpenSSH 8.5+ supports{' '}
-                <code className="type-small bg-muted px-1 rounded">sntrup761x25519-sha512</code>{' '}
+                <code className="type-small bg-muted px-1 rounded">
+                  sntrup761x25519-sha512@openssh.com
+                </code>{' '}
                 hybrid KEX (the default from 9.0). OpenSSH 9.9 adds{' '}
                 <code className="type-small bg-muted px-1 rounded">mlkem768x25519-sha256</code>,
                 enabled by default, and OpenSSH 10.0 makes it the default KEX. This is the control
@@ -377,8 +379,8 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
             must ALL support the new algorithm before migration. This is significantly harder than a
             server-side TLS config change. Red Hat&apos;s approach shows one way to stage it: add a
             post-quantum signature beside the existing RSA one, so systems that cannot verify the
-            new signature still verify the old one and newer clients check both. A client without
-            RPM 6 signature support does not check the post-quantum signature at all.
+            new signature still verify the old one and newer clients can check the new one. A client
+            without RPM 6 signature support does not check the post-quantum signature at all.
           </p>
         </div>
       </LearnSection>

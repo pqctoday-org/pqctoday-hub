@@ -230,7 +230,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
         text: 'ECCG Agreed Cryptographic Mechanisms — a guideline the evaluation relies on, not an annex of the regulation.',
       },
     ],
-    pqc: 'ECCG ACM v3 (published 3 December 2026) agrees ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, LMS and XMSS; lattice-based KEMs shall, and ML-DSA signatures should, be combined with a classical mechanism.',
+    pqc: 'ECCG ACM v3 (published 3 December 2026) lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, LMS and XMSS as agreed; lattice-based KEMs shall, and ML-DSA signatures should, be combined with a classical mechanism.',
     sources: [
       {
         label: 'Regulation (EU) 2024/482',

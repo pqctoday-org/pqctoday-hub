@@ -384,14 +384,13 @@ function generateConfig(values: Record<string, string>): string {
   }
 }
 
-const SSLKEYLOG_EXAMPLE = `# Enable TLS key logging for Wireshark/tshark decryption
-export SSLKEYLOGFILE=/tmp/tls-keys.log
-
-# Connect with openssl s_client (PQC groups)
+const SSLKEYLOG_EXAMPLE = `# Connect with openssl s_client (PQC groups) and log the TLS keys
+# for Wireshark/tshark decryption
 openssl s_client \\
   -connect example.com:443 \\
   -groups X25519MLKEM768:X25519:P-256 \\
   -sigalgs mldsa65:ecdsa_secp256r1_sha256 \\
+  -keylogfile /tmp/tls-keys.log \\
   -tls1_3
 
 # Decrypt traffic in Wireshark:

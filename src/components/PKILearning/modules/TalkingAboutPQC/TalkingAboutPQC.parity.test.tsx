@@ -82,7 +82,7 @@ describe('drill data', () => {
 
     const usDeadline = CLAIMS.find((c) => c.id === 'us-deadline')
     const accurate = usDeadline?.options.find((o) => o.correct)
-    expect(accurate?.text).toMatch(/proposed FAR rule/i)
+    expect(accurate?.text).toMatch(/tells the FAR Council to propose a rule/i)
     expect(accurate?.text).toMatch(/finalized in the FAR and incorporated into contracts/i)
     expect(accurate?.text).not.toMatch(/and the contractors serving them must use/i)
   })

@@ -919,7 +919,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'Hash-based signatures (SLH-DSA at security level 3 or 5, LMS, XMSS) may be used standalone; stateful LMS/XMSS need their state protected against rollback',
             correct: true,
             feedback:
-              'Right. ACM v3 Note 54 makes hybridisation optional for hash-based schemes, Note 53 agrees the SLH-DSA parameter sets at security levels 3 and 5, and Note 55 treats the LMS/XMSS state as critical data.',
+              'Right. ACM v3 Note 54 makes hybridisation optional for hash-based schemes, Note 53 lists the SLH-DSA parameter sets at security levels 3 and 5 as agreed, and Note 55 treats the LMS/XMSS state as critical data.',
           },
           {
             id: 'mldsa-standalone',

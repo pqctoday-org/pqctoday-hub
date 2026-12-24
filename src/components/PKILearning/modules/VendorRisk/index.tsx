@@ -61,7 +61,7 @@ const PARTS: WorkshopPart[] = [
     icon: Network,
     frame: {
       shows:
-        'With an industry selected, each infrastructure domain with a migration gap and matched threats is plotted by that gap and by the severity-weighted count of industry threats naming it.',
+        'With an industry selected, each migration domain with a migration gap and matched threats is plotted by that gap and by the severity-weighted count of industry threats naming it.',
       limits:
         'The migration gap is the share of a domain not yet PQC-ready, a progress measure rather than a likelihood, and Impact is a keyword match over the selected industry threat text, not a validated score. Domains with zero gap or zero matched threats are not plotted, CVE counts come from a static snapshot, and product dependencies are substring matches over catalog prose.',
       withYourTools:

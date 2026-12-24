@@ -307,7 +307,7 @@ export const CcModel = () => (
 
     <Callout tone="current" title="Use CC:2022 R1 with its mandatory errata">
       <p>
-        A current evaluation baseline is not the five CC:2022 R1 documents alone. The Common
+        A current evaluation baseline is more than the five CC:2022 R1 documents. The Common
         Criteria portal marks the applicable CC:2022 and CEM errata and interpretations as
         mandatory; this module was checked against the portal&apos;s v1.2 package on 16 October
         2026. Record that errata version in the evaluation baseline and re-check it before starting
@@ -2048,9 +2048,9 @@ const Avavan5Panel = () => (
         <P>
           <strong>How High is counted.</strong> The CEM scores an attack on five factors: elapsed
           time, expertise, knowledge of the TOE, window of opportunity and equipment. The CEM
-          example table is read by the attack potential an attack needed: 20 to 24 points is High
-          and 25 or more is beyond High, and the CEM’s own worked case says an attack scenario of 21
-          points that breaks the TOE fails AVA_VAN.5. The CEM says its values may need to be
+          example table gives the strength of attacker that a given attack needs: 20 to 24 points is
+          High and 25 or more is beyond High, and the CEM’s own worked case says an attack scenario
+          of 21 points that breaks the TOE fails AVA_VAN.5. The CEM says its values may need to be
           adjusted for the technology type, and that the evaluator should seek guidance from the
           evaluation authority. For AVA_VAN.5 it also points to guidance for special technical areas
           that is relevant for the national scheme.
@@ -2097,10 +2097,10 @@ const Avavan5Panel = () => (
         />
 
         <P>
-          The CEM table says what attack potential an attack needed. The two domain tables say which
-          attacker the TOE resists. In the CEM, AVA_VAN.5 stands for a TOE resistant to attackers
-          with High attack potential, whose residual vulnerabilities can only be exploited by
-          attackers with beyond-High potential. The three top rows therefore describe different
+          The CEM table says how strong an attacker a given attack needs. The two domain tables say
+          which attacker the TOE resists. In the CEM, AVA_VAN.5 stands for a TOE resistant to
+          attackers with High attack potential, whose residual vulnerabilities can only be exploited
+          by attackers with beyond-High potential. The three top rows therefore describe different
           things and are not three starting points of one scale. <MA />
         </P>
 
@@ -2547,7 +2547,7 @@ export const EuccPqcToday = () => (
       </ul>
     </Callout>
 
-    <Callout tone="warn" title="Two shortcuts to avoid">
+    <Callout tone="warn" title="Two shortcuts to check">
       <p>
         “NIST approved it, so EUCC accepts it as-is” — no: ACM is the EU’s own list and prefers
         larger parameters and hybrids. “ACM v3 is out, so follow it” — yes since 3 December 2026;

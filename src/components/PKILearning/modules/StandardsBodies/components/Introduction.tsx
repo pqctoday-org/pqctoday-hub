@@ -423,7 +423,7 @@ const Step3GlobalRegional: React.FC = () => (
             {
               name: 'ISO/IEC JTC 1/SC 27',
               role: 'Information security standards',
-              pqc: 'ISO/IEC 14888-4 (hash-based sigs), ISO/IEC 18033-2 Amd 2 (Classic McEliece, FrodoKEM)',
+              pqc: 'ISO/IEC 14888-4 (hash-based sigs), ISO/IEC 18033-2 Amd 2 (Classic McEliece, FrodoKEM, ML-KEM)',
               members: `${SC27_MEMBERS.participating} participating and ${SC27_MEMBERS.observing} observing national bodies (${SC27_MEMBERS.source}, read ${SC27_MEMBERS.readOn})`,
             },
             {
@@ -513,7 +513,7 @@ const Step3GlobalRegional: React.FC = () => (
             region: 'Asia-Pacific',
             bodies: [
               'NIS / NSR (Korea) — KpqC competition, HAETAE/AIMer/SMAUG-T/NTRU+',
-              'AIST/METI (Japan) — CRYPTREC cipher list, PQC guidance',
+              'Digital Agency, MIC and METI (Japan) — CRYPTREC cipher list, PQC guidance',
               'OSCCA (China) — SM2/SM3/SM4 mandate',
               'ICCS (China) — NGCC programme calling for next-generation algorithms',
               'MAS (Singapore) — Technology Risk Management (TRM) guidelines',
@@ -929,7 +929,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
                 n: 2,
                 icon: '🔍',
                 t: 'Organization Explorer',
-                d: 'Deep-dive into 12 key bodies — founding, decision-making, PQC outputs, and library references.',
+                d: 'Deep-dive into 12 bodies — founding, decision-making, PQC outputs, and library references.',
               },
               {
                 n: 3,

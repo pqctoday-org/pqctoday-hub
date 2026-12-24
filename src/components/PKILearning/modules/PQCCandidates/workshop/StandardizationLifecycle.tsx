@@ -37,7 +37,7 @@ const ROUNDS = [
     stageBadge: 'Round 3',
     label: 'Round 3 — Down-selection',
     description:
-      'Nine schemes advance (14 May 2026): FAEST, MQOM, SDitH, UOV, MAYO, QR-UOV, SNOVA, SQIsign, HAWK. HAWK is withdrawn in July 2026, leaving eight. Teams could submit changes until 14 August 2026, and the Round 3 specifications revise several parameter sets. NIST has set no end date for this round; the bar assumes about two years, an illustrative figure.',
+      'Nine schemes advance (14 May 2026): FAEST, MQOM, SDitH, UOV, MAYO, QR-UOV, SNOVA, SQIsign, HAWK. HAWK is withdrawn in July 2026, leaving eight. Teams could submit changes until 14 August 2026, and the Round 3 specifications revise several parameter sets. NIST has set no end date for this round; this lesson assumes about two years, an illustrative figure.',
     rangeStart: '2026-05-14',
     rangeEnd: '2028-05-14',
   },

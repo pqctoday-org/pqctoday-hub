@@ -93,7 +93,7 @@ export const ORGANIZATIONS: OrgEntry[] = [
     mission:
       'US federal agency that develops and promotes measurement standards, including cryptographic standards that are widely adopted worldwide. NIST led the post-quantum algorithm competition, which opened with a call for proposals in December 2016, selected its first algorithms in July 2022, and published FIPS 203, 204, and 205 in August 2024.',
     decisionMaking:
-      'Open competition → public comment period → FIPS publication. The PQC standardization began in 2016: 82 submissions (69 met the requirements) → 26 candidates in round 2 → 7 finalists and 8 alternates in round 3 → first algorithms selected July 2022 → FIPS 203/204/205 published August 2024 → fourth round for key establishment ended March 2025 with HQC selected. All draft standards undergo public comment (minimum 90 days).',
+      'Open competition → public comment period → FIPS publication. The PQC standardization began in 2016: 82 submissions (69 met the requirements) → 26 candidates in round 2 → 7 finalists and 8 alternates in round 3 → first algorithms selected July 2022 → FIPS 203/204/205 published August 2024 → fourth round for key establishment ended March 2025 with HQC selected. Drafts are opened for public comment: at least 90 days for a new FIPS, and at least 30 days for a Special Publication.',
     keyPqcOutputs: [
       'FIPS 203 (ML-KEM, August 2024)',
       'FIPS 204 (ML-DSA, August 2024)',
@@ -130,7 +130,7 @@ export const ORGANIZATIONS: OrgEntry[] = [
     //     "Authenticated encryption", not a PQC work item.
     keyPqcOutputs: [
       'ISO/IEC 14888-4:2024 (Digital signatures with appendix – Part 4: Stateful hash-based mechanisms)',
-      "ISO/IEC 18033-2:2006/Amd 2:2026 (Asymmetric ciphers amendment; covers Classic McEliece and FrodoKEM, as Bouncy Castle's release notes state; ML-KEM not confirmed against the amendment's scope text)",
+      'ISO/IEC 18033-2:2006/Amd 2:2026 (Asymmetric ciphers amendment; adds Classic McEliece, FrodoKEM and ML-KEM)',
       'ISO/IEC 20085-1:2019 and 20085-2:2020 (test tools and calibration methods for non-invasive, side-channel attack testing of cryptographic modules; not a KEM standard)',
     ],
     libraryRefs: [
@@ -692,7 +692,7 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
   us: {
     'standards-body': {
       orgs: ['NIST'],
-      note: "In this module's reading, FIPS 203/204/205 — globally influential despite being US-origin",
+      note: 'Publishes FIPS 203, 204 and 205, which are US standards that are used worldwide',
     },
     'certification-body': {
       orgs: ['CMVP (NIST/CSE)', 'CAVP (NIST/CSE)', 'NIAP (Common Criteria)'],
@@ -741,11 +741,11 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
   uk: {
     'standards-body': {
       orgs: ['BSI (British Standards Institution)'],
-      note: 'Post-Brexit, UK maintains its own standards track aligned with ISO and ETSI (not sourced in the Library)',
+      note: 'Post-Brexit, UK maintains its own standards track  aligned with ISO and ETSI',
     },
     'certification-body': {
       orgs: ['NCSC (CAPS, the assisted-products service for High Grade products used by HMG)'],
-      note: 'CAPS is a different scheme from Commercial Product Assurance (CPA), which assessed commodity products from 2014 to 2019, was closed in 2020 except for Smart Meters, and is no longer run by the NCSC: the Smart Metering part has closed too. Common Criteria recognition is a third thing: the NCSC stopped producing Common Criteria certificates on 1 October 2019 but, as a certificate-consuming participant of the CCRA, still recognises CCRA-compliant certificates.',
+      note: 'CAPS is a different scheme from Commercial Product Assurance (CPA), which assessed commodity products and is now closed. Common Criteria recognition is a third thing: the NCSC stopped producing Common Criteria certificates on 1 October 2019 but, as a certificate-consuming participant of the CCRA, still recognises CCRA-compliant certificates.',
     },
     'compliance-framework': {
       orgs: ['UK Gov PQC Roadmap (2025)', 'NCSC Cyber Essentials'],
@@ -760,7 +760,7 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
   },
   'asia-pacific': {
     'standards-body': {
-      orgs: ['KpqC research group (Korea)', 'AIST (Japan)', 'Chinese Academy of Sciences'],
+      orgs: ['KpqC research group (Korea)', 'CRYPTREC (Japan, evaluation project)', 'ICCS (China)'],
       note: 'Korea and China run their own national algorithm tracks; China’s next-generation algorithm programme (NGCC) is run by ICCS, the Institute of Commercial Cryptography Standards',
     },
     'certification-body': {
@@ -768,7 +768,7 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
       note: 'JISEC is Japan’s Common Criteria certification scheme, run by IPA',
     },
     'compliance-framework': {
-      orgs: ['Korea K-PQC master plan (2035 target)', 'China SM algorithm mandate', 'MAS TRM'],
+      orgs: ['Korea KpqC master plan (2035 target)', 'China SM algorithm mandate', 'MAS TRM'],
       note: 'China mandates OSCCA-approved SM algorithms in regulated sectors',
     },
     'regulatory-agency': {

@@ -20,7 +20,7 @@ const SCENARIO_STEPS: Record<ScenarioMode, Step[]> = {
       actor: 'client',
       label: 'ClientHello',
       detail:
-        'Client advertises key_share entries: X25519 + ML-KEM-768 (hybrid X25519MLKEM768). Both classical and PQC options offered.',
+        'Client sends one X25519MLKEM768 key_share, which joins an ML-KEM-768 key and an X25519 key.',
     },
     {
       actor: 'server',
