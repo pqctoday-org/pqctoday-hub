@@ -553,8 +553,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <strong>Vendors:</strong> Infineon AURIX TC4x, NXP S32G, Renesas R-Car S4
               </p>
               <p className="type-small text-foreground mt-1 flex items-center gap-1">
-                <Minus size={10} className="text-status-warning" /> PQC via firmware update (limited
-                algorithms)
+                <Minus size={10} className="text-status-warning" /> Vendor-stated: Infineon says
+                TC4x supports PQC, and NXP says software updates will add PQC to updatable systems.
+                No vendor statement found for R-Car S4
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">

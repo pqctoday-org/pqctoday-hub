@@ -478,7 +478,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
               },
               {
                 level: 'Tier 2: PQC Program Manager',
-                desc: 'The PQC Program Manager handles cross-team dependencies, missed vendor deliveries, budget variance over 10% and requests for policy exceptions. Timeframe: 10 business days.',
+                desc: 'The PQC Program Manager handles cross-team dependencies, missed vendor deliveries, budget variance over 10% and medium-risk requests for policy exceptions. Timeframe: 10 business days.',
               },
               {
                 level: 'Tier 3: CISO',

@@ -31,7 +31,8 @@ export const DEFAULT_RISK_ENTRIES: RiskEntry[] = [
     threatVector: 'shor',
     likelihood: 4,
     impact: 5,
-    mitigation: 'Migrate to ML-DSA certificates; deploy hybrid TLS with X25519MLKEM768',
+    mitigation:
+      'Deploy hybrid TLS with X25519MLKEM768; plan certificates browsers will accept (Chrome plans Merkle Tree Certificates)',
     ownerRole: 'PKI lead (sample role)',
     nextReview: '2027-03-31',
   },

@@ -599,7 +599,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'homomorphic-encryption': {
     roleFocus: 'Privacy Engineers, Applied Cryptographers & Data Scientists',
     productionCapabilities: [
-      'Ring-LWE / RLWE parameter selection (BGV, BFV, CKKS, TFHE) compliant with the HomomorphicEncryption.org security standard parameter tables (ISO/IEC 28033 is still a Draft International Standard) and ≥128-bit security estimates.',
+      'Ring-LWE / RLWE parameter selection (BGV, BFV, CKKS, TFHE) compliant with the HomomorphicEncryption.org security standard parameter tables (ISO/IEC 28033 is not yet published) and ≥128-bit security estimates.',
       'Strict noise-budget monitoring and circuit-depth bounds preventing decryption failures or key-recovery attacks from IND-CPA^D oracle leakage.',
       'Authenticated PQC transport (`ML-KEM` + `ML-DSA`) wrapping FHE evaluation keys and ciphertexts between client and compute nodes.',
     ],

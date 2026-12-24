@@ -596,8 +596,8 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
       >
         <p className="text-muted-foreground">
           No single authority sets the financial sector&rsquo;s post-quantum timetable. The nine
-          bodies below publish across six jurisdictions, and which of them binds a given institution
-          depends on where it is regulated — not on where it operates.
+          bodies below include global, regional and national ones, and which of them binds a given
+          institution depends on where it is regulated — not on where it operates.
         </p>
         <div className="space-y-2">
           {SECTOR_BODIES.map((b) => (

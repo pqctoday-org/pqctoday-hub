@@ -99,7 +99,7 @@ const WORDS: { phrase: string; problem: string; instead: string }[] = [
   },
   {
     phrase: '“PQC-ready”',
-    problem: 'There is no agreed definition.',
+    problem: 'We know of no agreed definition.',
     instead: 'Say which parts of the product, which algorithms, and from which version.',
   },
   {

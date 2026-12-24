@@ -94,7 +94,7 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
       'We found no published Microsoft statement of post-quantum TLS for the MSAL SDK, Azure AD B2C or Microsoft Graph.',
     roadmapYear: null,
     certifications: [
-      'FIPS 140-3 (SymCrypt)',
+      'FIPS 140 Level 1 validated Windows module (Microsoft statement)',
       'FedRAMP High',
       'ISO 27001',
       'SOC 2 Type II',

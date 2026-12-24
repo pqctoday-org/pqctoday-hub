@@ -302,7 +302,7 @@ export const ZERO_TRUST_LAYERS: ZeroTrustLayer[] = [
       'TPM firmware with PQC support once your TPM vendor offers it (not verified here; check the vendor and the TCG specifications); interim: hybrid RSA+ML-DSA device certificates',
     migrationComplexity: 'high',
     description:
-      'Device attestation certificates must migrate to PQC. A hardware replacement cycle (this sample plan assumes 5-7 years; use your own fleet data) makes this a long-lead item. Prioritize high-value endpoint fleet.',
+      'Device attestation certificates must migrate to PQC. A hardware replacement cycle (this sample plan assumes 5-7 years; use your own fleet data) makes this a long-lead item, and some devices may not be replaced within the four-year sample plan. Prioritize high-value endpoint fleet.',
   },
   {
     id: 'session-management',

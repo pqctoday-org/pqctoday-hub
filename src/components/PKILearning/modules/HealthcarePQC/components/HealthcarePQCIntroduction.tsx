@@ -517,9 +517,10 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
                   </li>
                   <li>
                     &bull; <strong>MedJack attacks</strong> &mdash; attackers compromise medical
-                    devices (infusion pumps, X-ray systems, blood gas analyzers) to establish
-                    persistent network footholds within hospital networks. These devices often run
-                    outdated operating systems with no crypto agility.
+                    devices (in the cases TrapX reported in 2015: blood gas analyzers, X-ray
+                    equipment and image archive systems) to establish persistent network footholds
+                    within hospital networks. These devices often run outdated operating systems
+                    with no crypto agility.
                   </li>
                   <li>
                     &bull; <strong>Insulin pump vulnerabilities</strong> &mdash; FDA has described a

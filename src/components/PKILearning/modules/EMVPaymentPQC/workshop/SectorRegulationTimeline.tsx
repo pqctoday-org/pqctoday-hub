@@ -3,7 +3,7 @@
  * Sector Regulation Timeline.
  *
  * The financial sector's PQC guidance is published by the nine bodies in
- * SECTOR_BODIES across six jurisdictions, and which ones bind you depends
+ * SECTOR_BODIES, global, regional and national, and which ones bind you depends
  * entirely on where you are regulated. This filters the set down to the ones
  * that actually apply, and links each to its cached document in the Library.
  */

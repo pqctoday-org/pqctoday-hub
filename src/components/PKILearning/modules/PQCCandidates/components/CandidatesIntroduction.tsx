@@ -238,7 +238,9 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
               <p className="text-xs text-foreground/80 leading-relaxed">{body.detail}</p>
               {body.id === 'kpqc' && KPQC_CANDIDATES.length > 0 && (
                 <div className="mt-2 rounded border border-border bg-card/40 p-3">
-                  <div className="type-eyebrow text-muted-foreground mb-2">KpqC finalists</div>
+                  <div className="type-eyebrow text-muted-foreground mb-2">
+                    KpqC Round 2 candidates (selected: NTRU+, SMAUG-T, AIMer, HAETAE)
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {KPQC_CANDIDATES.map((c) => (
                       <div key={c.id} className="text-xs">
@@ -254,7 +256,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
               )}
               {body.id === 'cacr-china' && CACR_CANDIDATES.length > 0 && (
                 <div className="mt-2 rounded border border-border bg-card/40 p-3">
-                  <div className="type-eyebrow text-muted-foreground mb-2">CACR finalists</div>
+                  <div className="type-eyebrow text-muted-foreground mb-2">CACR prize winners</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {CACR_CANDIDATES.map((c) => (
                       <div key={c.id} className="text-xs">

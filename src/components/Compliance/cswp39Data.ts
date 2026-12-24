@@ -142,7 +142,7 @@ export const CSWP39_STEPS: CSWP39Step[] = [
       'Crypto-agility assessment per asset (source available? modular API? update cadence?)',
       'Migration path with algorithm target (ML-KEM-768, ML-DSA-65, SLH-DSA) and timeline',
       'Mitigation gateway spec when migration blocked — with a suggested end (sunset) date; a Hub suggestion, not a CSWP.39 requirement',
-      '§4.6 callout — a crypto gateway is framed as an architectural fix for legacy systems that cannot be modified directly, not a substitute for migrating the algorithm inside; decommission plan required',
+      '§4.6: a crypto gateway is an architectural option for legacy systems that cannot be modified directly. Hub suggestion: plan when to retire it, because the old cryptography stays inside',
       'Evidence artifacts per change type — CMVP cert number, ACVP run, CVE-scan clean',
     ],
     cpmPillar: 'Lifecycle',

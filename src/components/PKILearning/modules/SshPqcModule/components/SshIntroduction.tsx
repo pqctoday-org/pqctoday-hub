@@ -517,7 +517,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
                     <code className="text-xs bg-muted px-1 rounded">mlkem768x25519-sha256</code> on
                     GitLab.com. Version 19.7 also accepts{' '}
                     <code className="text-xs bg-muted px-1 rounded">ssh-mldsa44-ed25519</code> keys,
-                    but not in FIPS mode.
+                    but not in FIPS mode. GitLab.com also has a host key of that type.
                   </td>
                   <td className="p-2">Keys: 19.7, 17 December 2026</td>
                 </tr>

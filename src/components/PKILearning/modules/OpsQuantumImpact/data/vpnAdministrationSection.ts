@@ -67,7 +67,7 @@ export const VPN_ADMINISTRATION_SECTION: SourcedSectionData = {
         },
         {
           id: 'T1268-10',
-          text: 'RFC 9370 specifies that unless both peers support and agree to use its additional key exchanges, they obtain the shared secret specified in RFC 7296, ensuring hybrid post-quantum and standard IKEv2 implementations are interoperable.',
+          text: 'RFC 9370 specifies that unless both peers support and agree to use its additional key exchanges, they obtain the shared secret specified in RFC 7296, ensuring hybrid post-quantum and standard IKEv2 implementations are interoperable. A peer can instead be set to require an additional key exchange; the negotiation then fails instead of falling back.',
           sourceId: 'RFC 9370',
           edition: 'Multiple Key Exchanges in IKEv2, 2023-05',
           locator: 'Section 1.2 Proposed Extension; Appendix B Design Criteria',

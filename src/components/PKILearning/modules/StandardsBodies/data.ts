@@ -315,7 +315,7 @@ export const ORGANIZATIONS: OrgEntry[] = [
     id: 'ncsc-uk',
     name: 'National Cyber Security Centre (UK)',
     acronym: 'NCSC',
-    type: 'regulatory-agency',
+    type: 'governmental-agency',
     scope: 'regional',
     authority: 'governmental',
     region: 'UK',
@@ -751,11 +751,11 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
       orgs: ['UK Gov PQC Roadmap (2025)', 'NCSC Cyber Essentials'],
       note: 'NCSC guidance sets target dates: discovery and initial plan by 2028; highest-priority migration and refined plan by 2031; complete migration by 2035. The dates are guidance milestones, not a statutory three-phase schedule.',
     },
-    'regulatory-agency': {
+    'regulatory-agency': { orgs: ['—'] },
+    'governmental-agency': {
       orgs: ['NCSC (part of GCHQ)', 'DSIT'],
       note: 'NCSC aligned with NIST algorithm recommendations (FIPS 203/204/205)',
     },
-    'governmental-agency': { orgs: ['—'] },
     'mutual-recognition-arrangement': { orgs: ['—'] },
   },
   'asia-pacific': {

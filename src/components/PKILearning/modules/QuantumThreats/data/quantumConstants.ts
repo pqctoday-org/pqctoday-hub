@@ -572,9 +572,10 @@ export const CURRENT_QUANTUM_COMPUTERS: QuantumComputerRecord[] = [
     vendor: 'IBM',
     year: 2024,
     physicalQubits: 156,
-    estimatedLogicalQubits: 3,
+    estimatedLogicalQubits: 0,
     qubitType: 'Superconducting',
-    notes: 'Highest gate fidelity IBM processor; optimized for quality over quantity.',
+    notes:
+      'Processor optimized for quality over quantity. IBM publishes no logical qubit count for it.',
   },
   {
     name: 'Willow',

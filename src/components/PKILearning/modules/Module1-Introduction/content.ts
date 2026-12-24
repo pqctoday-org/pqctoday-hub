@@ -143,7 +143,7 @@ export const content: ModuleContent = {
     codeFamilyDesc:
       'Based on the hardness of decoding error-correcting codes. Among the oldest PQC proposals with decades of cryptanalysis.',
     symmetricMention:
-      "Symmetric cryptography (like AES-256) is not broken by Shor's algorithm; Grover's algorithm gives only a quadratic speedup, so it remains quantum-safe at 256-bit keys.",
+      "Symmetric cryptography (like AES-256) is not broken by Shor's algorithm; Grover's algorithm gives only a quadratic speedup that is hard to use in practice, and NIST does not expect to move away from symmetric ciphers. CNSA 2.0 uses AES-256.",
     fips206Mention:
       'Note: The upcoming FIPS 206 (FN-DSA) standard will provide an additional lattice-based signature scheme optimized for small signatures — this hub cites the Falcon v1.2 specification until NIST publishes the final text.',
   },

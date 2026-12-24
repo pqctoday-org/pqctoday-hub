@@ -62,7 +62,7 @@ const PARTS: WorkshopPart[] = [
     id: 'fleet-interoperability-matrix',
     title: 'Step 4: Fleet Interoperability Matrix',
     description:
-      'Build a mixed-generation fleet and visualize PQC data link interoperability — native, gateway-mediated, or legacy unprotected.',
+      'Build a mixed-generation sample fleet and compare its planning cases: native upgrade candidates, gateway or retrofit, and legacy.',
     icon: Plane,
     frame: {
       shows:

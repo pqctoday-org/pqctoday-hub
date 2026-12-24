@@ -842,10 +842,10 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
               The migration to PQC only applies to the <strong>Control Plane</strong> (key exchange
               &amp; auth). The actual <strong>Data Plane</strong> (the VPN tunnel) uses symmetric
               algorithms like AES-GCM or ChaCha20-Poly1305. The data plane&rsquo;s symmetric
-              algorithms are affected by Grover&rsquo;s algorithm rather than Shor&rsquo;s; per NIST
-              (cited in RFC 9370), applications can continue using AES with a minimum key length of
-              128 bits, and a longer key size can be considered for data that must remain secure for
-              many years.
+              algorithms are affected by Grover&rsquo;s algorithm rather than Shor&rsquo;s. RFC 9370
+              cites NIST: applications can continue using AES with a minimum key length of 128 bits.
+              The RFC adds that a longer key size may be considered for data that must remain secure
+              for many years.
             </p>
           </div>
         </div>

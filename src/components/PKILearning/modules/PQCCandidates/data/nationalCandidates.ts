@@ -139,7 +139,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Lattice (LWE)',
     summary:
-      'CACR finalist using unstructured-LWE construction for conservative security at higher bandwidth cost — analogous role to FrodoKEM.',
+      'CACR second-prize winner using unstructured-LWE construction for conservative security at higher bandwidth cost — analogous role to FrodoKEM.',
     alsoInNistOnRamp: false,
   },
 

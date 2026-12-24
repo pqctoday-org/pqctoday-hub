@@ -1690,10 +1690,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-ietf-lake-pqsuites-01',
-        title: 'draft-ietf-lake-pqsuites-01 — Quantum-Resistant Cipher Suites for LAKE',
+        id: 'draft-ietf-lake-pqsuites-02',
+        title: 'draft-ietf-lake-pqsuites-02 — Quantum-Resistant Cipher Suites for LAKE',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-lake-pqsuites/',
-        date: '2026-09-19',
+        date: '2026-11-02',
       },
       {
         id: 'draft-ietf-lake-authkem-edhoc-01',
@@ -1715,7 +1715,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-lake-pqsuites',
             title: 'Quantum-Resistant Cipher Suites for LAKE (LAKE WG document)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-lake-pqsuites/',
-            publishedOn: '2026-09-19',
+            publishedOn: '2026-11-02',
           },
           {
             kind: 'draft',
@@ -1743,7 +1743,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-lake-pqsuites',
             title: 'Quantum-Resistant Cipher Suites for LAKE (LAKE WG document)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-lake-pqsuites/',
-            publishedOn: '2026-09-19',
+            publishedOn: '2026-11-02',
           },
         ],
       },

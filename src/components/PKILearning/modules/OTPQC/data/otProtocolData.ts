@@ -408,7 +408,7 @@ export const OT_PROTOCOLS: OTProtocol[] = [
   {
     id: 'modbus-tcp-security',
     name: 'Modbus/TCP Security',
-    standard: 'Modbus Organization Modbus/TCP Security (2018), TCP port 802',
+    standard: 'Modbus Organization Modbus/TCP Security (version of July 2021), TCP port 802',
     sectors: ['manufacturing', 'water', 'energy', 'building'],
     transport: 'TCP',
     timingRequirement: null,
