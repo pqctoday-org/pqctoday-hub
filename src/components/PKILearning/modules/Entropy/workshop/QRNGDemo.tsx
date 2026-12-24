@@ -302,8 +302,8 @@ export const QRNGDemo: React.FC = () => {
       <WhyThisMatters title="Statistical Tests vs. the Noise Source" variant="info">
         <p>
           A working CSPRNG and a working QRNG both produce output that passes standard statistical
-          tests, so tests on output <strong>cannot tell them apart</strong>. Passing is the floor,
-          not the differentiator.
+          tests, so tests on output <strong>cannot tell them apart</strong>. Passing is the minimum;
+          it does not show which source is better.
         </p>
         <p>
           The difference is the <strong>noise source</strong>, which SP 800-90B calls &ldquo;the

@@ -37,7 +37,7 @@ it('shows certificate reuse status, distinct environments and the sourced naming
   for (const [certificate, count] of [
     ['E19', 5],
     ['E200', 4],
-    ['E280', 7],
+    ['E280', 10],
   ] as const) {
     const card = within(screen.getByRole('article', { name: `Certificate ${certificate}` }))
     expect(card.getByText('Reuse status: Reuse restricted to vendor')).toBeInTheDocument()

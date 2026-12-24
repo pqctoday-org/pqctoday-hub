@@ -417,10 +417,10 @@ export const ESV_CERTIFICATES: EsvCertificateRef[] = [
     version: '3.6.3',
     standard: 'SP 800-90B',
     noiseSourceClassification: 'Non-Physical',
-    validationDates: ['25 Aug 2025', '13 Apr 2026'],
+    validationDates: ['25 Aug 2025', '13 Apr 2026', '21 Dec 2026'],
     lab: 'atsec information security corporation',
     listedOutput:
-      'Full entropy, 256-bit output (vetted conditioning SHA3-256, CAVP A6881 and A7962)',
+      'Full entropy, 256-bit output (vetted conditioning SHA3-256, CAVP A6881, A7962 and A8944)',
     operatingEnvironments: [
       'Amazon Linux 2 on EC2 m5dn.metal (Intel Xeon Platinum 8259CL)',
       'Amazon Linux 2 on EC2 m7i.metal-24xl (Intel Xeon Platinum 8488C)',
@@ -429,10 +429,13 @@ export const ESV_CERTIFICATES: EsvCertificateRef[] = [
       'Amazon Linux 2023 on EC2 c6i.metal (Intel Xeon Platinum 8375C)',
       'Amazon Linux 2023 on EC2 c7a.metal (AMD EPYC 4th Generation)',
       'Amazon Linux 2023 on EC2 r8g.metal-24xl (AWS Graviton4)',
+      'Carbon OS v6 on Amazon Cortex-A72 AL8',
+      'Carbon OS v6 on Amazon Cortex-A75 AL10',
+      'Carbon OS v6 on Amazon Cortex-A78 AL11',
     ],
     url: 'https://csrc.nist.gov/projects/cryptographic-module-validation-program/entropy-validations/certificate/280',
     publicUseDocument:
       'https://csrc.nist.gov/CSRC/media/projects/cryptographic-module-validation-program/documents/entropy/E280_PublicUse.pdf',
-    checked: '2026-09-25',
+    checked: '2026-12-24',
   },
 ]

@@ -80,7 +80,7 @@ export const ESV_STEPS = [
     id: 'noise-model',
     title: 'Noise Source Model',
     description:
-      'Provide a stochastic model for the noise source explaining how physical randomness is converted to digital output. Include analysis of failure modes.',
+      'Describe how the noise source works, how its physical randomness is converted to digital output, and why it delivers the claimed entropy. Include analysis of failure modes.',
   },
   {
     id: 'raw-samples',

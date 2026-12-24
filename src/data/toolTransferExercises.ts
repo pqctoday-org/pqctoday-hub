@@ -367,7 +367,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
     prompt:
       'An engineering team runs browser RCT and APT checks on 2,048 B from a hardware noise source and sees PASS. What still remains before claiming NIST SP 800-90B validation?',
     options: [
-      'A formal ESV assessment by an accredited lab over at least 1,000,000 raw samples, restart tests, min-entropy estimators, and a stochastic model.',
+      'A formal ESV assessment by an accredited lab over at least 1,000,000 raw samples, restart tests, min-entropy estimators, and documentation of how the noise source works.',
       'Re-running the same 2,048-byte browser check three more times.',
       'Replacing SHA-256 with SHA-512 in the browser display.',
     ],

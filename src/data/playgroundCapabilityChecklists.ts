@@ -290,7 +290,7 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
       'Browser-scale sample windows are for educational inspection; formal NIST entropy source validation (ESV) needs at least 1,000,000 raw noise samples (SP 800-90B §3.1.1), plus restart tests, assessed by an NVLAP-accredited laboratory.',
     productionToolRequirements: [
       'Formal NIST Entropy Source Validation (ESV) per SP 800-90B using the official NIST C++ `ea_iid` / `ea_non_iid` assessment suite.',
-      'Stochastic model justification documenting the physical noise mechanism and quantization process.',
+      'Noise source justification (which may include a stochastic model) documenting the physical noise mechanism and quantization process.',
       'Configured RCT and APT cutoff thresholds matching the target false-positive probability (SP 800-90B recommends 2^-20 to 2^-40).',
     ],
   },

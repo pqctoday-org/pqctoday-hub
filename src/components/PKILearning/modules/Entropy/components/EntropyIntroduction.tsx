@@ -55,8 +55,9 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
               <li>Hardware failures (stuck-at) can produce constant output</li>
               <li>
                 <span className="font-medium text-foreground">Stateful Signatures (LMS/XMSS):</span>{' '}
-                Repeated key-generation material can duplicate signing state; catastrophic failure
-                occurs if cloned or rolled-back state reuses a one-time key or leaf index.
+                Reusing key-generation randomness can create the same signing key twice;
+                catastrophic failure occurs if cloned or rolled-back state reuses a one-time key or
+                leaf index.
               </li>
             </ul>
           </div>
@@ -79,7 +80,8 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             <div className="text-sm font-bold text-success mb-1">Design Options</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
-                Use additional sources only with justified independence and threat assumptions
+                Add a second source only if you can show it is independent and say what an attacker
+                can do
               </li>
               <li>Select an applicable SP 800-90C RBG construction</li>
               <li>Use the CMVP Entropy Source Validation process when validation is required</li>
@@ -472,7 +474,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           <Shield size={20} /> Combining Sources for PQC
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
-          A hardware noise source does not rest on a computational hardness assumption, so a quantum
+          A hardware noise source does not depend on a hard mathematical problem, so a quantum
           computer does not break it the way it breaks RSA or elliptic-curve keys. That does not
           make it secure: it is only as good as the entropy it actually delivers, and that has to be
           assessed and monitored.

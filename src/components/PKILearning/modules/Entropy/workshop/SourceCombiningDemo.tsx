@@ -824,11 +824,11 @@ export const SourceCombiningDemo: React.FC = () => {
                   credited >= REQUIRED_ENTROPY ? 'text-status-success' : 'text-status-error'
                 }
               >
-                {credited >= REQUIRED_ENTROPY ? 'meet it' : 'not meet it'}
+                {credited >= REQUIRED_ENTROPY ? 'be enough' : 'be too little'}
               </strong>
-              ; one {conditionerBound.outputBits}-bit conditioned block (Step 4) never can. A
-              256-bit full-entropy conditioned block needs {FULL_ENTROPY_256} bits (output_len + 64,
-              SP 800-90C §3.2.2.2):{' '}
+              ; one {conditionerBound.outputBits}-bit conditioned block (Step 4) is always too
+              little. A 256-bit full-entropy conditioned block needs {FULL_ENTROPY_256} bits
+              (output_len + 64, SP 800-90C §3.2.2.2):{' '}
               <strong
                 className={
                   credited >= FULL_ENTROPY_256 ? 'text-status-success' : 'text-status-error'

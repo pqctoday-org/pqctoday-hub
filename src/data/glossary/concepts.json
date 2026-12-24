@@ -1181,7 +1181,7 @@
     "term": "QRNG",
     "acronym": "QRNG",
     "definition": "Quantum Random Number Generator. A device that generates random numbers from quantum mechanical phenomena such as photon detection, vacuum fluctuations, or quantum beam splitting.",
-    "technicalNote": "A quantum process is the noise source; like any noise source it still needs a stochastic model, health tests and an SP 800-90B entropy assessment, and a product's claims rest on its own certificate. For example, CMVP Entropy Validation Certificate #E63 covers ID Quantique's Quantis IID QRNG chips (physical noise source; checked 2026-09-24). A simulated QRNG is not evidence about a QRNG.",
+    "technicalNote": "A quantum process is the noise source; like any noise source it still needs a documented noise source, health tests and an SP 800-90B entropy assessment, and a product's claims rest on its own certificate. For example, CMVP Entropy Validation Certificate #E63 covers ID Quantique's Quantis IID QRNG chips (physical noise source; checked 2026-09-24). A simulated QRNG is not evidence about a QRNG.",
     "relatedModule": "/learn/entropy-randomness",
     "complexity": "advanced",
     "category": "concept",

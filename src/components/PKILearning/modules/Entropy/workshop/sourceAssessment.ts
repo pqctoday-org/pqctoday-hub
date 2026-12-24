@@ -380,7 +380,7 @@ export function assessConstruction(
   if (a.assembly !== 'concat' && a.sources.filter((c) => !c.failed).length > 1) {
     notes.push(
       a.independence === 'independent'
-        ? 'SP 800-90C §2.6 item 8 permits summing independent sources when concatenated. This assembly uses a single-source bound for the illustration.'
+        ? 'SP 800-90C §2.6 item 8 permits summing independent sources when concatenated. This example counts only one source, to keep it simple.'
         : 'A non-concatenating assembly with dependent or unverified inputs earns no credit in this sample.'
     )
   }
@@ -418,7 +418,7 @@ export function assessConstruction(
 
   if (a.independence === 'correlated') {
     missing.push(
-      'The sources are correlated, so their entropy cannot be added. SP 800-90C §2.6 item 8 sums entropy only for independent sources, and item 1 defines independence as non-overlapping security boundaries.'
+      'The sources are correlated, so their entropy cannot be added. SP 800-90C §2.6 item 8 sums entropy only for independent sources, and item 1 says sources whose security boundaries do not overlap are independent.'
     )
   } else if (a.independence === 'unknown') {
     missing.push(
