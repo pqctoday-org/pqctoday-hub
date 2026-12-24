@@ -62,7 +62,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
           mathematical correctness of <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> (FIPS 203)
           and <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (FIPS 204), but says nothing about
           whether execution time or cache behavior depends on secret keys. Lattice schemes introduce
-          distinct microarchitectural failure modes compared to RSA and ECC:
+          ways to leak that RSA and ECC do not have:
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -228,10 +228,11 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> (FIPS 205) hash computation can
               help an attacker forge signatures. <strong>Verifying before release</strong> catches
               only faults that make the signature invalid. It does not protect SLH-DSA (RFC 9814): a
-              faulty signature can still verify, so sign twice and compare instead. For ML-DSA, also
-              check the secret nonce and use redundant computation, because some nonce faults
-              produce signatures that verify. Random operation shuffling targets single-trace
-              side-channel attacks.
+              faulty signature can still verify. Instead, sign twice with the same randomness and
+              compare the results: this is effective, but doubles the work. For ML-DSA, also check
+              the secret nonce and use redundant computation, because some nonce faults produce
+              signatures that verify. Random operation shuffling targets single-trace side-channel
+              attacks.
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Use the default <strong>hedged</strong> signing, which mixes fresh randomness into
@@ -290,10 +291,11 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             <h3 className="type-block-title">EUCC AVA_VAN.4 &amp; AVA_VAN.5</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Under the EU Cybersecurity Certification Scheme (EUCC, Commission Implementing
-              Regulation (EU) 2024/482), high-assurance hardware modules undergo independent
-              penetration and side-channel/fault vulnerability analysis at <code>AVA_VAN.4</code> or{' '}
-              <code>AVA_VAN.5</code>, bound strictly to the evaluated Target of Evaluation (TOE)
-              firmware and silicon revision.
+              Regulation (EU) 2024/482), products certified at assurance level &ldquo;high&rdquo;
+              undergo independent vulnerability analysis at <code>AVA_VAN.3</code> to{' '}
+              <code>AVA_VAN.5</code>. The hardware that must resist the strongest attackers is
+              evaluated at 4 or 5. The result is bound strictly to the evaluated Target of
+              Evaluation (TOE) firmware and silicon revision.
             </p>
           </div>
         </div>

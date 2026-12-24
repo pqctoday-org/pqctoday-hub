@@ -12,4 +12,4 @@ Passing mathematical correctness tests (ACVP) is only the starting line. Verify 
 
 ### How PQC Implementation Security & Side-Channel Resistance is changing in practice
 
-Following the September 2026 transition of FIPS 140-2 to Historical status, cryptographic module evaluations center on FIPS 140-3 (ISO/IEC 19790 / NIST SP 800-140F / IG PQC) and EUCC (`AVA_VAN.4`/`AVA_VAN.5`), making reproducible side-channel and fault-resistance evidence essential for production PQC deployments.
+Following the September 2026 transition of FIPS 140-2 to Historical status, cryptographic module evaluations center on FIPS 140-3 (ISO/IEC 19790 / NIST SP 800-140F / IG PQC) and EUCC (`AVA_VAN.4`/`AVA_VAN.5`), but FIPS 140-3 does not test side-channel resistance yet, so ask for separate evidence.

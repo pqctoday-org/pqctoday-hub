@@ -109,7 +109,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                 {
                   impact: 'CPU Saturation on Software DPI',
                   detail:
-                    'Software-only DPI that performs ML-KEM key derivation does different work per connection than with ECDHE. No CPU figure is given here, so measure it on your own inspection devices.',
+                    'Software-only DPI that performs ML-KEM key derivation has a different processing cost per connection than with ECDHE. No CPU figure is given here, so measure it on your own inspection devices.',
                 },
                 {
                   impact: 'IDS/IPS Signature Updates',
@@ -428,7 +428,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                   component: 'Micro-Segmentation',
                   priority: 'Medium',
                   reason:
-                    'East-west IPsec/WireGuard tunnels. High volume means handshake overhead matters most. Plan hardware refresh for ML-KEM acceleration.',
+                    'East-west IPsec/WireGuard tunnels. High volume means handshake overhead matters most. Measure it on your own hardware, and ask the vendor whether ML-KEM is accelerated.',
                   colorClass: 'text-primary',
                   bg: 'bg-primary/5 border-primary/20',
                 },

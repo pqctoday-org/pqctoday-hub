@@ -770,7 +770,7 @@
     "term": "Messaging Layer Security",
     "acronym": "MLS",
     "definition": "IETF group-messaging protocol (RFC 9420, July 2023) that scales end-to-end encryption to large groups using TreeKEM. Products implement it in different versions and modes; confirm support and scope in each vendor's own documentation before relying on it.",
-    "technicalNote": "Post-quantum cipher suites are proposed in draft-ietf-mls-pq-ciphersuites (revision 07, November 2026; an Internet-Draft submitted to the IESG for publication, not yet an RFC): ML-KEM, alone or combined with a traditional elliptic-curve KEM, with either traditional or ML-DSA signatures. A separate draft, draft-ietf-mls-combiner (an amortized post-quantum combiner), has expired.",
+    "technicalNote": "Post-quantum cipher suites are proposed in draft-ietf-mls-pq-ciphersuites (revision 09, December 2026; an Internet-Draft submitted to the IESG for publication, not yet an RFC): ML-KEM, alone or combined with a traditional elliptic-curve KEM, with either traditional or ML-DSA signatures. A separate draft, draft-ietf-mls-combiner (an amortized post-quantum combiner), has expired.",
     "relatedModule": "/learn/mls-group-messaging",
     "complexity": "intermediate",
     "category": "protocol"
@@ -778,7 +778,7 @@
   {
     "id": "treekem",
     "term": "TreeKEM",
-    "definition": "The asynchronous ratcheting tree at the heart of MLS. Members are leaves of a binary tree; each branch holds a shared secret derived from its children, so Add / Remove / Update operations only touch the O(log N) nodes on the affected path.",
+    "definition": "The asynchronous ratcheting tree at the heart of MLS. Members are leaves of a binary tree; each branch holds a key pair set by a member below it, so an update usually changes only the nodes on the path from that member to the root (about log N of them in a full tree).",
     "technicalNote": "TreeKEM uses HPKE (RFC 9180) to encrypt path updates between members and provides both forward secrecy and post-compromise security.",
     "relatedModule": "/learn/mls-group-messaging",
     "complexity": "advanced",

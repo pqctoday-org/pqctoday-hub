@@ -84,13 +84,13 @@ describe('Platform migration planner: admission rollback', () => {
     )
   })
 
-  it('patches the ClusterPolicy with a merge patch, which custom resources require', () => {
+  it('patches the image policy with a merge patch, which custom resources require', () => {
     openRollbackTree()
     answer('No')
     answer('Yes')
     answer('No')
     expect(text()).toMatch(
-      /kubectl patch clusterpolicy require-pqc-image-signature --type=merge -p/
+      /kubectl patch imagevalidatingpolicy require-pqc-image-signature --type=merge -p/
     )
   })
 })

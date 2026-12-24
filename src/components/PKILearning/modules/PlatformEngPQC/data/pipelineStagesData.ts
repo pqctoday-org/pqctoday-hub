@@ -64,7 +64,7 @@ export const PIPELINE_STAGES: PipelineStage[] = [
         pqcAlgorithm: 'ml-dsa',
         exposureWindow: '2–5 years (typically rotated with repo access reviews)',
         notes:
-          'OpenSSH 10.4 introduced composite ML-DSA-44+Ed25519 signatures experimentally and off by default. OpenSSH 10.6 adds ssh-mldsa44-ed25519; 10.6p2 permits it as a CA signature algorithm. This is a hybrid signature, not a pure ML-DSA SSH key. The IETF SSHM composite-signature specification is draft-ietf-sshm-composite-sigs-04 (21 Dec 2026), still an Internet-Draft. Check the installed release, enabled algorithms and whether the required user, host or CA role is supported. Sources: https://www.openssh.org/releasenotes.html and https://datatracker.ietf.org/doc/html/draft-ietf-sshm-composite-sigs-04.',
+          'OpenSSH 10.4 introduced composite ML-DSA-44+Ed25519 signatures experimentally and off by default. OpenSSH 10.6 adds ssh-mldsa44-ed25519; 10.6p2 permits it as a CA signature algorithm. This is a hybrid signature, not a pure ML-DSA SSH key. The IETF SSHM composite-signature specification is draft-ietf-sshm-composite-sigs-04 (23 Dec 2026), still an Internet-Draft. Check the installed release, enabled algorithms and whether the required user, host or CA role is supported. Sources: https://www.openssh.org/releasenotes.html and https://datatracker.ietf.org/doc/html/draft-ietf-sshm-composite-sigs-04.',
       },
     ],
   },
@@ -205,7 +205,7 @@ export const PIPELINE_STAGES: PipelineStage[] = [
         pqcAlgorithm: 'ml-dsa',
         exposureWindow: '10–20 years (provenance used in supply chain audits)',
         notes:
-          'SLSA build provenance attestations link artifacts to their build environment. Forged provenance lets an attacker pass SLSA provenance checks even with other controls in place.',
+          'SLSA build provenance attestations link artifacts to their build environment. If an attacker can forge provenance, a harmful build passes the SLSA provenance check.',
       },
     ],
   },

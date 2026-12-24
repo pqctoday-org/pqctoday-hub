@@ -51,7 +51,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
       id: 'crqc-countdown',
       title: '2. CRQC Countdown — Compare confidentiality and authenticity windows',
       description:
-        'In the Quantum Threat Timeline (Step 2), select the illustrative 2030 scenario, then 2035. Compare the confidentiality and authenticity window counts for the 2026 sample cohort. Inspect the Runtime stage: why does its 1-hour SVID window not replace the separately stated 10+year payload window? Return to All Stages before comparing the findings below.',
+        'In the Quantum Threat Timeline (Step 2), select the illustrative 2030 scenario, then 2035. Compare the confidentiality and authenticity window counts for the 2026 sample cohort. Inspect the Runtime stage: why does its 1-hour SVID window not replace the separately stated 10+ year payload window? Return to All Stages before comparing the findings below.',
       badge: 'Timeline',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe: `${timelineFindings} Open bounds and ranges can leave an answer indeterminate. Signature/credential authenticity is distinct from recorded-payload confidentiality (HNDL). A window ending by the horizon does not protect newly issued classical credentials. These are explicit fictional planning inputs, not a forecast or a production migration result.`,

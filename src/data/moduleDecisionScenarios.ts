@@ -582,15 +582,15 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     adverseFailureExplanation:
       'Flipping 1 byte of the `ML-KEM-768` ciphertext triggers implicit rejection and fails AEAD confirmation, terminating the payment gateway session safely.',
     recoveryActionExplanation:
-      'Restore valid key establishment and record the negotiated hybrid cipher suites in the annual PCI DSS Req. 12.3.3 cryptographic inventory.',
+      'Restore valid key establishment and record the negotiated hybrid cipher suites in the PCI DSS Req. 12.3.3 cryptographic inventory.',
     transferQuestion: {
       prompt:
         'What changes if a QSA review checks whether PCI DSS v4.0.1 itself mandates post-quantum cryptography by 2030 versus an internal bank policy?',
       changedAssumptionOutcome:
-        'PCI DSS v4.0.1 Req. 12.3.3 mandates an annual cryptographic inventory and industry-trend monitoring rather than a hard PQC cutover date, whereas an internal bank policy with a 2030 deadline enforces a binding organizational milestone.',
+        'PCI DSS v4.0.1 Req. 12.3.3 requires an up-to-date cryptographic inventory, industry-trend monitoring and a documented response plan rather than a hard PQC cutover date, whereas an internal bank policy with a 2030 deadline enforces a binding organizational milestone.',
     },
     productionToolCheck:
-      'Audit your annual PCI DSS Req. 12.3.3 inventory artifact and verify payment-gateway TLS 1.3 configurations in staging.',
+      'Audit your PCI DSS Req. 12.3.3 inventory artifact and verify payment-gateway TLS 1.3 configurations in staging.',
   },
   'data-asset-sensitivity': {
     moduleId: 'data-asset-sensitivity',

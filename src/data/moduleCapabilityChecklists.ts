@@ -317,12 +317,12 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'pci-certification': {
     roleFocus: 'Payment Security Architects & PCI QSAs',
     productionCapabilities: [
-      'PCI DSS v4.0.1 Req. 12.3.3 cryptographic cipher-suite and protocol inventory, reviewed annually; a PQC transition plan is good practice that PCI DSS itself does not name.',
+      'PCI DSS v4.0.1 Req. 12.3.3 cryptographic cipher-suite and protocol inventory, kept up to date; a PQC transition plan is good practice that PCI DSS itself does not name.',
       'PCI DSS Req. 4.2.1 strong cryptography for cardholder data in transit; TLS 1.3 with hybrid PQC key exchange is one way to plan ahead, not a PCI DSS requirement.',
       'PCI PTS HSM / TR-31 / ASC X9.143 key-block support, with a documented path for post-quantum key types and key-usage separation.',
     ],
     evaluationMethod:
-      'Inspect the annual PCI DSS Req. 12.3.3 cryptographic inventory artifact and verify payment gateway TLS 1.3 cipher configurations in staging.',
+      'Inspect the PCI DSS Req. 12.3.3 cryptographic inventory artifact and verify payment gateway TLS 1.3 cipher configurations in staging.',
     evidenceRequired:
       'Signed Req. 12.3.3 cryptographic inventory, AOC/ROC evidence package, and payment-channel TLS scan report.',
   },

@@ -246,8 +246,8 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             cryptographic security mechanisms according to internationally recognized and proven
             security practices and recommendations.&rdquo; That wording names no algorithm or PQC.
             IEC 62443-3-3 (SR 4.3) is not among the documents we hold, so its wording is not
-            described here. On the CR 4.3 wording, PQC enters through risk assessment and
-            procurement rather than through the requirement text.
+            described here. Because CR 4.3 names no algorithm, PQC has to come in through risk
+            assessment and procurement, not through the requirement text.
           </div>
           <div
             className="overflow-x-auto"
@@ -297,8 +297,8 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Zones say what is at stake; they do not say how an attacker gets there. OT is reached
-            along three paths, and each needs a different fix. Step 2 of the workshop tags every
+            Zones say what is at stake; they do not say how an attacker gets there. Attackers reach
+            OT by three paths, and each needs a different fix. Step 2 of the workshop tags every
             conduit with its path.
           </p>
           <div
@@ -346,15 +346,15 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
               <p>
                 A common way in starts on the business network: a phished laptop, stolen
                 credentials, then a pivot through the DMZ into site operations and supervisory
-                control. CISA notes that OT may be exposed to a quantum computer precisely
-                &ldquo;due to connectivity or association with IT platforms&rdquo; and their
-                identity and access management (<LibLink id="US-CISA-PQC-OT-2024">CISA</LibLink>).
-                Corporate PKI, identity providers and Active Directory trust vouch for every hop, so
-                a CRQC that forges them makes lateral movement quiet. Migrating the IT side is part
-                of protecting OT. NIST SP 800-82r3 asks for separate OT accounts and a monitored DMZ
-                &ldquo;to avoid compromises that allow attackers to pivot to the OT
-                environment&rdquo; (<LibLink id="NIST SP 800-82 Rev. 3">SP 800-82r3</LibLink>; see
-                also{' '}
+                control. CISA says OT may be vulnerable to a quantum computer &ldquo;in rare
+                critical instances&rdquo;, through its links with IT platforms or its own use of
+                public-key cryptography, including for identity and access management (
+                <LibLink id="US-CISA-PQC-OT-2024">CISA</LibLink>). Corporate PKI, identity providers
+                and Active Directory trust vouch for every hop, so a CRQC that forges them makes
+                lateral movement quiet. Migrating the IT side is part of protecting OT. NIST SP
+                800-82r3 asks for separate OT accounts and a monitored DMZ &ldquo;to avoid
+                compromises that allow attackers to pivot to the OT environment&rdquo; (
+                <LibLink id="NIST SP 800-82 Rev. 3">SP 800-82r3</LibLink>; see also{' '}
                 <LibLink id="CISA-OT-Primary-Mitigations-2025">
                   CISA&rsquo;s primary OT mitigations
                 </LibLink>
@@ -403,12 +403,12 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             <p className="text-muted-foreground">
               One incident used paths A and B (
               <LibLink id="CISA-IR-ALERT-H-16-056-01">CISA IR-ALERT-H-16-056-01</LibLink>). Spear
-              phishing put BlackEnergy malware on the companies&rsquo; networks, where it was
-              probably used to obtain legitimate credentials (A). The attackers then operated
-              breakers remotely through VPN connections and ICS client software (B). They also
-              corrupted the firmware of serial-to-Ethernet devices at substations, leaving them
-              inoperable: an attack that starts remotely can reach field equipment. The alert
-              reports nobody on site (C).
+              phishing put BlackEnergy malware on the companies&rsquo; networks, where it may have
+              been used to obtain legitimate credentials (A). The attackers then operated breakers
+              remotely through VPN connections and ICS client software (B). They also corrupted the
+              firmware of serial-to-Ethernet devices at substations, leaving them inoperable: an
+              attack that starts remotely can reach field equipment. The alert does not report
+              anyone on site, so path C was not shown.
             </p>
           </div>
         </div>
@@ -480,13 +480,14 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
                 It also allows cipher suites with no encryption (
                 <LibLink id="SAND2022-1118">SAND2022-1118</LibLink>), so check that traffic is
                 actually encrypted. <LibLink id="ASHRAE-135-2016-Addendum-bj">BACnet/SC</LibLink>{' '}
-                runs building automation over TLS 1.3 WebSockets with elliptic-curve crypto only.
+                runs building automation over TLS 1.3 WebSockets, typically with elliptic-curve
+                certificates.
               </p>
             </Card>
             <Card title="DLMS/COSEM (metering)">
               <p>
-                Suite 0 is AES-GCM-128 only; Suite 1 adds ECDH/ECDSA P-256 and AES key wrap; Suite 2
-                uses P-384 and AES-GCM-256. None of them uses RSA.
+                Suite 0 uses AES-128 only, with no public-key cryptography; Suite 1 adds ECDH/ECDSA
+                P-256; Suite 2 uses P-384 and AES-GCM-256. None of them uses RSA.
               </p>
             </Card>
           </div>

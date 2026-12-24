@@ -93,10 +93,10 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     mlKemSupport: false,
     mlDsaSupport: false,
     hybridSupport: false,
-    roadmapYear: 2026,
+    roadmapYear: 2027,
     hardwareOffload: true,
     notes:
-      'The Cisco Secure Firewall roadmap blog (13 April 2026) says ML-KEM support, which lets VPN tunnels gain post-quantum resilience, arrives in FTD 10.5 and ASA 9.25, targeted for General Availability in late 2026. ML-DSA and SLH-DSA support is planned for FTD/ASA 11.0, in the second half of calendar year 2027. Cisco says delivery timelines are subject to change.',
+      'The Cisco Secure Firewall roadmap blog (13 April 2026) says ML-KEM support, which lets VPN tunnels gain post-quantum resilience, arrives in FTD 10.5 and ASA 9.25, then targeted for late 2026. Cisco’s quantum-safe roadmap (7 December 2026) targets post-quantum IPsec, SSH and TLS decryption on its firewalls by June 2027. ML-DSA and SLH-DSA support is planned for FTD/ASA 11.0, in the second half of calendar year 2027. Cisco says delivery timelines are subject to change.',
   },
   {
     id: 'palo-alto-ngfw',
@@ -111,7 +111,7 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     roadmapYear: 2025,
     hardwareOffload: true,
     notes:
-      'PAN-OS 12.1 Orion adds a quantum readiness inventory, cipher translation and new NGFW models built to decrypt and inspect PQC-encrypted traffic. The Palo Alto Networks pages cited here do not state ML-DSA support.',
+      'PAN-OS 12.1 Orion adds a quantum readiness inventory, cipher translation and new NGFW models built to decrypt and inspect PQC-encrypted traffic. The Palo Alto Networks pages cited here do not say that decryption supports ML-DSA; PAN-OS 12.1 can generate ML-DSA certificates.',
   },
   {
     id: 'fortinet-fortigate',
@@ -168,7 +168,7 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     hybridSupport: false,
     hardwareOffload: true,
     notes:
-      'SFOS 21.5 (GA, 2 June 2025) mentions post-quantum cryptography only as a DPI-mode Path MTU fix for the ML-KEM (Kyber) key exchange supported in browsers. SFOS 22.0 MR2 (Build 546, 14 July 2026) adds detection and control of PQC: intrusion prevention can detect and block pure and hybrid PQC key exchange algorithms based on ML-KEM, and Web Protection prevents web sessions from negotiating unsupported PQC algorithms. The Sophos XGS datasheet says every XGS model has a dedicated Xstream Flow Processor and that Xstream offloads crypto operations; it does not say whether that covers post-quantum algorithms.',
+      'SFOS 21.5 (GA, 2 June 2025) mentions post-quantum cryptography only as a DPI-mode Path MTU fix for the ML-KEM (Kyber) key exchange supported in browsers. SFOS 22.0 MR2 (Build 546, 14 July 2026) adds detection and control of PQC: intrusion prevention can detect and block pure and hybrid PQC key exchange algorithms based on ML-KEM, and Web Protection prevents web sessions from negotiating unsupported PQC algorithms. Sophos says the XGS 88 to XGS 128 use a single CPU with a virtual FastPath, so dedicated acceleration depends on the model. Its datasheet says Xstream offloads crypto operations; it does not say whether that covers post-quantum algorithms.',
   },
   {
     id: 'sonicwall',
@@ -263,7 +263,7 @@ export const TRAFFIC_TYPES: TrafficType[] = [
     direction: 'north-south',
     description: 'SD-WAN control plane and data plane encryption migration to PQC.',
     pqcImpact:
-      'SD-WAN orchestrator certificates must be PQC-signed. DTLS-based data planes need updated IANA codepoints for ML-KEM.',
+      'Ask the vendor when orchestrator certificates can use PQC signatures, and whether DTLS-based data planes support ML-KEM.',
     certSizeImpact:
       'Each ML-DSA-65 certificate in the orchestrator chain carries a 3,309 B signature (FIPS 204 Table 2)',
     inspectionComplexity: 'high',

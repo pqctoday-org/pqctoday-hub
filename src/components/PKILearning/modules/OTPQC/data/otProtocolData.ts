@@ -449,7 +449,7 @@ export const OT_PROTOCOLS: OTProtocol[] = [
     description:
       'Building-automation datalink over TLS 1.3 WebSockets in a hub-and-spoke topology; every node holds a CA-signed operational certificate.',
     standardStatus:
-      'TLS 1.3 with elliptic-curve cryptography only (128- or 256-bit security). No post-quantum option in the documents we hold.',
+      'TLS 1.3, typically with elliptic-curve certificates (128- or 256-bit security). No post-quantum option in the documents we hold.',
     cryptoLayers: [
       {
         layerName: 'TLS 1.3 key exchange',
@@ -483,7 +483,7 @@ export const OT_PROTOCOLS: OTProtocol[] = [
     transport: 'PLC/RF',
     timingRequirement: null,
     description:
-      'Metering application protocol. Suite 0: AES-GCM-128 only. Suite 1: ECDH/ECDSA P-256 + AES-GCM-128 + AES key wrap. Suite 2: P-384 + AES-GCM-256. None of the suites uses RSA. Fleet-scale meter key management is taught in the IoT module.',
+      'Metering application protocol. Suite 0: AES-128 only, no public-key cryptography. Suite 1: ECDH/ECDSA P-256 + AES-GCM-128. Suite 2: P-384 + AES-GCM-256. None of the suites uses RSA. Fleet-scale meter key management is taught in the IoT module.',
     standardStatus: 'No post-quantum option in the documents we hold.',
     cryptoLayers: [
       {

@@ -30,8 +30,8 @@ import type { ExerciseItem } from '@/components/PKILearning/modules/CryptoProduc
 import { ANCHOR_SCENARIO } from '@/components/PKILearning/modules/CryptoProductCertification/data/anchorScenario'
 
 /** Date every version-sensitive PCI claim was verified (contentFreshness.ts). */
-export const PCI_AS_OF = '2026-10-30'
-export const PCI_AS_OF_LABEL = '30 October 2026'
+export const PCI_AS_OF = '2026-12-24'
+export const PCI_AS_OF_LABEL = '24 December 2026'
 
 /** Library rows the PCI path cites (src/data/library_09242026_r1.csv). */
 export const PCI_REF = {
@@ -80,6 +80,12 @@ export const PCI_PLAIN_SOURCES = {
     publisher: 'PCI SSC',
     date: '9 September 2026',
     url: 'https://blog.pcisecuritystandards.org/the-quantum-leap-preparing-for-post-quantum-cryptography-featuring-futurex',
+  },
+  acceptableCryptoStatement: {
+    title: 'PCI SSC Issues Statement on Acceptable Cryptography (PCI Perspectives blog)',
+    publisher: 'PCI SSC',
+    date: '8 December 2026',
+    url: 'https://blog.pcisecuritystandards.org/pci-ssc-issues-statement-on-acceptable-cryptography',
   },
   documentLibrary: {
     title: 'PCI SSC Document Library (titles and publication dates only)',
@@ -267,8 +273,15 @@ export const PCI_PQC_FINDINGS: PqcFinding[] = [
     source: 'PCI Cryptography Guidance (announcement, 26 August 2025)',
     says: 'The guidance explains how to implement strong cryptography that meets requirements in the various PCI SSC standards. It is not mandatory: "When there are differences between the guidance and official PCI standards, the PCI standards always take precedence."',
     doesNotSay:
-      'Whether it says anything about PQC: this module reads only the announcement — open question.',
+      'Whether it covers PQC. PCI SSC’s statement of 8 December 2026 says that it does: see the next row. This module does not read the guidance document itself.',
     status: 'open',
+  },
+  {
+    source: 'PCI SSC statement on acceptable cryptography (8 December 2026)',
+    says: 'The acceptable minimums "currently remain unchanged", but "the level of urgency required for plans to migrate to post-quantum cryptography has increased". It says the Cryptography Guidance has a section titled "Quantum Computing and Crypto-Agility" with six recommendations, such as a migration plan, message formats that allow algorithms and key sizes to change, and support for hybrid methods.',
+    doesNotSay:
+      'Which PQC algorithm or parameter set to use, or a date. The six points are recommendations, not requirements.',
+    status: 'read',
   },
   {
     source: 'Futurex interview in a PCI SSC blog (9 September 2026)',
@@ -320,11 +333,11 @@ export const PCI_STACK: StackLayer[] = [
     id: 'p2pe',
     name: 'P2PE assessment',
     whatIsAssessed:
-      'A P2PE solution "cryptographically protects account data from the point where a merchant accepts the payment card to the secure point of decryption"',
+      'A P2PE solution, which encrypts payment account data "from the point it is captured in the merchant’s payment device to the point it is decrypted in a secure environment"',
     whoAssesses:
       'An assessment under the P2PE standard; compliance programs for PCI SSC standards are managed by the payment brands',
     artifact:
-      'A PCI-listed P2PE solution; merchants using one "have fewer applicable PCI Data Security Standard (PCI DSS) requirements"',
+      'A PCI-listed P2PE solution; merchants using one "generally benefit from the greatest reduction in their validation obligations" to PCI DSS',
     listing: 'P2PE Solutions, Components and Applications',
     anchorRole: 'Orrin N7 as the decryption HSM of a P2PE solution provider',
   },
@@ -381,8 +394,10 @@ export const PCI_OPEN_QUESTIONS: OpenQuestion[] = [
   },
   {
     id: 'crypto-guidance-pqc',
-    question: 'What does the PCI Cryptography Guidance (August 2025) say about PQC?',
-    whyOpen: 'This module reads only its announcement; the guidance document itself is not read.',
+    question:
+      'What do the six crypto-agility recommendations in the PCI Cryptography Guidance ask for in detail?',
+    whyOpen:
+      'The 8 December 2026 statement gives each one in a single sentence; this module does not read the guidance document itself.',
     checkIn: 'PCI Cryptography Guidance (Document Library).',
   },
   {
@@ -561,7 +576,7 @@ export const EVIDENCE_SCENARIOS: EvidenceScenario[] = [
         claim: 'The FIPS 140-3 certificate in the packet covers the firmware Northgate runs.',
         verdict: 'not-supported',
         doc: 'fips-certificate',
-        why: 'This certificate covers firmware 3.1.0, not 3.2.1, and a FIPS certificate is a different scheme from the PTS listing: the PTS listing is the evidence that names 3.2.1. The device exercise applies the PIN Security v3.1 requirements for this particular sample.',
+        why: 'This certificate covers firmware 3.1.0, not 3.2.1, and a FIPS certificate is a different scheme from the PTS listing: the PTS listing is the evidence that names 3.2.1. The device exercise checks this sample against the PIN Security v3.1 requirements.',
       },
     ],
   },

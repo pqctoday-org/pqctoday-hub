@@ -4,7 +4,7 @@ Post-quantum cryptography fundamentally alters network security operations acros
 
 ### Why Network Security & PQC Migration matters now
 
-Because PQC artifacts are so large, they severely stress modern firewalls and Deep Packet Inspection (DPI) appliances. Many middleboxes, including firewalls and other inspection devices, have hardcoded buffer sizes or parsing assumptions that break with PQC-sized handshakes and certificates, so each one needs testing. Furthermore, software-only DPI does different work for each connection, so measure its CPU cost, and legacy IDS/IPS signatures need updating to recognize hybrid key exchange.
+Because PQC artifacts are so large, they severely stress modern firewalls and Deep Packet Inspection (DPI) appliances. Many middleboxes, including firewalls and other inspection devices, have hardcoded buffer sizes or parsing assumptions that break with PQC-sized handshakes and certificates, so each one needs testing. Furthermore, software-only DPI has a different processing cost with hybrid key exchange, so measure it, and legacy IDS/IPS signatures need updating to recognize hybrid key exchange.
 
 ### What to remember from Network Security & PQC Migration
 

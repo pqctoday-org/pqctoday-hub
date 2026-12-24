@@ -67,6 +67,6 @@ export const content: ModuleContent = {
     workshopSummary:
       'The Payment HSM evidence review workshop walks practitioners through cross-checking a payment HSM’s public PCI PTS listing fields, device version and firmware scope, Security Policy PQC notation, separate CMVP FIPS 140-3 certificate status, and the operational KMO/PIN/P2PE assessment boundary before relying on a vendor claim.',
     relatedStandards:
-      'PCI PTS HSM v5.0 announcement and PCI PTS Listing Field Definitions; PCI Key Management Operations (KMO v1.0, September 2026); PCI Point-to-Point Encryption (P2PE v3.2 program requirements); PCI PIN Security v3.1 and PCI Key Blocks guidance; PCI DSS v4.0.1; PCI SSC Post-Quantum Cryptography ("The Quantum Leap") guidance series; and the NIST CMVP FIPS 140-2 to 140-3 transition timeline.',
+      'PCI PTS HSM v5.0 announcement and PCI PTS Listing Field Definitions; PCI Key Management Operations (KMO v1.0, September 2026); PCI Point-to-Point Encryption (P2PE v3.2 program requirements); PCI PIN Security v3.1 and PCI Key Blocks guidance; PCI DSS v4.0.1; the PCI SSC statement on acceptable cryptography (8 December 2026) and its "The Quantum Leap" interview series; and the NIST CMVP FIPS 140-2 to 140-3 transition timeline.',
   },
 }

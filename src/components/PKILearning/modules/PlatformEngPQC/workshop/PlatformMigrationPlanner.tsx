@@ -58,7 +58,7 @@ const MIGRATION_PHASES: MigrationPhase[] = [
       'Begin issuing certificates signed by the ML-DSA intermediate once every client of each certificate can verify ML-DSA',
     ],
     rollbackNote:
-      'Keep ECDSA root CA active in parallel for 90 days. Clients that cannot validate an ML-DSA-signed chain fall back to the ECDSA chain. Remove ECDSA root only after 0% ECDSA-only client traffic confirmed.',
+      'Keep ECDSA root CA active in parallel for 90 days. The server sends the ECDSA chain to clients that do not offer ML-DSA. Remove ECDSA root only after 0% ECDSA-only client traffic confirmed.',
     crqcUrgency: 'critical',
   },
   {
@@ -71,11 +71,11 @@ const MIGRATION_PHASES: MigrationPhase[] = [
     dependencies: ['phase-0'],
     stageIds: ['build', 'deploy', 'runtime'],
     actions: [
-      'Use an ingress controller built on OpenSSL 3.5+ (the community ingress-nginx controller was retired in March 2026)',
+      'Use an ingress controller whose TLS library supports X25519MLKEM768, for example OpenSSL 3.5+ or Go 1.24+ (the community ingress-nginx controller was retired in March 2026)',
       'Set ssl-ecdh-curve: X25519MLKEM768:X25519:P-256 in Helm values',
       'Enable X25519MLKEM768 on Vault API TLS listener',
       'Set the Istio pqc COMPLIANCE_POLICY (1.27+); Linkerd 2.19+ uses X25519MLKEM768 by default',
-      'Validate cipher negotiation with curl --curves X25519MLKEM768',
+      'Check the negotiated key-exchange group with curl --curves X25519MLKEM768',
     ],
     rollbackNote:
       'A fallback to X25519 exists only because the Helm values above also list X25519 and P-256 after X25519MLKEM768, so the server can pick a group the client offers. That is a configuration choice and a policy trade-off, not an automatic property of the hybrid: the larger hybrid key share changes the ClientHello, so test with your own clients, proxies and load balancers before and after the change. This phase concerns key exchange (confidentiality); certificate signatures are a separate risk handled in later phases. Rollback: revert Helm values ssl-ecdh-curve to X25519:P-256, which returns every session to classical-only key exchange.',
@@ -131,7 +131,7 @@ const MIGRATION_PHASES: MigrationPhase[] = [
     dependencies: ['phase-1', 'phase-2', 'phase-3', 'phase-4'],
     stageIds: ['source', 'build', 'sign', 'registry', 'deploy', 'runtime'],
     actions: [
-      'Switch validationFailureAction: Enforce on all Kyverno policies',
+      'Set validationActions: [Deny] on all Kyverno policies',
       'Remove ECDSA root CA from trust bundle',
       'Set ssl-ecdh-curve to X25519MLKEM768 only (no X25519 fallback)',
       'Change the TLS-groups policy pattern to the same value before enforcing it, or it rejects the new setting',
@@ -230,7 +230,7 @@ const ROLLBACK_TREE: Record<string, RollbackNode> = {
   'wrong-algo': {
     id: 'wrong-algo',
     action:
-      'Policy is in Enforce mode with too strict algorithm check. Switch Kyverno policy to Audit mode temporarily: kubectl patch clusterpolicy require-pqc-image-signature --type=merge -p \'{"spec":{"validationFailureAction":"Audit"}}\'',
+      'Policy is in Enforce mode with too strict algorithm check. Switch Kyverno policy to Audit mode temporarily: kubectl patch imagevalidatingpolicy require-pqc-image-signature --type=merge -p \'{"spec":{"validationActions":["Audit"]}}\'',
     severity: 'warning',
     question: '',
   },

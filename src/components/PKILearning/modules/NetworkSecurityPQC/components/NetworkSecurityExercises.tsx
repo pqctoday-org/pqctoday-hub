@@ -81,7 +81,7 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
       badge: 'Vendor Matrix',
       badgeColor: 'bg-destructive/20 text-status-error border-destructive/50',
       observe:
-        'Vendor support varies widely and moves fast. The Cisco Secure Firewall roadmap blog (13 April 2026) targets ML-KEM support for late 2026 and ML-DSA for the second half of 2027, Sophos SFOS 22.0 MR2 detects and controls ML-KEM key exchange, and the OPNsense 26.7.4 release notes (15 September 2026) add some hybrid post-quantum variants as additional IPsec key exchange. Use the Vendor Matrix for current per-vendor status rather than relying on fixed dates.',
+        'Vendor support varies widely and moves fast. The Cisco Secure Firewall roadmap blog (13 April 2026) targeted ML-KEM support for late 2026 and ML-DSA for the second half of 2027; its 7 December 2026 roadmap now says by June 2027 for post-quantum IPsec, SSH and TLS decryption. Sophos SFOS 22.0 MR2 detects and controls ML-KEM key exchange, and the OPNsense 26.7.4 release notes (15 September 2026) add some hybrid post-quantum variants as additional IPsec key exchange. Use the Vendor Matrix for current per-vendor status rather than relying on fixed dates.',
       productionCheck:
         'Decision & evidence: Require exact firmware version numbers, supported TLS/IKEv2 PQC codepoints, and lab proof-of-concept test logs in vendor RFP responses rather than roadmap slides.',
       config: { step: 3 },

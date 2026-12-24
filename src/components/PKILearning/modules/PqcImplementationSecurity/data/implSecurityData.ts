@@ -255,7 +255,7 @@ export const FO_TRACE_STEPS: FoTraceStep[] = [
     operation:
       "Select K_out = cmov(K', K̄, diff_mask), zeroize m' and r', return K_out with OK status",
     validState:
-      "Returns K' (0x3b91...a02e); status = OK; timing = constant (100% identical trace shape)",
+      "Returns K' (0x3b91...a02e); status = OK; timing = constant (the same steps run in both cases)",
     tamperedState:
       'Returns K̄ (0xc4a1...5b09); status = OK; timing = constant (indistinguishable from valid decaps)',
     brokenState:
@@ -402,7 +402,7 @@ export const FAULT_DEFENSE_PROFILES: FaultDefenseProfile[] = [
     cycleOverhead:
       '+15% – 40% for verify-after-sign (example figure); signing twice roughly doubles signing time',
     protectsAgainst:
-      'Verify-after-sign: faults that make an ML-DSA signature invalid. Signing twice and comparing: faults that change an SLH-DSA signature. Dual checks: loop-skip faults in the FO comparison.',
+      'Verify-after-sign: faults that make an ML-DSA signature invalid. Signing twice with the same randomness and comparing: faults that change an SLH-DSA signature. Dual checks: loop-skip faults in the FO comparison.',
     residualRisk:
       'Verify-after-sign does not protect SLH-DSA (RFC 9814), and some ML-DSA nonce faults produce signatures that verify, so check the nonce and compute critical steps twice. Double faults on the final comparison still need hardware sensors or dual-rail logic.',
   },

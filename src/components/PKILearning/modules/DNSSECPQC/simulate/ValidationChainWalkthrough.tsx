@@ -17,14 +17,14 @@ const CHAIN: ChainLevel[] = [
   {
     id: 'root',
     label: 'DNS Root Zone',
-    todayAlgorithm: 'Classical (RSA/ECDSA)',
+    todayAlgorithm: 'Classical (RSA)',
     todayPq: false,
     fullDeploymentAlgorithm: 'Algorithm 18 (ML-DSA-44) trust anchor',
   },
   {
     id: 'tld',
     label: '.dev TLD',
-    todayAlgorithm: 'Classical (RSA/ECDSA)',
+    todayAlgorithm: 'Classical (RSA)',
     todayPq: false,
     fullDeploymentAlgorithm: 'Algorithm 18 (ML-DSA-44) DS/DNSKEY',
   },

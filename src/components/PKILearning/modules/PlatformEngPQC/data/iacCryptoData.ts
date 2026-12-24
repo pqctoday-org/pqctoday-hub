@@ -80,7 +80,7 @@ controller:
     tool: 'terraform',
     title: 'Terraform: ACM Certificate Key Algorithm',
     vulnerability:
-      'AWS ACM certificates provisioned by Terraform default to RSA-2048 or EC_prime256v1 (ECDSA P-256). The certificate key is an authentication risk; HNDL exposure comes from the TLS key exchange on ACM-fronted endpoints.',
+      'AWS ACM certificates provisioned by Terraform default to RSA-2048. The certificate key is an authentication risk; HNDL exposure comes from the TLS key exchange on ACM-fronted endpoints.',
     algorithm: 'ecdsa',
     pqcAlgorithm: 'ml-dsa',
     impact:

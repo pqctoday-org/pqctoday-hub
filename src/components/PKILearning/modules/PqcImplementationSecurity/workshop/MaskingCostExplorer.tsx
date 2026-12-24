@@ -32,7 +32,7 @@ const MASKING_ORDER_META: Record<
     label: '2nd-Order Masking (3 Shares)',
     shares: 'd + 1 = 3 shares',
     mitigated:
-      '1st- and 2nd-order DPA/EM leakage (used where the target attack potential calls for it).',
+      '1st- and 2nd-order DPA/EM leakage (used when the device must resist stronger attackers).',
     caveat:
       'Fresh randomness demand grows quadratically for non-linear gadgets (Keccak Chi, A2B/B2A); requires a high-throughput source of fresh, unpredictable randomness and hardware acceleration to remain practical.',
   },

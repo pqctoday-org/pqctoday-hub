@@ -40,7 +40,6 @@ export const content: ModuleContent = {
     // module already names to a reader. Mechanical since the four-document
     // sampler cap was lifted the same day — declaring no longer costs coverage.
     getStandard('NIST SP 800-208'),
-    getStandard('draft-sheffer-tls-pqc-continuity'),
     getStandard('WebPKI PQC Timeline'),
     getStandard('A-Post-Quantum-Future-for-Let-s-Encrypt'),
     getStandard('Radboud-MTC-Thesis-2025'),

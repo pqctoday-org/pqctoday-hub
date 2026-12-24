@@ -826,15 +826,16 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
       >
         <p className="text-muted-foreground">
           The payment industry is at an inflection point. EMVCo does not expect quantum computing to
-          threaten EMV infrastructure before <strong className="text-foreground">2040</strong> — and
-          says it may never — while the G7 Cyber Expert Group points to{' '}
-          <strong className="text-foreground">the early 2030s</strong> for the most critical
-          financial systems, against a broader <strong className="text-foreground">2035</strong>{' '}
-          horizon. The G7 CEG is explicit that this is not a deadline: the period &ldquo;is
-          reflective of the variety of envisaged approaches taken across G7 jurisdictions&rdquo;,
-          and the statement &ldquo;does not set guidance or regulatory expectations&rdquo;. Among
-          the card networks, <strong className="text-foreground">Mastercard</strong> has published
-          financial-sector migration guidance and described prototype testing;{' '}
+          threaten EMV infrastructure before <strong className="text-foreground">2040</strong> — its
+          2024 statement calls the threat unlikely before then — while the G7 Cyber Expert Group
+          points to <strong className="text-foreground">the early 2030s</strong> for the most
+          critical financial systems, against a broader{' '}
+          <strong className="text-foreground">2035</strong> horizon. The G7 CEG is explicit that
+          this is not a deadline: the period &ldquo;is reflective of the variety of envisaged
+          approaches taken across G7 jurisdictions&rdquo;, and the statement &ldquo;does not set
+          guidance or regulatory expectations&rdquo;. Among the card networks,{' '}
+          <strong className="text-foreground">Mastercard</strong> has published financial-sector
+          migration guidance and described prototype testing;{' '}
           <strong className="text-foreground">Visa</strong> has published quantum-readiness steps
           for stablecoins and digital payments; and{' '}
           <strong className="text-foreground">American Express</strong> publicly describes an

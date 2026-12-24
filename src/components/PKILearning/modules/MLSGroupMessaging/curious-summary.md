@@ -7,7 +7,7 @@ messages that grow with the square of the group size.
 
 Messaging Layer Security (MLS) is a newer IETF standard (July 2023) that
 solves this. Instead of a chain of pairwise locks, MLS arranges members
-as leaves of a binary tree. Each branch holds a secret known only to the members below it. When you add a friend, or rotate a key, only nodes on one path up the tree get new keys (the path of the member who makes the change), so the work grows with the logarithm of the group size — O(log N) — instead of with the group size.
+as leaves of a binary tree. Each branch holds a secret known only to the members below it. When a member renews a key, only nodes on one path up the tree get new keys (that member's own path), so the work grows with the logarithm of the group size — O(log N) — instead of with the group size.
 
 The next chapter is post-quantum: ML-KEM and ML-DSA suites are in an IETF
 draft that is not yet final, and the IESG is reviewing it before publication.

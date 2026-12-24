@@ -256,7 +256,7 @@ export const PciPtsApproval = () => (
       This module reads the page’s “other security requirements” at deployment as entity questions —
       how a bank, processor or cloud operator installs, administers or keys the device — answered by
       PIN, P2PE or KMO assessments (the boundary lesson below). That mapping is the module’s own
-      reading. PCI says who must validate, or use a listed product, is not its call: “Compliance
+      reading. PCI SSC does not decide who must validate or use a listed product: “Compliance
       programs for all PCI SSC standards are managed by the payment brands.”{' '}
       <PciPlainCite sourceKey="htsmProgramPage" />
     </p>
@@ -440,9 +440,12 @@ export const PciPqcTruth = () => (
       <em>what does PCI require for post-quantum cryptography?</em> The honest answer from PCI SSC’s
       standard announcements and listing definitions used for this module, <AsOf />, is short:{' '}
       <strong>they name no PQC algorithm, no parameter set and no PQC deadline.</strong> What exists
-      there is a listing notation and post-quantum wording in the v5.0 announcement. PCI SSC’s
-      Quantum Leap interviews are awareness material in which the interviewees, not PCI SSC, name
-      algorithms such as ML-KEM and ML-DSA. Each is read below, with what it does <em>not</em> say.
+      there is a listing notation, post-quantum wording in the v5.0 announcement and a statement of
+      8 December 2026: the acceptable minimums for cryptography are unchanged, but the urgency of
+      planning a move to post-quantum cryptography has increased.{' '}
+      <PciPlainCite sourceKey="acceptableCryptoStatement" /> PCI SSC’s Quantum Leap interviews are
+      awareness material in which the interviewees, not PCI SSC, name algorithms such as ML-KEM and
+      ML-DSA. The table below shows what each source says and what it does <em>not</em> say.
     </p>
 
     <ResponsiveTable
@@ -650,9 +653,8 @@ export const PciOperatingStack = () => (
       <p>
         In this module’s reading: “{ANCHOR_SCENARIO.name} is PTS HSM approved (device, listed
         versions, up to deployment); a P2PE solution is assessed by P2PE Assessors and listed; an
-        HSM-as-a-service operator’s key management is an entity matter that KMO’s audience names,
-        and KMO Assessors assess environments where cryptographic keys are managed.” Payment brands
-        decide who must validate.
+        HSM-as-a-service operator’s key management is assessed at the operator, under the KMO
+        standard, by KMO Assessors.” Payment brands decide who must validate.
       </p>
     </Panel>
   </Prose>
@@ -756,11 +758,12 @@ export const PciP2peKif = () => (
   <Prose>
     <p>
       P2PE requirements are intended “to protect payment account data via encryption from the point
-      it is captured in the merchant’s payment device to the point it is decrypted in a solution or
-      component provider’s environment”. Merchants using PCI-listed P2PE solutions have fewer
-      applicable PCI DSS requirements. <PciCite refKey="p2peProgram" label="P2PE program page" />{' '}
-      P2PE Assessors “are qualified and trained by PCI SSC to perform independent assessments of
-      P2PE solutions, components, and applications”.
+      it is captured in the merchant’s payment device to the point it is decrypted in a secure
+      environment”. Merchants using a validated P2PE solution “generally benefit from the greatest
+      reduction in their validation obligations” to PCI DSS.{' '}
+      <PciCite refKey="p2peProgram" label="P2PE program page" /> P2PE Assessors “are qualified and
+      trained by PCI SSC to perform independent assessments of P2PE solutions, components, and
+      applications”.
     </p>
 
     <Panel

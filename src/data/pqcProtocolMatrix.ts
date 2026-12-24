@@ -2816,7 +2816,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       {
         provider: 'Cisco Secure Firewall',
-        what: 'Multiple IKEv2 key exchanges (RFC 9370, classical groups only) on ASA 9.19+; ML-KEM support in FTD 10.5 / ASA 9.25 is ROADMAP, targeted for late 2026 — not yet shipped',
+        what: 'Multiple IKEv2 key exchanges (RFC 9370, classical groups only) on ASA 9.19+; ML-KEM support in FTD 10.5 / ASA 9.25 is ROADMAP — first targeted for late 2026; the 7 December 2026 roadmap says by June 2027 for IPsec',
         since: '2024',
         referenceUrl:
           'https://blogs.cisco.com/security/preparing-for-post-quantum-cryptography-the-secure-firewall-roadmap',

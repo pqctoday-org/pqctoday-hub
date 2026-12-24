@@ -27,34 +27,41 @@ export const POLICY_RULES: PolicyRule[] = [
     blockedAlgorithms: ['ECDSA-P256', 'RSA-PSS'],
     requiredAlgorithms: ['ML-DSA-65', 'ML-DSA-44'],
     severity: 'error',
-    rule: `# Kyverno ClusterPolicy
+    rule: `# Kyverno ImageValidatingPolicy (Kyverno 1.20 no longer runs ClusterPolicy)
 # Illustrative target state, do not apply: current Cosign and Kyverno releases
 # do not document ML-DSA image signing or verification.
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
 metadata:
   name: require-pqc-image-signature
 spec:
-  validationFailureAction: Enforce
-  rules:
-  - name: check-pqc-signature
-    match:
-      any:
-      - resources:
-          kinds: [Pod]
-          namespaces: [production, staging]
-    verifyImages:
-    - imageReferences: ["*"]
-      attestors:
-      - count: 1
-        entries:
-        - keys:
-            # ML-DSA-65 cosign public key
-            publicKeys: |-
-              -----BEGIN PUBLIC KEY-----
-              <ML-DSA-65 PUBLIC KEY>
-              -----END PUBLIC KEY-----
-      mutateDigest: true`,
+  validationActions: [Deny]
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE, UPDATE]
+      resources: [pods]
+    namespaceSelector:
+      matchExpressions:
+      - key: kubernetes.io/metadata.name
+        operator: In
+        values: [production, staging]
+  matchImageReferences:
+  - glob: "*"
+  attestors:
+  - name: mldsa
+    cosign:
+      key:
+        # ML-DSA-65 cosign public key
+        data: |-
+          -----BEGIN PUBLIC KEY-----
+          <ML-DSA-65 PUBLIC KEY>
+          -----END PUBLIC KEY-----
+  validations:
+  - expression: >-
+      images.containers.map(image, verifyImageSignatures(image, [attestors.mldsa])).all(e, e > 0)
+    message: The image has no valid ML-DSA-65 signature.`,
   },
   {
     id: 'kyverno-tls-cipher',
@@ -66,31 +73,31 @@ spec:
     blockedAlgorithms: [],
     requiredAlgorithms: ['X25519MLKEM768', 'X25519', 'P-256'],
     severity: 'warning',
-    rule: `# Kyverno ClusterPolicy: the existing sample's exact controller group list.
+    rule: `# Kyverno ValidatingPolicy: the Helm sample's exact controller group list.
+# Kyverno 1.20 no longer runs ClusterPolicy.
 # Match controller ConfigMaps, not application-owned Ingress annotations.
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: require-pqc-tls-groups
 spec:
-  validationFailureAction: Audit
-  rules:
-  - name: check-controller-groups
-    match:
-      any:
-      - resources:
-          kinds: [ConfigMap]
-          selector:
-            matchLabels:
-              app.kubernetes.io/name: ingress-nginx
-              app.kubernetes.io/component: controller
-    validate:
-      message: >
-        The sample controller requires ssl-ecdh-curve: X25519MLKEM768:X25519:P-256.
-        A group name in ssl-ciphers does not configure key exchange.
-      pattern:
-        data:
-          ssl-ecdh-curve: "X25519MLKEM768:X25519:P-256"`,
+  validationActions: [Audit]
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE, UPDATE]
+      resources: [configmaps]
+    objectSelector:
+      matchLabels:
+        app.kubernetes.io/name: ingress-nginx
+        app.kubernetes.io/component: controller
+  validations:
+  - expression: >-
+      object.?data[?"ssl-ecdh-curve"].orValue("") == "X25519MLKEM768:X25519:P-256"
+    message: >-
+      The sample controller requires ssl-ecdh-curve: X25519MLKEM768:X25519:P-256.
+      A group name in ssl-ciphers does not configure key exchange.`,
   },
   {
     id: 'opa-helm-sig',

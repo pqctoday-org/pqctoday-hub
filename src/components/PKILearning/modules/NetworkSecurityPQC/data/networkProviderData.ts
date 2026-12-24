@@ -119,12 +119,12 @@ export const VENDOR_MIGRATION_DATA: VendorMigrationStatus[] = [
     mlDsaStatus: 'roadmap',
     hybridMode: false,
     certSizeLimit: 'Not stated by Cisco',
-    roadmapYear: 2026,
+    roadmapYear: 2027,
     hardwareOffload: true,
     fipsCompliant: true,
     upgradeRequired: true,
     upgradeDetails:
-      'The Cisco Secure Firewall roadmap blog (13 April 2026) says ML-KEM support arrives in FTD 10.5 and ASA 9.25, targeted for General Availability in late 2026, and that ML-DSA and SLH-DSA support is planned for FTD/ASA 11.0, in the second half of calendar year 2027. Cisco says delivery timelines are subject to change.',
+      'The Cisco Secure Firewall roadmap blog (13 April 2026) says ML-KEM support arrives in FTD 10.5 and ASA 9.25, then targeted for late 2026, and that ML-DSA and SLH-DSA support is planned for FTD/ASA 11.0, in the second half of calendar year 2027. Cisco’s quantum-safe roadmap (7 December 2026) targets post-quantum IPsec, SSH and TLS decryption on its firewalls by June 2027.  Cisco says delivery timelines are subject to change.',
     notes:
       'Before ML-KEM arrives, the blog lists RFC 8784 (a post-quantum pre-shared key mixed into IKEv2, available on ASA since 9.18) and the RFC 9370 hybrid key exchange framework (available on ASA since 9.19). It plans visibility into PQC-negotiated sessions and QUIC decryption with PQC support for FTD 11.0.',
   },
@@ -144,7 +144,7 @@ export const VENDOR_MIGRATION_DATA: VendorMigrationStatus[] = [
     fipsCompliant: true,
     upgradeRequired: true,
     upgradeDetails:
-      'PAN-OS 12.1 is needed for cipher translation and the fifth-generation NGFWs built to decrypt and inspect PQC-encrypted traffic. PA-5500 and ruggedized PA-455R-5G are recommended for hardware acceleration. The Palo Alto Networks pages cited here do not state ML-DSA support.',
+      'PAN-OS 12.1 is needed for cipher translation and the fifth-generation NGFWs built to decrypt and inspect PQC-encrypted traffic. PA-5500 and ruggedized PA-455R-5G are recommended for hardware acceleration. The Palo Alto Networks pages cited here do not say that decryption supports ML-DSA; PAN-OS 12.1 can generate ML-DSA certificates.',
     notes:
       'Features quantum readiness dashboard with real-time cryptographic asset inventory and inline remediation. Automated cipher translation instantly upgrades applications to quantum-safe encryption.',
   },
@@ -222,7 +222,7 @@ export const VENDOR_MIGRATION_DATA: VendorMigrationStatus[] = [
     upgradeDetails:
       'SFOS 21.5 (GA, 2 June 2025) mentions post-quantum cryptography only as a DPI-mode Path MTU fix for connections that use the ML-KEM (Kyber) key exchange supported in browsers. SFOS 22.0 MR2 (Build 546, 14 July 2026) adds detection and control of PQC: intrusion prevention can detect and block pure and hybrid PQC key exchange algorithms based on ML-KEM, and Web Protection prevents web sessions from negotiating unsupported PQC algorithms. The new IPS patterns are disabled by default.',
     notes:
-      'The 22.0 MR2 release notes describe detecting and controlling ML-KEM-based key exchange (intrusion prevention and Web Protection); they do not describe ML-KEM or ML-DSA in the firewall’s own services. The Sophos XGS datasheet says every XGS model has a dedicated Xstream Flow Processor and that Xstream offloads crypto operations; it does not say whether that covers post-quantum algorithms. Catalog status: none.',
+      'The 22.0 MR2 release notes describe detecting and controlling ML-KEM-based key exchange (intrusion prevention and Web Protection); they do not describe ML-KEM or ML-DSA in the firewall’s own services. Sophos says the XGS 88 to XGS 128 use a single CPU with a virtual FastPath, so dedicated acceleration depends on the model. Its datasheet says Xstream offloads crypto operations; it does not say whether that covers post-quantum algorithms. Catalog status: none.',
   },
   {
     id: 'sonicwall',

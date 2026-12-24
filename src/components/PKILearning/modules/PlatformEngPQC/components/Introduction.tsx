@@ -71,7 +71,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 Weakened by Grover&apos;s
               </div>
               <ul className="space-y-1 text-xs text-muted-foreground">
-                <li>• AES-128 → still NIST security category 1</li>
+                <li>• AES-128 → smaller margin, still NIST security category 1</li>
                 <li>• SHA-256 → 128-bit pre-image security</li>
                 <li>• HMAC-SHA-256 → still safe (128-bit)</li>
                 <li>• AES-256 → 128-bit effective (safe)</li>
@@ -294,8 +294,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         >
           <p className="text-muted-foreground">
             Infrastructure-as-Code tools bake classical cryptography into defaults that persist for
-            years without active change. Terraform, Helm, and cert-manager all default to RSA-2048
-            or ECDSA P-256 — every resource provisioned without explicit PQC configuration is a
+            years without active change. Terraform, Helm, and cert-manager all default to classical
+            keys (RSA or ECDSA) — every resource provisioned without explicit PQC configuration is a
             quantum-vulnerable asset.
           </p>
 
@@ -372,10 +372,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div className="flex items-start gap-2">
               <ArrowRight size={14} className="text-primary shrink-0 mt-0.5" />
               <span>
-                <strong className="text-foreground">Kyverno ClusterPolicy</strong> — a target state,
-                not a working rule today: a verifyImages rule that accepts only ML-DSA-65 cosign or
-                Notation signatures. No current Cosign, Notation or Kyverno release documents ML-DSA
-                image signature verification.
+                <strong className="text-foreground">Kyverno ImageValidatingPolicy</strong> — a
+                target state, not a working rule today: a policy that accepts only images with an
+                ML-DSA-65 cosign signature. Kyverno 1.20 no longer runs the older ClusterPolicy
+                format. No current Cosign, Notation or Kyverno release documents ML-DSA image
+                signature verification.
               </span>
             </div>
             <div className="flex items-start gap-2">
@@ -393,8 +394,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <ArrowRight size={14} className="text-primary shrink-0 mt-0.5" />
               <span>
                 <strong className="text-foreground">Rollout strategy</strong> — deploy in Audit mode
-                first (validationFailureAction: Audit), baseline violations for 2 weeks, then switch
-                to Enforce after remediation window.
+                first (in Kyverno, validationActions: [Audit]), record violations for 2 weeks, then
+                switch to Deny after the remediation window.
               </span>
             </div>
           </div>
