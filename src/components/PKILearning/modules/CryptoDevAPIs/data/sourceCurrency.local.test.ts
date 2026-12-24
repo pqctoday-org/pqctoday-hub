@@ -31,11 +31,11 @@ describe('Crypto Developer APIs support labels reflect platform API scope', () =
     expect(apiData).toContain(
       'does not establish NCrypt/KSP persisted-key, certificate, or Schannel TLS support'
     )
-    expect(introduction).toContain('Do not infer FIPS validation from an algorithm identifier')
-    expect(curiousSummary).not.toContain('generally available since November 2025')
-    expect(curiousSummary).toContain(
-      'primitive, key-storage, certificate, and TLS support separate'
+    expect(introduction.replace(/\s+/g, ' ')).toContain(
+      'Do not infer FIPS validation from an algorithm identifier'
     )
+    expect(curiousSummary).not.toContain('generally available since November 2025')
+    expect(curiousSummary).toContain('Always check support on your target platform')
   })
 
   it('current Java and Bouncy Castle release claims have direct primary references', () => {

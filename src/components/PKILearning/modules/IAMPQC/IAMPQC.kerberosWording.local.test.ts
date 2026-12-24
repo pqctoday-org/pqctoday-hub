@@ -6,17 +6,17 @@ import { CRYPTO_RISKS, DIRECTORY_SERVICES, IAM_PROTOCOLS } from './data/iamConst
 describe('IAM plain-language summary keeps PKINIT and Golden Ticket apart', () => {
   it('says a broken PKINIT exchange exposes a session key, not that tickets can be forged', () => {
     expect(curiousSummary).toContain(
-      "breaking a captured PKINIT exchange could expose that client's session key: an attacker could act as that client while the ticket is valid, and read the recorded traffic keyed from it at any later date"
+      "breaking a captured PKINIT exchange could expose that client's session key. An attacker could then act as that client while the ticket is valid, and read the recorded traffic keyed from it at any later date"
     )
     expect(curiousSummary).toContain(
-      'forging tickets for any account is a Golden Ticket, which needs the KRBTGT key and is a classical key-theft attack'
+      'Forging tickets for any account (a Golden Ticket) is different: it needs the KRBTGT key and is a classical key-theft attack'
     )
     expect(curiousSummary).not.toContain('Quantum Golden Ticket')
   })
 
   it('advises planning the PKINIT upgrade once documented and protecting the KRBTGT key separately', () => {
     expect(curiousSummary).toContain(
-      'plan the Kerberos PKINIT upgrade once Microsoft documents it; protect the KRBTGT key separately'
+      'plan the Kerberos PKINIT upgrade once Microsoft documents it, and protect the KRBTGT key separately'
     )
     expect(curiousSummary).not.toContain('that prevents the catastrophic')
   })
