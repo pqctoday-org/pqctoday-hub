@@ -175,7 +175,7 @@ const postCutoverAICryptoAttacksCatalog = {
   lm_id: 'LM-087',
   title: 'AI as an Attacker of Cryptography',
   description:
-    'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-11-21.',
+    'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesized risks as of 2026-11-21.',
   duration: '50 min',
   difficulty: 'intermediate',
   frameworkPhase: 'foundations',

@@ -365,7 +365,7 @@ describe('the move changed nothing a page shows', () => {
   // catalog description (evidence date) and the PQC candidates description (HAWK withdrawn).
   const AI_ATTACKS_DESCRIPTION = {
     was: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-11-21.',
-    now: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-12-05.',
+    now: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesized risks as of 2026-12-05.',
   }
   // Plain wording: the SOC description names the fifth use case in words instead of "HNDL indicators".
   const socWording = (text: string): string => {
@@ -399,7 +399,12 @@ describe('the move changed nothing a page shows', () => {
     return v
   }
   const now = withoutAdded(captureLessonFacts()) as ReturnType<typeof captureLessonFacts>
-  const before = withoutAdded(golden) as Record<string, unknown>
+  // The site moved to US spelling (24 December 2026); two descriptions changed with it.
+  const before = JSON.parse(
+    JSON.stringify(withoutAdded(golden))
+      .replaceAll('standardised', 'standardized')
+      .replaceAll('observed behaviour', 'observed behavior')
+  ) as Record<string, unknown>
   const expectedFacts = (key: string): unknown => {
     const expected = structuredClone(before[key]) as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
     for (const [id, { minutes, version }] of Object.entries(NEW_SECTION_LESSONS)) {

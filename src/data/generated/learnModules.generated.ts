@@ -227,7 +227,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     lmId: 'LM-087',
     title: 'AI as an Attacker of Cryptography',
     description:
-      'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-12-05.',
+      'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesized risks as of 2026-12-05.',
     durationMin: 50,
     difficulty: 'intermediate',
     track: 'Foundations',
@@ -3261,7 +3261,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     lmId: 'LM-088',
     title: 'The PQC Algorithms: How They Work and How to Choose',
     description:
-      'How the standardised post-quantum algorithms work, read from the standards and guidance documents one sentence at a time: ML-KEM and ML-DSA in full, hash-based signatures in brief, and what named standards bodies say about choosing between them. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes.',
+      'How the standardized post-quantum algorithms work, read from the standards and guidance documents one sentence at a time: ML-KEM and ML-DSA in full, hash-based signatures in brief, and what named standards bodies say about choosing between them. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes.',
     durationMin: 40,
     difficulty: 'intermediate',
     track: 'Foundations',
@@ -3299,7 +3299,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     contentVersion: 4,
     seoTitle: 'The PQC Algorithms: How They Work and How to Choose | PQC Today',
     seoDescription:
-      'How the standardised post-quantum algorithms work, read from the standards and guidance documents one sentence at a time: ML-KEM and ML-DSA in full, hash-based signatures in brief, and what named standards bodies say about choosing between them.',
+      'How the standardized post-quantum algorithms work, read from the standards and guidance documents one sentence at a time: ML-KEM and ML-DSA in full, hash-based signatures in brief, and what named standards bodies say about choosing between them.',
     niceStatementsTaught: ['K0697', 'K0698', 'K0942', 'K1359', 'K1364', 'K1378', 'K1380'],
     niceStatementsPractised: ['S0658', 'S0967'],
     niceStatementsMentioned: [
@@ -4569,7 +4569,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     lmId: 'LM-061',
     title: 'Decommissioning & Program Closure',
     description:
-      'Retire classical cryptography on a defensible schedule, prove the migration actually happened from observed behaviour, and hand the program to business-as-usual.',
+      'Retire classical cryptography on a defensible schedule, prove the migration actually happened from observed behavior, and hand the program to business-as-usual.',
     durationMin: 40,
     difficulty: 'intermediate',
     track: 'Governance & Risk',
