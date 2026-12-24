@@ -178,7 +178,7 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     {
       value: 'FrodoKEM-1344',
       label:
-        'FrodoKEM-1344-SHAKE (BSI/ANSSI-recommended alternate — not on a NIST standardization track)',
+        'FrodoKEM-1344-SHAKE (alternate recommended by BSI; not on a NIST standardization track)',
     },
     {
       value: 'HQC-128',
@@ -245,7 +245,7 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     {
       value: 'rsa-lt-3072',
       label:
-        'RSA < 3072 bits (RSA-2048 is classically acceptable today, smaller keys are not; the NIST draft SP 800-131A Rev 3 deprecates signature generation with these keys after 2030; quantum-vulnerable)',
+        'RSA < 3072 bits (quantum-vulnerable. RSA-2048 is still accepted against classical attacks today, smaller keys are not. The NIST draft SP 800-131A Rev 3 deprecates signing with these keys after 2030)',
     },
   ]
 

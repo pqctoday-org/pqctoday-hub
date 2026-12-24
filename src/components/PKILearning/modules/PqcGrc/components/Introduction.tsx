@@ -85,8 +85,8 @@ const Step1WhyAndCascade: React.FC = () => (
         <p>
           Key Risk Indicators make governance operational. For PQC migration they cascade across
           three organizational levels — each serving a different audience at a different cadence.
-          Every KRI carries a threshold that triggers a <em>specific</em> action; an indicator with
-          no trigger is a chart, not a control.
+          Many KRIs carry a threshold that triggers a <em>specific</em> action; the others are
+          tracked and reported so that people can judge them.
         </p>
         <IllustrativeTemplate />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -189,15 +189,17 @@ const Step2AppetiteAndHorizon: React.FC = () => (
             For federal high-value assets and high-impact systems, the report gives earlier targets:
             post-quantum key establishment by 31 December 2030 and digital signatures by 31 December
             2031 (mandated for federal civilian agencies under EO 14412 and OMB M-26-15; the
-            Executive Order also directs a proposed FAR contractor rule). NIST plans to deprecate
-            quantum-vulnerable public-key cryptography after 2030 and disallow it under NIST
-            standards and guidelines after 2035. Keep scopes separate: NSA CNSA 2.0 FAQ v2.2 governs
-            National Security Systems (acquisitions 1 Jan 2027, phase-out 31 Dec 2030, mandated 31
-            Dec 2031); EU Member States coordinate under the EU PQC Roadmap v1.1 (recommended: first
-            steps by end 2026, high-risk use cases by end 2030, medium-risk by end 2035) while DORA
-            and NIS2 impose cyber risk-management duties rather than fixed PQC algorithm mandates.
-            Treat federal guidance as scoped to its mandate and verify the rules that apply to your
-            organization.
+            Executive Order also orders that a rule for federal contractors be proposed). NIST plans
+            to deprecate quantum-vulnerable public-key cryptography after 2030 and disallow it under
+            NIST standards and guidelines after 2035. Keep scopes separate. National Security
+            Systems must meet CNSA 2.0 (CNSSP 15; see NSA&apos;s FAQ v2.2): in new acquisitions from
+            1 January 2027, with equipment that cannot support it phased out by the end of 2030 and
+            its algorithms mandatory by the end of 2031, unless an exception applies. EU Member
+            States coordinate under the EU PQC Roadmap v1.1 (recommended: first steps by the end of
+            2026, high-risk use cases by the end of 2030, medium-risk by the end of 2035), while
+            DORA and NIS2 impose cyber risk-management duties rather than fixed PQC algorithm
+            mandates. Treat federal guidance as scoped to its mandate and verify the rules that
+            apply to your organization.
           </p>
           <a
             className="mt-2 inline-block text-xs text-primary underline underline-offset-2"
@@ -298,9 +300,9 @@ const Step3HandoffAndVendors: React.FC = () => (
           For Tier 1 vendors, consider making a machine-readable{' '}
           <InlineTooltip term="CBOM">CBOM</InlineTooltip> (for example CycloneDX 1.6+) a procurement
           requirement — a control you choose, not an external mandate. A vendor who cannot produce
-          one has a level of cryptographic visibility that should itself concern the organization.
-          Maintain a documented substitution assessment for each — concentration on a single HSM
-          vendor, CA, or crypto library is its own risk.
+          one may not know what cryptography it uses, which is a concern in itself. Maintain a
+          documented substitution assessment for each — concentration on a single HSM vendor, CA, or
+          crypto library is its own risk.
         </p>
       </div>
     </section>
@@ -363,7 +365,7 @@ const Step4AssuranceAndCrisis: React.FC = () => (
           may take days, but trust damage begins with the first headline. The SOC playbooks own the
           technical response; GRC owns the external one — and it cannot be drafted during the event.
           Maintain pre-drafted templates, name the spokesperson and approval chain in advance, and
-          exercise the communications leg in the same tabletop exercises that test the technical
+          rehearse the communications part in the same tabletop exercises that test the technical
           playbooks.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -375,9 +377,9 @@ const Step4AssuranceAndCrisis: React.FC = () => (
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          Expect an attestation surge after any public quantum event — counterparties and customers
-          demand evidence of migration status. Maintain the evidence dossier so that answering is an{' '}
-          <em>export, not a project</em>.
+          Expect a rush of requests for proof after any public quantum event, as counterparties and
+          customers ask for evidence of your migration status. Maintain the evidence dossier so that
+          answering is an <em>export, not a project</em>.
         </p>
       </div>
     </section>

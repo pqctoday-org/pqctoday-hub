@@ -54,10 +54,10 @@ const Step1WhyRaciPolicy: React.FC = () => (
               OMB Memorandum M-23-02 (2022) and Executive Order 14412 (June 2026) require each U.S.
               federal civilian agency to name a lead for its post-quantum migration. OMB M-26-15
               (June 2026) also requires an internal governance structure with clearly defined roles
-              and responsibilities. While those directives bind federal civilian agencies only (NSA
-              CNSA 2.0 FAQ v2.2 governs National Security Systems, EU PQC Roadmap v1.1 is advisory
-              Member State guidance, and DORA/NIS2 impose cyber risk-management duties rather than
-              fixed PQC cutoff dates), the same governance discipline applies to private-sector
+              and responsibilities. These requirements are addressed to federal civilian agencies.
+              National Security Systems follow the NSA CNSA 2.0 FAQ v2.2. The EU PQC Roadmap v1.1 is
+              guidance for Member States, and DORA and NIS2 set cyber risk-management duties rather
+              than fixed PQC dates. The same governance discipline is useful in private-sector
               programs.
             </p>
             <p className="text-xs text-muted-foreground mt-2">
@@ -209,13 +209,13 @@ const Step1WhyRaciPolicy: React.FC = () => (
             common failure point.
           </p>
           <div className="text-sm font-bold text-foreground">
-            Five elements every charter must contain
+            Five elements a strong charter contains
           </div>
           <div className="space-y-2">
             {[
               {
                 n: '1. Signatories',
-                d: "Signatories should follow the organisation's delegations. A charter signed only by the security function may be advisory; signatures from the executives who hold budget and cross-unit authority (for example CEO, CFO and CISO) are what let it commit funds and ask other units to cooperate.",
+                d: "Signatories should follow the organization's delegations. A charter signed only by the security function may be advisory; signatures from the executives who hold budget and cross-unit authority (for example CEO, CFO and CISO) are what let it commit funds and ask other units to cooperate.",
                 warn: 'Weak: "CISO approved."',
                 good: 'Strong: "Signed by CEO, CFO, and CISO."',
               },
@@ -233,7 +233,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
               },
               {
                 n: '4. Budget line',
-                d: 'A named programme budget line in the operating plan, rather than project-by-project approval at each gate, lowers the risk of mid-programme defunding.',
+                d: 'A named program budget line in the operating plan, rather than project-by-project approval at each gate, lowers the risk of mid-program defunding.',
                 warn: 'Weak: "Funding will be allocated as needed."',
                 good: 'Strong: "Program budget of [$X] committed for [period], line item: PQC Migration Program, in the [Year] operating plan."',
               },
@@ -295,7 +295,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
             </div>
             <p className="text-xs text-muted-foreground mb-3 flex-grow">
               A single crypto governance team sets all policies, selects algorithms, and manages
-              migration. Best for smaller organizations or those with a strong central security
+              migration. It suits smaller organizations, or those with a strong central security
               function.
             </p>
             <div className="type-small text-muted-foreground border-t border-border pt-2">
@@ -314,8 +314,8 @@ const Step2ModelsEscalationKpis: React.FC = () => (
             </div>
             <p className="text-xs text-muted-foreground mb-3 flex-grow">
               Each business unit or region manages its own PQC transition within guardrails.
-              Governance board sets boundaries but delegates execution. Common in regulated
-              multi-nationals.
+              Governance board sets boundaries but delegates execution. It can suit multinationals
+              that answer to several regulators.
             </p>
             <div className="type-small text-muted-foreground border-t border-border pt-2">
               <strong>Pros:</strong> Local autonomy, compliance flexibility
@@ -392,10 +392,12 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           </div>
 
           <div>
-            <div className="text-sm font-bold text-foreground mb-2">The eight workstreams</div>
+            <div className="text-sm font-bold text-foreground mb-2">The ten workstreams</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               {[
-                'Inventory & Discovery (Crypto-BOM ownership)',
+                'Discovery (scoping, layered discovery, accepted gaps)',
+                'Cryptographic Record (the permanent CBOM and its owner)',
+                'Crypto-Agility (its own owner and budget line)',
                 'Network & TLS/VPN (hybrid rollouts)',
                 'PKI & Code Signing (roots, issuers, toolchains)',
                 'Applications & Platforms (libraries, service mesh, cloud)',
@@ -426,11 +428,11 @@ const Step2ModelsEscalationKpis: React.FC = () => (
               {[
                 {
                   l: 'First line',
-                  d: 'Owns and executes — workstream leads and system owners running the migration.',
+                  d: 'Owns and delivers — the program itself (including the QRPM), workstream leads and system owners running the migration.',
                 },
                 {
                   l: 'Second line',
-                  d: 'Governs — CISO, risk, and compliance functions. The QRPM sits here, setting policy and the risk-appetite framing.',
+                  d: 'Challenges and oversees — the risk and compliance functions. The QRPM, and a CISO who runs the program, are in the first line.',
                 },
                 {
                   l: 'Third line',
@@ -476,15 +478,15 @@ const Step2ModelsEscalationKpis: React.FC = () => (
               },
               {
                 level: 'Tier 2: PQC Program Manager',
-                desc: 'Template triggers: cross-team dependencies, vendor delivery misses, budget variance over 10%, or policy exception requests escalated to the PQC Program Manager. Timeframe: 10 business days.',
+                desc: 'The PQC Program Manager handles cross-team dependencies, missed vendor deliveries, budget variance over 10% and requests for policy exceptions. Timeframe: 10 business days.',
               },
               {
                 level: 'Tier 3: CISO',
-                desc: 'Regulatory deadlines at risk, critical production migration blockers, vendor non-compliance, or risk acceptance requests for high-severity gaps escalated to the Chief Information Security Officer. Timeframe: 15 business days.',
+                desc: 'The Chief Information Security Officer handles regulatory deadlines at risk, critical blockers in production, vendor non-compliance and requests to accept high-severity risks. Timeframe: 15 business days.',
               },
               {
                 level: 'Tier 4: Executive Steering Committee',
-                desc: 'Program-wide compliance misses, board-level risk exposure, or regulatory enforcement action escalated to the Executive Steering Committee (CTO / CRO / CFO) — the terminal tier, with no further escalation path. Timeframe: 30 business days.',
+                desc: 'The Executive Steering Committee (CTO / CRO / CFO) handles program-wide compliance failures, board-level risk and regulatory enforcement action. It is the last tier in this sample path. Timeframe: 30 business days.',
               },
             ].map((step, idx) => (
               <div key={idx} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
@@ -602,12 +604,12 @@ const Step2ModelsEscalationKpis: React.FC = () => (
             <div className="space-y-1.5">
               {[
                 {
-                  k: 'HNDL',
+                  k: 'Harvest now, decrypt later (HNDL)',
                   v: '≤20% of data with a >10-year secrecy requirement may remain quantum-vulnerable by end of 2027; 0% by end of 2029.',
                 },
                 {
-                  k: 'TNFL',
-                  v: "This module's advice: All production software/firmware signing uses NIST-approved quantum-resistant signatures by end of 2027; all CA signing keys PQC-capable by end of 2029.",
+                  k: 'Trust now, forge later (TNFL)',
+                  v: 'As this lesson advises, all production software/firmware signing uses NIST-approved quantum-resistant signatures by end of 2027; all CA signing keys PQC-capable by end of 2029.',
                 },
                 {
                   k: 'Regulatory',

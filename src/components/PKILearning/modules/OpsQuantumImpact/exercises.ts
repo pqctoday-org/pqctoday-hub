@@ -32,7 +32,7 @@ export const OPS_QUANTUM_EXERCISES: OpsExercise[] = [
     recommendedStepLabel: 'Open Step 3: How to Act',
     decisionChecklist: [
       'Separate end-of-life hardware replacement from firmware-upgradable gateways, prioritizing internet-facing concentrators protecting long-lived traffic.',
-      'Test hybrid IKEv2 (RFC 9370 additional key exchange in IKE_INTERMEDIATE) with RFC 7383 fragmentation or TCP encapsulation (RFC 9329) across restricted-MTU links before production rollout.',
+      'Test hybrid IKEv2 (RFC 9370 additional key exchange in IKE_INTERMEDIATE) with RFC 7383 fragmentation (or RFC 9329 TCP encapsulation, where both products support it; strongSwan does not) across restricted-MTU links before production rollout.',
       'If you use ML-DSA certificates for VPN authentication with strongSwan, check message size: its charon.max_packet limit (default 10,000 B) may need raising.',
       'Define explicit canary metrics (tunnel setup failures, rekey drops, MTU fragmentation) and a timed rollback trigger per concentrator wave.',
     ],

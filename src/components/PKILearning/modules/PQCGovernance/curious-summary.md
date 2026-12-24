@@ -12,4 +12,4 @@ This lesson suggests a Hybrid governance model for large organizations—central
 
 ### How PQC Governance & Policy is changing in practice
 
-Organizations can govern PQC through their existing risk or audit committee, with a RACI matrix, KPI dashboard and escalation path — aligning internal policies to the mandates that actually apply to their scope (such as CNSA 2.0 FAQ v2.2 for National Security Systems, EO 14412 / OMB M-26-15 for U.S. federal civilian agencies, NIST IR 8547 standards timelines, and DORA/NIS2 cyber risk-management duties).
+Organizations can govern PQC through their existing risk or audit committee, with a RACI matrix (who does what), a KPI dashboard and an escalation path. Internal policy should follow the rules that apply to the organization: CNSA 2.0 for US National Security Systems, EO 14412 and OMB M-26-15 for US federal civilian agencies, and the cyber risk-management duties in DORA and NIS2 for the EU entities they cover. NIST IR 8547 gives the dates for NIST standards.

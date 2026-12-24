@@ -713,7 +713,8 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               <li>&bull; 3 June 2026: Let&apos;s Encrypt commits to MTCs</li>
               <li>
                 &bull; August 2026: the experiment winds down. Cloudflare reports landmark MTCs 9%
-                faster at median than a classical chain, mostly from leaving out the intermediate
+                faster at median than a classical chain, mostly from leaving out the intermediate.
+                The test used classical signatures, not post-quantum ones
               </li>
               <li>
                 &bull; 29 September 2026: Cloudflare announces its own CA with MTC issuance,
