@@ -47,7 +47,7 @@ export interface ModuleVideoEntry {
  */
 export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
   'automotive-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'CWmEG9oUql8',
     title: 'Automotive PQC',
     durationSeconds: 847,
     chapters: [
@@ -63,7 +63,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pqc-testing-validation': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'AxV-p6LAUCY',
     title: 'PQC Network Testing & Validation',
     durationSeconds: 744,
     chapters: [
@@ -78,7 +78,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'energy-utilities-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'mWKNZ9fgYPg',
     title: 'Energy, Utilities & Grid PQC',
     durationSeconds: 756,
     chapters: [
@@ -94,7 +94,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'emv-payment-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '2X0s9ecRwmc',
     title: 'Financial Services & Payments PQC',
     durationSeconds: 800,
     chapters: [
@@ -110,7 +110,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'secrets-management-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'Z1pas93GzkU',
     title: 'Secrets Management & PQC',
     durationSeconds: 764,
     chapters: [
@@ -126,7 +126,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pci-certification': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'J5LsiSL_l4g',
     title: 'PCI Certification',
     durationSeconds: 722,
     chapters: [
@@ -142,7 +142,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'media-drm-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'bt3GqjEEPMI',
     title: 'Media, Entertainment & DRM PQC',
     durationSeconds: 788,
     chapters: [
@@ -158,7 +158,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'network-security-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '8ZAnB1b48cQ',
     title: 'Network Security & PQC Migration',
     durationSeconds: 792,
     chapters: [
@@ -174,7 +174,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'stateful-signatures': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'lO_eA9WaxXo',
     title: 'Stateful Hash Signatures',
     durationSeconds: 761,
     chapters: [
@@ -190,7 +190,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'trust-services-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'VCOnh1HBkDo',
     title: 'Trust Services & Signature Longevity',
     durationSeconds: 794,
     chapters: [
@@ -206,7 +206,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'healthcare-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'CYxLSiTm_Vg',
     title: 'Healthcare PQC',
     durationSeconds: 765,
     chapters: [
@@ -222,7 +222,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pqc-implementation-security': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'BDT-UgpUe5o',
     title: 'PQC Implementation Security',
     durationSeconds: 779,
     chapters: [
@@ -238,7 +238,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'web-gateway-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 't3ccNCnCcFc',
     title: 'Post-Quantum at the Web Gateway',
     durationSeconds: 761,
     chapters: [
@@ -254,7 +254,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'custody-lifecycle-ops': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '-YHwXY-Im-k',
     title: 'Custody Key Lifecycle Operations',
     durationSeconds: 747,
     chapters: [
@@ -270,7 +270,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'iam-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'zmKZtxrGAr0',
     title: 'Identity & Access Management with PQC',
     durationSeconds: 681,
     chapters: [
@@ -286,7 +286,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'ot-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'tUnyXXGLcvE',
     title: 'OT & Industrial Control Systems PQC',
     durationSeconds: 801,
     chapters: [
@@ -302,7 +302,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   '5g-security': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'ewZBYXuUi-o',
     title: '5G Security',
     durationSeconds: 765,
     opensOnYouTube: true,
@@ -319,7 +319,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'platform-eng-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'VxVUEcFpitI',
     title: 'Platform Engineering & PQC',
     durationSeconds: 800,
     chapters: [
@@ -335,7 +335,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'dnssec-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'Wbx-KmPoDrE',
     title: 'DNSSEC & Post-Quantum Signatures',
     durationSeconds: 817,
     chapters: [
@@ -351,7 +351,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'cert-quantum-impact': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'vC8_0D833FI',
     title: 'What Quantum Changes for Certification',
     durationSeconds: 845,
     chapters: [
@@ -367,7 +367,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'database-encryption-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'KO1uPYqVeII',
     title: 'Database Encryption & PQC',
     durationSeconds: 770,
     chapters: [
@@ -383,7 +383,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   sbom: {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'NqZnJ2oKJJE',
     title: 'Software Bill of Materials (SBOM)',
     durationSeconds: 746,
     chapters: [
@@ -399,7 +399,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'custody-governance': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'WYuC_YI4k38',
     title: 'Custody Governance & Assurance',
     durationSeconds: 791,
     chapters: [
@@ -415,7 +415,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'web-crypto-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'oMbuFctZ37Y',
     title: 'Web Crypto & PQC',
     durationSeconds: 761,
     chapters: [
@@ -431,7 +431,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'custody-pqc-migration': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'bbGRkt5JQd4',
     title: 'Custody PQC Migration',
     durationSeconds: 809,
     chapters: [
@@ -447,7 +447,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'digital-id': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'gg-MSKQmxGs',
     title: 'EU Digital Identity Wallet',
     durationSeconds: 783,
     chapters: [
@@ -463,7 +463,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'ai-security-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'a01HeEA-2Pw',
     title: 'AI Security & PQC',
     durationSeconds: 797,
     chapters: [
@@ -479,7 +479,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'government-defense-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'hCG5ILZTFMY',
     title: 'Government & Defense PQC',
     durationSeconds: 786,
     chapters: [
@@ -495,7 +495,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'soc-implementation-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'ClCte8DOqfw',
     title: 'SOC Implementation for PQC',
     durationSeconds: 802,
     chapters: [
@@ -511,7 +511,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'aerospace-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'fZCa0rZzC64',
     title: 'Aerospace PQC',
     durationSeconds: 797,
     chapters: [
@@ -527,7 +527,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'software-supply-chain-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '9UAGIMsMJjc',
     title: 'Software Supply Chain PQC',
     durationSeconds: 745,
     chapters: [
@@ -543,7 +543,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'secure-boot-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'eN41npAwLMw',
     title: 'Secure Boot & Firmware PQC',
     durationSeconds: 795,
     chapters: [
@@ -559,7 +559,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'custody-threats-controls': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'yKeTGWB4VHg',
     title: 'Custody Key Threats & Controls',
     durationSeconds: 782,
     chapters: [
@@ -575,7 +575,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'skills-team-structure': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '1I5b9kZf5a8',
     title: 'Skills & Team Structure',
     durationSeconds: 768,
     chapters: [
@@ -590,7 +590,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pqc-algorithms': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '_zIaSgHKcv8',
     title: 'The PQC Algorithms: How They Work and How to Choose',
     durationSeconds: 819,
     chapters: [
@@ -606,7 +606,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'cloud-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'AtI7u9JbEzE',
     title: 'Cloud-Native & SaaS PQC Migration',
     durationSeconds: 760,
     chapters: [
@@ -621,7 +621,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'mls-group-messaging': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'ozS1DpPjQNo',
     title: 'MLS Group Messaging',
     durationSeconds: 715,
     chapters: [
@@ -637,7 +637,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   qkd: {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'unyq-NFl-oM',
     title: 'Quantum Key Distribution',
     durationSeconds: 725,
     chapters: [
@@ -653,7 +653,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'fips-140-3-certification': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'OjoNbLl_zdo',
     title: 'FIPS 140-3 Certification',
     durationSeconds: 826,
     chapters: [
@@ -669,7 +669,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'cc-eucc-certification': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '8jimRBW4CxU',
     title: 'Common Criteria, EUCC & eIDAS Certification',
     durationSeconds: 848,
     chapters: [
@@ -685,7 +685,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'iot-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'WX2OduSdHU8',
     title: 'IoT & Embedded Device PQC',
     durationSeconds: 807,
     chapters: [
@@ -701,7 +701,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pki-enrollment-protocols': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'SNMwLvTm7xU',
     title: 'PKI Enrollment Protocols (EST & CMP)',
     durationSeconds: 719,
     chapters: [
@@ -717,7 +717,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'email-signing': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'rVh4X0Amc2E',
     title: 'Email & Document Signing',
     durationSeconds: 765,
     chapters: [
@@ -733,7 +733,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'digital-assets': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'kcwLW6havcs',
     title: 'Digital Assets',
     durationSeconds: 791,
     chapters: [
@@ -749,7 +749,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'confidential-computing': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'ttcZCpvCS88',
     title: 'Confidential Computing & TEEs',
     durationSeconds: 682,
     chapters: [
@@ -765,7 +765,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'api-security-jwt': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'VH_kwAevbgQ',
     title: 'API Security & JWT',
     durationSeconds: 737,
     chapters: [
@@ -781,7 +781,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'crypto-registry': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '020J3bhfDX8',
     title: 'CycloneDX Cryptography Registry',
     durationSeconds: 803,
     chapters: [
@@ -796,7 +796,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'acvp-lab-workflow': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'UZ6cgtKOuQ4',
     title: 'ACVP Lab Workflow: From Vector Set to Evidence',
     durationSeconds: 715,
     chapters: [
@@ -811,7 +811,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pki-workshop': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'oF59lJE1w7Q',
     title: 'PKI',
     durationSeconds: 857,
     chapters: [
@@ -827,7 +827,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'merkle-tree-certs': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'GrrzV5xg3nM',
     title: 'Merkle Tree Certificates',
     durationSeconds: 766,
     chapters: [
@@ -843,7 +843,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   cbom: {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'GSJ3xgHNYDE',
     title: 'Cryptography Bill of Materials (CBOM)',
     durationSeconds: 776,
     chapters: [
@@ -859,7 +859,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'quantum-threats': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'U9N9EcvYbg4',
     title: 'Quantum Threats',
     durationSeconds: 838,
     chapters: [
@@ -875,7 +875,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pqc-101': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'u63rlE3iL3E',
     title: 'PQC 101',
     durationSeconds: 812,
     chapters: [
@@ -891,7 +891,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'hybrid-crypto': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'IhhIHhBAhpI',
     title: 'Hybrid Cryptography',
     durationSeconds: 784,
     chapters: [
@@ -907,7 +907,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'tls-basics': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'iLqi9dXaOZc',
     title: 'TLS Basics',
     durationSeconds: 763,
     chapters: [
@@ -923,7 +923,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'arch-quantum-impact': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'AFqsrnZEIZE',
     title: 'Architect Quantum Impact',
     durationSeconds: 815,
     chapters: [
@@ -939,7 +939,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'homomorphic-encryption': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'nH5cQqmypXM',
     title: 'Homomorphic Encryption (FHE)',
     durationSeconds: 846,
     chapters: [
@@ -955,7 +955,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pqc-hw-acceleration': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'S36srpMGh5Y',
     title: 'PQC Hardware Acceleration',
     durationSeconds: 777,
     chapters: [
@@ -971,7 +971,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'crypto-product-certification': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'XEP3uris9r0',
     title: 'Cryptographic Product Certification: Fundamentals',
     durationSeconds: 776,
     chapters: [
@@ -987,7 +987,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'ssh-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'uQACT3ce_ww',
     title: 'SSH PQC',
     durationSeconds: 881,
     chapters: [
@@ -1003,7 +1003,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'vpn-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'yJGaDC0SvS8',
     title: 'VPN/IPsec PQC',
     durationSeconds: 778,
     opensOnYouTube: true,
@@ -1020,7 +1020,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'crypto-agility': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'FJBt1HTmIDQ',
     title: 'Crypto Agility',
     durationSeconds: 691,
     chapters: [
@@ -1036,7 +1036,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'standards-bodies': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '9RCNTEeBRIM',
     title: 'Standards, Certification & Compliance Bodies',
     durationSeconds: 832,
     chapters: [
@@ -1052,7 +1052,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'ai-crypto-attacks': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '_eSq72Whh30',
     title: 'AI as an Attacker of Cryptography',
     durationSeconds: 793,
     chapters: [
@@ -1068,7 +1068,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'compliance-strategy': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '0DKX7aszcXg',
     title: 'Compliance & Regulatory Strategy',
     durationSeconds: 818,
     chapters: [
@@ -1084,7 +1084,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'migration-program': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'zjnFdrefWH4',
     title: 'Migration Program Mgmt',
     durationSeconds: 647,
     chapters: [
@@ -1100,7 +1100,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'hsm-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'vwuMOB6cw2M',
     title: 'HSM & PQC Operations',
     durationSeconds: 807,
     chapters: [
@@ -1116,7 +1116,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'kms-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'MtsD_s9tXLI',
     title: 'KMS & PQC Key Management',
     durationSeconds: 784,
     chapters: [
@@ -1132,7 +1132,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pqc-candidates': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '_AuEUgQ34Cw',
     title: 'PQC Candidates & Lifecycle',
     durationSeconds: 808,
     chapters: [
@@ -1148,7 +1148,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pqc-risk-management': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'ZlQrYYt1wMI',
     title: 'PQC Risk Management',
     durationSeconds: 806,
     chapters: [
@@ -1164,7 +1164,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pqc-governance': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'dlEzIDyjnzs',
     title: 'PQC Governance & Policy',
     durationSeconds: 801,
     chapters: [
@@ -1180,7 +1180,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'vendor-risk': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '0BYcCFsntfg',
     title: 'Vendor & Supply Chain Risk',
     durationSeconds: 762,
     chapters: [
@@ -1196,7 +1196,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'exec-quantum-impact': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'DqFx92Q5akI',
     title: 'Executive Quantum Impact',
     durationSeconds: 722,
     chapters: [
@@ -1212,7 +1212,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'dev-quantum-impact': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'oSg-2LusBCA',
     title: 'Developer Quantum Impact',
     durationSeconds: 784,
     chapters: [
@@ -1228,7 +1228,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'ops-quantum-impact': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'ri_vssWO88I',
     title: 'Ops Quantum Impact',
     durationSeconds: 765,
     chapters: [
@@ -1244,7 +1244,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'research-quantum-impact': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'p0b1JlVNoSA',
     title: 'Researcher Quantum Impact',
     durationSeconds: 750,
     chapters: [
@@ -1260,7 +1260,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pqc-business-case': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'fhsiR0RNrOI',
     title: 'PQC Business Case',
     durationSeconds: 759,
     chapters: [
@@ -1276,7 +1276,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'data-asset-sensitivity': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'x6LzwEqWJsY',
     title: 'Data & Asset Sensitivity',
     durationSeconds: 792,
     chapters: [
@@ -1292,7 +1292,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'pqc-grc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'yN6-GOOGkM0',
     title: 'PQC GRC',
     durationSeconds: 802,
     chapters: [
@@ -1308,7 +1308,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'verification-closure': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'r3nly0XVNcs',
     title: 'Decommissioning & Program Closure',
     durationSeconds: 801,
     chapters: [
@@ -1323,7 +1323,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'talking-about-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'bN6q9rw5GzE',
     title: 'Talking About PQC Accurately',
     durationSeconds: 764,
     chapters: [
@@ -1338,7 +1338,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'code-signing': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'r5k8xIDVapQ',
     title: 'Code Signing',
     durationSeconds: 765,
     chapters: [
@@ -1354,7 +1354,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'crypto-dev-apis': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'Tx6Hc7j5QVM',
     title: 'Cryptographic APIs & Developer Languages',
     durationSeconds: 763,
     chapters: [
@@ -1370,7 +1370,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'crypto-mgmt-modernization': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'fMkpbjExyoE',
     title: 'Cryptographic Management Modernization',
     durationSeconds: 777,
     chapters: [
@@ -1386,7 +1386,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'os-pqc': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'oXcaDE0eQ50',
     title: 'Operating System & Platform Crypto PQC',
     durationSeconds: 839,
     chapters: [
@@ -1402,7 +1402,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'entropy-randomness': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: '4OEZXlOG4Zc',
     title: 'Entropy & Randomness',
     durationSeconds: 788,
     chapters: [
@@ -1418,7 +1418,7 @@ export const MODULE_VIDEOS: Readonly<Record<string, ModuleVideoEntry>> = {
     ],
   },
   'slh-dsa': {
-    youtubeId: 'NOT-UPLOADED-YET',
+    youtubeId: 'Doh_xKnY6Ss',
     title: 'SLH-DSA: Stateless Hash Signatures',
     durationSeconds: 765,
     chapters: [
