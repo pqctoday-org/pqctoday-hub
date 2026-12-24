@@ -184,9 +184,11 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
     license: 'Apache-2.0',
     schemes: 'BGV, BFV, CKKS, multiparty (threshold)',
     wasm: 'Pure Go — compiles to WebAssembly with the standard Go toolchain',
-    currentVersion: '6.2.0',
+    caveat:
+      'v6.3.0 (December 2026) is a security release: it corrects the Gaussian sampling used for noise flooding and smudging, so update before relying on either',
+    currentVersion: '6.3.0',
     testedVersion: '6.2.0',
-    checkedOn: '2026-10-17',
+    checkedOn: '2026-12-24',
     url: 'https://github.com/tuneinsight/lattigo',
   },
   {
@@ -197,9 +199,9 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
     schemes: 'BGV, BFV, CKKS, CGGI/FHEW, scheme switching, threshold, proxy re-encryption',
     wasm: 'Official openfhe-wasm port (Emscripten)',
     caveat: 'WASM port is work in progress — a subset of BGV/BFV/CKKS, no FHEW/TFHE',
-    currentVersion: '1.6.1',
+    currentVersion: '1.6.2',
     testedVersion: '1.6.0',
-    checkedOn: '2026-10-17',
+    checkedOn: '2026-12-24',
     url: 'https://github.com/openfheorg/openfhe-development',
   },
   {

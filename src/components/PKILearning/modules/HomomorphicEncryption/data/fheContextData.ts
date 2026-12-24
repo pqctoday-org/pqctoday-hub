@@ -22,7 +22,7 @@ export const TAKEAWAYS = {
     'The sources show it used where a small query or simple computation can wait seconds to hours, and the data could not otherwise be shared.',
   ],
   cost: [
-    'FHE costs thousands of times or more the time of computing in the clear, depending on the workload and the source.',
+    'FHE is thousands of times slower, or more, than computing on plain data, depending on the workload and the source.',
     'GPUs, FPGAs, purpose-built chips and better algorithms reduce it; reported speedups use different baselines and do not multiply.',
   ],
   keys: [
@@ -39,11 +39,11 @@ export const TAKEAWAYS = {
   ],
   custody: [
     'An HSM can hold the FHE secret key, stream out even a multi-GB evaluation-key set in bounded pieces, sign it and decrypt under policy; this lesson’s HSM profile does not run the homomorphic computation.',
-    'Whoever may ask the HSM to decrypt can recover the key, so decryption policy, compensating controls or threshold decryption carry the security model.',
+    'Whoever may ask the HSM to decrypt can recover the key, so security depends on the decryption rules, the extra controls around them, or threshold decryption.',
   ],
   implementations: [
     'TFHE-rs, OpenFHE, Lattigo and fhe.rs implement the draft schemes as open source; the workshop scenarios follow them.',
-    'The HSM’s own CKKS key export now runs in OpenFHE as it is, and a reference service scores encrypted credit records with the token’s keys at the same ranking quality as plaintext, in about 200 ms per 32,768 customers on a Mac (277 ms on an x86 virtual machine, 4.29 s on an MX95 Pro board).',
+    'The HSM’s own CKKS key export now works in OpenFHE without conversion, and a reference service scores encrypted credit records with the token’s keys at the same ranking quality as plaintext, in about 200 ms per 32,768 customers on a Mac (277 ms on an x86 virtual machine, 4.29 s on an MX95 Pro board).',
   ],
 } satisfies Record<string, string[]>
 
@@ -370,6 +370,13 @@ export const FHE_STANDARDS: FheStandardRow[] = [
     source: 'homomorphicencryption.org/standard',
   },
   {
+    body: 'Security Guidelines for Implementing Homomorphic Encryption (2024)',
+    coversFhe: 'Yes (community)',
+    status:
+      'Published in IACR Communications in Cryptology: more up-to-date security tables than the 2018 standard, with example parameters for the common FHE schemes',
+    source: 'homomorphicencryption.org/security-guidelines',
+  },
+  {
     body: 'FIPS 140-3 (NIST SP 800-140C r2, Implementation Guidance 2.4.A)',
     coversFhe: 'No',
     status:
@@ -671,8 +678,8 @@ export const FHE_REFERENCE_GROUPS: FheReferenceGroup[] = [
     topic: 'Standards and compliance',
     refs: [
       {
-        text: 'ISO/IEC 28033-1 to -4, Information security — Fully homomorphic encryption (project pages).',
-        url: 'https://www.iso.org/standard/87640.html',
+        text: 'ISO/IEC 28033-1, Information security — Fully homomorphic encryption — Part 1: General (project page).',
+        url: 'https://www.iso.org/standard/87638.html',
       },
       {
         text: 'ISO/IEC 18033-6:2019, Encryption algorithms — Part 6: Homomorphic encryption.',

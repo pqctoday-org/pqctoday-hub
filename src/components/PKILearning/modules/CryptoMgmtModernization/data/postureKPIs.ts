@@ -42,7 +42,8 @@ export const POSTURE_KPIS: PostureKPI[] = [
     id: 'shadow-cert-count',
     pillar: 'inventory',
     name: 'Shadow cert count',
-    description: 'Certs discovered via CT logs that are not in the CLM system.',
+    description:
+      'Certs found by CT logs (public certs) or internal scans (private certs) that are not in the CLM system.',
     unit: 'count',
     audience: ['ciso', 'ops'],
     example: '47 (trend: down 12 QoQ)',

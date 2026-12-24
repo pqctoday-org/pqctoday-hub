@@ -38,7 +38,7 @@ This is this module's own five-pillar model.
 2. **Governance** — policy, standards, exception handling, ownership (deep-dive in
    `pqc-governance` LM-037).
 3. **Lifecycle / CLM** — provisioning → rotation → retirement. ACME/EST/CMP automation (47-day-ready for public TLS),
-   shadow-cert discovery via CT logs, root and intermediate CA rotation, revocation propagation.
+   shadow-cert discovery via CT logs (public certs) and internal scans (private certs), root and intermediate CA rotation, revocation propagation.
 4. **Observability** — posture metrics, SIEM drift alerts, coverage trends.
 5. **Assurance / FIPS** — audit, attestation, CMVP validation tracking for libraries and
    hardware, CAVP algorithm re-validation cadence, IG-update compliance deltas.

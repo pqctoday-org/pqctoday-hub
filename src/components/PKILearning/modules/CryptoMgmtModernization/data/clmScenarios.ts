@@ -17,15 +17,15 @@ export interface CLMScenario {
 export const CLM_SCENARIOS: CLMScenario[] = [
   {
     id: 'shadow-cert',
-    title: 'Shadow cert discovered via CT log',
+    title: 'Shadow cert found by an internal scan',
     description:
-      'A cert for legacy-payroll.corp.internal surfaces in Certificate Transparency logs. It is not in the CLM inventory, has no owner on record, and expires in 11 days.',
+      'An internal network scan finds a cert for legacy-payroll.corp.internal, issued by a private CA. Certificate Transparency logs cannot show it, because they record publicly trusted certs. It is not in the CLM inventory, has no owner on record, and expires in 11 days.',
     triggerStage: 'discover',
     kpiImpact: 'Shadow cert count +1; Cert-expiry-risk (≤30 d) +1',
     canonicalFailure:
       'CLM team learns about the cert from an expiry outage on Monday morning. Service is down for 4 hours while ownership is determined.',
     goodPractice:
-      'Continuous CT-log ingestion auto-creates an attribution ticket, assigns a provisional owner from DNS TXT metadata, and escalates to the service registry within 1 business day.',
+      'Continuous internal scanning (plus CT-log monitoring for public certs) auto-creates an attribution ticket, assigns a provisional owner from DNS TXT metadata, and escalates to the service registry within 1 business day.',
   },
   {
     id: '47-day-renewal',

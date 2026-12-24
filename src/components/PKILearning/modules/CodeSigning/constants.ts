@@ -282,7 +282,7 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
       'Kernel signature verified before execution. Signed drivers loaded into protected memory. Measured boot extends TPM Platform Configuration Registers (PCRs).',
     icon: 'HardDrive',
     component: 'OS Boot Manager',
-    verifies: 'Runtime firmware and application signatures',
+    verifies: 'Kernel and driver signatures',
   },
   {
     stage: 4,
