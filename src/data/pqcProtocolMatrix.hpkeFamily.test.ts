@@ -28,7 +28,7 @@ describe('protocol matrix: HPKE-family drafts (November 2026)', () => {
 
   it('MLS row names -08 and -11, and dates the publication request to 2026-10-19', () => {
     expect(draftIds('mls')).toEqual(
-      expect.arrayContaining(['draft-ietf-mls-pq-ciphersuites-08', 'draft-ietf-mls-extensions-11'])
+      expect.arrayContaining(['draft-ietf-mls-pq-ciphersuites-09', 'draft-ietf-mls-extensions-11'])
     )
     const mls = row('mls')
     for (const dim of ['pureKem', 'hybridKem', 'pureSig', 'hybridSig'] as const) {

@@ -68,7 +68,7 @@ export const content: ModuleContent = {
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('ANSSI-PQC-FAQ-2025'),
     getStandard('Japan CRYPTREC Report 2024'),
-    getStandard('ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra'),
+    getStandard('ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra'),
   ],
 
   algorithms: [

@@ -25,7 +25,7 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-227'), // KEM recommendations
     getStandard('NIST-FIPS140-3-IG-PQC'), // CMVP IG D.S: when a hybrid KEM is an approved service (Hybrid KEM Construction callout)
     getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'), // Composite ML-DSA
-    getStandard('draft-ietf-lamps-pq-composite-kem-23'), // Composite ML-KEM (draft -23, RFC Editor queue since 2026-10-12; supersedes -22)
+    getStandard('draft-ietf-lamps-pq-composite-kem-24'), // Composite ML-KEM (draft -24, 4 December 2026; supersedes -23)
     getStandard('RFC-9763'), // Related Certificates
     getStandard('RFC 9629'), // CMS KEMRecipientInfo — how a KEM certificate key is used
     getStandard('RFC-9936'), // ML-KEM in CMS

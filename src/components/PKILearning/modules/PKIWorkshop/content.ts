@@ -68,7 +68,7 @@ export const content: ModuleContent = {
     getStandard('RFC-7638'),
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('draft-ietf-plants-merkle-tree-certs'),
-    getStandard('draft-ietf-lamps-pq-composite-kem-23'),
+    getStandard('draft-ietf-lamps-pq-composite-kem-24'),
     getStandard('draft-bonnell-lamps-chameleon-certs-07'),
     getStandard('NSA CNSA 2.0'),
     getStandard('NSA CNSA 2.0 FAQ'),

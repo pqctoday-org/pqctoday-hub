@@ -1119,11 +1119,11 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-ietf-lamps-pq-composite-kem-23',
+        id: 'draft-ietf-lamps-pq-composite-kem-24',
         title:
-          'draft-ietf-lamps-pq-composite-kem-23 — Composite ML-KEM in X.509 (RFC Editor queue)',
+          'draft-ietf-lamps-pq-composite-kem-24 — Composite ML-KEM in X.509 (RFC Editor queue)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/',
-        date: '2026-10-14',
+        date: '2026-12-04',
       },
       {
         id: 'draft-ietf-lamps-frodokem-certificates-01',
@@ -1188,7 +1188,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-lamps-pq-composite-kem',
             title: 'Composite ML-KEM in X.509',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/',
-            publishedOn: '2026-10-14',
+            publishedOn: '2026-12-04',
           },
         ],
       },
@@ -2009,11 +2009,11 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-ietf-lamps-pq-composite-kem-23',
+        id: 'draft-ietf-lamps-pq-composite-kem-24',
         title:
-          'draft-ietf-lamps-pq-composite-kem-23 — Composite ML-KEM (enrollment payload, RFC Editor queue)',
+          'draft-ietf-lamps-pq-composite-kem-24 — Composite ML-KEM (enrollment payload, RFC Editor queue)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/',
-        date: '2026-10-14',
+        date: '2026-12-04',
       },
     ],
     dimensions: {
@@ -2051,7 +2051,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-lamps-pq-composite-kem',
             title: 'Composite ML-KEM (enrollment payload)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/',
-            publishedOn: '2026-10-14',
+            publishedOn: '2026-12-04',
           },
         ],
       },
@@ -2225,7 +2225,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             title:
               'Composite ML-KEM in X.509 (optional composite mode; dependency: X.509-layer composite KEM used by the PKINIT draft)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/',
-            publishedOn: '2026-10-14',
+            publishedOn: '2026-12-04',
           },
         ],
       },
@@ -2956,10 +2956,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-ietf-mls-pq-ciphersuites-08',
-        title: 'draft-ietf-mls-pq-ciphersuites-08 — PQ Cipher Suites for MLS (IESG review)',
+        id: 'draft-ietf-mls-pq-ciphersuites-09',
+        title: 'draft-ietf-mls-pq-ciphersuites-09 — PQ Cipher Suites for MLS (IESG review)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-        date: '2026-11-18',
+        date: '2026-12-23',
       },
       {
         id: 'draft-ietf-mls-combiner-02',
@@ -2990,7 +2990,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-mls-pq-ciphersuites',
             title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-18',
+            publishedOn: '2026-12-23',
           },
         ],
       },
@@ -3006,7 +3006,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-mls-pq-ciphersuites',
             title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-18',
+            publishedOn: '2026-12-23',
           },
         ],
       },
@@ -3022,7 +3022,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-mls-pq-ciphersuites',
             title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-18',
+            publishedOn: '2026-12-23',
           },
         ],
       },
@@ -3038,7 +3038,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-mls-pq-ciphersuites',
             title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-18',
+            publishedOn: '2026-12-23',
           },
           {
             kind: 'rfc',

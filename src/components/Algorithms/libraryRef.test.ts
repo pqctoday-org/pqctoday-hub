@@ -142,7 +142,7 @@ describe('resolveLibraryRef — draft revisions', () => {
 
 it('draft-ietf-sshm-composite-sigs opens its Library entry by name, since the entry carries the draft name', () => {
   expect(resolveLibraryRef('draft-ietf-sshm-composite-sigs')).toBe(
-    'draft-ietf-sshm-composite-sigs-01'
+    'draft-ietf-sshm-composite-sigs-04'
   )
 })
 

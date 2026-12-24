@@ -84,7 +84,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
       analogy:
         'Imagine a giant puzzle made of quadratic equations. To anyone without the secret shortcut, solving it would take longer than the universe has existed. But the signer knows a hidden trick: pick random values for half the puzzle (called the "vinegar"), and the other half (the "oil") collapses into simple linear math you can solve in milliseconds. The verifier sees only the public puzzle template — which looks impenetrably random — and has no idea where the shortcut hides.',
       whatsDifferent:
-        'This family produces the smallest signatures of any candidate in the contest — sometimes just 96 bytes. That would be transformative for tiny embedded devices where every byte costs power. The trade-off lives in the other direction: the public key itself can be hundreds of kilobytes, like sending a phone book to verify a postage stamp.',
+        'This family produces the smallest signatures of any candidate in the contest — sometimes just 96 B. That would be transformative for tiny embedded devices where every byte costs power. The trade-off lives in the other direction: the public key itself can be hundreds of kilobytes, like sending a phone book to verify a postage stamp.',
       catch:
         'In 2025 a clever mathematical trick (the "wedge attack") shaved security margins off several variants, and in 2026 further attacks pushed some of them below their targets — UOV, MAYO and SNOVA published revised versions in August 2026; UOV and MAYO kept the same kind of number system (characteristic 2). One variant called QR-UOV was unaffected thanks to its different choice (odd characteristic).',
     },

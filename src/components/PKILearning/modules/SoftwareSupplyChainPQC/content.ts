@@ -16,7 +16,7 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-218'),
     getStandard('NIST-SP-800-204D'),
     getStandard('Sigstore-Algorithm-Registry'),
-    getStandard('CABF-Code-Signing-BR-v3-11'),
+    getStandard('CABF-Code-Signing-BR-v3-12'),
     getStandard('draft-ietf-suit-manifest'),
     getStandard('UEFI-SPEC-2.10-SecureBoot'),
     getStandard('RFC 8778'),

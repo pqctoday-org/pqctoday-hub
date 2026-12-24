@@ -192,11 +192,11 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
         <p>
           The <strong>db size impact</strong> is a key operational concern: a minimal self-signed
-          ML-DSA-65 X.509 certificate is about <strong>5.5 KB</strong> (5,538 B) against about{' '}
-          <strong>0.8 KB</strong> (809 B) for RSA-2048, measured with OpenSSL 3.6.3. Certificates
-          with more fields are larger. Secure Boot variable storage is platform-specific; firmware
-          reports it through QueryVariableInfo() (UEFI 2.11 section 8.2.4). A full PQC db migration
-          may require platform NVRAM reallocation — verify UEFI NVRAM capacity before planning.
+          ML-DSA-65 X.509 certificate is about <strong>5,538 B</strong> against about{' '}
+          <strong>809 B</strong> for RSA-2048, measured with OpenSSL 3.6.3. Certificates with more
+          fields are larger. Secure Boot variable storage is platform-specific; firmware reports it
+          through QueryVariableInfo() (UEFI 2.11 section 8.2.4). A full PQC db migration may require
+          platform NVRAM reallocation — verify UEFI NVRAM capacity before planning.
         </p>
 
         <p>

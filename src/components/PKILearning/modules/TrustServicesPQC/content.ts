@@ -13,7 +13,7 @@ export const content: ModuleContent = {
   lastEdited: '2026-12-09',
 
   standards: [
-    getStandard('ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra'),
+    getStandard('ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra'),
     getStandard('ETSI-EN-319-422-V1-1-1-Time-stamping-protocol-and-time-stamp'),
     getStandard('ETSI-EN-319-411'),
     getStandard('RFC-3161-Internet-X-509-Public-Key-Infrastructure-Time-Stamp'),

@@ -54,8 +54,8 @@ export const SUPERSESSION_PAIRS: SupersessionPair[] = [
       date: 'December 2026',
       algorithms:
         'RSA, DSA, ECDSA, EdDSA, EC-SDSA-opt + ML-DSA, SLH-DSA, LMS, XMSS, and hybrid modes',
-      libraryRef: 'ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra',
-      libraryLabel: 'Open V2.1.1 in the Library',
+      libraryRef: 'ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra',
+      libraryLabel: 'Open V2.2.1 in the Library',
       publisherUrl:
         'https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.02.01_60/ts_119312v020201p.pdf',
     },

@@ -14,7 +14,7 @@ export const content: ModuleContent = {
     getStandard('RFC 9180'),
     // Current revision (-08). The module's narratives, mlsData.ts and MLSIntroduction.tsx name
     // the same revision as this citation, which is what the accuracy checker opens.
-    getStandard('draft-ietf-mls-pq-ciphersuites-08'),
+    getStandard('draft-ietf-mls-pq-ciphersuites-09'),
     getStandard('draft-ietf-mls-combiner-02'),
     // DECLARED 2026-08-22 by writeback_module_declarations.py: documents this
     // module already names to a reader. Mechanical since the four-document

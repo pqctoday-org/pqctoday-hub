@@ -42,7 +42,7 @@ const ROWS: CombinerRow[] = [
       'The same shape as X-Wing: the traditional ciphertext and public key are hashed, with a label per algorithm.',
     scope:
       'Twelve pairings with RSA-OAEP, ECDH (P-256, P-384, P-521, Brainpool), X25519 and X448, for X.509 and CMS.',
-    refId: 'draft-ietf-lamps-pq-composite-kem-23',
+    refId: 'draft-ietf-lamps-pq-composite-kem-24',
     refLabel: 'Composite ML-KEM -23',
   },
   {

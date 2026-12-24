@@ -105,7 +105,7 @@ export const POSTER_DESCRIPTIONS: Record<string, { technical: string; plain: str
     technical:
       'Which library version and call deliver post-quantum algorithms, and what still needs checking. It covers backends behind one interface, programming interfaces, encrypting stored data with ML-KEM, signatures against key exchange, module validation and tests. Examples: OpenSSL 3.5, JDK 24 and PKCS#11 v3.2. ML-KEM sets up a shared secret key; it cannot sign.',
     plain:
-      'Whether our software can switch to the new algorithms. Applications ask a tested library to do the mathematics, so upgrading one shared library can help many of them, though each may still need changes. Signatures grow from 384 bytes with RSA-3072 to 3,309 bytes with ML-DSA-65, so test size limits.',
+      'Whether our software can switch to the new algorithms. Applications ask a tested library to do the mathematics, so upgrading one shared library can help many of them, though each may still need changes. Signatures grow from 384 B with RSA-3072 to 3,309 B with ML-DSA-65, so test size limits.',
   },
   'crypto-mgmt-modernization': {
     technical:
@@ -189,7 +189,7 @@ export const POSTER_DESCRIPTIONS: Record<string, { technical: string; plain: str
     technical:
       'What changes when signed and encrypted mail moves to post-quantum methods. It covers the CMS format and its standards, signing with ML-DSA-65, key encapsulation with ML-KEM-768, measured message sizes, certificates, mixed recipients and archives. ML-DSA signs the message attributes directly, and its signature is 3,309 B against about 72 B for ECDSA.',
     plain:
-      "Whether today's protected email will stay protected. Mail recorded today may be opened later if today's public-key method protects it. Messages get bigger: one short signed test message was about 2,000 bytes with RSA-3072 and about 9,300 with ML-DSA-65. List what you sign, encrypt and archive, then test with suppliers.",
+      "Whether today's protected email will stay protected. Mail recorded today may be opened later if today's public-key method protects it. Messages get bigger: one short signed test message was about 2,000 B with RSA-3072 and about 9,300 with ML-DSA-65. List what you sign, encrypt and archive, then test with suppliers.",
   },
   'emv-payment-pqc': {
     technical:
@@ -327,7 +327,7 @@ export const POSTER_DESCRIPTIONS: Record<string, { technical: string; plain: str
     technical:
       'How to request a certificate for a key that cannot sign. It compares CMP, EST, SCEP and ACME, then shows an EST request, the CMP message, proof of an ML-KEM key, certificate sizes and composite certificates. CMP can prove possession with encrCert or challengeResp: only the private key holder can open the encrypted reply.',
     plain:
-      'How devices will get post-quantum certificates from a certificate authority. Some new keys cannot sign, so they need a different way to show who holds them. In one test, a certificate grew from about 400 bytes to about 5,500. Whether your software supports the new methods depends on its version and settings.',
+      'How devices will get post-quantum certificates from a certificate authority. Some new keys cannot sign, so they need a different way to show who holds them. In one test, a certificate grew from about 400 B to about 5,500 B. Whether your software supports the new methods depends on its version and settings.',
   },
   'pki-workshop': {
     technical:
@@ -349,7 +349,7 @@ export const POSTER_DESCRIPTIONS: Record<string, { technical: string; plain: str
   },
   'pqc-algorithms': {
     technical:
-      'How ML-KEM and ML-DSA work and which parameter set to pick. It shows key exchange and signing steps, a size table, signature sizes, mathematical families, hash-based signatures and national recommendations. ML-KEM-768 has a 1,184-byte public key and 1,088-byte ciphertext; an ML-DSA-65 signature is 3,309 bytes.',
+      'How ML-KEM and ML-DSA work and which parameter set to pick. It shows key exchange and signing steps, a size table, signature sizes, mathematical families, hash-based signatures and national recommendations. ML-KEM-768 has a 1,184 B public key and 1,088 B ciphertext; an ML-DSA-65 signature is 3,309 B.',
     plain:
       'Which new algorithm does which job. ML-KEM sets up a shared secret key, and ML-DSA signs data to show who signed and whether it changed. Long-lived secrets and national rules affect which sizes to choose. The new signatures are much larger, so test protocols and devices, and ask suppliers for FIPS 203 and 204.',
   },
@@ -433,7 +433,7 @@ export const POSTER_DESCRIPTIONS: Record<string, { technical: string; plain: str
   },
   'secure-boot-pqc': {
     technical:
-      'Which parts of the device startup chain can move to post-quantum signatures today. It covers firmware keys, a signing exercise, sizes, security chips, vendor statements, attestation and a timeline. An ML-DSA-65 signature is 3,309 bytes against 256 bytes for RSA-2048, and earlier security chip versions lack the new algorithms.',
+      'Which parts of the device startup chain can move to post-quantum signatures today. It covers firmware keys, a signing exercise, sizes, security chips, vendor statements, attestation and a timeline. An ML-DSA-65 signature is 3,309 B against 256 B for RSA-2048, and earlier security chip versions lack the new algorithms.',
     plain:
       "Whether devices can still trust their built-in software. At startup each part checks the next one's signature, and that signature has to change to one that resists quantum computers. Devices stay in service for years, so require a post-quantum firmware plan in every tender and protect signing keys in secure hardware.",
   },
