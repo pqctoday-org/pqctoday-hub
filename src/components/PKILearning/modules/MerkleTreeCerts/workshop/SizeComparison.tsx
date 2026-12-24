@@ -19,14 +19,14 @@ import {
 const STANDALONE_MARKS = [
   { exp: 3, label: 'Demo (8)' },
   { exp: 8, label: 'Fast checkpoint (256)' },
-  { exp: 12, label: 'Spec: 2s checkpoint (~3K)' },
+  { exp: 12, label: 'Spec: 2s checkpoint (~3K certs, 12 levels)' },
   { exp: 16, label: 'Slow checkpoint (65K)' },
 ]
 
 const LANDMARK_MARKS = [
   { exp: 16, label: 'Frequent (65K)' },
   { exp: 20, label: 'Large CA (1M)' },
-  { exp: 23, label: 'Spec: hourly (~5.4M)' },
+  { exp: 23, label: 'Spec: hourly (~5.4M certs, 23 levels)' },
   { exp: 24, label: 'Max (16.7M)' },
 ]
 

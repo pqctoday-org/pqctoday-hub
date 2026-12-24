@@ -74,7 +74,7 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
       badge: 'Multi-Cloud',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        "As of November 2026: AWS KMS supports ML-DSA signing (ML-DSA-44/65/87) and, since 26 October 2026, ML-KEM key-establishment keys, with keys and signature operations in FIPS 140-3 Level 3 validated HSMs (AWS KMS Developer Guide). AWS states this, but the HSM certificate (CMVP #4884) lists no ML-DSA or ML-KEM algorithm. Google Cloud KMS signing has been generally available since 16 July 2026. For key encapsulation the sources differ: Google's 28 July 2026 announcement says ML-KEM is generally available, while the Cloud KMS release notes list ML-KEM and X-Wing as Preview since 23 September 2025. Check each provider's current documentation, Azure Key Vault included, for the latest.",
+        "As of December 2026: AWS KMS supports ML-DSA signing (ML-DSA-44/65/87) and, since 26 October 2026, ML-KEM key-establishment keys, with keys and signature operations in FIPS 140-3 Level 3 validated HSMs (AWS KMS Developer Guide). AWS states this, but the HSM certificate (CMVP #4884) lists no ML-DSA or ML-KEM algorithm. Google Cloud KMS signing has been generally available since 16 July 2026. For key encapsulation the sources differ: Google's 28 July 2026 announcement says ML-KEM is generally available, while the Cloud KMS release notes list ML-KEM and X-Wing as Preview since 23 September 2025. Check each provider's current documentation, Azure Key Vault included, for the latest.",
       config: { step: 2 },
     },
     {
