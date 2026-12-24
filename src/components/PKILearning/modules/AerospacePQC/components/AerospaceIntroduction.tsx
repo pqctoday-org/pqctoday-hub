@@ -208,10 +208,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </div>
 
           <p>
-            Only <strong>ARINC 664/AFDX</strong> (modern Ethernet-based avionics bus in A350, B787)
-            can accommodate PQC overhead. Legacy protocols require{' '}
-            <strong>gateway-mediated PQC</strong>: a quantum-safe appliance terminates the legacy
-            session and sends the traffic on through{' '}
+            Of these, only <strong>ARINC 664/AFDX</strong> (modern Ethernet-based avionics bus in
+            A350, B787) comfortably accommodates PQC overhead; CPDLC is marginal. Legacy protocols
+            require <strong>gateway-mediated PQC</strong>: a quantum-safe appliance terminates the
+            legacy session and sends the traffic on through{' '}
             <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>
             -protected channels. The link from the unchanged equipment to the gateway stays as it
             was.
@@ -507,8 +507,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             EASA&rsquo;s AMC 20-42 (airworthiness information security risk assessment) recognizes
             three EUROCAE/RTCA document pairs as acceptable means of compliance: ED-202A /{' '}
             <InlineTooltip term="DO-326A">DO-326A</InlineTooltip> (Airworthiness Security Process
-            Specification), ED-203A / DO-356 (Airworthiness Security Methods and Considerations) and
-            ED-204 / DO-355 (Information Security Guidance for Continuing Airworthiness, which
+            Specification), ED-203A / DO-356A (Airworthiness Security Methods and Considerations)
+            and ED-204 / DO-355 (Information Security Guidance for Continuing Airworthiness, which
             covers security after the product enters service). Compliance with the AMC is not
             mandatory: an applicant may use an alternative means of compliance that EASA accepts.
             The assessment it describes applies to new products and to changes to a product.

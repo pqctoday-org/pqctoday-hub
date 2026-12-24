@@ -12,4 +12,4 @@ The SOC builds detection on what it already has, then layers on quantum threat i
 
 ### How SOC Implementation for PQC is changing in practice
 
-SOC teams are negotiating SIEM-integrated access to the migration program's cryptographic posture registry, writing custom rules to spot hybrid-downgrade attacks while filtering out their own middleboxes' false alarms, subscribing to the NIST PQC mailing list and IETF working groups for tactical threat intelligence, and running tabletop exercises to pressure-test their quantum incident-response playbooks before a real CVE lands at 16:30 on a Friday.
+SOC teams should arrange SIEM access to the migration program's cryptographic posture registry, write custom rules to spot hybrid-downgrade attacks while filtering out their own middleboxes' false alarms, subscribe to the NIST PQC mailing list and IETF working groups for tactical threat intelligence, and run tabletop exercises to test their quantum incident-response playbooks before a real CVE lands at 16:30 on a Friday.

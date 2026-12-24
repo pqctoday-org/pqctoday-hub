@@ -288,7 +288,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             </p>
           </div>
           <div className="space-y-2">
-            <h3 className="type-block-title">EUCC AVA_VAN.4 &amp; AVA_VAN.5</h3>
+            <h3 className="type-block-title">EUCC AVA_VAN.3 to AVA_VAN.5</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Under the EU Cybersecurity Certification Scheme (EUCC, Commission Implementing
               Regulation (EU) 2024/482), products certified at assurance level &ldquo;high&rdquo;

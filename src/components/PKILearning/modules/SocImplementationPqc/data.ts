@@ -13,7 +13,7 @@ export const SOC_GUIDE_DATA: RoleGuideData = {
   roleId: 'soc',
   roleLabel: 'SOC Director / Senior Analyst',
   tagline:
-    'PQC migration creates detection, threat-intelligence, and incident-response responsibilities that have no equivalent in your current library. Your SOC verifies that migrated systems stay migrated — and stays ready for the algorithm transitions still to come.',
+    'PQC migration creates detection, threat-intelligence, and incident-response responsibilities that have no equivalent in your current playbook library. Your SOC verifies that migrated systems stay migrated — and stays ready for the algorithm transitions still to come.',
 
   urgencyStatement:
     'The SOC has a dual mandate. During migration you must prove that hybrid implementations are not being silently downgraded and that migrated systems do not drift back to classical-only cryptography. Permanently after migration you must maintain cryptographic posture, detect drift, and respond to the inevitable future algorithm transitions. Every detection capability below depends on one prerequisite: a queryable, continuously updated cryptographic posture registry that maps each system to its expected cryptographic configuration. If that registry lives in a quarterly GRC spreadsheet emailed around, none of the rules below can function. The registry must be machine-readable and integrated with the SIEM — a Phase 1 architecture decision.',
@@ -27,17 +27,17 @@ export const SOC_GUIDE_DATA: RoleGuideData = {
       severity: 'high',
       timeframe: 'During migration onward',
       exampleScenario:
-        'A TLS 1.3 session between two systems both listed as hybrid-enabled in the posture registry completes using only ECDH — no ML-KEM key share. SIEM correlation flags it High severity and checks for a failed handshake from the same source just before: if there was one, the alert is reported as a retry. The hard part: in TLS 1.3 (RFC 9846) hybrid key exchanges are negotiated by IANA NamedGroup codepoints defined in RFC 10024 (such as 0x11EC for X25519MLKEM768, 0x11EB for SecP256r1MLKEM768, and 0x11ED for SecP384r1MLKEM1024), not X.509 OIDs, so those codepoints must be added to Zeek, Suricata, and SIEM traffic-analysis rules manually. And the most common false positive is your own middleboxes: legacy firewalls and SSL inspection proxies may drop or fail to reassemble fragmented oversized hybrid ClientHello messages, so the hybrid handshake fails and a classical-only retry follows, producing a benign downgrade that looks identical to one an adversary forced.',
+        'A TLS 1.3 session between two systems both listed as hybrid-enabled in the posture registry completes using only ECDH — no ML-KEM key share. SIEM correlation flags it High severity and checks for a failed handshake from the same source just before: if there was one, the alert is reported as a retry. One difficulty is that in TLS 1.3 (RFC 9846) hybrid key exchanges are negotiated by IANA NamedGroup codepoints defined in RFC 10024 (such as 0x11EC for X25519MLKEM768, 0x11EB for SecP256r1MLKEM768, and 0x11ED for SecP384r1MLKEM1024), not X.509 OIDs, so those codepoints must be added to Zeek, Suricata, and SIEM traffic-analysis rules manually. The most common false positive comes from your own middleboxes: legacy firewalls and SSL inspection proxies may drop or fail to reassemble fragmented oversized hybrid ClientHello messages, so the hybrid handshake fails and a classical-only retry follows, producing a benign downgrade that looks identical to one an adversary forced.',
     },
     {
       id: 'crypto-drift',
       title: socUseCaseTitle('crypto-drift'),
       description:
         'Migration is not a one-time event. Migrated systems drift back to classical crypto via new microservices, restored backups, vendor updates, and shadow IT.',
-      severity: 'high',
+      severity: 'medium',
       timeframe: 'Continuous, post-migration',
       exampleScenario:
-        'A developer ships a new microservice with a classical-only TLS library because that is what the tutorial showed; an IT team restores a database from a pre-migration backup; a SaaS integration silently reverts to RSA key exchange after a vendor update. Continuous network monitoring alerts when any endpoint negotiates a classical-only key share with a system classified migration-complete. Tracked as Cryptographic Migration Coverage — the percentage of monitored TLS sessions using PQC or hybrid — which should climb monotonically toward 100%, with any regression investigated within 24 hours. Accuracy requires east-west (internal) traffic visibility, not just north-south perimeter flows.',
+        'A developer ships a new microservice with a classical-only TLS library because that is what the tutorial showed; an IT team restores a database from a pre-migration backup; a SaaS integration silently reverts to RSA key exchange after a vendor update. Continuous network monitoring alerts when any endpoint negotiates a classical-only key share with a system classified migration-complete. Tracked as Cryptographic Migration Coverage — the percentage of monitored TLS sessions using PQC or hybrid — which should keep rising toward 100%, with any drop investigated within 24 hours. Rate a first alert Medium, and High if the same endpoint repeats it. Accuracy requires east-west (internal) traffic visibility, not just north-south perimeter flows.',
     },
     {
       id: 'cert-lifecycle-anomalies',
@@ -312,7 +312,7 @@ export const SOC_GUIDE_DATA: RoleGuideData = {
       id: 'soc-qw-namedgroups',
       label: 'Check whether your SIEM knows PQC NamedGroups',
       description:
-        'Hybrid TLS 1.3 key exchanges are negotiated by IANA NamedGroup codepoints (RFC 10024, e.g., 0x11EC for X25519MLKEM768), not X.509 OIDs. Most SIEMs and NSM sensors need explicit Zeek/Suricata updates to parse them — confirm this gap before promising downgrade detection.',
+        'Hybrid TLS 1.3 key exchanges are negotiated by IANA NamedGroup codepoints (RFC 10024, e.g., 0x11EC for X25519MLKEM768), not X.509 OIDs. Zeek 7.2 and later name the hybrid groups, but older sensors and many SIEMs may not. Check yours before you promise downgrade detection.',
     },
     {
       id: 'soc-qw-cti-sources',

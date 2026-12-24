@@ -74,8 +74,8 @@ export const ProvenanceChainCheck = () => {
                       ids.map((id) => <ClaimLine key={id} id={id} />)
                     ) : (
                       <p className="text-xs text-muted-foreground">
-                        This lesson holds no sentence about {choice.label} for this ecosystem. That
-                        is not a statement that none exists.
+                        This lesson has nothing about {choice.label} for this ecosystem. That is not
+                        a statement that none exists.
                       </p>
                     )}
                   </div>

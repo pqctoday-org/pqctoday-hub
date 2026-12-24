@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'qkd',
   whyThisMatters:
-    "QKD offers information-theoretic security guarantees PQC algorithms can't — but it needs dedicated hardware and has real deployment limits, which is exactly why understanding both, not choosing one, is the realistic path forward.",
+    "QKD offers information-theoretic security guarantees PQC algorithms can't — but it needs dedicated hardware and has real deployment limits, so you need to know what each one can and can't do.",
   learnSections: [
     { id: 'what-is-qkd', label: 'What is Quantum Key Distribution?' },
     { id: 'bb84', label: 'BB84 Protocol' },

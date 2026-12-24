@@ -71,7 +71,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           <InlineTooltip term="BB84">BB84</InlineTooltip>, proposed by Bennett and Brassard in 1984,
           was the first QKD protocol. It uses single photons encoded in two conjugate bases to
           establish a shared secret key between two parties (Alice and Bob). An eavesdropper (Eve)
-          who measures the photons causes errors that they can look for.
+          who measures the photons causes errors that Alice and Bob can detect.
         </p>
         <div className="space-y-3">
           <div className="flex items-start gap-3">
@@ -190,8 +190,8 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               </tr>
               <tr className="border-b border-border/50">
                 <td className="p-2 font-medium">Satellite</td>
-                <td className="p-2">7,600 km</td>
-                <td className="p-2">~1-10 kbps (LEO passes)</td>
+                <td className="p-2">7,600 km (2017)</td>
+                <td className="p-2">~1 to 48 kbps (LEO passes)</td>
                 <td className="p-2">
                   <span className="text-xs px-2 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/20">
                     Demonstrated
@@ -291,11 +291,13 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <tr className="border-b border-border/50">
                 <td className="p-2 font-medium">Micius (QUESS)</td>
                 <td className="p-2">China</td>
-                <td className="p-2 text-xs">CAS / USTC</td>
+                <td className="p-2 text-xs">CAS / USTC</td>{' '}
                 <td className="p-2">
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">
-                    Operational
-                  </span>
+                  {' '}
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+                    {' '}
+                    Ended, January 2026{' '}
+                  </span>{' '}
                 </td>
                 <td className="p-2 text-xs hidden sm:table-cell">
                   First satellite QKD; intercontinental key exchange (2017)
@@ -356,7 +358,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <tr>
                 <td className="p-2 font-medium">QKDSat</td>
                 <td className="p-2">UK</td>
-                <td className="p-2 text-xs">ESA / Craft Prospect</td>
+                <td className="p-2 text-xs">ESA / Honeywell UK</td>
                 <td className="p-2">
                   <span className="text-xs px-2 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/20">
                     Planned
@@ -577,8 +579,8 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div className="text-center space-y-1.5">
-            <div className="type-stat">15+</div>
-            <div className="text-xs text-muted-foreground">Major Deployments Worldwide</div>
+            <div className="type-stat">18</div>{' '}
+            <div className="text-xs text-muted-foreground">Networks and Projects Listed Here</div>
           </div>
           <div className="text-center space-y-1.5">
             <div className="type-stat">27</div>
@@ -586,7 +588,9 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           </div>
           <div className="text-center space-y-1.5">
             <div className="type-stat">2,000 km</div>
-            <div className="text-xs text-muted-foreground">Longest QKD Backbone (China)</div>
+            <div className="text-xs text-muted-foreground">
+              Beijing–Shanghai QKD Backbone (China)
+            </div>
           </div>
         </div>
         <p className="text-sm text-muted-foreground">

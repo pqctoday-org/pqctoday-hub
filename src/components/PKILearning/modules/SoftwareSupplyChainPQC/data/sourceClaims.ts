@@ -82,7 +82,7 @@ export const SOURCE_CLAIMS = {
   },
   'SC-2.6n': {
     id: 'SC-2.6n',
-    text: 'The held text of the UEFI Specification Release 2.11 contains no post-quantum term.',
+    text: 'The text we read of the UEFI Specification Release 2.11 contains no post-quantum term.',
     sourceId: 'UEFI-SPEC-2.10-SecureBoot',
     edition: 'UEFI Specification Release 2.11',
     locator: 'whole document',
@@ -209,10 +209,10 @@ export const SOURCE_CLAIMS = {
   },
   'SC-3.7': {
     id: 'SC-3.7',
-    text: "TUF says the root role's private keys must be kept very secure and should therefore be kept offline, that the targets role's signature (over metadata that describes the target files, not the files themselves) indicates which target files clients trust, and that the timestamp key must be kept online, with minimal risk to clients from its compromise.",
+    text: "TUF says the root role's private keys must be kept very secure and should therefore be kept offline, that the targets role's signature (over metadata that describes the target files, not the files themselves) indicates which target files clients trust, and that the timestamp key must be kept online, with minimal risk to clients from its compromise. Its key management section says all keys except those of the timestamp and mirrors roles should be stored securely offline.",
     sourceId: 'TUF-Specification-v1-0-37',
     edition: 'The Update Framework Specification 1.0.37, 8 Oct 2026',
-    locator: '2.1.1 Root role; 2.1.2 Targets role; 2.1.4 Timestamp role',
+    locator: '2.1.1 Root role; 2.1.2 Targets role; 2.1.4 Timestamp role; 6.1 Key management',
   },
   'SC-3.8': {
     id: 'SC-3.8',
@@ -279,28 +279,28 @@ export const SOURCE_CLAIMS = {
   },
   'SC-4.6n': {
     id: 'SC-4.6n',
-    text: 'The held text of SLSA v1.2 Build: Track Basics names no signature algorithm (it contains none of ECDSA, EdDSA, Ed25519, Ed448, RSA, DSA, ML-DSA, SLH-DSA, LMS or XMSS) and contains no post-quantum term.',
+    text: 'The text we read of SLSA v1.2 Build: Track Basics names no signature algorithm (it contains none of ECDSA, EdDSA, Ed25519, Ed448, RSA, DSA, ML-DSA, SLH-DSA, LMS or XMSS) and contains no post-quantum term.',
     sourceId: 'SLSA-v1-2-Build-Track-Basics',
     edition: 'SLSA specification v1.2, Build: Track Basics (Status: Approved)',
     locator: 'whole page',
   },
   'SC-4.7n': {
     id: 'SC-4.7n',
-    text: 'The held text of SLSA v1.2 Build: Provenance names no signature algorithm (it contains none of ECDSA, EdDSA, Ed25519, Ed448, RSA, DSA, ML-DSA, SLH-DSA, LMS or XMSS) and contains no post-quantum term.',
+    text: 'The text we read of SLSA v1.2 Build: Provenance names no signature algorithm (it contains none of ECDSA, EdDSA, Ed25519, Ed448, RSA, DSA, ML-DSA, SLH-DSA, LMS or XMSS) and contains no post-quantum term.',
     sourceId: 'SLSA-v1-2-Build-Provenance',
     edition: 'SLSA specification v1.2, Build: Provenance (Status: Approved)',
     locator: 'whole page',
   },
   'SC-4.8n': {
     id: 'SC-4.8n',
-    text: 'The held text of SLSA v1.2 Build: Verifying artifacts names no signature algorithm (it contains none of ECDSA, EdDSA, Ed25519, Ed448, RSA, DSA, ML-DSA, SLH-DSA, LMS or XMSS) and contains no post-quantum term.',
+    text: 'The text we read of SLSA v1.2 Build: Verifying artifacts names no signature algorithm (it contains none of ECDSA, EdDSA, Ed25519, Ed448, RSA, DSA, ML-DSA, SLH-DSA, LMS or XMSS) and contains no post-quantum term.',
     sourceId: 'SLSA-v1-2-Build-Verifying-Artifacts',
     edition: 'SLSA specification v1.2, Verifying artifacts (Status: Approved)',
     locator: 'whole page',
   },
   'SC-4.9n': {
     id: 'SC-4.9n',
-    text: 'The held text of in-toto Attestation Statement layer specification (v1) names no signature algorithm (it contains none of ECDSA, EdDSA, Ed25519, Ed448, RSA, DSA, ML-DSA, SLH-DSA, LMS or XMSS) and contains no post-quantum term.',
+    text: 'The text we read of in-toto Attestation Statement layer specification (v1) names no signature algorithm (it contains none of ECDSA, EdDSA, Ed25519, Ed448, RSA, DSA, ML-DSA, SLH-DSA, LMS or XMSS) and contains no post-quantum term.',
     sourceId: 'in-toto-Attestation-Statement-v1',
     edition: 'in-toto attestation, spec v1, Statement layer',
     locator: 'whole page',
@@ -314,7 +314,7 @@ export const SOURCE_CLAIMS = {
   },
   'SC-5.2a': {
     id: 'SC-5.2a',
-    text: 'RFC 10073 (November 2026, Standards Track) defines composite ML-DSA signatures combining ML-DSA with RSASSA-PKCS1-v1.5, RSASSA-PSS, ECDSA, Ed25519 or Ed448 for X.509/PKIX. A supported composite profile requires its specified encoding and algorithm identifiers; adding raw component sizes is not an encoded certificate or signature measurement.',
+    text: 'RFC 10073 (November 2026, Standards Track) defines composite ML-DSA signatures combining ML-DSA with RSASSA-PKCS1-v1.5, RSASSA-PSS, ECDSA, Ed25519 or Ed448 for X.509/PKIX. A supported composite profile requires its specified encoding and algorithm identifiers; adding the two raw sizes does not give the size of a real certificate or signature.',
     sourceId: 'RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra',
     edition: 'RFC 10073, November 2026, Standards Track',
     locator: 'Abstract; sections 4–6',

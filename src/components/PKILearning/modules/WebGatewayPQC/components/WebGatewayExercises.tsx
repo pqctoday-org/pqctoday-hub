@@ -67,7 +67,7 @@ const SCENARIOS: Scenario[] = [
     tasks: [
       'Calculate the handshake-layer byte budget of hybrid PQC handshakes at 100K new connections/sec',
       'Inspect the separate effect of RFC 8879 certificate compression versus connection reuse (lowering the explicit new-handshake rate)',
-      'Export the declared boundary notes showing which combinations are modeled versus unmeasured',
+      'Export the notes that say what is counted and which combinations were not measured',
       'Design a staging load test on your HAProxy cluster to measure actual CPU, latency, and peak-event headroom',
     ],
     productionCheck:

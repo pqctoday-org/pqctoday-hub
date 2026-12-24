@@ -928,7 +928,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
   },
   'soc-implementation-pqc': {
     decision:
-      'Which five SOC detection use cases (hybrid downgrade, crypto drift, cert anomalies, signature integrity, HNDL indicators) to wire into your SIEM/SOAR first.',
+      'Which five SOC detection use cases (hybrid downgrade, crypto drift, cert anomalies, signature integrity, theft of long-lived data) to wire into your SIEM/SOAR first.',
     takeaway:
       'SOC PQC defense depends on an accurate cryptographic posture registry; without knowing expected cipher suites and cert lifetimes, downgrade and drift alerts create noise.',
     nextAction: {

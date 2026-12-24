@@ -46,7 +46,7 @@ const EXERCISES = [
     badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
     scenario:
       "Your program has six platform teams (web, mobile, data, infrastructure, OT, identity) but only a four-person core team. Every new system design review is becoming a bottleneck because the Cryptographic Architect must personally approve crypto readiness. You need to scale the program's reach without hiring six more cryptographers.",
-    hint: 'Use the Crypto Champion Builder (Step 2). Assign one named champion per platform and track the four commitments (foundations training, quarterly briefings, design-review sign-off, library-upgrade shepherding). Flag any unstaffed platform as a program risk before the next review cycle.',
+    hint: 'Use the Crypto Champion Roster (Step 2). Assign one named champion per platform and track the four commitments (foundations training, quarterly briefings, design-review sign-off, library-upgrade shepherding). Flag any unstaffed platform as a program risk before the next review cycle.',
     step: 1,
   },
 ]

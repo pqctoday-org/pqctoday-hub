@@ -215,7 +215,7 @@ export const SignatureLongevityCalculator = () => {
               )}
             </p>
             <p className="text-sm text-muted-foreground">
-              ETSI TS 119 312 V2.2.1 adds a rule with no year attached: where protection against
+              ETSI TS 119 312 V2.2.1 states this rule without a date: where protection against
               quantum computers is required, RSA and ECDSA are not used alone. Use a hybrid or a
               post-quantum signature.
             </p>

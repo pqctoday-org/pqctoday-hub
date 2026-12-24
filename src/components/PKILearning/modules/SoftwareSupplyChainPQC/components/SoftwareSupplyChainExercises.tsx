@@ -69,7 +69,7 @@ export const SoftwareSupplyChainExercises: React.FC<ExercisesProps> = ({
       badge: 'Reading',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'For SLH-DSA the COSE document is a draft and the CMS and X.509 documents are RFCs. For both algorithms the CA/Browser Forum code signing requirements v3.12 and UEFI Release 2.11 appear as silent in the held editions. An ecosystem with no sentence in the lesson is a gap in the lesson, not a finding about the ecosystem.',
+        'For SLH-DSA the COSE document is a draft and the CMS and X.509 documents are RFCs. For both algorithms the CA/Browser Forum code signing requirements v3.12 and UEFI Release 2.11 appear as silent in the editions we read. An ecosystem with no sentence in the lesson is a gap in the lesson, not a finding about the ecosystem.',
       config: { step: 1 },
     },
     {

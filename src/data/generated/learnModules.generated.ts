@@ -4194,7 +4194,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     lmId: 'LM-057',
     title: 'SOC Implementation for PQC',
     description:
-      'Operationalize PQC defense in the SOC: five detection use cases (hybrid downgrade, crypto drift, certificate-lifecycle anomalies, signature integrity, HNDL indicators), the posture registry they depend on, detection-engineering and CTI skills, and a phased SOC implementation plan with four quantum playbooks.',
+      'Operationalize PQC defense in the SOC: five detection use cases (hybrid downgrade, crypto drift, certificate-lifecycle anomalies, signature integrity, theft of long-lived data), the posture registry they depend on, detection-engineering and CTI skills, and a phased SOC implementation plan with four quantum playbooks.',
     durationMin: 65,
     difficulty: 'advanced',
     track: 'Software Infrastructure',
@@ -4214,7 +4214,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     contentVersion: 11,
     seoTitle: 'SOC Implementation for PQC | PQC Today',
     seoDescription:
-      'Operationalize PQC defense in the SOC: five detection use cases (hybrid downgrade, crypto drift, certificate-lifecycle anomalies, signature integrity, HNDL indicators), the posture registry they depend on.',
+      'Operationalize PQC defense in the SOC: five detection use cases (hybrid downgrade, crypto drift, certificate-lifecycle anomalies, signature integrity, theft of long-lived data), the posture registry they depend on.',
     niceStatementsTaught: [
       'K0751',
       'K0818',

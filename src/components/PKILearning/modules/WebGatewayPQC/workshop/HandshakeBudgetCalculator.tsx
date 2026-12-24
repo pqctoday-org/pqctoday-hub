@@ -205,8 +205,8 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           The selected capture has {result.authenticationComponentBytes.toLocaleString()} B of
           Certificate plus CertificateVerify. Removing just those leaves{' '}
           {result.remainingBeforePskEnvelopeChanges.toLocaleString()} B before PSK identity, binder,
-          mode and selection changes. That is a component bound, not a resumed-handshake total; a
-          returning client needs a usable ticket and negotiated support.
+          mode and selection changes. That is only the most you could save, not a resumed-handshake
+          total; a returning client needs a usable ticket and negotiated support.
         </p>
         <p className="text-sm">
           The separate ML-DSA-65 MTC authenticated-component model compares{' '}

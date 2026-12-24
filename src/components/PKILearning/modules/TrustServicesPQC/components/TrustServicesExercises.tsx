@@ -55,7 +55,7 @@ const SCENARIOS: Scenario[] = [
     prompt:
       'In the Hybrid Suite Picker (ETSI TS 119 312 V2.2.1 Table 3.3), filter by each use case in turn, including CAdES/XAdES/PAdES and Time-stamps, firmware signing. Match an existing classical signing key (such as ECDSA P-256 vs P-384/P-521 or Ed25519 vs Ed448) to a recommended PQC partner and review the dual-verification rule.',
     selfCheck:
-      'The partner depends on the classical component and the use case. ETSI lists ML-DSA-65 with ECDSA P-256/P-384 for CAdES/XAdES/PAdES, with Ed25519 for general purpose, and with RSA-PSS for general purpose and certificates; ML-DSA-87 for the high-security rows (RSA-PSS, ECDSA P-384/P-521, Ed448); ML-DSA-44 with ECDSA P-256 or Ed25519 for constrained environments; and SLH-DSA Level 3 or 5 with ECDSA or EdDSA for time-stamps and firmware signing. Both signatures must verify. Contrast this with NSA CNSA 2.0, which does not require hybrids for NSS—which default governs you is a jurisdiction decision.',
+      'The partner depends on the classical component and the use case. ETSI lists ML-DSA-65 with ECDSA P-256/P-384 for CAdES/XAdES/PAdES, with Ed25519 for general purpose, and with RSA-PSS for general purpose and certificates; ML-DSA-87 for the high-security rows (RSA-PSS, ECDSA P-384/P-521, Ed448); ML-DSA-44 with ECDSA P-256 or Ed25519 for constrained environments; and SLH-DSA Level 3 or 5 with ECDSA or EdDSA for time-stamps and firmware signing. Both signatures must verify. Contrast this with NSA CNSA 2.0, which does not require hybrids for NSS—which one applies depends on where you operate and whom you serve.',
   },
 ]
 

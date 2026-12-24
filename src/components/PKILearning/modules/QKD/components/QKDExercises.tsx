@@ -81,7 +81,7 @@ const scenarios: Scenario[] = [
     badge: 'Strategy',
     badgeColor: 'bg-accent/20 text-accent border-accent/50',
     observe:
-      'Almost all fiber deployments over 100 km require trusted nodes. Satellite QKD avoids this but has lower key rates and limited availability windows.',
+      'Almost all fiber deployments over 100 km require trusted nodes. Only entanglement-based satellite QKD avoids this: a satellite that relays keys is itself a trusted node. Satellites also deliver keys only while they pass overhead.',
     config: { part: 2 },
     icon: Globe,
   },

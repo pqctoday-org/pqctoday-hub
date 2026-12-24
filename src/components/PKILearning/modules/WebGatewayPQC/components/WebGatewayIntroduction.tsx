@@ -160,7 +160,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
               },
               {
                 t: 'Certificate Transparency Impact',
-                d: 'Certificate Transparency (CT) logs record publicly trusted certificates. They are built on RFC 6962; RFC 9162 describes an experimental version 2.0. PQC certificates are 5\u201310\u00d7 larger than classical ones, so logging them would raise CT log bandwidth and storage needs significantly.',
+                d: 'Certificate Transparency (CT) logs record publicly trusted certificates. They are built on RFC 6962; RFC 9162 describes an experimental version 2.0. PQC certificates are several times larger than classical ones, so logging them would raise CT log bandwidth and storage needs significantly.',
               },
               {
                 t: 'Edge Memory Consumption',
@@ -224,7 +224,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             <p className="type-small text-muted-foreground mb-2">
               Retained OpenSSL 3.6.3 captures, 9 November 2026: seven handshake-layer messages,
               including headers, leaf plus intermediate (root omitted); record/TCP/IP framing
-              excluded. Modelled certificate alternatives are compared separately in the workshop.
+              excluded. Modeled certificate alternatives are compared separately in the workshop.
             </p>
             <div className="space-y-2">
               {[

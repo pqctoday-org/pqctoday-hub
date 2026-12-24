@@ -53,6 +53,6 @@ export const content: ModuleContent = {
     workshopSummary:
       'Check Your Runtime: ask your own browser which Modern Algorithms names it offers. Native or Fallback, Same Result: run the bundled ML-KEM-768 and ML-DSA-65 vectors through the native API and a pinned JavaScript fallback, and SLH-DSA-SHAKE-128f through the fallback, byte for byte. Size Check: set post-quantum key, ciphertext and signature sizes against the cookie limit.',
     relatedStandards:
-      'W3C Web Cryptography API (2017 Recommendation) and Level 2 (2025 First Public Working Draft); WICG Modern Algorithms in the Web Cryptography API (Draft Community Group Report, 23 Oct 2026); FIPS 203, FIPS 204 and FIPS 205; RFC 10024 (hybrid key agreement for TLS 1.3); RFC 6265 and the rfc6265bis draft (cookies); X-Wing, HPKE post-quantum draft and RFC 9964 (ML-DSA for JOSE and COSE).',
+      'W3C Web Cryptography API (2017 Recommendation) and Level 2 (2025 First Public Working Draft); WICG Modern Algorithms in the Web Cryptography API (Draft Community Group Report, 21 Dec 2026); FIPS 203, FIPS 204 and FIPS 205; RFC 10024 (hybrid key agreement for TLS 1.3); RFC 6265 and the rfc6265bis draft (cookies); X-Wing, HPKE post-quantum draft and RFC 9964 (ML-DSA for JOSE and COSE).',
   },
 }

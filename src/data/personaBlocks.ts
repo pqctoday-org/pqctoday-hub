@@ -478,7 +478,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/skills-team-plan': {
     executive:
-      'Enter the instances in scope: the one-FTE-per-500-instances heuristic sizes the core roles for years one and two and for production rollout, and each role gets build, borrow or buy.',
+      'Enter the instances in scope: the one-FTE-per-500-instances heuristic sizes the core roles for years one and two and for production rollout, and you choose build, borrow or buy for each role.',
     grc: 'Record the build, borrow or buy decision per core role and where the sizing comes from: the export is the resourcing evidence behind the training and staffing controls.',
   },
   '/business/tools/infra-modernization-planner': {

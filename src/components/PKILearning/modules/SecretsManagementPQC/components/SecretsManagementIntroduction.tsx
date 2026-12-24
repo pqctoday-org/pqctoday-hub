@@ -290,7 +290,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                 {
                   type: 'OAuth Access Tokens',
                   lifetime: '1 hour',
-                  exposure: 'Minimal — expired immediately',
+                  exposure: 'Minimal — expires within the hour',
                   risk: 'Low',
                   riskCls: 'text-status-success',
                 },
@@ -407,8 +407,8 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               Dynamic credential TTLs (e.g., 1-8 hour bounds) remove the later-reuse risk of the
               credential itself, as it expires long before a CRQC appears, so the secret value needs
               no PQC migration of its own. Data sent in a recorded session still needs hybrid
-              post-quantum TLS. Contrast this with rotation of static KEKs (30-90 days), which
-              requires re-wrapping operations.
+              post-quantum TLS. Contrast this with rotation of static KEKs (30-90 days), where
+              existing data keys have to be re-wrapped before the old KEK can be retired.
             </p>
           </div>
         </div>
@@ -418,7 +418,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
       <LearnSection
         sectionId="provider-roadmaps"
         icon={<Cloud size={24} className="text-primary" />}
-        title="AWS / Azure / GCP / HashiCorp Vault / Delinea PQC Roadmaps"
+        title="AWS / Azure / GCP / HashiCorp Vault PQC Roadmaps"
       >
         <p>
           Cloud secrets managers vary significantly in their PQC readiness. Understanding each
@@ -434,7 +434,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               statusCls: 'text-status-warning bg-status-warning/10 border-status-warning/30',
               details: [
                 'Transit ml-dsa, slh-dsa and hybrid sign/verify key types — Enterprise only, per the Vault transit documentation',
-                'ML-KEM transit key types and PQC seal/unseal — not documented; we found none announced',
+                'ML-KEM transit key types and PQC seal/unseal — not documented yet; in 2024 HashiCorp announced plans to add all three NIST algorithms to transit',
                 'Vault 2.2.0 (15 October 2026) added ML-DSA keys to the PKI secrets engine',
                 'Hybrid TLS (X25519MLKEM768) for the Vault API: the Vault 1.19.4 and 1.20.0 changelogs list X25519MLKEM768 key agreement in the Go TLS stack, so check your build and listener; TLS hybrid key-exchange groups are defined in RFC 10024 and RFC 9954, not by HPKE (RFC 9180)',
               ],

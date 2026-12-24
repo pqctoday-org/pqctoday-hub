@@ -113,7 +113,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
     kind: 'standardization',
     title: 'HQC selected as KEM alternate',
     detail:
-      'NIST announces it will create a draft standard based on HQC for public comment, with the final standard expected in 2027.',
+      'NIST announces it will create a draft standard based on HQC for public comment. It expects the final standard in 2027.',
   },
   {
     id: 'snova-reparam-2025',

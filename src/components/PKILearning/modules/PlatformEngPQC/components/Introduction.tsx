@@ -354,9 +354,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Policy-as-Code ensures that quantum-vulnerable algorithm choices are caught at admission
             time — before resources enter the cluster. Both{' '}
             <InlineTooltip term="OPA (Open Policy Agent)">OPA Gatekeeper</InlineTooltip> and{' '}
-            <InlineTooltip term="Kyverno">Kyverno</InlineTooltip> can block RSA/ECDSA algorithm OIDs
-            in cert-manager Certificate resources, Ingress TLS annotations, and image signature
-            attestations.
+            <InlineTooltip term="Kyverno">Kyverno</InlineTooltip> can block RSA and ECDSA in
+            cert-manager Certificate resources and check Ingress TLS annotations. Blocking classical
+            image signatures is a target state, because the signing tools have to support
+            post-quantum signatures first.
           </p>
 
           <div className="space-y-2 text-sm text-muted-foreground">

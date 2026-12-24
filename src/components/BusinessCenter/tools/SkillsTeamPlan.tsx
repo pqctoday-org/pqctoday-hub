@@ -36,14 +36,14 @@ type Sourcing = (typeof SOURCING_OPTIONS)[number]
 const SOURCING_LABEL: Record<Sourcing, string> = {
   build: 'Build (hire / train internally)',
   borrow: 'Borrow (contractors / partners)',
-  buy: 'Buy (managed service / outsource)',
+  buy: 'Buy (buy the tool; run it internally)',
 }
 export const ROLE_ORDER = ALLOCATION_ROLE_ORDER
 const DEFAULT_SOURCING: Record<FrameworkRoleId, Sourcing> = {
   qrpm: 'build',
   'exec-sponsor': 'build',
   'crypto-architect': 'build',
-  'security-eng': 'borrow',
+  'security-eng': 'build',
   'appsec-lead': 'build',
   'ot-specialist': 'borrow',
   'vendor-lead': 'build',
@@ -86,7 +86,7 @@ export function buildMarkdown(state: PlanState): string {
     `## NICE work roles (NIST SP 800-181r1 / NICE Framework v${NICE_COMPONENTS_VERSION})`,
     ...ROLE_ORDER.map((id) => `- ${ROLE_CROSSWALK[id].label}: ${niceTitles(id)}`),
     '',
-    `Reference: ${FRAMEWORK_NAME} §5, ${FRAMEWORK_URL}. Ratios and role bands are references; fractional defaults and allocation weights are Hub teaching assumptions. Work-role titles aligned to NIST SP 800-181 Rev. 1 / NICE Framework Components v${NICE_COMPONENTS_VERSION}. Governance reading: https://doi.org/10.6028/NIST.CSWP.39-upd1`,
+    `Reference: ${FRAMEWORK_NAME}, Skills & Team Structure (pp. 160–164), ${FRAMEWORK_URL}. Ratios and role bands are references; fractional defaults and allocation weights are Hub teaching assumptions. Work-role titles aligned to NIST SP 800-181 Rev. 1 / NICE Framework Components v${NICE_COMPONENTS_VERSION}. Governance reading: https://doi.org/10.6028/NIST.CSWP.39-upd1`,
   ].join('\n')
 }
 export const SkillsTeamPlan: React.FC<{
@@ -332,7 +332,7 @@ export const SkillsTeamPlan: React.FC<{
             rel="noreferrer"
             className="text-primary underline"
           >
-            {FRAMEWORK_NAME} §5
+            {FRAMEWORK_NAME}, Skills &amp; Team Structure (pp. 160–164)
           </a>
           . Reference ratio: one FTE per {FTE_PER_CRYPTO_INSTANCES} instances in the early phase,
           then one per {FTE_PER_CRYPTO_INSTANCES_PRODUCTION} during production rollout. The Hub uses

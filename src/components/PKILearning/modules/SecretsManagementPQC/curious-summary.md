@@ -1,6 +1,6 @@
 ### Secrets Management & PQC: the core shift
 
-Organizations manage two distinct sets of sensitive materials: functional secrets (API keys, DB credentials) and the cryptographic keys (like KEKs) that wrap them. Their lifetime dictates their quantum vulnerability.
+Organizations manage two distinct sets of sensitive materials: functional secrets (API keys, DB credentials) and the cryptographic keys (like KEKs) that wrap them. How long they stay in use affects how much a quantum computer threatens them.
 
 ### Why Secrets Management & PQC matters now
 

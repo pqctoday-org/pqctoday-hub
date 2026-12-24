@@ -65,7 +65,7 @@ const SPEC_STAGES = [
     detail: 'Follow-on W3C specification updating the core SubtleCrypto interface.',
   },
   {
-    eyebrow: 'WICG Draft Report · 23 Oct 2026',
+    eyebrow: 'WICG Draft Report · 21 Dec 2026',
     title: 'Modern Algorithms',
     detail:
       'Not a W3C Standard and not on the Standards Track. Adds ML-KEM, hybrid KEMs, ML-DSA, SLH-DSA, encapsulate/decapsulate methods, getPublicKey, supports(), and raw-seed import.',
@@ -74,7 +74,7 @@ const SPEC_STAGES = [
 
 const RUNTIME_SUPPORT_ROWS: readonly (readonly [string, string, string, string, string])[] = [
   ['Chrome 155', 'Browser', '768, 1024 (+ X-Wing)', '44, 65, 87', 'Not listed'],
-  ['Firefox (Mozilla)', 'Browser', 'Nightly builds only', 'Neutral position', 'Not stated'],
+  ['Firefox (Mozilla)', 'Browser', 'Nightly builds only', 'Not stated', 'Not stated'],
   ['Safari (WebKit)', 'Browser', 'Evaluating', 'Evaluating', 'Not stated'],
   [
     'Node.js 24.7.0',
@@ -124,8 +124,8 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
         </div>
 
         <p className="type-body text-foreground/90">
-          For the connection layer, RFC 10024 defines X25519MLKEM768, which combines X25519 with
-          ML-KEM-768, as a hybrid key agreement for TLS 1.3 (see{' '}
+          For the connection layer, RFC 10024 defines X25519MLKEM768 for TLS 1.3. It is a hybrid key
+          agreement that combines X25519 with ML-KEM-768 (see{' '}
           <Lesson to="tls-basics">TLS Basics</Lesson> and{' '}
           <Lesson to="hybrid-crypto">Hybrid Cryptography</Lesson>). Firefox 132 added it under the
           name mlkem768x25519, Google moved Chrome 131 from the earlier Kyber design to ML-KEM, and
@@ -162,9 +162,9 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
             encapsulation mechanisms (KEMs), <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>,{' '}
             <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> and modern symmetric algorithms,
             together with <C>encapsulateKey</C>, <C>encapsulateBits</C>, <C>decapsulateKey</C>,{' '}
-            <C>decapsulateBits</C>, <C>getPublicKey</C>, and a static <C>supports()</C> method. The
-            raw format for a private ML-KEM or ML-DSA key is its seed, <C>raw-seed</C> (<C>pkcs8</C>{' '}
-            and <C>jwk</C> also work). The workshop uses the seed on both paths.
+            <C>decapsulateBits</C>, <C>getPublicKey</C>, and a static <C>supports()</C> method. In
+            raw form, a private ML-KEM or ML-DSA key is its seed (<C>raw-seed</C>); <C>pkcs8</C> and{' '}
+            <C>jwk</C> also work. The workshop uses the seed on both paths.
           </p>
         </div>
       </ReaderSection>
@@ -203,8 +203,9 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
           Cryptography API does not list SLH-DSA. Chrome&rsquo;s list comes from the Chrome 155 beta
           announcement, and Chrome 155 reached the Stable channel on 6 October 2026. Firefox 157
           added ML-KEM to Web Crypto behind a preference that is on by default only in Nightly
-          builds. Step 1 of the workshop asks your own browser which algorithms it offers, one name
-          at a time.
+          builds; Mozilla&rsquo;s position on the Modern Algorithms draft as a whole is neutral.
+          Step 1 of the workshop asks your own browser which algorithms it offers, one name at a
+          time.
         </p>
       </ReaderSection>
 
@@ -236,8 +237,9 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
             <h3 className="type-block-title">Verification &amp; supply-chain controls</h3>
             <ul className="list-disc pl-5 space-y-1.5 type-small text-foreground/90">
               <li>
-                Verify byte for byte against published <strong>NIST ACVP</strong> and{' '}
-                <strong>Wycheproof</strong> test vectors — a self round-trip proves nothing.
+                Check the fallback&apos;s output byte for byte against published{' '}
+                <strong>NIST ACVP</strong> and <strong>Wycheproof</strong> test vectors. Decrypting
+                your own output proves nothing.
               </li>
               <li>Pin exact package versions with lockfile integrity hashes.</li>
               <li>

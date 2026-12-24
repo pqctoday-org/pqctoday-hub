@@ -82,8 +82,8 @@ const Step1ChallengeAndRoles: React.FC = () => (
             <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">Augment externally</div>
               <p className="text-xs text-muted-foreground">
-                Buy in scarce specialists (OT, strategic quantum CTI) you cannot develop in the
-                required timeframe.
+                Bring in scarce specialists (OT, or strategic quantum cyber threat intelligence) you
+                cannot develop in the required timeframe.
               </p>
             </div>
           </div>
@@ -158,14 +158,21 @@ const Step1ChallengeAndRoles: React.FC = () => (
                         {detail.source}
                       </td>
                       <td className="p-2 border-b border-border text-xs text-muted-foreground">
-                        {role.niceRoles.map((nr) => (
-                          <span key={nr} className="block">
-                            <span className="font-mono type-code text-accent">
-                              {NICE_WORK_ROLES[nr].niceCode}
-                            </span>{' '}
-                            {NICE_WORK_ROLES[nr].officialName}
-                          </span>
-                        ))}
+                        {role.niceRoles
+                          .filter(
+                            (nr, i, all) =>
+                              all.findIndex(
+                                (x) => NICE_WORK_ROLES[x].niceCode === NICE_WORK_ROLES[nr].niceCode
+                              ) === i
+                          )
+                          .map((nr) => (
+                            <span key={nr} className="block">
+                              <span className="font-mono type-code text-accent">
+                                {NICE_WORK_ROLES[nr].niceCode}
+                              </span>{' '}
+                              {NICE_WORK_ROLES[nr].officialName}
+                            </span>
+                          ))}
                       </td>
                       <td className="p-2 border-b border-border text-center text-xs font-bold text-primary">
                         {role.typicalFte}

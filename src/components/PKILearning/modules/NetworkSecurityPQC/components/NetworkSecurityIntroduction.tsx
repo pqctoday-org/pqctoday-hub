@@ -91,8 +91,8 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
               <div className="text-xs font-bold text-primary mb-2">Chain size vs RSA</div>
               <div className="type-stat text-primary mb-1">4.5x</div>
               <p className="text-xs text-muted-foreground">
-                In an IETF C509 draft example, a two-certificate ML-DSA-65 TLS chain is 11,869 B
-                against 2,656 B for an RSA chain.
+                An IETF draft on C509 gives 11,869 B for a two-certificate ML-DSA-65 X.509 chain in
+                TLS against 2,656 B for an RSA chain.
               </p>
             </div>
           </div>

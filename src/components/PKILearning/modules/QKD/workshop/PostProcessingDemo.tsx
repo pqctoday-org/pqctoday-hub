@@ -259,8 +259,8 @@ export function PostProcessingDemo() {
       </div>
       {busy && (
         <p role="status" className="text-sm text-muted-foreground">
-          A sample crypto operation is settling. You can edit or replace inputs; dependent crypto
-          actions stay disabled until it finishes.
+          A calculation is still running. You can edit the inputs, but the buttons that depend on it
+          stay off until it finishes.
         </p>
       )}
       {error && (
@@ -272,8 +272,8 @@ export function PostProcessingDemo() {
         <>
           <div className="rounded-2xl border border-border bg-card p-4 text-sm space-y-2">
             <p>
-              {meta.source}. Existing generator samples a prefix; {meta.prefix} disclosed prefix
-              bits are excluded from each retained input.
+              {meta.source}. Alice and Bob compare the first {meta.prefix} bits in public to
+              estimate the error rate, then throw those bits away.
             </p>
             <p>
               Original prefix QBER:{' '}

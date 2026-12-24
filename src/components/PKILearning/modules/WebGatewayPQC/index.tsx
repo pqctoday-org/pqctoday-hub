@@ -63,7 +63,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A phased rollout schedule for the edge nodes and certificates you enter, with the planned days, the daily renewal rate and the assumed leaf size ratio, and the renewal evidence check for a sample ML-DSA-65 ACME renewal.',
       limits:
-        'The schedule is a teaching template, not a measure of exposure or proof that a rollout finished, and preparation days come on top of the rollout days. Leaf sizes are illustrative and the staging CA record is fictional, so the evidence check shows what to verify, not that a CA issued anything; empty batches keep template time and need adapting.',
+        'The schedule is a teaching template, not a measure of exposure or proof that a rollout finished, and preparation days come on top of the rollout days. Leaf sizes are illustrative and the staging CA record is fictional, so the evidence check shows what to verify, not that a CA issued anything; a batch with no nodes still takes its planned days, so adapt the plan.',
       withYourTools:
         'Run one ACME renewal of an ML-DSA-65 leaf against your staging CA with the exact CA profile, enrollment client and relying party you use, then confirm a staging client completes a handshake with the new leaf, check the intended log separately when policy requires public logging, and only then set the batch size for the next nodes.',
     },

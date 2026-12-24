@@ -1919,11 +1919,10 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
   },
   'skills-team-structure': {
     moduleId: 'skills-team-structure',
-    domainTitle:
-      'NICE Workforce Framework (SP 800-181r1) PQC Center of Excellence Lab Verification',
+    domainTitle: 'NICE Workforce Framework (SP 800-181r1) PQC Lab Verification',
     roleDecisionPrompt:
       'Assess cross-functional engineering and GRC readiness through practical `ML-DSA-65` tamper diagnosis and policy-scope evaluation rather than slide-only completion.',
-    artifactLabel: 'Fictional PQC CoE practitioner lab verification artifact (ML-DSA-65)',
+    artifactLabel: 'Fictional PQC practitioner lab verification artifact (ML-DSA-65)',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
       'The practitioner verifies the positive `ML-DSA-65` control and aligns role responsibilities across Architecture, DevSecOps, PKI Ops, and GRC.',
@@ -1933,7 +1932,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
       'Restore the valid signature artifact and remediate the policy/primitive configuration to demonstrate operational competency.',
     transferQuestion: {
       prompt:
-        'What changes if a PQC Center of Excellence trains only central cryptographers, without equipping application developers and SREs to handle 3–5 KB PQC artifacts and MTU fragmentation?',
+        'What changes if the program trains only central cryptographers, without equipping application developers and SREs to handle 3–5 KB PQC artifacts and MTU fragmentation?',
       changedAssumptionOutcome:
         'Central standards stall at the deployment phase because product and SRE teams lack the practical debugging skills to resolve buffer and handshake failures.',
     },

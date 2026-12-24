@@ -77,7 +77,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
         </div>
 
         <p className="text-muted-foreground">
-          Two sourced statements anchor the map. The first is from NIST&rsquo;s Secure Software
+          The map rests on two published statements. The first is from NIST&rsquo;s Secure Software
           Development Framework, the second from its guidance on integrating supply chain security
           into DevSecOps.
         </p>
@@ -101,7 +101,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
         icon={<Map size={20} className="text-primary" />}
       >
         <p className="text-muted-foreground">
-          For each ecosystem below, the lesson reports what the held edition of one document says. A
+          For each ecosystem below, the lesson reports what one edition of one document says. A
           label next to a sentence says what kind of statement it is. The labels are about the
           document, never about a plan or a date.
         </p>
@@ -132,10 +132,10 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
 
         <ReadingNote title="How to read a silent entry">
           <p>
-            A silent entry means the held text of one edition contains none of these terms:
-            post-quantum, quantum, PQC, ML-DSA, SLH-DSA, Dilithium, SPHINCS, LMS, XMSS, hash-based
-            signature, Kyber, ML-KEM. It does not say that anyone plans or declines a migration, and
-            it does not describe other editions of the same document.
+            A silent entry means the edition we read contains none of these terms: post-quantum,
+            quantum, PQC, ML-DSA, SLH-DSA, Dilithium, SPHINCS, LMS, XMSS, hash-based signature,
+            Kyber, ML-KEM. It does not say that anyone plans or declines a migration, and it does
+            not describe other editions of the same document.
           </p>
         </ReadingNote>
       </LearnSection>
@@ -166,7 +166,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
           </p>
         </ReadingNote>
 
-        <h3 className="type-block-title">TUF: when keys are lost</h3>
+        <h3 className="type-block-title">TUF: when keys are compromised</h3>
         <ClaimLine id="SC-3.8" />
         <ClaimLine id="SC-3.9" />
 
@@ -200,8 +200,9 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
       >
         <p className="text-muted-foreground">
           Provenance records how an artifact was built. The SLSA v1.2 pages call it an attestation
-          and ask for it to be signed from Build L2. This section reads the SLSA v1.2 Build pages
-          and the in-toto Statement page for what each says about signatures.
+          and ask for it to be signed, or authenticated another way, from Build L2. This section
+          reads the SLSA v1.2 Build pages and the in-toto Statement page for what each says about
+          signatures.
         </p>
 
         <ClaimLine id="SC-4.2" />
@@ -280,10 +281,10 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
             </li>
             <li>
               Operations: who holds each role&rsquo;s keys, what the threshold is, and what happens
-              when a role key is lost.
+              when a role key is compromised.
             </li>
             <li>
-              Researcher: which links are silent in the held editions and which have a mechanism.
+              Researcher: which links are silent in the editions we read and which have a mechanism.
             </li>
           </ul>
         </ReadingNote>

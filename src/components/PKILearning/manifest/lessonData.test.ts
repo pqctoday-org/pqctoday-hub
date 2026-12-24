@@ -367,6 +367,11 @@ describe('the move changed nothing a page shows', () => {
     was: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-11-21.',
     now: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-12-05.',
   }
+  // Plain wording: the SOC description names the fifth use case in words instead of "HNDL indicators".
+  const socWording = (text: string): string => {
+    expect(text).toContain('HNDL indicators')
+    return text.replace('HNDL indicators', 'theft of long-lived data')
+  }
   const PQC_CANDIDATES_DESCRIPTION = {
     was: 'How NIST evaluates new post-quantum mechanisms, the nine third-round signature on-ramp candidates (NIST IR 8610, May 2026) across four math families, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC).',
     now: 'How NIST evaluates new post-quantum mechanisms, the nine third-round signature on-ramp candidates (NIST IR 8610, May 2026; HAWK since withdrawn) across four math families, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC).',
@@ -426,6 +431,8 @@ describe('the move changed nothing a page shows', () => {
     if (key === 'catalog') {
       expect(expected['ai-crypto-attacks'].description).toBe(AI_ATTACKS_DESCRIPTION.was)
       expected['ai-crypto-attacks'].description = AI_ATTACKS_DESCRIPTION.now
+      const soc = expected['soc-implementation-pqc']
+      soc.description = socWording(soc.description)
     }
     if (key === 'taxonomy') {
       for (const [id, { was, now: changed }] of Object.entries(TAXONOMY_CORRECTIONS_4250)) {
@@ -541,6 +548,8 @@ describe('the move changed nothing a page shows', () => {
     const candidatesMeta = expected['/learn/pqc-candidates'] as { description?: string }
     expect(candidatesMeta.description).toBe(PQC_CANDIDATES_DESCRIPTION.was)
     candidatesMeta.description = PQC_CANDIDATES_DESCRIPTION.now
+    const socMeta = expected['/learn/soc-implementation-pqc'] as { description?: string }
+    socMeta.description = socWording(socMeta.description ?? '')
     expect(now.routeMeta).toEqual(expected)
   })
 

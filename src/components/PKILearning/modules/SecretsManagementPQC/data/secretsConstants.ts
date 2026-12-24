@@ -133,7 +133,7 @@ export const SECRET_CATEGORIES: SecretCategory[] = [
     atRestRisk:
       'Private keys stored in vault or HSM need a key-protection mechanism the product actually supports; a post-quantum wrapping option applies only where the vault or HSM documents one. PKCS#12 bundles encrypted with legacy algorithms (3DES, RC4) are immediately vulnerable.',
     mitigationStrategy:
-      "Issue hybrid ML-DSA-65 + ECDSA P-256 certificates for all TLS endpoints. Store private keys in HSMs (confirm the module's validated configuration and its post-quantum mechanism support). Automate rotation via ACME/cert-manager.",
+      "For private PKI, plan ML-DSA certificates; public CAs still issue only RSA and ECDSA certificates. Store private keys in HSMs (confirm the module's validated configuration and its post-quantum mechanism support). Automate rotation via ACME/cert-manager.",
     exampleProducts: ['cert-manager', 'Vault PKI Engine', 'AWS ACM', 'Sectigo'],
   },
   {
@@ -181,7 +181,7 @@ export const SECRET_CATEGORIES: SecretCategory[] = [
     atRestRisk:
       'OAuth signing keys (JWKs) stored in a vault need key protection you have checked: AES wrapping is not broken by a quantum computer, so only an asymmetric wrapping step needs replacing, where the product supports it. Refresh tokens with long TTLs (30-90 days) represent a higher risk than short-lived access tokens.',
     mitigationStrategy:
-      'Migrate OAuth signing to ML-DSA-65 (FIPS 204). Enforce 1h max TTL for access tokens. Use ML-DSA-signed JWTs (algorithm: "ML-DSA-65" in JOSE header). Rotate signing keys every 30 days.',
+      'Move OAuth signing to ML-DSA-65 (FIPS 204) where your provider supports it. Enforce 1h max TTL for access tokens. Use ML-DSA-signed JWTs (algorithm: "ML-DSA-65" in JOSE header). Rotate signing keys every 30 days.',
     exampleProducts: ['Keycloak', 'Auth0', 'AWS Cognito', 'Azure AD B2C', 'Okta'],
   },
   {
@@ -277,7 +277,7 @@ vault kv get -format=json -mount=sample-secrets fictional-envelope
     description:
       "HMAC-SHA256 is based on symmetric cryptography and is not broken by Shor's algorithm.",
     apiExample: `# HMAC-SHA256 — no algorithm change needed
-vault write transit/keys/hmac-key type=hmac
+vault write transit/keys/hmac-key type=hmac key_size=32
 vault write transit/hmac/hmac-key \\
   input=$(base64 <<< "message to authenticate") \\
   algorithm=sha2-256
@@ -318,7 +318,7 @@ export const ROTATION_POLICIES: RotationPolicy[] = [
     maxTTL: '90 days',
     renewalWindow: '30 days before expiry',
     pqcConsideration:
-      'Hybrid ML-DSA-65 + ECDSA P-256 certs are much larger than ECDSA-only certs. Automation is critical — manual rotation at scale is infeasible. cert-manager + Vault PKI engine handles lifecycle automatically.',
+      'ML-DSA certificates are much larger than ECDSA ones, so test size limits. Automate renewal, because rotating certificates by hand does not scale. Both cert-manager and the Vault PKI engine support ML-DSA keys for private PKI.',
     complianceFramework: "CA/Browser Forum Baseline Requirements, Let's Encrypt",
     automationTool: 'cert-manager + Vault PKI Engine + ACME',
   },
@@ -340,7 +340,7 @@ export const ROTATION_POLICIES: RotationPolicy[] = [
     maxTTL: '90 days',
     renewalWindow: '7 days before expiry',
     pqcConsideration:
-      "AES-256-GCM DEKs are not broken by Shor's algorithm; only an asymmetric wrapping step needs a post-quantum replacement. Rotating the KEK is a re-wrap operation (decrypt the DEK with the old KEK, wrap it with the new one) and needs no data re-encryption, whereas rotating the DEK itself means re-encrypting the data. Use the rotation operations your KMS or vault documents.",
+      "AES-256-GCM DEKs are not broken by Shor's algorithm; only an asymmetric wrapping step needs a post-quantum replacement. Moving a DEK to a new KEK is a re-wrap operation (decrypt the DEK with the old KEK, wrap it with the new one) and needs no data re-encryption, whereas rotating the DEK itself means re-encrypting the data. Rotating a KEK does not always re-wrap existing DEKs: AWS KMS key rotation, for example, leaves the data keys it already generated unchanged. Check what your KMS or vault documents.",
     complianceFramework: 'NIST SP 800-57 Part 1, FIPS 140-3',
     automationTool: 'AWS KMS Key Rotation / Google Cloud KMS / Azure Key Vault',
   },
@@ -378,7 +378,7 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
     kubernetesIntegration: 'vault-agent-injector / Vault Secrets Operator (VSO)',
     fipsMode: true,
     roadmapNote:
-      'The Vault transit documentation lists ml-dsa, slh-dsa and hybrid sign/verify key types as Enterprise features, and Vault 2.2.0 added ML-DSA keys to the PKI secrets engine. No ML-KEM transit key type or PQC seal support is documented, and we found none announced.',
+      'The Vault transit documentation lists ml-dsa, slh-dsa and hybrid sign/verify key types as Enterprise features, and Vault 2.2.0 added ML-DSA keys to the PKI secrets engine. No ML-KEM transit key type or PQC seal support is documented yet. In 2024 HashiCorp announced plans to add all three NIST algorithms to transit.',
   },
   {
     id: 'aws-secrets-manager',
@@ -427,7 +427,7 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
       'None in Secret Manager itself; Cloud KMS offers ML-DSA, SLH-DSA and ML-KEM, generally available per Google’s 28 July 2026 announcement',
     ],
     encryptionAtRest: 'Google-managed keys with AES-256, optionally Cloud KMS CMEK',
-    encryptionInTransit: 'TLS 1.3 (ML-KEM hybrid via BoringSSL/Chrome TLS)',
+    encryptionInTransit: 'TLS 1.3 (hybrid ML-KEM key exchange when the client supports it)',
     envelopeEncryption: true,
     dynamicSecrets: false,
     kubernetesIntegration: 'External Secrets Operator + GCP provider / Config Connector',
@@ -442,17 +442,17 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
     product: 'Secret Server (Privileged Access)',
     type: 'hybrid',
     catalogName: 'Delinea Secret Server',
-    pqcAlgorithms: ['CRYSTALS-Kyber-1024 (QuantumLock, opt-in, shipping since Mar 2024)'],
+    pqcAlgorithms: ['ML-KEM-1024 (QuantumLock, opt-in, off by default)'],
     encryptionAtRest:
-      'AES-256 with DoubleLock; QuantumLock wraps the DoubleLock key with Kyber-1024 (opt-in) instead of RSA-2048',
+      'AES-256 with DoubleLock; QuantumLock can protect the private key for a secret with ML-KEM-1024 (opt-in) instead of RSA-2048',
     encryptionInTransit: 'TLS 1.2/1.3',
     envelopeEncryption: true,
     dynamicSecrets: true,
-    kubernetesIntegration: 'Delinea Kubernetes Connector (DKAP)',
+    kubernetesIntegration: 'External Secrets Operator',
     fipsMode: false,
     fipsNote: 'No validation listed',
     roadmapNote:
-      "Verified 2026-06-19: Secret Server ships QuantumLock 'Quantum Safe Encryption' (industry-first, Mar 2024) using CRYSTALS-Kyber-1024 to protect the DoubleLock private key — opt-in (RSA-2048 by default). Native shipping PQC, so catalog: available.",
+      'Checked 24 December 2026: QuantumLock uses RSA-2048 by default, or ML-KEM-1024 when Quantum Safe Encryption is turned on. It first shipped in March 2024. Older documentation and the user interface call the algorithm Kyber-1024.',
   },
 ]
 
@@ -627,7 +627,7 @@ terraform {
 
 provider "vault" {
   address = var.vault_addr
-  # Auth via AWS IAM or Kubernetes SA — no static token
+  # Add an auth_login block here (AWS IAM or Kubernetes); without one the provider needs a token
 }
 
 # Read static secret

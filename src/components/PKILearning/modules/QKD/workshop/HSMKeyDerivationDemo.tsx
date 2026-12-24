@@ -425,7 +425,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
     <div className="space-y-6">
       <ScopeTransparencyBanner
         realOps={[
-          'Optional C_DeriveKey call; a failed call has no derived result and returned bytes are displayed in JavaScript',
+          'Optional C_DeriveKey call: if it fails, no key is shown; if it works, the page displays the returned bytes',
           'Optional C_CreateObject — sample session secret, sensitive=false and extractable=true',
           'KAT validation: HMAC-SHA-256 and HKDF against FIPS 198-1 / RFC 5869 vectors',
         ]}
@@ -539,12 +539,12 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           </a>{' '}
           key retrieval API →{' '}
           <a
-            href="https://docs.oasis-open.org/pkcs11/pkcs11-curr/v3.0/os/pkcs11-curr-v3.0-os.html"
+            href="https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:underline"
           >
-            PKCS#11 v3.0
+            PKCS#11 v3.2{' '}
           </a>{' '}
           HSM import →{' '}
           <a
@@ -697,12 +697,12 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             </a>
             <span className="text-xs text-muted-foreground">—</span>
             <a
-              href="https://docs.oasis-open.org/pkcs11/pkcs11-curr/v3.0/os/pkcs11-curr-v3.0-os.html"
+              href="https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-primary flex items-center gap-1 hover:underline"
             >
-              PKCS#11 v3.0 Mechanisms <ExternalLink size={11} />
+              PKCS#11 v3.2 Mechanisms <ExternalLink size={11} />
             </a>
           </div>
           <WhyThisMatters title="Why KDF After Key Exchange?" variant="info">

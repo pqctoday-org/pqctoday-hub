@@ -90,7 +90,7 @@ export const HYBRID_RULE = {
   requirement:
     'Where a hybrid scheme is used, it shall combine a classical signature algorithm and a post-quantum signature algorithm. Both component signatures shall be independently valid; rejection of either component shall cause the overall signature verification to fail.',
   contrast:
-    'The same algorithms, two authorities, different defaults. ETSI recommends hybrid pairs and says ML-DSA should not be used alone to create signatures, while SLH-DSA may be; NSA will not require NSS developers to use hybrid certified products for security purposes, although product availability and interoperability requirements may lead to adopting hybrid solutions in specific cases. Neither is wrong — they are protecting different things over different lifetimes. Which one applies to you is a jurisdiction question, not a cryptography question.',
+    'The same algorithms, two authorities, different defaults. ETSI recommends hybrid pairs and says ML-DSA should not be used alone to create signatures, while SLH-DSA may be; NSA will not require NSS developers to use hybrid certified products for security purposes, although product availability and interoperability requirements may lead to adopting hybrid solutions in specific cases. Neither is wrong — they are protecting different things over different lifetimes. Which one applies depends on where you operate and whom you serve, not on the cryptography.',
 }
 
 export interface HybridSuite {
@@ -170,7 +170,7 @@ export const LTV_STAGES: LtvStage[] = [
     id: 'creation',
     label: 'Signature creation',
     horizon: 'Day 0',
-    risk: 'This example assumes the signing certificate and algorithm are acceptable at signing.',
+    risk: 'None yet: we assume the signing certificate and algorithm are acceptable at signing.',
     action:
       'Obtain a trusted timestamp over the signature and collect the validation evidence required by your profile.',
   },

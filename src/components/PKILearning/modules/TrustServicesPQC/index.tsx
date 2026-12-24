@@ -29,7 +29,7 @@ const PARTS: WorkshopPart[] = [
     id: 'supersession-explorer',
     title: 'Step 2: Standards Supersession Explorer',
     description:
-      'The same ETSI standard before and after it added post-quantum algorithms — crypto agility argued from primary documents rather than principle.',
+      'The same ETSI standard before and after it added post-quantum algorithms — crypto agility shown in the documents themselves.',
     icon: GitCompareArrows,
     frame: {
       shows:

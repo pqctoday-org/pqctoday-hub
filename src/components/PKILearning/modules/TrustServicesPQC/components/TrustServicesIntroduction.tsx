@@ -91,9 +91,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
         </dl>
         <div className="p-4 rounded-lg bg-status-success/10 border border-status-success/30">
           <p className="text-sm text-muted-foreground">
-            <strong className="text-foreground">
-              The agility that was designed in by accident.
-            </strong>{' '}
+            <strong className="text-foreground">The format can already take new algorithms.</strong>{' '}
             {TIMESTAMP_FACTS.agilityPoint}
           </p>
         </div>
@@ -136,8 +134,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
           certificates and algorithms. Electronic archiving of data and documents is a separate
           trust service (Article 45j). The{' '}
           <strong className="text-foreground">long-lived signed records</strong> themselves
-          (notarial deeds, land registries, medical consent) are the protected assets, not a
-          service.
+          (notarial deeds, land registries, medical consent) are what these services protect.
         </p>
         <p className="text-muted-foreground">
           The European signature formats (called AdES) come in levels that build on each other. For
@@ -292,8 +289,8 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
             standard, RSA keys below 3000 bits, RSA-2048 included, are not used to issue new
             certificates after 31 December 2026. Certificates already issued with them must expire
             by 31 December 2028, and the keys are not used after that date. For hybrid signatures
-            and for preservation longer than 20 years, use a hash of at least 384 bits, such as
-            SHA-384 or SHA-512.
+            and for preservation longer than 20 years, you should use a hash of at least 384 bits,
+            such as SHA-384 or SHA-512.
           </p>
           <div className="p-3 rounded-lg bg-status-info/10 border border-status-info/30">
             <p className="text-sm text-muted-foreground">
@@ -318,9 +315,9 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
       >
         <p className="text-muted-foreground">
           A qualified trust service provider is not simply a CA with good intentions — it is an
-          audited entity on a national trusted list, assessed against the ETSI EN 319 4xx series.
-          That audit relationship is what makes a migration in this sector slow: changing signing
-          algorithms means re-establishing conformity, not just deploying software.
+          audited entity on a national trusted list, usually assessed against the ETSI EN 319 4xx
+          series. That audit relationship is what makes a migration in this sector slow: a change of
+          signing algorithm has to be assessed again, not only deployed.
         </p>
         <p className="text-muted-foreground">
           The hardware that holds a provider&apos;s signing keys is certified too. The EU

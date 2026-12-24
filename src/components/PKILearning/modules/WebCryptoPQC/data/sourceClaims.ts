@@ -50,7 +50,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     id: 'C4',
     section: 'web-cryptography-api-and-modern-algorithms',
     claim:
-      'Modern Algorithms: WICG Draft CG Report 23 Oct 2026, not a W3C Standard nor on the Standards Track; algorithms, new methods, supports(), raw-seed.',
+      'Modern Algorithms: WICG Draft CG Report 21 Dec 2026, not a W3C Standard nor on the Standards Track; algorithms, new methods, supports(), raw-seed.',
     sources: ['Modern-Algorithms-in-the-Web-Cryptography-API-WICG-draft'],
   },
   {

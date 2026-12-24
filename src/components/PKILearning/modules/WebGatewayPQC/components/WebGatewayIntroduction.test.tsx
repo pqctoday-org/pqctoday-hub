@@ -29,7 +29,7 @@ describe('Web gateway introduction: measured versus illustrative figures', () =>
 
   it('distinguishes captured budgets, modelled certificate variants and illustrative capacity', () => {
     const t = pageText()
-    expect(t).toMatch(/exact captured messages with certificate-only modelled variants/)
+    expect(t).toMatch(/exact captured messages with certificate-only modeled variants/)
     expect(t).toMatch(/Illustrative scenario figures, not measurements or vendor specifications/)
     expect(t).not.toMatch(/primary operational concern/)
     for (const total of ['2,233 B', '4,499 B', '16,944 B']) expect(t).toContain(total)

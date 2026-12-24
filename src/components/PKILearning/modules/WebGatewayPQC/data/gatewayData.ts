@@ -432,7 +432,7 @@ export interface HandshakeMitigation {
 
 /** Effects have distinct boundaries; no percentage discounts are compounded. */
 export const HANDSHAKE_MITIGATIONS_NOTE =
-  'Compare exact captured messages with certificate-only modelled variants. Compression and raw public keys count their negotiation framing; transport, connection reuse, resumption and MTC have separate boundaries.'
+  'Compare exact captured messages with certificate-only modeled variants. Compression and raw public keys count their negotiation framing; transport, connection reuse, resumption and MTC are compared separately.'
 export const HANDSHAKE_MITIGATIONS: HandshakeMitigation[] = [
   {
     id: 'compression',
@@ -453,7 +453,7 @@ export const HANDSHAKE_MITIGATIONS: HandshakeMitigation[] = [
   {
     id: 'psk',
     name: 'Session Resumption (PSK)',
-    effect: 'Separate envelope',
+    effect: 'Not counted here',
     description:
       'A returning client can authenticate with a PSK instead of a fresh Certificate and CertificateVerify. Ticket identity, binder, mode and selection framing still need accounting.',
     applicability:
@@ -462,7 +462,7 @@ export const HANDSHAKE_MITIGATIONS: HandshakeMitigation[] = [
   {
     id: 'mtc',
     name: 'Merkle Tree Certificates',
-    effect: 'Component model',
+    effect: 'Estimate only',
     description:
       'Compare authenticated certificate components and proof/trust assumptions in the MTC module, separately from this captured TLS budget.',
     applicability: 'No negotiated MTC handshake capture is supplied here.',
@@ -582,7 +582,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     pqcStatus: 'production',
     pqcVersion: 'Current',
     algorithms: ['X25519MLKEM768'],
-    fipsStatus: 'Edge platform',
+    fipsStatus: 'Not stated',
     notes:
       'Cloudflare says it enabled post-quantum encryption for all websites and APIs in 2022 (its post names no algorithm), and that over 65% of human traffic to Cloudflare is post-quantum encrypted (Cloudflare blog, 7 April 2026).',
   },
@@ -647,7 +647,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     pqcStatus: 'production',
     pqcVersion: '12.1 Orion',
     algorithms: ['ML-KEM'],
-    fipsStatus: 'Yes',
+    fipsStatus: 'Per release: CMVP #5326 covers 11.1 and 11.2, not 12.1',
     notes: 'Cipher proxy for automated PQC translation. Quantum readiness dashboard.',
   },
   {

@@ -1130,13 +1130,13 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     roleFocus: 'Security Leaders, Engineering Directors & Workforce Planners',
     productionCapabilities: [
       'Role-based competency frameworks aligned with NICE Workforce Framework (`SP 800-181r1`) covering Architects, Developers, PKI/Network Ops, GRC, and Procurement.',
-      'Cross-functional PQC Center of Excellence (CoE) governance model coordinating central cryptographic standards with federated product-team execution.',
+      'A core PQC team that sets the cryptographic standards, with a crypto champion in each platform or application team.',
       'Hands-on lab and staging simulation validation requiring engineers to demonstrate PQC configuration, debugging, and negative-testing skills.',
     ],
     evaluationMethod:
       'Assess team readiness through practical staging exercises (e.g., diagnosing a TLS 1.3 PQC MTU fragmentation issue or rotating an HSM key) rather than slide-only completion.',
     evidenceRequired:
-      'PQC CoE charter, role-to-skill matrix mapped to NICE work roles, and completed practical lab verification records.',
+      'Core team charter, role-to-skill matrix mapped to NICE work roles, and completed practical lab verification records.',
   },
   'custody-threats-controls': {
     roleFocus: 'Custody Security Architects, Operations Leads & Risk Governance Teams',
