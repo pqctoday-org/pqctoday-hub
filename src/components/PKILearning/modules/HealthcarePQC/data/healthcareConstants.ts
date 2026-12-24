@@ -204,7 +204,7 @@ export const HEALTHCARE_DATA_PROFILES: HealthcareDataProfile[] = [
       'Electronic health records for minors. Most states require retention until age of majority plus statute of limitations period.',
     trueRetentionYears: 25,
     stigmaFactors: ['Developmental disorders', 'Child abuse documentation', 'Behavioral health'],
-    applicableRegulations: ['HIPAA', 'COPPA', 'State pediatric record laws'],
+    applicableRegulations: ['HIPAA', 'State pediatric record laws'],
     hndlExposure: 'critical',
     pqcPriority: 10,
   },
@@ -752,7 +752,11 @@ export const HOSPITAL_LAYERS: HospitalLayerConfig[] = [
     estimatedCostPerEndpoint: 8000,
     vendorReadiness: 'planned',
     complianceRequirements: ['HIPAA', 'CLIA', 'CAP accreditation'],
-    interopProtocols: ['HL7 v2 (ORM/ORU)', 'ASTM E1394', 'FHIR DiagnosticReport'],
+    interopProtocols: [
+      'HL7 v2 (ORM/ORU)',
+      'CLSI LIS02 (formerly ASTM E1394)',
+      'FHIR DiagnosticReport',
+    ],
   },
   {
     id: 'pharmacy',

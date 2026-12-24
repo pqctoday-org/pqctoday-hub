@@ -287,7 +287,7 @@ export const PQC_TIMELINE_EVENTS: ReadonlyArray<{
   },
   {
     year: String(CNSA_2_0.networkingRequired),
-    event: 'CNSA 2.0: new networking equipment must support PQC',
+    event: 'CNSA 2.0: required in new National Security System acquisitions',
     frameworkPhase: 'p4',
   },
   {

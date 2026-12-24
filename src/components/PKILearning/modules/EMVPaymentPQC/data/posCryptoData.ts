@@ -39,7 +39,7 @@ export const POS_TERMINAL_PROFILES: POSTerminalProfile[] = [
       'TLS to payment processor via phone tethering',
     ],
     pqcConstraints: [
-      'ML-DSA-44 signature verification feasible but slow (~500ms)',
+      'ML-DSA-44 signature verification is possible, but its speed depends on the device',
       'FN-DSA-512 produces smaller signatures (666 B vs ~2,420 for ML-DSA-44), reducing memory requirements on constrained devices',
       'Battery-powered: PQC computation cost affects battery life',
     ],
@@ -83,7 +83,7 @@ export const POS_TERMINAL_PROFILES: POSTerminalProfile[] = [
     ],
     pqcConstraints: [
       'Abundant compute/memory for all PQC algorithms',
-      'Deployed for 7-12 year physical terminal replacement cycle — replacement is slow',
+      'Machines stay in service for many years, so replacement is slow',
       'EPP hardware may need physical replacement for PQC PIN encryption',
       'Remote key management migration requires coordinated HSM + ATM update',
     ],
@@ -106,7 +106,7 @@ export const POS_TERMINAL_PROFILES: POSTerminalProfile[] = [
     pqcConstraints: [
       "In this module's reading, 256 KB RAM supports FN-DSA-512 but is tight for ML-KEM-768",
       'Often in remote locations \u2014 firmware updates are complex',
-      'Long deployment lifecycle with 7-12 year physical terminal replacement cycle',
+      'Machines stay in service for many years, so replacement is slow',
       'Network connectivity may be intermittent \u2014 offline operation critical',
     ],
   },
