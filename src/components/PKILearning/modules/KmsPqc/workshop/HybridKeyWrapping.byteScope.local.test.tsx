@@ -11,7 +11,7 @@ it('counts the three HKE1 envelopes on one boundary and keeps other rows as list
   const view = render(<HybridKeyWrapping />)
   const table = screen.getByRole('table', { name: 'Mode comparison' })
   expect(
-    within(table).getByRole('columnheader', { name: 'Illustrated Byte Count (Scope Varies)' })
+    within(table).getByRole('columnheader', { name: 'Bytes shown (what is counted varies)' })
   ).toBeInTheDocument()
   const classical = within(table).getByRole('row', { name: /^Classical Only/ })
   expect(classical).toHaveTextContent('284 B')

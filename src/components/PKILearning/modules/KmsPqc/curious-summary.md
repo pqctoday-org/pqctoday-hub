@@ -14,6 +14,6 @@ Because post-quantum algorithms cannot share one key pair between encryption and
 
 ## How KMS & PQC is changing in practice
 
-Cloud providers and Hardware Security Module (HSM) vendors are redesigning their platforms to support the massive throughput required to manage millions of these new, specialized Post-Quantum keys securely.
+Cloud providers and Hardware Security Module (HSM) vendors are adding support for these new post-quantum keys to their platforms, step by step.
 
 Some key services also hold back a key until the program asking for it proves what it is running. Azure Key Vault's Secure Key Release and AWS KMS used with Nitro Enclaves both work this way: the service checks a signed attestation against a policy before it releases or allows use of the key.

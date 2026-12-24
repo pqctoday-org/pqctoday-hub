@@ -124,7 +124,7 @@ export const CLOUD_WORKLOAD_SURFACES: CloudWorkloadSurface[] = [
     hndlUrgency: 'medium',
     customerActions: [
       'Select PQC key specs where supported and enforce kms:KeySpec / IAM guardrails on key creation.',
-      'Verify BYOK import wrapping mechanics (RSA-only vs. HPKE Preview) before claiming quantum-safe key transport.',
+      'Verify BYOK import wrapping mechanics (RSA-only or HPKE) before claiming quantum-safe key transport.',
       'Confirm FIPS 140-3 CMVP validation status per region and cluster type.',
     ],
     providerResponsibility:
@@ -214,7 +214,7 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     summary:
       'Hybrid post-quantum key exchange X25519MLKEM768 (RFC 10024, 0x11EC) is available to clients on CloudFront (on by default in all security policies), on ALB and API Gateway security policies with PQ in their names, and on AWS KMS endpoints (listed on FIPS and non-FIPS endpoints in commercial Regions). CloudFront does not yet offer it on connections to origins.',
     regionalOrTierCaveat:
-      'Defaults differ: an ALB HTTPS listener created in the console gets a post-quantum policy, but one created with the AWS CLI, CloudFormation or CDK gets ELBSecurityPolicy-2016-08, which has none; API Gateway default policies have none. AWS pages also differ on KMS: Infrastructure security in AWS KMS notes hybrid PQ TLS is supported in all Regions except China Regions and is not supported on AWS GovCloud (US) FIPS endpoints. Always verify your exact endpoint and Region.',
+      'Defaults differ: an ALB HTTPS listener created in the console gets a post-quantum policy, but one created with the AWS CLI, CloudFormation or CDK gets ELBSecurityPolicy-2016-08, which has none; API Gateway default policies have none. AWS KMS: its infrastructure security page says hybrid post-quantum TLS is supported in all Regions except the China Regions. Always verify your exact endpoint and Region.',
     verificationCommand:
       'openssl s_client -connect <endpoint>:443 -tls1_3 -groups X25519MLKEM768:X25519 -brief',
     evidenceToCollect:
@@ -353,12 +353,12 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     layer: 'byok-import',
     layerLabel: 'BYOK / Key Import',
     service: 'Google Cloud KMS Quantum-Safe Key Import (HPKE)',
-    status: 'preview',
-    statusLabel: 'Preview (Software Keys)',
+    status: 'ga',
+    statusLabel: 'GA (software keys)',
     summary:
       'Google Cloud KMS quantum-safe key import wraps imported key material with HPKE (RFC 9180) using X-Wing, ML-KEM-768, or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM. Standard Cloud KMS key import uses RSA-based wrapping.',
     regionalOrTierCaveat:
-      'Quantum-safe HPKE import is in Preview and covers software-protected keys only; verify HSM-backed import requirements separately.',
+      'Quantum-safe HPKE import has been generally available since 17 December 2026 and covers software-protected keys only; verify HSM-backed import requirements separately.',
     verificationCommand:
       'gcloud kms import-jobs describe <job-id> --keyring <ring> --location <loc> --format="yaml(importMethod,protectionLevel,state)"',
     evidenceToCollect:
@@ -446,7 +446,7 @@ export const CUTOVER_FAILURE_MODES: CutoverFailureMode[] = [
     symptom:
       'Architecture documentation claims "end-to-end quantum-safe BYOK", but audit reveals the key-import ceremony wraps customer keys under a classical RSA-4096 KEK.',
     rootCause:
-      'AWS KMS import wrapping is RSA-only (RSA_2048/3072/4096, or SM2 in China Regions) and Azure Key Vault BYOK uses CKM_RSA_AES_KEY_WRAP under an RSA-HSM KEK. Only Google Cloud KMS offers a Preview HPKE quantum-safe import path (software-protected keys).',
+      'AWS KMS import wrapping is RSA-only (RSA_2048/3072/4096, or SM2 in China Regions) and Azure Key Vault BYOK uses CKM_RSA_AES_KEY_WRAP under an RSA-HSM KEK. Only Google Cloud KMS offers an HPKE quantum-safe import path (software-protected keys).',
     sampleTelemetry:
       'AWS CloudTrail GetParametersForImport: tlsDetails.keyExchange=X25519MLKEM768, requestParameters.wrappingAlgorithm=RSA_AES_KEY_WRAP_SHA_256.',
     mitigation:

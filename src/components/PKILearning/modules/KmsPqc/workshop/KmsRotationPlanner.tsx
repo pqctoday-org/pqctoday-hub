@@ -130,7 +130,7 @@ export const KmsRotationPlanner: React.FC = () => {
                 { name: 'Audit 10 HSM firmware versions for PQC readiness', status: 'done' },
                 {
                   name:
-                    'Sum current sample material inputs: ' +
+                    'Add up the current sample key material:  ' +
                     formatBytes(storageAnalysis.currentBytes),
                   status: 'done',
                 },
@@ -165,7 +165,7 @@ export const KmsRotationPlanner: React.FC = () => {
                 { name: 'Configure KMIP cross-provider key sync', status: 'pending' },
                 {
                   name:
-                    'Target sample material subtotal: ' +
+                    'Subtotal for the target key material:  ' +
                     formatBytes(storageAnalysis.targetBytes) +
                     ' (' +
                     (storageAnalysis.multiplier?.toFixed(1) ?? 'Not assessed') +

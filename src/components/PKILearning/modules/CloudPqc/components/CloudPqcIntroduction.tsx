@@ -200,11 +200,11 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             <p className="text-xs text-muted-foreground leading-relaxed">
               Google Cloud KMS offers generally available ML-DSA and{' '}
               <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> signing (July 2026). Its
-              quantum-safe key import (in Preview for software-protected keys) wraps imported key
-              material with HPKE (RFC 9180) using X-Wing, ML-KEM-768, or ML-KEM-1024; standard Cloud
-              KMS key import uses RSA wrapping. Because Google’s July 2026 announcement and release
-              notes differ on ML-KEM GA vs. Preview status, verify SLA and protection level in your
-              target project and region.
+              quantum-safe key import (generally available since December 2026, for
+              software-protected keys) wraps imported key material with HPKE (RFC 9180) using
+              X-Wing, ML-KEM-768, or ML-KEM-1024; standard Cloud KMS key import uses RSA wrapping.
+              Because Google’s July 2026 announcement and release notes differ on ML-KEM GA vs.
+              Preview status, verify SLA and protection level in your target project and region.
             </p>
           </div>
 

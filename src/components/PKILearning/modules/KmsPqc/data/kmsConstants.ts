@@ -502,32 +502,17 @@ export const KMIP_OPERATIONS: KmipOperation[] = [
   <BatchItem>
     <Operation>CreateKeyPair</Operation>
     <RequestPayload>
-      <CommonTemplateAttribute>
-        <Attribute>
-          <AttributeName>Cryptographic Algorithm</AttributeName>
-          <AttributeValue>ML-KEM-768</AttributeValue>
-        </Attribute>
-      </CommonTemplateAttribute>
-      <PrivateKeyTemplateAttribute>
-        <Attribute>
-          <AttributeName>Cryptographic Usage Mask</AttributeName>
-          <AttributeValue>Decrypt</AttributeValue>
-        </Attribute>
-        <Attribute>
-          <AttributeName>Name</AttributeName>
-          <AttributeValue>pqc-root-kek-001-priv</AttributeValue>
-        </Attribute>
-      </PrivateKeyTemplateAttribute>
-      <PublicKeyTemplateAttribute>
-        <Attribute>
-          <AttributeName>Cryptographic Usage Mask</AttributeName>
-          <AttributeValue>Encrypt</AttributeValue>
-        </Attribute>
-        <Attribute>
-          <AttributeName>Name</AttributeName>
-          <AttributeValue>pqc-root-kek-001-pub</AttributeValue>
-        </Attribute>
-      </PublicKeyTemplateAttribute>
+      <CommonAttributes>
+        <CryptographicAlgorithm>ML-KEM-768</CryptographicAlgorithm>
+      </CommonAttributes>
+      <PrivateKeyAttributes>
+        <CryptographicUsageMask>Decrypt</CryptographicUsageMask>
+        <Name>pqc-root-kek-001-priv</Name>
+      </PrivateKeyAttributes>
+      <PublicKeyAttributes>
+        <CryptographicUsageMask>Encrypt</CryptographicUsageMask>
+        <Name>pqc-root-kek-001-pub</Name>
+      </PublicKeyAttributes>
     </RequestPayload>
   </BatchItem>
 </RequestMessage>`,
@@ -613,7 +598,6 @@ aws kms create-key \\
       <PrivateKey>
         <KeyBlock>
           <CryptographicAlgorithm>ML-KEM-768</CryptographicAlgorithm>
-          <CryptographicLength>768</CryptographicLength>
           <KeyFormatType>Raw</KeyFormatType>
         </KeyBlock>
       </PrivateKey>
@@ -1086,7 +1070,7 @@ export const KMIP_SYNC_SCENARIO: KmipSyncStep[] = [
     action: 'replicate',
     title: 'Provision in Cloud KMS',
     description:
-      'The orchestrator exports the wrapped key material from the primary HSM and imports it into each backend that documents import of this key type. AWS documents that key material for ML-KEM KMS keys cannot be imported, so for AWS KMS the orchestrator would instead create a native ML-KEM key through the provider API. Whether Google Cloud KMS accepts an imported ML-KEM key is not established here.',
+      'The orchestrator exports the wrapped key material from the primary HSM and imports it into each backend that documents import of this key type. AWS documents that key material for ML-KEM KMS keys cannot be imported, so for AWS KMS the orchestrator would instead create a native ML-KEM key through the provider API. Google Cloud KMS accepts imported ML-KEM keys at the software protection level.',
     orchestrator: 'Thales CipherTrust',
     targets: ['Primary HSM', 'AWS KMS', 'Google Cloud KMS'],
     kmipSnippet:

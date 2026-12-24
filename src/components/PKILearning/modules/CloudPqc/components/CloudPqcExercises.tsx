@@ -67,7 +67,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
     checklist: [
       'Run canary multi-segment ClientHello tests (~1,682 B ClientHello with X25519MLKEM768) through inline WAFs and partner proxies before full cutover.',
       'Verify NamedGroup 0x11EC in CDN edge logs and, separately, in origin load-balancer logs; where the CDN cannot use hybrid to origins (CloudFront today), record the gap.',
-      'Check region-specific AWS KMS hybrid PQ TLS documentation (noting China and GovCloud US FIPS endpoint exclusions) against live endpoint probes.',
+      'Check region-specific AWS KMS hybrid PQ TLS documentation (noting the China Regions exclusion) against live endpoint probes.',
       'Check that no cluster or backup still depends on hsm1.medium (end of support 31 March 2026), and record the active FIPS 140-3 CMVP certificate numbers.',
     ],
     evidenceToCollect:
@@ -91,7 +91,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
       'Correct the TLS enforcement assumption: no AWS KMS key policy condition can require post-quantum TLS — configure the client SDK/TLS stack and verify via CloudTrail tlsDetails.keyExchange.',
       'Account for regional exclusions (ML-KEM unavailable in China, Middle East UAE, and Middle East Bahrain) and handle the 32 B plaintext shared secret returned by AWS KMS Decapsulate securely in application memory.',
       'Do not claim quantum-safe BYOK on AWS KMS or Azure Key Vault: AWS import wrapping is RSA-only (or SM2 in China) and Azure uses CKM_RSA_AES_KEY_WRAP under an RSA-HSM KEK.',
-      'Note that Google Cloud KMS HPKE quantum-safe import (RFC 9180) is in Preview and covers software-protected keys only.',
+      'Note that Google Cloud KMS HPKE quantum-safe import (RFC 9180) is generally available and covers software-protected keys only.',
     ],
     evidenceToCollect:
       'AWS DescribeKey / IAM policy review, CloudTrail tlsDetails.keyExchange sample, and documented BYOK wrapping boundary.',

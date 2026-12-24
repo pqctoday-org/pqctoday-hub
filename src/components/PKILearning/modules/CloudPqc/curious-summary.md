@@ -12,4 +12,4 @@ Map every cloud surface by who controls it and what protected asset it guards, v
 
 ### How Cloud-Native & SaaS PQC Migration is changing in practice
 
-As of late 2026, hybrid TLS 1.3 (`X25519MLKEM768`, RFC 10024) is widely supported at major cloud edges, AWS KMS offers both ML-DSA (June 2025) and ML-KEM (October 2026) keys, Google Cloud KMS offers GA ML-DSA/SLH-DSA signing and Preview HPKE key import, and NIST moved FIPS 140-2 certificates to Historical status in September 2026 — making active FIPS 140-3 verification essential across cloud and SaaS estates.
+As of late 2026, hybrid TLS 1.3 (`X25519MLKEM768`, RFC 10024) is widely supported at major cloud edges, AWS KMS offers both ML-DSA (June 2025) and ML-KEM (October 2026) keys, Google Cloud KMS offers GA ML-DSA/SLH-DSA signing and HPKE key import, and NIST moved FIPS 140-2 certificates to Historical status in September 2026 — making active FIPS 140-3 verification essential across cloud and SaaS estates.
