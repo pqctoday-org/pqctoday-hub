@@ -306,7 +306,7 @@ export const HSM_PKCS11_OPERATIONS: PKCS11Operation[] = [
     detail:
       'PKCS#11 v3.2 C_DecapsulateKey takes the KEM ciphertext, performs ML-KEM decapsulation with the private key (its CKA_DECAPSULATE attribute must be CK_TRUE) and creates the recovered shared secret as a new key object. The spec sets CKA_EXTRACTABLE on the new key to the value in the input template, with a default of CK_TRUE if not provided, so set CKA_EXTRACTABLE to CK_FALSE in the template if the shared secret must not leave the token.',
     output: `CKR_OK
-  Recovered Key Handle: 0x00000044
+  Recovered Key Handle: 0x00000045
   Key Type:            CKK_GENERIC_SECRET (use as AES-256 key material)
   Key Size:            256 bits
   CKA_SENSITIVE:       TRUE
@@ -446,7 +446,7 @@ C_GetAttributeValue(
   Signatures Used:       12,847
   Remaining:             1,035,729
   State Storage:         NVRAM (atomic write)
-  WARNING:               State loss = key compromise`,
+  WARNING:               A reused one-time key lets signatures be forged`,
     classicalEquivalent: 'N/A — classical signatures are stateless (unlimited per key)',
     vendorNotes: {
       onPrem:

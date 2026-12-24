@@ -409,7 +409,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               sigVer / FIPS204) and for LMS (LMS / sigVer). Both use the test type AFT (algorithm
               functional test). For LMS:
             </p>
-            <LabQuote source="ACVP draft-celi-acvp-lms-01, 2 October 2026">
+            <LabQuote source="ACVP draft-celi-acvp-lms-01, 16 December 2026">
               The ACVP server generates a series of signatures to communicate to the IUT. The IUT is
               REQUIRED to determine the validity of the signature given the tree structure, key, and
               message.
@@ -419,7 +419,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               part of the signature (commitment, z or hint); each changed version is not a valid
               signature. The same specification says what ACVP does not test:
             </p>
-            <LabQuote source="ACVP draft-celi-acvp-ml-dsa-01, 2 October 2026, section 6.2.2">
+            <LabQuote source="ACVP draft-celi-acvp-ml-dsa-01, 16 December 2026, section 6.2.2">
               An ACVP server will not test the zeroization of intermediate values, security strength
               of the deterministic random bit generators (DRBGs), or incorrect length signatures or
               public keys.

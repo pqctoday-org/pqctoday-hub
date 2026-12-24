@@ -673,7 +673,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
         <div className="space-y-4 divide-y divide-border text-xs text-muted-foreground">
           <div className="p-4 space-y-2">
             <div className="font-semibold text-foreground text-sm">
-              1. Algorithm tests (ACVP, specification of 2 October 2026)
+              1. Algorithm tests (ACVP, specification of 16 December 2026)
             </div>
             <ul className="space-y-1.5 list-disc list-inside leading-relaxed">
               <li>

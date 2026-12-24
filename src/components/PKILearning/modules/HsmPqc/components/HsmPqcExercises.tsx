@@ -41,7 +41,7 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
       badge: 'KEM',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'The raw ML-KEM-768 public key is about 4.6 times the width of the RSA-2048 modulus. Measure the serialized key before sizing the application buffer. The HSM keeps this private key sensitive and non-extractable.',
+        'The raw ML-KEM-768 public key is about 4.6 times the size of the RSA-2048 modulus. Measure the serialized key before sizing the application buffer. The HSM keeps this private key sensitive and non-extractable.',
       config: { step: 0 },
     },
     {

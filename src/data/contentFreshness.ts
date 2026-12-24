@@ -200,9 +200,9 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
   {
     id: 'acvp-core-protocol-draft-01',
     claim:
-      'ACVP core protocol is draft-ietf-acvp-spec-01, published 2 Oct 2026 and expiring 5 Apr 2027',
+      'ACVP core protocol has the document name draft-ietf-acvp-spec-01; NIST re-dates the live page when it republishes it (dated 16 Dec 2026 as read on 24 Dec 2026)',
     source: 'src/components/PKILearning/modules/AcvpLabWorkflow/data/sources.ts',
-    asOf: '2026-10-16',
+    asOf: '2026-12-24',
     recheck: 'https://pages.nist.gov/ACVP/draft-fussell-acvp-spec.html',
   },
   {

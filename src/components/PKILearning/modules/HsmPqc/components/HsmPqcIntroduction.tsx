@@ -115,7 +115,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               },
               {
                 level: 'Level 2',
-                desc: 'Tamper-evidence (seals, coatings). Role-based authentication. Minimum OS requirements.',
+                desc: 'Tamper-evidence (seals, coatings). Role-based authentication.',
               },
               {
                 level: 'Level 3',
@@ -263,9 +263,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           </div>
 
           {/* Classical Mechanisms Table */}
-          <h3 className="type-block-title">Classical Mechanisms (v2.40+)</h3>
+          <h3 className="type-block-title">Classical Mechanisms</h3>
           <ResponsiveTable
-            caption="Classical PKCS#11 mechanisms from v2.40"
+            caption="Classical PKCS#11 mechanisms"
             testId="hsm-classical-mechanisms"
             head={['Mechanism', 'Code', 'Description', 'Key Size']}
             rows={classicalMechanisms.map((m) => [
@@ -674,10 +674,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 generates and uses ML-DSA keys inside the HSM through vendor-defined PKCS#11
                 mechanisms. AWS documents ML-DSA as available in FIPS mode on hsm2m.medium clusters
                 from 1 September 2026, while the NIST Security Policy for the same module (CMVP
-                #4703) lists ML-DSA and ML-KEM as non-approved services and the certificate lists no
-                PQC algorithm among its approved ones; we have not found a document that reconciles
-                the two (see the AWS CloudHSM card). Azure Dedicated HSM is a Thales Luna 7
-                appliance: Azure lists no PQC algorithm, and ML-KEM and ML-DSA come with Luna
+                #4703) lists ML-DSA and ML-KEM as non-approved algorithms and the certificate lists
+                no PQC algorithm among its approved ones; we have not found a document that
+                reconciles the two (see the AWS CloudHSM card). Azure Dedicated HSM is a Thales Luna
+                7 appliance: Azure lists no PQC algorithm, and ML-KEM and ML-DSA come with Luna
                 firmware 7.9 if the customer upgrades, after consulting Thales Support (the service
                 is retiring &mdash; no new customer onboardings); Google Cloud KMS lists its PQC
                 algorithms at the software protection level only, with none for HSM keys (AWS and
@@ -1275,10 +1275,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 1. Algorithm certificates (CAVP, run through ACVP)
               </h4>
               <p className="text-xs text-muted-foreground">
-                NIST&apos;s ACVP specifications (all dated 2 October 2026) cover ML-KEM (keyGen and
-                encapDecap), ML-DSA (keyGen, sigGen, sigVer), SLH-DSA (keyGen, sigGen, sigVer) and
-                LMS (keyGen, sigGen, sigVer). The CAVP overview page says what such a certificate is
-                for, and how it is tested:
+                NIST&apos;s ACVP specifications (all dated 16 December 2026) cover ML-KEM (keyGen
+                and encapDecap), ML-DSA (keyGen, sigGen, sigVer), SLH-DSA (keyGen, sigGen, sigVer)
+                and LMS (keyGen, sigGen, sigVer). The CAVP overview page says what such a
+                certificate is for, and how it is tested:
               </p>
               <LabQuote source="CAVP overview page, read 23 Oct 2026">
                 Cryptographic algorithm validation is a prerequisite of cryptographic module

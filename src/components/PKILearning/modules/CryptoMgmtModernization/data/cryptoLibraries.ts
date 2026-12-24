@@ -174,7 +174,7 @@ export const CRYPTO_LIBRARIES: CryptoLibrary[] = [
     lastVerified: '2026-09-24',
     posture: 'yellow',
     notes:
-      'ML-KEM and ML-DSA are not inside the #4943 boundary. BC-FJA entries are on the NIST CMVP Modules In Process (MIP) List (Comment Resolution - Lab, checked 23 Dec 2026), which is not evidence of the outcome. NIST ESV Certificate E266 (Jentropy Engine, 27 Jun 2025).',
+      'ML-KEM and ML-DSA are not inside the #4943 boundary. BC-FJA entries are on the NIST CMVP Modules In Process (MIP) List (Comment Resolution - Lab, checked 23 Dec 2026), which is not evidence of the outcome. NIST ESV Certificate E266 (Jentropy Engine, 27 Jun 2025). This entry covers version 2.1.1 only. Version 2.0.0 has its own FIPS 140-3 certificate, #4743 (Active, checked 24 Dec 2026).',
   },
   {
     id: 'mbedtls',
