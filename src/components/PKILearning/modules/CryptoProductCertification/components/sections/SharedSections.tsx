@@ -64,7 +64,7 @@ export const PqcImpact = () => (
       {PQC_CENTRAL_ANSWER}
     </blockquote>
     <p>
-      The algorithms themselves are standardised: ML-KEM in{' '}
+      The algorithms themselves are standardized: ML-KEM in{' '}
       <SourceLink source={SHARED_SOURCES.fips203} label="FIPS 203" />, ML-DSA in{' '}
       <SourceLink source={SHARED_SOURCES.fips204} label="FIPS 204" /> and SLH-DSA in{' '}
       <SourceLink source={SHARED_SOURCES.fips205} label="FIPS 205" />. A standard tells you what an
@@ -432,7 +432,7 @@ export const HybridScope = () => (
       A hybrid key establishment is not one line on a certificate. IG D.S sets five conditions, and
       they are evidenced in different places: CAVP certificates, the Security Policy and the lab’s
       own review. Several of them no algorithm test can show.{' '}
-      <ModuleAnalysisNote>(Module analysis, summarising the table below.)</ModuleAnalysisNote>
+      <ModuleAnalysisNote>(Module analysis, summarizing the table below.)</ModuleAnalysisNote>
     </p>
     <p>
       The FIPS 140-3 Implementation Guidance (
@@ -623,7 +623,7 @@ export const AgilityLatency = () => (
         claimed configuration.
       </li>
       <li>
-        <strong>Minimise recertification scope:</strong> stable boundaries, evidence reuse and the
+        <strong>Minimize recertification scope:</strong> stable boundaries, evidence reuse and the
         scheme’s legitimate change path.
       </li>
       <li>
@@ -689,7 +689,7 @@ export const AgilityLatency = () => (
     <p className="text-xs text-muted-foreground">
       Route definitions: CMVP Management Manual v2.8 (20 November 2026) §7.1; CCDB-015 v3.1 (29
       February 2024) and CIR (EU) 2025/2462 (these two checked 24 September 2026). Link to the live
-      documents rather than memorising the tables — they change.
+      documents rather than memorizing the tables — they change.
     </p>
 
     <H3>What “keeping the certificate valid” means, by scheme</H3>
@@ -867,7 +867,7 @@ export const NewPlatform = () => (
       evaluated), a migration that causes “measurable changes to timing or resource behaviour” is
       “Always major at AVA_VAN.4 and 5, due to side-channel attacks”; at lower assurance levels it
       “may be minor if no impact is shown”. Where the platform is inside the TOE, as an HSM’s own
-      hardware normally is, a change in timing or resource behaviour is “Always major from AVA_VAN.2
+      hardware normally is, a change in timing or resource behavior is “Always major from AVA_VAN.2
       upward”.
     </p>
 
@@ -1087,7 +1087,7 @@ export const TransitionDeadlines = () => {
         without shortcutting CMVP validation routes. The payment processor and the secure-element
         manufacturer have no row of their own: payment requirements come from PCI SSC and the brands
         (the v5.0 announcement and the listing definitions name no PQC deadline, <AsOf />
-        ), and the chip maker inherits the deadlines of the programmes it sells into.
+        ), and the chip maker inherits the deadlines of the programs it sells into.
       </p>
 
       <H3>Scheme clocks</H3>
@@ -1369,7 +1369,7 @@ export const ElectronicExchange = () => (
         ). It speeds up algorithm testing, not module validation.
       </li>
       <li>
-        <strong>Specialised validation API.</strong> The ESV server accepts entropy-source and RBG
+        <strong>Specialized validation API.</strong> The ESV server accepts entropy-source and RBG
         submissions through a protocol “based on ACVP” (
         <SourceLink source={SHARED_SOURCES.esv} />
         ). A reusable entropy validation avoids repeating that work in every module submission.
@@ -1392,7 +1392,7 @@ export const ElectronicExchange = () => (
       <p>
         Machine-readable evidence can reduce transcription, completeness errors, duplicate data and
         review handling time. It does not prove the evidence is sufficient, remove evaluator
-        judgement, expand a certificate’s scope, or turn a draft protocol into an approved
+        judgment, expand a certificate’s scope, or turn a draft protocol into an approved
         validation.
       </p>
     </Callout>
@@ -1415,7 +1415,7 @@ export const ElectronicExchange = () => (
       2026).
     </p>
 
-    <H3>A future-facing model — clearly labelled as one</H3>
+    <H3>A future-facing model — clearly labeled as one</H3>
     <ol className="space-y-1">
       {[
         [

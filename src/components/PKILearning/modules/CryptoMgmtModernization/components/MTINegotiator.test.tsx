@@ -79,7 +79,7 @@ describe('recommendMTI — decision tree', () => {
     expect(rec.kemMTI).toMatch(/X25519MLKEM768/)
   })
 
-  it('Post-CRQC greenfield + minimise-sig-size -> ML-DSA-44 Cat 2', () => {
+  it('Post-CRQC greenfield + minimize-sig-size -> ML-DSA-44 Cat 2', () => {
     const rec = recommendMTI({
       ...baseInputs,
       audience: 'post-crqc-greenfield',
@@ -187,7 +187,7 @@ describe('recommendMTI — standards posture applies to every recommendation', (
     )
     expect(isOutsidePosture(fipsOnly, 'HQC-128 (code-based, NIST alternate)')).toBe(true)
     expect(isOutsidePosture(fipsOnly, 'ML-DSA-65 (FIPS 204, NIST Cat 3)')).toBe(false)
-    expect(isOutsidePosture(fipsOnly, 'SLH-DSA-SHA2-128s (defence-in-depth)')).toBe(false)
+    expect(isOutsidePosture(fipsOnly, 'SLH-DSA-SHA2-128s (defense-in-depth)')).toBe(false)
     expect(isOutsidePosture(fipsOnly, 'ML-KEM-768 (FIPS 203, NIST Cat 3)')).toBe(false)
     expect(
       isOutsidePosture(

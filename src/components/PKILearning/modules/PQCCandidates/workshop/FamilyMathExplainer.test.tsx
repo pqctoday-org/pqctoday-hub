@@ -37,7 +37,7 @@ describe('FamilyMathExplainer: MPC-in-the-Head assumptions', () => {
 })
 
 describe('FamilyMathExplainer: Falcon and HAWK sampling', () => {
-  it('describes randomised discrete Gaussian sampling, not deterministic rounding', () => {
+  it('describes randomized discrete Gaussian sampling, not deterministic rounding', () => {
     const { container } = render(<FamilyMathExplainer initialFamilyId="lattice" />)
     const text = textOf(container)
     expect(text).toMatch(/discrete Gaussian/i)

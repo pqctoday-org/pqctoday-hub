@@ -5,7 +5,7 @@ import type { SourcedSectionData } from '@/components/PKILearning/common/Sourced
 export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
   id: 'hardware-maintenance',
   title: 'Hardware maintenance policies and lifecycle procedures',
-  lead: 'This section examines hardware maintenance policies and procedures for operators of cryptographic hardware. It looks at maintenance facilities and firmware updates, key and media sanitisation, and validation status and migration planning.',
+  lead: 'This section examines hardware maintenance policies and procedures for operators of cryptographic hardware. It looks at maintenance facilities and firmware updates, key and media sanitization, and validation status and migration planning.',
   nice: [{ id: 'K0780', statement: 'Knowledge of hardware maintenance policies and procedures' }],
   blocks: [
     {
@@ -13,7 +13,7 @@ export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'K0780-03',
-          text: 'NIST SP 800-53 Rev. 5 control MA-7 requires organisations to restrict or prohibit field maintenance on organisation-defined systems or system components to trusted maintenance facilities.',
+          text: 'NIST SP 800-53 Rev. 5 control MA-7 requires organizations to restrict or prohibit field maintenance on organization-defined systems or system components to trusted maintenance facilities.',
           sourceId: 'NIST SP 800-53',
           edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2025-08',
           locator: 'Section 3.9 Maintenance, MA-7 Field Maintenance, PDF p. 197',
@@ -51,7 +51,7 @@ export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0780-04',
-          text: 'FIPS 140-3 Implementation Guidance requires that software or firmware loading occur only as part of an approved service, and not during module initialisation before the module moves to the operational state.',
+          text: 'FIPS 140-3 Implementation Guidance requires that software or firmware loading occur only as part of an approved service, and not during module initialization before the module moves to the operational state.',
           sourceId: 'NIST-FIPS140-3-IG-PQC',
           edition:
             'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program, 2026-12',
@@ -60,8 +60,8 @@ export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
       ],
     },
     {
-      heading: 'Key and media sanitisation',
-      bridge: 'The next part turns to key and media sanitisation.',
+      heading: 'Key and media sanitization',
+      bridge: 'The next part turns to key and media sanitization.',
       sentences: [
         {
           id: 'K0780-05',
@@ -72,7 +72,7 @@ export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0780-06',
-          text: 'According to NIST SP 800-88 Rev. 2, when information storage media is repurposed or reaches end of life, the organisation executes its sanitisation decision, and disposal without sanitisation should be considered only if disclosure would cause no mission impact or harm to individuals.',
+          text: 'According to NIST SP 800-88 Rev. 2, when information storage media is repurposed or reaches end of life, the organization executes its sanitization decision, and disposal without sanitization should be considered only if disclosure would cause no mission impact or harm to individuals.',
           sourceId: 'NIST SP 800-88',
           edition: 'Guidelines for Media Sanitization (Rev. 2), 2025-09',
           locator: 'Section 4.3.1 Information Decisions in the System Life Cycle, PDF p. 30',

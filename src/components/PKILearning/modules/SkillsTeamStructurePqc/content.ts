@@ -24,7 +24,7 @@ export const content: ModuleContent = {
   lastEdited: '2026-12-11',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
-  // reads only four. A staffing module: what the programme must deliver and by when drives it, so the
+  // reads only four. A staffing module: what the program must deliver and by when drives it, so the
   // transition report and the CNSA timeline lead. CycloneDX is the artifact the
   // prose says the team maintains, and was never cited.
   standards: [
@@ -111,6 +111,6 @@ export const content: ModuleContent = {
     cryptoChampions:
       'The Crypto Champion Program designates one champion per platform or application team (web, mobile, data, infrastructure, OT, identity). Champions attend PQC foundations training, join quarterly crypto-agility briefings, serve as liaison between the PQC program and their platform team, sign off on crypto readiness in design reviews for new systems, and shepherd PQC library upgrades within their domain. The model scales the program reach without requiring every developer to become a cryptography specialist; champions become a standing network after migration, analogous to security champion programs.',
     relatedStandards:
-      "NIST IR 8547 (Transition to Post-Quantum Cryptography Standards, final, October 2026). NIST SP 800-181r1 (Workforce Framework for Cybersecurity — NICE Framework v2.2.0 work-role mappings). FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), FIPS 206 (FN-DSA, in development — this hub cites the Falcon v1.2 specification it standardises pending NIST's final publication). NSA CNSA 2.0 & FAQ v2.2 (October 2026; algorithm suite and timelines for National Security Systems). EO 14412 & OMB M-26-15 (June 2026; federal civilian HVA and contractor migration timelines). CycloneDX (CBOM format the team operates and maintains).",
+      "NIST IR 8547 (Transition to Post-Quantum Cryptography Standards, final, October 2026). NIST SP 800-181r1 (Workforce Framework for Cybersecurity — NICE Framework v2.2.0 work-role mappings). FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), FIPS 206 (FN-DSA, in development — this hub cites the Falcon v1.2 specification it standardizes pending NIST's final publication). NSA CNSA 2.0 & FAQ v2.2 (October 2026; algorithm suite and timelines for National Security Systems). EO 14412 & OMB M-26-15 (June 2026; federal civilian HVA and contractor migration timelines). CycloneDX (CBOM format the team operates and maintains).",
   },
 }

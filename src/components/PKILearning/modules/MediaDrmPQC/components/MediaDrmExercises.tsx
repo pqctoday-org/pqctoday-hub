@@ -58,7 +58,7 @@ export const MediaDrmExercises: React.FC<ExercisesProps> = ({
       id: 'same-sentence-different-claim',
       title: '3. Two sentences that sound alike: what can each edition support?',
       description:
-        'Open Spec vs Quantum and read the four editions. For each, write down whether its text mentions quantum computing. Then try to write a sentence about what the organisation behind that edition plans to do about quantum computers, and say what in the edition would support it.',
+        'Open Spec vs Quantum and read the four editions. For each, write down whether its text mentions quantum computing. Then try to write a sentence about what the organization behind that edition plans to do about quantum computers, and say what in the edition would support it.',
       badge: 'Reading',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:

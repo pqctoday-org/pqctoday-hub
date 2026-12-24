@@ -81,7 +81,7 @@ describe('EAR encryption screening', () => {
   })
 })
 
-describe('sample products are labelled hypothetical', () => {
+describe('sample products are labeled hypothetical', () => {
   it('prefixes every classification with Hypothetical, so none reads as a universal ruling', () => {
     for (const p of EXPORT_PRODUCTS) {
       expect(p.classification).toMatch(/^Hypothetical:/)

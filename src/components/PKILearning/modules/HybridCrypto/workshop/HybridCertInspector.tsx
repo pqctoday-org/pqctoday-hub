@@ -122,7 +122,7 @@ const TreeNode: React.FC<{
 }
 
 // ---------------------------------------------------------------------------
-// IETF cert type badge colour
+// IETF cert type badge color
 // ---------------------------------------------------------------------------
 function certTypeBadge(certType: IETFCertVector['certType']) {
   switch (certType) {

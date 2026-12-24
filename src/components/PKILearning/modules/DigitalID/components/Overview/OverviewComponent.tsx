@@ -194,11 +194,11 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
           Regulation (EU) 2024/1183 sets privacy goals for the EUDI Wallet. Selective disclosure is
-          meant to be a basic design feature that reinforces data minimisation. A relying party
+          meant to be a basic design feature that reinforces data minimization. A relying party
           registers the data it intends to request and may not request other data (Article 5b). The
           wallet&apos;s technical framework must not let attestation providers or other parties
           track, link or correlate a user&apos;s transactions without the user&apos;s explicit
-          authorisation, and must enable privacy-preserving techniques that ensure unlinkability
+          authorization, and must enable privacy-preserving techniques that ensure unlinkability
           where the attestation does not require identifying the user (Article 5a(16)). A credential
           format supplies only part of this: whether a request meets GDPR Art. 5(1)(c) (data
           adequate, relevant and limited to what is necessary for the purpose) also depends on what
@@ -217,7 +217,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             <div className="type-block-title text-success mb-1">Unlinkability</div>
             <p className="text-xs text-muted-foreground">
               A goal with limits, not an automatic property. Presenting one credential to several
-              verifiers lets colluding verifiers recognise it. Batch issuance (a separate
+              verifiers lets colluding verifiers recognize it. Batch issuance (a separate
               credential, with new key-binding keys and salts, for each verifier or session) can
               address verifier/verifier and presentation linkability; issuer/verifier collusion
               cannot be prevented in salted-hash formats such as SD-JWT and mDL/mDoc (RFC 9901,
@@ -254,7 +254,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           P-256 key) in most of their examples. The eIDAS 2.0 regulation text and the ARF text we
           checked do not mention quantum computing. The SD-JWT standard (RFC 9901) leaves the choice
           of signature algorithm to the application, including post-quantum algorithms &ldquo;when
-          they are ready&rdquo;. NIST has standardised{' '}
+          they are ready&rdquo;. NIST has standardized{' '}
           <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> and{' '}
           <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> as post-quantum signatures. ETSI TS
           119 312 V2.1.1 says that where protection against quantum attacks is required, ECDSA shall
@@ -282,7 +282,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           </ul>
           <p className="text-xs text-muted-foreground mt-2">
             The roadmap does not mention the EUDI Wallet by name; placing wallet components in a
-            risk class is this module&apos;s planning judgement. Where the dates cannot be met, the
+            risk class is this module&apos;s planning judgment. Where the dates cannot be met, the
             roadmap says the individual risk has to be evaluated.
           </p>
         </div>

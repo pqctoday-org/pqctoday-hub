@@ -227,7 +227,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </div>
                 <div>Format: no ML-DSA image-signing profile is documented for either tool</div>
                 <div className="text-status-success font-medium">
-                  Quantum-safe — NIST standardised 2024
+                  Quantum-safe — NIST standardized 2024
                 </div>
               </div>
             </div>

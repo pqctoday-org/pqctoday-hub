@@ -5,7 +5,7 @@ import type { SourcedSectionData } from '@/components/PKILearning/common/Sourced
 export const COMSEC_POLICY_SECTION: SourcedSectionData = {
   id: 'comsec-policy',
   title: '6. Communications Security Policies and Procedures',
-  lead: 'This section introduces communications security (COMSEC) policies and procedures for government and defence security staff. Understanding this topic matters for daily key management and product acquisition during the transition to post-quantum cryptography.',
+  lead: 'This section introduces communications security (COMSEC) policies and procedures for government and defense security staff. Understanding this topic matters for daily key management and product acquisition during the transition to post-quantum cryptography.',
   nice: [
     {
       id: 'K0671',
@@ -54,7 +54,7 @@ export const COMSEC_POLICY_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0671-06',
-          text: 'NIST SP 800-57 Part 2 Rev. 1 recommends that a Key Management Specification describe device or application support for accounting for keying material and appropriate authorisation mechanisms to control its use.',
+          text: 'NIST SP 800-57 Part 2 Rev. 1 recommends that a Key Management Specification describe device or application support for accounting for keying material and appropriate authorization mechanisms to control its use.',
           sourceId: 'NIST-SP-800-57-Pt2-R1',
           edition:
             'Recommendation for Key Management, Part 2: Best Practices for Key Management Organizations, 2019-05',

@@ -134,7 +134,7 @@ export const rolePracticeResources: readonly {
     capability:
       'Configure sample TLS groups, cipher suites and identities and inspect the handshake interaction.',
     limits:
-      'Use your own endpoints and workload to measure latency budgets, fallback behaviour and compatibility; this is not a P99 feasibility calculator.',
+      'Use your own endpoints and workload to measure latency budgets, fallback behavior and compatibility; this is not a P99 feasibility calculator.',
   },
   {
     label: 'Compare sample hybrid certificate formats',

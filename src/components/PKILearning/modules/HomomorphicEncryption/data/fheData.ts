@@ -224,7 +224,7 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
     license: 'BSD-3-Clause-Clear',
     schemes: 'TFHE / CGGI (integers, booleans)',
     wasm: 'Official npm package “tfhe” — client-side keygen, encrypt, decrypt',
-    caveat: 'Zama states commercial use requires a separate patent licence',
+    caveat: 'Zama states commercial use requires a separate patent license',
     currentVersion: '1.8.2',
     testedVersion: '1.8.1',
     checkedOn: '2026-12-18',
@@ -246,7 +246,7 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
 
 export const FHE_COMMERCIAL_NAMES = [
   'Duality Platform (built on OpenFHE)',
-  'Zama commercial licences and hardware',
+  'Zama commercial licenses and hardware',
   'DataKrypto FHE Module',
   'FHE hardware accelerators (Niobium, Optalysys, Intel)',
 ]

@@ -21,7 +21,7 @@ This lesson explains how new post-quantum cryptography algorithms are tested and
 
 ### Why PQC Candidates & Lifecycle matters now
 
-Picking the wrong algorithm can force an organisation to migrate twice. Even late in evaluation, public cryptanalysis can weaken or eliminate candidates, as seen with the 2025 wedge attack on multivariate schemes, the withdrawal of HAWK in July 2026, and the October 2026 BSI advisory against new use of Classic McEliece. At the same time, different countries and regulators follow different tracks, from FIPS and ISO/IEC to national selections in Korea and China. Knowing how these processes work helps teams avoid dead-end choices and plan for the standards their own jurisdiction will require.
+Picking the wrong algorithm can force an organization to migrate twice. Even late in evaluation, public cryptanalysis can weaken or eliminate candidates, as seen with the 2025 wedge attack on multivariate schemes, the withdrawal of HAWK in July 2026, and the October 2026 BSI advisory against new use of Classic McEliece. At the same time, different countries and regulators follow different tracks, from FIPS and ISO/IEC to national selections in Korea and China. Knowing how these processes work helps teams avoid dead-end choices and plan for the standards their own jurisdiction will require.
 
 ### What to remember from PQC Candidates & Lifecycle
 
@@ -29,4 +29,4 @@ Post-quantum standardization is an ongoing process, not a one-time event. Public
 
 ### How PQC Candidates & Lifecycle is changing in practice
 
-NIST has finalised FIPS 203, FIPS 204, and FIPS 205, while FN-DSA (FIPS 206) remains in development and HQC was selected as an alternate KEM in March 2025. For additional signatures, eight candidates remain in Round 3 after HAWK withdrew on 29 July 2026, with no standardization year set and the 7th NIST PQC Standardization Conference planned for 2027. Elsewhere, Korea's KpqC selected four winners in January 2025, ISO/IEC is integrating NIST algorithms, and Germany's BSI advised against new use of Classic McEliece in October 2026 pending its early 2027 guideline revision.
+NIST has finalized FIPS 203, FIPS 204, and FIPS 205, while FN-DSA (FIPS 206) remains in development and HQC was selected as an alternate KEM in March 2025. For additional signatures, eight candidates remain in Round 3 after HAWK withdrew on 29 July 2026, with no standardization year set and the 7th NIST PQC Standardization Conference planned for 2027. Elsewhere, Korea's KpqC selected four winners in January 2025, ISO/IEC is integrating NIST algorithms, and Germany's BSI advised against new use of Classic McEliece in October 2026 pending its early 2027 guideline revision.

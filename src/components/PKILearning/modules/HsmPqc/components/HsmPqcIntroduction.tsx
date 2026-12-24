@@ -1604,8 +1604,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               <strong>Power failure recovery:</strong> the standard fixes the order of operations,
               not the recovery procedure. How a particular product behaves when it finds incomplete
               state after a power loss, for example whether it refuses to sign with that key until
-              an operator checks it, is product behaviour: read its Security Policy and
-              administrator guide. NIST SP 800-208 section 8.1 says:
+              an operator checks it, is product behavior: read its Security Policy and administrator
+              guide. NIST SP 800-208 section 8.1 says:
             </p>
             <LabQuote source="NIST SP 800-208, section 8.1, p. 28">
               In order to prevent the possible reuse of an OTS key, when the cryptographic module

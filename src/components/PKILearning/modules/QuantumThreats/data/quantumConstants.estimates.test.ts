@@ -25,7 +25,7 @@ describe('CRQC_ESTIMATES (the Threats sources list)', () => {
     }
   })
 
-  it('a government migration entry is never labelled as a forecast of arrival', () => {
+  it('a government migration entry is never labeled as a forecast of arrival', () => {
     for (const e of getCrqcMigrationDeadlines())
       expect(e.confidence + ' ' + e.notes, e.source).not.toMatch(/predicts? (a )?CRQC arrival/i)
   })
@@ -93,7 +93,7 @@ describe('formatEstimateYears', () => {
     expect(gri.notes).not.toMatch(/Majority consider CRQC by 2035/)
   })
 
-  it("the calculators' years are labelled as a planning range set by this site", () => {
+  it("the calculators' years are labeled as a planning range set by this site", () => {
     const f = getCrqcForecast()
     expect(f.rangeLabel).toBe(`planning range ${f.low}\u2013${f.high}, set by this site`)
     expect(f.low).toBeLessThan(f.planningYear)

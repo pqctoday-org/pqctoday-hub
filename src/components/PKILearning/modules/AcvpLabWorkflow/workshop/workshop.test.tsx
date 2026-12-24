@@ -27,7 +27,7 @@ vi.mock('@/components/Playground/acvpio/AcvpFormatPrototypePanel', async () => {
 })
 
 describe('public fixture loaders', () => {
-  it('load the exact pinned bytes (the prototype recognises them as NIST samples)', async () => {
+  it('load the exact pinned bytes (the prototype recognizes them as NIST samples)', async () => {
     for (const f of Object.values(PUBLIC_FIXTURES)) {
       const prepared = await preparePrompt(await f.loadPrompt())
       expect(prepared.ok, f.id).toBe(true)
@@ -88,7 +88,7 @@ describe('VectorSetAnatomy', () => {
     expect(tg1).toHaveTextContent('C_EncapsulateKey')
     expect(tg1).toHaveTextContent('the standard PKCS#11 path cannot answer this test')
     expect(screen.getByTestId('tg-1-step3')).toHaveTextContent(
-      'This is the standard PKCS#11 v3.2 path only. Step 3 answers these tests through the engines’ labelled test-only inputs'
+      'This is the standard PKCS#11 v3.2 path only. Step 3 answers these tests through the engines’ labeled test-only inputs'
     )
     expect(
       within(tg1).getByRole('button', { name: 'Unsupported through standard PKCS#11' })

@@ -474,7 +474,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
         <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <h4 className="type-block-title">What has been measured on real cards</h4>
           <p className="text-xs text-muted-foreground">
-            The Card and Terminal columns above are size-based judgements, not measured limits. The
+            The Card and Terminal columns above are size-based judgments, not measured limits. The
             card-side findings below come from other people&rsquo;s work and are reported with their
             own caveats.
           </p>

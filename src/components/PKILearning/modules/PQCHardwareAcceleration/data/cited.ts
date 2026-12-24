@@ -313,9 +313,9 @@ export const CITED_FACTS = {
   tesseraAccelerator:
     'Tessera’s accelerator is an open hardware design; the sources read show no silicon or product. Its parameter package says the core implements every ML-DSA and ML-KEM parameter set, selected at run time (ML-DSA-44/65/87 and ML-KEM-512/768/1024), while Adams Bridge’s documentation lists ML-DSA-87 and ML-KEM-1024 only. The package uses Adams Bridge’s abr naming, but the repository does not say how the two relate; treating them as separate designs is our inference. The Tessera Chip Requirements say Tessera “MUST have a Caliptra 2.2 subsystem root of trust”. The Adams Bridge figures on this page come from the Caliptra 2.1 documentation. Caliptra RTL v2.2.0, released on 15 December 2026, lists “Update Adams-Bridge submodule to v3.0.0” in its release notes; in October, Microsoft had described it as adding “a smaller, fully masked Adams Bridge post-quantum cryptography accelerator”.',
   openTitan:
-    'OpenTitan (Earl Grey) verifies boot images with ECDSA-P256 plus SLH-DSA-SHA2-128s running on its SHA-256/HMAC block; its separate KMAC block implements SHA-3, SHAKE and cSHAKE with masking.',
+    'OpenTitan (Earl Gray) verifies boot images with ECDSA-P256 plus SLH-DSA-SHA2-128s running on its SHA-256/HMAC block; its separate KMAC block implements SHA-3, SHAKE and cSHAKE with masking.',
   cupqc:
-    'cuPQC supports ML-KEM and ML-DSA (all parameter sets) plus SHA-2/SHA-3/SHAKE hashing. NVIDIA lists compute capabilities from 8.0 to 12.1 on x86_64 or Arm64 hosts (CUDA 13.3 or newer). That includes Ampere data-center and desktop GPUs (A100, RTX 30-series), the Ampere-based Jetson Orin family (8.7), Ada and Hopper. So it is not only a data-centre library: it runs on an embedded Jetson Orin module too. Its product-page figures — 13.5 M ML-KEM-768 key generations/s, 175×/120×/135× over one AMD EPYC 7313P core for keygen/encaps/decaps — were measured on an H100 (Hopper). It ships as closed-source static libraries.',
+    'cuPQC supports ML-KEM and ML-DSA (all parameter sets) plus SHA-2/SHA-3/SHAKE hashing. NVIDIA lists compute capabilities from 8.0 to 12.1 on x86_64 or Arm64 hosts (CUDA 13.3 or newer). That includes Ampere data-center and desktop GPUs (A100, RTX 30-series), the Ampere-based Jetson Orin family (8.7), Ada and Hopper. So it is not only a data-center library: it runs on an embedded Jetson Orin module too. Its product-page figures — 13.5 M ML-KEM-768 key generations/s, 175×/120×/135× over one AMD EPYC 7313P core for keygen/encaps/decaps — were measured on an H100 (Hopper). It ships as closed-source static libraries.',
   imx95Npu:
     'The i.MX 95 integrates an eIQ Neutron N3-1024S NPU rated at 2.0 TOPS for 8-bit neural-network inference.',
   appleCores:
@@ -363,7 +363,7 @@ export const MULTI_ACCEL: MultiAccelRow[] = [
   {
     approach: 'Cloud shells (AWS F2)',
     how: 'AWS supplies a fixed shell (PCIe, memory, DMA); the customer’s logic is combined with it into a loadable Amazon FPGA Image.',
-    onK26: 'No — data-centre cards',
+    onK26: 'No — data-center cards',
     source: 'awsFpga',
   },
   {
@@ -375,7 +375,7 @@ export const MULTI_ACCEL: MultiAccelRow[] = [
   {
     approach: 'FPGA operating-system shell: Coyote (ETH Zurich)',
     how: 'An OS-like shell that gives several applications their own virtual FPGA, with shared memory and network services.',
-    onK26: 'Published targets are Alveo data-centre cards',
+    onK26: 'Published targets are Alveo data-center cards',
     source: 'coyote',
   },
   {
@@ -668,7 +668,7 @@ export const MASKING_COSTS: MaskingCost[] = [
   {
     impl: 'Caliptra Adams Bridge, ML-KEM-1024 / ML-DSA-87 (security presentation, version not stated)',
     protection: 'Masking + shuffling',
-    cost: '6× area; 37% more latency for ML-DSA signing; 10% more for ML-KEM. The same presentation later describes a masking optimisation “with 2.1 Version”, so the figures can differ between versions',
+    cost: '6× area; 37% more latency for ML-DSA signing; 10% more for ML-KEM. The same presentation later describes a masking optimization “with 2.1 Version”, so the figures can differ between versions',
     platform: 'ASIC design; presentation figures, not silicon measurements',
     url: 'https://chipsalliance.github.io/caliptra-web/docs/adamsbridge-sca-presentation.pdf',
   },
@@ -696,14 +696,14 @@ export const MASKING_COSTS: MaskingCost[] = [
   {
     impl: 'Kyber768 (Bos et al.)',
     protection: 'First, second, third order',
-    cost: 'First order 3.5× the cycles of the optimised unprotected code (3.1M vs 0.88M); second order 44.3M cycles; third order 115.5M',
+    cost: 'First order 3.5× the cycles of the optimized unprotected code (3.1M vs 0.88M); second order 44.3M cycles; third order 115.5M',
     platform: 'Arm Cortex-M4F',
     url: 'https://eprint.iacr.org/2021/483',
   },
   {
     impl: 'Dilithium3 signing (Azouaoui et al.)',
     protection: '2 shares (first order)',
-    cost: '4.3× slower (randomised signing), 7.32× slower (deterministic)',
+    cost: '4.3× slower (randomized signing), 7.32× slower (deterministic)',
     platform: 'Arm Cortex-M4',
     url: 'https://eprint.iacr.org/2022/1406',
   },

@@ -86,7 +86,7 @@ export const EXPORT_DESTINATIONS: ExportDestination[] = [
     id: 'uk',
     country: 'United Kingdom',
     alliance: 'AUKUS / Five Eyes / NATO',
-    sovereignMandates: ['NCSC PQC guidance', 'UK Defence Standard 05-138'],
+    sovereignMandates: ['NCSC PQC guidance', 'UK Defense Standard 05-138'],
     licenseEase: 'streamlined',
     notes:
       'AUKUS: the same 22 CFR 126.7 conditions as for Australia apply. The UK party must be a UK national-level government agency or an Authorized User identified through the DDTC website, and the item must not be on the Supplement No. 2 excluded technology list.',
@@ -107,7 +107,7 @@ export const EXPORT_DESTINATIONS: ExportDestination[] = [
     sovereignMandates: ['ANSSI crypto certification', 'DGA national crypto preference'],
     licenseEase: 'standard',
     notes:
-      'Strong preference for French-origin crypto (DGA/ANSSI). Thales and Airbus Defence are preferred suppliers. Foreign PQC libraries require ANSSI CSPN certification.',
+      'Strong preference for French-origin crypto (DGA/ANSSI). Thales and Airbus Defense are preferred suppliers. Foreign PQC libraries require ANSSI CSPN certification.',
   },
   {
     id: 'japan',
@@ -116,7 +116,7 @@ export const EXPORT_DESTINATIONS: ExportDestination[] = [
     sovereignMandates: ['CRYPTREC recommendations'],
     licenseEase: 'standard',
     notes:
-      'Close US defence ally. Japan follows CRYPTREC for algorithm selection (historically aligns with NIST). Mitsubishi Heavy Industries and Kawasaki integrate US avionics under license.',
+      'Close US defense ally. Japan follows CRYPTREC for algorithm selection (historically aligns with NIST). Mitsubishi Heavy Industries and Kawasaki integrate US avionics under license.',
   },
   {
     id: 'india',
@@ -134,7 +134,7 @@ export const EXPORT_DESTINATIONS: ExportDestination[] = [
     sovereignMandates: ['NESA (National Electronic Security Authority) approval'],
     licenseEase: 'restricted',
     notes:
-      'Significant F-35 exclusion. Other US defence exports proceed under standard ITAR licensing. NESA evaluates all imported crypto independently.',
+      'Significant F-35 exclusion. Other US defense exports proceed under standard ITAR licensing. NESA evaluates all imported crypto independently.',
   },
   {
     id: 'embargo-generic',

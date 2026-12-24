@@ -60,7 +60,7 @@ export const BIASED_VALUE = 0x5a
  * noise (the browser CSPRNG in the UI, a fixed generator in tests).
  *   healthy — the stand-in bytes as they are;
  *   stuck   — every sample 0x00 (a stuck-at failure);
- *   biased  — every 4th sample is 0x5A and no two neighbours are equal, so the
+ *   biased  — every 4th sample is 0x5A and no two neighbors are equal, so the
  *             Repetition Count Test sees nothing and only the Adaptive
  *             Proportion Test can catch it.
  */

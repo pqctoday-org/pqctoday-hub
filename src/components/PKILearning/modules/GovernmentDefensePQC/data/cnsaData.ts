@@ -125,7 +125,7 @@ export const CNSA_HYBRID_OBJECTIONS = [
  * CRYSTALS-Dilithium, because FIPS 203/204 did not exist yet. The October
  * 2026 FAQ (Ver 2.2) names ML-KEM-1024 and ML-DSA-87. Related but not
  * interchangeable algorithms, two vocabularies — and a search for "Kyber" in your own
- * estate will not find documents written after standardisation.
+ * estate will not find documents written after standardization.
  */
 export const CNSA_NAMING_DRIFT = {
   advisory2022: ['CRYSTALS-Kyber', 'CRYSTALS-Dilithium'],

@@ -2,7 +2,7 @@
 /**
  * The "Where do I start?" routing rules, shared by the desktop disclosure
  * (WhereToStartTree) and the phone's Guided tab (MobileGuidedRoutingView), so the
- * two cannot drift: six statements about where a migration programme stands today,
+ * two cannot drift: six statements about where a migration program stands today,
  * each pointing at one first module or page, plus the framework crosswalk read off
  * the canonical phase model. Pure data and lookups: no JSX, no routing.
  *

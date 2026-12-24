@@ -295,7 +295,7 @@ export function buildGovernanceDefault(data: Data, persona: PersonaId): string {
         '- Informed: Board (quarterly), Audit Committee (milestones).',
         '',
         'Migration Charter - proposed elements to review:',
-        '1. Signatories: name the roles authorised under the organization’s delegations; approval powers are not established by this template.',
+        '1. Signatories: name the roles authorized under the organization’s delegations; approval powers are not established by this template.',
         '2. Scope: named systems, subsidiaries, and geographies covered - plus explicit exclusions for this phase (systems retiring before [date], etc.).',
         '3. Authority: document the program owner’s agreed decision rights and escalation route, including who may approve exceptions or delay a launch.',
         '4. Budget: state the total program envelope, committed versus incremental funds, review gates and the authority that releases each tranche.',

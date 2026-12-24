@@ -3,7 +3,7 @@
 // Combining Sources workshop — Entropy remediation plan P0.3 and P0.5
 // (2026-09-24). Health tests now run on the RAW source samples, before
 // conditioning (SP 800-90B §4.3 item 6); diagnostics on the final output are
-// labelled "demonstration only — not entropy validation"; HKDF is not presented
+// labeled "demonstration only — not entropy validation"; HKDF is not presented
 // as a DRBG or an SP 800-90C construction; and the old "remains secure"
 // conclusion is replaced by an assessment driven by stated assumptions that
 // can end in "not enough evidence" or "construction is unsafe".

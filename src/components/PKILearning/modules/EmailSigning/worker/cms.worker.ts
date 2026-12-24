@@ -231,7 +231,7 @@ type WorkerInbound =
       path: string
       requestId?: string
     }
-  /** Sign `data` with the softhsmv3-resident private key labelled `keyId`
+  /** Sign `data` with the softhsmv3-resident private key labeled `keyId`
    *  via the named PKCS#11 primitive. For composite CMS the main thread
    *  sends one of these per half (ML-DSA + classical). */
   | {
@@ -1782,7 +1782,7 @@ function slhDsaParamSet(alg: CmsAlg): number {
  * references in subsequent CLI commands (req, cms) find it via C_FindObjects.
  *
  * Precondition: initSoftHsmTokenIfNeeded() has already run on M, so
- * softhsmv3 is initialised and the token is present.
+ * softhsmv3 is initialized and the token is present.
  *
  * Returns null on success, or a diagnostic string describing the exact
  * failure (call name + CK return code) so callers can surface it in the UI.

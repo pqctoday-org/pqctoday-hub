@@ -25,7 +25,7 @@ Covers PQC migration for secrets management platforms (OpenBao, HashiCorp Vault,
 - FIPS 204 (ML-DSA, Module-Lattice-Based Digital Signature Standard)
 - FIPS 203 (ML-KEM, Module-Lattice-Based Key-Encapsulation Mechanism)
 - OpenBao 2.7.2 Transit documentation for the executable signing/rotation examples
-- HashiCorp Vault Transit Secrets Engine documentation for the separately labelled Vault concepts
+- HashiCorp Vault Transit Secrets Engine documentation for the separately labeled Vault concepts: Vault Enterprise 2.x documents ML-DSA, SLH-DSA and hybrid signing; releases 1.19 to 1.21 marked them experimental
 - HashiCorp Vault Database Secrets Engine documentation
 - CIS Kubernetes Benchmark v1.9 (etcd encryption-at-rest, recommended in items 1.2.27 and 1.2.28)
 - RFC 9700 (OAuth 2.0 Security Best Current Practice)

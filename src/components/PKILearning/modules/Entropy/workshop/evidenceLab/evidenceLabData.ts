@@ -215,7 +215,7 @@ export function syntheticCollectionSummary(caseId: string): string {
     case 'syn-healthy':
       return 'The browser generates random-looking bytes from a fixed seed. For the restart dataset, it derives a different seed for each row. Both datasets are repeatable simulations, not measurements of fresh physical noise.'
     case 'syn-restart-correlated':
-      return 'The long-run sample is fixed-seed, random-looking output. The separate restart dataset mostly copies the same sequence into every row, selecting about 2% of positions for replacement with generated values. This models repeated startup behaviour hidden by a healthy-looking long run.'
+      return 'The long-run sample is fixed-seed, random-looking output. The separate restart dataset mostly copies the same sequence into every row, selecting about 2% of positions for replacement with generated values. This models repeated startup behavior hidden by a healthy-looking long run.'
     case 'syn-conditioned-stuck':
       return 'The browser hashes blocks of zeros together with a counter using SHA-256. The changing counter makes the output vary even though the input source is stuck. Everything is repeatable; no fresh noise is collected.'
     default:

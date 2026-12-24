@@ -185,7 +185,7 @@ export const RiskRegisterBuilder: React.FC<RiskRegisterBuilderProps> = ({
   const openCommandCenter = useOpenCommandCenter()
   const { addExecutiveDocument } = useModuleStore()
 
-  // Initialize with the illustrative demo entries if empty (labelled as examples
+  // Initialize with the illustrative demo entries if empty (labeled as examples
   // by the standalone adapter's banner so they aren't mistaken for real data).
   React.useEffect(() => {
     if (riskEntries.length === 0) {

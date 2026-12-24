@@ -162,7 +162,7 @@ export class GenerationCancelledError extends Error {
 }
 
 /**
- * Tracks the current stage of a run: reports it, honours cancellation, and
+ * Tracks the current stage of a run: reports it, honors cancellation, and
  * yields to the event loop so the UI repaints between expensive HSM calls.
  * Errors are prefixed with the stage they happened in.
  */

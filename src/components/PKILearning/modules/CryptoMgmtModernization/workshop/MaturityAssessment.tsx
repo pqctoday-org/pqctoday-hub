@@ -130,7 +130,7 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
       return {
         label: 'Tier 2 — Risk-Informed',
         description:
-          'Management-approved crypto policy exists but not organisation-wide; cryptographic architecture being developed; risk assessments drive prioritisation.',
+          'Management-approved crypto policy exists but not organization-wide; cryptographic architecture being developed; risk assessments drive prioritization.',
       }
     if (average < 4)
       return {

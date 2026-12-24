@@ -983,7 +983,7 @@ Note: ECDH inside HSM; this walkthrough computes the KDF in the browser with Sub
             //
             // WHERE EACH PIECE COMES FROM (checked against the documents
             // themselves, 2026-08-14 — the previous note here said this KDF was
-            // "modelled on the direction of 3GPP TR 33.938", and that document
+            // "modeled on the direction of 3GPP TR 33.938", and that document
             // does not contain the word "quantum" even once):
             //
             //   - The NAME "Profile C" and its 0x3 identifier are Khan,

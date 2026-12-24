@@ -284,7 +284,7 @@ function SelfAssessmentStep() {
             ? 'Mature posture. Sustain the capability: keep cryptographic posture monitoring in the permanent detection library and run the named tabletops at least annually.'
             : pct >= 40
               ? 'Developing posture. The biggest leverage is usually the posture registry and PQC NamedGroup parsing — without those, downgrade and drift detection cannot function.'
-              : 'Early-stage posture. Start with Roadmap Phase 1: operationalise the posture registry for SOC access, stand up tactical CTI, and draft the PQC Algorithm Vulnerability Disclosure playbook.'}
+              : 'Early-stage posture. Start with Roadmap Phase 1: operationalize the posture registry for SOC access, stand up tactical CTI, and draft the PQC Algorithm Vulnerability Disclosure playbook.'}
         </p>
       </div>
     </div>

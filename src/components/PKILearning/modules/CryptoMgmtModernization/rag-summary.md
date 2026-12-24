@@ -12,7 +12,7 @@ schedule or never?"
 
 ## Why now — drivers that do not wait for a quantum computer
 
-Each binds only the organisations in its scope.
+Each binds only the organizations in its scope.
 
 1. **47-day TLS certificate cadence** by March 2029.
    Validity reduces from 398d → 200d (from 2026-03-15) → 100d (from 2027-03-15) → 47d (from 2029-03-15), per TLS BR §6.3.2.
@@ -52,7 +52,7 @@ This is this module's own five-pillar model.
 ## No-regret ROI streams
 
 1. Cert-outage avoidance (illustrative assumption of this module: ~$11M/event × 86% annual incidence; not sourced figures).
-2. CLM automation labour: the editable starting benchmark is the commissioned Forrester study’s Year 1 renewal-labour cashflow ($2,639,569), scaled by the learner. Repetition in later years is the Hub’s constant-flow assumption. The study’s 312% ROI and $10.1M NPV describe its modeled composite programme over three years, not pure labour savings or an established upper bound.
+2. CLM automation labour: the editable starting benchmark is the commissioned Forrester study’s Year 1 renewal-labour cashflow ($2,639,569), scaled by the learner. Repetition in later years is the Hub’s constant-flow assumption. The study’s 312% ROI and $10.1M NPV describe its modeled composite program over three years, not pure labour savings or an established upper bound.
 3. FIPS 140-3 drift remediation avoided.
 4. Library CVE response acceleration.
 5. Time-to-market and M&A readiness: a fictional fixed transition-cost saving, spread over the
@@ -72,9 +72,9 @@ Whether either case has a positive return depends on the selected costs and assu
 4. **No-Regret ROI Builder** — ROI, NPV, and payback under quantum-happens / never-happens. Every headline (program cost + 6 benefit streams) expands into an editable sub-model with formula, parameters, source citation, and plain-English explanation. Globals: horizon, discount rate, P(CRQC within horizon). "Pull from Step 3 CBOM" imports the library count; enter the HSM count yourself.
 5. **Posture KPI Dashboard Designer** — KPI taxonomy across five pillars.
 6. **Management Tools Coverage Audit** — rate tooling coverage across seven management tool categories (data scanners, crypto scanners, vulnerability scanners, asset management, log/SIEM and zero-trust enforcement, as in CSWP.39 Fig. 3, plus configuration management, which this module adds) to generate a gap heatmap.
-7. **Risk Analysis & Prioritisation Engine** — score CBOM assets from Step 3 on FIPS status, ESV status, PQC readiness, and EoL to produce a prioritised remediation queue.
+7. **Risk Analysis & Prioritization Engine** — score CBOM assets from Step 3 on FIPS status, ESV status, PQC readiness, and EoL to produce a prioritized remediation queue.
 8. **Implement — Mitigate or Migrate** — five-question planning exercise comparing illustrative migration and compensating crypto-gateway suggestions (referencing CSWP.39 §4.6).
-9. **CLM Vendor Evaluator** — interactive scorecard for practising how to evaluate fictional CLM platform profiles on PQC readiness criteria (HSM orchestration, hybrid certificates, ACME automation); the profiles describe no real product.
+9. **CLM Vendor Evaluator** — interactive scorecard for practicing how to evaluate fictional CLM platform profiles on PQC readiness criteria (HSM orchestration, hybrid certificates, ACME automation); the profiles describe no real product.
 
 ## Key standards
 

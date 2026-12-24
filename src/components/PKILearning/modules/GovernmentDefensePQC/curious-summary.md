@@ -2,7 +2,7 @@
 
 ## Government & Defense PQC: the core shift
 
-Most organisations decide for themselves when to adopt post-quantum cryptography. US government systems do not. A stack of laws, executive orders and policies turns it into a requirement with dates attached — and the dates depend on which kind of system you run. National Security Systems follow one instrument with hard deadlines; federal civilian agencies follow a different set of rules: inventories, reports and migration plans, plus, since June 2026, their own dated deadlines for their most important systems (key exchange moved by the end of 2030, digital signatures by the end of 2031).
+Most organizations decide for themselves when to adopt post-quantum cryptography. US government systems do not. A stack of laws, executive orders and policies turns it into a requirement with dates attached — and the dates depend on which kind of system you run. National Security Systems follow one instrument with hard deadlines; federal civilian agencies follow a different set of rules: inventories, reports and migration plans, plus, since June 2026, their own dated deadlines for their most important systems (key exchange moved by the end of 2030, digital signatures by the end of 2031).
 
 ## Why Government & Defense PQC matters now
 

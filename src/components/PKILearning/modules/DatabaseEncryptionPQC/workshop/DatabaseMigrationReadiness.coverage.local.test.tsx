@@ -5,7 +5,7 @@ import '@testing-library/jest-dom'
 import fs from 'node:fs'
 import path from 'node:path'
 import { DatabaseMigrationReadiness } from './DatabaseMigrationReadiness'
-// A labelled unit fixture exercises the low-complexity branch even though the
+// A labeled unit fixture exercises the low-complexity branch even though the
 // current five displayed catalogue rows are high/medium. This is not a product claim.
 vi.mock('../data/databaseConstants', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../data/databaseConstants')>()

@@ -18,7 +18,7 @@ describe('market-deadline table carries the scope note', () => {
     expect(note).toHaveTextContent(MANDATE_SCOPE_NOTE)
     expect(table.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(note).toHaveTextContent(
-      'applies only to the organisations, systems and functions that instrument covers'
+      'applies only to the organizations, systems and functions that instrument covers'
     )
   })
 })

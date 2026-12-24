@@ -379,7 +379,7 @@ const BitcoinP2QRH: React.FC = () => (
           Post-quantum signatures are a separate proposal.
         </strong>{' '}
         The BIP&apos;s authors say they intend to offer one upon further research. The BIP names
-        ML-DSA and SLH-DSA only as examples that should be scrutinised before use, and says its
+        ML-DSA and SLH-DSA only as examples that should be scrutinized before use, and says its
         authors are still researching options. The sizes in the live demo apply to such a future
         signature scheme, not to P2MR itself.
       </p>
@@ -405,7 +405,7 @@ const BitcoinP2QRH: React.FC = () => (
       <h4 className="type-block-title mb-2">A Candidate Signature Scheme: SHRINCS (Draft)</h4>
       <p className="text-sm text-muted-foreground leading-relaxed">
         SHRINCS (&ldquo;Shrunken SPHINCS&rdquo;) is a draft specification of a compact hash-based
-        signature scheme written for use in Bitcoin transaction authorisation. It was given the
+        signature scheme written for use in Bitcoin transaction authorization. It was given the
         number BIP 363 on 15 December 2026. It combines two parts under one 48 B public key: a small{' '}
         <em>stateful</em> signature built from a tree of one-time signatures, and a{' '}
         <em>stateless</em> fallback that is SLH-DSA (FIPS 205) with a non-standard parameter set.
@@ -627,7 +627,7 @@ const EthereumPQC: React.FC = () => (
       </div>
       <p className="text-xs text-muted-foreground mt-3">
         Upgrade timing in the plan: Glamsterdam is pencilled in for mainnet on 26 January 2027 and
-        carries no post-quantum work; the Foundation favours the Hegotá upgrade on mainnet in the
+        carries no post-quantum work; the Foundation favors the Hegotá upgrade on mainnet in the
         first quarter of 2027, with EIP-8483 scheduled for it. Izar (first or second quarter of
         2027, date still open) would bring PQ Orbit. leanSPHINCS aggregation and leanDA come in a
         later upgrade. These are plans and targets, not adopted rules, and the page changes often.
@@ -847,7 +847,7 @@ const SolanaHardProblem: React.FC = () => (
           },
           {
             step: 4,
-            label: 'Migrate NFTs and programme-derived addresses',
+            label: 'Migrate NFTs and program-derived addresses',
             detail:
               'NFTs held in the old account, PDAs derived from it, and any cross-program ownership links must be separately handled.',
           },
@@ -880,8 +880,8 @@ const SolanaHardProblem: React.FC = () => (
         added a Falcon (FN-DSA) signature-verification syscall as an exploratory, verification-only
         addition that would not replace Ed25519. Its author closed the pull request on 2026-06-17
         and said it would be reopened if there is more demand, pointing to an existing Falcon
-        implementation that runs as an on-chain (SBF) programme. A commenter in the thread says
-        Falcon-512 and Hawk-512 verifiers already exist as on-chain programmes and work without
+        implementation that runs as an on-chain (SBF) program. A commenter in the thread says
+        Falcon-512 and Hawk-512 verifiers already exist as on-chain programs and work without
         protocol changes, and that a Keccak-p1600 syscall (no. 563) is planned instead to speed up
         many such signature schemes; the Foundation&apos;s December plan lists the Keccak-p1600
         syscall as SIMD-0579, written in July 2026. (HAWK has since been withdrawn from the NIST
@@ -908,9 +908,9 @@ const SolanaHardProblem: React.FC = () => (
         <li className="flex items-start gap-1.5">
           <ArrowRight size={12} className="text-primary mt-0.5 shrink-0" />
           <span>
-            <strong className="text-foreground">Programme-level PQC verification</strong>: Using
+            <strong className="text-foreground">Program-level PQC verification</strong>: Using
             Solana&apos;s native programs to verify PQC signatures, similar to how Ethereum&apos;s
-            ERC-4337 uses smart contracts — but with Solana&apos;s programme model. A comment in the
+            ERC-4337 uses smart contracts — but with Solana&apos;s program model. A comment in the
             SIMD-0461 thread cites a Falcon implementation in SBF at under 170,000 compute units.
           </span>
         </li>
@@ -967,7 +967,7 @@ const SolanaHardProblem: React.FC = () => (
             </td>
             <td className="p-3">
               Reported in the SIMD-0461 thread: Falcon-512 and Hawk-512 verifiers run as on-chain
-              programmes without protocol changes. HAWK has since been withdrawn by its submission
+              programs without protocol changes. HAWK has since been withdrawn by its submission
               team from NIST&apos;s additional-signatures process.
             </td>
           </tr>

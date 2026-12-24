@@ -53,7 +53,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.2a': {
     id: 'DA-18.2a',
-    text: 'Regulation (EU) 2022/2554 (DORA) applies to MiCA-authorised crypto-asset service providers (Art. 2(1)(f)), requiring an ICT risk-management framework, ICT-related incident classification and reporting (Arts. 17–19), digital operational resilience testing (Arts. 24–27), and ICT third-party risk management (Arts. 28–30).',
+    text: 'Regulation (EU) 2022/2554 (DORA) applies to MiCA-authorized crypto-asset service providers (Art. 2(1)(f)), requiring an ICT risk-management framework, ICT-related incident classification and reporting (Arts. 17–19), digital operational resilience testing (Arts. 24–27), and ICT third-party risk management (Arts. 28–30).',
     sourceId: 'DORA-REG-2022-2554',
     edition: 'Regulation (EU) 2022/2554 (DORA, applicable 17 Jan 2025)',
     locator: 'Art. 2(1)(f), Arts. 17–19, Arts. 24–30',
@@ -142,19 +142,19 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.8a': {
     id: 'DA-18.8a',
-    text: 'Commission Delegated Regulation (EU) 2025/305 specifies the ICT security, custody policy, private-key management, and operational-resilience disclosures that CASP applicants must submit for MiCA authorisation.',
+    text: 'Commission Delegated Regulation (EU) 2025/305 specifies the ICT security, custody policy, private-key management, and operational-resilience disclosures that CASP applicants must submit for MiCA authorization.',
     sourceId: 'EU-MiCA-RTS-2025-305',
     edition:
       'Commission Delegated Regulation (EU) 2025/305 (OJ 31 March 2025; in force 20 April 2025)',
-    locator: 'CASP authorisation ICT & custody policy requirements',
+    locator: 'CASP authorization ICT & custody policy requirements',
     force: 'binding-rts',
   },
   'DA-18.8b': {
     id: 'DA-18.8b',
-    text: 'ESMA’s Final Report on MiCA First-Package Draft Technical Standards (ESMA18-72330276-1634) documents the technical rationale behind CASP governance, custody-policy, and ICT-security authorisation disclosures.',
+    text: 'ESMA’s Final Report on MiCA First-Package Draft Technical Standards (ESMA18-72330276-1634) documents the technical rationale behind CASP governance, custody-policy, and ICT-security authorization disclosures.',
     sourceId: 'ESMA-MiCA-RTS-Final-Report-First-Package',
     edition: 'ESMA Final Report ESMA18-72330276-1634 (March 2024)',
-    locator: 'CASP authorisation & custody-policy RTS feedback',
+    locator: 'CASP authorization & custody-policy RTS feedback',
     force: 'supervisory-guidance',
   },
   'DA-18.8c': {
@@ -467,7 +467,7 @@ export const ANALYSIS_CLAIMS = {
     text: 'Q4 (Attested approver hardware & trusted display): Strong pattern — approver keys live in attested hardware checked by the signing boundary or an independent verifier, with approvals cryptographically bound to decoded transaction content and revocable cleanly (Custody Key Lifecycle Operations). Residual risk — device attestation alone proves neither display correctness nor that the approval matches the decoded content.',
     premiseIds: ['Custody Key Threats & Controls', 'Custody Key Lifecycle Operations'],
     g1Authorities:
-      'Authority check: Can a single operator, IT admin, or vendor enrol a new approver device or substitute attestation root certificates?',
+      'Authority check: Can a single operator, IT admin, or vendor enroll a new approver device or substitute attestation root certificates?',
     asOfDate: '2026-11-21',
   },
   'DA-20.5': {

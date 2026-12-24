@@ -452,7 +452,7 @@ export const PLANNER_COMPONENTS: PlannerComponent[] = [
     correctPlane: 'platform',
     correctPhase: 'P3',
     isHndl: false,
-    why: 'Phase 3: no NIST-standardised PQ threshold scheme exists yet; keep classical threshold + Phase 1 PQ wrapper + interim separation.',
+    why: 'Phase 3: no NIST-standardized PQ threshold scheme exists yet; keep classical threshold + Phase 1 PQ wrapper + interim separation.',
   },
   {
     id: 'fido2-hw-approvers',

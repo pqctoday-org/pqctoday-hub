@@ -852,7 +852,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
       'Deployment choice: each party keeps its secret share in its own HSM and runs its key-generation and partial-decryption calls there.',
     staysSecret: 'Each share sᵢ. The joint secret s = s₁ + s₂ + s₃ is never assembled.',
     watchOut:
-      'All N parties are needed for every decryption. Key-generation rounds and partials travel between organisations, so those channels need post-quantum TLS.',
+      'All N parties are needed for every decryption. Key-generation rounds and partials travel between organizations, so those channels need post-quantum TLS.',
   },
   {
     id: 'lattigo-threshold',
@@ -1282,7 +1282,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
         to: 'client',
         label: 'Kreyvium key k + IV',
         title: 'The data owner sets up a Kreyvium stream',
-        detail: 'A random 128-bit key and 128-bit IV initialise the stream cipher in the clear.',
+        detail: 'A random 128-bit key and 128-bit IV initialize the stream cipher in the clear.',
         api: 'KreyviumStream::<bool>::new(key, iv)',
         link: 'stream',
       },

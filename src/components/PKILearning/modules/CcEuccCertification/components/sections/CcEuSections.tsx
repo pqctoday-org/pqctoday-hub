@@ -73,7 +73,7 @@ export const AsOf = () => (
   </span>
 )
 
-/** UNVERIFIED items stay labelled (plan r2 §0, build spec §6.1). */
+/** UNVERIFIED items stay labeled (plan r2 §0, build spec §6.1). */
 export const OpenQuestion = ({ children }: { children: ReactNode }) => (
   <div
     className="flex items-start gap-2 rounded-lg border border-status-info/30 bg-status-info/10 p-3 text-sm"
@@ -359,7 +359,7 @@ export const CcModel = () => (
         [
           'Security Target (ST)',
           'The product-specific claims: threats, objectives, requirements, and how the TOE meets them',
-          'Written by the developer; a sanitised version is published',
+          'Written by the developer; a sanitized version is published',
         ],
         [
           'Protection Profile (PP)',
@@ -422,7 +422,7 @@ export const CcModel = () => (
       <Code>FCS_CKM</Code> (key management) and <Code>FCS_COP</Code> (cryptographic operation) —
       iterated once per algorithm or operation. A PP can constrain them. The EN 419221-5 HSM PP, for
       example, requires algorithms “approved for the identified purpose” and tells the ST author to
-      consult the relevant national body. Schemes add their own rules: ANSSI, for example, analysed
+      consult the relevant national body. Schemes add their own rules: ANSSI, for example, analyzed
       TrustWay Proteccio’s mechanisms against its own cryptographic guide.{' '}
       <strong>Under EUCC:</strong> the ECCG Agreed Cryptographic Mechanisms play this role (see the
       EUCC path).
@@ -691,7 +691,7 @@ export const CcLifecycle = () => (
         the certificate and a public certification report.
       </li>
       <li>
-        <strong>Publication:</strong> the sanitised ST, certificate and report appear on the
+        <strong>Publication:</strong> the sanitized ST, certificate and report appear on the
         scheme’s site and the CC portal.
       </li>
       <li>
@@ -716,7 +716,7 @@ export const CcLifecycle = () => (
           'Evaluated configuration, usage restrictions, crypto analysis notes, recognition scope',
         ],
         [
-          'Security Target (sanitised)',
+          'Security Target (sanitized)',
           'Yes',
           'The claims: threats, SFRs including the algorithm iterations, TOE boundary',
         ],
@@ -928,7 +928,7 @@ export const CcContinuity = () => (
             </li>
             <li>
               <strong>18 May 2020:</strong> its maintenance report identified the published EN
-              419221-5:2018 E v1.0 as the maintained profile. The report describes standardisation
+              419221-5:2018 E v1.0 as the maintained profile. The report describes standardization
               edits, editorial fixes and replacing “must” with “shall”. ANSSI judged their impact
               minor.
             </li>
@@ -1491,7 +1491,7 @@ export const PpEn4192215 = () => (
     <P>
       The CEN edition of the standard is sold by CEN members and is not used here. The certified
       draft v0.15 is public on the CC portal, and ANSSI’s maintenance report records that the move
-      to v1.0 changed only standardisation text, editorial details and “shall” for “must”. Short
+      to v1.0 changed only standardization text, editorial details and “shall” for “must”. Short
       excerpts below are from that public v0.15.
     </P>
 

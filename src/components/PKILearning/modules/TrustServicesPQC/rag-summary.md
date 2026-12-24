@@ -33,7 +33,7 @@ The Trust Services module covers the part of the eIDAS world that has to plan in
 
 The workshop has 3 hands-on tools:
 
-1. **Signature Longevity Calculator** — pick a validity horizon and see which degradation stages apply, then practise choosing a renewal year in a sample archive
+1. **Signature Longevity Calculator** — pick a validity horizon and see which degradation stages apply, then practice choosing a renewal year in a sample archive
 2. **Standards Supersession Explorer** — the same ETSI standard before and after it added PQC, with the superseded edition marked, including the TS 102 176-1 withdrawal
 3. **Hybrid Suite Picker** — TS 119 312 V2.2.1 Table 3.3, filtered by use case
 

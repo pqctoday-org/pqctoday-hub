@@ -61,7 +61,7 @@ export const content: ModuleContent = {
 
   narratives: {
     overview:
-      'PCI Certification examines payment cryptography device approvals and operational assessments across four PCI Security Standards Council programmes: PCI PTS HSM device approval alongside the payment operating stack (PCI PIN Security, Point-to-Point Encryption P2PE, and Key Management Operations KMO v1.0), plus their relationship to PCI DSS v4.0.1 and separate NIST FIPS 140-3 module validations.',
+      'PCI Certification examines payment cryptography device approvals and operational assessments across four PCI Security Standards Council programs: PCI PTS HSM device approval alongside the payment operating stack (PCI PIN Security, Point-to-Point Encryption P2PE, and Key Management Operations KMO v1.0), plus their relationship to PCI DSS v4.0.1 and separate NIST FIPS 140-3 module validations.',
     keyConcepts:
       'Device approval is distinct from entity operational assessment: PCI PTS HSM evaluates and lists hardware security module devices (marking approvals restricted or unrestricted, and recording PQC capability notations whose implementation details live in the device Security Policy), whereas PIN Security, P2PE (v3.2 mandatory for new submissions from 1 January 2026), and KMO v1.0 (published 14 September 2026) govern how organizations operate HSMs and manage payment keys. A FIPS 140-3 Level 3 certificate is separate evidence under CMVP and never automatically grants PCI PTS HSM approval. Grounded strictly in public PCI SSC sources, the module also tracks PTS HSM v5.0 transition clocks, symmetric key-block migration context, and PCI SSC post-quantum readiness guidance.',
     workshopSummary:

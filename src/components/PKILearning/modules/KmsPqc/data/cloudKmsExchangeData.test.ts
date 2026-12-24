@@ -8,7 +8,7 @@
  *  - Four Library references are never cited by this step.
  *  - The headline facts the step teaches are pinned: no post-quantum key import
  *    into AWS KMS, Decapsulate returns the secret to the caller, Google's HPKE
- *    import is documented, AWS and Azure HPKE are labelled as candidate designs.
+ *    import is documented, AWS and Azure HPKE are labeled as candidate designs.
  */
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
@@ -142,13 +142,13 @@ describe('what the step teaches', () => {
     expect(f.verdict).toMatch(/outside any HSM/)
   })
 
-  it('Google: the HPKE import is labelled documented and cites its claim', () => {
+  it('Google: the HPKE import is labeled documented and cites its claim', () => {
     const f = flowById('gcp-hpke')
     expect(f.availability).toBe('documented')
     expect(f.claimIds).toContain('Google-Cloud-KMS-Quantum-Safe-Key-Import')
   })
 
-  it('AWS and Azure: the HPKE flow is labelled a candidate design the provider does not offer', () => {
+  it('AWS and Azure: the HPKE flow is labeled a candidate design the provider does not offer', () => {
     for (const id of ['aws-hpke', 'azure-hpke']) {
       const f = flowById(id)
       expect(f.availability).toBe('candidate')

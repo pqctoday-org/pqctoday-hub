@@ -115,7 +115,7 @@ const Toggle: React.FC<{
 
 type ChipState = 'on' | 'off' | 'gone'
 
-/** A small labelled box for a key or a record; the state is also written in words. */
+/** A small labeled box for a key or a record; the state is also written in words. */
 const Chip: React.FC<{ label: string; state?: ChipState; note?: string }> = ({
   label,
   state = 'on',

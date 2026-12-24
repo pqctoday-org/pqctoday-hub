@@ -227,8 +227,8 @@ export const VectorSetAnatomy: React.FC = () => {
                     {o.unsupported > 0 ? (
                       <p className="text-foreground/80" data-testid={`tg-${g.tgId}-step3`}>
                         This is the standard PKCS#11 v3.2 path only. Step 3 answers these tests
-                        through the engines&rsquo; labelled test-only inputs, values computed
-                        outside the engine or the vendor-defined external-&mu; mechanism.
+                        through the engines&rsquo; labeled test-only inputs, values computed outside
+                        the engine or the vendor-defined external-&mu; mechanism.
                       </p>
                     ) : null}
                     {o.unsupported === 0 ? (

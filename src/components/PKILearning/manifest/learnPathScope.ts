@@ -39,7 +39,7 @@ export function resolveLearnPath(
   return m?.learnPaths?.find((p) => p.id === pathId)
 }
 
-/** Normalises a stored path id: returns it only if it names a real path. */
+/** Normalizes a stored path id: returns it only if it names a real path. */
 export function validLearnPathId(
   m: ScopeManifest | undefined,
   pathId: string | undefined

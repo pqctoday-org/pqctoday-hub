@@ -171,14 +171,14 @@ export const PQC_SOFTWARE_CHANGES: ImpactItem[] = [
   },
   {
     change: 'Deterministic, hedged and randomized execution paths',
-    why: 'Each variant is a distinct behaviour to document, test and self-test.',
+    why: 'Each variant is a distinct behavior to document, test and self-test.',
   },
   {
     change: 'New approved-mode service definitions and APIs',
     why: 'A service is what the Security Policy or Security Target lists; new services change the evaluated interface.',
   },
   {
-    change: 'Updated power-up and conditional self-tests, pairwise-consistency behaviour',
+    change: 'Updated power-up and conditional self-tests, pairwise-consistency behavior',
     why: 'FIPS 140-3 Implementation Guidance 10.3.A (last modified 20 November 2026) covers PQC self-tests, including the stored-seed PCT rule introduced on 19 August 2026.',
   },
   {
@@ -187,7 +187,7 @@ export const PQC_SOFTWARE_CHANGES: ImpactItem[] = [
   },
   {
     change: 'Hybrid, classical and PQC negotiation and failure paths',
-    why: 'Downgrade and fallback behaviour becomes security-relevant.',
+    why: 'Downgrade and fallback behavior becomes security-relevant.',
   },
   {
     change: 'Constant-time and memory-handling work for new mathematical structures',
@@ -348,9 +348,9 @@ export const THREE_CLOCKS: { clock: string; drives: string }[] = [
 
 export const AGILE_ARCHITECTURE: string[] = [
   'Define a small, stable certified cryptographic boundary, and keep unrelated product code outside it.',
-  'Expose algorithm identifiers, parameter sets, approved-mode policy, dependencies and failure behaviour explicitly — not behind marketing names.',
+  'Expose algorithm identifiers, parameter sets, approved-mode policy, dependencies and failure behavior explicitly — not behind marketing names.',
   'Keep a machine-readable inventory linking source and build identity, algorithm test results, entropy source, operational environment, service, self-test, evidence artifact and certificate claim.',
-  'Separate being able to plug in an algorithm provider from being authorised to use it in the certified configuration.',
+  'Separate being able to plug in an algorithm provider from being authorized to use it in the certified configuration.',
   'Pre-build ACVP clients and test harnesses; archive reproducible vector responses, build provenance and regression results.',
   'Design hardware and software variants as a product series with a common evaluated baseline and controlled differences.',
   'Keep a change-impact map from code, hardware and configuration changes to FIPS evidence, CC evaluation activities, EUCC continuity classes and PCI modules.',
@@ -612,7 +612,7 @@ export const MANDATE_LABEL: Record<MarketDeadlineRow['mandate'], string> = {
  * (who and which systems), function (key establishment, signatures, inventory) or provision.
  */
 export const MANDATE_SCOPE_NOTE =
-  'A binding label describes the instrument behind the date. It applies only to the organisations, systems and functions that instrument covers (for example key establishment or signatures), under the provision that sets the date. Whether it reaches the fictional anchor customers is an assumption of this scenario, not something the timeline row proves; open the Timeline row for the instrument and its scope.'
+  'A binding label describes the instrument behind the date. It applies only to the organizations, systems and functions that instrument covers (for example key establishment or signatures), under the provision that sets the date. Whether it reaches the fictional anchor customers is an assumption of this scenario, not something the timeline row proves; open the Timeline row for the instrument and its scope.'
 
 /**
  * Market / policy deadlines, read at runtime from the Hub timeline facts —
@@ -1097,7 +1097,7 @@ export interface PackageIssue {
   issue: string
 }
 
-/** Mock completeness / consistency validation (no evaluator judgement). */
+/** Mock completeness / consistency validation (no evaluator judgment). */
 export function validatePackages(
   packages: readonly EvidencePackage[],
   fixed: ReadonlySet<string>
@@ -2021,7 +2021,7 @@ export const stepExercises: Record<string, StepExercise> = {
       'Only that the data arrived and was well-formed',
     ],
     answer: 2,
-    why: 'An acknowledgement is an automated result about the payload. Sufficiency needs evaluator judgement, attestation is the lab’s act, and only the authority decides — machine-readable exchange removes round trips, not those roles.',
+    why: 'An acknowledgement is an automated result about the payload. Sufficiency needs evaluator judgment, attestation is the lab’s act, and only the authority decides — machine-readable exchange removes round trips, not those roles.',
   },
 }
 

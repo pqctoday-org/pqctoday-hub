@@ -117,7 +117,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             ))}
           </div>
           <div>
-            <h3 className="type-block-title mb-1">Standardised hybrid key exchanges</h3>
+            <h3 className="type-block-title mb-1">Standardized hybrid key exchanges</h3>
             <p className="text-xs text-muted-foreground">
               Two Informational RFCs specify hybrid post-quantum key exchange for SSH. RFC 9941
               (April 2026) defines{' '}

@@ -75,12 +75,12 @@ export const OT_EXERCISES: OTExerciseScenario[] = [
   },
   {
     id: 'substation-transmission',
-    title: '3. Prioritise a high-impact transmission substation',
+    title: '3. Prioritize a high-impact transmission substation',
     description:
       'The Substation Planner opens with a transmission substation: 80 IEDs, utility fibre, IEC 62351 Parts 3/4/6/8/9, High impact. Which zone is first, and where does the process bus land?',
     badge: 'Substation',
     badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
-    observe: `WAN / control-centre links come first (${sub('wan-iccp').priority}), then the station bus (${sub('station-bus').priority}) and engineering access (${sub('engineering').priority}). The process bus scores only ${sub('process-bus').priority}: GOOSE and SV keep their symmetric MAC, so only the GDOI key channel needs work — even though it is the highest-complexity zone. The trip-message budget shows 3 ms (TT6).`,
+    observe: `WAN / control-center links come first (${sub('wan-iccp').priority}), then the station bus (${sub('station-bus').priority}) and engineering access (${sub('engineering').priority}). The process bus scores only ${sub('process-bus').priority}: GOOSE and SV keep their symmetric MAC, so only the GDOI key channel needs work — even though it is the highest-complexity zone. The trip-message budget shows 3 ms (TT6).`,
     config: { step: 2, substation: EXERCISE_SUBSTATION },
   },
   {
@@ -97,10 +97,10 @@ export const OT_EXERCISES: OTExerciseScenario[] = [
     id: 'roadmap-site-count',
     title: '5. When site count, not technology, sets the finish date',
     description:
-      'Open the Sector Roadmap: it loads with 400 sites (energy, medium programme, US, planning year 2033). Note the finish year, then lower the number of sites to the default 50 and compare.',
+      'Open the Sector Roadmap: it loads with 400 sites (energy, medium program, US, planning year 2033). Note the finish year, then lower the number of sites to the default 50 and compare.',
     badge: 'Roadmap',
     badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
-    observe: `With 50 sites the programme takes ${roadmapDefault.totalMonths} months and ends in ${roadmapDefault.finishYear}, with signing roots done by ${roadmapDefault.signingRootsFinish}. At 400 sites the site rollout alone runs ${roadmapLargeFleet.phases.find((p) => p.id === 'site-rollout')!.durationMonths} months and the programme ends in ${roadmapLargeFleet.finishYear} — ${roadmapLargeFleet.lateCount} phase lands after the 2033 planning year. Signing roots still finish in ${roadmapLargeFleet.signingRootsFinish}, which is why they are scheduled early.`,
+    observe: `With 50 sites the program takes ${roadmapDefault.totalMonths} months and ends in ${roadmapDefault.finishYear}, with signing roots done by ${roadmapDefault.signingRootsFinish}. At 400 sites the site rollout alone runs ${roadmapLargeFleet.phases.find((p) => p.id === 'site-rollout')!.durationMonths} months and the program ends in ${roadmapLargeFleet.finishYear} — ${roadmapLargeFleet.lateCount} phase lands after the 2033 planning year. Signing roots still finish in ${roadmapLargeFleet.signingRootsFinish}, which is why they are scheduled early.`,
     config: { step: 4, roadmap: EXERCISE_ROADMAP },
   },
   {

@@ -283,8 +283,8 @@ export const ScaleEncryptionPlanner: React.FC = () => {
           {' = '}
           {MIGRATION_PHASE_TEMPLATES.reduce((sum, phase) => sum + phase.durationMonths, 0)} months.
           The four durations and effort labels are fixed exercise assumptions. Workload inputs do
-          not estimate these durations, and no phase overlap is modelled. Use the inventory phase to
-          identify dependencies before prioritising the key-wrapping and transport work; use your
+          not estimate these durations, and no phase overlap is modeled. Use the inventory phase to
+          identify dependencies before prioritizing the key-wrapping and transport work; use your
           own tool and provider readiness evidence to set a real schedule.
         </p>
         <div className="space-y-2">

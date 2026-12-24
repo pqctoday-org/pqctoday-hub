@@ -20,7 +20,7 @@ export interface RadarRubricEntry {
   question: string
   /** What a higher score means, so the direction is never guessed. */
   direction: string
-  /** Anchors at 0, 1, 3 and 5. Scores 2 and 4 sit between their neighbours. */
+  /** Anchors at 0, 1, 3 and 5. Scores 2 and 4 sit between their neighbors. */
   anchors: { zero: string; one: string; three: string; five: string }
   /** The rule that turns evidence on this page into a score, or says why none can be given. */
   rule: string
@@ -88,12 +88,12 @@ export const RADAR_RUBRIC: readonly RadarRubricEntry[] = [
       'Higher means more public evidence of preparation. It is not a measure of how safe the network is today.',
     anchors: {
       zero: 'Not used for missing evidence: no public evidence is shown as no public evidence, never as 0.',
-      one: 'Little or no network-specific public evidence: shared EMVCo standards work or an internal readiness programme at most.',
+      one: 'Little or no network-specific public evidence: shared EMVCo standards work or an internal readiness program at most.',
       three:
         'Network-specific published guidance with concrete steps, or publicly described prototype tests, without a committed rollout.',
       five: 'A committed, dated production rollout is public.',
     },
-    rule: 'From the network’s posture label: shared standards work only is 1; an internal readiness programme only is 1; published guidance only is 2 (Visa’s guidance is scoped to stablecoins, with no card-network plan); publicly described prototypes together with published guidance, with no committed rollout, is 4, one step above anchor 3 for having both.',
+    rule: 'From the network’s posture label: shared standards work only is 1; an internal readiness program only is 1; published guidance only is 2 (Visa’s guidance is scoped to stablecoins, with no card-network plan); publicly described prototypes together with published guidance, with no committed rollout, is 4, one step above anchor 3 for having both.',
     evidenceToCheck:
       'The posture, official stance and public evidence shown on each network’s card.',
   },

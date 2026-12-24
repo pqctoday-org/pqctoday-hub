@@ -9,10 +9,10 @@
  *    or the customer interface, so a dedicated API is not the only legal form;
  *  - TLS: ECDSA authenticates, it does not establish keys; key exchange is what harvest-now-
  *    decrypt-later targets;
- *  - EMV offline authentication is shown as a modelled RSA profile, with ECC acknowledged;
+ *  - EMV offline authentication is shown as a modeled RSA profile, with ECC acknowledged;
  *  - the CDA signature is the Signed Dynamic Application Data, not the static one;
  *  - Apple Pay's payment Secure Element and the Secure Enclave are different parts;
- *  - the key injection scenario keeps the BDK in the HSM and is labelled illustrative;
+ *  - the key injection scenario keeps the BDK in the HSM and is labeled illustrative;
  *  - a KEM output is never taught as directly encrypting or wrapping a key;
  *  - the 3-D Secure cryptography is qualified until the specification is checked.
  */
@@ -110,7 +110,7 @@ describe('offline card authentication', () => {
     const cda = TRANSACTION_FLOWS.find((f) => f.id === 'offline-cda')!
     const all = cda.steps.map((s) => `${s.label} ${s.description} ${s.cryptoUsed.join(' ')}`)
     for (const step of cda.steps) {
-      // the CDA signature itself is never labelled static
+      // the CDA signature itself is never labeled static
       expect(`${step.label} ${step.cryptoUsed.join(' ')}`).not.toMatch(/SSAD|Static/i)
       // a mention of the static signature is only allowed as the contrast with SDA
       for (const sentence of sentences(step.description)) {
@@ -143,7 +143,7 @@ describe('mobile wallets', () => {
 describe('key injection scenario', () => {
   const steps = KEY_INJECTION_CEREMONY.steps
 
-  it('is labelled as one illustrative, fictional case', () => {
+  it('is labeled as one illustrative, fictional case', () => {
     expect(`${KEY_INJECTION_CEREMONY.name} ${KEY_INJECTION_CEREMONY.description}`).toMatch(
       /fictional|illustrative/i
     )

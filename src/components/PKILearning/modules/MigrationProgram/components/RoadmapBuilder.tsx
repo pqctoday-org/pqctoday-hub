@@ -712,7 +712,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 // `underline`, not `hover:underline`: this link sits inside a
-                // paragraph, so colour alone is not a sufficient affordance
+                // paragraph, so color alone is not a sufficient affordance
                 // (axe link-in-text-block / WCAG 1.4.1).
                 className="text-primary underline"
               >

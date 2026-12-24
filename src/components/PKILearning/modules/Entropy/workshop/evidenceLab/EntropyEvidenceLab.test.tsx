@@ -90,7 +90,7 @@ it('explains IID checks without treating non-rejection as proof', () => {
 it('explains restart rationale, failure, reduced estimates and incomplete runs', () => {
   render(<RestartTestExplanation />)
   expect(
-    screen.getByText(/repeat predictable behaviour whenever it starts again/)
+    screen.getByText(/repeat predictable behavior whenever it starts again/)
   ).toBeInTheDocument()
   expect(screen.getByText(/below half the initial estimate/)).toBeInTheDocument()
   expect(screen.getByText(/Passing can still reduce/)).toBeInTheDocument()

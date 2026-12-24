@@ -482,7 +482,7 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
     },
     'hybrid-alt-sig.pem': {
       title: 'Alternative Signature (Alt-Sig) — ITU-T X.509 (2019) §7.2.2, §9.8',
-      note: 'A classical ECDSA certificate carrying a PQC key and signature in extensions 2.5.29.72/73/74. Classical verifiers ignore the extensions; PQC-aware verifiers can also check the alternative signature, which covers the TBSCertificate without its signature field and without the AltSignatureValue extension. OpenSSL shows the extensions as unrecognised.',
+      note: 'A classical ECDSA certificate carrying a PQC key and signature in extensions 2.5.29.72/73/74. Classical verifiers ignore the extensions; PQC-aware verifiers can also check the alternative signature, which covers the TBSCertificate without its signature field and without the AltSignatureValue extension. OpenSSL shows the extensions as unrecognized.',
     },
     'hybrid-related-certs-cert-a.pem': {
       title: 'Related Certificates — existing Cert A (RFC 9763)',

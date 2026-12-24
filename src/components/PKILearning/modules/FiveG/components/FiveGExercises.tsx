@@ -58,7 +58,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       id: 'profile-c-hybrid',
       title: '3. Proposed Profile C: Post-Quantum SUCI (Hybrid — Research Proposal)',
       description:
-        'Use the proposed Profile C (not yet a normative 3GPP TS 33.501 Rel-19 profile; 3GPP’s Release 20 study TR 33.703 recommends adding post-quantum profiles, and that work is not finished) in hybrid mode — combining X25519 classical ECDH with ML-KEM-768 lattice-based KEM. The shared secret is derived from both algorithms. This sample’s simplified combiner is not analysed, so it does not show that the secret stays safe if one part breaks.',
+        'Use the proposed Profile C (not yet a normative 3GPP TS 33.501 Rel-19 profile; 3GPP’s Release 20 study TR 33.703 recommends adding post-quantum profiles, and that work is not finished) in hybrid mode — combining X25519 classical ECDH with ML-KEM-768 lattice-based KEM. The shared secret is derived from both algorithms. This sample’s simplified combiner is not analyzed, so it does not show that the secret stays safe if one part breaks.',
       badge: 'Hybrid',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
@@ -69,7 +69,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       id: 'profile-c-pure',
       title: '4. Proposed Profile C: Post-Quantum SUCI (Pure — Research Proposal)',
       description:
-        'Use the proposed Profile C (research proposal, not yet a normative 3GPP profile) in pure PQC mode — ML-KEM-768 only, with no classical component — modelling a pure post-quantum option with AES-256-CTR and HMAC-SHA3-256.',
+        'Use the proposed Profile C (research proposal, not yet a normative 3GPP profile) in pure PQC mode — ML-KEM-768 only, with no classical component — modeling a pure post-quantum option with AES-256-CTR and HMAC-SHA3-256.',
       badge: 'PQC',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
@@ -91,7 +91,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       id: 'sim-provisioning',
       title: '6. SIM Key Provisioning Supply Chain',
       description:
-        'Review a sample factory-to-operator key-provisioning process. The browser generates sample bytes, computes OPc, encrypts a sample record with AES-128-GCM, then authenticates, decrypts and validates it into an in-memory sample record; card personalization is a labelled walkthrough, and no card or subscriber database is written.',
+        'Review a sample factory-to-operator key-provisioning process. The browser generates sample bytes, computes OPc, encrypts a sample record with AES-128-GCM, then authenticates, decrypts and validates it into an in-memory sample record; card personalization is a labeled walkthrough, and no card or subscriber database is written.',
       badge: 'Supply Chain',
       badgeColor: 'bg-muted text-muted-foreground border-border',
       observe:

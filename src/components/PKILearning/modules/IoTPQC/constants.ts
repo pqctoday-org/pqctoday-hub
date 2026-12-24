@@ -13,7 +13,7 @@
  *  - BENCHMARKS (stack bytes, cycles, code size) measured on an Arm Cortex-M4
  *    by a named source at a named commit/date. Always shown with that source.
  *  - MODELS (fit verdicts, handshake/chain/airtime sizes) computed from the two
- *    above. Always labelled "Model estimate".
+ *    above. Always labeled "Model estimate".
  */
 
 // ── Benchmark sources ────────────────────────────────────────────────────────

@@ -16,7 +16,7 @@ export interface ScenarioQuestion {
   question: string
   /** Correct answer with justification */
   answer: string
-  /** Urgency level — colours the card border */
+  /** Urgency level — colors the card border */
   urgency: 'critical' | 'high' | 'medium'
   /** Industry tag */
   industry: string

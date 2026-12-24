@@ -53,11 +53,11 @@ describe('DirectoryServicesAnalyzer scenarios', () => {
     expect(card).not.toMatch(/quantum-decrypted/i)
   })
 
-  it('does not offer Continuous Access Evaluation as a defence against forged tokens', () => {
+  it('does not offer Continuous Access Evaluation as a defense against forged tokens', () => {
     openScenarios('Azure AD / Entra ID')
     const card = scenarioCard('JWT Token Forgery via RSA Key Recovery')
     const caeSentence = card.split(/(?<=\.)\s/).find((s) => /Continuous Access Evaluation/.test(s))
     expect(caeSentence).toBeDefined()
-    expect(caeSentence).toMatch(/not a (signature check|defence)|not a defence/i)
+    expect(caeSentence).toMatch(/not a (signature check|defense)|not a defence/i)
   })
 })

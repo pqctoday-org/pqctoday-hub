@@ -64,7 +64,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
     kind: 'milestone',
     title: 'NIST PQC Additional Signatures call',
     detail:
-      'Recognising lattice over-concentration in the signature selections, NIST opens a parallel "on-ramp" call for additional digital signature schemes.',
+      'Recognizing lattice over-concentration in the signature selections, NIST opens a parallel "on-ramp" call for additional digital signature schemes.',
   },
   {
     id: 'sig-round-1-2023',

@@ -65,7 +65,7 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     actor: 'Other public CAs',
     gains: 'A route to quantum-resistant trust in Chrome once applications open.',
     builds:
-      'A new way of issuing: logs, checkpoints, cosigners, and an ACME-based issuance service. At first, only organisations that ran a usable CT log before 1 February 2026 may apply. When applications open to other CAs, each must first run a trusted mirroring cosigner for a set period before its own CA cosigners are considered.',
+      'A new way of issuing: logs, checkpoints, cosigners, and an ACME-based issuance service. At first, only organizations that ran a usable CT log before 1 February 2026 may apply. When applications open to other CAs, each must first run a trusted mirroring cosigner for a set period before its own CA cosigners are considered.',
     source: {
       label: 'Chrome Quantum-resistant Root Program Policy v1.0.0',
       href: 'https://googlechrome.github.io/chromerootprogram/cqrp/policy/',
@@ -119,7 +119,7 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     gains:
       'The same smaller post-quantum handshakes. Mozilla says Merkle Tree Certificates are “the right path forward for post-quantum authentication on the web”; Microsoft says Edge is working towards supporting them in early 2027.',
     builds:
-      'MTC verification, landmark updates and a trust policy in their own root programs: Microsoft is working with its Trusted Root Program and CAs, and Mozilla promises roadmap details “in coming weeks”. Meanwhile Firefox already supports post-quantum authentication for organisations running private certificate infrastructures.',
+      'MTC verification, landmark updates and a trust policy in their own root programs: Microsoft is working with its Trusted Root Program and CAs, and Mozilla promises roadmap details “in coming weeks”. Meanwhile Firefox already supports post-quantum authentication for organizations running private certificate infrastructures.',
     source: {
       label: 'Microsoft Edge blog, 4 Dec 2026; Mozilla blog, 3 Dec 2026',
       href: 'https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/',
@@ -371,7 +371,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
           The draft defines two kinds of certificate. Every MTC deployment has standalone
-          certificates; landmark-relative ones are an optional size optimisation. A server that uses
+          certificates; landmark-relative ones are an optional size optimization. A server that uses
           a landmark-relative certificate SHOULD keep the matching standalone certificate alongside
           it (§6.4), SHOULD send the landmark-relative one only when the client signals it holds
           that landmark, and SHOULD prefer it when both would work (§8.2):
@@ -494,7 +494,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             A <strong>public CA</strong> is trusted by default because browsers and operating
             systems ship its root, so it must follow their root programs. For post-quantum trust in
             Chrome, that path runs through MTC: Chrome&apos;s quantum-resistant root store only
-            supports MTCs. A <strong>private CA</strong> serves one organisation, which installs the
+            supports MTCs. A <strong>private CA</strong> serves one organization, which installs the
             root on its own machines and sets its own rules. For private PKIs, Chrome already
             supports ordinary X.509 certificates with ML-DSA keys and signatures (Chrome 150), and
             Firefox supports post-quantum authentication for private certificate infrastructures, so

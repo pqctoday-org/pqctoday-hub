@@ -85,7 +85,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-6.4': {
     id: 'DA-6.4',
-    text: 'As of 20 November 2026, no NIST-standardised threshold variant of ML-DSA, SLH-DSA, or FN-DSA exists; NIST IR 8214C opens a call for multi-party threshold schemes leading to public analysis and a characterization report rather than a competition selection.',
+    text: 'As of 20 November 2026, no NIST-standardized threshold variant of ML-DSA, SLH-DSA, or FN-DSA exists; NIST IR 8214C opens a call for multi-party threshold schemes leading to public analysis and a characterization report rather than a competition selection.',
     sourceId: 'NIST-IR-8214C-NIST-First-Call-for-Multi-Party-Threshold-Sche',
     edition: 'NIST IR 8214C (Final, January 2026)',
     locator: '§1 Purpose & Submission Phases',
@@ -213,7 +213,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.2': {
     id: 'DA-7.2',
-    text: 'OASIS PKCS#11 v3.2 standardises ML-KEM encapsulate/decapsulate mechanisms alongside ML-DSA and SLH-DSA signature mechanisms.',
+    text: 'OASIS PKCS#11 v3.2 standardizes ML-KEM encapsulate/decapsulate mechanisms alongside ML-DSA and SLH-DSA signature mechanisms.',
     sourceId: 'PKCS11-V32-OS-OASIS',
     edition: 'OASIS PKCS#11 v3.2 Standard (2026-06-03)',
     locator: 'PQC Mechanisms (ML-KEM, ML-DSA, SLH-DSA)',
@@ -249,7 +249,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.4': {
     id: 'DA-7.4',
-    text: 'IETF RFC 10024 standardises post-quantum/traditional (PQ/T) hybrid key agreement mechanisms for TLS 1.3, enabling authenticated, transcript-bound hybrid channels today.',
+    text: 'IETF RFC 10024 standardizes post-quantum/traditional (PQ/T) hybrid key agreement mechanisms for TLS 1.3, enabling authenticated, transcript-bound hybrid channels today.',
     sourceId: 'RFC-10024',
     edition: 'IETF RFC 10024 (Proposed Standard, August 2026)',
     locator: '§1 Introduction & Hybrid Key Shares',
@@ -312,7 +312,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-7.5g': {
     id: 'DA-7.5g',
-    text: 'Post-quantum guidance for RATS Evidence and Attestation Results is currently an individual IETF Internet-Draft, not a finalised standard.',
+    text: 'Post-quantum guidance for RATS Evidence and Attestation Results is currently an individual IETF Internet-Draft, not a finalized standard.',
     sourceId: 'draft-elekula-rats-pqc-attestation-01',
     edition: 'draft-elekula-rats-pqc-attestation-01 (2026-11-25)',
     locator: '§1–§3 PQC Considerations for RATS',
@@ -549,7 +549,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-12.6a': {
     id: 'DA-12.6a',
-    text: 'FIPS 204 defines deterministic ML-DSA key generation from a single 32 B random seed ξ; deriving ξ from a wallet master seed via hardened HMAC is a proposed custody construction, not FIPS behaviour.',
+    text: 'FIPS 204 defines deterministic ML-DSA key generation from a single 32 B random seed ξ; deriving ξ from a wallet master seed via hardened HMAC is a proposed custody construction, not FIPS behavior.',
     sourceId: 'FIPS 204',
     edition: 'NIST FIPS 204 (Final Standard, August 2024)',
     locator: 'Algorithm 6 (ML-DSA.KeyGen_internal) & Parameter Sizes',
@@ -831,7 +831,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-11.7': {
     id: 'DA-11.7',
-    text: 'ASC X9’s 2025 readiness assessment gives financial firms guidance on identifying, prioritising and managing quantum risk and on planning their migration to PQC.',
+    text: 'ASC X9’s 2025 readiness assessment gives financial firms guidance on identifying, prioritizing and managing quantum risk and on planning their migration to PQC.',
     sourceId: 'ASC-X9-PQC-Readiness-2025',
     edition: 'ASC X9 Readiness Assessment (2025-08-05)',
     locator: 'Scope of the needs assessment',

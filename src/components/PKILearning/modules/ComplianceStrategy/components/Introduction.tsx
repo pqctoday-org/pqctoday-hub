@@ -273,7 +273,7 @@ const Step2ApproachAndDeadlines: React.FC = () => (
             {
               year: '2027',
               event:
-                'France: ANSSI says its product qualification requirements will take the quantum threat into account from 2027 for the most critical products (from 2028 for other products). This affects products that seek an ANSSI qualification; it is not a general duty on organisations',
+                'France: ANSSI says its product qualification requirements will take the quantum threat into account from 2027 for the most critical products (from 2028 for other products). This affects products that seek an ANSSI qualification; it is not a general duty on organizations',
               source: 'ANSSI notice, 4 December 2026',
             },
             {
@@ -394,7 +394,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                     ASD recommends ceasing the use of traditional asymmetric cryptography (RSA, DH,
                     ECDH, ECDSA) by the end of 2030; the ISM states these algorithms &ldquo;will not
                     be approved beyond 2030&rdquo;. ASD&apos;s milestones: by end of 2026
-                    organisations should have a refined transition plan; by end of 2028 they should
+                    organizations should have a refined transition plan; by end of 2028 they should
                     have commenced the transition, starting with critical systems and data; by end
                     of 2030 they should have completed it.
                   </td>
@@ -453,7 +453,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                     <strong>Product vendors</strong>: ANSSI says its qualification requirements will
                     take the quantum threat into account from 2027 for the most critical products
                     and from 2028 for other products (notice of 4 December 2026).{' '}
-                    <strong>Organisations</strong>: ANSSI recommends having moved all sensitive
+                    <strong>Organizations</strong>: ANSSI recommends having moved all sensitive
                     systems to PQC by the end of 2030. Its FAQ says its PQC recommendations have no
                     regulatory force today; inside the regulated perimeter it states that hybrid is
                     obligatory.
@@ -501,14 +501,14 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                     own critical information infrastructure (CII), domestic systemically important
                     banks and NETS would also send MAS their plan by 30 June 2027, and those that
                     own CII would migrate it by 31 December 2029.{' '}
-                    <strong>CII owners, government agencies and other organisations</strong>: CSA,
+                    <strong>CII owners, government agencies and other organizations</strong>: CSA,
                     GovTech and IMDA published Version 1 of the Quantum-Safe Migration Handbook (16
                     July 2026). It states requirements for CII owners: a migration plan to CSA by 31
                     March 2027, new CII systems able to support PQC or ready for it from 1 January
                     2028, and migration complete by 31 December 2031. The handbook also says it is
                     informational and not mandatory or prescriptive. On 14 October 2026 CSA repeated
                     that CII systems should complete migration by 2031 and encouraged other
-                    organisations exposed to quantum risk to do so by 2035.
+                    organizations exposed to quantum risk to do so by 2035.
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
@@ -539,7 +539,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
             <p className="text-xs text-muted-foreground">
               <strong className="text-foreground">Key takeaway:</strong> Organizations must meet the{' '}
               <em>earliest</em> deadline across all jurisdictions where they operate. A
-              multi-jurisdiction organisation can plan to the earliest date that applies to it. ASD
+              multi-jurisdiction organization can plan to the earliest date that applies to it. ASD
               recommends ceasing the use of traditional asymmetric cryptography by the end of 2030;
               the EU roadmap recommends that high-risk use cases be transitioned as soon as possible
               and no later than the end of 2030, that medium-risk use cases follow by the end of
@@ -669,7 +669,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
             <p className="text-xs text-muted-foreground">
               <AlertTriangle size={12} className="inline text-status-warning mr-1" />
               <strong className="text-foreground">Industry finding:</strong> most financial-sector
-              organisations report being unprepared for post-quantum cybersecurity (Europol&apos;s
+              organizations report being unprepared for post-quantum cybersecurity (Europol&apos;s
               Quantum Safe Financial Forum, Call to Action, 2025).
             </p>
           </div>

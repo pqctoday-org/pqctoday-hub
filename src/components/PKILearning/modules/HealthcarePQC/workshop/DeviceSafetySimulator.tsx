@@ -276,7 +276,7 @@ const FeasibilityTable: React.FC<{ device: MedicalDeviceProfile }> = ({ device }
         <h3 className="type-block-title">Sample Algorithm Feasibility Assumptions</h3>
       </div>
       <p className="text-sm text-muted-foreground mb-4">
-        {feasibleCount} of {totalCount} algorithms are labelled feasible under the sample&apos;s
+        {feasibleCount} of {totalCount} algorithms are labeled feasible under the sample&apos;s
         declared assumptions. No device benchmark or safety evaluation is executed here. Use your
         production tools to evaluate the exact hardware, firmware, timing and memory constraints.
       </p>
@@ -336,7 +336,7 @@ const FeasibilityTable: React.FC<{ device: MedicalDeviceProfile }> = ({ device }
         <p className="text-sm text-foreground">
           <span className="font-bold">Planning questions:</span>{' '}
           {feasibleCount === 0
-            ? 'No listed algorithm is labelled feasible in this sample. Evaluate product-specific tests and alternatives; a gateway does not establish on-device capability or protect every segment.'
+            ? 'No listed algorithm is labeled feasible in this sample. Evaluate product-specific tests and alternatives; a gateway does not establish on-device capability or protect every segment.'
             : feasibleCount === totalCount
               ? 'The sample labels every listed algorithm feasible. Evaluate the required key-establishment and signing capabilities with representative workloads; these declarations do not establish device suitability.'
               : 'The sample has mixed feasibility labels. Evaluate each operation and endpoint boundary; offloading must not leave the protected function or communication segment uncovered.'}
@@ -527,7 +527,7 @@ export const DeviceSafetySimulator: React.FC = () => {
             )}
             <span className="text-xs text-muted-foreground">
               {selectedDevice.pqcFeasibility.filter((f) => f.feasible).length}/
-              {selectedDevice.pqcFeasibility.length} algorithms labelled feasible in sample
+              {selectedDevice.pqcFeasibility.length} algorithms labeled feasible in sample
             </span>
           </div>
         )}

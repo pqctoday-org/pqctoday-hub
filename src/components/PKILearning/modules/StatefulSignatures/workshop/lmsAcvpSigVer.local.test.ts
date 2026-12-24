@@ -86,7 +86,7 @@ describe.each([
     }
   }, 120_000)
 
-  it('rejects a signature whose bytes are really altered, not only one NIST labelled (byte flipped in a copy of a valid case)', async () => {
+  it('rejects a signature whose bytes are really altered, not only one NIST labeled (byte flipped in a copy of a valid case)', async () => {
     const real = await loadLmsSigVerSample()
     const valid = structuredClone(real)
     // keep one group, one valid case, and flip a byte in the middle of its signature

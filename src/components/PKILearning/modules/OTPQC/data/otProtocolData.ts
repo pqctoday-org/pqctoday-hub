@@ -100,7 +100,7 @@ export const OT_PROTOCOLS: OTProtocol[] = [
       {
         layerName: 'Group key management',
         mechanism:
-          'GDOI key distribution centre (IEC 62351-9 / RFC 8052); registration authenticated with certificates or pre-shared keys',
+          'GDOI key distribution center (IEC 62351-9 / RFC 8052); registration authenticated with certificates or pre-shared keys',
         threat: 'both',
         pqcPath: 'PQC or hybrid authentication and key exchange for the KDC registration channel',
         notes:
@@ -229,7 +229,7 @@ export const OT_PROTOCOLS: OTProtocol[] = [
     transport: 'TCP',
     timingRequirement: null,
     description:
-      'Telecontrol over TCP/IP, widely used in European grids between control centres and substations.',
+      'Telecontrol over TCP/IP, widely used in European grids between control centers and substations.',
     standardStatus:
       'Inherits IEC 62351-3 TLS and IEC 62351-5 authentication; no post-quantum option in the documents we hold.',
     cryptoLayers: [
@@ -262,9 +262,9 @@ export const OT_PROTOCOLS: OTProtocol[] = [
     transport: 'TCP',
     timingRequirement: null,
     description:
-      'Inter-control-centre data exchange between utilities, ISOs and RTOs — usually over WAN links.',
+      'Inter-control-center data exchange between utilities, ISOs and RTOs — usually over WAN links.',
     standardStatus:
-      'TLS per IEC 62351-3; inter-control-centre links are in scope of NERC CIP-012-2.',
+      'TLS per IEC 62351-3; inter-control-center links are in scope of NERC CIP-012-2.',
     cryptoLayers: [
       {
         layerName: 'TLS / IPsec key exchange',
@@ -286,8 +286,7 @@ export const OT_PROTOCOLS: OTProtocol[] = [
         classicalBytes: RSA_2048_SIG,
         pqcBytes: ML_DSA_65_SIG,
         sizeBasis: 'one signature (RSA-2048 → ML-DSA-65)',
-        notes:
-          'A forged peer could inject false real-time data into a neighbouring control centre.',
+        notes: 'A forged peer could inject false real-time data into a neighboring control center.',
       },
     ],
   },

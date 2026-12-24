@@ -24,7 +24,7 @@ The workshop has 4 interactive steps:
 1. **Why It Matters** — explores six possible executive impact areas as scenarios and decision prompts, while separating sourced context from organization-specific conclusions.
 2. **What to Learn** — a learning self-check that helps the learner choose relevant executive topics without presenting the result as a risk assessment.
 3. **How to Act** — generates a phased executive action plan across four timeframes: This Week, 30 Days, 90 Days, and 6 Months; includes quick wins, example KPI prompts, and a Markdown export for a draft board briefing.
-4. **Organisational Evidence Scope** — nine Yes/No/Unknown questions that identify possible decision drivers and evidence requests. It deliberately does not calculate a risk or exposure score, and unanswered questions remain unknown rather than being treated as low exposure.
+4. **Organizational Evidence Scope** — nine Yes/No/Unknown questions that identify possible decision drivers and evidence requests. It deliberately does not calculate a risk or exposure score, and unanswered questions remain unknown rather than being treated as low exposure.
 
 ## Related Standards
 

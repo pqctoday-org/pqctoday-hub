@@ -49,7 +49,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The captured handshake bytes for the classical and PQC cases, the bytes a certificate-only substitution saves, and the handshake bandwidth at a rate you set.',
       limits:
-        'The bandwidth is the selected capture or modelled variant total multiplied by one of the preset rates, covering handshake-layer bytes only, without record protection or transport framing. The capacity figures on the page are illustrative and state no benchmark conditions, so they are not a sizing guide.',
+        'The bandwidth is the selected capture or modeled variant total multiplied by one of the preset rates, covering handshake-layer bytes only, without record protection or transport framing. The capacity figures on the page are illustrative and state no benchmark conditions, so they are not a sizing guide.',
       withYourTools:
         'Read the new-handshake rate from the gateway metrics or access log, multiply it by the captured total for your mode, and compare the result with the capacity of the link the gateway uses.',
     },

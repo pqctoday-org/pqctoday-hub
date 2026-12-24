@@ -1071,7 +1071,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           document" — the tool produced correct figures and left the reader to
           work out what they meant. Every value below is read from the same
           computation the panels above render, so the sentence cannot disagree
-          with the numbers it is summarising. */}
+          with the numbers it is summarizing. */}
       <div className="glass-panel border-l-4 border-l-primary p-4">
         <h2 className="type-block-title mb-1">What this is telling you</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">

@@ -99,7 +99,7 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     description:
       'Thales Luna HSMs have two separate Java integration routes. JCPROV (jcprov.jar, package com.safenetinc.jcprov) is a Java wrapper for the PKCS#11 API, designed to be as similar to PKCS#11 as Java allows. Luna JSP (LunaProvider.jar, package com.safenetinc.luna) is a single JCA/JCE provider that applications reach through standard java.security classes. Thales documents them as separate components: its JSP provider-registration steps apply to JSP, not to JCPROV.',
     architectureSummary:
-      'JCPROV: you write PKCS#11-style code against the wrapper classes; a native library (jcprov.dll or libjcprov.so) reaches the PKCS#11 library, and your application initialises Cryptoki (choosing a locking model for multi-threaded use), opens sessions on a slot and logs in. Luna JSP: you register LunaProvider with the JRE (statically in java.security, or dynamically after a LunaSlotManager login), then use KeyPairGenerator, Signature and the other engine classes; keys are reached through a KeyStore of type "Luna".',
+      'JCPROV: you write PKCS#11-style code against the wrapper classes; a native library (jcprov.dll or libjcprov.so) reaches the PKCS#11 library, and your application initializes Cryptoki (choosing a locking model for multi-threaded use), opens sessions on a slot and logs in. Luna JSP: you register LunaProvider with the JRE (statically in java.security, or dynamically after a LunaSlotManager login), then use KeyPairGenerator, Signature and the other engine classes; keys are reached through a KeyStore of type "Luna".',
     keyObjects: [
       {
         name: 'com.safenetinc.jcprov (jcprov.jar)',
@@ -123,7 +123,7 @@ export const CRYPTO_APIS: CryptoAPI[] = [
       },
     ],
     sessionModel:
-      'JCPROV follows the PKCS#11 model: initialise the library, open a session on a slot, log in with the slot password, operate, close. Luna JSP hides sessions behind the JCA/JCE classes: you log in through the Luna KeyStore or LunaSlotManager, and session-only (ephemeral) keys are destroyed when you log out while persisted keys stay on the HSM.',
+      'JCPROV follows the PKCS#11 model: initialize the library, open a session on a slot, log in with the slot password, operate, close. Luna JSP hides sessions behind the JCA/JCE classes: you log in through the Luna KeyStore or LunaSlotManager, and session-only (ephemeral) keys are destroyed when you log out while persisted keys stay on the HSM.',
     errorHandling:
       'JCPROV reports PKCS#11 conditions to the application (check the JCPROV javadocs for the exact exception types). Luna JSP follows the JCA/JCE exceptions, and sensitive key attributes cannot be read back, so methods such as getPrivateExponent() on an HSM-held key throw. Thales documents how to re-establish a connection and how to recover from the loss of all HA members.',
     providerPattern:
@@ -181,8 +181,8 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     errorHandling:
       'Return codes (1 = success, 0 = failure) plus error queue (ERR_get_error, ERR_error_string). Error queue is thread-local. Must drain queue after failures.',
     providerPattern:
-      'EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "ML-DSA-65", NULL); // OpenSSL 3.5+ default provider\n// before 3.5, or for non-standardised algorithms: OSSL_PROVIDER_load(NULL, "oqsprovider");',
-    pqcStatus: `${describeRuntimeSupport('openssl')}. OpenSSL 3.5+ ships these natively — no external provider needed, and its default TLS key shares offer X25519MLKEM768. oqsprovider (wrapping liboqs) is for OpenSSL before 3.5 or for algorithms that are not standardised (e.g. FN-DSA, HQC).`,
+      'EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, "ML-DSA-65", NULL); // OpenSSL 3.5+ default provider\n// before 3.5, or for non-standardized algorithms: OSSL_PROVIDER_load(NULL, "oqsprovider");',
+    pqcStatus: `${describeRuntimeSupport('openssl')}. OpenSSL 3.5+ ships these natively — no external provider needed, and its default TLS key shares offer X25519MLKEM768. oqsprovider (wrapping liboqs) is for OpenSSL before 3.5 or for algorithms that are not standardized (e.g. FN-DSA, HQC).`,
     strengths: [
       'Ubiquitous — default on most Linux/BSD/macOS systems',
       'Native ML-KEM, ML-DSA and SLH-DSA since 3.5; provider model for anything else',

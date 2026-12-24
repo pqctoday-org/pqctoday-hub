@@ -2,7 +2,7 @@
 
 /**
  * Single source of truth for "which runtime / library supports which
- * standardised PQC algorithm" in this module.
+ * standardized PQC algorithm" in this module.
  *
  * RUNTIME_SUPPORT is the table. Every other data file in the module
  * (languageData, apiData, migrationData, the API × algorithm matrix below,
@@ -325,7 +325,7 @@ export const RUNTIME_SUPPORT: RuntimeSupportRow[] = [
     status: 'stable',
     minVersion: 'OpenSSL 3.5.0 (April 2025)',
     backend:
-      'Native in the default provider. oqsprovider is only for OpenSSL before 3.5 or for algorithms that are not standardised.',
+      'Native in the default provider. oqsprovider is only for OpenSSL before 3.5 or for algorithms that are not standardized.',
     protocolNote: 'OpenSSL 3.5 default TLS key shares offer X25519MLKEM768 and X25519.',
     evidenceUrl: OPENSSL_35,
     checkedDate: CHECKED,
@@ -339,7 +339,7 @@ export const RUNTIME_SUPPORT: RuntimeSupportRow[] = [
     status: 'stable',
     minVersion: 'OpenSSL 3.5.0 (April 2025)',
     backend:
-      'Native in the default provider. oqsprovider is only for OpenSSL before 3.5 or for algorithms that are not standardised.',
+      'Native in the default provider. oqsprovider is only for OpenSSL before 3.5 or for algorithms that are not standardized.',
     protocolNote: 'Usable in X.509 certificates and CMS through the normal EVP interfaces.',
     evidenceUrl: OPENSSL_35,
     checkedDate: CHECKED,
@@ -430,7 +430,7 @@ export function getRuntimeRows(runtimeId: RuntimeId): RuntimeSupportRow[] {
   return RUNTIME_SUPPORT.filter((r) => r.runtimeId === runtimeId)
 }
 
-/** True when the runtime itself (not a third-party add-on) ships at least one standardised PQC algorithm. */
+/** True when the runtime itself (not a third-party add-on) ships at least one standardized PQC algorithm. */
 export function runtimeHasNativePqc(runtimeId: RuntimeId): boolean {
   return getRuntimeRows(runtimeId).some(
     (r) => r.status === 'stable' || r.status === 'experimental' || r.status === 'preview'
@@ -581,7 +581,7 @@ const OTHER_CELLS: PQCSupportCell[] = [
     algorithmId: 'fn-dsa',
     status: 'third-party-only',
     version: 'via oqsprovider',
-    notes: 'Not native; oqsprovider (liboqs) exposes Falcon, which is not labelled FN-DSA',
+    notes: 'Not native; oqsprovider (liboqs) exposes Falcon, which is not labeled FN-DSA',
   },
   {
     apiId: 'openssl',
@@ -700,7 +700,7 @@ const OTHER_CELLS: PQCSupportCell[] = [
     status: 'stable',
     version: '1.74+',
     notes:
-      'Falcon, integrated in the BC provider from 1.74 (not labelled FN-DSA; FIPS 206 not published)',
+      'Falcon, integrated in the BC provider from 1.74 (not labeled FN-DSA; FIPS 206 not published)',
   },
   {
     apiId: 'bouncy-castle',

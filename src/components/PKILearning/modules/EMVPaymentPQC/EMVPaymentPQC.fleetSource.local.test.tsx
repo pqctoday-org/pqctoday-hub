@@ -55,7 +55,7 @@ describe('dated fleet context and distinct payment key roles', () => {
     expect(injection).toBeDefined()
     expect(injection.description).toMatch(/ICC public key certificate is created/)
     expect(JSON.stringify(KEY_INJECTION_CEREMONY)).toMatch(/derived initial key/)
-    expect(JSON.stringify(KEY_INJECTION_CEREMONY)).toMatch(/BDK stays inside the authorised HSM/)
+    expect(JSON.stringify(KEY_INJECTION_CEREMONY)).toMatch(/BDK stays inside the authorized HSM/)
   })
   it('rounds only the existing raw signature byte ratio to about52, without treating it as a token ratio', () => {
     const ml = JOSE_SIGNING_ALGORITHMS.find((x) => x.jose === 'ML-DSA-65')!,

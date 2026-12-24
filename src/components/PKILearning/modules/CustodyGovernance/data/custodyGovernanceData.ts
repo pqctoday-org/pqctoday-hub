@@ -92,7 +92,7 @@ export const EVALUATION_QUESTIONS: readonly EvaluationQuestion[] = [
     residualRisk:
       'Device attestation alone proves neither display correctness nor that the signed approval matches the decoded content shown to the human.',
     g1Check:
-      'Can a single operator, IT admin, or vendor enrol a new approver device or substitute attestation root certificates?',
+      'Can a single operator, IT admin, or vendor enroll a new approver device or substitute attestation root certificates?',
     analysisClaimId: 'DA-20.4',
     crossRef:
       'Custody Key Threats & Controls (Approver devices); Custody Key Lifecycle Operations (Approver revocation and Enrollment)',
@@ -346,9 +346,9 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
     band: 'Binding Regulation & RTS',
     gates: {
       entityType:
-        'MiCA-authorised Crypto-Asset Service Providers (CASPs) providing custody & administration',
+        'MiCA-authorized Crypto-Asset Service Providers (CASPs) providing custody & administration',
       licenceScope:
-        'EU CASP authorisation (MiCA Title V) + DORA Art. 2(1)(f) financial-entity scope',
+        'EU CASP authorization (MiCA Title V) + DORA Art. 2(1)(f) financial-entity scope',
       effectiveVersion:
         'MiCA (EU) 2023/1114 (applicable 30 Dec 2024); DORA (EU) 2022/2554 (applicable 17 Jan 2025); ICT RTS 2024/1774; MiCA RTS 2025/305; TLPT RTS 2025/1190',
       exemptionsAndLimits:
@@ -366,7 +366,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       'multi-party-control': {
         notStated: true,
         bindingVerb: 'not stated',
-        text: 'Not stated as a mandatory M-of-N threshold in MiCA Art. 75 or DORA RTS Arts. 6–7 (assessed through custody-policy authorisation disclosures under MiCA RTS 2025/305).',
+        text: 'Not stated as a mandatory M-of-N threshold in MiCA Art. 75 or DORA RTS Arts. 6–7 (assessed through custody-policy authorization disclosures under MiCA RTS 2025/305).',
       },
       'client-segregation': {
         claimId: 'DA-18.1',
@@ -413,13 +413,13 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         claimId: 'DA-18.2a',
         citation: 'DORA Arts. 28–30; MiCA Art. 75(9)',
         bindingVerb: 'shall / binding',
-        text: 'Sets binding ICT third-party risk governance, contractual clauses, and register obligations; MiCA restricts sub-custody to authorised CASPs.',
+        text: 'Sets binding ICT third-party risk governance, contractual clauses, and register obligations; MiCA restricts sub-custody to authorized CASPs.',
       },
       'audit-logging-ceremonies': {
         claimId: 'DA-18.8a',
         citation: 'MiCA RTS (EU) 2025/305 & DORA Arts. 10–11',
         bindingVerb: 'shall / binding',
-        text: 'Requires anomaly detection, logging, and documented custody operational procedures in authorisation filings; specific key-ceremony scripts are not prescribed.',
+        text: 'Requires anomaly detection, logging, and documented custody operational procedures in authorization filings; specific key-ceremony scripts are not prescribed.',
       },
       'incident-testing': {
         claimId: 'DA-19.8',
@@ -497,7 +497,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         claimId: 'DA-18.3',
         citation: 'SFC VATP Guidelines §10.6(e) & §10.8(b)',
         bindingVerb: 'should / guidance',
-        text: 'Expects detailed specifications for authorising and validating access to cryptographic devices, covering key generation, distribution, storage, use and destruction; no standalone destruction procedure is stated.',
+        text: 'Expects detailed specifications for authorizing and validating access to cryptographic devices, covering key generation, distribution, storage, use and destruction; no standalone destruction procedure is stated.',
       },
       'third-party-ict': {
         claimId: 'DA-18.7d',
@@ -526,7 +526,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
     band: 'Binding Regulation & RTS',
     gates: {
       entityType:
-        'VARA-licensed Virtual Asset Service Providers (VASPs) authorised for Custody Services',
+        'VARA-licensed Virtual Asset Service Providers (VASPs) authorized for Custody Services',
       licenceScope:
         'Dubai Emirate (excluding DIFC); Custody VASPs must follow Custody, Technology & Company Rulebooks',
       effectiveVersion:
@@ -547,7 +547,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         claimId: 'DA-18.4a',
         citation: 'VARA Custody Rulebook v2 & Technology Rulebook v2 Schedule 1 B.5',
         bindingVerb: 'shall / binding',
-        text: 'Requires governance and authorisation controls over wallet signing and client-asset transfers. Schedule 1 guidance also expects multi-signature for high-value operations, needing more than half of the signatories (M > N/2).',
+        text: 'Requires governance and authorization controls over wallet signing and client-asset transfers. Schedule 1 guidance also expects multi-signature for high-value operations, needing more than half of the signatories (M > N/2).',
       },
       'client-segregation': {
         claimId: 'DA-18.4a',
@@ -589,7 +589,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         claimId: 'DA-18.4b',
         citation: 'VARA Technology Rulebook v2 Schedule 1 B.12',
         bindingVerb: 'should / guidance',
-        text: 'VASPs are expected to have data sanitisation policies that ensure cryptographic erasure or physical destruction of media containing cryptographic keys.',
+        text: 'VASPs are expected to have data sanitization policies that ensure cryptographic erasure or physical destruction of media containing cryptographic keys.',
       },
       'third-party-ict': {
         claimId: 'DA-18.4a',
@@ -725,7 +725,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         claimId: 'DA-18.7c',
         citation: 'MAS PS-G03 §3.4.5 & Payment Services Regulations 2019 Reg. 18G(c)',
         bindingVerb: 'should / guidance',
-        text: 'PS-G03: where multi-party computation is used, no one party "should" be able to authorise and effect the movement of customers’ assets. Separately, Reg. 18G(c) says a licensee must have segregation of duties against conflicts between safeguarding customer assets and its business interests.',
+        text: 'PS-G03: where multi-party computation is used, no one party "should" be able to authorize and effect the movement of customers’ assets. Separately, Reg. 18G(c) says a licensee must have segregation of duties against conflicts between safeguarding customer assets and its business interests.',
       },
       'client-segregation': {
         claimId: 'DA-18.17',
@@ -1179,7 +1179,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     insurerAsks: {
       claimId: 'DA-19.4a',
       sourceLabel: 'Aon (2025, broker brief)',
-      text: 'Notes sophisticated social engineering as a breach trend; operator-authentication, staff-vetting and authorised-push questions are not stated in this source.',
+      text: 'Notes sophisticated social engineering as a breach trend; operator-authentication, staff-vetting and authorized-push questions are not stated in this source.',
     },
     auditorTests: {
       claimId: 'DA-19.5c',
@@ -1239,7 +1239,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     auditorTests: {
       claimId: 'DA-18.13',
       sourceLabel: 'CCSS v9.0 / ISAE 3000 (Revised)',
-      text: 'Checks the audit trail of sanitised key media and HSM zeroisation for retired keys.',
+      text: 'Checks the audit trail of sanitized key media and HSM zeroisation for retired keys.',
     },
     evidenceExample: 'Dual-signed HSM zeroisation log, physical media destruction certificate.',
   },

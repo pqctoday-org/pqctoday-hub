@@ -8,7 +8,7 @@
  * template separation versus a toy shift-tolerant classifier indicator.
  *
  * SAFETY: Contains NO real-device trace data, NO STM32/ChipWhisperer parameters,
- * and NO trained ML model or weights artefact.
+ * and NO trained ML model or weights artifact.
  */
 
 export interface SyntheticTraceComparison {

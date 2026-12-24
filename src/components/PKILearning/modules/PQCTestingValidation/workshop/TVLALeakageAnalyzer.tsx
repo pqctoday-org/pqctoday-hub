@@ -79,7 +79,7 @@ export const TVLALeakageAnalyzer: React.FC = () => {
             Illustrative scores, not measurements:
           </span>{' '}
           the t values are typed into this page to show how leakage bars read against the 4.5
-          threshold. No power traces are recorded or analysed here. Real TVLA uses a tool such as
+          threshold. No power traces are recorded or analyzed here. Real TVLA uses a tool such as
           Keysight Inspector or ChipWhisperer on traces from your own device.
         </p>
       </div>

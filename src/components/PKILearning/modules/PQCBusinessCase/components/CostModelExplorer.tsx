@@ -92,7 +92,7 @@ export const CostModelExplorer: React.FC<{
     md += `| Parametric (budget-anchored) | ${formatCurrency(comparison.parametric)} |\n`
     md += `| Bottom-up (activity-based) | ${formatCurrency(comparison.bottomUp)} |\n`
     md += `| Probabilistic (Monte Carlo P50) | ${formatCurrency(comparison.monteCarlo.p50)} (P10–P90 ${formatCurrency(comparison.monteCarlo.p10)}–${formatCurrency(comparison.monteCarlo.p90)}) |\n`
-    md += `| Judgemental (scenario expected) | ${formatCurrency(comparison.scenario.expected)} |\n`
+    md += `| Judgmental (scenario expected) | ${formatCurrency(comparison.scenario.expected)} |\n`
     md += `| Analogical (illustrative anchor) | ${formatCurrency(comparison.analogical)} |\n\n`
     md += `**Analogical illustrative calculation:** ${analogicalExplanation}\n\n`
     md += `**Model assumptions**\n\n`
@@ -135,7 +135,7 @@ export const CostModelExplorer: React.FC<{
       },
       {
         key: 'scenario',
-        label: 'Judgemental (scenario)',
+        label: 'Judgmental (scenario)',
         why: `Bottom-up estimate × ${SIM_CONSTANTS.optimisticFactor}, 1 or ${SIM_CONSTANTS.conservativeFactor}, using optimistic, expected and conservative assumptions respectively.`,
         band: {
           lo: comparison.scenario.optimistic,

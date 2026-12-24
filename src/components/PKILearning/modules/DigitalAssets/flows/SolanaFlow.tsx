@@ -89,7 +89,7 @@ export const SolanaFlow: React.FC<SolanaFlowProps> = ({ onBack, onComplete }) =>
             <strong>Why Ed25519?</strong> Unlike Bitcoin's secp256k1 (ECDSA), Ed25519 uses EdDSA{' '}
             which is faster, more secure against side-channel attacks, and derives its nonce from
             the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though
-            implementations still need side-channel defences. ECDSA needs a unique, unpredictable
+            implementations still need side-channel defenses. ECDSA needs a unique, unpredictable
             nonce per signature (random, or derived per RFC 6979; reuse leaks the key).
             <br />
             <br />
@@ -409,7 +409,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             Sign the serialized message using the source private key with{' '}
             <CryptoTerm term="eddsa" />. EdDSA derives the nonce from the key and message (RFC
             8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need
-            side-channel defences. ECDSA needs a unique, unpredictable nonce per signature (random,
+            side-channel defenses. ECDSA needs a unique, unpredictable nonce per signature (random,
             or derived per RFC 6979; reuse leaks the key).
             <br />
             <br />

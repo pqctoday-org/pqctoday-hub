@@ -9,7 +9,7 @@ The Software Supply Chain PQC module (40 minutes, intermediate, Industries track
 ### The chain
 
 - NIST SP 800-218 (SSDF) task PS.2.1 asks that software integrity verification information be made available to software acquirers; its notional implementation examples include posting cryptographic hashes for release files on a well-secured website, using an established certificate authority for code signing so that consumers' operating systems or other tools and services can confirm the validity of signatures before use, and periodically reviewing the code signing processes, including certificate renewal, rotation, revocation and protection.
-- NIST SP 800-204D says a robust software supply chain security programme needs artifacts such as a software bill of materials and frameworks for the attestation of software components; its section on attack targets notes that a developer's workstation typically holds cryptographic materials such as software artifact signing keys; and it says a common approach is to generate as much provenance data as possible.
+- NIST SP 800-204D says a robust software supply chain security program needs artifacts such as a software bill of materials and frameworks for the attestation of software components; its section on attack targets notes that a developer's workstation typically holds cryptographic materials such as software artifact signing keys; and it says a common approach is to generate as much provenance data as possible.
 
 ### Status map
 

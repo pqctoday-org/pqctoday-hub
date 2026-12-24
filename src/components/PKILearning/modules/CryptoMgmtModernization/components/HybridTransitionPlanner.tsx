@@ -99,7 +99,7 @@ function suggestKemPair(
   // CNSA 2.0 mandates ML-KEM-1024 (Category 5) and discourages hybrid for NSS.
   if (cnsa2) return 'ML-KEM-1024 (FIPS 203 — CNSA 2.0 Category 5 mandate)'
   if (targetState === 'pure-PQC') return 'ML-KEM-768 (FIPS 203)'
-  if (targetState === 'hybrid-PQC+PQC') return 'ML-KEM-768 + HQC-128 (PQC + PQC defence-in-depth)'
+  if (targetState === 'hybrid-PQC+PQC') return 'ML-KEM-768 + HQC-128 (PQC + PQC defense-in-depth)'
   if (targetState === 'crypto-gateway') {
     return 'Gateway-terminated ML-KEM-768 (legacy peer keeps classical KEM)'
   }
@@ -299,7 +299,7 @@ export function recommendTransitionPathway(inputs: TransitionInputs): Transition
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CSWP-39 §3.2.4 verbatim quote (sanitised to ASCII)
+// CSWP-39 §3.2.4 verbatim quote (sanitized to ASCII)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const CSWP39_324_QUOTE =
@@ -517,7 +517,7 @@ function targetStateLabel(targetState: TargetState): string {
     case 'hybrid-traditional+PQC':
       return 'Hybrid (Traditional + PQC)'
     case 'hybrid-PQC+PQC':
-      return 'Hybrid (PQC + PQC) - defence in depth'
+      return 'Hybrid (PQC + PQC) - defense in depth'
     case 'pure-PQC':
       return 'Pure PQC'
     case 'crypto-gateway':

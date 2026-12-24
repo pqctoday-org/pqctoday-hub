@@ -52,7 +52,7 @@ describe('Task 4b: CryptoArchitectureDiagram edge algorithm / protocol labels', 
     const mermaid = buildMermaid(components, 'light')
     expect(mermaid).toContain('app_1 -->|"TLS 1.3 (X25519+ML-KEM-768)"| lib_1')
     expect(mermaid).toContain('app_1 -->|"TLS 1.3 (X25519+ML-KEM-768)"| ca_1')
-    // Inline per-edge label overrides default and sanitises pipes/quotes
+    // Inline per-edge label overrides default and sanitizes pipes/quotes
     expect(mermaid).toContain('lib_1 -->|"PKCS#11 RSA-2048"| hsm_1')
     // Edge with no edgeProtocol stays unlabeled
     expect(mermaid).toContain('ca_1 --> hsm_1')

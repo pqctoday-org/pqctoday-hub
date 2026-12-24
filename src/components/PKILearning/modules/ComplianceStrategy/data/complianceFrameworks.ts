@@ -133,7 +133,7 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'eu-alg-1',
         category: 'Algorithm',
         requirement:
-          'Plan hybrid PQC/classical key establishment for the transition period: the EU PQC roadmap recommends standardised and tested hybrid solutions whenever feasible, and ETSI TS 103 744 specifies hybrid key establishment',
+          'Plan hybrid PQC/classical key establishment for the transition period: the EU PQC roadmap recommends standardized and tested hybrid solutions whenever feasible, and ETSI TS 103 744 specifies hybrid key establishment',
         framework: 'EU PQC Roadmap v1.1 / ETSI TS 103 744',
         commonGap: false,
         effort: 'High',

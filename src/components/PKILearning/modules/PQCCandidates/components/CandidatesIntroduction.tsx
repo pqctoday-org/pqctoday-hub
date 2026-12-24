@@ -124,7 +124,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
             <div className="text-sm font-bold text-foreground mb-1">Performance</div>
             <p className="text-xs text-muted-foreground">
               Key, signature, and ciphertext sizes; signing / verification / encapsulation cost;
-              behaviour under constrained-device budgets.
+              behavior under constrained-device budgets.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-card/50 p-4">

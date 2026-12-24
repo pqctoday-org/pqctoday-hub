@@ -71,7 +71,7 @@ export const EVIDENCE_SCENARIOS: EvidenceScenario[] = [
     answer: 'published-standard-kat',
     rung: 5,
     why: 'Expected values printed in a cited standard or RFC are a published KAT (rung 5). They are not ACVP material, however authoritative the document is.',
-    trap: 'Labelling every NIST- or IETF-sourced vector “ACVP”. ACVP is one specific source, not a synonym for “official”.',
+    trap: 'Labeling every NIST- or IETF-sourced vector “ACVP”. ACVP is one specific source, not a synonym for “official”.',
   },
   {
     id: 'openssl-oracle',
@@ -106,8 +106,8 @@ export const EVIDENCE_SCENARIOS: EvidenceScenario[] = [
       'The OASIS PKCS#11 Profiles mandatory test case BL-M-1-32 (the XML published with the Profiles specification) is replayed against the Rust engine and every step returns the expected result.',
     answer: 'oasis-profile-case',
     rung: null,
-    why: 'A named case from the OASIS PKCS#11 Profiles is replayed. It is evidence about PKCS#11 API behaviour for that profile case, not about algorithm correctness, so the algorithm claim ladder does not apply.',
-    trap: 'Summarising OASIS cases and the Hub’s own generated profile-condition probes together as “OASIS test cases”.',
+    why: 'A named case from the OASIS PKCS#11 Profiles is replayed. It is evidence about PKCS#11 API behavior for that profile case, not about algorithm correctness, so the algorithm claim ladder does not apply.',
+    trap: 'Summarizing OASIS cases and the Hub’s own generated profile-condition probes together as “OASIS test cases”.',
   },
   {
     id: 'product-probe',
@@ -115,7 +115,7 @@ export const EVIDENCE_SCENARIOS: EvidenceScenario[] = [
       'A PQC Today-authored test calls C_DecapsulateKey with a ciphertext one byte too short and checks that the engine returns the error the test cites from PKCS#11 v3.2.',
     answer: 'product-mechanism-probe',
     rung: null,
-    why: 'A PQC Today-authored test of a cited PKCS#11 behaviour. Its value depends on the cited section being read correctly, and it says nothing about algorithm correctness.',
+    why: 'A PQC Today-authored test of a cited PKCS#11 behavior. Its value depends on the cited section being read correctly, and it says nothing about algorithm correctness.',
     trap: 'Presenting a product-authored probe as if a standards body wrote it.',
   },
   {

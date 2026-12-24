@@ -50,7 +50,7 @@ const FALCON_ROWS = [
     name: 'FN-DSA (planned FIPS 206)',
     where: 'NIST, not published',
     differs:
-      'NIST previewed changes in September 2025, all provisional: randomised signing only, the public key hashed into the signed message, a different public key encoding, extra signature checks, and no export of key generation seeds.',
+      'NIST previewed changes in September 2025, all provisional: randomized signing only, the public key hashed into the signed message, a different public key encoding, extra signature checks, and no export of key generation seeds.',
   },
   {
     name: 'Falcon-512 round 3',

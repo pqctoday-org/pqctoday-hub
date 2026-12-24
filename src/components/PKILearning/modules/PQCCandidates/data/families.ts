@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * The four mathematical families represented in the NIST signature on-ramp
- * Round 2 → Round 3 selection. Each entry summarises the hardness assumption,
+ * Round 2 → Round 3 selection. Each entry summarizes the hardness assumption,
  * the historical pedigree, the case for advancement, and the open concerns
  * flagged by NIST IR 8610.
  */
@@ -21,7 +21,7 @@ export interface MathFamily {
   openConcerns: string
   /** Candidate IDs (matches candidates.ts) belonging to this family */
   candidateIds: string[]
-  /** Semantic colour token used across visualisers and tables */
+  /** Semantic color token used across visualizers and tables */
   colorClass: string
   /** Border-token variant for cards */
   borderClass: string
@@ -129,7 +129,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     bgClass: 'bg-primary/10',
     layman: {
       analogy:
-        'Picture a five-hundred-dimensional crystal where atoms sit at regular grid points. A signer must hand back an atom near a randomly-pointed laser dot, and a real signer does not simply pick the single closest one: it draws a nearby atom at random, weighted like a bell curve around the dot (a deliberately simplified picture). Falcon (selected for standardization as FN-DSA, FIPS 206 still in development) does this with floating-point numbers, which its specification flags as a limitation on constrained devices without a floating-point unit. HAWK is also a lattice hash-and-sign scheme with some similarities to Falcon, but it uses integer arithmetic only, which NIST says facilitates easier implementation; its security rests on newer assumptions that NIST encourages the community to analyse.',
+        'Picture a five-hundred-dimensional crystal where atoms sit at regular grid points. A signer must hand back an atom near a randomly-pointed laser dot, and a real signer does not simply pick the single closest one: it draws a nearby atom at random, weighted like a bell curve around the dot (a deliberately simplified picture). Falcon (selected for standardization as FN-DSA, FIPS 206 still in development) does this with floating-point numbers, which its specification flags as a limitation on constrained devices without a floating-point unit. HAWK is also a lattice hash-and-sign scheme with some similarities to Falcon, but it uses integer arithmetic only, which NIST says facilitates easier implementation; its security rests on newer assumptions that NIST encourages the community to analyze.',
       whatsDifferent:
         "This is the same broad family of math as ML-DSA — the lattice signer that's already standardized — and HAWK uses the same classes of cyclotomic rings, but its security assumptions are relatively novel and NIST encouraged further analysis of them. What makes HAWK distinctive is a fresh approach that ditches floating-point math entirely. That matters enormously for tiny devices where one rounding bug can leak your key over time.",
       catch:

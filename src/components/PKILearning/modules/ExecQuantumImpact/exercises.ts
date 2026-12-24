@@ -25,7 +25,7 @@ export const EXEC_QUANTUM_EXERCISES: ExecExercise[] = [
     prompt:
       'Your top five vendors report different PQC maturity. Identify what evidence would support each claim, record Unknown where the product or version is not scoped, and propose an owner and review date before carrying a vendor KPI into the dashboard.',
     workshopStepIndex: 3,
-    workshopStepLabel: 'Step 4: Organisational Evidence Scope',
+    workshopStepLabel: 'Step 4: Organizational Evidence Scope',
     decisionChecklist: [
       'Require product- and version-scoped evidence (e.g., CMVP module or CAVP algorithm certificate numbers for FIPS 203/204/205, CycloneDX CBOM, or release notes for the exact deployed edition) rather than marketing press releases.',
       'Record Unknown for any vendor where the deployed product edition, firmware tier, or KMS/HSM dependency is not yet verified—never count Unknown as compliant or low risk.',

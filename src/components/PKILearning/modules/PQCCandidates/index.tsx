@@ -53,7 +53,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The nine signature candidates sorted by public key, signature or combined size at the NIST Category 1 level, with a pick for each of five use cases among the schemes not withdrawn.',
       limits:
-        'Only sizes are compared, and archival use is scored by size too because verification cost is not modelled. Entries use one representative parameter set, so a different set of the same scheme changes the order.',
+        'Only sizes are compared, and archival use is scored by size too because verification cost is not modeled. Entries use one representative parameter set, so a different set of the same scheme changes the order.',
       withYourTools:
         "Take the largest signature your protocol or firmware format can carry, sort this table by signature size and rule out any row above that limit, then check the survivors' own specifications for signing time on your hardware.",
     },

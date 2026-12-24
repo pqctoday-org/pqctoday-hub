@@ -36,7 +36,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     stage: 'finalists',
     role: 'National PQC algorithm competition run by the KpqC Research Group (established 2021), which is a selection process rather than a standards body.',
     detail:
-      'The KpqC Research Group (established in 2021; its organisation page lists a centre head from the National Security Research Institute, NSR, as director) announced the national competition on 25 November 2021, and Round 1 ran from November 2022 to November 2023. The final results were announced on 16 January 2025, with a pointer to the National Intelligence Service (NIS) website notice: NTRU+ and SMAUG-T (KEMs) and AIMer and HAETAE (signatures). Selection by the competition is not the same as a published national standard: in its 22 April 2026 notice the research group says Korean Standard (KS) proposals have been submitted for the two KEMs, proposals for the two signatures are still being reviewed, and the algorithms may change during standardization. HAETAE and AIMer were also submissions to the NIST additional-signature process (Round 1).',
+      'The KpqC Research Group (established in 2021; its organization page lists a center head from the National Security Research Institute, NSR, as director) announced the national competition on 25 November 2021, and Round 1 ran from November 2022 to November 2023. The final results were announced on 16 January 2025, with a pointer to the National Intelligence Service (NIS) website notice: NTRU+ and SMAUG-T (KEMs) and AIMer and HAETAE (signatures). Selection by the competition is not the same as a published national standard: in its 22 April 2026 notice the research group says Korean Standard (KS) proposals have been submitted for the two KEMs, proposals for the two signatures are still being reviewed, and the algorithms may change during standardization. HAETAE and AIMer were also submissions to the NIST additional-signature process (Round 1).',
     url: 'https://www.kpqc.or.kr/',
     nistRelation: 'parallel',
   },
@@ -48,7 +48,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     stage: 'finalists',
     role: 'Chinese Association for Cryptologic Research national PQC contest, complemented by OSCCA standards work.',
     detail:
-      'CACR, a research organisation rather than a standardization body, ran a competition beginning in 2018 that covered both symmetric and asymmetric algorithms, aiming to prompt new post-quantum designs rather than to standardize new schemes.',
+      'CACR, a research organization rather than a standardization body, ran a competition beginning in 2018 that covered both symmetric and asymmetric algorithms, aiming to prompt new post-quantum designs rather than to standardize new schemes.',
     url: 'https://www.cacrnet.org.cn/',
     nistRelation: 'parallel',
   },
@@ -72,7 +72,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     region: 'Japan',
     depth: 'survey',
     stage: 'monitoring',
-    role: 'Japanese government cryptographic algorithm evaluation programme.',
+    role: 'Japanese government cryptographic algorithm evaluation program.',
     detail:
       'CRYPTREC maintains the e-Government Recommended Ciphers List and studies PQC. It runs no PQC competition of its own.',
     url: 'https://www.cryptrec.go.jp/en/',

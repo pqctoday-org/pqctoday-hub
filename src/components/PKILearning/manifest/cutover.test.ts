@@ -49,7 +49,10 @@ function usLabels<T>(value: T): T {
       Object.entries(value).map(([k, v]) => [
         k,
         k === 'label' && typeof v === 'string'
-          ? v.replace(/tandardisation/g, 'tandardization').replace(/behaviour/g, 'behavior')
+          ? v
+              .replace(/isation\b/g, 'ization')
+              .replace(/isational\b/g, 'izational')
+              .replace(/behaviour/g, 'behavior')
           : usLabels(v),
       ])
     ) as T
@@ -195,7 +198,7 @@ const postCutoverPqcAlgorithmsCatalog = {
   lm_id: 'LM-088',
   title: 'The PQC Algorithms: How They Work and How to Choose',
   description:
-    'How the standardised post-quantum algorithms work, read from the standards and guidance documents one sentence at a time: ML-KEM and ML-DSA in full, hash-based signatures in brief, and what named standards bodies say about choosing between them. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes.',
+    'How the standardized post-quantum algorithms work, read from the standards and guidance documents one sentence at a time: ML-KEM and ML-DSA in full, hash-based signatures in brief, and what named standards bodies say about choosing between them. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes.',
   duration: '40 min',
   difficulty: 'intermediate',
   frameworkPhase: 'foundations',
@@ -523,7 +526,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
             id: 'ai-cryptanalysis',
             label: 'AI-Enhanced Mathematical Cryptanalysis & Its Parameter Bounds',
           },
-          { id: 'defences', label: 'Defences, Verification Boundaries & PQC Migration Hygiene' },
+          { id: 'defences', label: 'Defenses, Verification Boundaries & PQC Migration Hygiene' },
           { id: 'takeaways', label: 'Layer Takeaways & Executive Verdict (As-of 2026-12-05)' },
         ],
         'web-crypto-pqc': [
@@ -677,7 +680,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         { id: 'key-policy-review', label: 'KMS & HSM Key-Policy Review' },
         { id: 'trace-learning', label: 'Synthetic Trace Learning Lab' },
         { id: 'claim-sorter', label: 'Claim & Rubric Sorter' },
-        { id: 'defence-planner', label: 'Layered Defence Planner' },
+        { id: 'defence-planner', label: 'Layered Defense Planner' },
       ],
       'web-crypto-pqc': [
         { id: 'feature-detection', label: 'Check Your Runtime' },

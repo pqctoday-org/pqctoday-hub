@@ -10,7 +10,7 @@
  * unknown id at import). Documents with no library row — the individual CMVP
  * certificate pages and the four public Security Policies — are linked
  * directly and named in plain text. No ISO/IEC 19790 / 24759 text is quoted
- * (licence-gated, build spec §6.3): per-area levels are taught from the
+ * (license-gated, build spec §6.3): per-area levels are taught from the
  * Security Policies' own tables.
  */
 import { useEffect, useState, type ReactNode } from 'react'
@@ -210,7 +210,7 @@ const DOCUMENT_STACK: readonly { doc: ReactNode; job: string; current: string }[
   },
   {
     doc: <Cite std={MGMT_MANUAL}>Management Manual</Cite>,
-    job: 'How the programme runs: labs, submissions, queue states, revalidation routes.',
+    job: 'How the program runs: labs, submissions, queue states, revalidation routes.',
     current: 'v2.8, 20 November 2026',
   },
 ]
@@ -521,7 +521,7 @@ export const FipsRequirementAreas = () => (
       The Security Policy follows the same numbering, so the table doubles as a map. In the AWS-LC
       document, for example, §2 holds the boundary, the approved algorithms and key establishment;
       §4 the roles and the approved and non-approved services; §9 where keys are stored and how they
-      are zeroised; §10 the self-tests; and §11 the installation and initialisation steps that the
+      are zeroised; §10 the self-tests; and §11 the installation and initialization steps that the
       certificate’s caveat points to.
     </p>
     <Callout title="Why this matters for PQC">
@@ -609,7 +609,7 @@ export const FipsLevels = () => (
       </li>
     </ul>
 
-    <SubHeading>The programme also constrains levels</SubHeading>
+    <SubHeading>The program also constrains levels</SubHeading>
     <ul className="list-disc space-y-1 pl-5">
       <li>
         <Cite std={IG}>IG</Cite> 1.B: “At this time, the CMVP will only accept Overall Level 1 and
@@ -631,8 +631,8 @@ export const FipsLevels = () => (
     <Callout tone="info" title="Requirement first; examples second">
       <p>
         A normative requirement comes from FIPS 140-3, ISO/IEC 19790 as modified by the SP 800-140
-        series, the current IG and programme rules. A published certificate is evidence that one
-        named module met its stated profile. A planning recommendation applies those requirements to
+        series, the current IG and program rules. A published certificate is evidence that one named
+        module met its stated profile. A planning recommendation applies those requirements to
         declared threats and assumptions. Do not turn today&apos;s market pattern into a rule.
       </p>
     </Callout>
@@ -654,7 +654,7 @@ export const FipsLevels = () => (
     <Callout tone="warning" title="FIPS Level 3 and PCI: don’t over-correct">
       <p>
         A FIPS 140-3 Level 3 HSM does <strong>not</strong> thereby have PCI PTS HSM approval — that
-        is a separate device approval by a PCI-recognised lab, assigned and listed by PCI SSC (
+        is a separate device approval by a PCI-recognized lab, assigned and listed by PCI SSC (
         <Cite std={PCI_LISTING}>PTS listing definitions</Cite>). Whether a PCI operational standard
         accepts a FIPS certificate in place of a PTS approval is set in that standard’s own
         requirement text, which this module does not state — read the current standard.
@@ -757,7 +757,7 @@ export const FipsAttackEvidence = () => (
       physical requirements.” But the publication that would say how a lab measures it,{' '}
       <Cite std={SP_800_140F}>SP 800-140F</Cite>, has an empty requirements list: “No additional
       requirements at this time” (March 2020). A draft revision of August 2021 would name ISO/IEC
-      17825 and ISO/IEC 20085-1 and -2 as approved metrics; it has not been finalised. So the{' '}
+      17825 and ISO/IEC 20085-1 and -2 as approved metrics; it has not been finalized. So the{' '}
       <Cite std={MGMT_MANUAL}>Management Manual, section 7.5</Cite> treats the area as not
       applicable by default: “Section 6.8, Non-invasive security is N/A by default as there are
       currently no requirements in SP 800-140F.”
@@ -858,10 +858,9 @@ export const FipsAttackEvidence = () => (
       change, ENISA’s assurance-continuity guidance (
       <Cite std={CC_CONTINUITY_SCENARIOS}>change scenarios</Cite>) looks at where the platform sits.
       Inside the evaluated product, as an HSM’s own hardware normally is, a change in timing or
-      resource behaviour is “Always major from AVA_VAN.2 upward”. Outside it, a migration that
-      causes “measurable changes to timing or resource behaviour” is “Always major at AVA_VAN.4 and
-      5, due to side-channel attacks”; at lower assurance levels it “may be minor if no impact is
-      shown”.
+      resource behavior is “Always major from AVA_VAN.2 upward”. Outside it, a migration that causes
+      “measurable changes to timing or resource behaviour” is “Always major at AVA_VAN.4 and 5, due
+      to side-channel attacks”; at lower assurance levels it “may be minor if no impact is shown”.
     </p>
 
     <SubHeading>Related in the Hub</SubHeading>
@@ -1572,7 +1571,7 @@ export const FipsLandscape = () => (
       </li>
       <li>
         <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.8 (20 November 2026) and{' '}
-        <Cite std={IG}>Implementation Guidance</Cite> last updated 3 December 2026 — programme
+        <Cite std={IG}>Implementation Guidance</Cite> last updated 3 December 2026 — program
         guidance and interpretation, not a new standard.
       </li>
     </ul>
@@ -1703,7 +1702,7 @@ export const FipsRouteTable = () => (
   <Body>
     <p>
       Every change to a validated module goes through one of the submission scenarios in{' '}
-      <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.8 §7.1. This table summarises them (as of
+      <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.8 §7.1. This table summarizes them (as of
       20 November 2026). It is a reading aid: open the live Manual before you plan a submission,
       because the routes are revised often.
     </p>

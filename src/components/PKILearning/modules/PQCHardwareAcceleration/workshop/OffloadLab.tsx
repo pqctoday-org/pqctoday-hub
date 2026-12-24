@@ -273,7 +273,7 @@ export const OffloadLab: React.FC = () => {
         </h3>
         <Plain>
           <p>
-            A GPU can parallelise work inside one operation and across a batch. Launch overhead,
+            A GPU can parallelize work inside one operation and across a batch. Launch overhead,
             memory access and the kernel’s work partition affect the outcome. Neither the lane
             illustration nor the retained key-generation batches proves single-operation latency.
           </p>

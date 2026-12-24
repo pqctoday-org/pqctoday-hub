@@ -593,10 +593,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   The TEE presents its attestation report (e.g., SGX Quote, SEV-SNP Report) as
                   evidence. NIST IR 8320E (initial public draft) has the evidence go to a key
                   management or attestation service, which compares it against predefined trust
-                  policies set by the data owner or a relying party. In this workshop&apos;s
-                  modelled design the HSM plays that role: it verifies the report against the
-                  vendor&apos;s root CA, checks the code measurement, and validates the TCB level
-                  before releasing any key material.
+                  policies set by the data owner or a relying party. In this workshop&apos;s modeled
+                  design the HSM plays that role: it verifies the report against the vendor&apos;s
+                  root CA, checks the code measurement, and validates the TCB level before releasing
+                  any key material.
                 </p>
                 <p className="text-xs text-muted-foreground">
                   In reverse, the TEE checks the HSM&apos;s PKCS#11 or KMIP endpoint certificate
@@ -607,7 +607,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="bg-muted/50 rounded-lg p-4 border border-border">
                 <h3 className="type-block-title mb-2 flex items-center gap-2">
                   <Server size={14} className="text-primary" />
-                  Key Provisioning Flow (as modelled in this workshop)
+                  Key Provisioning Flow (as modeled in this workshop)
                 </h3>
                 <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
                   <li>TEE generates attestation report with nonce</li>

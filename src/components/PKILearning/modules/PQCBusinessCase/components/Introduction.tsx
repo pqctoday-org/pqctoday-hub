@@ -304,7 +304,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Vendor PQC licensing & upgrades',
-                d: 'Often a step change rather than a line item: price HSM firmware upgrades and any PQC feature licences with your own vendor, per module, before assuming a number.',
+                d: 'Often a step change rather than a line item: price HSM firmware upgrades and any PQC feature licenses with your own vendor, per module, before assuming a number.',
               },
               {
                 t: 'HSM & hardware refresh',

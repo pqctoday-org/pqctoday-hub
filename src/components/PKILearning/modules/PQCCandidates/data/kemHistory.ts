@@ -73,7 +73,7 @@ export const KEM_HISTORY: KemHistoryEntry[] = [
     name: 'Saber',
     family: 'Lattice',
     outcome: 'eliminated',
-    summary: 'Module-LWR KEM. Eliminated in favour of Kyber.',
+    summary: 'Module-LWR KEM. Eliminated in favor of Kyber.',
   },
   {
     name: 'FrodoKEM',

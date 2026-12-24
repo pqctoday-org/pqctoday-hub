@@ -134,7 +134,7 @@ export const AGILITY_STRATEGIES: AgilityStrategy[] = [
   {
     title: 'Always keep a software path for every algorithm',
     plain:
-      'Hardware is an optimisation, never the only implementation: if the accelerator is missing, busy or does not know the parameter set, the CPU does the work.',
+      'Hardware is an optimization, never the only implementation: if the accelerator is missing, busy or does not know the parameter set, the CPU does the work.',
     ours: 'Our engine falls back to ARM when the FPGA is busy or absent, and verification always stays on ARM. Every accelerated result is checked against the software path.',
   },
   {

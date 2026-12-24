@@ -33,7 +33,7 @@ const SIGNING_SOLUTION = `    ,{
     }`
 
 // Optional extra, kept apart from the signing-only solution: a second creation path
-// for key-establishment keys. It is recognised as the optional ML-KEM pattern, and it
+// for key-establishment keys. It is recognized as the optional ML-KEM pattern, and it
 // stops the signing-only check from completing because that path is not a signing key.
 const ML_KEM_OPTIONAL = `    ,{
       "Sid": "CreateMlKemKeyEstablishmentKeysOnly",

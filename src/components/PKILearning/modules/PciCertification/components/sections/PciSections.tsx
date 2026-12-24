@@ -208,7 +208,7 @@ const anchorName = `${ANCHOR_SCENARIO.name} (${ANCHOR_SCENARIO.fictionalLabel})`
 export const PciPtsApproval = () => (
   <Prose>
     <p>
-      This lesson covers four PCI programmes: PTS HSM, PIN Security, P2PE and key management
+      This lesson covers four PCI programs: PTS HSM, PIN Security, P2PE and key management
       operations. It does not cover PTS POI, card production and provisioning, 3-D Secure, or MPoC
       and CPoC.
     </p>
@@ -216,7 +216,7 @@ export const PciPtsApproval = () => (
       PCI has two very different kinds of evidence, and most mistakes about payment HSMs come from
       mixing them up. <strong>Device approval</strong> says a product model was designed and
       evaluated to PCI’s device requirements. <strong>Entity assessment</strong> says an
-      organisation runs its payment operations — PIN processing, encryption, key management — to
+      organization runs its payment operations — PIN processing, encryption, key management — to
       PCI’s operational requirements. This section is about the first: PCI PIN Transaction Security
       (PTS) Hardware Security Module (HSM) approval.
     </p>
@@ -295,7 +295,7 @@ export const PciPtsApproval = () => (
 
     <h3 className="type-block-title">The clocks</h3>
     <p>
-      These are <strong>scheme clocks</strong> — what PCI’s device programme is doing. They are not
+      These are <strong>scheme clocks</strong> — what PCI’s device program is doing. They are not
       market PQC deadlines, which this module never types into prose. The dates in the listing’s
       expiry table say when device approvals expire; no PCI page used here ties them to quantum.{' '}
       <AsOf />
@@ -357,9 +357,9 @@ export const PciPtsApproval = () => (
         “A FIPS 140-3 Level 3 HSM is PCI PTS HSM approved.” It is not: PCI SSC says laboratories
         evaluate HSMs against the PTS HSM requirements, and PCI SSC reviews the reports, approves
         the devices and lists them. <PciPlainCite sourceKey="htsmProgramPage" /> Whether another PCI
-        programme accepts a FIPS certificate in place of a PTS approval is set in that programme’s
-        own requirement text. The one case cited here is the workshop device check, which uses the
-        PIN Security v3.1 reporting template.
+        program accepts a FIPS certificate in place of a PTS approval is set in that program’s own
+        requirement text. The one case cited here is the workshop device check, which uses the PIN
+        Security v3.1 reporting template.
       </p>
     </Panel>
   </Prose>
@@ -580,7 +580,7 @@ export const PciOperatingStack = () => (
       <PciPlainCite sourceKey="htsmProgramPage" /> This module reads everything after — who keys the
       HSM, where it sits, who administers it, how PINs and account data flow through it — as
       assessed at the <strong>entity</strong> that operates it. {anchorName} shows up in every layer
-      below, and in each one a different organisation holds the evidence.
+      below, and in each one a different organization holds the evidence.
     </p>
 
     <ResponsiveTable
@@ -848,7 +848,7 @@ export const PciKmo = () => (
       </li>
     </ul>
 
-    <h3 className="type-block-title">Already visible in the device programme</h3>
+    <h3 className="type-block-title">Already visible in the device program</h3>
     <p>
       The PTS listing definitions now define a restricted HSM approval as valid only in “a
       Controlled Environment as defined in the Key Management Operations Security and Test

@@ -17,7 +17,7 @@
  * The one exception is the workshop device check, which cites requirements 1-3
  * and 1-4 of the PIN Security v3.1 ROC reporting template.
  * Otherwise a statement is one of the facts those pages give, a plain pointer
- * without a requirement number, or it is labelled as this module’s own scenario
+ * without a requirement number, or it is labeled as this module’s own scenario
  * or reasoning. A vendor’s statement is attributed to the vendor.
  *
  * Reference ids are library `reference_id`s; PciSections/PciEvidenceReview
@@ -492,7 +492,7 @@ export const EVIDENCE_DOCS: EvidenceDoc[] = [
     fields: [
       ['Entity', 'Northgate Payments (fictional payment processor)'],
       ['Standard', 'PCI PIN Security v3.1 (this module’s fictional example)'],
-      ['In scope', 'PIN translation in two company data centres'],
+      ['In scope', 'PIN translation in two company data centers'],
       ['HSMs in scope', 'Orrin N7 appliances, firmware 3.2.1, approval FICT-0007'],
       ['Not tested', 'Key-injection facility; Orrin Cloud tenant partitions'],
     ],

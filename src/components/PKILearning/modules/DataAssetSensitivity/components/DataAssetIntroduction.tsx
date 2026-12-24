@@ -82,7 +82,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           <p className="text-sm text-foreground/90 mt-2">
             <strong>Hub teaching guidance:</strong> Record asset and data types, business use, and
             the potential consequences of losing confidentiality, integrity or availability before
-            prioritising migration work.
+            prioritizing migration work.
           </p>
         </div>
 
@@ -315,7 +315,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   name: 'GDPR',
                   region: 'EU',
                   scope:
-                    'Personal data where GDPR Art. 3 applies (for example offering goods or services to, or monitoring the behaviour of, people in the EU)',
+                    'Personal data where GDPR Art. 3 applies (for example offering goods or services to, or monitoring the behavior of, people in the EU)',
                   req: 'Art. 32: appropriate technical measures, with encryption as an example; names no PQC algorithm',
                   deadline: null,
                 },

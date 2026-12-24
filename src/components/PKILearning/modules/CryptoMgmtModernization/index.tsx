@@ -40,7 +40,7 @@ const PARTS: WorkshopPart[] = [
     icon: Gauge,
     frame: {
       shows:
-        'Where you place your own organisation on a 1-to-4 scale across five pillars and four asset classes (certificates, libraries, software, keys), shown on a radar chart with your weakest area and an example CSWP.39-style tier.',
+        'Where you place your own organization on a 1-to-4 scale across five pillars and four asset classes (certificates, libraries, software, keys), shown on a radar chart with your weakest area and an example CSWP.39-style tier.',
       limits:
         'Every rating is your own unverified self-report, and the starting ratings are examples, not an assessment. The tier is your average mapped by a Hub rule, not a NIST tier assessment, and the cross-framework labels are not equivalences.',
       withYourTools:
@@ -110,7 +110,7 @@ const PARTS: WorkshopPart[] = [
       withYourTools:
         'Pick three of the KPIs and confirm your own tools can produce each one today, for example a count of certificates expiring within 30 days from your CLM export.',
     },
-    cswp39Step: 'Prioritise · §5 — KPI framework for the Risk Analysis Engine',
+    cswp39Step: 'Prioritize · §5 — KPI framework for the Risk Analysis Engine',
   },
   {
     id: 'management-tools-audit',
@@ -130,9 +130,9 @@ const PARTS: WorkshopPart[] = [
   },
   {
     id: 'risk-analysis-engine',
-    title: 'Step 7: Risk Analysis & Prioritisation Engine',
+    title: 'Step 7: Risk Analysis & Prioritization Engine',
     description:
-      'Score CBOM assets from Step 3 on FIPS status, ESV status, PQC readiness, and EoL. Output: prioritised remediation queue (Critical → Low).',
+      'Score CBOM assets from Step 3 on FIPS status, ESV status, PQC readiness, and EoL. Output: prioritized remediation queue (Critical → Low).',
     icon: BarChart3,
     frame: {
       shows:
@@ -142,7 +142,7 @@ const PARTS: WorkshopPart[] = [
       withYourTools:
         "Take the cryptographic modules in your own inventory and check each one's certificate status on the NIST CMVP site before you trust any rank.",
     },
-    cswp39Step: 'Prioritise · §5 — risk-ranked asset queue',
+    cswp39Step: 'Prioritize · §5 — risk-ranked asset queue',
   },
   {
     id: 'mitigate-migrate',
@@ -167,7 +167,7 @@ const PARTS: WorkshopPart[] = [
     id: 'clm-vendor-evaluator',
     title: 'Step 9: CLM Vendor Evaluator',
     description:
-      'Interactive scorecard for practising how to evaluate fictional CLM platform profiles on PQC readiness criteria.',
+      'Interactive scorecard for practicing how to evaluate fictional CLM platform profiles on PQC readiness criteria.',
     icon: CheckCircle2,
     frame: {
       shows:

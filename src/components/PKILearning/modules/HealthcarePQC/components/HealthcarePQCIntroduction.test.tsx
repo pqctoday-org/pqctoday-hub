@@ -34,7 +34,7 @@ describe('HealthcarePQCIntroduction biometric section', () => {
     }
   })
 
-  it('teaches the remedies: minimisation and deletion, template protection, PAD, second factor', () => {
+  it('teaches the remedies: minimization and deletion, template protection, PAD, second factor', () => {
     const text = introText()
     expect(text).toMatch(/keep as little as possible and delete what is no longer needed/i)
     expect(text).toMatch(/template-protection schemes can make it revocable/i)

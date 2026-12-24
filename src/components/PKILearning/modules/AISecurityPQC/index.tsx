@@ -45,11 +45,11 @@ const PARTS: WorkshopPart[] = [
     icon: FileCheck,
     frame: {
       shows:
-        'That a signed model manifest proves only which bytes the publisher signed, and that detector and matcher results need their own labelled evaluation, where accuracy can hide a recall of zero.',
+        'That a signed model manifest proves only which bytes the publisher signed, and that detector and matcher results need their own labeled evaluation, where accuracy can hide a recall of zero.',
       limits:
         'The manifest check really runs ML-DSA-65 and SHA-256 in your browser, and the three primitive checks are two round trips (ML-DSA-65, AES-GCM) and one SHA-256 reference test. The observations, collapse scores and signing times are fictional or planning figures, not measurements of any product.',
       withYourTools:
-        "Sign one model file's SHA-256 digest with your own signing service, verify it on a second machine, and for any synthetic-content detector keep labelled examples to count its false positives and false negatives.",
+        "Sign one model file's SHA-256 digest with your own signing service, verify it on a second machine, and for any synthetic-content detector keep labeled examples to count its false positives and false negatives.",
     },
   },
   {

@@ -101,7 +101,7 @@ describe('workshop figures quoted in Learn / exercises / rag-summary', () => {
       `${roadmapDefault.totalMonths} months, ending ${roadmapDefault.finishYear}, signing roots done ${roadmapDefault.signingRootsFinish}`
     )
     expect(rag).toContain(
-      `rollout runs ${rollout} months and the programme ends in ${roadmapLargeFleet.finishYear}`
+      `rollout runs ${rollout} months and the program ends in ${roadmapLargeFleet.finishYear}`
     )
   })
 

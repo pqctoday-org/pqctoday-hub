@@ -276,7 +276,7 @@ export const STACK_RECOMMENDATIONS: {
     language: 'C/C++',
     api: 'OpenSSL',
     recommendation:
-      'OpenSSL 3.5+ has ML-KEM, ML-DSA and SLH-DSA natively; use oqsprovider only before 3.5 or for non-standardised algorithms',
+      'OpenSSL 3.5+ has ML-KEM, ML-DSA and SLH-DSA natively; use oqsprovider only before 3.5 or for non-standardized algorithms',
     patterns: ['provider-abstraction', 'config-driven'],
   },
   {

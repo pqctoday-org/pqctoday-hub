@@ -8,7 +8,7 @@ const row = (reference: Observation['reference'], result: Observation['result'])
   result,
 })
 
-describe('labelled observation evaluation', () => {
+describe('labeled observation evaluation', () => {
   it('derives balanced counts and all three 75 percent metrics from the eight rows', () => {
     const result = evaluateObservations(createObservations('balanced'))
     expect(result).toEqual({

@@ -49,7 +49,7 @@ describe('AICryptoAttacks source claims and capability rubric', () => {
       }
 
       if (claim.claimStatus === 'hypothesised') {
-        expect(claim.premiseIds.length, `${key} hypothesised premiseIds`).toBeGreaterThan(0)
+        expect(claim.premiseIds.length, `${key} hypothesized premiseIds`).toBeGreaterThan(0)
       }
 
       for (const field of [

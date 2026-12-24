@@ -254,7 +254,7 @@ export const ResponseArtifactLab: React.FC = () => {
             </Link>
             . Import the file you saved, choose an engine, run it, then download both response.json
             and evidence.json. Answers that needed a test-only input, a value computed outside the
-            engine, or what an engine does when a key is imported are counted and labelled
+            engine, or what an engine does when a key is imported are counted and labeled
             separately.
           </p>
           <p className="mt-2 text-xs text-muted-foreground" role="note">

@@ -480,7 +480,7 @@ export const IMPACT_BANDS: readonly number[] = deriveImpactBands(threatsData)
  * multiplied them together. (Audit 2026-08-10, W1-4.)
  *
  * Impact still comes from real threat data and never from
- * `pqcMigrationPriority` — using a curator's priority judgement to justify a
+ * `pqcMigrationPriority` — using a curator's priority judgment to justify a
  * priority score is the circularity the `criticalHigh` field is kept out of.
  */
 export function threatImpactLevel(weightedThreatScore: number): number {

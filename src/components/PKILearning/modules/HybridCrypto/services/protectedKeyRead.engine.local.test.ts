@@ -25,7 +25,7 @@ afterAll(() => {
   if (engine) hsm_finalize(engine, session)
 })
 describe('protected-key read checks with the actual Rust engine', () => {
-  it('recognises the expected sensitive-attribute refusal for a protected AES sample key', () => {
+  it('recognizes the expected sensitive-attribute refusal for a protected AES sample key', () => {
     const key = hsm_generateAESKey(engine, session, 256, true, true, false, false, false, false)
     expect(
       requireProtectedKeyReadRefusal(() => hsm_extractKeyValue(engine, session, key))

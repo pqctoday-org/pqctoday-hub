@@ -723,7 +723,7 @@ export function renderPolicyPreview(
     }
   }
 
-  // N5: sanitise non-ASCII punctuation in the exported markdown string only.
+  // N5: sanitize non-ASCII punctuation in the exported markdown string only.
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 
   return md
@@ -858,7 +858,7 @@ function renderKpiDriftRulesMd(rules: KpiDriftRule[]): string {
   md +=
     '*Related reading: NIST CSWP 39-upd1 §5.2 - Crypto Security Policy Enforcement, and §6.5 - Maturity Assessment for Crypto Agility. These Hub sample rules are not a NIST-prescribed feedback loop or maturity assessment. https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
 
-  // N5: sanitise non-ASCII punctuation in the exported markdown string only.
+  // N5: sanitize non-ASCII punctuation in the exported markdown string only.
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 
   return md

@@ -12,4 +12,4 @@ FHE keeps data hidden from the server, but it is much slower than ordinary compu
 
 ### How Homomorphic Encryption (FHE) is changing in practice
 
-Standardisation of FHE is very active, for example under ISO/IEC 28033, though performance is still a concern for some applications.
+Standardization of FHE is very active, for example under ISO/IEC 28033, though performance is still a concern for some applications.

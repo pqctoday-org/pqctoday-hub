@@ -81,13 +81,13 @@ function recommendSig(inputs: MTIInputs): { mti: string; alternates: string[]; r
     }
   }
 
-  // EU regulated + minimise-sig-size -> ML-DSA-65 + SLH-DSA
+  // EU regulated + minimize-sig-size -> ML-DSA-65 + SLH-DSA
   if (audience === 'eu-regulated' && signatureSizePreference === 'minimise-sig-size') {
     return {
       mti: 'ML-DSA-65 (FIPS 204, NIST Cat 3)',
       alternates: ['SLH-DSA-SHA2-128s'],
       rationale:
-        'BSI TR-02102-1 recommends ML-DSA-65 and ML-DSA-87 in the "hedged" variant and "a quantum-safe signature scheme only in combination with a classic signature scheme", with one exception: hash-based signatures such as SLH-DSA can in principle also be used alone if implementation security is carefully considered. ANSSI PG-083 v3 states that ML-DSA used without hybridisation does not satisfy RègleSécuAsym at any parameter set, so in France pair it with a classical signature. SLH-DSA is the size-tolerant defence-in-depth alternate.',
+        'BSI TR-02102-1 recommends ML-DSA-65 and ML-DSA-87 in the "hedged" variant and "a quantum-safe signature scheme only in combination with a classic signature scheme", with one exception: hash-based signatures such as SLH-DSA can in principle also be used alone if implementation security is carefully considered. ANSSI PG-083 v3 states that ML-DSA used without hybridisation does not satisfy RègleSécuAsym at any parameter set, so in France pair it with a classical signature. SLH-DSA is the size-tolerant defense-in-depth alternate.',
     }
   }
 
@@ -101,7 +101,7 @@ function recommendSig(inputs: MTIInputs): { mti: string; alternates: string[]; r
     }
   }
 
-  // Post-CRQC greenfield + minimise-sig-size -> ML-DSA-44 Cat 2
+  // Post-CRQC greenfield + minimize-sig-size -> ML-DSA-44 Cat 2
   if (audience === 'post-crqc-greenfield' && signatureSizePreference === 'minimise-sig-size') {
     return {
       mti: 'ML-DSA-44 (FIPS 204, NIST Cat 2)',
@@ -111,8 +111,8 @@ function recommendSig(inputs: MTIInputs): { mti: string; alternates: string[]; r
     }
   }
 
-  // Default — ML-DSA-65 + SLH-DSA defence-in-depth
-  const alts = ['SLH-DSA-SHA2-128s (defence-in-depth)']
+  // Default — ML-DSA-65 + SLH-DSA defense-in-depth
+  const alts = ['SLH-DSA-SHA2-128s (defense-in-depth)']
   if (interopProfile.includes('non-pqc-peers')) {
     alts.unshift(
       'RSA-PSS-3072 + ML-DSA-65 (RFC 10073 X.509 / RFC 10082 CMS composite, transition period)'
@@ -122,7 +122,7 @@ function recommendSig(inputs: MTIInputs): { mti: string; alternates: string[]; r
     mti: 'ML-DSA-65 (FIPS 204, NIST Cat 3)',
     alternates: alts,
     rationale:
-      'ML-DSA-65 is the broadest-support PQC signature; SLH-DSA-SHA2-128s is the conservative hash-based defence-in-depth alternate.',
+      'ML-DSA-65 is the broadest-support PQC signature; SLH-DSA-SHA2-128s is the conservative hash-based defense-in-depth alternate.',
   }
 }
 
@@ -409,7 +409,7 @@ export function recommendMTI(inputs: MTIInputs): MTIRecommendation {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CSWP-39 §3.1.1 verbatim quote (sanitised to ASCII)
+// CSWP-39 §3.1.1 verbatim quote (sanitized to ASCII)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -428,7 +428,7 @@ export function recommendMTI(inputs: MTIInputs): MTIRecommendation {
  *    implementation security is carefully considered. So the BSI half was
  *    correct on the parameter sets, not on standalone use.
  *  - ANSSI PG-083 v3 (2026): "Utilise sans hybridation et quel que soit le jeu
- *    de parametres utilise, le mecanisme de signature numerique ML-DSA ne
+ *    de parametres utilize, le mecanisme de signature numerique ML-DSA ne
  *    respecte pas la regle RegleSecuAsym." ML-DSA alone fails ANSSI's rule at
  *    ANY parameter set; hybridisation with a classical mechanism is required.
  *    The old wording dropped the single most distinctive thing about the French
@@ -586,10 +586,10 @@ const SECTIONS: ArtifactSection[] = [
         label: 'Signature size preference',
         type: 'select',
         options: [
-          { value: 'minimise-sig-size', label: 'Minimise signature size (favours ML-DSA)' },
+          { value: 'minimise-sig-size', label: 'Minimize signature size (favors ML-DSA)' },
           {
             value: 'minimise-verifier-state',
-            label: 'Minimise verifier state (favours stateless hash-based)',
+            label: 'Minimize verifier state (favors stateless hash-based)',
           },
           { value: 'no-preference', label: 'No preference' },
         ],
@@ -615,7 +615,7 @@ const SECTIONS: ArtifactSection[] = [
         label: 'Recommendation narrative',
         type: 'textarea',
         placeholder:
-          'e.g., For our TLS 1.3 server fleet we will adopt ML-KEM-768 as the KEM MTI and ML-DSA-65 as the signature MTI; SLH-DSA-SHA2-128s stays on the shelf as a defence-in-depth alternate.',
+          'e.g., For our TLS 1.3 server fleet we will adopt ML-KEM-768 as the KEM MTI and ML-DSA-65 as the signature MTI; SLH-DSA-SHA2-128s stays on the shelf as a defense-in-depth alternate.',
       },
       {
         id: 'adoptionNotes',
@@ -675,9 +675,9 @@ function postureLabel(v: string): string {
 function sigPrefLabel(v: string): string {
   switch (v) {
     case 'minimise-sig-size':
-      return 'Minimise signature size'
+      return 'Minimize signature size'
     case 'minimise-verifier-state':
-      return 'Minimise verifier state (stateless)'
+      return 'Minimize verifier state (stateless)'
     case 'no-preference':
       return 'No preference'
     default:

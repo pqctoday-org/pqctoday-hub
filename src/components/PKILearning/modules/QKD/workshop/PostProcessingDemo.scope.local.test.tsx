@@ -80,7 +80,7 @@ describe('QKD post-processing teaching scope', () => {
     expect(screen.getByText(/No ML-KEM operation executes/)).toBeInTheDocument()
     expect(screen.queryByText('Hybrid Key Derived Successfully')).not.toBeInTheDocument()
   })
-  it('lists the processing stages as a labelled list and marks only the current one', () => {
+  it('lists the processing stages as a labeled list and marks only the current one', () => {
     render(<PostProcessingDemo />)
     const list = screen.getByRole('list', { name: 'Postprocessing stages' })
     const items = within(list).getAllByRole('listitem')

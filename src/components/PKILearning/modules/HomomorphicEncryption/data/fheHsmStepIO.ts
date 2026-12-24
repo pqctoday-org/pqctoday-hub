@@ -376,7 +376,7 @@ export const FHE_STEP_IO: Record<FheFlowId, StepIO[]> = {
     io(
       'Client entropy.',
       'symmetric',
-      'Draw a 128-bit Kreyvium key and IV, then initialise KreyviumStream::<bool>.',
+      'Draw a 128-bit Kreyvium key and IV, then initialize KreyviumStream::<bool>.',
       'A clear-text keystream generator on the data owner’s device.'
     ),
     io(

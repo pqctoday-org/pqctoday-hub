@@ -53,7 +53,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A phased action plan for developers, from auditing crypto usage to a hybrid TLS pilot, with before and after code diffs for Go, OpenSSL, Node.js and Java.',
       limits:
-        'The diffs are fixed reference code for late-2026 runtimes. They are not compiled or run here, and each states what it does not verify, such as proxy behaviour, FIPS scope and buffer sizes.',
+        'The diffs are fixed reference code for late-2026 runtimes. They are not compiled or run here, and each states what it does not verify, such as proxy behavior, FIPS scope and buffer sizes.',
       withYourTools:
         'Search your repository for the key-exchange and signature calls the diff replaces, list them in the exported plan, and assert the negotiated group in one staging test.',
     },

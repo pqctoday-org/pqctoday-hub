@@ -38,7 +38,7 @@ const KEM_OUTCOME_TONE: Record<string, string> = {
 }
 
 export const FutureRoundsForecaster: React.FC = () => {
-  // Forecast bucketing — purely illustrative; clearly labelled as forecast
+  // Forecast bucketing — purely illustrative; clearly labeled as forecast
   const forecast = {
     fastTrack: CANDIDATES.filter((c) => ['sqisign', 'faest', 'mqom'].includes(c.id)),
     extended: CANDIDATES.filter((c) => ['uov', 'mayo', 'qr-uov', 'snova'].includes(c.id)),

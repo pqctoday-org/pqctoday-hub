@@ -740,7 +740,7 @@ export interface TopologyAnalysis {
 }
 
 /**
- * Shown when every segment in the sketched topology uses a PQC mode. It describes the modelled
+ * Shown when every segment in the sketched topology uses a PQC mode. It describes the modeled
  * key exchange only; the page marks it with a check icon by matching this exact text.
  */
 export const ALL_SEGMENTS_PQC_NOTE =

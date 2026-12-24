@@ -521,7 +521,7 @@ export function getCrqcForecast(): CrqcForecast {
 }
 
 /** The migration deadlines and planning guidance — shown separately from the
- *  forecast, attributed, and labelled as what they are. */
+ *  forecast, attributed, and labeled as what they are. */
 export function getCrqcMigrationDeadlines(): CRQCEstimate[] {
   return CRQC_ESTIMATES.filter(
     (e) => e.kind === 'migration-deadline' || e.kind === 'planning-guidance'
@@ -614,7 +614,7 @@ export const CURRENT_QUANTUM_COMPUTERS: QuantumComputerRecord[] = [
     estimatedLogicalQubits: 0,
     qubitType: 'Superconducting',
     notes:
-      'Nov 2025 flagship NISQ processor (IBM Quantum Nighthawk and Loon announcement, 12 November 2025): 120 qubits on a square lattice with 218 tunable couplers (4 nearest neighbours). No fault-tolerant logical qubits yet; IBM says Nighthawk-based systems could support up to 15,000 two-qubit gates, enabled by 1,000 or more connected qubits, by 2028. Loon, launched alongside, is an experimental processor with the key components for fault-tolerant computing, and IBM decoded errors in real time (under 480 nanoseconds) using qLDPC codes, on its path to a large-scale fault-tolerant quantum computer by 2029.',
+      'Nov 2025 flagship NISQ processor (IBM Quantum Nighthawk and Loon announcement, 12 November 2025): 120 qubits on a square lattice with 218 tunable couplers (4 nearest neighbors). No fault-tolerant logical qubits yet; IBM says Nighthawk-based systems could support up to 15,000 two-qubit gates, enabled by 1,000 or more connected qubits, by 2028. Loon, launched alongside, is an experimental processor with the key components for fault-tolerant computing, and IBM decoded errors in real time (under 480 nanoseconds) using qLDPC codes, on its path to a large-scale fault-tolerant quantum computer by 2029.',
   },
   {
     name: 'Helios',

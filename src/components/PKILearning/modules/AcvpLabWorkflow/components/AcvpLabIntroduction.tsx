@@ -152,7 +152,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
           taken apart the way a testing laboratory meets it: what a registration commits you to,
           what each test type asks the implementation to do, where a PKCS#11 interface cannot
           follow, and how to state a result without claiming more than the evidence shows. The
-          programme landscape itself (who runs CAVP, CMVP and the testing labs) is covered in{' '}
+          program landscape itself (who runs CAVP, CMVP and the testing labs) is covered in{' '}
           <Link to="/learn/standards-bodies" className="text-primary hover:underline">
             Standards, Certification &amp; Compliance Bodies
           </Link>
@@ -190,7 +190,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
         icon={<Layers size={24} className="text-primary" />}
       >
         <p>
-          Two NIST programmes are routinely blurred together. The{' '}
+          Two NIST programs are routinely blurred together. The{' '}
           <strong>Cryptographic Algorithm Validation Program (CAVP)</strong> validates
           implementations of approved algorithms and their components; NIST calls algorithm
           validation “a prerequisite of cryptographic module validation” <Cite s="cavp" />. The{' '}
@@ -270,7 +270,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
           </p>
         </Callout>
         <p className="text-xs text-muted-foreground">
-          Where this Hub stands: it runs neither programme. It executes selected public reference
+          Where this Hub stands: it runs neither program. It executes selected public reference
           vectors, standards tests, conformance cases and probes, and its results are never an ACVTS
           verdict or a CAVP/CMVP certificate (see the notice at the top of this page).
         </p>
@@ -618,7 +618,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               </>,
               <>
                 Executed on both engines in the Playground suite and in Step 3: c and k are
-                byte-compared with NIST’s, and each result is labelled “test input supplied (outside
+                byte-compared with NIST’s, and each result is labeled “test input supplied (outside
                 the standard)”. Step 3 first checks that the engine really uses the supplied{' '}
                 <code>m</code> (the same <code>m</code> twice gives the same output, a different{' '}
                 <code>m</code> a different ciphertext); if not, nothing is answered
@@ -650,7 +650,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
                 Executed. SHA2-512/224 and SHA2-512/256 have no CKM_HASH_ML_DSA_&lt;hash&gt;
                 mechanism <Cite s="pkcs11" at="§6.67" />; the generic CKM_HASH_ML_DSA takes them as
                 its <code>hash</code> (CKM_SHA512_224 / CKM_SHA512_256) with the caller computing
-                PH(M). Step 3 runs these through that route too, labelled “computed outside the
+                PH(M). Step 3 runs these through that route too, labeled “computed outside the
                 engine”
               </>,
             ],
@@ -664,7 +664,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               </>,
               <>
                 Playground suite: executed on both engines (sigGen byte-match and sigVer). Step 3
-                runs the sigVer groups the same way, labelled “computed outside the engine”
+                runs the sigVer groups the same way, labeled “computed outside the engine”
               </>,
             ],
             [
@@ -676,7 +676,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               </>,
               <>
                 Executed (Playground suite and ACVP-format prototype) where an engine advertises
-                0x403c, labelled vendor-defined in evidence.json
+                0x403c, labeled vendor-defined in evidence.json
               </>,
             ],
             [
@@ -697,7 +697,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
                 <code>ulRandomLen</code> and <code>messageEncoding</code>
               </>,
               <>
-                Playground suite: byte-comparable with NIST’s hedged sigGen, labelled “test input
+                Playground suite: byte-comparable with NIST’s hedged sigGen, labeled “test input
                 supplied (outside the standard)”
               </>,
             ],
@@ -710,7 +710,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
                 the same extended structure <Cite s="fips205" at="§9.2–9.3, Alg. 19–20" />
               </>,
               <>
-                Playground suite: executed on both engines, labelled “test input supplied (outside
+                Playground suite: executed on both engines, labeled “test input supplied (outside
                 the standard)”
               </>,
             ],
@@ -722,7 +722,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
                 parameter
               </>,
               <>
-                Playground suite: r ‖ s byte-compared with NIST’s, labelled “test input supplied
+                Playground suite: r ‖ s byte-compared with NIST’s, labeled “test input supplied
                 (outside the standard)”
               </>,
             ],
@@ -731,7 +731,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               <>
                 CKM_ML_DSA_KEY_PAIR_GEN with the seed ξ supplied as CKA_SEED. The specification
                 lists CKA_SEED among the attributes the mechanism <em>contributes</em>, so accepting
-                a caller’s seed is engine behaviour, not a PKCS#11 requirement{' '}
+                a caller’s seed is engine behavior, not a PKCS#11 requirement{' '}
                 <Cite s="pkcs11" at="§6.67.4" />
               </>,
               <>Byte-comparable public key (Playground suite), engine-specific path</>,
@@ -843,8 +843,8 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
           zeroization, DRBG strength and incorrect-length keys and signatures for ML-DSA{' '}
           <Cite s="acvpMlDsa" /> (the ML-KEM sub-specification repeats the ML-DSA list, a copy
           error, as it names signatures <Cite s="acvpMlKem" />
-          ). And <strong>API behaviour</strong>: wrong key type, wrong state, short buffers and
-          other PKCS#11 return codes, which OASIS profile cases and product probes exercise{' '}
+          ). And <strong>API behavior</strong>: wrong key type, wrong state, short buffers and other
+          PKCS#11 return codes, which OASIS profile cases and product probes exercise{' '}
           <Cite s="pkcs11Profiles" />.
         </p>
         <p className="text-xs text-muted-foreground">
@@ -1016,8 +1016,8 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
         <Callout title="What a reviewer will check">
           <ul className="list-disc space-y-1 pl-4">
             <li>The source is primary and immutable (a commit, a published document revision).</li>
-            <li>A licence or redistribution note exists for the copied values.</li>
-            <li>The expected behaviour is stated, including every negative case.</li>
+            <li>A license or redistribution note exists for the copied values.</li>
+            <li>The expected behavior is stated, including every negative case.</li>
             <li>
               The Hub’s evidence policy asks for two reviewers — one verifies the source, a
               different one reviews the implementation — and the author is not the only reviewer.
@@ -1038,8 +1038,8 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
           >
             validation contribution issue template
           </a>
-          : it asks for the algorithm and parameters, the immutable source, the licence note and the
-          expected behaviour, which is what a reviewer checks above.
+          : it asks for the algorithm and parameters, the immutable source, the license note and the
+          expected behavior, which is what a reviewer checks above.
         </p>
         <p>
           Not a coder? Open a{' '}

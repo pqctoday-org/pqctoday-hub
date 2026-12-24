@@ -464,7 +464,7 @@ export const FpgaLimitsLab: React.FC = () => {
             Bars are to scale against the whole chip ({FPGA_DEVICE.luts.toLocaleString()} LUTs).
             “Routed” = the real placed-and-wired cost; “HLS estimate” = the synthesis tool’s
             estimate before placement. Blue: building block · green: whole operation · amber:
-            plumbing · grey: whole image.
+            plumbing · gray: whole image.
           </p>
         </div>
         <ul className="text-xs text-foreground/85 space-y-1 list-disc pl-4">

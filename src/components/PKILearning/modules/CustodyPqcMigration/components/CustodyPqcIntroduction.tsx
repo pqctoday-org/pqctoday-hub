@@ -189,7 +189,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
       <section id="pq-mpc-research" className="glass-panel p-6 space-y-4 scroll-mt-24">
         <h2 className="type-section-title flex items-center gap-2">
           <Cpu size={18} className="text-primary" aria-hidden="true" />
-          8b. Post-Quantum Threshold Signing &amp; MPC (Research — Not Standardised)
+          8b. Post-Quantum Threshold Signing &amp; MPC (Research — Not Standardized)
         </h2>
         <p className="text-sm text-muted-foreground">
           All schemes below are <strong>research</strong> as of 20 November 2026. Splitting ML-DSA’s
@@ -294,7 +294,7 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             Digital Assets lesson derives its published test cases. Deriving ML-DSA (<code>ξ</code>)
             or ML-KEM (<code>d, z</code>) seeds from a wallet master seed via hardened HMAC requires
             domain separation and explicit backup compatibility — it is a proposed construction, not
-            FIPS 203/204 behaviour.
+            FIPS 203/204 behavior.
           </p>
         </ReadingNote>
       </section>

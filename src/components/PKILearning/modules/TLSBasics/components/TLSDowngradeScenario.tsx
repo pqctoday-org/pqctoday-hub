@@ -303,7 +303,7 @@ export function TLSDowngradeScenario() {
                 <td className="py-2 pr-4 font-medium text-foreground">
                   Compatibility fallback (retry without ML-KEM)
                 </td>
-                <td className="py-2 pr-4 text-muted-foreground">Client behaviour</td>
+                <td className="py-2 pr-4 text-muted-foreground">Client behavior</td>
                 <td className="py-2 pr-4 text-status-error">✗ No protection</td>
                 <td className="py-2 text-muted-foreground">
                   A risk where a client is set to do it

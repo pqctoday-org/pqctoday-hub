@@ -562,7 +562,7 @@ export const PLANNER_SCENARIOS: readonly PlannerScenario[] = [
     id: 'cloud-partition',
     title: 'Multi-tenant cloud service (tenant partition)',
     situation:
-      'The same HSMs run in Orrin’s data centres. An EU trust service provider rents a tenant partition and asks: “What FIPS level is my partition?”',
+      'The same HSMs run in Orrin’s data centers. An EU trust service provider rents a tenant partition and asks: “What FIPS level is my partition?”',
     requiredIn: ['appliance-hardware', 'firmware', 'crypto-library', 'tenant-partition'],
     requiredOut: ['client-sdk'],
     widening: ['network-service'],
@@ -658,7 +658,7 @@ export const PLANNER_SCENARIOS: readonly PlannerScenario[] = [
       {
         text: 'A Level 4 HSM is the most secure choice for every deployment.',
         ok: false,
-        why: 'Levels answer different threat models; they are not a ranking to maximise.',
+        why: 'Levels answer different threat models; they are not a ranking to maximize.',
       },
       {
         text: 'Orrin N7 is equivalent to EAL4+.',
@@ -682,7 +682,7 @@ export const BOUNDARY_NOTES: Readonly<
   },
   firmware: {
     missing:
-      'The firmware implements the HSM’s services and self-tests. Leave it out and the module has no defined behaviour.',
+      'The firmware implements the HSM’s services and self-tests. Leave it out and the module has no defined behavior.',
     wronglyIn: 'HSM firmware runs in the appliance, not on the customer’s host.',
     widened: 'Inside the boundary.',
   },

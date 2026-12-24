@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * LPWAN airtime models for step 6 (generalised 2026-10-01 from the Energy &
+ * LPWAN airtime models for step 6 (generalized 2026-10-01 from the Energy &
  * Utilities RF-mesh simulator). All outputs are MODEL estimates and are
- * labelled so in the UI.
+ * labeled so in the UI.
  *
  * The lesson the old simulator got wrong: it blamed PQC for a mesh "collapse"
  * that the classical firmware image causes on its own. The signature is a few

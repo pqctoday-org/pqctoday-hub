@@ -8,7 +8,7 @@ The CycloneDX Cryptography Registry is a shared dictionary that fixes this: one 
 
 ## Why CycloneDX Cryptography Registry matters now
 
-Post-quantum readiness starts with knowing what cryptography you actually have. New algorithms like ML-KEM and ML-DSA are registered in this same dictionary right alongside RSA and AES. The registry gives the family name; whether that family is quantum-safe is your policy's judgement. A few post-quantum schemes (FN-DSA, HQC, FrodoKEM and Classic McEliece) have no entry yet.
+Post-quantum readiness starts with knowing what cryptography you actually have. New algorithms like ML-KEM and ML-DSA are registered in this same dictionary right alongside RSA and AES. The registry gives the family name; whether that family is quantum-safe is your policy's judgment. A few post-quantum schemes (FN-DSA, HQC, FrodoKEM and Classic McEliece) have no entry yet.
 
 ## What to remember from CycloneDX Cryptography Registry
 
@@ -16,7 +16,7 @@ Without one shared vocabulary, cryptographic inventories built from different sc
 
 ## How CycloneDX Cryptography Registry is changing in practice
 
-The registry was introduced in CycloneDX v1.7 and ships as a standalone JSON and JSON Schema catalog, so it can add new algorithm families without waiting for future CycloneDX releases. Tools using SPDX or custom inventory formats can adopt it directly. Meanwhile, government timelines are driving inventory work: the EU NIS CG Coordinated Implementation Roadmap v1.1 from 11 Jun 2025 says Member States should have their First Steps done by the end of 2026, including supporting organisations to build cryptographic inventories, and CISA guidance on minimum CBOM elements is due on 19 March 2027.
+The registry was introduced in CycloneDX v1.7 and ships as a standalone JSON and JSON Schema catalog, so it can add new algorithm families without waiting for future CycloneDX releases. Tools using SPDX or custom inventory formats can adopt it directly. Meanwhile, government timelines are driving inventory work: the EU NIS CG Coordinated Implementation Roadmap v1.1 from 11 Jun 2025 says Member States should have their First Steps done by the end of 2026, including supporting organizations to build cryptographic inventories, and CISA guidance on minimum CBOM elements is due on 19 March 2027.
 
 ## Try It Yourself
 

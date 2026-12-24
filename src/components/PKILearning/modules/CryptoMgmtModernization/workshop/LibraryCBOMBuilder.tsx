@@ -810,7 +810,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             ) : cbomSlice.length === 0 ? (
               <p role="status" className="text-xs text-muted-foreground italic">
                 Supported empty components sample: no rows were supplied. This does not establish
-                that an organisation has no cryptographic dependencies.
+                that an organization has no cryptographic dependencies.
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -1025,9 +1025,9 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             </tbody>
           </table>
           <p className="type-small text-muted-foreground mt-3">
-            Posture colour shows PQC availability from the product catalog (green: available;
-            yellow: partial, roadmap or unverified; red: none). The FIPS level and certificate
-            column is separate: green does not mean the PQC algorithms are FIPS-validated.
+            Posture color shows PQC availability from the product catalog (green: available; yellow:
+            partial, roadmap or unverified; red: none). The FIPS level and certificate column is
+            separate: green does not mean the PQC algorithms are FIPS-validated.
           </p>
           <p className="type-small text-muted-foreground italic mt-3">
             CMVP certificates bind to a specific firmware revision and platform list. A firmware
@@ -1101,7 +1101,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
           {recognisedAssessAlgorithms.length > 0 && (
             <p className="type-small text-muted-foreground">
               Seeds <strong className="text-foreground">{recognisedAssessAlgorithms.length}</strong>{' '}
-              recognised algorithm{recognisedAssessAlgorithms.length === 1 ? '' : 's'} into Risk
+              recognized algorithm{recognisedAssessAlgorithms.length === 1 ? '' : 's'} into Risk
               Assessment Step 3 (Crypto in use).
             </p>
           )}

@@ -68,7 +68,7 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
       badge: 'IDS/IPS',
       badgeColor: 'bg-warning/20 text-foreground border-warning/50',
       observe:
-        'In this illustrative model, enabling one high false positive risk rule, such as downgrade attack detection, at 5% base FP rate increases the adjusted rate to 7% (5% × 1.4). With no high-risk rules enabled, the same base rate remains 5%. Compare the selected rules’ modelled coverage and adjusted rate; these outputs are not measured IDS performance or a calibrated detection guarantee. Evaluate the trade-off with your own tools and environment.',
+        'In this illustrative model, enabling one high false positive risk rule, such as downgrade attack detection, at 5% base FP rate increases the adjusted rate to 7% (5% × 1.4). With no high-risk rules enabled, the same base rate remains 5%. Compare the selected rules’ modeled coverage and adjusted rate; these outputs are not measured IDS performance or a calibrated detection guarantee. Evaluate the trade-off with your own tools and environment.',
       productionCheck:
         'Decision & evidence: Replay recorded hybrid TLS pcaps (including RFC 10024 0x11EC key shares) against your staged IDS/IPS rule set to verify parser compatibility and measure real alert volume before enabling blocking rules.',
       config: { step: 2 },

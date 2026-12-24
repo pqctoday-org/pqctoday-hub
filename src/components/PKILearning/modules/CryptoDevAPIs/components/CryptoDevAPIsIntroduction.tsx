@@ -180,7 +180,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
           <p className="text-muted-foreground">
             OpenSSL 3.5+ (April 2025) ships <strong className="text-foreground">native</strong>{' '}
             ML-KEM, ML-DSA, and SLH-DSA in the default provider — no plugin needed. On OpenSSL
-            before 3.5, or for algorithms that are not standardised,{' '}
+            before 3.5, or for algorithms that are not standardized,{' '}
             <code className="text-primary font-mono text-sm">
               OSSL_PROVIDER_load(NULL, &quot;oqsprovider&quot;)
             </code>{' '}
@@ -433,7 +433,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                 lang: 'Rust',
                 libs: ['RustCrypto', 'ring', 'pqcrypto', 'aws-lc-rs'],
                 pqc: 'aws-lc-rs (ML-KEM, ML-DSA), RustCrypto ml-dsa (unaudited); the pqcrypto crates are archived',
-                note: 'Safe Rust enforces memory-safety guarantees at compile time; unsafe blocks and C bindings do not get them, and constant-time behaviour still needs review and testing',
+                note: 'Safe Rust enforces memory-safety guarantees at compile time; unsafe blocks and C bindings do not get them, and constant-time behavior still needs review and testing',
               },
               {
                 lang: 'Java / Kotlin',
@@ -521,7 +521,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 api: 'OpenSSL (native)',
                 status: 'production',
-                note: `${describeRuntimeSupport('openssl')}; oqsprovider only before 3.5 or for non-standardised algorithms. For FIPS, the OpenSSL FIPS Provider 3.5.9 certificate (CMVP #5586) lists ML-KEM, ML-DSA and SLH-DSA; it covers that provider version only`,
+                note: `${describeRuntimeSupport('openssl')}; oqsprovider only before 3.5 or for non-standardized algorithms. For FIPS, the OpenSSL FIPS Provider 3.5.9 certificate (CMVP #5586) lists ML-KEM, ML-DSA and SLH-DSA; it covers that provider version only`,
               },
               {
                 api: 'AWS-LC (aws-lc-rs)',

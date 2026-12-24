@@ -151,7 +151,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             },
             {
               t: 'Energy',
-              d: 'Every extra byte on air and every extra million cycles costs battery. That favours session resumption over repeated full handshakes, and verifying on the device while signing elsewhere.',
+              d: 'Every extra byte on air and every extra million cycles costs battery. That favors session resumption over repeated full handshakes, and verifying on the device while signing elsewhere.',
             },
           ].map((item) => (
             <div key={item.t} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
@@ -166,7 +166,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
         <Callout title="Symmetric crypto is not the problem">
           <p>
             AES and SHA-2 stay; a quantum computer weakens them only modestly. For devices where AES
-            may not perform well, NIST standardised the lightweight{' '}
+            may not perform well, NIST standardized the lightweight{' '}
             <InlineTooltip term="Ascon">Ascon</InlineTooltip> family in SP 800-232 (final, August
             2025). In this module's reading, PQC replaces the public-key parts: key establishment
             and signatures.
@@ -269,7 +269,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
         </ul>
         <p className="text-xs">
           Under the module&apos;s fit model (benchmark stack plus buffers, step 1), a Class 1 device
-          using stack-optimised builds can verify with{' '}
+          using stack-optimized builds can verify with{' '}
           <strong>{F.class1Verify.fits.join(', ')}</strong> using at most half of its RAM. Verifying
           with <strong>{F.class1Verify.tight.join(', ')}</strong> is tight, and ML-DSA-87 would take
           almost all of the RAM. Key establishment with{' '}
@@ -286,7 +286,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
       >
         <p>
           A forged firmware image is the worst outcome for a device fleet, and the update signature
-          must stay unforgeable for the device&apos;s whole life. Three families are standardised
+          must stay unforgeable for the device&apos;s whole life. Three families are standardized
           for it:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -321,7 +321,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             </span>
           ))}{' '}
           cycles. LMS is not the fastest verifier in these benchmarks, where it is measured on
-          reference C code and the others on optimised builds; its case is the tiny key and
+          reference C code and the others on optimized builds; its case is the tiny key and
           hash-only security assumption. The LMS-vs-XMSS gap ({F.xmssOverLms}× in that benchmark)
           comes from the reference code, as its authors note.
         </p>
@@ -683,7 +683,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           <li>
             <strong>EU Radio Equipment Directive</strong>: Delegated Regulation (EU) 2022/30 makes
             cybersecurity essential requirements apply to internet-connected radio equipment; EN
-            18031-1/-2/-3 are the harmonised standards, cited (with restrictions) by Implementing
+            18031-1/-2/-3 are the harmonized standards, cited (with restrictions) by Implementing
             Decision (EU) 2025/138.
           </li>
           <li>

@@ -261,7 +261,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
       <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <div className="flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
-          <h3 className="type-block-title">What runs, and what is only modelled</h3>
+          <h3 className="type-block-title">What runs, and what is only modeled</h3>
         </div>
         <p className="text-xs text-muted-foreground">
           Run the checks below to verify fixed ML-DSA reference signatures and the RFC 8554 Appendix

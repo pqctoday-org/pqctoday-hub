@@ -192,7 +192,7 @@ export const HYBRID_COMBINER_MODES: HybridCombinerMode[] = [
     outputKeySize: 32,
     totalOverhead: '97 + 1,568 = 1,665 B ciphertext',
     useCase:
-      'High-security environments, NIST Level 5 — the pairing standardised as the TLS group SecP384r1MLKEM1024 (RFC 10024) and registered as MLKEM1024-P384 in the HPKE post-quantum draft. RFC 10024 defines no X25519 + ML-KEM-1024 group',
+      'High-security environments, NIST Level 5 — the pairing standardized as the TLS group SecP384r1MLKEM1024 (RFC 10024) and registered as MLKEM1024-P384 in the HPKE post-quantum draft. RFC 10024 defines no X25519 + ML-KEM-1024 group',
   },
   {
     id: 'xwing',

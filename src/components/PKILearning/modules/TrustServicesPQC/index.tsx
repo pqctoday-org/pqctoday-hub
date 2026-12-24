@@ -14,7 +14,7 @@ const PARTS: WorkshopPart[] = [
     id: 'longevity-calculator',
     title: 'Step 1: Signature Longevity Calculator',
     description:
-      'Set how long a signature must remain evaluable and see which degradation stages fall inside that window, then practise choosing a renewal year in a sample archive.',
+      'Set how long a signature must remain evaluable and see which degradation stages fall inside that window, then practice choosing a renewal year in a sample archive.',
     icon: Clock,
     frame: {
       shows:

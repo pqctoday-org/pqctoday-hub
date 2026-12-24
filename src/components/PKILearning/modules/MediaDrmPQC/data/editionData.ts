@@ -4,7 +4,7 @@
  * one specifies, and what its text says about quantum computing.
  *
  * The last column is a statement about the text of one edition. It says nothing about
- * what any organisation plans or has done.
+ * what any organization plans or has done.
  */
 
 export interface EditionRow {

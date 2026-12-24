@@ -132,8 +132,8 @@ export const CombinerComparison: React.FC = () => (
         </li>
         <li>
           <strong className="text-foreground">Its security claim.</strong> If SHA3-256, SHA3-512 and
-          SHAKE-256 are modelled as random oracles, X-Wing&apos;s IND-CCA security is bounded by
-          that of ML-KEM-768 and the gap-CDH security of Curve25519.
+          SHAKE-256 are modeled as random oracles, X-Wing&apos;s IND-CCA security is bounded by that
+          of ML-KEM-768 and the gap-CDH security of Curve25519.
         </li>
         <li>
           <strong className="text-foreground">Binding.</strong> The draft states that X-Wing binds

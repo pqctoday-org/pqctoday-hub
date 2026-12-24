@@ -305,7 +305,7 @@ describe('ROICalculator', () => {
     expect(screen.queryByText(/catalogue products/i)).not.toBeInTheDocument()
   })
 
-  it('uses a labelled number field with an example of 50, not a slider capped by the catalogue', () => {
+  it('uses a labeled number field with an example of 50, not a slider capped by the catalogue', () => {
     renderCalc()
     const field = screen.getByLabelText(/Systems or products in your scenario/i) as HTMLInputElement
     expect(field.type).toBe('text')

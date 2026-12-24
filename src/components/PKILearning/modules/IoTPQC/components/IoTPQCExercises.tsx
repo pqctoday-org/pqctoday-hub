@@ -35,7 +35,7 @@ export const SCENARIOS: Scenario[] = [
     id: 'verify-vs-sign',
     title: '1. What can a Class 1 device verify — and sign?',
     description:
-      'The Algorithm Explorer opens on Class 1, "Device verifies signatures", stack-optimised builds. Read the summary, then switch the build to speed-optimised, then switch the build back to stack-optimised and the role to "Device signs".',
+      'The Algorithm Explorer opens on Class 1, "Device verifies signatures", stack-optimized builds. Read the summary, then switch the build to speed-optimized, then switch the build back to stack-optimized and the role to "Device signs".',
     badge: 'Algorithms',
     observe:
       'Verifying with stack builds: ECDSA, LMS and FN-DSA-512 fit; XMSS and all three ML-DSA sets are tight (ML-DSA-44 peaks at 6,444 B, 63% of 10 KiB). With speed builds every ML-DSA set is too large (ML-DSA-44 needs 12,644 B). Signing with stack builds: FN-DSA-512 turns red — 41,952 B of stack and ~104 KB of code — while ML-DSA-44 is still tight (10,060 B, 98% of 10 KiB). Devices verify; signing belongs on a server.',
@@ -48,7 +48,7 @@ export const SCENARIOS: Scenario[] = [
       'Firmware Signing opens with the smart meter and LMS. Once the live HSM is ready, sign and verify the manifest. Then pick ML-DSA-44 and sign again. Read the CNSA 2.0 line and the verification ranking.',
     badge: 'Firmware',
     observe:
-      'LMS produces a 2,512 B signature that verifies, the one-bit-tampered manifest is rejected, and the token’s remaining-signature counter (where the engine publishes one) reads one less than 1,024. Signature plus SUIT/COSE is about 0.97% of the 256 KiB update (≈0.8 s of NB-IoT downlink). ML-DSA-44 gives 2,420 B and is not accepted by CNSA 2.0 (only ML-DSA-87 or LMS/XMSS are). In the ranking LMS is fifth: FN-DSA-512, ECDSA, ML-DSA-44 and ML-DSA-65 verify in fewer cycles in these benchmarks, where LMS is measured on reference C code and the others on optimised builds.',
+      'LMS produces a 2,512 B signature that verifies, the one-bit-tampered manifest is rejected, and the token’s remaining-signature counter (where the engine publishes one) reads one less than 1,024. Signature plus SUIT/COSE is about 0.97% of the 256 KiB update (≈0.8 s of NB-IoT downlink). ML-DSA-44 gives 2,420 B and is not accepted by CNSA 2.0 (only ML-DSA-87 or LMS/XMSS are). In the ranking LMS is fifth: FN-DSA-512, ECDSA, ML-DSA-44 and ML-DSA-65 verify in fewer cycles in these benchmarks, where LMS is measured on reference C code and the others on optimized builds.',
     config: { step: 1, deviceId: 'smart-meter', algId: 'lms' },
   },
   {
@@ -134,7 +134,7 @@ export const IoTPQCExercises: React.FC<IoTPQCExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Each exercise opens one workshop step with its settings loaded. The expected observations
-          are the numbers that step computes — benchmark-based fits and model estimates, labelled as
+          are the numbers that step computes — benchmark-based fits and model estimates, labeled as
           such in the workshop.
         </p>
       </div>

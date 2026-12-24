@@ -230,7 +230,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             <p className="text-xs text-muted-foreground">
               Educational boundary: the three checklists below teach executives what production tool
               capabilities, evidence, and limitations to examine with their own teams. Fictional
-              artefacts illustrate what real evidence looks like; keep Hub playground or sample-test
+              artifacts illustrate what real evidence looks like; keep Hub playground or sample-test
               runs outside organizational evidence checklists, and never treat an educational
               checklist as a deployed-system certification or operational sign-off.
             </p>
@@ -347,7 +347,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-primary mb-1">
-                Step 4: Organisational Evidence Scope
+                Step 4: Organizational Evidence Scope
               </div>
               <p className="text-xs text-muted-foreground">
                 Answer Yes, No, or Unknown to identify applicable drivers and evidence requests

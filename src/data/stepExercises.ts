@@ -1401,7 +1401,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'Only that the data arrived and was well-formed',
     ],
     answer: 2,
-    why: 'An acknowledgement is an automated result about the payload. Sufficiency needs evaluator judgement, attestation is the lab’s act, and only the authority decides — machine-readable exchange removes round trips, not those roles.',
+    why: 'An acknowledgement is an automated result about the payload. Sufficiency needs evaluator judgment, attestation is the lab’s act, and only the authority decides — machine-readable exchange removes round trips, not those roles.',
   },
 }
 

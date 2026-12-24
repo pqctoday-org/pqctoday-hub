@@ -125,7 +125,7 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
           <strong>ML-KEM, ML-DSA, SLH-DSA, XMSS</strong> and <strong>LMS</strong> are registered
           algorithm families alongside RSA, ECDSA and AES — not a separate or bolted-on list. For a
           PQC-readiness review, the registry gives the family name; whether that family is
-          quantum-safe is your policy&apos;s judgement, because the registry has no quantum-safety
+          quantum-safe is your policy&apos;s judgment, because the registry has no quantum-safety
           field. FN-DSA, HQC, FrodoKEM and Classic McEliece have no entry in this copy.
         </p>
         <p>

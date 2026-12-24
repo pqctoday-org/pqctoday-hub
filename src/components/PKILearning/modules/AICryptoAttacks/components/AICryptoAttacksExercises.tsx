@@ -53,7 +53,7 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
       badge: 'KMS & HSM Policy',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'Extractable wrapping policies (AI-5.1 Tookan formal model checking—not AI) and combined IAM operator/policy-admin permissions expose keys or policies even inside an HSM boundary, while AI automating API search remains hypothesised: ' +
+        'Extractable wrapping policies (AI-5.1 Tookan formal model checking—not AI) and combined IAM operator/policy-admin permissions expose keys or policies even inside an HSM boundary, while AI automating API search remains hypothesized: ' +
         claimText('AI-5.4'),
       config: { step: 1 },
     },
@@ -73,7 +73,7 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
       id: 'ex-claim-sorter',
       title: `4. Sort ${CLAIM_SORTER_ITEMS.length} AI-and-crypto claims by maturity and target scope`,
       description:
-        'Open Claim & Rubric Sorter and classify the HAWK, 7-round AES-128, wolfSSL CVE-2026-5194, SALSA/VERDE, quantum module-lattice, open-weight lag, and KMS AI claims before opening Defence Planner to design layered controls.',
+        'Open Claim & Rubric Sorter and classify the HAWK, 7-round AES-128, wolfSSL CVE-2026-5194, SALSA/VERDE, quantum module-lattice, open-weight lag, and KMS AI claims before opening Defense Planner to design layered controls.',
       badge: 'Rubric & Governance',
       badgeColor: 'bg-status-info/20 text-status-info border-status-info/50',
       observe:

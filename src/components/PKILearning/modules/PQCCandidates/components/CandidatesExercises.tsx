@@ -56,7 +56,7 @@ export const CandidatesExercises: React.FC<CandidatesExercisesProps> = ({
       title: '3. Family math — what makes each one tick',
       description:
         'Open the Family Math Explainer and step through MPCitH → multivariate → isogeny → lattice. Each panel shows the core construction in an illustrated diagram.',
-      badge: 'Visualise',
+      badge: 'Visualize',
       badgeColor: 'bg-status-info/20 text-status-info border-status-info/50',
       observe:
         'Notice how different the underlying assumptions are. A lattice break does not threaten an isogeny scheme, and vice versa — this is exactly the diversity NIST wants in the standardization portfolio.',

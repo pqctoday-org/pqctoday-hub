@@ -202,8 +202,8 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           <p>
             1.1.1.1 also requires a valid post-quantum path when the parent zone&apos;s DS records
             signal ML-DSA-44. This is Cloudflare&apos;s local policy, not yet normal DNSSEC
-            behaviour. It is post-quantum secure only if the protection reaches from the trust
-            anchor through every delegation.
+            behavior. It is post-quantum secure only if the protection reaches from the trust anchor
+            through every delegation.
           </p>
           <p className="text-xs text-muted-foreground">
             See the{' '}

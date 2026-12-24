@@ -96,7 +96,7 @@ export const CHAIN_LINKS: ChainLink[] = [
   },
 ]
 
-/** What the lesson leaves to the neighbouring modules, so it does not repeat them. */
+/** What the lesson leaves to the neighboring modules, so it does not repeat them. */
 export const NEIGHBOUR_TOPICS: { topic: string; module: ModuleLink }[] = [
   { topic: 'Signing mechanics, certificate chains and timestamping', module: CODE_SIGNING },
   { topic: 'The delivery pipeline and container signing', module: PLATFORM },

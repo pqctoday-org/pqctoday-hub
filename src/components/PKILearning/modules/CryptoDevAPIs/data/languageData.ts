@@ -80,7 +80,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
     ],
     pqcBindings: [
       'OpenSSL 3.5+ (native ML-KEM, ML-DSA, SLH-DSA)',
-      'oqsprovider (OpenSSL before 3.5, or non-standardised algorithms)',
+      'oqsprovider (OpenSSL before 3.5, or non-standardized algorithms)',
       'Botan 3.x (native)',
       'liboqs (C, direct)',
       'wolfSSL',
@@ -171,7 +171,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
     pros: [
       'Safe Rust enforces memory-safety guarantees at compile time; unsafe blocks and FFI calls to C libraries are not covered',
       'The type system can encode invariants (newtype patterns) that turn some key misuse into compile errors',
-      'The subtle crate offers constant-time-oriented primitives, which its authors call a best-effort attempt: timing behaviour still depends on the compiler and hardware, so review and test it',
+      'The subtle crate offers constant-time-oriented primitives, which its authors call a best-effort attempt: timing behavior still depends on the compiler and hardware, so review and test it',
       'Cargo package manager — reproducible builds, security audits (cargo audit)',
       'No garbage collector or runtime to ship — measure performance on your own workload',
       'WASM compilation for browser crypto',
@@ -240,7 +240,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       'Limited IDE/tooling compared to Rust/C++',
     ],
     cryptoDevContext:
-      "Zig's comptime (compile-time code execution) and C translation make it interesting for new crypto code, but comptime does not verify constant-time behaviour, so review and timing tests are still required. The ecosystem is nascent — you will write C interop wrappers. Best suited for teams with existing C crypto expertise who want better tooling.",
+      "Zig's comptime (compile-time code execution) and C translation make it interesting for new crypto code, but comptime does not verify constant-time behavior, so review and timing tests are still required. The ecosystem is nascent — you will write C interop wrappers. Best suited for teams with existing C crypto expertise who want better tooling.",
     radar: {
       memorySafety: 6,
       cryptoEcosystem: 2,
@@ -364,7 +364,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
     ],
     pqcBindings: [
       'cryptography 48.0.0+ (ML-KEM, ML-DSA with OpenSSL 3.5+; 47.0.0+ with AWS-LC/BoringSSL)',
-      'liboqs-python (SLH-DSA and non-standardised algorithms)',
+      'liboqs-python (SLH-DSA and non-standardized algorithms)',
     ],
     notableDeployments: [
       "Certbot (Let's Encrypt client)",
@@ -444,7 +444,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       'Docker content trust (Notary)',
     ],
     pros: [
-      'Broad standard library crypto; Trail of Bits published an independent security assessment of the core packages in 2025 (TLS and X.509 were out of scope), and constant-time behaviour is per primitive and platform — it reported one timing finding on Power ISA targets for operations expected to be constant time',
+      'Broad standard library crypto; Trail of Bits published an independent security assessment of the core packages in 2025 (TLS and X.509 were out of scope), and constant-time behavior is per primitive and platform — it reported one timing finding on Power ISA targets for operations expected to be constant time',
       'Simple concurrency (goroutines) for parallel crypto operations',
       'Fast compilation — rapid development cycle',
       'Strong cross-compilation without cgo dependency',
@@ -516,7 +516,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
     ],
     pros: [
       'On Windows, CNG key storage providers decide where keys live: the default Microsoft software provider isolates keys in a separate process, hardware storage needs a hardware-backed provider, and export is set per key',
-      'CryptographicOperations.ZeroMemory clears the buffer you pass it and is designed not to be optimised away; copies elsewhere are not cleared',
+      'CryptographicOperations.ZeroMemory clears the buffer you pass it and is designed not to be optimized away; copies elsewhere are not cleared',
       'Cross-platform via .NET 6+ (Windows, Linux, macOS)',
       '.NET 10 adds MLKem, MLDsa and SlhDsa; Bouncy Castle C# remains an alternative',
       'Strong typing with nullable reference types',

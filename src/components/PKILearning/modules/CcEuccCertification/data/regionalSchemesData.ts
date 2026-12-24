@@ -264,7 +264,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
     id: 'fr-anssi',
     country: 'France',
     region: 'Europe',
-    scheme: 'ANSSI certification centre',
+    scheme: 'ANSSI certification center',
     role: 'CCRA authorizing; EU (EUCC)',
     recognition: 'CCRA and EUCC; formerly SOG-IS up to EAL7 in both technical domains.',
     additions: [
@@ -465,7 +465,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
     additions: [
       {
         kind: 'protection-profiles',
-        text: 'Prefers collaborative PPs, CSA national PPs or CSA-endorsed PPs. (Cybersecurity Labelling is a separate, non-CC scheme.)',
+        text: 'Prefers collaborative PPs, CSA national PPs or CSA-endorsed PPs. (Cybersecurity Labeling is a separate, non-CC scheme.)',
       },
     ],
     pqc: 'CSA Quantum-Safe Handbook (July 2026) — guidance, with deadlines for Critical Information Infrastructure (CII) owners: a quantum-safe migration plan submitted to CSA by 31 March 2027, procurement that supports quantum-safe algorithms or is quantum-safe ready from 1 January 2028, and migration across CII completed by 31 December 2031. No CC-scheme-specific rule.',
@@ -548,7 +548,7 @@ export const OUTSIDE_CCRA: readonly OutsideCcra[] = [
       'GB/T 18336.1 to GB/T 18336.5-2024 (Parts 1 and 3 identical to ISO/IEC 15408-1 and 15408-3:2022) and GB/T 30270-2024 (identical to ISO/IEC 18045:2022)',
     body: 'China Information Technology Security Evaluation Center (CNITSEC)',
     additions:
-      'Listed network critical equipment and specialised cybersecurity products need security certification or security testing by a qualified body before sale (Cybersecurity Law; GB 42250 for specialised cybersecurity products); commercial cryptography is governed separately by the Cryptography Law, with testing mandatory only for listed products.',
+      'Listed network critical equipment and specialized cybersecurity products need security certification or security testing by a qualified body before sale (Cybersecurity Law; GB 42250 for specialized cybersecurity products); commercial cryptography is governed separately by the Cryptography Law, with testing mandatory only for listed products.',
     pqc: 'A national call for next-generation (post-quantum) public-key algorithms opened in February 2025. No national PQC standard is published yet.',
     sources: [
       { label: 'Cryptography Law', libraryId: 'China-Cryptography-Law-2019-NPC' },
@@ -564,7 +564,7 @@ export const OUTSIDE_CCRA: readonly OutsideCcra[] = [
     body: 'FSTEC (certification of information-protection means); cryptography under the FSB',
     additions:
       'FSTEC certifies against its own six-level “trust level” scale; cryptography is regulated separately, by the FSB, with GOST algorithms from technical committee TC 26.',
-    pqc: 'A March 2024 TC 26 news item says developers at Kryptonit created the code-based mechanism “Kodieum”, then going through drafting of standardisation recommendations before open publication; we found no later TC 26 item in the documents we hold.',
+    pqc: 'A March 2024 TC 26 news item says developers at Kryptonit created the code-based mechanism “Kodieum”, then going through drafting of standardization recommendations before open publication; we found no later TC 26 item in the documents we hold.',
     sources: [
       { label: 'TC 26 — post-quantum mechanism', libraryId: 'tc26-Kodieum-Kryptonit-PQ-Mechanism' },
     ],

@@ -195,7 +195,7 @@ const POSITION_GROUPS: PositionGroup[] = [
       {
         org: 'Netherlands — AIVD, CWI, TNO',
         position:
-          'Recommends hybrid particularly for organisations that must deploy before reference implementations of the new standards are available, for example when data is exposed to store-now-decrypt-later. Notes the overhead and the added attack surface.',
+          'Recommends hybrid particularly for organizations that must deploy before reference implementations of the new standards are available, for example when data is exposed to store-now-decrypt-later. Notes the overhead and the added attack surface.',
         pureAlone: 'Not stated as a recommendation.',
         sources: [{ label: 'PQC Migration Handbook', refId: 'NL-PQC-Migration-Handbook-2024' }],
       },

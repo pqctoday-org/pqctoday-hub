@@ -72,7 +72,7 @@ const BLOCKS: Block[] = [
     tagline: 'Shuffle a 1,600-bit block 24 times — using only XOR, AND, NOT and rotate.',
     layman: {
       analogy:
-        'Picture a 5×5 grid of 64-bit tiles. Each round mixes every column into its neighbours, rotates each tile, moves the tiles to new positions, scrambles each row, and flips a few bits with a round constant. Repeat 24 times and the block looks completely random.',
+        'Picture a 5×5 grid of 64-bit tiles. Each round mixes every column into its neighbors, rotates each tile, moves the tiles to new positions, scrambles each row, and flips a few bits with a round constant. Repeat 24 times and the block looks completely random.',
       whatsDifferent:
         'It uses no arithmetic and no lookup tables — only bit operations — so it is naturally constant-time and very cheap to build in hardware. The Armv8 SHA-3 instructions (EOR3, RAX1, XAR, BCAX) fuse several of these steps into single instructions.',
       catch:
@@ -284,7 +284,7 @@ const NttVisual: React.FC = () => {
 
 const KeccakVisual: React.FC = () => {
   const steps = [
-    { sym: 'θ', name: 'theta', what: 'mix each column into its neighbours', instr: 'EOR3 · RAX1' },
+    { sym: 'θ', name: 'theta', what: 'mix each column into its neighbors', instr: 'EOR3 · RAX1' },
     { sym: 'ρ', name: 'rho', what: 'rotate each 64-bit lane', instr: 'XAR (with θ)' },
     { sym: 'π', name: 'pi', what: 'move lanes to new positions', instr: 'register renaming' },
     { sym: 'χ', name: 'chi', what: 'scramble each row (the only non-linear step)', instr: 'BCAX' },

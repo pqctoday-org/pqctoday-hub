@@ -168,8 +168,8 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
           <div className="space-y-2">
             {(
               [
-                ['stack', 'Stack-optimised (pqm4 m4fstack, where available)'],
-                ['speed', 'Speed-optimised (pqm4 m4fspeed / m4f, where available)'],
+                ['stack', 'Stack-optimized (pqm4 m4fstack, where available)'],
+                ['speed', 'Speed-optimized (pqm4 m4fspeed / m4f, where available)'],
               ] as [Build, string][]
             ).map(([b, label]) => (
               <Button

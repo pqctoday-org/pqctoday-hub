@@ -927,7 +927,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               </p>
               <p>
                 Source: <LibCite std={TPM_PART_1}>TCG TPM 2.0 Library v185, Part 1</LibCite>{' '}
-                (sections on Platform Configuration Registers and on initialisation).
+                (sections on Platform Configuration Registers and on initialization).
               </p>
             </div>
             <div className="p-3 text-xs text-muted-foreground space-y-1">

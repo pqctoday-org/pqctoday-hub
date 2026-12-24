@@ -48,7 +48,7 @@ workshop_steps: 5
 
 ## Stateful signatures in an HSM
 
-- NIST SP 800-208 section 8.1 (p. 28): "In order to prevent the possible reuse of an OTS key, when the cryptographic module accepts a request to sign a message, the cryptographic module shall increment the leaf index of the private key (q in LMS, idx in XMSS, idx_sig in XMSSMT) and shall store the incremented leaf index value in nonvolatile storage before exporting a signature value or accepting another request to sign a message." IG C.N Resolution 12 has the tester confirm it. How a product recovers after a power failure is product behaviour (Security Policy and administrator guide).
+- NIST SP 800-208 section 8.1 (p. 28): "In order to prevent the possible reuse of an OTS key, when the cryptographic module accepts a request to sign a message, the cryptographic module shall increment the leaf index of the private key (q in LMS, idx in XMSS, idx_sig in XMSSMT) and shall store the incremented leaf index value in nonvolatile storage before exporting a signature value or accepting another request to sign a message." IG C.N Resolution 12 has the tester confirm it. How a product recovers after a power failure is product behavior (Security Policy and administrator guide).
 
 ## What the lab tests (Learn > HSM Firmware Migration)
 

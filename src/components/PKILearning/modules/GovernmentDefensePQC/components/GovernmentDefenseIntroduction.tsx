@@ -96,7 +96,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           <p className="text-sm text-muted-foreground">
             This matters operationally. When you search an estate for older material, look for both
             the old and the new name: a search for &ldquo;Kyber&rdquo; will not find anything
-            written after standardisation, and a search for &ldquo;ML-KEM&rdquo; will not find
+            written after standardization, and a search for &ldquo;ML-KEM&rdquo; will not find
             anything written before it. Then record the exact standardized identifier (for example
             ML-KEM-1024 per FIPS 203 or ML-DSA-87 per FIPS 204) and the implementation version
             actually deployed. FIPS 203 Appendix C lists differences between CRYSTALS-Kyber and
@@ -156,7 +156,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
             NSA&rsquo;s FAQ (version 2.2, October 2026) says that where no CNSA 2.0 compliant
             product meeting the need is available on 1 January 2027, a deployment may, if needed, be
             accepted on a vendor&rsquo;s contractual commitment to provide a CNSA 2.0 update,
-            combined with a realistic deployment plan that prioritises partial quantum resistance
+            combined with a realistic deployment plan that prioritizes partial quantum resistance
             and meets the 2030 deadline for full quantum resistance, and NIAP Policy Letter #33 says
             that from 1 January 2027 government contracts must include language requiring products
             used in NSS to implement PQC or be updateable to implement PQC.
@@ -309,7 +309,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         icon={<PackageSearch size={20} className="text-primary" />}
       >
         <p className="text-muted-foreground">
-          Most organisations meet CNSA 2.0 not as a cryptography project but as a procurement
+          Most organizations meet CNSA 2.0 not as a cryptography project but as a procurement
           constraint: from 1 January 2027 new NSS acquisitions must be CNSA 2.0 compliant, so the
           requirement propagates to every supplier in the chain.
         </p>
@@ -326,7 +326,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           Controlled Unclassified Information, which pulls contractors, universities and suppliers
           into the same conversation even when they never touch a National Security System. SP
           800-171 Rev. 3 and the CMMC 2.0 model set no post-quantum requirement or date, though. For
-          defence contractors, DoD&rsquo;s CMMC briefing (cleared for open publication on 21 January
+          defense contractors, DoD&rsquo;s CMMC briefing (cleared for open publication on 21 January
           2025) says assessments remain against Rev. 2 until DoD formally adopts Rev. 3 through
           rulemaking. Executive Order 14412 goes a step further for contractors: it directs a
           proposed Federal Acquisition Regulation rule that would require covered contractors to

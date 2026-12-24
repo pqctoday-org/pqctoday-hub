@@ -345,7 +345,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                 ? useHsm
                   ? 'Private key stays inside softhsmv3; sign routed via pkcs11-provider'
                   : 'Click to route the signing key through softhsmv3 (HSM)'
-                : 'HSM provider not initialised; initialise it in the Live HSM Provider step first'}
+                : 'HSM provider not initialized; initialize it in the Live HSM Provider step first'}
           </span>
           {composite && (
             <span className="inline-flex items-center gap-1 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 type-small font-medium text-accent">

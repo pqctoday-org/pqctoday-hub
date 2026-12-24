@@ -142,7 +142,7 @@ export interface PqcPath {
 export interface SlhOps {
   /** Key pair from SK.seed || SK.prf || PK.seed (48 bytes). */
   fromSeed: (seed: Uint8Array) => Promise<{ publicKey: Uint8Array; secretKey: Uint8Array }>
-  /** Deterministic signing: the randomiser is PK.seed, as FIPS 205 defines for that variant. */
+  /** Deterministic signing: the randomizer is PK.seed, as FIPS 205 defines for that variant. */
   signDeterministic: (
     secretKey: Uint8Array,
     message: Uint8Array,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * The lessons data file (`src/data/learn_modules_*.csv`, read through
- * `learnModules.generated.ts`) is the one place every organising field of a
+ * `learnModules.generated.ts`) is the one place every organizing field of a
  * Learn lesson lives. These tests keep it that way:
  *  - one row per manifest and one manifest per row;
  *  - no manifest carries a field that now lives in the data file;
@@ -84,7 +84,7 @@ describe('lessons data file: generated records', () => {
     ).not.toThrow()
   })
 
-  it('give every track a badge colour, and every colour a track', () => {
+  it('give every track a badge color, and every color a track', () => {
     const tracks = new Set(LEARN_MODULES.map((row) => row.track).filter((t) => t !== undefined))
     expect([...Object.keys(TRACK_COLORS)].sort()).toEqual([...tracks].sort())
   })

@@ -417,7 +417,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
         quantumMechanism: 'Grover',
         currentDefense: 'AES-CCM-128 encrypted telemetry (assumed for this hypothetical device)',
         attackDescription:
-          "Hypothetical device whose interrogation telemetry is protected by AES-CCM-128. Primitive: AES-128 key search. Prerequisites: the attacker recorded the telemetry and has a quantum computer able to run Grover's algorithm at very large scale. Grover's algorithm gives only a quadratic speed-up and is hard to parallelise; NIST's PQC FAQ judges it quite likely to give little or no advantage against AES-128. This is the weakest quantum path listed here. The harm is a privacy breach with no immediate physical harm.",
+          "Hypothetical device whose interrogation telemetry is protected by AES-CCM-128. Primitive: AES-128 key search. Prerequisites: the attacker recorded the telemetry and has a quantum computer able to run Grover's algorithm at very large scale. Grover's algorithm gives only a quadratic speed-up and is hard to parallelize; NIST's PQC FAQ judges it quite likely to give little or no advantage against AES-128. This is the weakest quantum path listed here. The harm is a privacy breach with no immediate physical harm.",
       },
     ],
     pqcFeasibility: [
@@ -443,7 +443,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
         algorithm: 'FN-DSA',
         feasible: true,
         rationale:
-          "In a firmware update the pacemaker only verifies; the manufacturer's signing system signs. FN-DSA (Falcon) signing needs floating-point arithmetic, which the Falcon specification names as a limitation for devices without an FPU, but that cost falls on the signer. Verification uses integer arithmetic modulo q = 12289, with a 897 B public key and a 666 B signature for Falcon-512. Modelled from pqm4 measurements of its provisional FN-DSA-512 code on a Cortex-M4F (not measured on this Cortex-M0+, so the device-side time is unknown here): about 0.4 million cycles and 2,976 B of stack to verify, against about 22.5 million cycles and 41,952 B of stack to sign. The feasible flag is a modelled outcome for this hypothetical build; confirm it with a measurement on the target core. FIPS 206 (FN-DSA) is not yet final; do not plan firmware on it until it is.",
+          "In a firmware update the pacemaker only verifies; the manufacturer's signing system signs. FN-DSA (Falcon) signing needs floating-point arithmetic, which the Falcon specification names as a limitation for devices without an FPU, but that cost falls on the signer. Verification uses integer arithmetic modulo q = 12289, with a 897 B public key and a 666 B signature for Falcon-512. Modeled from pqm4 measurements of its provisional FN-DSA-512 code on a Cortex-M4F (not measured on this Cortex-M0+, so the device-side time is unknown here): about 0.4 million cycles and 2,976 B of stack to verify, against about 22.5 million cycles and 41,952 B of stack to sign. The feasible flag is a modeled outcome for this hypothetical build; confirm it with a measurement on the target core. FIPS 206 (FN-DSA) is not yet final; do not plan firmware on it until it is.",
       },
     ],
   },

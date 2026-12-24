@@ -447,7 +447,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           </div>
 
           <p>
-            The Safety Crypto Analyzer and sensor simulator use the same labelled timing inputs. For
+            The Safety Crypto Analyzer and sensor simulator use the same labeled timing inputs. For
             ML-DSA-44 the verification input is 0.3 ms, not a measured Cortex-A72 or Cortex-R52
             result. A primitive comparison does not include parsing, hashing, communication,
             scheduling or interrupt load. Compare the full pipeline with the function's stated

@@ -37,7 +37,7 @@ export const SURVEY = {
   authors: 'Rafi, Shepherd and Markantonakis',
   when: 'a 2023 paper, read as the arXiv preprint, version 3, 3 August 2023',
   abstract:
-    'The authors analyse Widevine, FairPlay and PlayReady and identify design-level shortcomings, including micro-architectural side-channel vulnerabilities and an absence of post-quantum security.',
+    'The authors analyze Widevine, FairPlay and PlayReady and identify design-level shortcomings, including micro-architectural side-channel vulnerabilities and an absence of post-quantum security.',
   mitigation:
     'They write that quantum computers are known to fatally undermine traditional public-key algorithms such as RSA and ECDSA, and they urge developers to expedite the transition to post-quantum algorithms for license distribution and authentication in particular.',
 }

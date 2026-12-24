@@ -59,11 +59,11 @@ export const content: ModuleContent = {
 
   deadlines: [
     {
-      // NOT a requirement, and not on organisations — corrected 2026-08-22 against the
+      // NOT a requirement, and not on organizations — corrected 2026-08-22 against the
       // cached document. The NIS CG roadmap sets Milestone 1 at 31.12.2026 for MEMBER
       // STATES, whose First Steps include "Support mature cryptographic asset
       // management"; on inventories it says Member States "should promote and support"
-      // their creation, and that using a standardised format "like CBOM ... is
+      // their creation, and that using a standardized format "like CBOM ... is
       // recommended". The date was wrong too: the document is dated 11.06.2025.
       label:
         'EU milestone: Member States complete First Steps (incl. support for cryptographic inventories)',

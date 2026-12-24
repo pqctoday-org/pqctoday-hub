@@ -18,7 +18,7 @@ function overviewText(): string {
 }
 
 describe('DigitalID overview: privacy statements', () => {
-  it('does not say the wallet enforces GDPR minimisation or guarantees unlinkability', () => {
+  it('does not say the wallet enforces GDPR minimization or guarantees unlinkability', () => {
     const text = overviewText()
     expect(text).not.toMatch(/enforces strong privacy guarantees/i)
     expect(text).not.toMatch(/GDPR Art\. 5\(1\)\(c\) compliance\. The wallet enforces/i)

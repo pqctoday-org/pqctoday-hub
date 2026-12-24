@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Behaviour checks for the recovery planner, ceremony script and decommission orders.
+ * Behavior checks for the recovery planner, ceremony script and decommission orders.
  */
 import { describe, it, expect } from 'vitest'
 import {

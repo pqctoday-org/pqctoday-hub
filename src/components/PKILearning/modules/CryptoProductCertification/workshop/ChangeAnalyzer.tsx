@@ -151,7 +151,7 @@ export const ChangeAnalyzer: FC<CertWorkshopStepProps> = ({ config }) => {
         ) : (
           <XCircle size={14} className="text-muted-foreground" aria-hidden="true" />
         )}
-        {Object.keys(guesses).length} of {CHANGE_CASES.length} changes analysed ·{' '}
+        {Object.keys(guesses).length} of {CHANGE_CASES.length} changes analyzed ·{' '}
         {CHANGE_CASES.filter((c) => guesses[c.id] && c.likely.includes(guesses[c.id])).length}{' '}
         defensible
       </p>

@@ -95,7 +95,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
       }
       if (c.id === 'mpc-threshold-pq' && a.phase === 'P1') {
         warnings.push(
-          'No NIST-standardised PQ threshold signature exists as of 20 Nov 2026 — keep threshold ML-DSA replacement in Phase 3 while applying Phase 1 channel/backup protections now.'
+          'No NIST-standardized PQ threshold signature exists as of 20 Nov 2026 — keep threshold ML-DSA replacement in Phase 3 while applying Phase 1 channel/backup protections now.'
         )
       }
     }

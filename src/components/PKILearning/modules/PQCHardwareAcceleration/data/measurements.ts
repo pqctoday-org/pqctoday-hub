@@ -81,7 +81,7 @@ export const PLATFORM_ORDER: PlatformId[] = ['m4pro', 'mx95', 'kv260']
 // 2026-09-25, so SLH-DSA rows here are the old software path.
 
 export const BENCH_0924_NOTE =
-  'PQC Today bench, 2026-09-24: Rust PKCS#11 engine, 4 concurrent workers, sign operations per second. Boards ran their full appliance service load. The M4 Pro engine was built size-optimised (the boards’ at full optimisation), which understates the M4 Pro (measured on the same machine: RSA signing 1.10×, bulk AES 1.4–1.5×) — so its lead here is, if anything, larger in reality.'
+  'PQC Today bench, 2026-09-24: Rust PKCS#11 engine, 4 concurrent workers, sign operations per second. Boards ran their full appliance service load. The M4 Pro engine was built size-optimized (the boards’ at full optimization), which understates the M4 Pro (measured on the same machine: RSA signing 1.10×, bulk AES 1.4–1.5×) — so its lead here is, if anything, larger in reality.'
 
 export interface BenchRow {
   algorithm: string

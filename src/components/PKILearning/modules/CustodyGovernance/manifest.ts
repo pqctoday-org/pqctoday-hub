@@ -19,7 +19,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'regulation-control-mapper',
-    text: 'Choose a built-in custody architecture preset and two jurisdictions side by side, read the applicability gates, and compare summarised regulatory obligations against market-practice insurer questions and example auditor tests.',
+    text: 'Choose a built-in custody architecture preset and two jurisdictions side by side, read the applicability gates, and compare summarized regulatory obligations against market-practice insurer questions and example auditor tests.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.CustodyGovernanceModule })),

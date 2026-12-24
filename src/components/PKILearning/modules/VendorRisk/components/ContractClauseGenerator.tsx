@@ -422,7 +422,7 @@ export function renderContractPreview(
   md +=
     '*Background on supply chains: NIST CSWP 39-upd1 (Considerations for Achieving Crypto Agility: Strategies and Practices) §5.3. The clauses are drafting guidance, not text from that paper. https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
 
-  // N5: sanitise non-ASCII punctuation in the exported markdown string only.
+  // N5: sanitize non-ASCII punctuation in the exported markdown string only.
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 
   return md

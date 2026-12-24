@@ -188,7 +188,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
           </div>
           <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded bg-status-success/30" /> Both labelled native-upgrade
+              <span className="w-3 h-3 rounded bg-status-success/30" /> Both labeled native-upgrade
               candidates
             </span>
             <span className="flex items-center gap-1">

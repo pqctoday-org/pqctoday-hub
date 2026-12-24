@@ -76,7 +76,7 @@ export const CANDIDATES: Candidate[] = [
     signatureBytes: 3721,
     hardness: 'Syndrome decoding (random linear codes)',
     whyAdvanced:
-      "Coding-theory hardness is studied since the 1970s — alongside FAEST's AES, the most well-analysed foundation in the MPCitH category. SDitH v3.0 (Round 3) has a combined pk+sig of about 3.8 KB at Cat I.",
+      "Coding-theory hardness is studied since the 1970s — alongside FAEST's AES, the most well-analyzed foundation in the MPCitH category. SDitH v3.0 (Round 3) has a combined pk+sig of about 3.8 KB at Cat I.",
     status: 'stable',
     caveats:
       'Typically slower than MQOM and FAEST; sizes only become competitive with careful tuning. Sizes shown are for SDitH3-L1-gf2-short (v3.0).',
@@ -93,7 +93,7 @@ export const CANDIDATES: Candidate[] = [
     signatureBytes: 96,
     hardness: 'Unbalanced Oil and Vinegar (MQ + trapdoor)',
     whyAdvanced:
-      'Smallest signatures in the competition at NIST Category 1 (96 B). Construction dates to 1999 — an old, well-studied design. Sizes shown are for uov-Is with the compressed public key (66,576 B) and 32 B compressed secret key; the key-size-optimised uov-Ip has a 46,591 B compressed public key and 135 B signatures (Round 3 specification).',
+      'Smallest signatures in the competition at NIST Category 1 (96 B). Construction dates to 1999 — an old, well-studied design. Sizes shown are for uov-Is with the compressed public key (66,576 B) and 32 B compressed secret key; the key-size-optimized uov-Ip has a 46,591 B compressed public key and 135 B signatures (Round 3 specification).',
     status: 'reparameterized',
     caveats:
       'In Round 2, the 2025 Ran wedge attack cut the security margins of uov-Ip, uov-III and uov-V, and a 2026 small-field attack by Furue and Ikematsu took them below their targets. The August 2026 Round 3 update changed those three sets and kept characteristic 2. uov-Is, shown here, is unchanged.',
@@ -138,7 +138,7 @@ export const CANDIDATES: Candidate[] = [
     signatureBytes: 272,
     hardness: 'Simple Noncommutative-ring UOV (block-ring + whipping)',
     whyAdvanced:
-      'Most aggressive size optimisation in the multivariate family. Its Category 1 combined pk+sig is smaller than that of FN-DSA (Falcon).',
+      'Most aggressive size optimization in the multivariate family. Its Category 1 combined pk+sig is smaller than that of FN-DSA (Falcon).',
     status: 'reparameterized',
     caveats:
       'NIST (May 2026) did not see SNOVA as having reached a stable form: in Round 2 a wedge-attack variant broke most of its parameter sets. The August 2026 Round 3 update reformulated the scheme and added odd-field options; the recommended sets still work over GF(16). Sizes shown are for SNOVA_I_S.',

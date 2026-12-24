@@ -149,7 +149,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           <strong data-testid="captured-total">{result.baselineBytes.toLocaleString()} B</strong>
         </p>
         <p>
-          Modelled variant total:{' '}
+          Modeled variant total:{' '}
           <strong data-testid="variant-total">
             {result.adjustedBytes === null
               ? 'Unavailable for this combination'

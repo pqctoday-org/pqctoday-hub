@@ -464,7 +464,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           <p>
             The Arm rows below are measured before → after changes in our engine or appliance
             images. The deployment cards then show the same current PKCS#11 workload on Ventuno Q
-            and AI X1 Pro. The coloured tag says which acceleration model is involved — and many of
+            and AI X1 Pro. The colored tag says which acceleration model is involved — and many of
             the largest wins are software dispatch and implementation work, not a new chip.
           </p>
           {(['AES', 'ML-DSA', 'SLH-DSA', 'AWS-LC (RSA)'] as const).map((area) => (
@@ -637,7 +637,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
         <div className="space-y-4 text-sm text-foreground/80">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <div className="text-sm font-bold text-foreground">ML-DSA — vectorise it</div>
+              <div className="text-sm font-bold text-foreground">ML-DSA — vectorize it</div>
               <p className="text-xs text-muted-foreground">
                 256 coefficients all get the same treatment, which is exactly what SIMD does best,
                 inside the CPU with no transfer cost. Offload is hard: the retry loop, key decoding
@@ -1171,7 +1171,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   into random pieces (“shares”) that are processed separately and only recombine at
                   the end, which is designed to reduce the leakage that power and electromagnetic
                   analysis can use. How much it helps depends on the masking order (how many shares)
-                  and on the leakage model and assumptions the design was analysed and tested under;
+                  and on the leakage model and assumptions the design was analyzed and tested under;
                   it is not a blanket guarantee, and implementation flaws, attacks of a higher order
                   than the one tested, or leakage nobody modeled can still defeat a masked design.
                   Every share has to be carried, refreshed with fresh randomness and recombined

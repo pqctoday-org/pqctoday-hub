@@ -936,7 +936,7 @@ export const CONFLICT_SCENARIOS: ConflictScenario[] = [
     id: 'con-06',
     title: 'Global AI Training Dataset with PII',
     assetDescription:
-      'A technology company trains an AI model on a dataset containing user-generated content that includes names, email addresses, and behavioral patterns from users in the EU (GDPR), California (CCPA), and Brazil (LGPD). The same dataset is used across all jurisdictions. Sample facts for this exercise: the company offers its service to people in the EU and Brazil and meets the scope tests of each law; for GDPR the trigger is Art. 3(2), offering services to, or monitoring the behaviour of, people who are in the EU.',
+      'A technology company trains an AI model on a dataset containing user-generated content that includes names, email addresses, and behavioral patterns from users in the EU (GDPR), California (CCPA), and Brazil (LGPD). The same dataset is used across all jurisdictions. Sample facts for this exercise: the company offers its service to people in the EU and Brazil and meets the scope tests of each law; for GDPR the trigger is Art. 3(2), offering services to, or monitoring the behavior of, people who are in the EU.',
     conflictingRequirements: [
       {
         framework: 'GDPR (EU)',

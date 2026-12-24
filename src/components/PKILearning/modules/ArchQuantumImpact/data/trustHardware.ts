@@ -5,7 +5,7 @@
  *
  * Every card sentence, grid cell, scenario answer and combine case carries the Library ids it
  * rests on, so the test can check that each id resolves. A cell with no published source says
- * "Not published in the sources read." (kind 'not-published') instead of being filled from judgement.
+ * "Not published in the sources read." (kind 'not-published') instead of being filled from judgment.
  *
  * Source ids are Library reference_ids, cited exactly as admitted for this release.
  *
@@ -13,7 +13,7 @@
  *  - Tessera is described from its specifications and repositories only: specification and code,
  *    no product or certificate yet. Its targets are requirements, never measurements.
  *  - Microsoft describes Tessera as an evolution of the Azure Integrated HSM; facts about the
- *    earlier Azure Integrated HSM sit only in the box labelled "About the earlier Azure Integrated HSM".
+ *    earlier Azure Integrated HSM sit only in the box labeled "About the earlier Azure Integrated HSM".
  *  - Where products differ the cell says "varies by product" rather than choosing one vendor.
  */
 
@@ -325,7 +325,7 @@ export const TRUST_CARDS: TrustCard[] = [
       },
       {
         q: 'where',
-        text: 'The HSMs sit in the provider’s data centre and you reach them over the network; Azure Cloud HSM clients connect through a private endpoint.',
+        text: 'The HSMs sit in the provider’s data center and you reach them over the network; Azure Cloud HSM clients connect through a private endpoint.',
         sources: [AZ_CLOUD_HSM],
       },
       {
@@ -404,7 +404,7 @@ export const TRUST_CARDS: TrustCard[] = [
     sentences: [
       {
         q: 'what',
-        text: 'These are the provider’s own cards, chips and offload hardware that run its virtualisation, network and storage, such as AWS Nitro Cards, Azure Boost and Google Titanium.',
+        text: 'These are the provider’s own cards, chips and offload hardware that run its virtualization, network and storage, such as AWS Nitro Cards, Azure Boost and Google Titanium.',
         sources: [NITRO, AZ_BOOST, TITANIUM],
       },
       {
@@ -466,7 +466,7 @@ export const GRID_ROWS: GridRow[] = [
       ),
       'cloud-hsm': C(
         'stated',
-        'The provider’s HSMs in its data centre, reached over the network; Azure Cloud HSM uses a private endpoint.',
+        'The provider’s HSMs in its data center, reached over the network; Azure Cloud HSM uses a private endpoint.',
         AZ_CLOUD_HSM,
         GOOGLE_HSM
       ),
@@ -484,7 +484,7 @@ export const GRID_ROWS: GridRow[] = [
       ),
       'dpu-cloud': C(
         'stated',
-        'The provider’s own cards and offload hardware, running its virtualisation, network and storage; AWS describes Nitro Cards as independent of the main system board.',
+        'The provider’s own cards and offload hardware, running its virtualization, network and storage; AWS describes Nitro Cards as independent of the main system board.',
         NITRO,
         AZ_BOOST,
         TITANIUM
@@ -571,7 +571,7 @@ export const GRID_ROWS: GridRow[] = [
       ),
       'cloud-hsm': C(
         'stated',
-        'Keeps them in the provider’s HSMs; in Azure Cloud HSM the HSMs of a cluster synchronise keys.',
+        'Keeps them in the provider’s HSMs; in Azure Cloud HSM the HSMs of a cluster synchronize keys.',
         AZ_CLOUD_HSM
       ),
       'confidential-computing': C(
@@ -791,7 +791,7 @@ export const GRID_ROWS: GridRow[] = [
     cells: {
       tpm: C(
         'stated',
-        'Not published for TPMs in general; the PC Client profile mentions TCG’s FIPS 140-3 guidance for TPM 2.0 on self-test behaviour and timing, and marks TPM2_ChangePPS and TPM2_ChangeEPS as commands that might be required for a FIPS 140 evaluation.',
+        'Not published for TPMs in general; the PC Client profile mentions TCG’s FIPS 140-3 guidance for TPM 2.0 on self-test behavior and timing, and marks TPM2_ChangePPS and TPM2_ChangeEPS as commands that might be required for a FIPS 140 evaluation.',
         TPM_PC
       ),
       caliptra: np(),
@@ -1060,7 +1060,7 @@ export const SCENARIOS: Scenario[] = [
     id: 'chip-root-of-trust',
     title: 'A root of trust inside a chip you are designing',
     prompt:
-      'You are choosing building blocks for a data-centre chip and need secure boot and a device identity inside it.',
+      'You are choosing building blocks for a data-center chip and need secure boot and a device identity inside it.',
     origin: 'authored',
     best: ['caliptra'],
     why: {

@@ -80,7 +80,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
         <p className="text-sm text-muted-foreground">
           Plan verification capabilities, then evaluate supplied fictional tool observations.
           Cryptographic provenance protects signed records; detector and similarity results need
-          their own labelled evaluation.
+          their own labeled evaluation.
         </p>
       </div>
 

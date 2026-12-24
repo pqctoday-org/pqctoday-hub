@@ -448,7 +448,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
     md += `| ${assumptions.horizonYears}-Year Total Cost | ${formatCurrency(financials.totalCost)} |\n`
     md += `| Annual Benefit (gross) | ${formatCurrency(financials.annualBenefit)} |\n`
     md += `| Net Annual Benefit (after opex) | ${formatCurrency(financials.netAnnualBenefit)} |\n`
-    md += `| ${assumptions.horizonYears}-Year Modelled Avoided Loss | ${formatCurrency(avoidableLoss)} |\n`
+    md += `| ${assumptions.horizonYears}-Year Modeled Avoided Loss | ${formatCurrency(avoidableLoss)} |\n`
     md += `| Payback Period | ${isFinite(financials.paybackMonths) ? `${Math.round(financials.paybackMonths)} months` : 'N/A'} |\n`
     md += `| ${assumptions.horizonYears}-Year ROI | ${formatPercent(financials.roiPercent)} |\n`
     if (financials.npv !== undefined) {

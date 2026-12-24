@@ -173,7 +173,7 @@ export const StreamingEntropyMonitor: React.FC = () => {
     return map
   }, [history])
 
-  // Groups are shown and summarised separately (Entropy remediation P0.4):
+  // Groups are shown and summarized separately (Entropy remediation P0.4):
   // there is no combined "N/M passing" across visual checks and health tests.
   const groups = currentResults ? groupResults(currentResults) : []
 

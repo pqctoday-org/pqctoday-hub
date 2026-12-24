@@ -297,7 +297,7 @@ export function buildCrqcScenarioMarkdown({
   md +=
     '*For why one cryptographic transition follows another, see NIST CSWP 39 §2.3 (Constant Needs of Transition). https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
 
-  // N5: sanitise non-ASCII punctuation in the exported markdown string only
+  // N5: sanitize non-ASCII punctuation in the exported markdown string only
   // (em-dash, en-dash, smart single/double quotes).
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 

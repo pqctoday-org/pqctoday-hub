@@ -19,7 +19,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'longevity-calculator',
-    text: 'Set how long a signature must stay evaluable in the Signature Longevity Calculator: it shows which degradation stages fall inside that window, and you practise choosing a renewal year in a sample archive.',
+    text: 'Set how long a signature must stay evaluable in the Signature Longevity Calculator: it shows which degradation stages fall inside that window, and you practice choosing a renewal year in a sample archive.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.TrustServicesPQCModule })),

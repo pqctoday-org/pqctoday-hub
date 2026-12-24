@@ -10,7 +10,7 @@ In this module's reading, organizations use ML-KEM for key encapsulation (envelo
 
 ## What to remember from KMS & PQC
 
-Because post-quantum algorithms cannot share one key pair between encryption and signing, organisations that used dual-purpose keys will need more keys, and must upgrade their centralized Key Management Systems (KMS) architecture. This infrastructure must be capable of generating, storing, and transmitting these new, significantly larger quantum-safe keys.
+Because post-quantum algorithms cannot share one key pair between encryption and signing, organizations that used dual-purpose keys will need more keys, and must upgrade their centralized Key Management Systems (KMS) architecture. This infrastructure must be capable of generating, storing, and transmitting these new, significantly larger quantum-safe keys.
 
 ## How KMS & PQC is changing in practice
 

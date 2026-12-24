@@ -27,7 +27,7 @@ describe('Web gateway introduction: measured versus illustrative figures', () =>
     expect(t).toMatch(/test your own inspection path with a post-quantum handshake/)
   })
 
-  it('distinguishes captured budgets, modelled certificate variants and illustrative capacity', () => {
+  it('distinguishes captured budgets, modeled certificate variants and illustrative capacity', () => {
     const t = pageText()
     expect(t).toMatch(/exact captured messages with certificate-only modeled variants/)
     expect(t).toMatch(/Illustrative scenario figures, not measurements or vendor specifications/)

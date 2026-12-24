@@ -81,7 +81,7 @@ const PARTS: WorkshopPart[] = [
     icon: Scale,
     frame: {
       shows:
-        'How a hypothetical PQC-equipped aerospace product could be classified under ITAR or EAR, and how the likely licence outcome changes across destinations such as the AUKUS partners, India or an embargoed country.',
+        'How a hypothetical PQC-equipped aerospace product could be classified under ITAR or EAR, and how the likely license outcome changes across destinations such as the AUKUS partners, India or an embargoed country.',
       limits:
         'Every product is hypothetical and every classification is a candidate, not a determination. The destination rules are a simplified summary of cited regulations, not legal advice. A real product needs its own jurisdiction and classification determination.',
       withYourTools:

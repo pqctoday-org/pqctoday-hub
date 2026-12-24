@@ -57,7 +57,7 @@ export const FHE_PROMISE_ROWS: FhePromiseRow[] = [
   {
     expectation: 'Any computation can run on encrypted data',
     sourcesShow:
-      'In principle yes, but each scheme favours a data type. Microsoft SEAL: “For applications where exact values are necessary, the BFV and BGV schemes are more suitable”, CKKS suits real numbers, and with these schemes “encrypted comparison, sorting, or regular expressions, are in most cases not feasible”. TFHE handles comparisons and lookup logic, on small integers.',
+      'In principle yes, but each scheme favors a data type. Microsoft SEAL: “For applications where exact values are necessary, the BFV and BGV schemes are more suitable”, CKKS suits real numbers, and with these schemes “encrypted comparison, sorting, or regular expressions, are in most cases not feasible”. TFHE handles comparisons and lookup logic, on small integers.',
   },
   {
     expectation: 'Results come back exact',
@@ -209,7 +209,7 @@ export const FHE_USE_CASES: FheUseCase[] = [
 export const FHE_UNCONFIRMED_CLAIMS: string[] = [
   'That Microsoft Edge’s breach check uses BFV specifically (the Microsoft post names SEAL, not the scheme)',
   'That Google Password Checkup or Private Join and Compute are FHE deployments',
-  'That BIS Project Aurora, AUSTRAC/Fintel or the UK Cyber Defence Alliance use homomorphic encryption',
+  'That BIS Project Aurora, AUSTRAC/Fintel or the UK Cyber Defense Alliance use homomorphic encryption',
   'That any FHE product is “FIPS-validated FHE”, that ISO/IEC 28033 is published, or that NIST is standardizing FHE',
 ]
 
@@ -233,7 +233,7 @@ export const FHE_OVERHEAD_QUOTES: FheOverheadQuote[] = [
     when: '2021',
     quote: '“about a million times slower”',
     caveat:
-      'An estimate that motivated the programme; DPRIVE seeks FHE computation “within a factor of ten of unencrypted computations”',
+      'An estimate that motivated the program; DPRIVE seeks FHE computation “within a factor of ten of unencrypted computations”',
   },
   {
     who: 'NIST SP 800-226',
@@ -353,7 +353,7 @@ export const FHE_STANDARDS: FheStandardRow[] = [
     body: 'ISO/IEC 28033 (fully homomorphic encryption), parts 1–4',
     coversFhe: 'Yes',
     status:
-      'The Library records ISO/IEC 28033 as under development (Part 1, general, at Final Draft International Standard, ISO page, November 2026) and lists its other parts as the BGV/BFV, CKKS and look-up-table (TFHE) schemes. The EPC cryptography guidelines (v16.0.1) say that standardisation of FHE is very active, naming ISO/IEC 28033 as an example. The stages of parts 2 to 4 are not sourced in the Library; check the ISO project pages.',
+      'The Library records ISO/IEC 28033 as under development (Part 1, general, at Final Draft International Standard, ISO page, November 2026) and lists its other parts as the BGV/BFV, CKKS and look-up-table (TFHE) schemes. The EPC cryptography guidelines (v16.0.1) say that standardization of FHE is very active, naming ISO/IEC 28033 as an example. The stages of parts 2 to 4 are not sourced in the Library; check the ISO project pages.',
     source: 'Library: ISO-IEC-28033; EPC 342-08 v16.0.1 section 5.7',
   },
   {
@@ -606,7 +606,7 @@ export const FHE_REFERENCE_GROUPS: FheReferenceGroup[] = [
         url: 'https://www.darpa.mil/news-events/2021-03-08',
       },
       {
-        text: 'DARPA. Data Protection in Virtual Environments (DPRIVE) programme page.',
+        text: 'DARPA. Data Protection in Virtual Environments (DPRIVE) program page.',
         url: 'https://www.darpa.mil/research/programs/data-protection-in-virtual-environments',
       },
       {
@@ -718,7 +718,7 @@ export const FHE_REFERENCE_GROUPS: FheReferenceGroup[] = [
         url: 'https://www.ncsc.gov.uk/whitepaper/advanced-cryptography',
       },
       {
-        text: 'EDPB. Guidelines 02/2026 on anonymisation, version 1.0 for public consultation, adopted 7 July 2026 (paragraph 91).',
+        text: 'EDPB. Guidelines 02/2026 on anonymization, version 1.0 for public consultation, adopted 7 July 2026 (paragraph 91).',
         url: 'https://www.edpb.europa.eu/public-consultations/guidelines-022026-on-anonymisation_en',
       },
     ],
@@ -1212,7 +1212,7 @@ export const FHE_COMPILERS: { name: string; venue: string; does: string }[] = [
 ]
 
 // ── Section 4: market and adoption ────────────────────────────────────────
-// Every market figure is an analyst estimate, labelled with firm, page date and base year.
+// Every market figure is an analyst estimate, labeled with firm, page date and base year.
 // Firms use different scopes and years, so figures are not comparable across rows.
 
 export interface FhePetMarketRow {

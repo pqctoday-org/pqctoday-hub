@@ -226,7 +226,7 @@ export const CERT_CHAIN_COMPARISONS: CertChainComparison[] = [
     algorithm: 'ml-dsa-44',
     label: 'ML-DSA-44 (FIPS 204)',
     description:
-      'NIST FIPS 204 standard. Provides NIST Level 2 post-quantum security. Larger keys and signatures than RSA, but a standardised design based on the Module Learning With Errors problem and believed to be secure even against quantum adversaries (FIPS 204), with a claimed category-2 security strength. The certificate sizes here are estimates for key, signature and other fields; EMV has not defined a post-quantum certificate format.',
+      'NIST FIPS 204 standard. Provides NIST Level 2 post-quantum security. Larger keys and signatures than RSA, but a standardized design based on the Module Learning With Errors problem and believed to be secure even against quantum adversaries (FIPS 204), with a claimed category-2 security strength. The certificate sizes here are estimates for key, signature and other fields; EMV has not defined a post-quantum certificate format.',
     fipsStatus: 'FIPS 204 (approved August 2024)',
     levels: [
       {

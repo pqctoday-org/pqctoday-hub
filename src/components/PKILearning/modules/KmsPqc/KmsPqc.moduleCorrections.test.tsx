@@ -280,7 +280,7 @@ describe('guided exercises', () => {
   })
 })
 
-describe('summaries and neighbouring files', () => {
+describe('summaries and neighboring files', () => {
   it('rag-summary metadata agrees with the manifest and lists every workshop step', () => {
     const rag = read('rag-summary.md')
     const front = rag.split('---')[1]

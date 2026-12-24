@@ -111,7 +111,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
               random source or derive it deterministically from the key and message (RFC 6979).
               Ed25519 EdDSA always derives its nonce deterministically from the key and message (RFC
               8032), so a weak random number generator at signing time cannot repeat a nonce.
-              Neither scheme is immune to implementation flaws: both still need defences against
+              Neither scheme is immune to implementation flaws: both still need defenses against
               side-channel leaks.
             </p>
           </div>

@@ -347,7 +347,7 @@ export const FourQuestions = () => (
     </ul>
     <p>
       One true sentence; four different amounts of information. The{' '}
-      <strong>Which scheme answers the question?</strong> workshop step lets you practise this with
+      <strong>Which scheme answers the question?</strong> workshop step lets you practice this with
       real procurement claims.
     </p>
     <p>

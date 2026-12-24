@@ -25,7 +25,7 @@ export const POSTER_DESCRIPTIONS: Record<string, { technical: string; plain: str
   },
   'ai-crypto-attacks': {
     technical:
-      'Which results about AI attacking cryptography are demonstrated, reported or only hypothesised, as of 5 Dec 2026. It covers leaked keys, library flaws, side channels, key management systems, mathematics and defences. No practical AI break of the post-quantum standards FIPS 203 to 205 or of full AES is known.',
+      'Which results about AI attacking cryptography are demonstrated, reported or only hypothesized, as of 5 Dec 2026. It covers leaked keys, library flaws, side channels, key management systems, mathematics and defenses. No practical AI break of the post-quantum standards FIPS 203 to 205 or of full AES is known.',
     plain:
       "Whether AI can break our encryption or steal our keys. AI changes the risk to stored keys, software, devices and mathematics. As of 5 Dec 2026, no reviewed AI attack practically breaks NIST's post-quantum standards. Keep keys in hardware vaults, have people and tests check AI-written code, and keep migrating.",
   },
@@ -99,7 +99,7 @@ export const POSTER_DESCRIPTIONS: Record<string, { technical: string; plain: str
     technical:
       'Where the choice of algorithm lives in a system and what still changes when it is swapped. It covers three kinds of agility, three architecture patterns, size limits, a bill of materials entry, live rollouts, seven phases and a readiness score. A 256-character database column cannot hold a 1,184 B ML-KEM-768 public key.',
     plain:
-      'Whether we can change our cryptography without rebuilding applications. Keeping the choice of algorithm in a setting helps, but sizes, formats, storage and testing still change. Where the choice is written into code, replacing it can take years. Keep an inventory, move the choice out of code and practise one swap.',
+      'Whether we can change our cryptography without rebuilding applications. Keeping the choice of algorithm in a setting helps, but sizes, formats, storage and testing still change. Where the choice is written into code, replacing it can take years. Keep an inventory, move the choice out of code and practice one swap.',
   },
   'crypto-dev-apis': {
     technical:
@@ -121,7 +121,7 @@ export const POSTER_DESCRIPTIONS: Record<string, { technical: string; plain: str
   },
   'crypto-registry': {
     technical:
-      'How the CycloneDX Cryptography Registry puts one family name on differently labelled tool reports. It shows four notations for ECDSA with SHA-256, the data file, naming patterns, name matching, curve aliases and dates. The copy dated 24 February 2026 lists 98 algorithm families and 246 elliptic curves; no entry says what is safe.',
+      'How the CycloneDX Cryptography Registry puts one family name on differently labeled tool reports. It shows four notations for ECDSA with SHA-256, the data file, naming patterns, name matching, curve aliases and dates. The copy dated 24 February 2026 lists 98 algorithm families and 246 elliptic curves; no entry says what is safe.',
     plain:
       'Counting one encryption method that goes by four names. A shared, published list of names lets reports from different tools be matched and compared. It does not say which methods are safe; your own policy decides that. An EU roadmap wants inventory support in place by the end of 2026.',
   },

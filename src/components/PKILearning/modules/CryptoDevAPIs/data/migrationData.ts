@@ -264,7 +264,7 @@ export const WIZARD_RECOMMENDATIONS: WizardRecommendation[] = [
     to: 'cloudflare/circl (pure Go)',
     effort: 'medium',
     description:
-      'liboqs-go needs cgo and a native liboqs build on every target, which complicates cross-compilation and static binaries. The standard library (crypto/mlkem since Go 1.24, crypto/mldsa since Go 1.27) and circl (SLH-DSA and more) give you the standardised algorithms in pure Go; keep liboqs-go only for algorithms neither has.',
+      'liboqs-go needs cgo and a native liboqs build on every target, which complicates cross-compilation and static binaries. The standard library (crypto/mlkem since Go 1.24, crypto/mldsa since Go 1.27) and circl (SLH-DSA and more) give you the standardized algorithms in pure Go; keep liboqs-go only for algorithms neither has.',
     steps: [
       'List the algorithms you call through liboqs-go and match them to circl packages',
       'Replace ML-KEM and ML-DSA calls with crypto/mlkem and crypto/mldsa (Go 1.27+), and SLH-DSA calls with circl',
@@ -301,7 +301,7 @@ export const WIZARD_RECOMMENDATIONS: WizardRecommendation[] = [
       'For ML-DSA X.509 certificate, CSR or CRL signing and verification, use cryptography 49.0.0 or later; default X.509 path validation for ML-DSA keys and signatures requires 50.0.0 or later',
       'Plan for the larger keys, signatures and ciphertexts in storage, wire formats and database columns',
       'Check ssl.OPENSSL_VERSION in the deployed interpreter. Verify the negotiated group in a test handshake rather than inferring hybrid TLS from the cryptography package version.',
-      'Use liboqs-python only for SLH-DSA or non-standardised algorithms',
+      'Use liboqs-python only for SLH-DSA or non-standardized algorithms',
     ],
   },
   {
@@ -311,7 +311,7 @@ export const WIZARD_RECOMMENDATIONS: WizardRecommendation[] = [
     to: 'cryptography 48.0.0+ for ML-KEM and ML-DSA; liboqs-python for SLH-DSA',
     effort: 'medium',
     description:
-      'PyCryptodome and pyOpenSSL do not expose ML-KEM or ML-DSA. pyca/cryptography does from 48.0.0 (with OpenSSL 3.5+); liboqs-python wraps liboqs for SLH-DSA and algorithms that are not standardised.',
+      'PyCryptodome and pyOpenSSL do not expose ML-KEM or ML-DSA. pyca/cryptography does from 48.0.0 (with OpenSSL 3.5+); liboqs-python wraps liboqs for SLH-DSA and algorithms that are not standardized.',
     steps: [
       'Add cryptography 48.0.0+ alongside your current library',
       'Put PQC operations behind a small interface so the backend can be swapped later',
@@ -424,7 +424,7 @@ byte[] signature = sig.sign();`,
     to: 'OpenSSL 3.5+ (classical + ML-KEM, ML-DSA, SLH-DSA)',
     effort: 'low',
     description:
-      'OpenSSL 3.5 ships ML-KEM, ML-DSA and SLH-DSA in the default provider, so the EVP call pattern stays the same. What changes is the algorithm name, key and signature sizes, encodings and the error paths you handle. oqsprovider is only needed on OpenSSL before 3.5 or for algorithms that are not standardised.',
+      'OpenSSL 3.5 ships ML-KEM, ML-DSA and SLH-DSA in the default provider, so the EVP call pattern stays the same. What changes is the algorithm name, key and signature sizes, encodings and the error paths you handle. oqsprovider is only needed on OpenSSL before 3.5 or for algorithms that are not standardized.',
     steps: [
       'Upgrade to OpenSSL 3.5 or later (on older 3.x, oqsprovider is the stop-gap)',
       'Change algorithm name strings from "RSA" to "ML-DSA-65" etc.',
@@ -791,7 +791,7 @@ export const INTEROP_PATTERNS: InteropPattern[] = [
     title: 'PQClean → liboqs → oqsprovider → OpenSSL',
     apis: ['PQClean', 'liboqs', 'oqsprovider', 'OpenSSL'],
     description:
-      'The open-source PQC supply chain for OpenSSL before 3.5, or for algorithms that are not standardised: PQClean provides reference C code, liboqs wraps it with a unified API, oqsprovider exposes it as an OpenSSL provider.',
+      'The open-source PQC supply chain for OpenSSL before 3.5, or for algorithms that are not standardized: PQClean provides reference C code, liboqs wraps it with a unified API, oqsprovider exposes it as an OpenSSL provider.',
     example:
       'ML-KEM implementation: mlkem-native (from the PQ Code Package) → compiled into liboqs → loaded by oqsprovider → used via EVP_PKEY_encapsulate().',
   },

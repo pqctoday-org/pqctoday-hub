@@ -64,7 +64,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <p>
             Quantum-safe migration gets the headlines, but four compounding pressures &mdash; one
             per crypto asset class &mdash; do not wait for a quantum computer. Each binds the
-            organisations in its scope, whether a{' '}
+            organizations in its scope, whether a{' '}
             <InlineTooltip term="CRQC">cryptographically relevant quantum computer</InlineTooltip>{' '}
             arrives in 2030 or never. Certificates, libraries, application software, and key
             material each have their own deadline; managing one without the others leaves the chain
@@ -123,7 +123,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <strong>Application Software</strong> &mdash; OMB Memorandum M-23-02 mandates{' '}
               <strong>annual</strong> cryptographic-inventory submissions for US federal agencies
               through 2035, while EU DORA (Art. 9, financial entities) and NIS2 (Art. 21, essential
-              and important entities) require the organisations they cover to have cryptography
+              and important entities) require the organizations they cover to have cryptography
               measures such as policies on the use of cryptography &mdash; not just at the TLS edge.
             </li>
             <li>
@@ -150,7 +150,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             NIST CSWP.39 (December 2025, updated June 2026,{' '}
             <em>Considerations for Achieving Crypto Agility</em>) proposes a{' '}
             <strong>Crypto Agility Strategic Plan</strong> as a continuously repeated five-step
-            process. CPM is the organisational discipline that executes this loop.
+            process. CPM is the organizational discipline that executes this loop.
           </p>
           <ol className="space-y-2 list-decimal list-inside">
             <li>
@@ -167,7 +167,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               configuration, and enforcement coverage.
             </li>
             <li>
-              <strong>Prioritise</strong> — run a Risk Analysis Prioritisation Engine informed by
+              <strong>Prioritize</strong> — run a Risk Analysis Prioritization Engine informed by
               crypto policy to produce a ranked asset list and KPIs.
             </li>
             <li>
@@ -235,7 +235,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               },
               {
                 name: 'Data classification scanners',
-                detail: 'Classify data assets by sensitivity; drive inventory prioritisation.',
+                detail: 'Classify data assets by sensitivity; drive inventory prioritization.',
                 pillar: 'Inventory',
               },
               {
@@ -293,8 +293,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     L2 · Risk-Informed
                   </td>
                   <td className="p-2 border-b border-border text-muted-foreground">
-                    Management-approved crypto policy exists but not organisation-wide; crypto
-                    architecture being developed; risk assessments drive prioritisation.
+                    Management-approved crypto policy exists but not organization-wide; crypto
+                    architecture being developed; risk assessments drive prioritization.
                   </td>
                 </tr>
                 <tr>
@@ -767,7 +767,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Five potential operational benefit streams do not depend on CRQC arrival. Whether they
-            outweigh programme costs depends on the selected scope and assumptions.
+            outweigh program costs depends on the selected scope and assumptions.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
             <div className="p-3">
@@ -781,7 +781,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="text-sm font-bold text-status-success">CLM automation</div>
               <p className="type-small text-muted-foreground mt-1">
                 A DigiCert-commissioned Forrester composite model reported 312% ROI and $10.1M NPV
-                over three years; these are modeled total-programme results, not measured CLM labour
+                over three years; these are modeled total-program results, not measured CLM labour
                 savings.
               </p>
             </div>
@@ -807,10 +807,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="space-y-2 border-t border-border pt-4">
             <p className="font-semibold">Study summary — Hub paraphrase</p>
             <p>
-              The July 2025 DigiCert-commissioned Forrester TEI models one composite organisation,
+              The July 2025 DigiCert-commissioned Forrester TEI models one composite organization,
               with $13.3M in three-year risk-adjusted benefit present value. This total combines
               several benefit types; it is not annual labour savings or an established upper bound
-              for another organisation. The workshop uses the study’s Year 1 renewal-labour amount
+              for another organization. The workshop uses the study’s Year 1 renewal-labour amount
               as an editable benchmark and exposes its own projection assumptions.
             </p>
             <a

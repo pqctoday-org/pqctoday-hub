@@ -398,7 +398,7 @@ export const PlatformExplorer: React.FC = () => {
         </ul>
         <p className="type-small text-muted-foreground flex items-start gap-1">
           <FlaskConical size={11} className="mt-0.5 shrink-0" /> {M4_AB_0927.note} hsm 476f97d1,
-          full optimisation, 4 workers, background 83–92% CPU idle.
+          full optimization, 4 workers, background 83–92% CPU idle.
         </p>
       </div>
 

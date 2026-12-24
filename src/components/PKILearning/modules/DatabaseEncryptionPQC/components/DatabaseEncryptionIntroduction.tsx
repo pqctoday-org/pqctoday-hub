@@ -633,7 +633,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
         <p>
           Several regulatory frameworks require protection of sensitive data. GDPR Article 32(1)
           lists &ldquo;the state of the art&rdquo; among the factors for choosing appropriate
-          technical and organisational measures, and DORA&apos;s technical standard requires
+          technical and organizational measures, and DORA&apos;s technical standard requires
           provisions for &ldquo;updating or changing, where necessary, the cryptographic technology
           on the basis of developments in cryptanalysis&rdquo;; neither names a post-quantum
           algorithm or a date.

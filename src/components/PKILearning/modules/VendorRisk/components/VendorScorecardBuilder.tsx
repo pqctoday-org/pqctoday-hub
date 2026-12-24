@@ -733,7 +733,7 @@ function VendorWorksheet({
         <p className="text-xs text-muted-foreground mt-3 pt-3 border-t border-border/50">
           <strong className="text-foreground/80">How this is scored:</strong> each dimension score
           (0–100) is the share of your products ticked for it, multiplied by its weight; the
-          weighted scores are summed and divided by the total weight. The weights, the colour bands
+          weighted scores are summed and divided by the total weight. The weights, the color bands
           (75 and 50) and the 50-point low-readiness line are Hub teaching choices, not an industry
           standard, and no dimension measures how far a product is actually deployed. Three
           dimensions pre-tick products from the catalogue, each by a different rule.{' '}

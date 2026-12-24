@@ -237,7 +237,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
             links, GSMA PQ.07 (version 1.0, 4 February 2026) says IPsec and DTLS tunnels should
             integrate quantum-resistant key exchange such as ML-KEM. A link that is part of a
             National Security System follows CNSA 2.0, which specifies ML-KEM-1024 rather than the
-            ML-KEM-768 modelled here.
+            ML-KEM-768 modeled here.
           </p>
         </div>
 

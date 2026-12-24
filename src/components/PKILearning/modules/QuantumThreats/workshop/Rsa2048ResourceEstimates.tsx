@@ -240,7 +240,7 @@ export function Rsa2048ResourceEstimates() {
           <p className="type-body">
             Physical qubits for RSA-2048 from the historical comparison in{' '}
             {RSA2048_HISTORY_SOURCE.label}, which uses comparable physical assumptions. Runtimes are
-            not normalised there, so this view has no time axis.
+            not normalized there, so this view has no time axis.
           </p>
           <ol className="space-y-1" data-testid="rsa2048-history">
             {RSA2048_QUBIT_HISTORY.map((h) => {

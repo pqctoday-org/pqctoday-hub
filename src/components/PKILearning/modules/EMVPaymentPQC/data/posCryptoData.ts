@@ -116,7 +116,7 @@ export const KEY_INJECTION_CEREMONY: KeyInjectionCeremony = {
   id: 'standard-kif',
   name: 'Illustrative Key Injection Facility (KIF) Scenario: Fictional RSA Remote Key Loading',
   description:
-    'One fictional teaching scenario, not a universal procedure: a secured, audited facility with dual-control, split-knowledge procedures derives a unique initial key for a terminal and delivers it with RSA key transport. Real deployments differ (manual loading, symmetric transport under key blocks, other asymmetric profiles); PCI PIN Security Requirements v3.1 requirement 12-7 allows asymmetric or manual techniques for the initial key and requirement 18-3 requires encrypted symmetric keys to be managed as key blocks (for example TR-31 or TR-34, or AES key wrap per ANSI X9.102), so check the current requirements. In this scenario the RSA key transport of the derived initial key is the quantum-vulnerable point; the BDK stays inside the authorised HSM.',
+    'One fictional teaching scenario, not a universal procedure: a secured, audited facility with dual-control, split-knowledge procedures derives a unique initial key for a terminal and delivers it with RSA key transport. Real deployments differ (manual loading, symmetric transport under key blocks, other asymmetric profiles); PCI PIN Security Requirements v3.1 requirement 12-7 allows asymmetric or manual techniques for the initial key and requirement 18-3 requires encrypted symmetric keys to be managed as key blocks (for example TR-31 or TR-34, or AES key wrap per ANSI X9.102), so check the current requirements. In this scenario the RSA key transport of the derived initial key is the quantum-vulnerable point; the BDK stays inside the authorized HSM.',
   steps: [
     {
       order: 1,
@@ -196,5 +196,5 @@ export const DUKPT_DERIVATION_TREE = {
     },
   ],
   vulnerablePoint:
-    'In the fictional RSA remote key loading case, the RSA-2048 transport of a terminal\u2019s derived initial key. The BDK itself is meant to stay inside the authorised HSM; compromising it would allow derivation of the transaction keys of every terminal that shares it.',
+    'In the fictional RSA remote key loading case, the RSA-2048 transport of a terminal\u2019s derived initial key. The BDK itself is meant to stay inside the authorized HSM; compromising it would allow derivation of the transaction keys of every terminal that shares it.',
 }

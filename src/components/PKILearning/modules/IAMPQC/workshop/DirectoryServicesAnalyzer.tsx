@@ -87,7 +87,7 @@ const ATTACK_SCENARIOS: Record<
       description:
         'A CRQC could derive a private signing key from the published public key material and forge identity tokens.',
       mitigation:
-        'Watch for a Microsoft announcement of post-quantum Entra token signing (we found none). Short token lifetimes (for example 15-minute access tokens) limit how long a stolen token can be replayed, but do not stop forgery, because an attacker with a recovered signing key mints fresh tokens. Continuous Access Evaluation (CAE) lets Entra tell a resource to stop honoring tokens of a real session after events such as account disablement; it is not a signature check and is not a defence against forged tokens.',
+        'Watch for a Microsoft announcement of post-quantum Entra token signing (we found none). Short token lifetimes (for example 15-minute access tokens) limit how long a stolen token can be replayed, but do not stop forgery, because an attacker with a recovered signing key mints fresh tokens. Continuous Access Evaluation (CAE) lets Entra tell a resource to stop honoring tokens of a real session after events such as account disablement; it is not a signature check and is not a defense against forged tokens.',
     },
     {
       title: 'Refresh Token Interception',

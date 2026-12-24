@@ -82,7 +82,7 @@ The three patterns differ in key custody and revocation, not in a measured PQC r
 
 ### GDPR Art. 32
 
-- GDPR Article 32(1) names "the state of the art" among the factors for appropriate technical and organisational measures; it prescribes no algorithm and no date
+- GDPR Article 32(1) names "the state of the art" among the factors for appropriate technical and organizational measures; it prescribes no algorithm and no date
 - HYOK keeps key custody with the controller; this module does not present it as required
 - This module advises that databases retaining PII beyond 2030 prioritize ML-KEM DEK wrapping
 

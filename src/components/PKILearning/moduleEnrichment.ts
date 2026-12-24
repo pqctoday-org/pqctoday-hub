@@ -54,8 +54,8 @@ export function shouldShowPlaygroundLink(
 
 /**
  * Algorithm tokens used by the researcher 2nd-axis filter. Kept short and
- * standardised so the chip row stays compact. ML-KEM / ML-DSA / SLH-DSA are
- * the three FIPS-finalised PQC primitives; the rest are protocol-relevant
+ * standardized so the chip row stays compact. ML-KEM / ML-DSA / SLH-DSA are
+ * the three FIPS-finalized PQC primitives; the rest are protocol-relevant
  * classical algorithms or NIST 4th-round / draft candidates.
  */
 export const ALGORITHM_TAXONOMY = [

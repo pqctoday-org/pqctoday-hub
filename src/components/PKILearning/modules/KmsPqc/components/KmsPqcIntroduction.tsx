@@ -266,7 +266,7 @@ const CloudKeyExchange: React.FC = () => (
         <strong>HPKE is the pattern.</strong> Google&apos;s import shows what a post-quantum import
         looks like: the sender runs HPKE Seal to the service&apos;s public key, and the service
         opens it inside its boundary. The Workshop step shows the same flow as a candidate design
-        for AWS and Azure, labelled as not offered by those providers.
+        for AWS and Azure, labeled as not offered by those providers.
       </li>
     </ul>
   </div>

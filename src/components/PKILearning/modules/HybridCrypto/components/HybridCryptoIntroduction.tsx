@@ -512,7 +512,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               <p className="text-xs text-muted-foreground">
                 Correct results alone do not show that an implementation protects its secrets.
                 Attackers may learn information by measuring execution time or observing memory
-                access. Constant-time techniques help prevent these behaviours from revealing secret
+                access. Constant-time techniques help prevent these behaviors from revealing secret
                 values; they do not mean every call takes exactly the same number of milliseconds.
                 NIST recommends appropriate protections against these attacks. Their effectiveness
                 depends on the implementation and the device running it.

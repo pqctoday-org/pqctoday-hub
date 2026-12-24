@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * System profiles and layered defensive controls for Workshop Step 5 (Defence Planner).
+ * System profiles and layered defensive controls for Workshop Step 5 (Defense Planner).
  * Cross-links verified live /learn/* routes, including Custody Key Threats & Controls (LM-083).
  */
 import type { SourceClaimId } from './sourceClaims'
@@ -64,7 +64,7 @@ export const DEFENCE_OPTIONS: readonly DefenceLayerOption[] = [
     addressesDelta:
       'Eliminates panics and spec mismatches in the verified subset (e.g. libcrux via hax/F*/Z3).',
     residualRisk:
-      'Compiled binaries and stack/heap zeroization remain outside the proof boundary unless separately verified. AI-written Lean 4 proofs can be kernel-checked for mathematical theorems (AI-7.8), but whether a formal statement matches the claim it formalises still needs human review.',
+      'Compiled binaries and stack/heap zeroization remain outside the proof boundary unless separately verified. AI-written Lean 4 proofs can be kernel-checked for mathematical theorems (AI-7.8), but whether a formal statement matches the claim it formalizes still needs human review.',
     relatedLink: {
       label: 'PQC Implementation Security (LM-081)',
       to: '/learn/pqc-implementation-security',
@@ -93,7 +93,7 @@ export const DEFENCE_OPTIONS: readonly DefenceLayerOption[] = [
     addressesDelta:
       'Blocks PKCS #11 wrap-export tricks and IAM policy mutation by compromised workload identities.',
     residualRisk:
-      'An HSM still executes operations requested by a legitimately stolen authorised caller identity; pair with dual control and anomaly detection. Check what each product logs: Azure Cloud HSM signs each batch of HsmOperations audit records, while Azure Key Vault Managed HSM is a separate product.',
+      'An HSM still executes operations requested by a legitimately stolen authorized caller identity; pair with dual control and anomaly detection. Check what each product logs: Azure Cloud HSM signs each batch of HsmOperations audit records, while Azure Key Vault Managed HSM is a separate product.',
     relatedLink: { label: 'HSM & PQC Operations (LM-015)', to: '/learn/hsm-pqc' },
     claimId: 'AI-5.3',
   },
@@ -150,7 +150,7 @@ export const SYSTEM_PROFILES: readonly SystemProfile[] = [
       'open-weight-parity-planning',
     ],
     baselineRiskNote:
-      'Highest near-term exposure in reviewed telemetry: social engineering, developer endpoint infostealers, internal tooling pivots, and on-chain authorisation persistence.',
+      'Highest near-term exposure in reviewed telemetry: social engineering, developer endpoint infostealers, internal tooling pivots, and on-chain authorization persistence.',
   },
   {
     id: 'cloud-kms-app',

@@ -69,6 +69,6 @@ The workshop has 5 interactive steps:
 - `research-quantum-impact` — strategic CTI inputs: arXiv preprints, resource-estimation models, CRQC hardware milestones
 - `migration-program` — the Phase 1/2 inventory and CBOM that produce the cryptographic posture registry
 
-## Source and licence
+## Source and license
 
-Parts of this module are adapted from the Applied Quantum PQC Migration Framework v3.0 (https://pqcframework.com) by Marin Ivezić / Applied Quantum, "SOC Implementation" section, pp. 217–229, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The material was condensed, reorganised and adapted for this module.
+Parts of this module are adapted from the Applied Quantum PQC Migration Framework v3.0 (https://pqcframework.com) by Marin Ivezić / Applied Quantum, "SOC Implementation" section, pp. 217–229, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The material was condensed, reorganized and adapted for this module.

@@ -521,7 +521,7 @@ export const SELECTOR_CLAIMS: SelectorClaim[] = [
     customer: 'us-federal-agency',
     claim: 'Our procurement template says: “the highest FIPS level available”.',
     answer: 'clarify',
-    why: 'A level is chosen from the threat and the environment, for a defined boundary — not maximised. Ask what the agency must protect, where the HSM sits, and which level its policy actually requires.',
+    why: 'A level is chosen from the threat and the environment, for a defined boundary — not maximized. Ask what the agency must protect, where the HSM sits, and which level its policy actually requires.',
     timed: false,
   },
 ]
@@ -631,13 +631,13 @@ export const CUSTOMER_APPLICABILITY: Record<AnchorCustomerId, CustomerApplicabil
       {
         scheme: 'PCI PTS HSM',
         status: 'does-not-answer',
-        note: 'Unless the manufacturer also personalises payment cards — clarify.',
+        note: 'Unless the manufacturer also personalizes payment cards — clarify.',
       },
     ],
     clarify: [
       'Is the HSM inside the evaluated production site, and which functions does the site rely on it for?',
       'What evidence has the manufacturer’s evaluator or certification body accepted for site tools before?',
-      'Does any programme the chips are sold into set its own PQC date?',
+      'Does any program the chips are sold into set its own PQC date?',
     ],
     cloudNote:
       'A shared cloud HSM in a certified production flow raises a site-security question: who else runs on the appliance, and where is it?',

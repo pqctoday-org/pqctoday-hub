@@ -102,7 +102,7 @@ export const LIFECYCLE_PHASES: LifecyclePhaseConfig[] = [
     ],
     pqcRequirements: [
       'Ensure PQC key material is included in zeroization procedures, including keys held in secure elements, backups and backend escrow; destruction cannot reach copies that were exported or already compromised, and cannot recover anything retroactively',
-      'Destroy ML-KEM decapsulation keys wherever they exist (device, backup, escrow). This limits what a scrapped or resold vehicle exposes about recorded sessions; it is key hygiene, not a defence against harvest-now-decrypt-later, which targets classical key exchange and is addressed by using PQC key exchange when the data is sent',
+      'Destroy ML-KEM decapsulation keys wherever they exist (device, backup, escrow). This limits what a scrapped or resold vehicle exposes about recorded sessions; it is key hygiene, not a defense against harvest-now-decrypt-later, which targets classical key exchange and is addressed by using PQC key exchange when the data is sent',
       'Revoke hybrid certificates from both classical and PQC CRLs/OCSP. Signature keys protect authenticity, so their risk is future forgery, not harvest-now-decrypt-later; revocation limits later misuse but does not undo forgeries already accepted',
     ],
   },

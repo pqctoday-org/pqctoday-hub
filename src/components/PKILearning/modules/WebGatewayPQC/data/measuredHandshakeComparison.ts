@@ -15,7 +15,7 @@ export const HANDSHAKE_SAMPLE_OPTIONS = [
 ] as const
 export const HANDSHAKE_BOUNDARY = captures.boundary
 export const HANDSHAKE_VARIANT_SCOPE =
-  'Measured baseline; substituted certificate messages and negotiation framing are modelled variants, not negotiated captures.'
+  'Measured baseline; substituted certificate messages and negotiation framing are modeled variants, not negotiated captures.'
 const decode = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
 const digest = (bytes: Uint8Array) =>
   Array.from(sha256(bytes), (b) => b.toString(16).padStart(2, '0')).join('')

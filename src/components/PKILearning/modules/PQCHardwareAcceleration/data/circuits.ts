@@ -136,7 +136,7 @@ export const MULTICORE = {
       ours: 'Our ML-DSA profile has two whole signers (24.4k LUTs each). Result: 404 → 523 signatures/s at 4 workers — but an earlier single-signer build had already reached 535/s (a different build and clock, so not a clean comparison) — the ARM-side work, not the signers, was the limit. Duplicating a circuit only helps if the circuit is the bottleneck.',
     },
     {
-      title: 'Parallelise inside one engine',
+      title: 'Parallelize inside one engine',
       plain:
         'Make one engine faster by giving it internal lanes that work on the same operation at once. Every request gets the speed-up, but requests still go one at a time.',
       ours: 'Our SLH-DSA engine has 4 Keccak lanes working on one signature: co-simulation went from 218 ms (1 lane) to 114 ms (2) to 60 ms (4). Eight lanes would not fit on the chip.',

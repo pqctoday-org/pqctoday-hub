@@ -11,7 +11,7 @@
 //
 // So the assertion here is deliberately on the ARGUMENT the service receives,
 // not on anything rendered: rendered text was exactly what stayed correct while
-// the behaviour was broken.
+// the behavior was broken.
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, it, expect, vi, beforeEach } from 'vitest'

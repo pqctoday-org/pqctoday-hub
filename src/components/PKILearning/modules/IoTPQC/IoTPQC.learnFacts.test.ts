@@ -211,7 +211,7 @@ describe('corrected claims', () => {
     expect(obs('verify-vs-sign')).toContain(
       `tight (${fmt(stack.peakBytes)} B, ${stack.ramPct.toFixed(0)}% of 10 KiB)`
     )
-    expect(SCENARIOS[0].description).toContain('back to stack-optimised')
+    expect(SCENARIOS[0].description).toContain('back to stack-optimized')
   })
 
   it('offers no unsourced PQC path for Bluetooth Mesh', () => {

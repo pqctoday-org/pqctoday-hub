@@ -11,7 +11,7 @@
  * Core certificate fixtures were read on 24 September 2026 from the document named next
  * to it (plan r2 §0).
  * Items the plan marks UNVERIFIED are carried as `openQuestion` text and must
- * stay labelled as open questions in the UI.
+ * stay labeled as open questions in the UI.
  */
 import type { StepExercise } from '@/data/stepExercises'
 import type { ExerciseItem } from '@/components/PKILearning/modules/CryptoProductCertification/data/types'
@@ -240,7 +240,7 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
       {
         label: 'Cryptography',
         value:
-          'ANSSI analysed the mechanisms against its cryptographic guide and found non-conformities, which the evaluator’s vulnerability analysis took into account without finding an exploitable vulnerability (report §3.3). The Security Target’s algorithm list names no post-quantum mechanism.',
+          'ANSSI analyzed the mechanisms against its cryptographic guide and found non-conformities, which the evaluator’s vulnerability analysis took into account without finding an exploitable vulnerability (report §3.3). The Security Target’s algorithm list names no post-quantum mechanism.',
       },
     ],
     datasetNote:
@@ -686,7 +686,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'ML-DSA is an agreed mechanism, preferably ML-DSA-87 or ML-DSA-65, and it should be combined with a classical signature rather than used standalone',
             correct: true,
             feedback:
-              'Right. ACM v3 lists ML-DSA as recommended and recommends the highest standardised parameter set (ML-DSA-87 or -65, Note 57). Its Note 52 says these novel primitives “shouldn’t be used in a standalone way” — hybridise, for example by concatenating signatures that must all verify.',
+              'Right. ACM v3 lists ML-DSA as recommended and recommends the highest standardized parameter set (ML-DSA-87 or -65, Note 57). Its Note 52 says these novel primitives “shouldn’t be used in a standalone way” — hybridise, for example by concatenating signatures that must all verify.',
           },
           {
             id: 'v3',

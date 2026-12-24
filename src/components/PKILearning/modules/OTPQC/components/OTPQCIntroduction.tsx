@@ -436,7 +436,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
                   IEC 62351-6
                 </LibLink>{' '}
                 (2020) protects GOOSE and Sampled Values with profiles that include HMAC-SHA256 and
-                AES-GMAC. Group keys come from a key distribution centre over GDOI (IEC 62351-9,{' '}
+                AES-GMAC. Group keys come from a key distribution center over GDOI (IEC 62351-9,{' '}
                 <LibLink id="RFC-8052">RFC 8052</LibLink>) — not from RSA certificates. MMS uses TLS
                 per IEC 62351-3. IEC 62351-3:2023 adds a TLS 1.3 profile and now lists the mandatory
                 TLS 1.2 cipher suites itself; it profiles conventional TLS cipher suites and does
@@ -706,9 +706,9 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
         icon={<Building2 size={24} className="text-primary" />}
       >
         <div className="space-y-4 text-sm text-foreground/80">
-          <Card title="Energy — substations, control centres, pipelines">
+          <Card title="Energy — substations, control centers, pipelines">
             <p>
-              IEC 61850 substations, DNP3 and IEC 104 telecontrol, ICCP between control centres. In
+              IEC 61850 substations, DNP3 and IEC 104 telecontrol, ICCP between control centers. In
               North America NERC CIP applies: CIP-005-7 for remote access, CIP-010-4 for software
               integrity, and <LibLink id="NERC-CIP-012-2">CIP-012-2</LibLink> — effective 2026-07-01
               — which protects confidentiality, integrity and availability of real-time data between
@@ -737,7 +737,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
           </Card>
           <Card title="Rail and transit">
             <p>
-              In this module&apos;s typical figures, signalling has a 25–40-year life. The Applied
+              In this module&apos;s typical figures, signaling has a 25–40-year life. The Applied
               Quantum PQC Migration Framework says any change to OT cryptography must go through
               safety case recertification in many jurisdictions. ERTMS/ETCS distributes keys through
               a Key Management Centre specified in{' '}

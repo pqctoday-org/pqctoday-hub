@@ -25,7 +25,7 @@ export const SOURCE_CLAIMS = {
   },
   'SC-1.2': {
     id: 'SC-1.2',
-    text: "NIST SP 800-204D says a robust software supply chain security programme needs artifacts such as a software bill of materials and frameworks for the attestation of software components; its section on attack targets notes that a developer's workstation typically holds cryptographic materials such as software artifact signing keys; and it says a common approach is to generate as much provenance data as possible.",
+    text: "NIST SP 800-204D says a robust software supply chain security program needs artifacts such as a software bill of materials and frameworks for the attestation of software components; its section on attack targets notes that a developer's workstation typically holds cryptographic materials such as software artifact signing keys; and it says a common approach is to generate as much provenance data as possible.",
     sourceId: 'NIST-SP-800-204D',
     edition: 'NIST SP 800-204D, February 2024',
     locator: 'Scope; Attack Targets; workflows',

@@ -138,7 +138,7 @@ export const TokenizationExplorer: React.FC = () => {
         <div className="text-sm font-bold text-foreground mb-1">{selectedFlow.name}</div>
         <p className="text-xs text-muted-foreground">{selectedFlow.description}</p>
         <p className="text-xs text-muted-foreground mt-3">
-          Sample TLS assumption: every TLS-labelled step in these fictional teaching sequences uses
+          Sample TLS assumption: every TLS-labeled step in these fictional teaching sequences uses
           classical (EC)DHE key establishment and RSA/ECDSA certificate authentication. This is not
           a verified production protocol of the named provider. Symmetric encryption or HMAC
           protects one component; it does not erase a classical public-key dependency. An
@@ -276,10 +276,9 @@ export const TokenizationExplorer: React.FC = () => {
           </div>
         </div>
         <p className="text-xs text-muted-foreground mt-3">
-          Counts describe modelled step boundaries, not attack probabilities, unique keys or
-          measured provider readiness. With your own tools, check negotiated groups and
-          certificate/signature algorithms, HSM operations and configurations, and evidence for the
-          transaction path.
+          Counts describe modeled step boundaries, not attack probabilities, unique keys or measured
+          provider readiness. With your own tools, check negotiated groups and certificate/signature
+          algorithms, HSM operations and configurations, and evidence for the transaction path.
         </p>
 
         <div className="mt-3 border-t border-border pt-3">

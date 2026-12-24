@@ -116,7 +116,7 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
         <p className="text-sm text-muted-foreground">
           Design a PQC migration roadmap across the five zero trust identity pillars. Assign a
           migration year to each pillar, then generate a phased roadmap summary. The years are
-          sample planning assumptions for practising the exercise, not deadlines set by a regulator
+          sample planning assumptions for practicing the exercise, not deadlines set by a regulator
           or vendor; replace them with your own dates.
         </p>
       </div>
@@ -299,7 +299,7 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
                 &bull; For each pillar, run separate checks before the next phase: interoperability
                 (do all peers accept the new algorithm), signature and certificate-chain validation,
                 key custody (where private keys live and who can use them), and integrity of stored
-                or logged artefacts. Continuous Access Evaluation (CAE) is a separate session
+                or logged artifacts. Continuous Access Evaluation (CAE) is a separate session
                 control that lets an identity provider revoke or re-check access after events such
                 as account disablement; it does not validate any of these cryptographic properties
               </li>

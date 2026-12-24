@@ -2,7 +2,7 @@
 /**
  * Federal Mandate Explorer.
  *
- * Answers the question that actually decides a programme's deadline: is this
+ * Answers the question that actually decides a program's deadline: is this
  * system a National Security System or not? The two answers lead to different
  * instruments, different obligations, and — critically — separately set
  * deadlines: CNSA 2.0 for National Security Systems, Executive Order 14412 for
@@ -156,7 +156,7 @@ export const MandateExplorer = () => {
           <p className="text-sm text-muted-foreground">
             <strong className="text-foreground">The CNSA 2.0 dates do not apply here.</strong>{' '}
             National Security Systems follow CNSSP 15; federal civilian systems follow QCCPA, OMB
-            M-23-02 / M-26-15, and Executive Order 14412. Programmes sometimes adopt CNSA 2.0
+            M-23-02 / M-26-15, and Executive Order 14412. Programs sometimes adopt CNSA 2.0
             voluntarily as a planning anchor — which is reasonable, as long as it is not described
             to auditors as a requirement.
           </p>
@@ -169,8 +169,8 @@ export const MandateExplorer = () => {
             SP 800-171 Rev. 3 (with CMMC assessments remaining against Rev. 2 until DoD adopts Rev.
             3 through rulemaking), while Executive Order 14412 Section 6(c) only directs a proposed
             FAR rule targeting 31 December 2030 compliance with NIST FIPS incorporating PQC — the
-            order is not itself a final FAR rule. Programmes in this category often adopt the CNSA
-            2.0 dates voluntarily as a planning anchor — which is reasonable, as long as it is not
+            order is not itself a final FAR rule. Programs in this category often adopt the CNSA 2.0
+            dates voluntarily as a planning anchor — which is reasonable, as long as it is not
             described to auditors as a requirement.
           </p>
         </section>

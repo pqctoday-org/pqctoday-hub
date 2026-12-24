@@ -109,7 +109,7 @@ describe('harvest-now-decrypt-later is a confidentiality risk, not a signature o
     }
   })
 
-  it('key destruction is described as hygiene with stated limits, not as a harvest-now defence', () => {
+  it('key destruction is described as hygiene with stated limits, not as a harvest-now defense', () => {
     const eol = LIFECYCLE_PHASES.find((p) => p.id === 'end-of-life')!
     const destroy = eol.pqcRequirements.find((r) => /decapsulation/i.test(r))!
     expect(destroy).toMatch(/hygiene|not a defen[cs]e/i)

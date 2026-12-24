@@ -5,7 +5,7 @@
  * C_GetAttributeValue / CKR_ATTRIBUTE_SENSITIVE refusal. The old pattern, a bare
  * catch that turned any error into "CKR_ATTRIBUTE_SENSITIVE, as expected", must
  * not come back at any of the four sites (single-call proposal, v3.3 draft and
- * pure ML-KEM, v3.2 hybrid chain). Runtime behaviour of the helper is in
+ * pure ML-KEM, v3.2 hybrid chain). Runtime behavior of the helper is in
  * services/protectedKeyRead*.test.ts; this guards the call sites.
  */
 import { describe, it, expect } from 'vitest'

@@ -97,7 +97,7 @@ const SAMPLE_ASSETS: CbomExportItem[] = [
     pqcSupport: 'ML-KEM approved on CMVP #5298; ML-DSA not listed on it',
     posture: 'yellow',
     notes:
-      'CMVP #5298 (static variant #5314) is Active, FIPS 140-3 Level 1, and lists ML-KEM KeyGen and EncapDecap as approved but no ML-DSA. The module takes its entropy from the calling application, outside its boundary. Posture is a scenario judgement. (#5244 is the BoringCrypto module, a different certificate.)',
+      'CMVP #5298 (static variant #5314) is Active, FIPS 140-3 Level 1, and lists ML-KEM KeyGen and EncapDecap as approved but no ML-DSA. The module takes its entropy from the calling application, outside its boundary. Posture is a scenario judgment. (#5244 is the BoringCrypto module, a different certificate.)',
   },
   {
     name: 'Thales Luna Network HSM 7',
@@ -234,8 +234,8 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        CSWP.39 §5 (Prioritise) says a risk assessment engine informed by cryptographic policy
-        should be used to analyse the inventory and recommend actions. This is a simple teaching
+        CSWP.39 §5 (Prioritize) says a risk assessment engine informed by cryptographic policy
+        should be used to analyze the inventory and recommend actions. This is a simple teaching
         version: it scores each CBOM asset on FIPS validation status, ESV status, PQC readiness,
         posture, and EoL.
       </p>
@@ -251,7 +251,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
         <p className={usingLive ? 'text-status-success' : 'text-muted-foreground'}>
           {usingLive
             ? `Using CBOM loaded from Step 3 — ${source.length} assets.`
-            : `No CBOM loaded from Step 3 yet. Showing ${SAMPLE_ASSETS.length} educational sample assets; their statuses and postures are practice scenarios, not live records, so check the CMVP certificate for any real module. Complete Step 3 to analyse your own CBOM.`}
+            : `No CBOM loaded from Step 3 yet. Showing ${SAMPLE_ASSETS.length} educational sample assets; their statuses and postures are practice scenarios, not live records, so check the CMVP certificate for any real module. Complete Step 3 to analyze your own CBOM.`}
         </p>
       </div>
 

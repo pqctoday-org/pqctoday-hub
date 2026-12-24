@@ -16,7 +16,7 @@ interface Props {
 /**
  * Visible credit for module content adapted from the Applied Quantum PQC Migration
  * Framework, which is licensed under CC BY 4.0: names the creator, links the source and
- * the licence, and says the material was adapted (the licence's attribution terms).
+ * the license, and says the material was adapted (the license's attribution terms).
  */
 export const AppliedQuantumCredit: React.FC<Props> = ({ section, pages, version = '2.1' }) => (
   <p className="text-xs text-muted-foreground mt-6" data-testid="cc-by-credit">
@@ -39,6 +39,6 @@ export const AppliedQuantumCredit: React.FC<Props> = ({ section, pages, version 
     >
       CC BY 4.0
     </a>
-    . Changes: the material was condensed, reorganised and adapted for this module.
+    . Changes: the material was condensed, reorganized and adapted for this module.
   </p>
 )

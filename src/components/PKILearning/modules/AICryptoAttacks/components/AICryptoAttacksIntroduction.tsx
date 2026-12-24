@@ -66,9 +66,9 @@ const TAKEAWAY_ROWS = [
   {
     layer: '4. KMS & HSM key policies',
     delta:
-      'AI automating PKCS #11 / KMIP API search remains hypothesised (Tookan is classical model checking); IAM/token theft stays primary.',
-    maturity: 'Hypothesised (AI delta) / Demonstrated (classical Tookan & padding oracles)',
-    impact: 'Over-broad IAM and stolen authorised sessions remain the live control-plane exposure.',
+      'AI automating PKCS #11 / KMIP API search remains hypothesized (Tookan is classical model checking); IAM/token theft stays primary.',
+    maturity: 'Hypothesized (AI delta) / Demonstrated (classical Tookan & padding oracles)',
+    impact: 'Over-broad IAM and stolen authorized sessions remain the live control-plane exposure.',
     defence:
       'CKA_SENSITIVE, CKA_EXTRACTABLE=false, CKA_WRAP_WITH_TRUSTED, IAM policy separation, dual control, signed audit logs.',
     link: { label: 'HSM & PQC Operations (LM-015)', to: '/learn/hsm-pqc' },
@@ -76,7 +76,7 @@ const TAKEAWAY_ROWS = [
   {
     layer: '5. Mathematical cryptanalysis',
     delta:
-      'Mythos Preview weakened HAWK, a signature candidate that was never standardised (withdrawn 29 Jul 2026), and sped up a meet-in-the-middle attack on 7-round AES-128 (2^105 chosen plaintexts); an internal Claude model produced an asymptotic quantum module-lattice algorithm (beyond 2^1000 quantum operations against ML-KEM-512/ML-DSA-44); separately, researchers at Anthropic and OpenAI reported undisclosed weaknesses in some deployed cryptography, found while testing unreleased models (5 Dec 2026; the models’ role is not stated).',
+      'Mythos Preview weakened HAWK, a signature candidate that was never standardized (withdrawn 29 Jul 2026), and sped up a meet-in-the-middle attack on 7-round AES-128 (2^105 chosen plaintexts); an internal Claude model produced an asymptotic quantum module-lattice algorithm (beyond 2^1000 quantum operations against ML-KEM-512/ML-DSA-44); separately, researchers at Anthropic and OpenAI reported undisclosed weaknesses in some deployed cryptography, found while testing unreleased models (5 Dec 2026; the models’ role is not stated).',
     maturity:
       'Demonstrated (HAWK, quantum lattice algorithm, reduced Speck, sparse LWE) / Reported (7r AES-128, 5 Dec statement)',
     impact:
@@ -100,7 +100,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         defaultOpen
       >
         <p className="text-muted-foreground">
-          Organisations migrating to post-quantum cryptography face two threat models that now
+          Organizations migrating to post-quantum cryptography face two threat models that now
           interact. A future cryptanalytically relevant quantum computer (CRQC) targets the
           underlying algebraic hardness of RSA, ECDSA, EdDSA, and ECDH via Shor&rsquo;s
           algorithm—the focus of{' '}
@@ -136,8 +136,8 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ReadingNote title="How this module evaluates every AI capability claim">
           <p>
             Every result in this module is tagged as <strong>demonstrated</strong> (published result
-            with exact setting and limits), <strong>reported</strong> (named organisation reports it
-            happened), or <strong>hypothesised</strong> (analyst or synthesis view, never stated as
+            with exact setting and limits), <strong>reported</strong> (named organization reports it
+            happened), or <strong>hypothesized</strong> (analyst or synthesis view, never stated as
             fact), and separates <em>discovery</em>, <em>reproduction</em>, <em>patch</em>,{' '}
             <em>successful exploitation</em>, and <em>independent replication</em> (vendor triage
             alone is not independent replication). This module covers AI attacking cryptography; the
@@ -350,7 +350,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-5.5" chip="Classical Unwrap Padding Oracle" />
         <ClaimLine id="AI-5.2" chip="PKCS #11 v3.2 Controls" />
         <ClaimLine id="AI-5.3" chip="Managed HSM vs Cloud HSM Audit Logs" />
-        <ClaimLine id="AI-5.4" chip="Hypothesised AI Delta (As-of 2026-12-05)" />
+        <ClaimLine id="AI-5.4" chip="Hypothesized AI Delta (As-of 2026-12-05)" />
       </LearnSection>
 
       {/* ── 6. ai-cryptanalysis ────────────────────────────────────────────── */}
@@ -367,13 +367,13 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         >
           <p className="text-muted-foreground">
             Mathematical cryptanalysis with LLMs and neural networks has expanded quickly: an
-            unstandardised signature candidate (HAWK, withdrawn), reduced-round and sparse-secret
+            unstandardized signature candidate (HAWK, withdrawn), reduced-round and sparse-secret
             academic benchmarks, an asymptotic quantum algorithm for certain module-lattice problems
             formally checked in Lean 4. Separately, in a 5 Dec 2026 statement, researchers at
             Anthropic and OpenAI reported undisclosed weaknesses in some of the cryptography that
             protects the internet, found while testing unreleased models; the statement does not say
             what role the models played. Yet as of <strong>2026-12-05</strong> no reviewed
-            AI-discovered classical or quantum attack practically breaks standardised FIPS 203
+            AI-discovered classical or quantum attack practically breaks standardized FIPS 203
             (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), or full-round AES, and the 5 Dec
             statement says NIST&rsquo;s post-quantum standards are not affected. Every result below
             separates mathematical status from AI discovery provenance, states round or parameter
@@ -411,11 +411,11 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         </ReaderSubsection>
       </LearnSection>
 
-      {/* ── 7. defences ────────────────────────────────────────────────────── */}
+      {/* ── 7. defenses ────────────────────────────────────────────────────── */}
       <LearnSection
         sectionId="defences"
         steps
-        title="7. Defences, Verification Boundaries & PQC Migration Hygiene"
+        title="7. Defenses, Verification Boundaries & PQC Migration Hygiene"
         icon={<ShieldCheck size={20} className="text-primary" />}
       >
         <ReaderSubsection
@@ -427,7 +427,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
             Because what AI mostly changes in the near term is leaked software secrets, high-volume
             implementation-bug discovery, and physical side-channel evaluation—while the late-2026
             mathematical disclosures reinforce rather than overturn NIST&rsquo;s post-quantum
-            standards—defences combine high-assurance engineering with firmer PQC migration
+            standards—defenses combine high-assurance engineering with firmer PQC migration
             discipline. Keep migrating to FIPS 203–205, choose the highest security level each
             application can support, evaluate hybrids built on different mathematical foundations,
             and maintain a Cryptographic Bill of Materials via{' '}
@@ -438,7 +438,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
             frontier-level tools sooner, since open-weight models trail the frontier by months.
           </p>
           <ClaimLine id="AI-7.7" chip="Highest Supportable Level + Hybrids" />
-          <ClaimLine id="AI-7.9" chip="Open-Weight Parity (Hypothesised)" />
+          <ClaimLine id="AI-7.9" chip="Open-Weight Parity (Hypothesized)" />
         </ReaderSubsection>
         <ReaderSubsection
           subsectionId="defences-verification-boundaries"
@@ -447,7 +447,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         >
           <p className="text-muted-foreground">
             Pair human-in-the-loop review and realistic patch capacity with clear verification
-            boundaries. Machine-checked Lean 4 proofs remove proof-step errors for formalised
+            boundaries. Machine-checked Lean 4 proofs remove proof-step errors for formalized
             mathematics, but whether the formal statements match the papers&rsquo; claims is left
             for the reader to judge; non-AI formal verification (libcrux) proves functional
             correctness for a Rust subset, yet compiled-binary side-channel resistance and memory
@@ -488,7 +488,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
                 <th className="py-2 pr-3 font-semibold">What AI Adds</th>
                 <th className="py-2 pr-3 font-semibold">Maturity</th>
                 <th className="py-2 pr-3 font-semibold">Production Impact</th>
-                <th className="py-2 pr-3 font-semibold">Primary Defence</th>
+                <th className="py-2 pr-3 font-semibold">Primary Defense</th>
                 <th className="py-2 font-semibold">Related Module</th>
               </tr>
             </thead>
@@ -534,13 +534,13 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
               library agility.
             </li>
             <li>
-              <strong>Operations:</strong> Prioritise secret scanning, endpoint hardening, and
+              <strong>Operations:</strong> Prioritize secret scanning, endpoint hardening, and
               cryptographic-library patch capacity, planning for multi-week maintainer lags and for
               open-weight models reaching today&rsquo;s frontier capability within months.
             </li>
             <li>
               <strong>GRC &amp; Executive:</strong> Classify AI-and-crypto claims into demonstrated
-              / reported / hypothesised without treating undisclosed statements as breaks of a named
+              / reported / hypothesized without treating undisclosed statements as breaks of a named
               algorithm; execute the NIST IR 8547 (2030/2035) and NSA CNSA 2.0 (2027/2030/2031)
               schedules and decide whether earlier action fits your risk.
             </li>
@@ -548,7 +548,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         </ReadingNote>
 
         <RoleButton emphasis="secondary" onClick={onNavigateToWorkshop} className="gap-1.5 text-sm">
-          Practise in the five toy-data Workshop labs <ArrowRight size={14} />
+          Practice in the five toy-data Workshop labs <ArrowRight size={14} />
         </RoleButton>
       </LearnSection>
 

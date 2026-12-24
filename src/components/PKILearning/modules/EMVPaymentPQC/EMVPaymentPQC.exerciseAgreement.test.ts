@@ -86,7 +86,7 @@ describe('exercise answers agree with the workshop data', () => {
     expect(safe.map((s) => s.order)).toEqual([1, 4])
   })
 
-  it('declared per-flow aggregates match the steps they summarise', () => {
+  it('declared per-flow aggregates match the steps they summarize', () => {
     TRANSACTION_FLOWS.forEach((f) => {
       expect(
         f.quantumVulnerableSteps,
@@ -103,7 +103,7 @@ describe('exercise answers agree with the workshop data', () => {
  * The KAT specs must agree with the module's own model of what EMV is.
  *
  * Added 2026-08-22 after the maintainer caught `emv-txn-sign`: it ran an ML-DSA-44
- * signature over a message labelled "EMV ARQC" and called it "EMV transaction
+ * signature over a message labeled "EMV ARQC" and called it "EMV transaction
  * authorization". Everything else in this module already had it right — the
  * transaction-flow data marks ARQC steps quantum-safe, rag-summary.md calls
  * ARQC/ARPC "symmetric MACs — quantum-safe", the introduction says "3DES/AES ARQC

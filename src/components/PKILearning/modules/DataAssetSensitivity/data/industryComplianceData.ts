@@ -66,7 +66,7 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     fullName: 'General Data Protection Regulation',
     region: 'EU',
     scope:
-      'Processing in the context of an establishment of a controller or processor in the EU, wherever the processing takes place; and processing by a controller or processor outside the EU that relates to offering goods or services to, or monitoring the behaviour of, people who are in the EU (Art. 3(1) and 3(2)); Art. 3(3) adds controllers outside the EU in places where Member State law applies under public international law. Residence alone is not the test: check which trigger is met.',
+      'Processing in the context of an establishment of a controller or processor in the EU, wherever the processing takes place; and processing by a controller or processor outside the EU that relates to offering goods or services to, or monitoring the behavior of, people who are in the EU (Art. 3(1) and 3(2)); Art. 3(3) adds controllers outside the EU in places where Member State law applies under public international law. Residence alone is not the test: check which trigger is met.',
     pqcRequirement:
       'Article 32 requires security appropriate to the risk, taking into account the state of the art, and names the encryption of personal data as one example measure "as appropriate". It names no PQC algorithm or deadline.',
     hardDeadline: null,

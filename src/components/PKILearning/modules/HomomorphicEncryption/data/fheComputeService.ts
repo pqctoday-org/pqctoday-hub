@@ -351,4 +351,4 @@ export const TFHE_LOAN_ROWS: { topic: string; value: string }[] = [
 ]
 
 export const TFHE_LOAN_LIMITS =
-  'Limits: test PKI, one tenant, one run; the rules are illustrative, not a lender’s credit policy; TFHE-rs is used here for non-commercial purposes only (BSD-3-Clause-Clear with no patent grant; Zama states commercial use requires its patent licence). It is the first published run under the corrected HSM engine, whose TFHE parameter fingerprint begins e3219e9e.'
+  'Limits: test PKI, one tenant, one run; the rules are illustrative, not a lender’s credit policy; TFHE-rs is used here for non-commercial purposes only (BSD-3-Clause-Clear with no patent grant; Zama states commercial use requires its patent license). It is the first published run under the corrected HSM engine, whose TFHE parameter fingerprint begins e3219e9e.'

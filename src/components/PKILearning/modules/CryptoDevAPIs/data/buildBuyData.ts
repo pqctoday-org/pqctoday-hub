@@ -170,7 +170,7 @@ export const SOURCING_STRATEGIES: SourcingStrategyData[] = [
       },
       { text: 'Professional services for integration and migration', impact: 'medium' },
       {
-        text: 'Warranties and indemnities depend on the licence agreement; licensing does not transfer your integration, configuration or compliance responsibility',
+        text: 'Warranties and indemnities depend on the license agreement; licensing does not transfer your integration, configuration or compliance responsibility',
         impact: 'medium',
       },
       {
@@ -194,8 +194,8 @@ export const SOURCING_STRATEGIES: SourcingStrategyData[] = [
     ],
     bestFor: [
       'Financial services where your regulator, customer contract or internal policy requires a validated module',
-      'Healthcare organisations whose contracts or risk assessment call for a validated module (check what applies to you)',
-      'US federal agencies and their contractors, where FIPS 140 validation applies when cryptography protects sensitive information, and programmes that require Common Criteria; the security level is chosen from the system\u2019s requirements',
+      'Healthcare organizations whose contracts or risk assessment call for a validated module (check what applies to you)',
+      'US federal agencies and their contractors, where FIPS 140 validation applies when cryptography protects sensitive information, and programs that require Common Criteria; the security level is chosen from the system\u2019s requirements',
       'Organizations without crypto engineering expertise',
       'Companies needing HSM hardware key protection',
     ],

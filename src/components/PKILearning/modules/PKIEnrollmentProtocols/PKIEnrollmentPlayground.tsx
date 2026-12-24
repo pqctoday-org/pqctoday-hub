@@ -38,7 +38,7 @@ export const PKIEnrollmentPlayground: React.FC = () => {
         quantum-safe KEM key update against an in-browser mock CA (for production, verify
         authorization, HSM key protection, and CA interoperability with your own PKI tools).{' '}
         {/* `underline`, not `hover:underline`: this link sits inside a
-            paragraph, so colour alone is not a sufficient affordance
+            paragraph, so color alone is not a sufficient affordance
             (axe link-in-text-block / WCAG 1.4.1). */}
         <Link to="/learn/pki-enrollment-protocols?tab=workshop" className="text-primary underline">
           Open the full module for parallel certificate issuance and cert inspection steps.

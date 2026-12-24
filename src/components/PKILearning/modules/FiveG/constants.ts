@@ -435,7 +435,7 @@ const supi = mcc + mnc + msin    // e.g. '310260123456789'`,
       id: 'init_network_key',
       title: '1. Home Network Key Generation (Profile C)',
       description:
-        'For Profile C (Post-Quantum), the home network provisions ML-KEM key material. In Hybrid mode, two keypairs are generated: an ML-KEM-768 keypair (FIPS 203, lattice-based, quantum-resistant) for the KEM component, and an X25519 keypair for the classical ECDH component. The combined shared secret Z = SHA256(Z_ecdh ‖ Z_kem) shows the data flow of a hybrid; this simplified combiner is not analysed, so it is not evidence that Z stays secret if one part is broken. In Pure PQC mode, only the ML-KEM-768 keypair is generated. Both private keys are held in the HSM for SIDF deconcealment.',
+        'For Profile C (Post-Quantum), the home network provisions ML-KEM key material. In Hybrid mode, two keypairs are generated: an ML-KEM-768 keypair (FIPS 203, lattice-based, quantum-resistant) for the KEM component, and an X25519 keypair for the classical ECDH component. The combined shared secret Z = SHA256(Z_ecdh ‖ Z_kem) shows the data flow of a hybrid; this simplified combiner is not analyzed, so it is not evidence that Z stays secret if one part is broken. In Pure PQC mode, only the ML-KEM-768 keypair is generated. Both private keys are held in the HSM for SIDF deconcealment.',
       code: `// SoftHSMv3 WASM: Generate ML-KEM-768 + X25519 HN keypairs (Hybrid mode)
 const { pubHandle, privHandle } = hsm_generateMLKEMKeyPair(
   hsmd, sessionHandle, 768, false, '5G HN Key (ML-KEM)'
@@ -526,7 +526,7 @@ mac_key = block2  # 256-bit HMAC-SHA3-256 key (full block2)`,
           label: 'Z source',
           value: 'Hybrid: SHA256(Z_ecdh ‖ Z_kem) | Pure: Z_kem directly',
           description:
-            "This combiner is the playground's own construction: a hash over the two shared secrets alone. NIST SP 800-227 section 4.6.3 says a combiner that uses only the two shared secrets does not preserve IND-CCA security whatever the KDF, and gives one that also binds the ciphertexts and public keys; a sound combiner (for example the TLS hybrid design or X-Wing) is what keeps a combined secret safe while either component holds, and this simplified one has not been analysed for that property.",
+            "This combiner is the playground's own construction: a hash over the two shared secrets alone. NIST SP 800-227 section 4.6.3 says a combiner that uses only the two shared secrets does not preserve IND-CCA security whatever the KDF, and gives one that also binds the ciphertexts and public keys; a sound combiner (for example the TLS hybrid design or X-Wing) is what keeps a combined secret safe while either component holds, and this simplified one has not been analyzed for that property.",
         },
         {
           label: 'block1',

@@ -139,7 +139,7 @@ describe('the learner enters their own count of systems or products', () => {
     expect(exportText()).toContain('Systems or products in scenario (your count): 2,500')
   })
 
-  it('opens with an editable example of 50 that is labelled as an example', () => {
+  it('opens with an editable example of 50 that is labeled as an example', () => {
     mockData = { ...baseMockData, totalProducts: 10 }
     renderCalc()
     expect(countField()).toHaveValue('50')
@@ -290,7 +290,7 @@ describe('the learner enters their own count of systems or products', () => {
     expect(exportText()).toContain('| Per-product model (your count) | $600K |')
   })
 
-  it('restores an old saved model without the marker with its count labelled, not as an inventory', () => {
+  it('restores an old saved model without the marker with its count labeled, not as an inventory', () => {
     saved.inputs = { productsToMigrate: 10, costPerProduct: 75_000 } // saved before the count was the learner's
     mockData = { ...baseMockData, isAssessmentComplete: true, assessmentResult: assessment }
     renderCalc()

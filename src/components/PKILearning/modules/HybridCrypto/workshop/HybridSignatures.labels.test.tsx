@@ -24,7 +24,7 @@ import { PERSONA_BLOCKS } from '@/data/personaBlocks'
 const flat = (s: string) => s.replace(/\s+/g, ' ')
 
 describe('Hybrid Signature Spectrums: labels follow RFC 9955', () => {
-  it('describes the concatenation card as the bare form, with the labelled form named', () => {
+  it('describes the concatenation card as the bare form, with the labeled form named', () => {
     render(<HybridSignatures />)
     const text = flat(document.body.textContent ?? '')
     expect(text).toContain(
@@ -34,7 +34,7 @@ describe('Hybrid Signature Spectrums: labels follow RFC 9955', () => {
       'concatenation with a label in the message gives weak non-separability; Composite ML-DSA (RFC 10073 section 9.2.3) works that way'
     )
     expect(text).not.toContain('no separability resistance')
-    expect(text).toContain('RFC 10073 (a labelled concatenation, not the bare form shown here)')
+    expect(text).toContain('RFC 10073 (a labeled concatenation, not the bare form shown here)')
   })
 
   it('points the cards at the RFC 9955 sections that define what they claim', () => {

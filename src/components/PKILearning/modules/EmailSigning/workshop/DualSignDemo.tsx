@@ -332,7 +332,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           <span className="type-small text-muted-foreground">
             {providerReady
               ? 'Both PQ + classical keys resident in softhsmv3; signing routed via pkcs11-provider'
-              : 'HSM provider not initialised; initialise it in the Live HSM Provider step first'}
+              : 'HSM provider not initialized; initialize it in the Live HSM Provider step first'}
           </span>
           <Button onClick={run} disabled={busy} variant="default" size="sm" className="gap-1.5">
             {busy ? (

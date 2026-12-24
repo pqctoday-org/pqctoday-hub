@@ -524,13 +524,13 @@ export async function buildCompositeKEMCert(
 // This builder emits `CompositeSignatureValue ::= SEQUENCE SIZE (2) OF BIT
 // STRING` with the ECDSA component first. That structure appeared only in
 // draft-ietf-lamps-pq-composite-sigs; -04 replaced it with a plain BIT
-// STRING, and from -06 onward the identifier was removed entirely in favour of
+// STRING, and from -06 onward the identifier was removed entirely in favor of
 // raw byte concatenation. No current draft specifies this layout, and a
 // composite-aware verifier rejects certificates built with it.
 //
 // It is kept ONLY as a teaching exhibit — the "before" half of the before/after
 // comparison showing why LAMPS abandoned ASN.1-wrapped composite signatures in
-// favour of fixed-length concatenation. Nothing in the workshop signing path
+// favor of fixed-length concatenation. Nothing in the workshop signing path
 // calls it.
 // ---------------------------------------------------------------------------
 

@@ -182,7 +182,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
         <p className="text-sm text-muted-foreground border-l-2 border-border pl-3">
           <strong className="text-foreground">Scope of this model.</strong> The workshops use an RSA
-          profile as a modelling simplification, at EMV&rsquo;s limit of 1984 bits (248 B). EMV is
+          profile as a modeling simplification, at EMV&rsquo;s limit of 1984 bits (248 B). EMV is
           not RSA-only: EMV Book 2 v4.4 adds XDA (Extended Data Authentication), an elliptic-curve
           method for contact cards (EC-SDSA, a Schnorr signature, on curve P-256), and the
           contactless Kernel 8 in Book E uses elliptic-curve key agreement (blinded Diffie-Hellman)
@@ -450,7 +450,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
               <strong>Key Injection Facilities</strong>
             </InlineTooltip>
             , the quantum attack point is the RSA key transport of the terminal&rsquo;s derived
-            initial key. The BDK is meant to stay inside the authorised HSM: PCI PIN Security
+            initial key. The BDK is meant to stay inside the authorized HSM: PCI PIN Security
             Requirements v3.1 (requirement 20-3) say base derivation keys must never be loaded onto
             POI devices, only the derived key. Compromising the BDK would allow deriving the
             transaction keys of every terminal that shares it, which is why it is kept in the HSM.
@@ -842,7 +842,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           <strong className="text-foreground">American Express</strong> publicly describes an
           enterprise PQC-readiness and crypto-agility program. UnionPay and Discover have no
           network-specific public roadmap located in this review, so their rows show the shared
-          EMVCo work separately from a clearly labelled tentative dependency plan.
+          EMVCo work separately from a clearly labeled tentative dependency plan.
         </p>
 
         <div className="glass-panel p-4 space-y-3">

@@ -49,9 +49,9 @@ export const MEASURED_BASIS: Partial<Record<FheFlowId, string>> = {
   'lattigo-threshold':
     'Data and key sizes and timings in this scenario are measured: Lattigo v6.2.0 t-of-N threshold BGV at N = 16,384, LogQP 438 with noise flooding, 2-of-3 with every party in one process on a KV260’s Cortex-A53 (pqctoday-fhe 2819ebf, peak RAM about 122 MiB); the M4 Pro timings are from the same spike’s reference run, quoted in the published result. Files linked from the step evidence.',
   'ckks-key-rotation':
-    'Sizes, times and precisions in this scenario are measured: Lattigo v6.2.0’s default bootstrappable set (N = 2¹⁶), a software token in a container on a Mac (M5 Max) streaming one rotation key, and Lattigo switching a level-9 and a level-0 ciphertext; files linked under the diagram. Not run on a board. Times quoted for the boards are extrapolations and are labelled as such.',
+    'Sizes, times and precisions in this scenario are measured: Lattigo v6.2.0’s default bootstrappable set (N = 2¹⁶), a software token in a container on a Mac (M5 Max) streaming one rotation key, and Lattigo switching a level-9 and a level-0 ciphertext; files linked under the diagram. Not run on a board. Times quoted for the boards are extrapolations and are labeled as such.',
   'ckks-shared-decrypt':
-    'Sizes and precisions in this scenario are measured with a Lattigo v6.2.0 prototype, both parties in one process on a Mac (M5 Max), at N = 2¹⁶; files linked under the diagram. Times on the boards were not measured; the one extrapolation is labelled as such. No token or board run.',
+    'Sizes and precisions in this scenario are measured with a Lattigo v6.2.0 prototype, both parties in one process on a Mac (M5 Max), at N = 2¹⁶; files linked under the diagram. Times on the boards were not measured; the one extrapolation is labeled as such. No token or board run.',
 }
 
 /** Log-scale bucket used to draw the per-step bars. 0 = nothing. */

@@ -218,7 +218,7 @@ describe('CcEuccCertification CC/EUCC separation (2026-10-21)', () => {
       </EmbedProvider>
     )
 
-  it('keeps EUCC facts on the CC path as labelled pointers', () => {
+  it('keeps EUCC facts on the CC path as labeled pointers', () => {
     wrapSection(
       <>
         <CcEuSections.CcModel />

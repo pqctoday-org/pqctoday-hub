@@ -10,7 +10,7 @@ Public-key cryptography does two jobs in these systems: it signs things (a block
 
 ## What to remember from Media, Entertainment & DRM PQC
 
-A specification that does not mention quantum computers is not the same as an organisation that has no plan. The first is a fact about a document; the second would need a different kind of evidence. Reading each link precisely — which kind of cryptography it uses, who can change it, who can revoke a compromised device — is more useful than a general statement that "media is vulnerable".
+A specification that does not mention quantum computers is not the same as an organization that has no plan. The first is a fact about a document; the second would need a different kind of evidence. Reading each link precisely — which kind of cryptography it uses, who can change it, who can revoke a compromised device — is more useful than a general statement that "media is vulnerable".
 
 ## How Media, Entertainment & DRM PQC is changing in practice
 

@@ -85,7 +85,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Whether you can match five workplace situations to the right body type, organization and standard, scored against the module’s answers.',
       limits:
-        'The scenarios are short and fictional, and the score counts matches with the module’s own key. It does not test judgement in a real procurement, audit or product decision.',
+        'The scenarios are short and fictional, and the score counts matches with the module’s own key. It does not test judgment in a real procurement, audit or product decision.',
       withYourTools:
         'Take one real question from your team, such as a customer compliance request or a tender clause, write down the body type, organization and standard it names, and check each against its source.',
     },

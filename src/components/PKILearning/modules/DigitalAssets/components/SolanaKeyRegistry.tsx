@@ -169,7 +169,7 @@ export const SolanaKeyRegistry: React.FC = () => (
         </li>
         <li>
           <strong className="text-foreground">Hardware and MPC wallets:</strong> they import keys
-          made elsewhere, and the imported ML-DSA-44 key authorises any change to the entry. Those
+          made elsewhere, and the imported ML-DSA-44 key authorizes any change to the entry. Those
           keys need their own backup.
         </li>
         <li>

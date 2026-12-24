@@ -21,7 +21,7 @@ export interface AccelModel {
   layman: { analogy: string; whatsDifferent: string; catch: string }
   /** Authored guidance for the stated implementation/workload; 'none' means not demonstrated. */
   fit: { mldsa: Fit; slhdsa: Fit; singleOp: Fit; batch: Fit }
-  /** Retained evidence summary, explicitly labelled when desk-only; null if cited only. */
+  /** Retained evidence summary, explicitly labeled when desk-only; null if cited only. */
   ourEvidence: string | null
   /** Exact scope behind this model's fit guidance, when it needs qualification. */
   fitContext?: string
@@ -179,7 +179,7 @@ export const MODELS: AccelModel[] = [
     examples: 'NXP eIQ Neutron (i.MX 95), phone and laptop “AI engines”',
     layman: {
       analogy:
-        'A specialised kitchen machine that accepts a limited set of recipes and ingredient sizes. You may split a large ingredient into smaller pieces, but the machine must support the recipe and you must put every piece back exactly.',
+        'A specialized kitchen machine that accepts a limited set of recipes and ingredient sizes. You may split a large ingredient into smaller pieces, but the machine must support the recipe and you must put every piece back exactly.',
       whatsDifferent:
         'The studied i.MX95 combines Cortex-A55 CPUs with an eIQ Neutron NPU for neural-network graphs. Low-precision tensor arithmetic does not by itself imply rounding every integer operation; exact wider values may be represented by several limbs if the backend supports the required operations.',
       catch:

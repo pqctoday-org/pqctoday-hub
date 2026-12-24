@@ -23,7 +23,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'Live mode runs real ML-DSA in the SoftHSM3 WASM engine, but the keys are throwaway sample keys, and a passing check says nothing about publisher identity, release policy, timestamps or safe installation. Illustrative mode shows placeholder bytes and runs no signature check.',
       withYourTools:
-        "Sign one of your own release artefacts with your signing tool's post-quantum option if it has one, verify it on a clean machine, and compare the signature size with the ML-DSA sizes shown here.",
+        "Sign one of your own release artifacts with your signing tool's post-quantum option if it has one, verify it on a clean machine, and compare the signature size with the ML-DSA sizes shown here.",
     },
   },
   {
@@ -65,7 +65,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         "It is a walkthrough with fixed sample data: no Sigstore service is contacted and the log entries are invented. The ML-DSA-65 view only illustrates what a post-quantum flow could look like, so check Sigstore's documentation for what it supports today.",
       withYourTools:
-        'Verify a real signed artefact with cosign, naming the certificate identity and issuer you expect, then look up its entry in the Rekor transparency log.',
+        'Verify a real signed artifact with cosign, naming the certificate identity and issuer you expect, then look up its entry in the Rekor transparency log.',
     },
   },
   {

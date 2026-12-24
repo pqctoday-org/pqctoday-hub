@@ -164,7 +164,7 @@ export const OT_ZONES: OTZone[] = [
     defaultFirmwareAuth: 'classical-signature',
     defaultCommandAuth: 'classical-signature',
     defaultConf: 'classical-kex',
-    authenticityAnchor: 'OPC UA / TLS certificates that authorise control writes',
+    authenticityAnchor: 'OPC UA / TLS certificates that authorize control writes',
   },
   {
     id: 'control',

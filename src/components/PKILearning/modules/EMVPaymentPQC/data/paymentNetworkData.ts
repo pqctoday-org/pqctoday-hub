@@ -174,7 +174,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     pqcInitiatives: [
       'Launched a Quantum Security and Communications project in 2021',
       'Built a cloud virtual network to test NIST candidate PQC algorithms between simulated businesses',
-      'Tested whether existing network hardware could add PQC through software updates and separately modelled QKD',
+      'Tested whether existing network hardware could add PQC through software updates and separately modeled QKD',
       'Published "Migration to Post-Quantum Cryptography" guidance for financial institutions in 2025',
       'Paper frames HNDL as the central driver and compares PQC against Quantum Key Distribution (QKD), favoring PQC for deployability',
       'Cites Cloudflare’s internet-wide TLS 1.3 PQC adoption data (~2% of connections by March 2024, reaching double digits by end of 2024) as evidence of momentum — an industry-wide figure the paper quotes, not a claim about Mastercard’s own network',
@@ -307,7 +307,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
       tokenization:
         'Not scored: the page names a token platform but gives no figure or source for its reach.',
       pqcReadiness:
-        'Score 1: an internal readiness programme only, with no network-specific public plan.',
+        'Score 1: an internal readiness program only, with no network-specific public plan.',
       regulatoryPressure:
         'Not scored: no network-specific regulatory evidence is shown on this page.',
       legacyBurden:

@@ -46,7 +46,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         "The four tiers are this module's own sample policy, not a tier list defined by any law or standard, and each scenario has one fixed expected tier. Real classification also depends on the actor, the place and the contract.",
       withYourTools:
-        "Take your own organisation's data classification policy and run five of your real systems through it, noting where two systems with the same data end up in different tiers.",
+        "Take your own organization's data classification policy and run five of your real systems through it, noting where two systems with the same data end up in different tiers.",
     },
   },
   {

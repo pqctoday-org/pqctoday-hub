@@ -478,7 +478,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               In a firmware update the device only verifies, so the question is the cost of
               verification. In this module&apos;s model, <strong>hash-based signatures</strong> like
               LMS (H5/W8) and XMSS (H10) fit, with verification needing a few KB of RAM (also a
-              planning assumption). FN-DSA (Falcon) is modelled as feasible for verification too:
+              planning assumption). FN-DSA (Falcon) is modeled as feasible for verification too:
               FIPS 206, its standard, is not yet final, so do not plan firmware on it until it is.
               Its floating-point cost is in signing, which the manufacturer&apos;s signing system
               bears, while verification is integer-only. The hash-based schemes are stateful, but
