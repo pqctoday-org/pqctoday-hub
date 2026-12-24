@@ -223,7 +223,7 @@ export const HEALTHCARE_DATA_PROFILES: HealthcareDataProfile[] = [
     id: 'mental-health',
     name: 'Mental Health Records',
     description:
-      'Psychotherapy notes, psychiatric evaluations, and treatment plans. Subject to heightened privacy protections under HIPAA.',
+      'Psychiatric evaluations, treatment plans and psychotherapy notes. HIPAA gives extra protection only to psychotherapy notes.',
     trueRetentionYears: 50,
     stigmaFactors: [
       'Psychiatric diagnosis',
@@ -425,7 +425,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
         algorithm: 'ML-DSA-44',
         feasible: false,
         rationale:
-          "This module's model assumes a portable ML-DSA-44 verifier whose working memory exceeds the 32 KB available on this hypothetical Cortex-M0+ build (a planning assumption, not a measurement). The outcome depends on the implementation chosen: pqm4 measured 36,308 B of verify stack for its portable ('clean') ML-DSA-44 and 2,712 B for its stack-optimised build, both on a Cortex-M4F (stack only; key and signature buffers excluded; not measured on a Cortex-M0+).",
+          "This module's model assumes a portable ML-DSA-44 verifier whose working memory exceeds the 32 KB available on this hypothetical Cortex-M0+ build (a planning assumption, not a measurement). The outcome depends on the implementation chosen: pqm4 measured 36,308 B of verify stack for its portable ('clean') ML-DSA-44 and 2,584 B for its stack-optimized build, both on a Cortex-M4F (stack only; key and signature buffers excluded; not measured on a Cortex-M0+).",
       },
       {
         algorithm: 'LMS (H5/W8)',
@@ -576,7 +576,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
     id: 'surgical-robot',
     name: 'Surgical Robot',
     category: 'Surgical Robotics',
-    fdaClass: 'III',
+    fdaClass: 'II',
     communicationProtocol: 'wired-ethernet',
     protocolLabel: 'Dedicated Ethernet + Fiber',
     currentCrypto: 'TLS 1.3 (ECDH X25519)',
@@ -703,7 +703,7 @@ export const HOSPITAL_LAYERS: HospitalLayerConfig[] = [
     pqcPriority: 'critical',
     estimatedCostPerEndpoint: 5000,
     vendorReadiness: 'available',
-    complianceRequirements: ['HIPAA', 'HITECH', 'ADA Section 508'],
+    complianceRequirements: ['HIPAA', 'HITECH', 'Rehabilitation Act Section 508'],
     interopProtocols: ['FHIR R4', 'OAuth 2.0', 'SMART on FHIR'],
   },
   {

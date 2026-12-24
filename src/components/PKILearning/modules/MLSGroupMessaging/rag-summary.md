@@ -2,7 +2,7 @@
 
 Module: `mls-group-messaging` (LM-054). Covers RFC 9420 Messaging Layer
 Security, TreeKEM ratcheting, HPKE-based path-update encryption, and the
-PQ ciphersuite drafts (`draft-ietf-mls-pq-ciphersuites-08`,
+PQ ciphersuite drafts (`draft-ietf-mls-pq-ciphersuites-09`,
 `draft-ietf-mls-combiner-02`, `draft-ietf-mls-extensions-11`).
 
 Architecture lab: `pqctoday-hsm/openmls-provider/` — a Rust crate that
@@ -15,7 +15,7 @@ Cipher suites supported: MLS 0x0001, 0x0002, 0x0003 and an X-Wing
 (ML-KEM-768 + X25519) suite with Ed25519 signatures, which is not one of the
 eleven in the post-quantum draft.
 
-| OpenMLS operation                 | PKCS#11 path                                | HSM-resident      |
+| OpenMLS operation                 | PKCS#11 path                                | Runs in the token |
 | --------------------------------- | ------------------------------------------- | ----------------- |
 | hash / hmac / hkdf                | CKM_SHA\*\_HMAC + RFC 5869 over HSM HMAC    | yes               |
 | aead_encrypt / aead_decrypt       | CKM_AES_GCM, CKM_CHACHA20_POLY1305          | yes               |
@@ -40,7 +40,7 @@ resistance, isolation from the host and assurance evidence separately.
 
 - RFC 9420 — MLS base protocol
 - RFC 9180 — HPKE (used inside MLS for path updates)
-- draft-ietf-mls-pq-ciphersuites-08 — ML-KEM + ML-DSA ciphersuites (18 November 2026; IESG review, deferred to the 7 January 2027 telechat)
+- draft-ietf-mls-pq-ciphersuites-09 — ML-KEM + ML-DSA ciphersuites (23 December 2026; IESG review, deferred to the 7 January 2027 telechat)
 - draft-ietf-mls-combiner-02 — classical + PQ hybrid combiner
 - draft-ietf-mls-extensions-11 — MLS extensions framework (working-group draft)
 

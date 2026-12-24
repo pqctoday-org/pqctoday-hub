@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'mls-group-messaging',
   whyThisMatters:
-    "MLS's TreeKEM provides forward secrecy and, conditionally, post-compromise security (once a committed fresh leaf key replaces the compromised one) for groups from two to thousands, and the draft PQ MLS cipher suites (draft-ietf-mls-pq-ciphersuites-08) are in IESG review.",
+    "MLS's TreeKEM provides forward secrecy and, conditionally, post-compromise security (once a committed fresh leaf key replaces the compromised one) for groups from two to thousands, and the draft PQ MLS cipher suites (draft-ietf-mls-pq-ciphersuites-09) are in IESG review.",
   learnSections: [
     { id: 'group-messaging-at-scale', label: 'Group messaging at scale, with PKCS#11 key custody' },
     { id: 'what-is-mls', label: 'What MLS solves' },

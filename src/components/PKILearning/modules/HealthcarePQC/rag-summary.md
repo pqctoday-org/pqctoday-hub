@@ -66,4 +66,4 @@ Intermediate-level module (60 min, 5 workshop steps) covering post-quantum crypt
 - `digital-id` — patient identity verification, mDL integration for clinical authentication
 - `tls-basics` — telehealth TLS 1.3 migration and FHIR API transport security
 - `compliance-strategy` — HIPAA/GDPR compliance framework integration for PQC migration documentation
-- Quiz: 15 questions (hpq-001 through hpq-015)
+- Quiz: 15 questions (hpqc-001 through hpqc-015)

@@ -29,13 +29,13 @@ const SCENARIOS: Scenario[] = [
   },
   {
     id: 'hsm-custody-boundary',
-    title: '2. Audit which MLS operations stay inside HSM custody',
+    title: '2. Audit which MLS operations run in the token, and which keys stay there',
     step: 1,
     stepLabel: 'Open Step 2',
     prompt:
-      'In the OpenMLS ↔ PKCS#11 Provider Architecture table, compare the operations marked HSM-resident with the one marked software fallback, and inspect the HsmKeyHandle wire format. Use this breakdown to define which key-custody guarantees you must ask for when evaluating an MLS library and PKCS#11 v3.2 provider.',
+      'In the OpenMLS ↔ PKCS#11 Provider Architecture table, compare the operations that run in the token with the one marked software fallback, and inspect the HsmKeyHandle wire format. Use this breakdown to define which key-custody guarantees you must ask for when evaluating an MLS library and PKCS#11 v3.2 provider.',
     selfCheck:
-      'Long-term signature keys generated with CKA_SENSITIVE=TRUE and CKA_EXTRACTABLE=FALSE are referenced by an opaque handle ("PQTH" header + cka_id) so raw private bytes are not returned over PKCS#11. However, HPKE for P-384, P-521 and X448 falls back to software outside the token, and the workshop uses a software token (softhsmv3) in the same process—not a certified hardware module.',
+      'Long-term signature keys generated with CKA_SENSITIVE=TRUE and CKA_EXTRACTABLE=FALSE are referenced by an opaque handle ("PQTH" header + cka_id) so raw private bytes are not returned over PKCS#11. HPKE private keys are different: OpenMLS stores them as raw bytes, even when the HPKE steps run in the token. HPKE for P-384, P-521 and X448 falls back to software outside the token, and the workshop uses a software token (softhsmv3) in the same process, not a certified hardware module.',
   },
   {
     id: 'mls-crypto-primitives',

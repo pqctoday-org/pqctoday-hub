@@ -137,10 +137,10 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               often be obtained without consent, so it allows biometrics only as part of
               multi-factor authentication with a physical authenticator, expects presentation attack
               detection (PAD) and an alternative non-biometric option, and prefers comparison on the
-              user&apos;s own device over a central store. Pre-quantum encryption of biometric data
-              stores remains a strong candidate for early PQC migration, because the confidentiality
-              harm cannot be undone by the individual, but PAD, a second factor and local comparison
-              are what limit the authentication risk.
+              user&apos;s own device over a central store. Biometric stores that still rely on RSA
+              or elliptic curves are strong candidates for early PQC migration, because the
+              confidentiality harm cannot be undone by the individual, but PAD, a second factor and
+              local comparison are what limit the authentication risk.
             </p>
           </div>
         </div>
@@ -471,7 +471,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               <strong>ARM Cortex-M0+</strong> with only <strong>32 KB of RAM</strong> and a 48 MHz
               clock. This module assumes that ML-DSA-44, the smallest ML-DSA parameter set, needs
               more RAM than the whole 32 KB in the portable implementation it models (a planning
-              assumption, not a measurement; a published Cortex-M4F measurement of a stack-optimised
+              assumption, not a measurement; a published Cortex-M4F measurement of a stack-optimized
               build is far lower, so the result depends on the implementation chosen).
             </p>
             <p className="text-xs text-muted-foreground">
@@ -694,10 +694,9 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
                 Device Lifetimes
               </h3>
               <p className="text-xs text-muted-foreground">
-                Medical devices have operational lifetimes of <strong>15&ndash;20 years</strong>,
-                with some MRI machines and radiation therapy systems lasting 25+ years. Many of
-                these devices cannot be remotely updated and will never receive PQC firmware. The
-                migration strategy for these legacy devices must focus on network segmentation and
+                Medical devices often stay in service for <strong>many years</strong>. Many of them
+                cannot be updated remotely and may never receive PQC firmware. The migration
+                strategy for these legacy devices must focus on network segmentation and
                 cryptographic gateways rather than device-level upgrades. FDA&apos;s premarket
                 cybersecurity guidance recommends cryptography that is expected to stay
                 cryptographically strong throughout the service life of the device, which is why

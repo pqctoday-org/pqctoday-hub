@@ -32,6 +32,8 @@ export const ProviderArchitecture: React.FC = () => {
           <code>openmls_pqctoday_crypto</code> Rust crate, which is not run in your browser. Only
           the crypto-primitives step of the workshop runs cryptography: in softhsmv3 when HSM mode
           is on, otherwise in a JavaScript library. It does not reproduce this crate&apos;s calls.
+          HPKE private keys are not held in the token: OpenMLS stores them as raw bytes. Only
+          signature keys are token objects.
         </p>
 
         <div
@@ -46,7 +48,7 @@ export const ProviderArchitecture: React.FC = () => {
               <tr>
                 <th className="py-2 pr-4">OpenMLS operation</th>
                 <th className="py-2 pr-4">PKCS#11 mechanism</th>
-                <th className="py-2 pr-4">HSM-resident</th>
+                <th className="py-2 pr-4">Runs in the token</th>
                 <th className="py-2">Notes</th>
               </tr>
             </thead>

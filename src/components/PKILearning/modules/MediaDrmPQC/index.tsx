@@ -60,7 +60,7 @@ const PARTS: WorkshopPart[] = [
 export const MediaDrmPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
-    description="The AACS key ladder, CI Plus content control, the MovieLabs ECP specification, streaming licenses and C2PA Content Credentials, read from the editions and set against NIST IR 8547."
+    description="The AACS key ladder, CI Plus content control, the MovieLabs ECP specification, streaming licenses and C2PA Content Credentials: what each published edition says, compared with NIST IR 8547."
     learn={(api) => <MediaDrmIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (
       <MediaDrmExercises

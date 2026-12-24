@@ -824,7 +824,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'ai-security-pqc': {
     roleFocus: 'AI/ML Security Architects & MLOps Engineers',
     productionCapabilities: [
-      'Cryptographic signing of AI model weights, datasets, and training provenance (C2PA, SLSA/in-toto, Sigstore, OpenSSF Model Signing) using `ML-DSA-65/87` or `SLH-DSA` where the tooling supports it (Cosign ML-DSA is experimental; C2PA 2.4 specifies no PQC algorithms) to prevent model poisoning and supply-chain tampering.',
+      'Cryptographic signing of AI model weights, datasets, and training provenance (C2PA, SLSA/in-toto, Sigstore, OpenSSF Model Signing) using `ML-DSA-65/87` or `SLH-DSA` where the tooling supports it (Cosign ML-DSA is experimental; C2PA 2.4 specifies no PQC algorithms; C2PA 2.5 adds ML-DSA) to prevent model poisoning and supply-chain tampering.',
       'Protection of proprietary training corpora and inference prompts/RAG vectors in transit via hybrid TLS 1.3 (`X25519MLKEM768`) and at rest via `AES-256-GCM` with `ML-KEM` envelope encryption.',
       'Confidential GPU/TEE enclave attestation for high-sensitivity model weights.',
     ],

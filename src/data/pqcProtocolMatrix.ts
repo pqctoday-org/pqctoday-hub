@@ -2945,7 +2945,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     id: 'mls',
     name: 'MLS',
     description:
-      'Messaging Layer Security — group messaging with forward-secure ratcheting; PQ cipher suites and combiners in WG Last Call.',
+      'Messaging Layer Security — group messaging with forward-secure ratcheting; PQ cipher suites are in IESG evaluation, and the combiner draft has expired.',
     latestRelease: [
       {
         id: 'RFC-9420',
@@ -2983,12 +2983,12 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'iesg-submitted',
         stageNote:
-          'Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-18). IESG evaluation began on 2026-12-07 and was deferred to the 2027-01-07 telechat. Single draft covers all 4 cases',
+          'Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-18). IESG evaluation began on 2026-12-07 and was deferred to the 2027-01-07 telechat. The current revision is draft-09 (2026-12-23). It covers pure and hybrid ML-KEM suites and ML-DSA signatures',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-mls-pq-ciphersuites',
-            title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
+            title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
             publishedOn: '2026-11-18',
           },
@@ -3004,7 +3004,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           {
             kind: 'draft',
             id: 'draft-ietf-mls-pq-ciphersuites',
-            title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
+            title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
             publishedOn: '2026-11-18',
           },
@@ -3020,7 +3020,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           {
             kind: 'draft',
             id: 'draft-ietf-mls-pq-ciphersuites',
-            title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
+            title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
             publishedOn: '2026-11-18',
           },
@@ -3031,12 +3031,12 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stage: 'iesg-submitted',
         stageNote:
           'Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-18). IESG evaluation began on 2026-12-07 and was deferred to the 2027-01-07 telechat; same draft as Pure KEM',
-        note: 'Hybrid sig path is via session combination; cert-layer composite-sigs lives in the X.509 row.',
+        note: 'The draft has no hybrid-signature suite. A hybrid path needs two combined sessions (the combiner draft, expired); cert-layer composite-sigs lives in the X.509 row.',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-mls-pq-ciphersuites',
-            title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
+            title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
             publishedOn: '2026-11-18',
           },
@@ -3055,7 +3055,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         productId: 'openmls',
         name: 'OpenMLS',
-        versionNote: 'Rust — PQ branch tracking ciphersuites draft',
+        versionNote: 'Rust. Version 0.10.0 has PQ suites behind a feature flag',
       },
       { productId: 'mls-rs', name: 'mls-rs', versionNote: 'AWS Rust SDK' },
       { productId: 'mlspp', name: 'mlspp', versionNote: 'C++ reference impl' },
@@ -3070,7 +3070,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     liveDeployments: [],
     noDeploymentReason:
-      'No product ships PQ-MLS (RFC 9420 + draft-ietf-mls-pq-ciphersuites) today — the draft has completed working-group review and publication was requested from the IESG on 2026-10-19; the current revision is draft-08 (2026-11-18), which is in IESG evaluation and not yet an RFC. Apple iMessage PQ3 and Signal’s PQXDH are genuine production PQ messaging deployments, but they are proprietary ratchet protocols, NOT MLS — see the Signal (PQXDH) row for that deployment; iMessage PQ3 has no dedicated row since it is Apple-internal and unpublished as a formal spec.',
+      'No product ships PQ-MLS (RFC 9420 + draft-ietf-mls-pq-ciphersuites) today — the draft has completed working-group review and publication was requested from the IESG on 2026-10-19; the current revision is draft-09 (2026-12-23), which is in IESG evaluation and not yet an RFC. Apple iMessage PQ3 and Signal’s PQXDH are genuine production PQ messaging deployments, but they are proprietary ratchet protocols, NOT MLS — see the Signal (PQXDH) row for that deployment; iMessage PQ3 has no dedicated row since it is Apple-internal and unpublished as a formal spec.',
     sources: [
       {
         label: 'IETF MLS working group documents',

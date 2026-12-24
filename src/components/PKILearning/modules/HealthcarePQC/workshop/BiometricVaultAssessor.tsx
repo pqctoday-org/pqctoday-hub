@@ -293,8 +293,8 @@ export const BiometricVaultAssessor: React.FC = () => {
                         This data is not encrypted, so no quantum computer is needed: anyone who
                         obtains it can read it{' '}
                         <span className="font-medium text-foreground">today</span>. Add encryption
-                        first, then plan the PQC migration. Since biometric data is irrevocable, the
-                        breach window is infinite.
+                        first, then plan the PQC migration. Biometric traits can&apos;t be replaced,
+                        so the data stays exposed for as long as the trait can be matched.
                       </>
                     ) : (
                       <>
@@ -304,8 +304,8 @@ export const BiometricVaultAssessor: React.FC = () => {
                         public-key cryptography that Shor&apos;s algorithm breaks. Adversaries can
                         harvest encrypted biometric data{' '}
                         <span className="font-medium text-foreground">today</span> and decrypt it
-                        when a CRQC becomes available (~{crqcYear}). Since biometric data is
-                        irrevocable, the breach window is infinite.
+                        when a CRQC becomes available (~{crqcYear}). Biometric traits can&apos;t be
+                        replaced, so the data stays exposed for as long as the trait can be matched.
                       </>
                     )}
                   </p>

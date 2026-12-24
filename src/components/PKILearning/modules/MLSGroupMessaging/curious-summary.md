@@ -28,7 +28,7 @@ This lesson explains Messaging Layer Security, or MLS, defined in RFC 9420 for s
 
 ### Why MLS — Group Messaging matters now
 
-Older group designs using sender keys struggle to recover after a member's secrets are exposed. If an attacker copies a participant's keys, ordinary messages and pathless updates still let that attacker follow new group secrets. Post-quantum suites that keep traditional signatures only guard against passive attackers, leaving groups open to active forgery. Protecting the signature key itself is vital too: anyone holding that key can impersonate a member or, where external commits are allowed, insert themselves into the group. Deleting old keys is also necessary to protect past messages.
+Older group designs using sender keys struggle to recover after a member's secrets are exposed. If an attacker copies a participant's keys, ordinary messages and Commits without a path still let that attacker follow new group secrets. Post-quantum suites that keep traditional signatures only guard against passive attackers, leaving groups open to active forgery. Protecting the signature key itself is vital too: anyone holding that key can impersonate a member or, where external commits are allowed, insert themselves into the group. Deleting old keys is also necessary to protect past messages.
 
 ### What to remember from MLS — Group Messaging
 
@@ -36,4 +36,4 @@ Group security in MLS is conditional rather than automatic. TreeKEM gives large 
 
 ### How MLS — Group Messaging is changing in practice
 
-Alongside the eleven ML-KEM suites in IESG review as of December 2026, the MLS extensions draft stands at version -11, while the hybrid combiner draft expired in April 2026 and is waiting for a revised version. The combiner runs a traditional and a post-quantum session in parallel. On the implementation side, OpenMLS as released does not yet include the eleven suites. The sample PKCS#11 provider runs ML-KEM-768 in an X-Wing suite that signs with Ed25519; ML-DSA signatures are not wired yet.
+Alongside the eleven ML-KEM suites in IESG review as of December 2026, the MLS extensions draft stands at version -11, while the hybrid combiner draft expired in April 2026 and is waiting for a revised version. The combiner runs a traditional and a post-quantum session in parallel. On the implementation side, OpenMLS 0.10.0 includes suites from the draft behind an optional feature flag. The sample PKCS#11 provider runs ML-KEM-768 in an X-Wing suite that signs with Ed25519; ML-DSA signatures are not wired yet.

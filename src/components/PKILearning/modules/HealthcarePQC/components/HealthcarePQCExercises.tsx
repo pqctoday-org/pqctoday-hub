@@ -91,7 +91,7 @@ export const HealthcarePQCExercises: React.FC<ExercisesProps> = ({
       badge: 'Migration',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'Patient Portal and Research/Genomics are internet-facing, so they carry the most capture risk; the sample score ranks Research/Genomics first, then Medical Devices, then the portal and EHR workstations. Medical Devices layer has 2000 endpoints at $500 each (this module\'s planning assumption, not a measurement) but vendor readiness is "none" \u2014 This module\'s advice: hybrid mode is more realistic until vendors ship PQC firmware.',
+        'Patient Portal and Research/Genomics are internet-facing, so they carry the most capture risk; the sample score ranks Research/Genomics first, then Medical Devices, then the portal and EHR workstations. Medical Devices layer has 2000 endpoints at $500 each (this module\'s planning assumption, not a measurement) but vendor readiness is "none", so we suggest hybrid mode until vendors ship PQC firmware.',
       config: { step: 4 },
     },
     {
@@ -103,7 +103,7 @@ export const HealthcarePQCExercises: React.FC<ExercisesProps> = ({
       badge: 'Capstone',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        "The priority matrix ranks Medical Devices and Research/Genomics highest due to critical data sensitivity and HNDL exposure. On the regulatory side, the FDA's premarket cybersecurity guidance is already final (first issued September 2023, current edition February 2026), while the HIPAA Security Rule in force names no encryption algorithm and sets no post-quantum date, and HHS lists OCR's proposed rewrite of it separately from the rule in effect (HHS page last reviewed 7 August 2026) \u2014 so plan migration phases against your own risk, and treat any specific HIPAA year you see quoted as a guess. The January 2025 proposal, not in force, would require encryption of ePHI, with limited exceptions.",
+        "The priority matrix ranks Medical Devices and Research/Genomics highest due to critical data sensitivity and HNDL exposure. On the regulatory side, the FDA's premarket cybersecurity guidance is already final (first issued September 2023, current edition February 2026), while the HIPAA Security Rule in force names no encryption algorithm and sets no post-quantum date, and HHS lists OCR's proposed rewrite of it separately from the rule in effect  \u2014 so plan migration phases against your own risk, and treat any specific HIPAA year you see quoted as a guess. The January 2025 proposal, not in force, would require encryption of ePHI, with limited exceptions.",
       config: { step: 4 },
     },
   ]

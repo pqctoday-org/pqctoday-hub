@@ -68,9 +68,9 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         defaultOpen
       >
         <p className="text-muted-foreground">
-          In consumer content protection a compromised device is part of the threat model, so
-          &ldquo;is it quantum-safe?&rdquo; has to be asked link by link: which secret does the
-          system rely on, and which signature does it rely on.
+          Consumer content protection has to assume that some devices will be broken into. One
+          answer to &ldquo;is it quantum-safe?&rdquo; is therefore not enough. Ask it for each link
+          in the chain: which secret does this link rely on, and which signature?
         </p>
         <p className="text-muted-foreground">
           This section draws on the {ECP_EDITION} ({ECP_DATE}), ECP for short. {ECP_STATUS_NOTE} ECP
@@ -251,7 +251,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
 
       <LearnSection
         sectionId="streaming-transport"
-        title="4. Streaming: the transport, and what the held sources say about licenses"
+        title="4. Streaming: the transport, and what our sources say about licenses"
         icon={<Play size={20} className="text-primary" />}
       >
         <p className="text-muted-foreground">
@@ -282,7 +282,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
             </div>
           ))}
           <p className="text-xs text-muted-foreground">
-            The paper is held here as the arXiv preprint. Its statements are the authors&rsquo;
+            We read the paper as the arXiv preprint. Its statements are the authors&rsquo;
             assessments.
           </p>
         </div>
