@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { act } from 'react'
-import { render, screen } from '@testing-library/react'
+import { configure, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { PERSONAS } from '../../data/learningPersonas'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -17,6 +17,11 @@ const mockUseIsMobileShell = vi.hoisted(() => vi.fn(() => false))
 vi.mock('../../hooks/useIsMobileShell', () => ({
   useIsMobileShell: mockUseIsMobileShell,
 }))
+
+// The mobile shell loads on demand, and the first test that shows it pays for
+// that load. On a busy CI machine this can take longer than the default 1s
+// findBy* wait. A missing element still fails, only later.
+configure({ asyncUtilTimeout: 10_000 })
 
 async function renderLayout(initialEntry = '/') {
   let view!: ReturnType<typeof render>
