@@ -325,7 +325,7 @@ for (const [name, viewport] of [
       await seedJourney(other, UNKNOWN)
       await other.goto('/learn?mode=journey&objective=o&step=o-s1')
       await expect(other.getByTestId('step-page')).toContainText(
-        'This step is not in the catalogue any more'
+        'This step is not in the catalog any more'
       )
       await expect(other.getByTestId('objective-change')).toHaveCount(0)
     })

@@ -443,7 +443,7 @@ describe('AlgorithmsView', () => {
         </MemoryRouter>
       )
       expect(
-        await screen.findByRole('link', { name: /PQC Candidates & Standardisation Lifecycle/ })
+        await screen.findByRole('link', { name: /PQC Candidates & Standardization Lifecycle/ })
       ).toBeInTheDocument()
     })
 

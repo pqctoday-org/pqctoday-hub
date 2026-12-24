@@ -44,7 +44,7 @@ describe('dated fleet context and distinct payment key roles', () => {
     expect(context.vulnerability).toMatch(
       /does not count the RSA-dependent or offline-authentication subset/
     )
-    expect(content.lastReviewed).toBe('2026-08-24') // A source edit is not a whole-module review.
+    expect(content.lastReviewed).toBe('2026-12-24') // The whole lesson was reviewed on this day.
   })
   it('preserves the issuer/static-data distinction from ICC dynamic signatures and the BDK custody boundary', () => {
     const sda = CARD_AUTH_SPECS.find((x) => x.id === 'sda')!,

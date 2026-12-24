@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// learn-pqc-candidates.spec.ts — E2E for the PQC Candidates & Standardisation
+// learn-pqc-candidates.spec.ts — E2E for the PQC Candidates & Standardization
 // Lifecycle learn module at /learn/pqc-candidates.
 
 import { test, expect } from '@playwright/test'
 
-test.describe('PQC Candidates & Standardisation Lifecycle module', () => {
+test.describe('PQC Candidates & Standardization Lifecycle module', () => {
   test.beforeEach(async ({ page }) => {
     // Suppress the WhatsNew toast + disclaimer modal + guided tour that intercept clicks.
     await page.addInitScript(() => {
@@ -23,13 +23,13 @@ test.describe('PQC Candidates & Standardisation Lifecycle module', () => {
     await page.goto('/learn/pqc-candidates')
     // Wait for the module shell to render (lazy chunk loads + Suspense fallback).
     await page.waitForLoadState('domcontentloaded')
-    await expect(page.getByText('PQC Candidates & Standardisation Lifecycle').first()).toBeVisible({
+    await expect(page.getByText('PQC Candidates & Standardization Lifecycle').first()).toBeVisible({
       timeout: 15000,
     })
   })
 
   test('renders the module title', async ({ page }) => {
-    await expect(page.getByText('PQC Candidates & Standardisation Lifecycle').first()).toBeVisible()
+    await expect(page.getByText('PQC Candidates & Standardization Lifecycle').first()).toBeVisible()
   })
 
   test('renders all five tab triggers', async ({ page }) => {
@@ -43,7 +43,7 @@ test.describe('PQC Candidates & Standardisation Lifecycle module', () => {
   test('renders the four Learn-tab sections', async ({ page }) => {
     await page.getByRole('tab', { name: 'Learn', exact: true }).first().click()
     await expect(
-      page.getByRole('heading', { name: /Standardisation is a rolling process/i })
+      page.getByRole('heading', { name: /Standardization is a rolling process/i })
     ).toBeVisible()
     await expect(page.getByRole('heading', { name: /How candidates are validated/i })).toBeVisible()
     await expect(
@@ -55,7 +55,7 @@ test.describe('PQC Candidates & Standardisation Lifecycle module', () => {
   test('Workshop tab mounts and shows all six step icons', async ({ page }) => {
     await page.getByRole('tab', { name: 'Workshop', exact: true }).first().click()
     // Step labels appear on md+ breakpoints — assert at least one is visible (we know desktop runs in CI).
-    await expect(page.getByText(/Standardisation Lifecycle/i).first()).toBeVisible()
+    await expect(page.getByText(/Standardization Lifecycle/i).first()).toBeVisible()
   })
 
   test('References tab shows entries for the 9 candidates', async ({ page }) => {
