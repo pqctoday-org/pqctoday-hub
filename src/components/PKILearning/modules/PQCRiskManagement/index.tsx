@@ -16,7 +16,7 @@ const PARTS: WorkshopPart[] = [
     id: 'crqc-scenario-planner',
     title: 'Step 1: CRQC Scenario Planner',
     description:
-      'Model when a cryptographically relevant quantum computer could arrive and its cascading impacts.',
+      'Model when a cryptographically relevant quantum computer could arrive and what it would affect.',
     icon: Clock,
     frame: {
       shows:

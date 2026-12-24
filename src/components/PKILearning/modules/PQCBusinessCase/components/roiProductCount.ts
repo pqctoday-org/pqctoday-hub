@@ -2,7 +2,7 @@
 
 /**
  * The count of systems or products the ROI scenario migrates. The learner types it: it is never
- * taken from the Hub catalogue, whose size says nothing about one organisation's estate.
+ * taken from the Hub catalogue, whose size says nothing about one organization's estate.
  */
 
 /** The smallest count the scenario accepts. */
@@ -95,7 +95,7 @@ export function productCountSourceLabel(source: ProductCountSource): string {
 export function productCountScopeNote(source: ProductCountSource): string {
   switch (source) {
     case 'example':
-      return 'The count of systems or products is an example value, not an inventory of your organisation. Replace it with your own count; it is not taken from the Hub catalogue.'
+      return 'The count of systems or products is an example value, not an inventory of your organization. Replace it with your own count; it is not taken from the Hub catalogue.'
     case 'entered':
       return 'The count of systems or products is the figure you entered; it is not taken from the Hub catalogue.'
     case 'saved-model':

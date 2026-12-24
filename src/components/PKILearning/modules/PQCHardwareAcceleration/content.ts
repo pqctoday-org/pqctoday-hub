@@ -59,7 +59,7 @@ export const content: ModuleContent = {
     kv260Luts: '117,120',
     hashsigClock: '240 MHz (250 MHz missed by 0.010 ns)',
     cupqcHardware:
-      'H100 (Hopper) for the published figures; supports compute capability 8.0–9.0 incl. Ampere and Jetson Orin (8.7)',
+      'H100 (Hopper) for the published figures; supports compute capability 8.0–12.1 incl. Ampere and Jetson Orin (8.7)',
     imx95Npu:
       'eIQ Neutron N3-1024S on the CPU+NPU i.MX95 SoC — PQC offload assessed on paper, not prototyped or benchmarked',
   },

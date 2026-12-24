@@ -697,11 +697,11 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           <Ours>
             Then software caught up. After our engine moved ML-DSA onto hand-written NEON assembly,
             the KV260’s A53 <em>alone</em> signed ML-DSA-65 at{' '}
-            {SIGN_BENCH_0926[1].ops.kv260.toLocaleString()}/s (2026-09-26) — about five times the
-            FPGA-assisted figure on the older engine (and about three times that of the later FPGA
-            path). The FPGA’s place is the hash-heavy workload: in the same run the KV260 signed
-            SLH-DSA-SHAKE-128s {SIGN_BENCH_0926[6].ops.kv260} times per second on its fabric while
-            the faster i.MX 95 managed {SIGN_BENCH_0926[6].ops.mx95} in software.
+            {SIGN_BENCH_0926[1].ops.kv260.toLocaleString()}/s (2026-09-26). That is about five times
+            the FPGA-assisted figure on the older engine. It is about three times the figure of the
+            later FPGA path. The FPGA’s place is the hash-heavy workload: in the same run the KV260
+            signed SLH-DSA-SHAKE-128s {SIGN_BENCH_0926[6].ops.kv260} times per second on its fabric
+            while the faster i.MX 95 managed {SIGN_BENCH_0926[6].ops.mx95} in software.
           </Ours>
         </div>
       </LearnSection>
@@ -782,17 +782,22 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             On the same KV260, switching the FPGA on raises SLH-DSA-SHAKE-128s signing from 0.46 to
             13.0 signatures per second (28×, 4 workers); measured one at a time, a signature takes
             2.12 seconds on the A53 and 69 milliseconds on the fabric — the difference between a
-            device that can sign on demand and one that cannot. A 4-core Cortex-A53 board with a
-            4-lane Keccak engine in its fabric signs the SHAKE “s” sets 13–15× faster than the
-            6-core Cortex-A55 i.MX 95, and reaches 84–97% of a whole Apple M4 Pro CPU (all 14 cores;
-            about 80% once the M4’s SHA-3 instructions are used, which our engine does not do yet —
-            a measured +19% on this signing). This is one FPGA engine against a laptop processor on
-            one workload: for SHA-2 SLH-DSA and ML-DSA the M4 Pro is about 20–30× faster than the
-            KV260. Both halves are the lesson: pick the one workload that is actually stuck, build
-            hardware for exactly that, and a small, low-power board can stand next to a laptop
-            processor. Switching the FPGA off on the same board drops it 26–31× — the whole lead is
-            the fabric. SHA-2 sets and the fast “f” sets are not routed to the fabric and run on the
-            CPU. {SLH_FPGA_0927.note}
+            device that can sign on demand and one that cannot.
+            <span className="mt-2 block">
+              A 4-core Cortex-A53 board with a 4-lane Keccak engine in its fabric signs the SHAKE
+              “s” sets 13–15× faster than the 6-core Cortex-A55 i.MX 95, and reaches 84–97% of a
+              whole Apple M4 Pro CPU (all 14 cores; about 80% once the M4’s SHA-3 instructions are
+              used, which our engine does not do yet — a measured +19% on this signing).
+            </span>
+            <span className="mt-2 block">
+              This is one FPGA engine against a laptop processor on one workload: for SHA-2 SLH-DSA
+              and ML-DSA the M4 Pro is about 20–30× faster than the KV260. Both halves are the
+              lesson: pick the one workload that is actually stuck, build hardware for exactly that,
+              and a small, low-power board can stand next to a laptop processor. Switching the FPGA
+              off on the same board drops it 26–31× — the whole lead is the fabric. SHA-2 sets and
+              the fast “f” sets are not routed to the fabric and run on the CPU.{' '}
+              {SLH_FPGA_0927.note}
+            </span>
           </Ours>
           <Ours>
             Why ML-DSA gained only +{FPGA_MLDSA.gainPct}%: the two signers could reach about{' '}

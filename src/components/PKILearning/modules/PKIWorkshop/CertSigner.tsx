@@ -577,7 +577,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
               Receive & validate
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-11">
-              Verify CSR signature • Validate subject identity • Extract public key
+              Verify CSR signature • Extract public key (a real CA also checks identity)
             </p>
           </div>
 

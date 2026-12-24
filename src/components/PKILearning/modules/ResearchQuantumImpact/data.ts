@@ -25,7 +25,7 @@ export const RESEARCH_GUIDE_DATA: RoleGuideData = {
       id: 'academic-publishing',
       title: 'Publication & Peer Review Integrity',
       description:
-        'Digital signatures on academic publications, peer reviews, and grant proposals will need PQC-resistant verification.',
+        'Digital signatures on academic publications, peer reviews, and grant proposals will need post-quantum algorithms to stay verifiable.',
       severity: 'high',
       timeframe: 'When a CRQC exists',
       exampleScenario:
@@ -45,7 +45,7 @@ export const RESEARCH_GUIDE_DATA: RoleGuideData = {
       id: 'emerging-research',
       title: 'Emerging PQC Research Opportunities',
       description:
-        'Active research areas include side-channel attacks on PQC, lattice-based cryptanalysis, hybrid formal verification, and QKD integration.',
+        'Active research areas include side-channel attacks on PQC, lattice cryptanalysis, formal verification of hybrid protocols, and QKD integration.',
       severity: 'medium',
       timeframe: 'Ongoing',
       exampleScenario:

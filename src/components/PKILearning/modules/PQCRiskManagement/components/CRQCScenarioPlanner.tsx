@@ -189,7 +189,7 @@ const COMPLIANCE_DEADLINES: ComplianceDeadline[] = [
     year: 2030,
     advisory: true,
     scope:
-      'Guidance for Member States\u2019 national programmes; it is a recommended milestone, not a regulation that binds an organisation directly.',
+      'Guidance for Member States\u2019 national programs; it is a recommended milestone, not a regulation that binds an organization directly.',
     source:
       'NIS Cooperation Group Coordinated Implementation Roadmap, Part 1, version 1.1 (11 June 2025)',
   },
@@ -295,7 +295,7 @@ export function buildCrqcScenarioMarkdown({
 
   md += '\n---\n\n'
   md +=
-    '*Aligned to NIST CSWP 39 §2.3 (Constant Needs of Transition) and §6.1 (Resource Considerations). https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
+    '*For why one cryptographic transition follows another, see NIST CSWP 39 §2.3 (Constant Needs of Transition). https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
 
   // N5: sanitise non-ASCII punctuation in the exported markdown string only
   // (em-dash, en-dash, smart single/double quotes).
@@ -526,7 +526,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           {migrationDeadlineYear
             ? ` Your migration deadline (${migrationDeadlineYear}) is a separate quantity — when you must be finished, not when the machine arrives.`
             : ''}{' '}
-          Aligned to{' '}
+          For why one cryptographic transition follows another, see{' '}
           <a
             href="https://doi.org/10.6028/NIST.CSWP.39-upd1"
             target="_blank"
@@ -535,7 +535,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           >
             NIST CSWP 39
           </a>{' '}
-          &sect;2.3 (Constant Needs of Transition) and &sect;6.1 (Resource Considerations).
+          &sect;2.3 (Constant Needs of Transition).
         </p>
 
         <p className="text-xs text-muted-foreground">
@@ -565,7 +565,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
             <span
               className={`text-xs px-2 py-0.5 rounded-full border ${urgencyBgColor} ${urgencyColor}`}
             >
-              {urgencyLevel.toUpperCase()} SCENARIO INTERVAL BAND
+              {urgencyLevel.toUpperCase()} TIME-TO-SCENARIO BAND
             </span>
           </div>
         </div>

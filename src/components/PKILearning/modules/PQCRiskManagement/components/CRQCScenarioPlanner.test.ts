@@ -52,7 +52,7 @@ describe('CRQC scenario compliance overlays', () => {
     expect(far).toMatch(/Draft proposed transition/)
     expect(far).toMatch(/Guidance or proposal/)
     const eu = rows(text).find((r) => /coordinated roadmap/.test(r)) ?? ''
-    expect(eu).toMatch(/not a regulation that binds an organisation directly/)
+    expect(eu).toMatch(/not a regulation that binds an organization directly/)
     expect(eu).toMatch(/Guidance or proposal/)
   })
 

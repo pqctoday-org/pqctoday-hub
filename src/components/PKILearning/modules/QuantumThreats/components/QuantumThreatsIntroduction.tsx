@@ -289,7 +289,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               {
                 org: 'Global Risk Institute',
                 timeline:
-                  '~49% within a decade on averaged expert estimates; half of 26 experts put it at 50% or more (2025 Quantum Threat Timeline Report)',
+                  '28–49% within a decade on averaged expert estimates; half of 26 experts put it at 50% or more (2025 Quantum Threat Timeline Report)',
                 color: 'warning',
               },
               {
@@ -300,7 +300,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               {
                 org: 'ANSSI France',
                 timeline:
-                  'Recommends hybrid now; its recommendations are not a regulatory obligation today, but hybridisation is mandatory in the regulated perimeter; obligations for product qualification targeted from 2027',
+                  'Recommends hybrid now; its recommendations are not a regulatory obligation today, but hybridisation is mandatory in the regulated perimeter; product qualification is due to require it from 2027',
                 color: 'secondary',
               },
             ].map((entry) => (
@@ -469,7 +469,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           <div className="rounded-lg border border-border p-3">
             <div className="text-xs font-bold text-foreground mb-1">Why it&apos;s urgent now</div>
             <p className="text-xs text-muted-foreground">
-              A Root CA issued today with a 20-year validity period is modeled as trusted through{' '}
+              A Root CA issued today with a 20-year validity period would still be trusted in{' '}
               {new Date().getFullYear() + 20}. If a CRQC arrives within the planning range this site
               uses ({crqc.low}&ndash;
               {crqc.high}), an attacker could recover its RSA or ECDSA key and issue new

@@ -302,7 +302,7 @@ export const PQC_TIMELINE_EVENTS: ReadonlyArray<{
   },
   {
     year: String(NIST_DEPRECATION.disallowClassical),
-    event: 'NIST target: disallow all classical public-key crypto',
+    event: 'NIST target: disallow quantum-vulnerable public-key crypto under its standards',
     frameworkPhase: 'p4',
   },
 ]

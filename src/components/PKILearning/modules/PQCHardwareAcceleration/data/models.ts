@@ -42,7 +42,7 @@ export const MODELS: AccelModel[] = [
       analogy:
         'One cook, one pan. Every onion is chopped one at a time, by hand, in order. It always works and it runs on any kitchen, but the speed is set by how fast one pair of hands can go.',
       whatsDifferent:
-        'This is what this module measures every other model against. The pseudocode in FIPS 204 and FIPS 205 is written as one step after another, and both standards permit any mathematically equivalent procedure.',
+        'This is the baseline for every other model. The pseudocode in FIPS 204 and FIPS 205 is written as one step after another, and both standards permit any mathematically equivalent procedure.',
       catch:
         'A post-quantum signature is thousands to millions of small, repetitive steps. Doing them one at a time wastes most of what a modern chip can do in parallel.',
     },

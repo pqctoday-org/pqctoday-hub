@@ -423,11 +423,11 @@ describe('buildCostBenefitDefault and buildBudgetDefault', () => {
     expect(buildBudgetDefault(low).amount).toContain('Not estimated')
   })
 
-  it('never substitutes catalogue size for the organisation inventory', () => {
+  it('never substitutes catalogue size for the organization inventory', () => {
     const small = buildBudgetDefault(makeData({ totalProducts: 1 }))
     const wholeCatalogue = buildBudgetDefault(makeData({ totalProducts: 897 }))
     expect(wholeCatalogue).toEqual(small)
-    expect(wholeCatalogue.breakdown).toContain('Catalogue size is not an organisation inventory')
+    expect(wholeCatalogue.breakdown).toContain('Catalogue size is not an organization inventory')
     expect(wholeCatalogue.breakdown).toContain('Funding tranches')
   })
 })

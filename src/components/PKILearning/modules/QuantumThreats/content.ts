@@ -97,7 +97,7 @@ export const content: ModuleContent = {
       source: 'NIST IR 8547',
     },
     {
-      label: 'NIST: disallow all classical public-key crypto',
+      label: 'NIST: disallow quantum-vulnerable public-key crypto under its standards',
       year: NIST_DEPRECATION.disallowClassical,
       source: 'NIST IR 8547',
     },

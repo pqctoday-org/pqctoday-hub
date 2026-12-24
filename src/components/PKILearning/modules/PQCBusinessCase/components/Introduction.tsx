@@ -470,14 +470,14 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 quantum dates too.
               </li>
               <li>
-                &bull; <strong>Mosca&apos;s inequality (X + Y &gt; Z):</strong> if migration time
-                (X) plus data secrecy shelf-life (Y) exceeds time-to-quantum (Z), you are already
+                &bull; <strong>Mosca&apos;s inequality (X + Y &gt; Z):</strong> if data secrecy
+                shelf-life (X) plus migration time (Y) exceeds time-to-quantum (Z), you are already
                 late — the arithmetic, not a Q-Day prediction, is what justifies starting now.
               </li>
               <li>
-                &bull; One of the hardest cost drivers is legacy systems with cryptography hardwired
-                in hardware or firmware — the OMB report attributes a significant share of the
-                federal total to replacing exactly those.
+                &bull; A major cost driver is legacy systems with cryptography hardwired in hardware
+                or firmware — the OMB report attributes a significant share of the federal total to
+                replacing exactly those.
               </li>
             </ul>
           </div>

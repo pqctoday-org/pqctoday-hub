@@ -590,7 +590,7 @@ export const CURRENT_QUANTUM_COMPUTERS: QuantumComputerRecord[] = [
     name: 'Atom Computing / Microsoft array',
     vendor: 'Microsoft + Atom Computing',
     year: 2024,
-    physicalQubits: 1180,
+    physicalQubits: 256,
     estimatedLogicalQubits: 24,
     qubitType: 'Neutral atom',
     notes:
@@ -634,7 +634,7 @@ export const CURRENT_QUANTUM_COMPUTERS: QuantumComputerRecord[] = [
     estimatedLogicalQubits: 96,
     qubitType: 'Neutral atom',
     notes:
-      'Nov 2025 (Nature; arXiv:2506.20661): ran algorithms with up to 96 logical qubits on 448 atoms with below-threshold error suppression (Λ=2.14) — the most verified logical qubits of any platform — plus the first logical magic-state distillation. A separate array was run continuously for over 2 hours; Caltech separately demonstrated a 6,100-atom tweezer array (arXiv:2403.12021, 99.98% single-qubit accuracy). Demonstrated logical qubits are far less reliable than the 835 or more that published attack circuits for 256-bit curves need.',
+      'Nov 2025 (Nature; arXiv:2506.20661): ran algorithms with up to 96 logical qubits on 448 atoms — the most verified logical qubits of any platform. A separate surface-code test on the same system showed below-threshold error correction (2.14×). It also reported the first logical magic-state distillation. A separate array was run continuously for over 2 hours; Caltech separately demonstrated a 6,100-atom tweezer array (arXiv:2403.12021, 99.98% single-qubit accuracy). Demonstrated logical qubits are far less reliable than the 835 or more that published attack circuits for 256-bit curves need.',
   },
 ]
 

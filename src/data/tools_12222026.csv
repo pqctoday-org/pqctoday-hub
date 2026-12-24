@@ -62,7 +62,7 @@ board-pitch,business,,,Board Pitch Builder,Risk & Strategy,2,,pqc-business-case,
 breach-simulator,business,,,Breach Scenario Simulator,Risk & Strategy,3,,pqc-business-case,,,,,,,K0818,K0835;S0878,p0,governance,Threats,§6.1,Resource considerations — breach exposure,,true,document
 cost-of-inaction,business,,,Cost of Inaction Analyzer,Risk & Strategy,4,,pqc-business-case,,,,,,,K0818,K0835;S0878,p0,governance,Business Requirements,§5,Strategic plan — business case,,true,document
 cost-model-explorer,business,,,Cost Model Explorer,Risk & Strategy,5,,pqc-business-case,,,,,,,,,p0,governance,Business Requirements,§5,Strategic plan — business case,,true,document
-crqc-scenario,business,,,CRQC Scenario Planner,Risk & Strategy,6,,pqc-risk-management,,,,,,,K0018,K0676;K0818;K0836,p0,governance,Threats,§6.1,Resource considerations — threat horizon,,true,document
+crqc-scenario,business,,,CRQC Scenario Planner,Risk & Strategy,6,,pqc-risk-management,,,,,,,K0018,K0676;K0818;K0836,p0,governance,Threats,§2.3,Constant Needs of Transition,,true,document
 risk-register,business,,,Risk Register Builder,Risk & Strategy,7,,pqc-risk-management,,,,,,,,K0818;K0835;S0878,p3,risk-management,Risk Analysis Engine,§6.5,Maturity assessment,,true,document
 risk-treatment-plan,business,,,Risk Heatmap & Treatment Plan,Risk & Strategy,8,,pqc-risk-management,,,,,,,,K0835;S0579;S0878,p3,risk-management,Risk Analysis Engine,§6.5,Maturity assessment,,true,document
 compliance-checklist,business,,,Compliance Checklist,Compliance & Audit,9,,compliance-strategy,,,,,,,,K0676,foundations,governance,Standards,§5.1,"Standards, regulations, mandates",,true,document

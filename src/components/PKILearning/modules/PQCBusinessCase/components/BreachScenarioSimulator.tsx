@@ -525,7 +525,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
             </p>
             <p className="pt-1 border-t border-border/50">
               Shelf-life presets, exposure settings and scenario curves are planning inputs. Treat
-              the output as a structured argument, not a measurement or programme approval.
+              the output as a structured argument, not a measurement or program approval.
             </p>
           </div>
         </Expander>

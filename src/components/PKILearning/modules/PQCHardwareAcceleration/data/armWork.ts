@@ -102,7 +102,8 @@ export const ARM_WORK: ArmWork[] = [
     what: 'Decode each private key and expand its matrix once, not on every signature',
     model: 'software',
     mechanism: 'Per-key expanded signing context, cached',
-    measured: 'Host CPU per FPGA-assisted signature 0.252 → 0.041 of a CPU-only signature',
+    measured:
+      'Host CPU time per FPGA-assisted signature fell from 25% to 4% of a CPU-only signature',
     where: 'arm64 container model',
     status: 'shipped',
     ref: 'hsm PR 254 (e2246faf)',

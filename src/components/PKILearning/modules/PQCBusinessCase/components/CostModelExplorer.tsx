@@ -111,7 +111,7 @@ export const CostModelExplorer: React.FC<{
       {
         key: 'parametric',
         label: 'Parametric (budget-anchored)',
-        why: `${SIM_CONSTANTS.budgetSharePct}% of IT budget × ${formatDuration(inputs.horizonYears, 'yr')} — ignores system count entirely, and is the lens most sensitive to programme duration.`,
+        why: `${SIM_CONSTANTS.budgetSharePct}% of IT budget × ${formatDuration(inputs.horizonYears, 'yr')} — ignores system count entirely, and is the lens most sensitive to program duration.`,
         point: comparison.parametric,
         color: 'hsl(var(--primary))',
       },
@@ -437,12 +437,12 @@ export const CostModelExplorer: React.FC<{
             slider, not the methods. Say what the horizon now does. (W4-1.) */}
         <p className="text-xs text-muted-foreground mt-3 pt-3 border-t border-border/50 leading-relaxed">
           <strong className="text-foreground/80">How the spread is built:</strong> all five lenses
-          estimate the same quantity — the total cost of this programme — so all five respond to the
-          planning horizon. Per-system work does not stretch with the schedule, but standing
-          programme costs (PMO, governance, discovery) accrue for as long as the programme runs, so
-          those scale while the per-system term does not. The parametric lens remains the most
-          horizon-sensitive by construction, since it is a share of annual budget spent every year.
-          The expected-breach-loss marker is a different quantity and is deliberately kept off the
+          estimate the same quantity — the total cost of this program — so all five respond to the
+          planning horizon. Per-system work does not stretch with the schedule, but standing program
+          costs (PMO, governance, discovery) accrue for as long as the program runs, so those scale
+          while the per-system term does not. The parametric lens remains the most horizon-sensitive
+          by construction, since it is a share of annual budget spent every year. The
+          expected-breach-loss marker is a different quantity and is deliberately kept off the
           migration-cost comparison. It is the loss over the planning horizon if you never migrate,
           ordinary breaches included: the IBM all-sector average (your sector&apos;s after the
           assessment button) scaled by estate size, a 9.3% yearly breach probability, a 30%

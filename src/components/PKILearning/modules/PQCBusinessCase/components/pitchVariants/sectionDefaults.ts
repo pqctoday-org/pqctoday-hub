@@ -50,7 +50,7 @@ export function buildRiskOverviewDefault(data: Data): string {
     `${data.criticalThreatCount} critical or high-severity quantum threats identified in the industry threat landscape.`
   )
   parts.push(
-    `The reference catalogue contains ${data.totalProducts} products. Catalogue coverage is not an inventory of this organisation; identify the products and systems actually in scope.`
+    `The reference catalogue contains ${data.totalProducts} products. Catalogue coverage is not an inventory of this organization; identify the products and systems actually in scope.`
   )
   if (data.industry && data.frameworksByIndustry.length > 0) {
     parts.push(
@@ -239,7 +239,7 @@ export function buildTimelineDefault(data: Data, persona: PersonaId): string {
 export function buildCostBenefitDefault(data: Data): string {
   return [
     'Compare phased migration, replacement during planned refreshes and any justified deferral. State the scope, time horizon, dependencies and cost assumptions for each option.',
-    'Keep programme costs separate from avoided-loss scenarios. Any probability, penalty, saving or commercial benefit needs its own source, applicability and uncertainty; there is no default benefit multiple.',
+    'Keep program costs separate from avoided-loss scenarios. Any probability, penalty, saving or commercial benefit needs its own source, applicability and uncertainty; there is no default benefit multiple.',
     data.hndlRiskWindow?.isAtRisk
       ? 'Long-lived information raises an exposure-window question. It does not establish that information was captured or quantify financial liability.'
       : 'Record which evidence would change the preferred option and when the assumptions will be reviewed.',
@@ -248,11 +248,11 @@ export function buildCostBenefitDefault(data: Data): string {
 
 /** First line of the budget breakdown when no products are selected. */
 export const NO_COST_ESTIMATE_NOTE =
-  'No reviewed estate cost estimate is attached. Catalogue size is not an organisation inventory.'
+  'No reviewed estate cost estimate is attached. Catalogue size is not an organization inventory.'
 
 /** Says where the funding amount comes from when it is filled from an ROI model output. */
 export const MODELLED_TOTAL_SENTENCE =
-  'The programme total above comes from the ROI model, which is an illustrative scenario, not a reviewed estate cost estimate.'
+  'The program total above comes from the ROI model, which is an illustrative scenario, not a reviewed estate cost estimate.'
 
 /** Replaces the no-estimate line when the funding amount is filled from an ROI model output. */
 export const MODELLED_COST_NOTE = `${MODELLED_TOTAL_SENTENCE} It rests on the count of systems or products entered in the ROI calculator, which is your own entry or an example value; it is not taken from the Hub catalogue.`
@@ -264,11 +264,11 @@ export function buildBudgetDefault(data: Data): { amount: string; breakdown: str
       : NO_COST_ESTIMATE_NOTE
   return {
     amount:
-      'Not estimated — enter the reviewed total programme budget and incremental funding request.',
+      'Not estimated — enter the reviewed total program budget and incremental funding request.',
     breakdown: [
       scopeNote,
-      '- Programme horizon and currency:',
-      '- Total programme cost and cost-model reference:',
+      '- Program horizon and currency:',
+      '- Total program cost and cost-model reference:',
       '- Existing committed funding:',
       '- Additional funding requested:',
       '- Annual allocations and contingency assumptions:',
@@ -295,11 +295,11 @@ export function buildGovernanceDefault(data: Data, persona: PersonaId): string {
         '- Informed: Board (quarterly), Audit Committee (milestones).',
         '',
         'Migration Charter - proposed elements to review:',
-        '1. Signatories: name the roles authorised under the organisation’s delegations; approval powers are not established by this template.',
+        '1. Signatories: name the roles authorised under the organization’s delegations; approval powers are not established by this template.',
         '2. Scope: named systems, subsidiaries, and geographies covered - plus explicit exclusions for this phase (systems retiring before [date], etc.).',
-        '3. Authority: document the programme owner’s agreed decision rights and escalation route, including who may approve exceptions or delay a launch.',
-        '4. Budget: state the total programme envelope, committed versus incremental funds, review gates and the authority that releases each tranche.',
-        '5. Timeline: set the next gate and programme horizon; confirm the scope of any external milestone separately.',
+        '3. Authority: document the program owner’s agreed decision rights and escalation route, including who may approve exceptions or delay a launch.',
+        '4. Budget: state the total program envelope, committed versus incremental funds, review gates and the authority that releases each tranche.',
+        '5. Timeline: set the next gate and program horizon; confirm the scope of any external milestone separately.',
       ]
         .filter(Boolean)
         .join('\n')

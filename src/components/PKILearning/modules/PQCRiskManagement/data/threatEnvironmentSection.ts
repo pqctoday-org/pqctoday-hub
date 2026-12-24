@@ -29,7 +29,7 @@ export const THREAT_ENVIRONMENT_SECTION: SourcedSectionData = {
     },
     {
       heading: 'Encrypted Data and Quantum Risk Assessment',
-      bridge: 'The next topic is encrypted data in quantum risk assessment.',
+      bridge: 'Encrypted data faces a quantum threat of its own.',
       sentences: [
         {
           id: 'S0804-05',

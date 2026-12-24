@@ -28,7 +28,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'Every method uses round teaching constants applied to your sliders, so the amounts are order-of-magnitude figures, not benchmarks. Agreement between methods would not prove the answer right, because they can share the same errors.',
       withYourTools:
-        'Take your own programme estimate, whichever method produced it, and check it against a second method that uses different inputs before it goes into a budget request.',
+        'Take your own program estimate, whichever method produced it, and check it against a second method that uses different inputs before it goes into a budget request.',
     },
   },
   {
@@ -54,7 +54,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The expected annual loss for an industry sector today and under a CRQC scenario, weighted by survey probabilities that such a machine exists, with the latest safe start year for migration.',
       limits:
-        'The loss comes from sector baseline averages and survey-derived probability bands interpolated by the model. They are neither predictions nor a model of one organisation, and the sample starting values are not your own.',
+        'The loss comes from sector baseline averages and survey-derived probability bands interpolated by the model. They are neither predictions nor a model of one organization, and the sample starting values are not your own.',
       withYourTools:
         "Pick your sector, then use the severity multiplier to approximate the breach cost in your insurer's or risk team's latest report and watch the expected annual loss; change data sensitivity or migration duration to see the latest safe start year move.",
     },
@@ -84,7 +84,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A board brief assembled from the figures of the earlier steps, set out by the persona you chose, with each figure carried into the cost, urgency and budget sections.',
       limits:
-        'It is a template, not an approved budget, and it only repeats the models you ran, so it adds no new evidence. Once you have opened the ROI Calculator, its modelled total fills the budget even if you saved nothing. A step with no result leaves a generic placeholder, and an example system count is flagged in the text.',
+        'It is a template, not an approved budget, and it only repeats the models you ran, so it adds no new evidence. Once you have opened the ROI Calculator, its modeled total fills the budget even if you saved nothing. A step with no result leaves a generic placeholder, and an example system count is flagged in the text.',
       withYourTools:
         'Replace each carried-over figure with a number your finance team has signed off, name the accountable owner for the request, and send the draft to them before any board paper is issued.',
     },
