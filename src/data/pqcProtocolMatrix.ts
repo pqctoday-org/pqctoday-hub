@@ -456,7 +456,7 @@ export const TRANSPORT_ISSUES: TransportIssue[] = [
     name: 'Merkle Tree Certs',
     affectedProtocolIds: ['tls-1-3', 'x509'],
     description:
-      'PLANTS WG draft (draft-ietf-plants-merkle-tree-certs) defines a new X.509 cert form with integrated Certificate-Transparency-style logging, designed to reduce overhead for short-lived certs and large PQ signatures. Optional signatureless mode avoids signatures entirely when relying parties have current transparency state. Chrome Canary 152 and later offers flag-based MTC testing (verify-mtcs and test-root-store) against a test root store, and Let’s Encrypt has said it is targeting an MTC staging environment in late 2026 and a production-ready one in 2027.',
+      'PLANTS WG draft (draft-ietf-plants-merkle-tree-certs) defines a new X.509 cert form with integrated Certificate-Transparency-style logging, designed to reduce overhead for short-lived certs and large PQ signatures. Optional signatureless mode avoids signatures entirely when relying parties have current transparency state. Chrome Canary 152 and later offers flag-based MTC testing (verify-mtcs and test-root-store) against a test root store, and Let’s Encrypt said on 3 December 2026 that it aims to make Merkle Tree Certificates generally available in early February 2027.',
     referenceUrl: 'https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/',
   },
   {

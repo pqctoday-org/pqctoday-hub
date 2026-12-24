@@ -72,7 +72,7 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
       badge: 'Sigstore',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'The key advantage of Sigstore is that developers have no long-term artifact-signing private keys to manage, rotate, or protect. The ephemeral keypair is ECDSA P-256 today; ML-DSA is a possible post-quantum upgrade. Sigstore’s October 2026 proposal would drop the short-lived key and certificate from the default post-quantum flow; this view shows today’s flow with ML-DSA swapped in. The private key is destroyed after signing, the certificate is valid for 10 minutes, and the transparency log (Rekor) serves as the permanent verification anchor.',
+        'The key advantage of Sigstore is that developers have no long-term artifact-signing private keys to manage, rotate, or protect. The ephemeral keypair is ECDSA P-256 today; ML-DSA is a possible post-quantum upgrade. Sigstore’s October 2026 proposal would drop the short-lived key, the certificate and the timestamp from the default post-quantum flow; this view shows today’s flow with ML-DSA swapped in. The private key is destroyed after signing, the certificate is valid for 10 minutes, and the transparency log (Rekor) serves as the permanent verification anchor.',
       config: { step: 3 },
     },
     {

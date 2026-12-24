@@ -148,7 +148,8 @@ export const DEPLOYMENT_PLAYBOOK_SECTIONS: ChecklistSection[] = [
       },
       {
         id: 'post-cipher-suites',
-        label: 'Confirm all cipher suites negotiating correctly (check via TLS scanner)',
+        label:
+          'Confirm that the expected hybrid key exchange group is negotiated (check with a TLS scanner)',
       },
       {
         id: 'post-compliance-scan',
@@ -181,7 +182,7 @@ export const DEPLOYMENT_PLAYBOOK_SECTIONS: ChecklistSection[] = [
       {
         id: 'decom-sunset-date',
         label:
-          'Hub planning prompt: record an appropriate gateway review/exit or sunset plan; CSWP.39 §4.6 describes gateway architecture and does not prescribe a sunset date',
+          'Record when each gateway will be reviewed and removed. This date is our suggestion: CSWP.39 §4.6 describes the gateway approach but sets no end date',
         critical: true,
       },
       {
@@ -196,7 +197,7 @@ export const DEPLOYMENT_PLAYBOOK_SECTIONS: ChecklistSection[] = [
       {
         id: 'decom-evidence',
         label:
-          'Record fictional retirement examples: before/after inventory and configuration, removed trust entries, and retired dependency paths',
+          'Write up fictional retirement examples: the inventory and configuration before and after, removed trust entries, and retired dependency paths',
       },
       {
         id: 'decom-cmdb-cbom',

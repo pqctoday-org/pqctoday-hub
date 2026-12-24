@@ -160,8 +160,8 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
           Post-quantum digital signatures are dramatically larger than their classical counterparts.
-          This model uses a raw <InlineTooltip term="ECDSA">ECDSA</InlineTooltip> P-256 signature
-          input of <strong>64 B</strong>, an <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip>{' '}
+          This model counts an <InlineTooltip term="ECDSA">ECDSA</InlineTooltip> P-256 signature as{' '}
+          <strong>64 B</strong>, while an <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip>{' '}
           signature is <strong>2,420 B</strong> &mdash; an increase of{' '}
           <strong>about 38&times;</strong>. In a typical TLS handshake the server sends a leaf and
           one intermediate certificate (two public keys and two certificate signatures; the root is
@@ -255,9 +255,10 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               <div className="text-sm font-bold text-foreground">Distribute Inclusion Proofs</div>
               <p className="text-xs text-muted-foreground">
                 Each certificate holder receives a compact <strong>inclusion proof</strong>: the
-                chain of sibling hashes from their leaf up to a signed subtree. Its size depends
-                only on how large that subtree is: 384 B for a standalone certificate&apos;s subtree
-                of around 3,000 certificates (12 hashes &times; 32 B).
+                chain of sibling hashes from their leaf up to a signed subtree. Its size depends on
+                the size of that subtree and the position of the leaf, not on the signature
+                algorithm: 384 B for a standalone certificate&apos;s subtree of around 3,000
+                certificates (12 hashes &times; 32 B).
               </p>
             </div>
           </div>
@@ -337,8 +338,8 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
             <div className="text-sm font-bold text-warning mb-1">Authenticating Party</div>
             <p className="text-xs text-muted-foreground">
-              TLS servers that receive their certificate assertion + inclusion proof from the CA and
-              present them during the TLS handshake. Sends the Certificate and CertificateVerify
+              TLS servers that get their certificate, with its inclusion proof, from the CA and
+              present it during the TLS handshake. They send the Certificate and CertificateVerify
               messages.
             </p>
           </div>
@@ -392,9 +393,9 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               Contains an inclusion proof to a predistributed landmark subtree and needs{' '}
               <strong>no signatures</strong> (it may still carry some, for example GREASE
               cosignatures). Relying parties pre-sync trusted landmark subtrees in the background.
-              Maximal size savings, but it requires an up-to-date client and becomes usable only
-              after the next landmark is allocated (the draft&apos;s example, and Chrome&apos;s
-              policy for 7-day certificates, is about one landmark an hour).
+              It gives the biggest size savings, but it requires an up-to-date client and becomes
+              usable only after the next landmark is allocated (the draft&apos;s example, and
+              Chrome&apos;s policy for 7-day certificates, is about one landmark an hour).
             </p>
           </div>
         </div>

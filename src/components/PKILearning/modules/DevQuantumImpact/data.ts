@@ -324,7 +324,7 @@ export const DEV_GUIDE_DATA: RoleGuideData = {
       id: 'qw-tls-test',
       label: 'Test ML-KEM TLS in your browser',
       description:
-        'Chrome 131+ on desktop uses ML-KEM by default for TLS 1.3. Check your site\u2019s support.',
+        'Chrome 131+ on desktop offers X25519MLKEM768, a hybrid that includes ML-KEM, by default for TLS 1.3. Check your site\u2019s support.',
     },
   ],
 

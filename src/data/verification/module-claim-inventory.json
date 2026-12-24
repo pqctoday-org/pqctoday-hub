@@ -1048,7 +1048,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 912,
+      "line": 896,
       "field": "publicKeyBytes",
       "value": 800,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1058,7 +1058,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 913,
+      "line": 897,
       "field": "secretKeyBytes",
       "value": 1632,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1068,7 +1068,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 930,
+      "line": 914,
       "field": "publicKeyBytes",
       "value": 1184,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1078,7 +1078,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 931,
+      "line": 915,
       "field": "secretKeyBytes",
       "value": 2400,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1088,7 +1088,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 948,
+      "line": 932,
       "field": "publicKeyBytes",
       "value": 1568,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1098,7 +1098,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 949,
+      "line": 933,
       "field": "secretKeyBytes",
       "value": 3168,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1108,7 +1108,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 966,
+      "line": 950,
       "field": "publicKeyBytes",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1118,7 +1118,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 967,
+      "line": 951,
       "field": "secretKeyBytes",
       "value": 2560,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1128,7 +1128,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 984,
+      "line": 968,
       "field": "publicKeyBytes",
       "value": 1952,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1138,7 +1138,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 985,
+      "line": 969,
       "field": "secretKeyBytes",
       "value": 4032,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1148,7 +1148,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1002,
+      "line": 986,
       "field": "publicKeyBytes",
       "value": 2592,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1158,7 +1158,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1003,
+      "line": 987,
       "field": "secretKeyBytes",
       "value": 4896,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1168,7 +1168,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1020,
+      "line": 1004,
       "field": "publicKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1178,7 +1178,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1021,
+      "line": 1005,
       "field": "secretKeyBytes",
       "value": 64,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1188,7 +1188,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1038,
+      "line": 1022,
       "field": "publicKeyBytes",
       "value": 48,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1198,7 +1198,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1039,
+      "line": 1023,
       "field": "secretKeyBytes",
       "value": 96,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1208,7 +1208,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1056,
+      "line": 1040,
       "field": "publicKeyBytes",
       "value": 64,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1218,7 +1218,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1057,
+      "line": 1041,
       "field": "secretKeyBytes",
       "value": 128,
       "units": "bytes (field-name claim; encoding scope requires review)",

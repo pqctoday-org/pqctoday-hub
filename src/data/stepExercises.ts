@@ -657,10 +657,10 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     options: [
       'Verification Passed — a single character is within tolerance',
       'Verification Passed for the untouched siblings and Failed only for the tampered one',
-      'Verification Failed — the computed root diverges completely from the signed root',
+      'Verification Failed — the computed root no longer matches the expected root',
     ],
     answer: 2,
-    why: 'Every step of the proof hashes the running value with the next sibling, so one changed character alters that hash and every hash above it (the avalanche effect). The computed root therefore no longer matches the signed root, which is what makes Merkle proofs infeasible to forge.',
+    why: 'Every step of the proof hashes the running value with the next sibling, so one changed character alters that hash and every hash above it (the avalanche effect). The computed root therefore no longer matches the expected root, which is what makes Merkle proofs infeasible to forge.',
   },
   'merkle-tree-certs/size-comparison': {
     prompt:

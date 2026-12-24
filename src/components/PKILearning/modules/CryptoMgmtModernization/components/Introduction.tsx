@@ -74,7 +74,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <StatTile
               label="Certificates & PKI — 47-day public TLS by 2029"
               value="47 d"
-              note="CA/B Forum SC-081v3 (April 2025), ratified into TLS BR §6.3.2: 398d until 2026-03-15, then 200d, then 100d from 2027-03-15, then 47d from 2029-03-15. It applies to publicly trusted TLS server certificates only; private PKI, device, code-signing and document-signing certificates follow their own policies. From 2029-03-15, validation of a domain name or IP address can be reused for only 10 days (TLS BR §4.2.1), so validation has to be automated too. Manual CLM breaks mathematically at this cadence."
+              note="CA/B Forum SC-081v3 (April 2025), ratified into TLS BR §6.3.2: 398d until 2026-03-15, then 200d, then 100d from 2027-03-15, then 47d from 2029-03-15. It applies to publicly trusted TLS server certificates only; private PKI, device, code-signing and document-signing certificates follow their own policies. From 2029-03-15, validation of a domain name or IP address can be reused for only 10 days (TLS BR §4.2.1), so validation has to be automated too. Renewing certificates by hand is not realistic at this pace."
             />
             <StatTile
               label="Crypto Libraries — FIPS 140-3 CMVP queue"
@@ -124,7 +124,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <strong>annual</strong> cryptographic-inventory submissions for US federal agencies
               through 2035, while EU DORA (Art. 9, financial entities) and NIS2 (Art. 21, essential
               and important entities) require the organisations they cover to have cryptography
-              measures such as policies and key protection &mdash; not just at the TLS edge.
+              measures such as policies on the use of cryptography &mdash; not just at the TLS edge.
             </li>
             <li>
               <strong>Key Material</strong> &mdash; CNSA 2.0 forces HSM and KMS roadmaps now (new

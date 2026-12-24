@@ -1067,12 +1067,12 @@ export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
     proofRefs: ['draft-ietf-plants-merkle-tree-certs'],
     explain: {
       plain:
-        'Instead of signing every certificate separately, a certificate authority signs a batch at once by signing the root of a Merkle tree; each certificate then carries a short proof that it is in the tree.',
+        'Instead of signing every certificate separately, a certificate authority records many certificates in a Merkle tree and signs parts of it (subtrees); each certificate then carries a short proof that it is in the tree.',
       whyItMattersForPqc:
         'Post-quantum signatures are large, so signing many certificates with one signature keeps the extra size off every connection.',
       diagram: {
         inputs: ['batch of certificates'],
-        combiner: 'Merkle tree + one signature on the root',
+        combiner: 'Merkle tree + signatures on subtrees',
         outputs: ['certificate + inclusion proof'],
       },
     },

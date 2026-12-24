@@ -542,8 +542,8 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
               multi-jurisdiction organisation can plan to the earliest date that applies to it. ASD
               recommends ceasing the use of traditional asymmetric cryptography by the end of 2030;
               the EU roadmap recommends that high-risk use cases be transitioned as soon as possible
-              and no later than the end of 2030, and that the transition be completed for as many
-              systems as practically feasible by 2035.
+              and no later than the end of 2030, that medium-risk use cases follow by the end of
+              2035, and low-risk ones by then as far as feasible.
             </p>
           </div>
         </div>

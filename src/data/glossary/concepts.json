@@ -1210,7 +1210,7 @@
     "id": "merkle-tree-certificate",
     "term": "Merkle Tree Certificate",
     "acronym": "MTC",
-    "definition": "A certificate format that replaces individual per-certificate digital signatures with a compact inclusion proof in a Merkle tree. A single CA signature on the tree root covers the entire batch, dramatically reducing TLS handshake sizes for post-quantum algorithms.",
+    "definition": "A certificate format that replaces individual per-certificate digital signatures with a compact inclusion proof in a Merkle tree. The certificate authority and other cosigners sign parts of the tree (subtrees), so a few signatures cover many certificates. This makes the authentication data in a post-quantum TLS handshake smaller.",
     "technicalNote": "For a landmark subtree of ~5.4 million certificates, the inclusion proof is 736 bytes (23 sibling hashes × 32 bytes); a standalone certificate over ~3,000 certificates needs 384 bytes. The handshake still carries the server's public key and CertificateVerify signature. For ML-DSA-44 that is about 4,668 bytes with a landmark certificate and 6,736 bytes with a standalone one (one CA cosignature), against 10,522 bytes for a leaf-plus-intermediate chain: roughly 56% and 36% smaller.",
     "relatedModule": "/learn/merkle-tree-certs",
     "complexity": "advanced",
@@ -1220,8 +1220,8 @@
     "id": "merkle-tree-certificate-authority",
     "term": "Merkle Tree Certificate Authority",
     "acronym": "MTCA",
-    "definition": "A Certificate Authority that collects certificate assertions into a Merkle tree, signs the root hash, and distributes inclusion proofs to subscribers. The MTCA replaces individual certificate signatures with batch-level tree signing.",
-    "technicalNote": "The MTCA role is defined in draft-ietf-plants-merkle-tree-certs. Unlike traditional CAs that sign each certificate individually, an MTCA signs once per batch. A transparency service publishes signed roots for client synchronization.",
+    "definition": "A certificate authority that issues Merkle Tree Certificates. It records every certificate it issues in a Merkle tree log, signs checkpoints and subtrees of that log, and gives each subscriber an inclusion proof instead of signing each certificate separately.",
+    "technicalNote": "In draft-ietf-plants-merkle-tree-certs, the CA keeps the issuance log and has a CA cosigner that signs its subtrees; other cosigners can check the log and add their own signatures. Landmark subtrees are sent to clients in the background, so a certificate that points to one needs no signatures.",
     "relatedModule": "/learn/pki-workshop",
     "complexity": "advanced",
     "category": "concept"
@@ -1246,7 +1246,7 @@
   {
     "id": "batch-signing",
     "term": "Batch Signing",
-    "definition": "A cryptographic technique where a single digital signature covers multiple items simultaneously by signing a hash that commits to the entire set. In Merkle Tree Certificates, the CA signs the tree root once to authenticate potentially millions of certificates.",
+    "definition": "A cryptographic technique where a single digital signature covers multiple items simultaneously by signing a hash that commits to the entire set. In Merkle Tree Certificates, one signature on a subtree of the log covers every certificate in that subtree.",
     "relatedModule": "/learn/merkle-tree-certs",
     "complexity": "intermediate",
     "category": "concept"

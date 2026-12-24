@@ -33,7 +33,7 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
       severity: 'critical',
       timeframe: 'Planning window 2025-2030 (editorial estimate, not a regulatory date)',
       exampleScenario:
-        'Your organization has 2,000 remote workers using IPsec VPN with ECDH key exchange. The security team mandates ML-KEM migration, but 30% of your VPN concentrators don\u2019t support the new protocol version. You face a fleet-wide hardware refresh.',
+        'Your organization has 2,000 remote workers using IPsec VPN with ECDH key exchange. The security team mandates ML-KEM migration, but 30% of your VPN concentrators don\u2019t support the new key exchange. You face a fleet-wide hardware refresh.',
     },
     {
       id: 'monitoring-thresholds',
@@ -42,7 +42,7 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
         'PQC operations have different performance profiles. Existing monitoring baselines, alerts, and SLAs need recalibration.',
       severity: 'high',
       timeframe: 'Planning window 2025-2028 (editorial estimate, not a regulatory date)',
-      exampleScenario: `In this module's illustration, your TLS handshake alerts were tuned for classical handshakes. Hybrid ML-KEM key exchange makes handshake messages larger (in the Hub's sample capture, ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.clientHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.clientHelloBytes)} B more in the ClientHello for X25519MLKEM768 and ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.serverHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.serverHelloBytes)} B more in the ServerHello), and for IKEv2 VPNs adds an extra IKE_INTERMEDIATE round trip. After PQC migration, size- and latency-based alerts may fire for the wrong reason until thresholds are re-baselined from your own measurements. Real performance issues can then be lost in the noise.`,
+      exampleScenario: `In this example, your TLS handshake alerts were tuned for classical handshakes. Hybrid ML-KEM key exchange makes handshake messages larger (in the Hub's sample capture, ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.clientHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.clientHelloBytes)} B more in the ClientHello for X25519MLKEM768 and ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.serverHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.serverHelloBytes)} B more in the ServerHello), and for IKEv2 VPNs adds an extra IKE_INTERMEDIATE round trip. After PQC migration, size- and latency-based alerts may fire for the wrong reason until thresholds are re-baselined from your own measurements. Real performance issues can then be lost in the noise.`,
     },
     {
       id: 'deployment-pipelines',

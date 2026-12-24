@@ -168,9 +168,10 @@ export const TwoTrackSequencing: React.FC = () => (
         </table>
       </div>
       <p className="text-xs text-muted-foreground mt-3">
-        Rule of thumb: <strong>lead with KEM</strong> ordered by data secrecy-lifetime, run
-        signatures in parallel gated on PKI readiness, and never block the confidentiality track
-        waiting on signature ecosystem readiness (PKI, HSM, and relying-party support).
+        Rule of thumb: <strong>lead with KEM</strong> starting with the data that must stay secret
+        longest. Run the signature track in parallel, moving each step forward only when the PKI is
+        ready for it. Never hold up the key exchange track while you wait for signature support in
+        the PKI, the HSMs and the systems that verify signatures.
       </p>
     </section>
 

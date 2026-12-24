@@ -26,7 +26,7 @@ export const EXEC_GUIDE_DATA: RoleGuideData = {
       id: 'regulatory-deadlines',
       title: 'Regulatory Compliance Deadlines',
       description:
-        'CNSA 2.0 (national security systems) and EO 14412 (US federal civilian systems) set scoped milestones, and the EU PQC roadmap recommends dates to Member States. NIS2 and DORA impose broader cyber risk-management duties, not standalone PQC deadlines.',
+        'CNSA 2.0 (national security systems) and EO 14412 (US federal civilian systems) set scoped milestones, and the EU PQC roadmap recommends dates to Member States. NIS2 and DORA impose broader cyber risk-management duties, not standalone PQC deadlines, and both make the management body answerable for them (NIS2 Article 20, DORA Article 5).',
       severity: 'critical',
       timeframe: '2025-2035 deadlines',
       exampleScenario:

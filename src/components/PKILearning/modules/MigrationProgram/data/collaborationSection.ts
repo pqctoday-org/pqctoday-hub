@@ -36,7 +36,7 @@ export const COLLABORATION_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0430-03',
-          text: 'For national PQC roadmaps, the EU NIS Cooperation Group tells Member States that involving important national stakeholders early is essential, including CTO, CISO, and CIO functions from ministries, large government organisations and other critical entities, and research representatives. It also says it is important to involve supervisory bodies and to enable close cooperation with regional and local authorities and critical infrastructure providers.',
+          text: 'For national PQC roadmaps, the EU NIS Cooperation Group tells Member States that it is essential to involve important national stakeholders early, including CTO, CISO, and CIO functions from ministries, large government organisations and other critical entities, and research representatives. It also says it is important to involve supervisory bodies and to enable close cooperation with regional and local authorities and critical infrastructure providers.',
           sourceId: 'EU-NIS-CG-Roadmap-v1.1',
           edition:
             'EU NIS Cooperation Group — Coordinated Implementation Roadmap for PQC Transition v1.1, 2025-06',

@@ -237,27 +237,27 @@ export function verifyInventoriedClaim(claim: InventoriedClaim): VerifiedClaimRe
     }
   }
 
-  // 2. KMIP_PQC_KEY_TYPES in KmsPqc/data/kmsConstants.ts (lines 912-1057)
-  if (claim.file.endsWith('kmsConstants.ts') && claim.line >= 900 && claim.line <= 1060) {
+  // 2. KMIP_PQC_KEY_TYPES in KmsPqc/data/kmsConstants.ts (lines 896-1041)
+  if (claim.file.endsWith('kmsConstants.ts') && claim.line >= 884 && claim.line <= 1060) {
     const kmipByLine: Record<number, keyof typeof FIPS_OBJECT_SIZES> = {
-      912: 'ML-KEM-512',
-      913: 'ML-KEM-512',
-      930: 'ML-KEM-768',
-      931: 'ML-KEM-768',
-      948: 'ML-KEM-1024',
-      949: 'ML-KEM-1024',
-      966: 'ML-DSA-44',
-      967: 'ML-DSA-44',
-      984: 'ML-DSA-65',
-      985: 'ML-DSA-65',
-      1002: 'ML-DSA-87',
-      1003: 'ML-DSA-87',
-      1020: 'SLH-DSA-SHA2-128s',
-      1021: 'SLH-DSA-SHA2-128s',
-      1038: 'SLH-DSA-SHA2-192s',
-      1039: 'SLH-DSA-SHA2-192s',
-      1056: 'SLH-DSA-SHA2-256s',
-      1057: 'SLH-DSA-SHA2-256s',
+      896: 'ML-KEM-512',
+      897: 'ML-KEM-512',
+      914: 'ML-KEM-768',
+      915: 'ML-KEM-768',
+      932: 'ML-KEM-1024',
+      933: 'ML-KEM-1024',
+      950: 'ML-DSA-44',
+      951: 'ML-DSA-44',
+      968: 'ML-DSA-65',
+      969: 'ML-DSA-65',
+      986: 'ML-DSA-87',
+      987: 'ML-DSA-87',
+      1004: 'SLH-DSA-SHA2-128s',
+      1005: 'SLH-DSA-SHA2-128s',
+      1022: 'SLH-DSA-SHA2-192s',
+      1023: 'SLH-DSA-SHA2-192s',
+      1040: 'SLH-DSA-SHA2-256s',
+      1041: 'SLH-DSA-SHA2-256s',
     }
     const algo = kmipByLine[claim.line]
     if (algo) {

@@ -163,7 +163,7 @@ const MATRIX: MatrixRow[] = [
     name: 'OpenSSL 3.5 LTS to 4.1',
     pure: 'ML-KEM, ML-DSA, SLH-DSA',
     tls: 'X25519MLKEM768 default; 4.x also defaults SecP256r1MLKEM768; SecP384r1MLKEM1024 available',
-    kemApi: NOT_OFFERED,
+    kemApi: 'X25519MLKEM768 and others as EVP KEMs, documented for TLS 1.3 only',
     sigApi: NOT_OFFERED,
     sources: [
       { label: '4.1.1', refId: 'OpenSSL-4-1-1-Release' },

@@ -101,7 +101,9 @@ describe('RoadmapBuilder: external milestones keep their own classification and 
     expect(
       screen.getByText(/mixes policy publications, advisory targets, and binding deadlines/)
     ).toBeVisible()
-    expect(screen.getByText(/A country listing does not tell you which apply to you/)).toBeVisible()
+    expect(
+      screen.getByText(/Seeing a country in the list does not mean its dates apply to you/)
+    ).toBeVisible()
   })
 
   it('exports a policy publication, an advisory target and a scoped deadline each with its own type, issuer and status', () => {

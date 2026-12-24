@@ -216,14 +216,14 @@ describe('AWS KMS claim invariants', () => {
       'lists FIPS and non-FIPS endpoints in commercial and US GovCloud Regions as launched'
     )
     expect(intro).toContain(
-      'page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions and does not support it on AWS GovCloud (US) FIPS endpoints'
+      'page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions'
     )
     expect(intro).toContain(
       'docs.aws.amazon.com/kms/latest/developerguide/infrastructure-security.html'
     )
     const rag = read('src/components/PKILearning/modules/HybridCrypto/rag-summary.md')
     expect(rag).toContain(
-      'supports hybrid post-quantum TLS in all Regions except the China Regions and does not support it on AWS GovCloud (US) FIPS endpoints'
+      'supports hybrid post-quantum TLS in all Regions except the China Regions'
     )
   })
 

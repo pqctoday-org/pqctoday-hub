@@ -704,9 +704,9 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
           <div className="bg-muted/50 rounded-lg p-3">
             <p className="text-xs text-muted-foreground">
               This list mixes policy publications, advisory targets, and binding deadlines, each
-              with its own issuer and scope. A country listing does not tell you which apply to you:
-              select only the milestones whose issuer and scope cover your systems. For example,
-              some US federal items derive from{' '}
+              with its own issuer and scope. Seeing a country in the list does not mean its dates
+              apply to you: select only the milestones whose issuer and scope cover your systems.
+              For example, some US federal items derive from{' '}
               <a
                 href="https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks"
                 target="_blank"
@@ -829,8 +829,8 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
             <p className="text-xs text-muted-foreground mt-1">
               For assets where direct migration is blocked, document the gateway / bump-in-the-wire
               that mitigates the risk. We suggest a planned end (sunset) date for each gateway;
-              CSWP.39 §4.6 does not prescribe one. + Mine adds a chosen gateway product to My
-              Products, saved on the Migrate page.
+              CSWP.39 §4.6 does not prescribe one. Select “+ Mine” to add a gateway product to My
+              Products, which is saved on the Migrate page.
             </p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={addMitigation}>

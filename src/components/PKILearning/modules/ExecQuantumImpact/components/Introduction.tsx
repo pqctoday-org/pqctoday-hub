@@ -68,7 +68,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
                 <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> (US national security
                 systems) and EO 14412 (US federal civilian systems) set dated PQC milestones; the EU
                 PQC roadmap targets 2030 and 2035. NIS2 and DORA add cyber risk-management duties,
-                not PQC deadlines.
+                not PQC deadlines. Both hold the management body responsible: under NIS2 Article 20
+                it approves and oversees the measures and can be held liable, and under DORA Article
+                5 it bears the ultimate responsibility for ICT risk.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">

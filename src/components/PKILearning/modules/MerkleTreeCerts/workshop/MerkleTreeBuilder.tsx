@@ -242,9 +242,9 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
 
       <p className="text-xs text-muted-foreground">
         Each leaf binds the exact generated subject public SPKI through its recomputed SHA-256
-        digest, plus the displayed metadata in an escaped version1 tuple. Subject keys are separate
-        from the CA signing key. This is an internal teaching encoding, not standard MTC wire format
-        or proof of key possession.
+        digest, plus the displayed metadata, in a simple format made for this lesson. Subject keys
+        are separate from the CA signing key. This is an internal teaching encoding, not standard
+        MTC wire format or proof of key possession.
       </p>
       {error && (
         <ToolOutput
@@ -481,8 +481,9 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                 up unchanged (marked &uarr;) instead of being hashed with a copy of itself. This is
                 the Merkle tree of RFC 9162 that{' '}
                 <span className="font-mono">draft-ietf-plants-merkle-tree-certs</span> uses for its
-                issuance logs, so the root here is the one a real log would publish. Proofs for
-                leaves on the short right edge need fewer sibling hashes.
+                issuance logs. A real log hashes a different entry format, so its root would differ
+                from the one shown here. Proofs for leaves on the short right edge need fewer
+                sibling hashes.
               </p>
             </div>
           )}

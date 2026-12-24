@@ -1,6 +1,6 @@
 ### Merkle Tree Certificates: the core shift
 
-Post-quantum signatures can make TLS authentication messages larger. Merkle Tree Certificates (MTCs) are an IETF PLANTS working-group proposal that replaces issuer signatures carried in individual certificates with log inclusion proofs. A TLS handshake still carries the server's public key and CertificateVerify signature.
+Post-quantum signatures can make TLS authentication messages larger. Merkle Tree Certificates (MTCs) are an IETF PLANTS working-group proposal that replaces a separate issuer signature on each certificate with an inclusion proof and signatures shared by many certificates. A TLS handshake still carries the server's public key and CertificateVerify signature.
 
 ### Why Merkle Tree Certificates matters now
 
@@ -18,4 +18,4 @@ As of 5 December 2026, the latest document is [draft-ietf-plants-merkle-tree-cer
 
 ### Who Pushes MTC, Who Carries the Cost
 
-The earliest and most detailed commitments come from Chrome, Cloudflare and Let's Encrypt, which run a major browser, a large edge network and the largest CA; each must also build a lot of new infrastructure. Other CAs must build logs and cosigners to join Chrome's new root store, private PKIs can use ML-DSA certificates without MTC, and offline or constrained devices may struggle to keep landmarks current. Mozilla and Microsoft Edge named MTC as their path on 3 and 4 December 2026; Safari has not announced plans.
+The earliest and most detailed commitments come from Chrome, Cloudflare and Let's Encrypt, which run a major browser, a large edge network and the largest CA; each must also build a lot of new infrastructure. Other CAs must build logs and cosigners to join Chrome's new root store, private PKIs can use ML-DSA certificates without MTC, and offline or constrained devices may struggle to keep landmarks current. Mozilla and Microsoft Edge named MTC as their path on 3 and 4 December 2026; we found no public commitment from Safari.

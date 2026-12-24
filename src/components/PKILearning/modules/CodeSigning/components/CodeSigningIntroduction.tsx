@@ -578,7 +578,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="space-y-3">
             {[
               {
-                level: 'Root of Trust (ROM / TPM)',
+                level: 'Root of Trust (boot ROM)',
                 desc: 'Immutable hardware anchor. Public key burned into OTP fuses or stored in TPM NVRAM. If compromised, the entire chain collapses.',
                 color: 'border-primary/50 bg-primary/5',
               },

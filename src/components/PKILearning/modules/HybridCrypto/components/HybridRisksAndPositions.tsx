@@ -115,7 +115,7 @@ const KEM_RISKS: RiskItem[] = [
 const SIGNATURE_RISKS: RiskItem[] = [
   {
     title: 'Stripping one signature',
-    body: 'If a verifier accepts the hybrid when either component is valid, an attacker can remove the post-quantum signature and present the classical one. ETSI notes that such a backwards-compatible hybrid can be less secure than the post-quantum algorithm used alone. Requiring both signatures, or a non-separable construction (RFC 9955), closes this. The same applies one level up: a TLS server that keeps classical certificates for legacy clients can face a rollback in which an attacker strips the PQC or composite certificate; an individual draft, now expired, proposed that clients remember the server’s PQC support.',
+    body: 'If a verifier accepts the hybrid when either component is valid, an attacker can remove the post-quantum signature and present the classical one. ETSI notes that such a backwards-compatible hybrid can be less secure than the post-quantum algorithm used alone. Requiring both signatures, or a non-separable construction (RFC 9955), closes this. Whole certificates have the same problem: when a TLS server also keeps a classical certificate for older clients, an attacker can remove the post-quantum or composite one and leave the classical one; an individual draft, now expired, proposed that clients remember the server’s PQC support.',
     sources: [
       { label: 'ETSI TR 103 966', refId: 'ETSI-TR-103-966' },
       { label: 'RFC 9955', refId: 'RFC-9955-Hybrid-Signature-Spectrums' },
@@ -195,7 +195,7 @@ const POSITION_GROUPS: PositionGroup[] = [
       {
         org: 'Netherlands — AIVD, CWI, TNO',
         position:
-          'Recommends hybrid particularly for organisations that must deploy before mature implementations exist, for example when data is exposed to store-now-decrypt-later. Notes the overhead and the added attack surface.',
+          'Recommends hybrid particularly for organisations that must deploy before reference implementations of the new standards are available, for example when data is exposed to store-now-decrypt-later. Notes the overhead and the added attack surface.',
         pureAlone: 'Not stated as a recommendation.',
         sources: [{ label: 'PQC Migration Handbook', refId: 'NL-PQC-Migration-Handbook-2024' }],
       },

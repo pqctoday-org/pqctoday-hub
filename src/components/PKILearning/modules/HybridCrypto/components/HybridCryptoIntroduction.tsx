@@ -171,7 +171,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               Infrastructure security in AWS KMS
             </a>{' '}
             page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China
-            Regions and does not support it on AWS GovCloud (US) FIPS endpoints.
+            Regions.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <h3 className="type-block-title mb-3">How X25519MLKEM768 Works</h3>
@@ -212,7 +212,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             Even if X25519 is broken by a quantum computer, ML-KEM-768 provides quantum resistance.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-            <h4 className="type-block-title">Choosing a KEM Parameter Set (NIST SP 800-227)</h4>
+            <h4 className="type-block-title">Choosing a KEM Parameter Set (FIPS 203)</h4>
             <p className="text-xs text-muted-foreground">
               FIPS 203 (§8) approves three ML-KEM parameter sets, each mapped to a NIST security
               category matching the strength of a given AES key size. Pick the set by threat model,
@@ -293,8 +293,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 P-384 implementations are more widely available (RFC 10024 §5). SP 800-227 §4.6.2
                 (September 2025) relaxes the ordering rule: its key combiner is approved when at
                 least one shared secret, in any position, comes from an approved scheme. Swapping
-                order silently breaks interop. Order does not add security, but binding to a known
-                order prevents cross-protocol confusion.
+                order silently breaks interop. The order itself adds no security, but a fixed, known
+                order keeps one protocol’s key from being mistaken for another’s.
               </li>
               <li>
                 <strong>HKDF vs KMAC.</strong> SP 800-56C permits either an HMAC-based extractor
@@ -303,9 +303,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               </li>
               <li>
                 <strong>Dual-PRF assumption.</strong> The combined secret stays safe as long as{' '}
-                <em>either</em> input looks uniform to the attacker &mdash; so a future break of
-                ML-KEM or of X25519 alone does not break the session key. This is why the classical
-                half is kept during the transition.
+                <em>either</em> input still looks random to the attacker &mdash; so a future break
+                of ML-KEM or of X25519 alone does not break the session key. This is why the
+                classical half is kept during the transition.
               </li>
               <li>
                 <strong>Domain separation is strongly recommended.</strong> SP 800-227 §4.6.3 says a
@@ -734,8 +734,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 <Link to="/learn/mls-group-messaging" className="text-primary underline">
                   MLS Group Messaging
                 </Link>{' '}
-                module). Its post-quantum cipher suites (draft-ietf-mls-pq-ciphersuites-08) have
-                been sent to the IESG with a request for publication.
+                module). Its post-quantum cipher suites (draft-ietf-mls-pq-ciphersuites) are under
+                review by the IESG (December 2026).
               </li>
               <li>
                 <strong>
