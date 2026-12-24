@@ -725,7 +725,7 @@ export const SOURCE_CLAIMS = {
   'AI-4.2': {
     id: 'AI-4.2',
     recordType: 'PRIMARY',
-    text: 'Wang et al. (SCA-2023-Masked-Kyber-DL) demonstrate profiled MLP deep-learning power analysis recovering shared and secret keys from 1st-, 2nd-, and 3rd-order bitsliced masked Kyber-768 (-O3) on STM32F415RGT6 (ARM Cortex-M4, 24 MHz, 96 MS/s) using 5 profiling devices (D1–D5, 320K traces) against device D6 and 3 × k chosen ciphertexts targeting B2A conversion (b2a_qbit(), secb2a_qbit_n()), reaching psk = 0.98 / 0.97 / 0.82 at N = 3 / 16 / 16 repetitions.',
+    text: 'Wang et al. (SCA-2023-Masked-Kyber-DL) demonstrate profiled MLP deep-learning power analysis recovering shared and secret keys from 1st-, 2nd-, and 3rd-order bitsliced masked Kyber-768 (-O3) on STM32F415RGT6 (ARM Cortex-M4, 24 MHz, 96 MS/s) using 5 profiling devices (D1–D5, 320K cut-and-join trace segments) against device D6 and 3 × k chosen ciphertexts targeting B2A conversion (b2a_qbit(), secb2a_qbit_n()), reaching psk = 0.98 / 0.97 / 0.82 at N = 3 / 16 / 16 repetitions.',
     sourceId: 'SCA-2023-Masked-Kyber-DL',
     edition: 'IACR ePrint 2023/1042 (approved 5 July 2023; catalog rev. 1 Jan 2024)',
     locator: 'p.1 Abstract; p.2 Contributions; p.9 §6; p.15 §7; pp.21–23 §10 Tables 4–9',
