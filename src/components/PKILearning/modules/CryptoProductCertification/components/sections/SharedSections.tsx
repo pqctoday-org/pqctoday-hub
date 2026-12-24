@@ -193,8 +193,9 @@ export const PqcImpact = () => (
       documents ML-DSA on Level 3 HSMs while #4884 lists classical algorithms only, AWS CloudHSM
       cites classical-only #4703 alongside Marvell’s PQC-approved #5588, and Google Cloud KMS runs
       PQC in software only while citing #4700 (FIPS 140-3, active) and #4399 (FIPS 140-2,
-      Historical) for Cloud HSM. Third, <strong>PCI names no PQC algorithm or date</strong> in its
-      standards: the listing notation says only that PQC support exists (
+      Historical) for Cloud HSM. Third,{' '}
+      <strong>the PCI pages cited here name no PQC algorithm or date</strong>: the listing notation
+      says only that PQC support exists (
       <SourceLink source={SHARED_SOURCES.ptsListing} />
       ), and the public PCI DSS v4.0.1 announcement states no PQC algorithm, parameter set or
       deadline for the standard (

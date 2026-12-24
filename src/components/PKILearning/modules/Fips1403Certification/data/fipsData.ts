@@ -26,6 +26,9 @@ import type { ExerciseItem } from '@/components/PKILearning/modules/CryptoProduc
 export const FIPS_AS_OF = '2026-09-24'
 export const FIPS_AS_OF_LABEL = '24 September 2026'
 
+/** The day four of those facts were rechecked: standard edition, FIPS 140-2 list, SP 1800-40B status, level tables. */
+export const FIPS_FACTS_RECHECKED = '2026-12-24'
+
 /** Retrieval date of the Hub's verified Level 3 PQC HSM certificate cohort (`compliance-data.json`). */
 export const PQC_LEVEL3_COHORT_AS_OF = '2026-12-13'
 export const PQC_LEVEL3_COHORT_AS_OF_LABEL = '13 December 2026'
@@ -1563,7 +1566,7 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'FIPS 140-3 (2019) is unchanged, Level 3 included; it names ISO/IEC 19790:2012/Cor.1:2015 and 24759:2017, and the CMVP’s FIPS 140-3 Standards page lists no 2025 ISO edition',
     source: SECTIONS_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: FIPS_FACTS_RECHECKED,
     recheck:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/fips-140-3-standards',
   },
@@ -1598,14 +1601,14 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Per-area Security Levels tables of the Security Policies for certificates #5497, #5450, #5281 and #5314',
     source: DATA_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: FIPS_FACTS_RECHECKED,
     recheck: CMVP_SEARCH_URL,
   },
   {
     id: 'cert-module-fips-140-2-historical',
     claim: 'All FIPS 140-2 validations moved to the CMVP Historical list on 21/22 September 2026',
     source: SECTIONS_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: FIPS_FACTS_RECHECKED,
     recheck: 'https://csrc.nist.gov/Projects/FIPS-140-3-Transition-Effort',
   },
   {
@@ -1621,7 +1624,7 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'NIST SP 1800-40B is still an Initial Public Draft (April 2026; comments closed 1 June 2026) covering first (full) submissions only',
     source: SECTIONS_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: FIPS_FACTS_RECHECKED,
     recheck: 'https://www.nccoe.nist.gov/automation-nist-cryptographic-module-validation-program',
   },
   // Workshop step "Read the algorithm records": two modules, each read on its own day. The items

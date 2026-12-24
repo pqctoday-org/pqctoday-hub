@@ -122,7 +122,7 @@ describe('acvp-lab-workflow review status', () => {
   it('keeps the owner sign-off of 1 November 2026, says later edits are not covered, and is not marked as a draft', () => {
     expect(REVIEW_STATUS.state).toBe('updated-since-review')
     expect(REVIEW_STATUS.label).toBe(
-      'Owner review recorded on 1 November 2026. Content updated 23 December 2026 since that review; these changes are not covered by that recorded review.'
+      'Owner review recorded on 1 November 2026. Content updated 24 December 2026 since that review; these changes are not covered by that recorded review.'
     )
     expect(REVIEW_STATUS.label).not.toMatch(/draft/i)
     expect(manifest.workInProgress).toBeUndefined()

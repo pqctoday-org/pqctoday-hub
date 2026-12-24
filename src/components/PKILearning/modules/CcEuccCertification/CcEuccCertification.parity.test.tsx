@@ -74,11 +74,12 @@ describe('CcEuccCertification render parity', () => {
     expect(notes).toHaveLength(1)
     expect(notes[0]).toHaveTextContent(PRACTITIONER_DISCLAIMER)
     expect(notes[0].parentElement?.firstElementChild).toBe(notes[0])
-    // The owner signed off the current content, so no "content updated since" qualifier shows.
+    // Content changed after the owner's sign-off, so the notice must say the changes are not covered.
+    expect(notes[0]).toHaveTextContent('Owner review recorded on 19 December 2026.')
     expect(notes[0]).toHaveTextContent(
-      'Reviewed and signed off by the PQC Today owner on 19 December 2026.'
+      'Content updated 24 December 2026 since that review; these changes are not covered by that recorded review.'
     )
-    expect(notes[0]).not.toHaveTextContent('not covered by that recorded review')
+    expect(notes[0]).not.toHaveTextContent('Reviewed and signed off by the PQC Today owner')
     expect(notes[0]).toHaveTextContent(NOT_LAB_REVIEWED)
   })
 
