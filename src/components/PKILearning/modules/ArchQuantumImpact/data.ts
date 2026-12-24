@@ -34,7 +34,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
       severity: 'critical',
       timeframe: 'Immediate design impact',
       exampleScenario:
-        "Your IoT architecture uses mutual TLS with certificate chains. In a published comparison of two-certificate HTTPS chains (IETF C509 draft, Figure 4), an ECDSA chain takes 1,644 B and an ML-DSA-65 chain 11,862 B, about seven times larger. In this module's illustration, growth of that size can exceed the memory budget on constrained devices.",
+        "Your IoT architecture uses mutual TLS with certificate chains. In a published comparison of two-certificate chains (IETF C509 draft, Figure 4, in COSE encoding), an ECDSA chain takes 1,644 B and an ML-DSA-65 chain 11,862 B, about seven times larger. In this module's illustration, growth of that size can exceed the memory budget on constrained devices.",
     },
     {
       id: 'hybrid-architecture',
