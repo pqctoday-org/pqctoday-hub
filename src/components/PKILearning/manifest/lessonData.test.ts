@@ -432,6 +432,8 @@ describe('the move changed nothing a page shows', () => {
       for (const id of REVISED_IN_4252) expected[id] += 1
       for (const id of REVISED_IN_4253) expected[id] += 1
       for (const id of REVISED_IN_4254) expected[id] += 1
+      // 4.256.0 corrected every lesson, so each version goes up by one.
+      for (const id of Object.keys(expected)) if (id !== 'quiz') expected[id] += 1
     }
     if (key === 'catalog') {
       expect(expected['ai-crypto-attacks'].description).toBe(AI_ATTACKS_DESCRIPTION.was)

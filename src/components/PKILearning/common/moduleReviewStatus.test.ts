@@ -145,7 +145,7 @@ describe('the five certification modules show one review status', () => {
   it('ACVP keeps its 1 November 2026 sign-off and says later edits are not covered by it', () => {
     expect(MODULE_LAST_REVIEWED['acvp-lab-workflow']).toBe('2026-11-01')
     expect(REVIEW_STATUS.label).toBe(
-      'Owner review recorded on 1 November 2026. Content updated 23 December 2026 since that review; these changes are not covered by that recorded review.'
+      'Owner review recorded on 1 November 2026. Content updated 24 December 2026 since that review; these changes are not covered by that recorded review.'
     )
     expect(REVIEW_STATUS.detail).toContain(NOT_LAB_REVIEWED)
   })
