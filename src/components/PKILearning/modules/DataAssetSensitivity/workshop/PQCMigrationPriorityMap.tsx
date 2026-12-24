@@ -176,7 +176,9 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
               </span>
               <p className="text-xs text-muted-foreground">
                 {scored.migrationEffort === 'high'
-                  ? 'Requires application-level changes and data re-encryption'
+                  ? scored.pqcRecommendation.kem
+                    ? 'Requires application-level changes and data re-encryption'
+                    : 'Requires application-level changes and new signing keys'
                   : scored.migrationEffort === 'medium'
                     ? 'Configuration and library updates needed'
                     : 'Pipeline update — low application impact'}

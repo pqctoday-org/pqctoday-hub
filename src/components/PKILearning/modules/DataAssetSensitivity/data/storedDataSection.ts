@@ -67,7 +67,7 @@ export const STORED_DATA_SECTION: SourcedSectionData = {
         },
         {
           id: 'VLT-08',
-          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft defines key recovery as the process of reacquiring keying material and would require that if key recovery is provided, all information associated with that key, such as metadata, must also be recoverable.',
+          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft defines key recovery as the process of reacquiring keying material and says that if key recovery is provided, all information associated with that key, such as metadata, must also be recoverable.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
           edition:
             'Recommendation for Key Management: Part 1 – General (Revision 6, initial public draft), 2025-12',
@@ -112,7 +112,7 @@ export const STORED_DATA_SECTION: SourcedSectionData = {
         },
         {
           id: 'VLT-10',
-          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft would require archived key information to be stored separately from operational data and recommends providing multiple copies of archived key information in physically separate locations.',
+          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft says archived key information must be stored separately from operational data and recommends providing multiple copies of archived key information in physically separate locations.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
           edition:
             'Recommendation for Key Management: Part 1 – General (Revision 6, initial public draft), 2025-12',

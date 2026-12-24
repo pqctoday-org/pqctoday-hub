@@ -98,7 +98,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             },
             {
               title: 'Know Who Wants It',
-              desc: 'Nation-state adversaries prioritize long-retained, high-sensitivity data: defense, financial, healthcare.',
+              desc: 'Data that stays sensitive for a long time, such as defense, financial and health records, is worth storing until it can be read.',
             },
           ].map(({ title, desc }) => (
             <div key={title} className="bg-muted/30 rounded-lg p-4 border border-border">

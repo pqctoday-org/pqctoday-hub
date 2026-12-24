@@ -99,7 +99,7 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     region: 'EU',
     scope: 'Financial entities (banks, insurers, investment firms) in EU',
     pqcRequirement:
-      'Cyber risk-management duty: Article 9 requires ICT security policies including cryptographic controls aligned with state-of-the-art standards (enforced January 2025). It names no fixed PQC algorithm or deadline; monitor EU PQC Roadmap v1.1 and ESA supervisory guidance.',
+      'Cyber risk-management duty: Article 9 requires ICT security policies including the protection of cryptographic keys (applicable since January 2025). It names no fixed PQC algorithm or deadline; monitor EU PQC Roadmap v1.1 and ESA supervisory guidance.',
     // DORA became applicable Jan 2025 — that date is past; no specific forward PQC deadline yet
     hardDeadline: null,
     deadlineYear: null,

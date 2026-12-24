@@ -526,7 +526,7 @@ export function getPqcRecommendation(
     signature: base.signature === null ? null : 'ML-DSA-87 (FIPS 204)',
     hybrid: 'Optional: NSA does not require hybrids',
     rationale:
-      'CNSA 2.0 scope: the NSA FAQ (v2.2) approves ML-KEM-1024 and ML-DSA-87 for all classification levels and says SLH-DSA is not part of CNSA, so the general sample choice is replaced. For software and firmware signing NSA also lists LMS and XMSS and wants them used whenever possible.',
+      'CNSA 2.0 scope: the NSA FAQ (v2.2) approves ML-KEM-1024 and ML-DSA-87 for all classification levels and says SLH-DSA is not part of CNSA, so the general sample choice is replaced. For software and firmware signing NSA also lists LMS and XMSS and wants the move to begin with them now, whenever possible.',
   })
 }
 
@@ -596,7 +596,7 @@ export const CLASSIFICATION_SCENARIOS: ClassificationScenario[] = [
       'Finance sector; stored offline in an air-gapped HSM; access requires dual-control ceremony.',
     correctTier: 'critical',
     explanation:
-      'Root CA keys are irreplaceable cryptographic anchors. If compromised, all certificates in the trust chain must be revoked and reissued. The quantum risk is future forgery over the period the root public key stays trusted: with a 25-year expected lifetime, a CRQC that can derive the private key from the public key could sign certificates that verifiers still accept. That is a signature-forgery risk, not harvest-now-decrypt-later; recording a key ceremony does not give an adversary a secret to decrypt later. A backup of the key, or a ceremony exchange that wraps the key under a quantum-vulnerable algorithm, would be assessed separately, and only once the scenario states which secret crosses which cryptographic boundary. If this PKI served National Security Systems, NSA expects the transition to QR algorithms to be complete by 2035, in line with NSM-10.',
+      'Root CA keys are irreplaceable cryptographic anchors. If compromised, all certificates in the trust chain must be revoked and reissued. The quantum risk is future forgery over the period the root public key stays trusted: with a 25-year expected lifetime, a CRQC that can derive the private key from the public key could sign certificates that verifiers still accept. That is a signature-forgery risk, not harvest-now-decrypt-later; recording a key ceremony does not give an adversary a secret to decrypt later. A backup of the key, or a ceremony exchange that wraps the key under a quantum-vulnerable algorithm, would be assessed separately, and only once the scenario states which secret crosses which cryptographic boundary. If this PKI served National Security Systems, NSA mandates CNSA 2.0 algorithms by 31 December 2031 unless otherwise noted, well ahead of the 2035 goal in NSM-10.',
     hndlImplication:
       'Not a harvest-now-decrypt-later case: the exposure is signature forgery for as long as the root is trusted. A 25-year root created now stays trusted until about 2051, past the assumed 2034 CRQC year, so its algorithm must still be sound then or the root must be replaced before that.',
     commonMistake:
@@ -644,7 +644,7 @@ export const CLASSIFICATION_SCENARIOS: ClassificationScenario[] = [
       'Government/Defense sector; encrypted with AES-256 and RSA-4096; indefinite retention; NSA-classified.',
     correctTier: 'critical',
     explanation:
-      'Classified national security data with indefinite retention is the canonical Critical case. If this traffic is recorded and its keys were established with a quantum-vulnerable algorithm (the context lists RSA-4096), it could be decrypted once a CRQC exists. Operational intelligence from decades ago can still compromise ongoing missions, personnel, and national security. NSA anticipates that NSS will finish moving to QR algorithms by 2035, consistent with NSM-10, and it calls on vendors as well as NSS owners and operators to spare no effort in meeting that target.',
+      'Classified national security data with indefinite retention is the canonical Critical case. If this traffic is recorded and its keys were established with a quantum-vulnerable algorithm (the context lists RSA-4096), it could be decrypted once a CRQC exists. Operational intelligence from decades ago can still compromise ongoing missions, personnel, and national security. NSA mandates CNSA 2.0 algorithms for NSS by 31 December 2031 unless otherwise noted, and intends all NSS to be quantum-resistant well ahead of the 2035 goal in NSM-10.',
     hndlImplication:
       'With an indefinite confidentiality need there is no threshold year: any recorded traffic protected only by quantum-vulnerable key establishment becomes readable once a CRQC exists. The scenario does not say what has been recorded.',
     commonMistake:
