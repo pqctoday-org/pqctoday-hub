@@ -27,6 +27,8 @@ import { HubAnswers, type HubNeed } from './engine/hubAnswers'
 import type { NeedVectorData } from './engine/needMatcher'
 import needs from './data/needs.generated.json'
 import needVectors from './data/needVectors.generated.json'
+import type { StoredQuestion } from './engine/questionOptions'
+import questionMatcher from './data/questionMatcher.generated.json'
 import { readable } from './engine/hubText'
 import { hubQuantumData } from './hubQuantumData'
 import { FAQ_DATA } from '@/components/FAQ/faqData'
@@ -134,7 +136,8 @@ async function load(): Promise<Loaded> {
     FAQ_DATA.flatMap((c) => c.items.map(({ question, answer }) => ({ question, answer }))),
     hubQuantumData(),
     needs as HubNeed[],
-    needVectors as NeedVectorData
+    needVectors as NeedVectorData,
+    questionMatcher
   )
   // read while the Assistant opens, so the first question does not wait for it
   hub.questions()
@@ -436,6 +439,8 @@ const LOOSE = new Set([
   'requires_pqc',
 ])
 /** Readers of the data tables: they answer the exact question, so they come first. */
+/** Stands before the answer to a neighbouring question, so that it is never taken for the visitor's own. */
+const CLOSEST_LEAD = 'Closest question we can answer: '
 /** Readers that found the record by the name in the question. */
 const NAMED = new Set(['definition', 'compareTerms'])
 const TABLES = new Set(['timing', 'qubits', 'sizes', 'compare', 'replacement'])
@@ -550,11 +555,21 @@ export async function answerOnThisThread(
   const CRYPTO_QUERY_RE =
     /\b(?:known[- ]answer|kats?|acvp|pqc|post-quantum|quantum|ml-kem|ml-dsa|slh-dsa|fn-dsa|kyber|dilithium|sphincs|falcon|hqc|mceliece|sike|frodo|bike|lms|xmss|sntrup\w*|mlkem\w*|rsa|ecc|ecdsa|ecdh|ed25519|x25519|diffie-hellman|aes|sha-\d+|sha3|tls|ssh|openssh|ipsec|ikev2|wireguard|jwt|x\.?509|pki|certificates?|signatures?|ciphertexts?|encrypt\w*|decrypt\w*|cryptograph\w*|cbom|hsms?|tpm|kms|fips|cnsa|nist|anssi|bsi|dora|nis2|clienthello|middlebox\w*|mtu|lattice\w*|lwe|mlwe|qkd|qrng|shor|grover|hndl|hashes|hashing|esv|eucc|cspn|cmvp|mip|iut|cve-\d{4}-\d+)\b/i
   // what the lessons say to this question in their own sentences
-  const lesson = specialHit || notStatable(question) ? null : loaded.hub.lessonAnswer(question)
+  const byWords = specialHit || notStatable(question) ? null : loaded.hub.lessonAnswer(question)
+  // the lesson question the visitor means, however they put it, by the table made for the lessons that have one
+  const meant =
+    specialHit || notStatable(question)
+      ? { sure: false, hit: null, offer: [], unlikely: new Set<string>() }
+      : loaded.hub.meant(question)
+  // shared words alone do not make a question the same where a table knows better; the same kind, subject and object do
+  const lesson =
+    byWords?.answer && !byWords.answer.parts.same && meant.unlikely.has(byWords.answer.asked)
+      ? { ...byWords, answer: null }
+      : byWords
   // the closest questions the Hub can answer: offered with an answer, and instead of one
   // (when a record was last checked is the Hub's own upkeep, not something its statements tell)
   const asksUpkeep = /\blast\s+(?:verified|updated|reviewed|checked|refreshed)\b/i.test(question)
-  const options =
+  const wordOptions =
     asksUpkeep && !had.length
       ? []
       : loaded.hub
@@ -562,6 +577,10 @@ export async function answerOnThisThread(
           .closest(question)
           // where the engine found nothing, only a clearly close question shows that the Hub covers the subject
           .filter((o) => had.length > 0 || o.score >= ALONE_MIN)
+  const options = [
+    ...meant.offer.map((o) => ({ ...o, score: 1 })),
+    ...wordOptions.filter((o) => !meant.offer.some((m) => m.question === o.question)),
+  ].slice(0, 5)
   // Decline non-crypto out-of-scope or Hub-revision-log questions whenever the core engine and specialised readers returned zero matches!
   if (
     !had.length &&
@@ -573,6 +592,7 @@ export async function answerOnThisThread(
         PATENT_NUMBER_RE.test(question) ||
         loaded.hub.known(question) ||
         lesson?.near.length ||
+        meant.hit ||
         namesHubTerm(question, questionRead.names)
       ))
   ) {
@@ -662,15 +682,23 @@ export async function answerOnThisThread(
       ('exact' in chosen && chosen.exact) ||
       TABLES.has(chosen.reader) ||
       NAMED.has(chosen.reader))
+  const quoted = (q: StoredQuestion, lead = '') => ({
+    reader: 'lesson' as const,
+    id: q.id,
+    field: lead ? 'closest_question' : 'lesson_answer',
+    value: `${lead}“${q.question}”\n${q.answer}`,
+  })
   const taught =
-    lesson?.answer && !firm && !suppressDirect
-      ? {
-          reader: 'lesson' as const,
-          id: lesson.answer.id,
-          field: 'lesson_answer',
-          value: `“${lesson.answer.asked}”\n${lesson.answer.value}`,
-        }
-      : null
+    meant.sure && meant.hit && !firm && !suppressDirect
+      ? quoted(meant.hit)
+      : lesson?.answer && !firm && !suppressDirect
+        ? {
+            reader: 'lesson' as const,
+            id: lesson.answer.id,
+            field: 'lesson_answer',
+            value: `“${lesson.answer.asked}”\n${lesson.answer.value}`,
+          }
+        : null
   const found = storedHit
     ? {
         reader: 'stored' as const,
@@ -678,7 +706,10 @@ export async function answerOnThisThread(
         field: 'stored_question',
         value: storedHit.answer,
       }
-    : (taught ?? chosen)
+    : (taught ??
+      chosen ??
+      // no answer of its own: the closest question is answered instead, and named as that
+      (meant.hit && !suppressDirect ? quoted(meant.hit, CLOSEST_LEAD) : null))
   // the question whose answer is already shown is not offered again
   const offered = options.filter((o) => !found || !found.value.includes(o.answer))
   // a withdrawn text is still listed, as what its record says and not as the answer

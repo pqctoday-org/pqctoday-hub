@@ -5,6 +5,7 @@ import type { AssistantComparison } from '../contract'
 import { actOf, clean, Folder, lead, sentences, substance, type Act } from './hubText'
 import { HybridNeedMatcher, type NeedVectorData } from './needMatcher'
 import { LessonAnswers, type LessonAnswer } from './lessonAnswerReader'
+import { decide, offers, QuestionMatcher, type QuestionMatcherData } from './questionMatcher'
 import { asQuestion, QuestionOptions, type StoredQuestion } from './questionOptions'
 import { Statements, type Statement } from './statementReader'
 
@@ -147,6 +148,8 @@ export class HubAnswers {
   private statements: Statements | null = null
   private lessons: LessonAnswers | null = null
   private options: QuestionOptions | null = null
+  private readonly matcher: QuestionMatcher | null
+  private readonly lessonQuestions = new Map<string, StoredQuestion>()
   private readonly text: KnowledgeTextFile
 
   constructor(
@@ -155,7 +158,8 @@ export class HubAnswers {
     faq: readonly HubFaq[],
     quantum: HubQuantumData | null = null,
     needs: readonly HubNeed[] = [],
-    vecData?: NeedVectorData | null
+    vecData?: NeedVectorData | null,
+    matcherData?: QuestionMatcherData | null
   ) {
     this.quantum = quantum
     this.text = text
@@ -171,6 +175,16 @@ export class HubAnswers {
     const records = core.records.filter(isActive)
     for (const r of records) this.byId.set(r.id, r)
     this.learnNames(core, records)
+    this.matcher = matcherData
+      ? new QuestionMatcher(matcherData, (t) => ({
+          tokens: this.folder.tokens(t, true),
+          asked: this.folder.asked(t),
+          weightOf: (w) => this.idf(w),
+          meaning: this.hybrid?.meaning(t) ?? null,
+        }))
+      : null
+    for (const [id, e] of Object.entries(entries))
+      if (this.byId.has(id)) for (const a of e.answers ?? []) this.lessonQuestions.set(a.id, this.lessonQuestion(id, a))
 
     for (const f of faq) {
       if (!ABOUT_SITE.test(f.question)) {
@@ -703,17 +717,20 @@ export class HubAnswers {
     return [...out.values()]
   }
   /** The questions the Hub holds an answer to: of the lessons, the FAQ page and the known topics. */
+  private lessonQuestion(id: string, a: NonNullable<NonNullable<KnowledgeTextFile['entries']>[string]['answers']>[number]): StoredQuestion {
+    return {
+      id,
+      question: a.question,
+      asks: a.asks,
+      answer: `${a.status ? `${a.status}: ` : ''}${a.quote.join(a.quote.length > 2 && !a.flow ? '\n' : ' ')}`,
+    }
+  }
   private storedQuestions(): StoredQuestion[] {
     const out: StoredQuestion[] = []
     for (const [id, e] of Object.entries(this.text.entries ?? {}))
       if (this.byId.has(id))
         for (const a of e.answers ?? [])
-          out.push({
-            id,
-            question: a.question,
-            asks: a.asks,
-            answer: `${a.status ? `${a.status}: ` : ''}${a.quote.join(a.quote.length > 2 && !a.flow ? '\n' : ' ')}`,
-          })
+          out.push(this.lessonQuestion(id, a))
     for (const kind of ['faq', 'qa'] as const)
       for (const u of this.units)
         // an exercise ("Discuss ...") is not a question
@@ -733,6 +750,25 @@ export class HubAnswers {
       (t) => this.idf(t),
       (text) => this.hybrid?.meaning(text) ?? null
     ))
+  }
+  /**
+   * The stored question of a lesson that the visitor means, by the table made for it: an answer when it is sure, else the
+   * closest question the Hub can answer, and the questions worth offering.
+   */
+  meant(question: string): { sure: boolean; hit: StoredQuestion | null; offer: StoredQuestion[]; unlikely: Set<string> } {
+    const r = this.matcher?.read(question)
+    const of = (id: string) => this.lessonQuestions.get(id)
+    if (!r) return { sure: false, hit: null, offer: [], unlikely: new Set() }
+    const best = r.ranked[0]
+    const stored = of(best.id)
+    const so = stored ? decide(question, stored.question, best.score, r.none) : null
+    return {
+      sure: so === 'answer',
+      hit: so ? stored! : null,
+      offer: offers(r).flatMap((x) => of(x.id) ?? []),
+      // questions the table knows and does not take for this one
+      unlikely: new Set(r.ranked.filter((x) => x.score < r.none).flatMap((x) => of(x.id)?.question ?? [])),
+    }
   }
   /** What the lessons say to this question in their own sentences; read at the first question that needs them. */
   lessonAnswer(question: string): { answer: LessonAnswer | null; near: LessonAnswer[] } {

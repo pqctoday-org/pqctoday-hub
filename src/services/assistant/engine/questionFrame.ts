@@ -30,6 +30,7 @@ export type FrameKind =
 
 /** The first that fits is taken; where none does, the parser's own reading of the question decides. */
 const CUES: readonly [FrameKind, RegExp][] = [
+  ['compare', /\bvs\.?\b|\bversus\b|\bdifferences? between\b|\b(?:should|shall|do|can) (?:we|i|you|they|one)\b[^?]*\b(?:use|choose|pick|deploy|take|go with)\b[^?]*\bor\b/],
   ['check', /\bhow (?:can|do|could|would|should|to) (?:(?:i|we|you|one|an? \w+) )?(?:actually |really )?(?:check|verify|know|tell|see|confirm|prove|make sure|be sure|test (?:if|that|whether))\b|\b(?:is there|any) (?:a |any )?way to (?:check|verify|see|tell|confirm|know)\b/],
   ['scenario', /\bwhat (?:happens|happen|will happen|would happen|if)\b|\bwhat (?:usually |can |could |typically |might )*(?:goes?|breaks?|fails?) (?:wrong)?\b|\bwhat .*\bwhen (?:only )?one\b/],
   ['worth', /\bworth\b|\boverkill\b|\bpointless\b|\bany (?:point|sense|benefit)\b|\bmakes? sense\b|\bdo(?:es)? (?:i|we|\w+) (?:even|really|actually) need\b/],
@@ -78,7 +79,12 @@ export interface QuestionFrame {
 }
 
 export function kindOf(question: string): FrameKind {
-  const q = question.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ')
+  // of two questions in one, the first says what is asked
+  const q = question
+    .toLowerCase()
+    .replace(/[’]/g, "'")
+    .replace(/\s+/g, ' ')
+    .split(/,? and (?=(?:what|how|who|which|when|where|why)\b)/)[0]
   for (const [kind, cue] of CUES) if (cue.test(q)) return kind
   const act = actOf(question)
   if (act === 'why' || act === 'when' || act === 'howmany' || act === 'who' || act === 'compare' || act === 'which' || act === 'howto') return act
@@ -88,6 +94,21 @@ export function kindOf(question: string): FrameKind {
   if (read === 'definition') return 'define'
   if (read === 'mechanism' || act === 'how') return 'works'
   return act === 'yesno' ? 'yesno' : 'other'
+}
+
+/** Kinds that ask for one particular sort of answer: another sort does not answer them. */
+const STRICT = new Set<FrameKind>(['howto', 'which', 'when', 'howmany', 'who', 'why', 'compare'])
+const CLOSED = new Set<FrameKind>(['yesno', 'safe', 'support', 'worth', 'need'])
+const APART = new Set<FrameKind>(['compare', 'who', 'when'])
+/** Whether a stored question can stand for the visitor's: the same sort, near enough to be shown as close, or another sort. */
+export function fitsKind(asked: string, stored: string): 'same' | 'near' | 'other' {
+  const a = kindOf(asked)
+  const b = kindOf(stored)
+  if (a === b || COMPATIBLE[a]?.includes(b)) return 'same'
+  if (APART.has(a)) return 'other'
+  // how to do it, how it works or why is not yet a yes or a no
+  if (CLOSED.has(a) && STRICT.has(b)) return 'near'
+  return STRICT.has(a) ? 'near' : 'same'
 }
 
 const thing = (t: string) => HEAD.get(t) ?? t
