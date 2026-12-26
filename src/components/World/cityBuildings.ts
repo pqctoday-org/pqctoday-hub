@@ -51,7 +51,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
     x: 20,
     z: 86,
     rooms: ['control-air-traffic'],
-    useCaseIds: ['aero-avionics-pki', 'aero-atc-datalink', 'aero-cpdlc'],
+    useCaseIds: ['aero-avionics-pki', 'aero-atc-datalink', 'aero-cpdlc', 'aero-drone-link'],
   },
   {
     id: 'container-port',
@@ -328,6 +328,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
       'iot-matter-session-setup',
       'iot-matter-attestation',
       'iot-esim-provisioning',
+      'iot-robot-fleet',
     ],
   },
   {

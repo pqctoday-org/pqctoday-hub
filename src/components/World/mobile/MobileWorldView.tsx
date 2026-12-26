@@ -19,7 +19,7 @@ import {
 } from '../CityPanels'
 import { ALL_BUILDINGS, CITY_BUILDINGS } from '../cityBuildings'
 import { hasUnlistedProtocols } from '../cityLinks'
-import { storiesForBuilding, storyForUseCase, type CityStory } from '../cityStories'
+import { storiesForBuilding, storiesForUseCase, type CityStory } from '../cityStories'
 import { globeLayersOf } from '../globeCrypto'
 import { useCityFacts } from '../useCityFacts'
 import { useWorldParams, WORLD_BREAK_MODES } from '../useWorldParams'
@@ -346,7 +346,7 @@ export function MobileWorldView() {
             mode={mode}
             quantumFocus={quantumFocus}
             onClearQuantumFocus={() => setQuantumFocus('all')}
-            storyFor={storyForUseCase}
+            storiesFor={storiesForUseCase}
             buildingStories={storiesForBuilding(selected.id)}
             openUseCase={handleOpenUseCase}
             openStory={setStory}
@@ -362,7 +362,7 @@ export function MobileWorldView() {
                 useCase={openCase}
                 broken={isQuantumExposed(openCase)}
                 mode={mode}
-                story={storyForUseCase(openCase.useCaseId)}
+                stories={storiesForUseCase(openCase.useCaseId)}
                 threats={facts.threats.get(selected.id)!}
                 onBack={() => handleOpenUseCase(null)}
                 openStory={setStory}

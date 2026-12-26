@@ -27,7 +27,7 @@ import {
 } from './cityPalette'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { hasUnlistedProtocols } from './cityLinks'
-import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
+import { storiesForBuilding, storiesForUseCase, type CityStory } from './cityStories'
 import { globeLayersOf } from './globeCrypto'
 import { useCityFacts } from './useCityFacts'
 import {
@@ -70,6 +70,7 @@ import {
   cityStreets,
   deckHeight,
   deckSlope,
+  type MachineLink,
 } from './cityLayout'
 import {
   BuildingPanel,
@@ -87,6 +88,8 @@ export type { BreakMode } from './worldCrypto'
 
 /** Runtime models of the city's buildings and street furniture. */
 const MODEL_DIR = '/models/world/city/'
+/** Radius of the unseen sphere that selects a cab, robot or drone. */
+const MACHINE_TARGET = 1.9
 
 const EXPLAINER_KEY = {
   quantum: 'world-city-quantum-explainer-seen',
@@ -137,7 +140,13 @@ export function CityView({
     zoom: (factor: number) => void
   } | null>(null)
   const [webglFallback, setWebglFallback] = useState(false)
-  const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
+  const [hover, setHover] = useState<{
+    id: string
+    /** Set over a driverless cab, robot or drone: its own name, shown in place of the building. */
+    machine?: string
+    x: number
+    y: number
+  } | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(initialBuildingId)
   const arrivalRef = useRef(initialBuildingId)
   const [useCaseId, setUseCaseId] = useState<string | null>(initialUseCaseId)
@@ -974,7 +983,7 @@ export function CityView({
     scene.add(bats.mesh)
     // Dynamic vehicle instances (street cars, buses, river boats) updated in place with zero extra draw calls.
     type MovingInstanced = {
-      kind: 'road' | 'boat' | 'paddle'
+      kind: 'road' | 'boat' | 'paddle' | 'walk' | 'fly'
       pieces: {
         x: number
         z: number
@@ -984,7 +993,10 @@ export function CityView({
         tall: number
         speed: number
         phase: number
+        reach: { x: number; z: number }
       }[]
+      /** Machines only: unseen spheres that make a small moving model easy to point at. */
+      targets?: THREE.InstancedMesh
       centre: THREE.Matrix4
       meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4 }[]
     }
@@ -1008,11 +1020,18 @@ export function CityView({
           const size = box.getSize(new THREE.Vector3())
           const c = box.getCenter(new THREE.Vector3())
           const centre = new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z)
-          const onRoad = name.startsWith('car') || name === 'bus' || name === 'boat'
+          const onRoad =
+            name.startsWith('car') || name === 'robocab' || name === 'bus' || name === 'boat'
           const isMovingRoad =
-            name === 'car-a' || name === 'car-b' || name === 'car-c' || name === 'bus'
+            name === 'car-a' ||
+            name === 'car-b' ||
+            name === 'car-c' ||
+            name === 'robocab' ||
+            name === 'bus'
           const isMovingBoat = name === 'boat'
           const isPaddler = name === 'kayak' || name === 'paddleboard'
+          const isWalker = name === 'robot'
+          const isFlyer = name === 'drone'
           const instances = pieces.map((p) => {
             const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
             const y = name === 'boat' ? -0.3 : onRoad ? deckHeight(p.x, p.z) : (p.y ?? KERB)
@@ -1035,16 +1054,48 @@ export function CityView({
             scene.add(inst)
             created.push({ inst, world: mesh.matrixWorld.clone() })
           })
-          if ((isMovingRoad || isMovingBoat || isPaddler) && created.length > 0) {
+          // A small moving machine is easier to select through a sphere around it than by its own shape.
+          let targets: THREE.InstancedMesh | undefined
+          if (pieces.some((p) => p.opens)) {
+            targets = new THREE.InstancedMesh(
+              new THREE.SphereGeometry(MACHINE_TARGET, 8, 6),
+              new THREE.MeshBasicMaterial({ visible: false }),
+              pieces.length
+            )
+            targets.frustumCulled = false
+            targets.userData.opens = pieces.map((p) => p.opens)
+            pieces.forEach((p, i) =>
+              targets!.setMatrixAt(
+                i,
+                new THREE.Matrix4().makeTranslation(p.x, (p.y ?? STREET_Y) + 0.8, p.z)
+              )
+            )
+            scene.add(targets)
+            pickables.push(targets)
+            for (const c of created) c.inst.frustumCulled = false
+          }
+          if (
+            (isMovingRoad || isMovingBoat || isPaddler || isWalker || isFlyer) &&
+            created.length > 0
+          ) {
             movingVehicles.push({
-              kind: isMovingBoat ? 'boat' : isPaddler ? 'paddle' : 'road',
+              targets,
+              kind: isMovingBoat
+                ? 'boat'
+                : isPaddler
+                  ? 'paddle'
+                  : isWalker
+                    ? 'walk'
+                    : isFlyer
+                      ? 'fly'
+                      : 'road',
               centre,
               meshes: created,
               pieces: pieces.map((p, i) => ({
                 x: p.x,
                 z: p.z,
                 turn: p.turn,
-                y: isMovingBoat ? -0.3 : isPaddler ? PADDLE_Y : STREET_Y,
+                y: isMovingBoat ? -0.3 : isPaddler ? PADDLE_Y : (p.y ?? STREET_Y),
                 s: p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE,
                 tall: p.tall ?? 1,
                 speed: isMovingBoat
@@ -1053,6 +1104,7 @@ export function CityView({
                     ? 4.2
                     : 5.5 + (i % 4) * 0.9,
                 phase: i * 1.7,
+                reach: p.reach ?? { x: 0, z: 0 },
               })),
             })
           }
@@ -1090,7 +1142,7 @@ export function CityView({
     // Hover and click.
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
-    const pick = (ev: PointerEvent): string | null => {
+    const pick = (ev: PointerEvent): { id: string; machine?: MachineLink } | null => {
       const rect = renderer.domElement.getBoundingClientRect()
       pointer.set(
         ((ev.clientX - rect.left) / rect.width) * 2 - 1,
@@ -1098,7 +1150,12 @@ export function CityView({
       )
       raycaster.setFromCamera(pointer, camera)
       const hit = raycaster.intersectObjects(pickables, false)[0]
-      return (hit?.object.userData.buildingId as string | undefined) ?? null
+      if (!hit) return null
+      const opens = hit.object.userData.opens as (MachineLink | undefined)[] | undefined
+      const machine = opens?.[hit.instanceId ?? -1]
+      if (machine) return { id: machine.buildingId, machine }
+      const id = hit.object.userData.buildingId as string | undefined
+      return id ? { id } : null
     }
     const setLift = (id: string | null, on: boolean) => {
       const g = id ? groups.get(id) : undefined
@@ -1108,24 +1165,34 @@ export function CityView({
       g.position.y = on ? baseLift + 0.6 : baseLift
     }
     const onMove = (ev: PointerEvent) => {
-      const id = pick(ev)
+      const over = pick(ev)
+      const id = over && !over.machine ? over.id : null
       if (id !== hovered) {
         setLift(hovered, false)
         setLift(id, true)
         hovered = id
       }
-      renderer.domElement.style.cursor = id ? 'pointer' : 'grab'
+      renderer.domElement.style.cursor = over ? 'pointer' : 'grab'
       const rect = mount.getBoundingClientRect()
-      setHover(id ? { id, x: ev.clientX - rect.left, y: ev.clientY - rect.top } : null)
+      setHover(
+        over
+          ? {
+              id: over.id,
+              machine: over.machine?.label,
+              x: ev.clientX - rect.left,
+              y: ev.clientY - rect.top,
+            }
+          : null
+      )
     }
     let downAt: { x: number; y: number } | null = null
     const onDown = (ev: PointerEvent) => (downAt = { x: ev.clientX, y: ev.clientY })
     const onUp = (ev: PointerEvent) => {
       if (!downAt || Math.hypot(ev.clientX - downAt.x, ev.clientY - downAt.y) > 5) return
-      const id = pick(ev)
-      if (id) {
-        setSelectedId(id)
-        setUseCaseId(null)
+      const over = pick(ev)
+      if (over) {
+        setSelectedId(over.id)
+        setUseCaseId(over.machine?.useCaseId ?? null)
       }
     }
     const onLeave = () => {
@@ -1249,6 +1316,20 @@ export function CityView({
               z = p.z + 0.9 * Math.sin(a)
               turn = Math.atan2(-0.9 * Math.cos(a), -5 * Math.sin(a))
               y = p.y + 0.03 * Math.sin(elapsedSec * 1.6 + p.phase)
+            } else if (group.kind === 'walk') {
+              // Pace the pavement and turn at each end, with a small step up and down.
+              const lap = (elapsedSec * 0.9 + p.phase * 3) % (4 * p.reach.x)
+              const out = lap < 2 * p.reach.x
+              x = p.x + (out ? lap - p.reach.x : 3 * p.reach.x - lap)
+              turn = out ? 0 : Math.PI
+              y = p.y + 0.05 * Math.abs(Math.sin(elapsedSec * 4 + p.phase))
+            } else if (group.kind === 'fly') {
+              // A level loop above the roofs, nose along the path.
+              const a = elapsedSec * 0.16 + p.phase
+              x = p.x + p.reach.x * Math.cos(a)
+              z = p.z + p.reach.z * Math.sin(a)
+              turn = Math.atan2(-p.reach.z * Math.cos(a), -p.reach.x * Math.sin(a))
+              y = p.y + 0.5 * Math.sin(elapsedSec * 0.7 + p.phase)
             } else {
               const dx = Math.cos(p.turn)
               const dz = -Math.sin(p.turn)
@@ -1274,8 +1355,11 @@ export function CityView({
               scratchOut.copy(scratchM).multiply(m.world)
               m.inst.setMatrixAt(i, scratchOut)
             }
+            if (group.targets) group.targets.setMatrixAt(i, scratchT.makeTranslation(x, y + 0.8, z))
           }
           for (const m of group.meshes) m.inst.instanceMatrix.needsUpdate = true
+          // The ray test keeps the sphere it measured first; drop it so it follows the machines.
+          if (group.targets) group.targets.boundingSphere = null
         }
       }
       if (flight) {
@@ -1449,7 +1533,15 @@ export function CityView({
       ) : (
         <div ref={mountRef} className="absolute inset-0" />
       )}
-      {hoverBuilding && hover && !story && (
+      {hover?.machine && !story && (
+        <p
+          className="glass-panel pointer-events-none absolute z-30 px-3 py-1.5 text-sm font-semibold text-foreground"
+          style={{ left: hover.x + 14, top: hover.y + 14 }}
+        >
+          {hover.machine}
+        </p>
+      )}
+      {hoverBuilding && hover && !hover.machine && !story && (
         <HoverCard
           building={hoverBuilding}
           cases={casesOf(hoverBuilding)}
@@ -1670,7 +1762,7 @@ export function CityView({
           mode={mode}
           quantumFocus={quantumFocus}
           onClearQuantumFocus={onChangeQuantumFocus ? () => onChangeQuantumFocus('all') : undefined}
-          storyFor={storyForUseCase}
+          storiesFor={storiesForUseCase}
           buildingStories={storiesForBuilding(selected.id)}
           openUseCase={setUseCaseId}
           openStory={setStory}
@@ -1689,7 +1781,7 @@ export function CityView({
               useCase={openCase}
               broken={isQuantumExposed(openCase)}
               mode={mode}
-              story={storyForUseCase(openCase.useCaseId)}
+              stories={storiesForUseCase(openCase.useCaseId)}
               threats={facts.threats.get(selected.id)!}
               onBack={() => setUseCaseId(null)}
               openStory={setStory}

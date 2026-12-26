@@ -211,7 +211,40 @@ export interface Piece {
   y?: number
   /** Stretch upwards (towers vary in height). */
   tall?: number
+  /** A machine you can select: what it is called and the use case whose stories it opens. */
+  opens?: MachineLink
+  /** How far it moves each way from its place: robots pace along x, drones fly a loop. */
+  reach?: { x: number; z: number }
 }
+
+/** The driverless cabs, robots and drones of the City, each tied to the service that controls it. */
+export interface MachineLink {
+  label: string
+  buildingId: string
+  useCaseId: string
+}
+export const MACHINES = {
+  cabUpdate: {
+    label: 'Driverless cab: software updates',
+    buildingId: 'street-car',
+    useCaseId: 'auto-secure-boot',
+  },
+  cabRoad: {
+    label: 'Driverless cab: road messages',
+    buildingId: 'street-car',
+    useCaseId: 'auto-v2x',
+  },
+  robot: {
+    label: 'Humanoid robot: who gives it commands',
+    buildingId: 'smart-home-factory-floor',
+    useCaseId: 'iot-robot-fleet',
+  },
+  drone: {
+    label: 'Delivery drone: its control link',
+    buildingId: 'airport',
+    useCaseId: 'aero-drone-link',
+  },
+} as const satisfies Record<string, MachineLink>
 
 /** Kayaks and paddleboards float at the lake's surface. */
 export const PADDLE_Y = -0.18
@@ -404,6 +437,47 @@ export function cityPieces(): Piece[] {
     ['paddleboard', 66, 7.8],
   ] as const)
     pieces.push({ model, x, z, y: PADDLE_Y, turn: 0, width: 2.4 })
+  // Driverless cabs on the avenues and over Congress Avenue, robots on the pavement by the smart home
+  // and the shops, and drones on loops between the airport, the lake and downtown.
+  const southAvenue = SOUTH_GRID_Z[0] - PITCH / 2
+  const northAvenue = NORTH_GRID_Z[3] + PITCH / 2
+  for (const [x, z, turn, opens] of [
+    [22, southAvenue + ROAD / 4, 0, MACHINES.cabUpdate],
+    [-36, southAvenue - ROAD / 4, Math.PI, MACHINES.cabRoad],
+    [46, northAvenue - ROAD / 4, Math.PI, MACHINES.cabUpdate],
+    [-ROAD / 4, -20, Math.PI / 2, MACHINES.cabRoad],
+  ] as const)
+    pieces.push({ model: 'robocab', x, z, turn, width: 3.6, opens })
+  for (const [x, z] of [
+    [50, 24.8],
+    [14, 24.8],
+    [-10, -6.8],
+  ] as const)
+    pieces.push({
+      model: 'robot',
+      x,
+      z,
+      y: KERB,
+      turn: -Math.PI / 2,
+      width: 1.15,
+      reach: { x: 4.5, z: 0 },
+      opens: MACHINES.robot,
+    })
+  for (const [x, z, y, rx, rz] of [
+    [24, 62, 15, 22, 16],
+    [-8, 9, 11, 24, 7],
+    [34, -30, 25, 18, 20],
+  ] as const)
+    pieces.push({
+      model: 'drone',
+      x,
+      z,
+      y,
+      turn: 0,
+      width: 3.4,
+      reach: { x: rx, z: rz },
+      opens: MACHINES.drone,
+    })
   // Tree belts along the railway, the western Hill Country edge (skipping Lady Bird Lake), and NE greenbelt.
   for (let x = LAND.minX + 6; x < SHORE_X - 10; x += 7)
     if (Math.abs(x - -60) > 12 && Math.abs(x - AIRPORT_ROAD_X) > 6)
