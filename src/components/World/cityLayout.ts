@@ -449,8 +449,8 @@ export function cityPieces(): Piece[] {
   ] as const)
     pieces.push({ model: 'robocab', x, z, turn, width: 3.6, opens })
   for (const [x, z] of [
-    [50, 24.8],
-    [14, 24.8],
+    [50, 39.3],
+    [14, 39.3],
     [-10, -6.8],
   ] as const)
     pieces.push({
