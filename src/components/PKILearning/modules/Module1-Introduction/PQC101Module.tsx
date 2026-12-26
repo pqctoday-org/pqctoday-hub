@@ -390,7 +390,7 @@ const Step4WhoNeedsToAct: React.FC = () => {
       name: 'IoT & Automotive',
       urgency: 'Medium',
       reason:
-        'Devices that stay in use for many years may not be able to update their signature verification code after deployment. NIST advises designing such devices to require quantum-resistant firmware signatures early.',
+        'Devices that stay in use for many years may not be able to update their signature verification code after deployment, so post-quantum firmware signing has to be planned early.',
     },
   ]
 
